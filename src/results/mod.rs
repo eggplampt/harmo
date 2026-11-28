@@ -11,9 +11,11 @@ mod markdown_errors_examples;
 mod markdown_header;
 mod markdown_kinds;
 mod markdown_offer_delays;
+mod markdown_runtime;
 mod markdown_set_figures;
 mod markdown_table;
 #[cfg(test)]
 mod markdown_tests;
 pub mod record;
 mod set_names;
+pub mod set_runtime;

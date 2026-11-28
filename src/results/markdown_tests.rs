@@ -2,6 +2,7 @@
 
 use super::markdown::render;
 use super::record::{ResultsRecord, RunHeader};
+use super::set_runtime::SetRuntime;
 use crate::bench::layer_coverage::LayerSummary;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::offer_delay::DelaySummary;
@@ -9,6 +10,7 @@ use crate::bench::report::SetRecord;
 use crate::diagnose::summary::SetDiagnosis;
 use crate::diagnose::tally::{Example, KindTally};
 use crate::diagnose::tally_class::ClassTally;
+use crate::engine::search_timing::SearchTiming;
 
 fn header() -> RunHeader {
     RunHeader {
@@ -105,7 +107,9 @@ fn diagnosis() -> SetDiagnosis {
 
 fn document() -> String {
     let accuracy = vec![set_record("anet-test-wir", None), set_record("agreement", Some(agreement()))];
-    render(&ResultsRecord { header: header(), accuracy, diagnoses: vec![diagnosis()] })
+    let search = SearchTiming { chord: 1.0, key: 2.5, shared: 0.5 };
+    let runtime = vec![SetRuntime { name: "tune".into(), pieces: 2, search }];
+    render(&ResultsRecord { header: header(), accuracy, runtime, diagnoses: vec![diagnosis()] })
 }
 
 #[test]
@@ -156,4 +160,9 @@ fn gives_the_length_of_wrong_spans_in_quarter_notes() {
 #[test]
 fn gives_how_soon_readings_are_offered() {
     assert!(document().contains("| agreement | 10 | 0.50 | 60.0 | 70.0 | 80.0 | 10.0 |"));
+}
+
+#[test]
+fn divides_the_search_time_by_layer() {
+    assert!(document().contains("| all of tune | 2 | 4.0 | 1.0 (25.0%) | 2.5 (62.5%) | 0.5 (12.5%) |"));
 }

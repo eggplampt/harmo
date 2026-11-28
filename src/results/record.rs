@@ -1,5 +1,6 @@
 //! The data behind a results document: the run's circumstances and the summaries it produced.
 
+use super::set_runtime::SetRuntime;
 use crate::bench::report::SetRecord;
 use crate::diagnose::summary::SetDiagnosis;
 use std::collections::BTreeMap;
@@ -8,6 +9,8 @@ pub struct ResultsRecord {
     pub header: RunHeader,
     /// Accuracy and expert agreement for each evaluated set.
     pub accuracy: Vec<SetRecord>,
+    /// The search time of the main sets, by layer.
+    pub runtime: Vec<SetRuntime>,
     /// The error diagnosis for each diagnosed set.
     pub diagnoses: Vec<SetDiagnosis>,
 }

@@ -13,6 +13,7 @@ use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::Config;
 use harmo::results::markdown::render;
 use harmo::results::record::{ResultsRecord, RunHeader};
+use harmo::results::set_runtime::set_runtimes;
 use harmo::rules::default_rules;
 use std::path::{Path, PathBuf};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -142,6 +143,7 @@ fn results(args: &Args) -> Result<(), String> {
     let results = evaluate(&pieces, &rules, &config);
     let bench_seconds = bench_started.elapsed().as_secs_f64();
     let accuracy = report::summarize(&results, &bench_sets).into_iter().filter(|s| s.name != "all").collect();
+    let runtime = set_runtimes(&results, &["anet-test", "tune", "agreement", "agreement-tune"]);
     let piece_count = pieces.len();
     let diagnosed: Vec<_> =
         pieces.into_iter().filter(|p| p.sets.iter().any(|s| diagnose_sets.contains(s))).collect();
@@ -163,7 +165,7 @@ fn results(args: &Args) -> Result<(), String> {
         total_seconds: started.elapsed().as_secs_f64(),
     };
     let path = args.value("out").unwrap_or("RESULTS.md");
-    std::fs::write(path, render(&ResultsRecord { header, accuracy, diagnoses }))
+    std::fs::write(path, render(&ResultsRecord { header, accuracy, runtime, diagnoses }))
         .map_err(|e| format!("{path}: {e}"))?;
     println!("wrote {path} in {:.1}s", started.elapsed().as_secs_f64());
     Ok(())

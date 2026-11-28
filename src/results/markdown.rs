@@ -6,6 +6,7 @@ use super::markdown_equivalents::render_equivalents;
 use super::markdown_errors::render_errors;
 use super::markdown_header::render_header;
 use super::markdown_offer_delays::render_offer_delays;
+use super::markdown_runtime::render_runtime;
 use super::record::ResultsRecord;
 
 const LEFT_OUT: &str = "## What this document leaves out
@@ -26,6 +27,7 @@ pub fn render(record: &ResultsRecord) -> String {
         render_agreement(&record.accuracy),
         render_offer_delays(&record.accuracy),
         render_errors(&record.diagnoses, offer_count as usize),
+        render_runtime(&record.runtime),
         LEFT_OUT.to_string(),
     ];
     sections.join("\n")
