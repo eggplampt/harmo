@@ -57,6 +57,7 @@ pub fn trace_segment(
 mod tests {
     use super::*;
     use crate::engine::exits::{chord_close, key_close};
+    use crate::engine::key_contexts::KeyHistory;
     use crate::engine::model::KeyHypothesisId;
     use crate::engine::path::segments_of;
     use crate::engine::rule::Layer;
@@ -85,7 +86,8 @@ mod tests {
             Some(Layer::Key) => {
                 let segment = analysis.layers.segment(hypothesis);
                 let own = analysis.layers.key.get(hypothesis).score;
-                own + key_close(&slices, &segment, slices.len(), &rules)
+                let history = KeyHistory::new(&analysis.layers, &slices, hypothesis);
+                own + key_close(history, &segment, slices.len(), &rules)
             }
             None => score,
         };

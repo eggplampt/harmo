@@ -17,6 +17,8 @@ pub struct KeyTrace<'a> {
     previous: Option<KeySegment>,
     /// The last hypothesis of the segment before, or `KeyHypothesisId::NONE`.
     previous_hypothesis: KeyHypothesisId,
+    /// The segment's own last hypothesis.
+    last: KeyHypothesisId,
 }
 
 impl<'a> KeyTrace<'a> {
@@ -28,7 +30,7 @@ impl<'a> KeyTrace<'a> {
         let previous =
             (previous_hypothesis != KeyHypothesisId::NONE).then(|| layers.segment(previous_hypothesis));
         let reading = segment.reading();
-        KeyTrace { layers, slices, span, segment, reading, previous, previous_hypothesis }
+        KeyTrace { layers, slices, span, segment, reading, previous, previous_hypothesis, last }
     }
 
     /// Returns a scoring hook's unweighted evidence for the segment, or `None` for a hook that does not score.
@@ -45,11 +47,9 @@ impl<'a> KeyTrace<'a> {
             KeyHook::Transition(f) => f(&transition, params),
             KeyHook::Departure(f) => transition.departure().map_or(0.0, |context| f(&context, params)),
             KeyHook::Close(f) => {
-                let slices = &self.slices[first..end];
-                f(
-                    &KeyCloseContext { segment: &self.segment, slices, next_slice: self.slices.get(end) },
-                    params,
-                )
+                let (slices, next_slice) = (&self.slices[first..end], self.slices.get(end));
+                let history = KeyHistory::new(self.layers, self.slices, self.last);
+                f(&KeyCloseContext { segment: &self.segment, slices, next_slice, history }, params)
             }
             KeyHook::Propose(_) | KeyHook::Interpret(_) | KeyHook::RivalCandidate(_) => return None,
         })

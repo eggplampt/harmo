@@ -16,6 +16,7 @@
 
 use super::candidate_cut::CandidateCut;
 use super::exits::{chord_close, key_close};
+use super::key_contexts::KeyHistory;
 use super::layers::Layers;
 use super::model::KeyHypothesisId;
 use super::moment::Moment;
@@ -107,7 +108,8 @@ fn rank_final(
         let (segment, key_hypothesis) = (layers.segment(hypothesis), layers.key.get(hypothesis));
         let chord =
             layers.chord.get(key_hypothesis.reads).score + chord_close(slices, &segment.heard, end, rules);
-        let key = key_hypothesis.score + key_close(slices, &segment, end, rules);
+        let history = KeyHistory::new(layers, slices, hypothesis);
+        let key = key_hypothesis.score + key_close(history, &segment, end, rules);
         (hypothesis, chord + key)
     };
     let mut ranking: Vec<(KeyHypothesisId, f32)> =

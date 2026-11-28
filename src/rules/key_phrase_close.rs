@@ -62,6 +62,7 @@ pub fn ends_phrase(context: &KeyCloseContext) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::engine::key_contexts::KeyHistory;
 
     use crate::engine::model::{Function, Reading};
     use crate::engine::test_layers::key_segment;
@@ -90,7 +91,12 @@ mod tests {
         let segment = key_segment(reading);
         let next = next_phrase.map(slice);
         phrase_close(
-            &KeyCloseContext { segment: &segment, slices: &[slice(0)], next_slice: next.as_ref() },
+            &KeyCloseContext {
+                segment: &segment,
+                slices: &[slice(0)],
+                next_slice: next.as_ref(),
+                history: KeyHistory::empty(&[]),
+            },
             &RULES[0].default_params(),
         )
     }

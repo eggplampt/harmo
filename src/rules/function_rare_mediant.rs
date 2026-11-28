@@ -54,6 +54,7 @@ fn rare_mediant(context: &KeyCloseContext, _: &[f64]) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::engine::key_contexts::KeyHistory;
 
     use crate::engine::model::{Function, Reading};
     use crate::engine::test_layers::key_segment;
@@ -67,7 +68,15 @@ mod tests {
         let chord = Chord::new(tpc_from_name(root).unwrap(), quality);
         let reading = Reading { chord, function: Function::diatonic(key) };
         let segment = key_segment(reading);
-        rare_mediant(&KeyCloseContext { segment: &segment, slices: &[], next_slice: None }, &[])
+        rare_mediant(
+            &KeyCloseContext {
+                segment: &segment,
+                slices: &[],
+                next_slice: None,
+                history: KeyHistory::empty(&[]),
+            },
+            &[],
+        )
     }
 
     #[test]

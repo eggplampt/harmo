@@ -1,7 +1,7 @@
 //! What leaving each hypothesis in the beam scores, and which of them a new segment opens after.
 
 use super::chord_hooks::{ChordCloseContext, ChordRivalContext, ChordTransitionContext, Rival};
-use super::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyTransitionContext};
+use super::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
 use super::model::{ChordHypothesisId, ChordSegment, KeyHypothesisId, KeySegment};
 use super::moment::Moment;
 use super::proposals::{LayerScores, Opening, ProposedChord};
@@ -225,7 +225,7 @@ fn key_exit(moment: &Moment, hypothesis: KeyHypothesisId, chord_exit: usize, rul
         chord_exit,
         score: moment.layers.key.get(hypothesis).score,
         segment: Some(segment),
-        close: key_close(moment.slices, &segment, moment.index, rules),
+        close: key_close(moment.history(hypothesis), &segment, moment.index, rules),
         departures: rules.key.score_departures(&departure),
     }
 }
@@ -236,10 +236,12 @@ pub fn chord_close(slices: &[Slice], segment: &ChordSegment, end: usize, rules: 
     rules.chord.score_close(&ChordCloseContext { segment, slices: span, next_slice })
 }
 
-/// Returns the key close rules' score of a segment whose last slice is the one before `end`.
-pub fn key_close(slices: &[Slice], segment: &KeySegment, end: usize, rules: &RuleSet) -> f32 {
+/// Returns the key close rules' score of a segment whose last slice is the one before `end`,
+/// given the history that the segment ends.
+pub fn key_close(history: KeyHistory, segment: &KeySegment, end: usize, rules: &RuleSet) -> f32 {
+    let slices = history.slices;
     let (span, next_slice) = (&slices[segment.heard.start as usize..end], slices.get(end));
-    rules.key.score_close(&KeyCloseContext { segment, slices: span, next_slice })
+    rules.key.score_close(&KeyCloseContext { segment, slices: span, next_slice, history })
 }
 
 #[cfg(test)]

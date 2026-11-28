@@ -42,6 +42,7 @@ fn is_major_tonic_in_minor(reading: &Reading) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::engine::key_contexts::KeyHistory;
 
     use crate::engine::model::{Category, Function};
     use crate::engine::test_layers::key_segment;
@@ -71,7 +72,12 @@ mod tests {
         let segment = key_segment(reading);
         let next = next_phrase.map(slice);
         picardy_third(
-            &KeyCloseContext { segment: &segment, slices: &[slice(0)], next_slice: next.as_ref() },
+            &KeyCloseContext {
+                segment: &segment,
+                slices: &[slice(0)],
+                next_slice: next.as_ref(),
+                history: KeyHistory::empty(&[]),
+            },
             &[],
         )
     }

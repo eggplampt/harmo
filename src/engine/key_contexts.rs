@@ -61,6 +61,8 @@ pub struct KeyCloseContext<'a> {
     pub slices: &'a [Slice],
     /// The slice that opens the following segment, if any.
     pub next_slice: Option<&'a Slice>,
+    /// The segments up to this one, most recent first, beginning with this segment.
+    pub history: KeyHistory<'a>,
 }
 
 /// Read-only access to the segments preceding a transition, most recent first,
