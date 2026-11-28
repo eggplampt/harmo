@@ -6,6 +6,7 @@ use crate::bench::layer_coverage::LayerSummary;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::offer_delay::DelaySummary;
 use crate::bench::report::SetRecord;
+use crate::diagnose::beam_diversity::BeamTally;
 use crate::diagnose::summary::SetDiagnosis;
 use crate::diagnose::tally::{Example, KindTally};
 use crate::diagnose::tally_class::ClassTally;
@@ -83,7 +84,14 @@ fn inversion_errors() -> KindTally {
 }
 
 fn diagnosis() -> SetDiagnosis {
-    let class = ClassTally { frames: 4, top_matches_either: 2, both_offered: 1, ..ClassTally::default() };
+    let class = ClassTally {
+        layer: "chord".into(),
+        frames: 4,
+        top_matches_either: 2,
+        both_offered: 1,
+        missing_cut_at_proposal: 3,
+        ..ClassTally::default()
+    };
     SetDiagnosis {
         name: "tune".into(),
         pieces: 1,
@@ -97,7 +105,7 @@ fn diagnosis() -> SetDiagnosis {
         expert_changes: 4,
         engine_changes: 3,
         disagreements: vec![("seventh vs triad".into(), class)],
-        beam: Default::default(),
+        beam: BeamTally { slices: 2, readings: 6, chord_keys: 5, keys: 4, chords: 3, chord_hypotheses: 8 },
         key_dependence: Default::default(),
         monophony: Default::default(),
     }
@@ -145,7 +153,22 @@ fn gives_coverage_by_layer_beside_coverage_in_hindsight() {
 
 #[test]
 fn totals_the_disagreement_classes() {
-    assert!(document().contains("| all | 4 | 50.0 | 25.0 |"));
+    assert!(document().contains("| all | each class's | 4 | 50.0 | 25.0 |"));
+}
+
+#[test]
+fn names_the_layer_each_disagreement_class_is_judged_on() {
+    assert!(document().contains("| seventh vs triad | chord | 4 |"));
+}
+
+#[test]
+fn counts_readings_cut_at_proposal_apart_from_those_never_held() {
+    assert!(document().contains("| 0.0 | 3 | 0 |"));
+}
+
+#[test]
+fn gives_distinct_keys_chords_and_chord_hypotheses_per_slice() {
+    assert!(document().contains("| 3.0 | 2.5 | 2.0 | 1.5 | 4.0 |"));
 }
 
 #[test]

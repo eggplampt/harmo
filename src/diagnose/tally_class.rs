@@ -7,15 +7,20 @@ use serde::Serialize;
 /// Disagreement frames of one class, counted per pair of analysts as the benchmark counts them.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct ClassTally {
+    /// The layer on which the class is judged (see `ClassLayer`).
+    pub layer: String,
     pub frames: u64,
+    /// Frames where the top reading matches either analyst's whole reading.
     pub top_matches_either: u64,
+    /// Frames where both analysts' readings of the class's layer are offered.
     pub both_offered: u64,
-    /// Analyst readings missing from the offered readings, by reason.
+    /// Analyst readings of the class's layer missing from the offered readings, by reason.
     pub missing_unproducible: u64,
     pub missing_below_cutoff: u64,
-    /// Readings no longer held in the beam, by how the search lost them.
+    /// Readings not held in the beam, by how the search lost them.
     pub missing_cut_by_width: u64,
     pub missing_cut_by_chord_hypotheses: u64,
+    pub missing_cut_at_proposal: u64,
     pub missing_never_held: u64,
     /// Sum of how many quarter notes after the frame's slice began the readings cut by width
     /// or by the chord hypothesis limit were pruned.
@@ -23,13 +28,17 @@ pub struct ClassTally {
     /// Sum of the score gaps between the best hypothesis and the best one holding a reading
     /// that was in the beam but below the cut-off.
     pub below_cutoff_gap: f64,
-    /// Sum of the ranks (1 = best) of the best hypotheses holding those readings.
+    /// Sum of the ranks of those readings among the distinct readings of the layer in the beam
+    /// (1 = the best hypothesis's reading).
     pub below_cutoff_rank: u64,
     pub examples: Vec<Example>,
 }
 
 impl ClassTally {
     pub fn merge(&mut self, other: &ClassTally) {
+        if self.layer.is_empty() {
+            self.layer.clone_from(&other.layer);
+        }
         self.frames += other.frames;
         self.top_matches_either += other.top_matches_either;
         self.both_offered += other.both_offered;
@@ -37,6 +46,7 @@ impl ClassTally {
         self.missing_below_cutoff += other.missing_below_cutoff;
         self.missing_cut_by_width += other.missing_cut_by_width;
         self.missing_cut_by_chord_hypotheses += other.missing_cut_by_chord_hypotheses;
+        self.missing_cut_at_proposal += other.missing_cut_at_proposal;
         self.missing_never_held += other.missing_never_held;
         self.pruned_after += other.pruned_after;
         self.below_cutoff_gap += other.below_cutoff_gap;
@@ -54,6 +64,7 @@ impl ClassTally {
                 self.missing_cut_by_chord_hypotheses += 1;
                 self.pruned_after += after;
             }
+            Absence::CutAtProposal => self.missing_cut_at_proposal += 1,
             Absence::NeverHeld => self.missing_never_held += 1,
         }
     }
@@ -73,5 +84,12 @@ mod tests {
         let mut tally = ClassTally::default();
         tally.add_absence(Absence::ChordHypotheses { after: 0.0 });
         assert_eq!((tally.missing_cut_by_width, tally.missing_cut_by_chord_hypotheses), (0, 1));
+    }
+
+    #[test]
+    fn a_reading_cut_at_proposal_is_not_counted_as_never_held() {
+        let mut tally = ClassTally::default();
+        tally.add_absence(Absence::CutAtProposal);
+        assert_eq!((tally.missing_never_held, tally.missing_cut_at_proposal), (0, 1));
     }
 }

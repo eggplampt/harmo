@@ -1,5 +1,5 @@
 //! Classifies the frames where a piece's analysts disagree,
-//! and checks why the engine does not offer both of their readings.
+//! and checks, on the layer where they differ, why the engine does not offer both of their readings.
 
 use super::disagreement_class::{DisagreementClass, classify_disagreement};
 use super::missing_reading::{MissingReason, missing_reason};
@@ -8,6 +8,8 @@ use super::piece_errors::describe;
 use super::spans::{Span, group_spans};
 use super::tally::{Example, keep_longest};
 use super::tally_class::ClassTally;
+use crate::bench::layer_frames::layer_frames;
+use crate::bench::layer_offers::LayerOffers;
 use crate::bench::metrics::is_rn_match;
 use crate::bench::runner::{EvalConfig, offered_frames};
 use crate::theory::label::Label;
@@ -15,6 +17,9 @@ use std::collections::BTreeMap;
 
 /// A disagreement frame: its class, the two analysts' labels and the top reading.
 type DisagreementFrame = (DisagreementClass, Label, Label, Option<Label>);
+
+/// The readings offered at each frame: the joint list of whole readings, and the readings offered by layer.
+type FrameOffers<'a> = (&'a [Vec<Label>], &'a [LayerOffers]);
 
 /// How the engine fared on one disagreement frame.
 struct Outcome {
@@ -30,12 +35,16 @@ pub fn tally_disagreements(context: &PieceContext, config: &EvalConfig) -> BTree
     if count < 2 {
         return tallies;
     }
-    let offered = offered_frames(&context.analysis, context.piece, context.top.len(), config);
+    let (analysis, frames) = (&context.analysis, context.top.len());
+    let joint = offered_frames(analysis, context.piece, frames, config);
+    let by_layer = layer_frames(analysis, context.piece, frames, config);
     let pairs = (0..count).flat_map(|first| (first + 1..count).map(move |second| (first, second)));
     for pair in pairs {
-        let scanned = scan_pair(context, pair, &offered, config);
+        let scanned = scan_pair(context, pair, (&joint, &by_layer), config);
         for (_, (class, ..), outcome) in &scanned {
-            add_outcome(tallies.entry(class.name().to_string()).or_default(), outcome);
+            let tally = tallies.entry(class.name().to_string()).or_default();
+            tally.layer = class.layer().name().to_string();
+            add_outcome(tally, outcome);
         }
         let records: Vec<_> = scanned.into_iter().map(|(frame, record, _)| (frame, record)).collect();
         add_examples(context, &records, &mut tallies);
@@ -46,7 +55,7 @@ pub fn tally_disagreements(context: &PieceContext, config: &EvalConfig) -> BTree
 fn scan_pair(
     context: &PieceContext,
     (first, second): (usize, usize),
-    offered: &[Vec<Label>],
+    (joint, by_layer): FrameOffers,
     config: &EvalConfig,
 ) -> Vec<(usize, DisagreementFrame, Outcome)> {
     let analyses = &context.piece.analyses;
@@ -58,17 +67,18 @@ fn scan_pair(
         if is_rn_match(&a, &b) {
             continue;
         }
-        let top = context.top[frame];
-        let is_offered = |label: &Label| offered[frame].iter().any(|o| is_rn_match(o, label));
+        let (top, class) = (context.top[frame], classify_disagreement(&a, &b));
+        let layer = class.layer();
+        let is_offered = |label: &Label| layer.is_offered((&joint[frame], &by_layer[frame]), label);
         let missing = [(first, a), (second, b)].into_iter().filter(|(_, label)| !is_offered(label));
         let outcome = Outcome {
             top_matches_either: top.is_some_and(|t| is_rn_match(&t, &a) || is_rn_match(&t, &b)),
             both_offered: is_offered(&a) && is_offered(&b),
             missing: missing
-                .map(|(analyst, label)| missing_reason(context, (analyst, frame), &label, config))
+                .map(|(analyst, label)| missing_reason(context, (analyst, frame), (layer, &label), config))
                 .collect(),
         };
-        scanned.push((frame, (classify_disagreement(&a, &b), a, b, top), outcome));
+        scanned.push((frame, (class, a, b, top), outcome));
     }
     scanned
 }
@@ -81,10 +91,10 @@ fn add_outcome(tally: &mut ClassTally, outcome: &Outcome) {
         match *reason {
             MissingReason::Unproducible => tally.missing_unproducible += 1,
             MissingReason::OutsideBeam(absence) => tally.add_absence(absence),
-            MissingReason::BelowCutoff { rank, gap } => {
+            MissingReason::BelowCutoff(place) => {
                 tally.missing_below_cutoff += 1;
-                tally.below_cutoff_rank += rank as u64;
-                tally.below_cutoff_gap += gap as f64;
+                tally.below_cutoff_rank += place.rank as u64;
+                tally.below_cutoff_gap += place.shortfall as f64;
             }
         }
     }

@@ -7,11 +7,14 @@
 pub mod beam_absence;
 pub mod beam_diversity;
 pub mod chord_relation;
+pub mod class_layer;
 pub mod disagreement_class;
 pub mod error_kind;
 pub mod frame_runs;
 pub mod key_dependence;
 pub mod key_relation;
+pub mod layer_producibility;
+pub mod layer_rank;
 pub mod missing_reading;
 pub mod monophony;
 pub mod piece_context;

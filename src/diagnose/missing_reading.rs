@@ -1,11 +1,12 @@
-//! Explains why the engine does not offer an analyst's reading.
+//! Explains why the engine does not offer an analyst's reading of one layer:
+//! the key, the chord or the whole reading.
 
 use super::beam_absence::{Absence, find_pruning};
+use super::class_layer::ClassLayer;
+use super::layer_rank::{LayerRank, rank_in_beam};
 use super::piece_context::PieceContext;
-use crate::bench::metrics::is_rn_match;
 use crate::bench::runner::{EvalConfig, lagged_beam, lagged_slice};
-use crate::engine::history::segment_at;
-use crate::engine::model::KeyHypothesisId;
+use crate::engine::candidate_cut::CandidateCut;
 use crate::engine::ranking::Ranking;
 use crate::theory::label::Label;
 
@@ -13,39 +14,87 @@ use crate::theory::label::Label;
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum MissingReason {
     Unproducible,
-    /// The best hypothesis in the beam that holds the reading has this rank (1 = best)
-    /// and lies this far below the best hypothesis.
-    BelowCutoff {
-        rank: usize,
-        gap: f32,
-    },
+    /// A hypothesis in the beam holds the reading, at this place among the beam's distinct readings.
+    BelowCutoff(LayerRank),
     OutsideBeam(Absence),
 }
 
-/// Looks for the reading in the whole beam from which readings are offered,
-/// and otherwise asks whether the engine could produce it at all.
+/// Looks for the layer's reading in the whole beam from which readings are offered,
+/// and otherwise asks whether the engine could produce it at all, and how the search lost it.
 pub fn missing_reason(
     context: &PieceContext,
     (analyst, frame): (usize, usize),
-    label: &Label,
+    (layer, label): (ClassLayer, &Label),
     config: &EvalConfig,
 ) -> MissingReason {
     let (analysis, slices) = (&context.analysis, &context.piece.slices);
     let at = context.frame_slices[frame];
     let beam = lagged_beam(analysis, slices, at, config.offer_lag).unwrap_or(Ranking::EMPTY);
-    let best = beam.first().map_or(0.0, |hypothesis| analysis.layers.score(hypothesis));
-    let holds = |hypothesis: KeyHypothesisId| {
-        segment_at(analysis, hypothesis, at).is_some_and(|s| is_rn_match(&s.label(), label))
-    };
-    match beam.iter().position(holds) {
-        Some(rank) => {
-            MissingReason::BelowCutoff { rank: rank + 1, gap: best - analysis.layers.score(beam.get(rank)) }
-        }
-        None if context.gaps[analyst][frame].is_some() => MissingReason::Unproducible,
+    match rank_in_beam(analysis, beam, at, (layer, label)) {
+        Some(rank) => MissingReason::BelowCutoff(rank),
+        None if context.gaps[analyst][frame].of(layer).is_some() => MissingReason::Unproducible,
         None => {
             let until = lagged_slice(slices, at, config.offer_lag);
-            let pruning = find_pruning(analysis, slices, (at, until), label);
-            MissingReason::OutsideBeam(pruning.unwrap_or(Absence::NeverHeld))
+            let pruning = find_pruning(analysis, slices, (at, until), |held| layer.is_same(held, label));
+            let cut = context.analysis.candidate_cuts.get(at);
+            MissingReason::OutsideBeam(pruning.unwrap_or_else(|| unheld_absence(cut, (layer, label))))
         }
+    }
+}
+
+/// Tells a reading that no hypothesis held and that the limit on candidates dropped at the frame's slice,
+/// as `cut` records it, from one that it did not drop there.
+fn unheld_absence(cut: Option<&CandidateCut>, (layer, label): (ClassLayer, &Label)) -> Absence {
+    if cut.is_some_and(|cut| cut.drops(|reading| layer.is_proposal_of(label, reading))) {
+        Absence::CutAtProposal
+    } else {
+        Absence::NeverHeld
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::model::{Function, Reading};
+    use crate::pitch::tpc_from_name;
+    use crate::theory::chord::{Chord, Quality};
+    use crate::theory::key::Key;
+
+    fn reading(key: &str, root: &str) -> Reading {
+        let chord = Chord::new(tpc_from_name(root).unwrap(), Quality::Major);
+        Reading { chord, function: Function::diatonic(Key::parse(key, "major").unwrap()) }
+    }
+
+    fn label(key: &str, root: &str) -> Label {
+        let reading = reading(key, root);
+        Label::new(reading.function.key, None, reading.chord, reading.chord.root)
+    }
+
+    /// A cut that kept V in C and dropped I in G.
+    fn cut() -> CandidateCut {
+        CandidateCut { kept: vec![reading("C", "G")], dropped: vec![reading("G", "G")] }
+    }
+
+    #[test]
+    fn a_key_only_dropped_readings_hold_was_cut_at_proposal() {
+        let absence = unheld_absence(Some(&cut()), (ClassLayer::Key, &label("G", "D")));
+        assert_eq!(absence, Absence::CutAtProposal);
+    }
+
+    #[test]
+    fn a_chord_that_a_kept_reading_holds_was_never_held_rather_than_cut() {
+        let absence = unheld_absence(Some(&cut()), (ClassLayer::Chord, &label("G", "G")));
+        assert_eq!(absence, Absence::NeverHeld);
+    }
+
+    #[test]
+    fn a_whole_reading_that_was_dropped_was_cut_at_proposal() {
+        let absence = unheld_absence(Some(&cut()), (ClassLayer::Joint, &label("G", "G")));
+        assert_eq!(absence, Absence::CutAtProposal);
+    }
+
+    #[test]
+    fn a_reading_without_a_recorded_cut_was_never_held() {
+        assert_eq!(unheld_absence(None, (ClassLayer::Joint, &label("G", "G"))), Absence::NeverHeld);
     }
 }

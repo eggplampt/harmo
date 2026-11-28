@@ -33,7 +33,7 @@ These figures come from `diagnose` on `tune` and `agreement-tune`. Every frame t
 Each figure is the percentage of the set's frames lost to that group of errors. RN is the share right, so a row adds up to 100 without the RN eq column, which is the share right under the equivalents measure.
 ";
 
-pub fn render_errors(sets: &[SetDiagnosis], offer_count: usize) -> String {
+pub fn render_errors(sets: &[SetDiagnosis]) -> String {
     let ordered = ordered(sets);
     let top_level: Vec<&SetDiagnosis> = sets.iter().filter(|s| !s.name.starts_with("tune-")).collect();
     let mut sections = vec![format!("{INTRODUCTION}\n{}", groups_table(&ordered))];
@@ -43,7 +43,7 @@ pub fn render_errors(sets: &[SetDiagnosis], offer_count: usize) -> String {
     sections.push(render_disagreements(&top_level));
     sections.push(render_key_dependence(&ordered));
     sections.push(render_spans(&top_level));
-    sections.push(render_beam(&ordered, offer_count));
+    sections.push(render_beam(&ordered));
     sections.push(render_examples(&top_level));
     sections.join("\n")
 }

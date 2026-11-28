@@ -27,6 +27,9 @@ pub enum Gap {
     /// The vocabulary allows the reading, but no rule proposes the chord,
     /// or no rule proposes the key, on any of the label's slices.
     NotProposed,
+    /// No rule proposes the key on any of the label's slices.
+    /// Only the key alone is checked for this; the whole label counts it as `NotProposed`.
+    KeyNotProposed,
 }
 
 impl Gap {
@@ -39,6 +42,7 @@ impl Gap {
             Gap::AppliedNonDominant => "non-dominant applied function",
             Gap::AppliedTargetMissing => "target cannot be tonicized",
             Gap::NotProposed => "chord not proposed from the notes",
+            Gap::KeyNotProposed => "key not proposed from the notes",
         }
     }
 }

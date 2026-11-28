@@ -43,12 +43,13 @@ pub fn print_detail(set: &SetDiagnosis) {
     let beam = &set.beam;
     let per_slice = |sum: u64| sum as f64 / beam.slices.max(1) as f64;
     println!(
-        "\nbeam diversity per slice: {:.1} hypotheses, {:.1} distinct readings, {:.1} distinct chord-and-key pairs; \
-         {:.1} distinct readings among the leading --offer-count hypotheses",
-        per_slice(beam.hypotheses),
+        "\nbeam diversity per slice: {:.1} distinct readings, {:.1} distinct chord-and-key pairs, \
+         {:.1} distinct keys, {:.1} distinct chords; {:.1} chord hypotheses kept",
         per_slice(beam.readings),
         per_slice(beam.chord_keys),
-        per_slice(beam.leading_readings)
+        per_slice(beam.keys),
+        per_slice(beam.chords),
+        per_slice(beam.chord_hypotheses)
     );
     print_examples(set);
 }

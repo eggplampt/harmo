@@ -17,7 +17,6 @@ const LEFT_OUT: &str = "## What this document leaves out
 
 /// Renders every section, the most important first.
 pub fn render(record: &ResultsRecord) -> String {
-    let offer_count = record.header.settings.get("offer_count").copied().unwrap_or(0.0);
     let sections = [
         render_header(&record.header),
         render_test(&record.accuracy),
@@ -25,7 +24,7 @@ pub fn render(record: &ResultsRecord) -> String {
         render_equivalents(&record.accuracy),
         render_agreement(&record.accuracy),
         render_offer_delays(&record.accuracy),
-        render_errors(&record.diagnoses, offer_count as usize),
+        render_errors(&record.diagnoses),
         LEFT_OUT.to_string(),
     ];
     sections.join("\n")

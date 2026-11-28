@@ -51,7 +51,7 @@ pub fn diagnose_pieces(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConf
             sets: piece.sets.clone(),
             errors: tally_errors(&context),
             disagreements: tally_disagreements(&context, config),
-            beam: tally_beam(&context.analysis, config.offer_count),
+            beam: tally_beam(&context.analysis),
             key_dependence: tally_key_dependence(context.main_frames(), &context.top),
         }
     };

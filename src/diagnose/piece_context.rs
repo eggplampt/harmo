@@ -1,7 +1,7 @@
 //! Everything known about one piece once the engine has run on it, laid out frame by frame.
 
 use super::frame_runs::key_run_lengths;
-use super::producibility::{Gap, find_gap};
+use super::layer_producibility::{LayerGaps, find_layer_gaps};
 use crate::bench::frames::{FRAME, frame_slices, label_runs};
 use crate::bench::metrics::is_rn_match;
 use crate::bench::runner::{BenchPiece, EvalConfig, top_frames};
@@ -21,8 +21,8 @@ pub struct PieceContext<'a> {
     pub top: Vec<Option<Label>>,
     /// The slice sounding at each frame.
     pub frame_slices: Vec<usize>,
-    /// For each analyst, why the engine cannot produce the analyst's label at each frame.
-    pub gaps: Vec<Vec<Option<Gap>>>,
+    /// For each analyst, why the engine cannot produce each layer of the analyst's label at each frame.
+    pub gaps: Vec<Vec<LayerGaps>>,
     /// The length in frames of the run over which the main analyst's key and the engine's stay the same.
     pub key_runs: Vec<usize>,
     pub sustained_frames: usize,
@@ -82,14 +82,14 @@ fn frame_gaps(
     rules: &RuleSet,
     slice_of: &[usize],
     frames: &[Option<Label>],
-) -> Vec<Option<Gap>> {
-    let mut gaps = vec![None; frames.len()];
+) -> Vec<LayerGaps> {
+    let mut gaps = vec![LayerGaps::default(); frames.len()];
     for (start, end) in label_runs(frames) {
         let Some(label) = &frames[start] else {
             continue;
         };
         let slices = piece.slices.get(slice_of[start]..=slice_of[end - 1]).unwrap_or(&[]);
-        gaps[start..end].fill(find_gap(rules, label, slices));
+        gaps[start..end].fill(find_layer_gaps(rules, label, slices));
     }
     gaps
 }

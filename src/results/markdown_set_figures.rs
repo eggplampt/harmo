@@ -45,7 +45,7 @@ pub fn render_key_dependence(sets: &[&SetDiagnosis]) -> String {
     )
 }
 
-pub fn render_beam(sets: &[&SetDiagnosis], offer_count: usize) -> String {
+pub fn render_beam(sets: &[&SetDiagnosis]) -> String {
     let row = |set: &&SetDiagnosis| {
         let bars = set.bars.max(1) as f64;
         let beam = &set.beam;
@@ -54,24 +54,27 @@ pub fn render_beam(sets: &[&SetDiagnosis], offer_count: usize) -> String {
             row_name(&set.name),
             format!("{:.2}", set.expert_changes as f64 / bars),
             format!("{:.2}", set.engine_changes as f64 / bars),
-            per_slice(beam.hypotheses),
             per_slice(beam.readings),
             per_slice(beam.chord_keys),
-            per_slice(beam.leading_readings),
+            per_slice(beam.keys),
+            per_slice(beam.chords),
+            per_slice(beam.chord_hypotheses),
         ]
     };
-    let leading = format!("distinct readings among the best {offer_count}");
     let header = [
         "set",
         "expert changes per bar",
         "engine changes per bar",
-        "hypotheses",
         "distinct readings",
         "distinct chord-and-key pairs",
-        &leading,
+        "distinct keys",
+        "distinct chords",
+        "chord hypotheses kept",
     ];
     format!(
-        "### Chord changes and the beam\n\nThe first two columns give how often the expert's and the engine's labels change, per bar. The rest describe the beam, the set of hypotheses the engine keeps after each slice, as averages per slice: how many hypotheses it holds, how many distinct readings and distinct chord-and-key pairs they amount to, and how many distinct readings the best few hold, from which the offered readings are drawn.\n\n{}",
+        "### Chord changes and the beam\n\n{BEAM_INTRODUCTION}\n\n{}",
         table(&header, &sets.iter().map(row).collect::<Vec<_>>())
     )
 }
+
+const BEAM_INTRODUCTION: &str = "The first two columns give how often the expert's and the engine's labels change, per bar. The rest describe the beam, the set of hypotheses the engine keeps after each slice, as averages per slice. The hypotheses' readings of the slice amount to so many distinct readings (key and Roman numeral), distinct pairs of chord and key, distinct keys, and distinct chords (root, quality and inversion, whatever the key); keys and chords are offered from these one layer at a time. The last column is how many chord hypotheses the beam keeps, which the limit on chord hypotheses caps. Several hypotheses can read one chord hypothesis, each in its own key.";
