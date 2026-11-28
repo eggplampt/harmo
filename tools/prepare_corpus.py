@@ -9,7 +9,8 @@ This script is the only part of the project that uses Python. It runs once, offl
   plus the AugmentedNet submodules that hold the HaydnSun, TAVERN and BPS scores.
 - data/scores/: scores converted to MusicXML.
 - data/groundtruth/<piece>/<analyst>.json: one harmony list per analysis file.
-- data/manifest.json: every piece with its score, its analyses and the benchmark sets it belongs to.
+- data/manifest.json: every piece with its score, its analyses and the benchmark sets it belongs to,
+  and the analysis files that carry cadence labels or phrase endings (see prepare_corpus_cadences.py).
 
 Usage: uv run tools/prepare_corpus.py [--jobs N] [--data DIR] [--manifest PATH] [--no-corrections]
 
@@ -28,7 +29,17 @@ import unicodedata
 from pathlib import Path
 
 import prepare_corpus_anet
+import prepare_corpus_cadences
 from prepare_corpus_anet import discover_anet_pieces, load_anet_module
+from prepare_corpus_cadences import (
+    attach_dcml_cadences,
+    dcml_table,
+    fetch_dcml_sources,
+    has_labels,
+    mark_phrase_ends,
+    phrase_end_rule,
+    phrase_marks,
+)
 
 SOURCES = {
     "When-in-Rome": (
@@ -191,6 +202,7 @@ def main():
         parser.error("--no-corrections needs --data, so that data/ keeps the corrected labels")
     use_data_directory(args.data.resolve(), not args.no_corrections)
     fetch_sources()
+    fetch_dcml_sources()
     wir_pieces = discover_pieces()
     attach_anet_splits(wir_pieces)
     anet_pieces = discover_anet_pieces()
@@ -217,6 +229,7 @@ def use_data_directory(path, apply_corrections=True):
     DATA = path
     APPLY_CORRECTIONS = apply_corrections
     prepare_corpus_anet.use_data_directory(path)
+    prepare_corpus_cadences.use_data_directory(path)
 
 
 def fetch_sources():
@@ -338,20 +351,53 @@ def anet_match_key(module, anet_id, duples):
 
 def convert_piece(piece):
     analyses = {}
+    cadences = {}
     for analyst, analysis_file in piece.pop("analysis_files").items():
         corrections, shifts, span = corrections_of((piece["id"], analyst))
-        try:
-            harmonies = extract_harmonies(DATA / analysis_file, corrections)
-        except Exception as error:  # noqa: BLE001 - malformed files are reported and skipped.
-            print(f"skipping {analysis_file}: {error}")
+        target = convert_analysis(piece, analyst, analysis_file, (corrections, shifts, span))
+        if target is None:
             continue
-        shift_measures(harmonies, shifts)
-        exclude_span(harmonies, span)
-        target = DATA / "groundtruth" / piece["id"] / f"{analyst}.json"
-        write_if_changed(target, json.dumps({"source": analysis_file, "harmonies": harmonies}))
-        analyses[analyst] = str(target.relative_to(DATA))
+        analyses[analyst] = target
+        if has_labels(json.loads((DATA / target).read_text())["harmonies"]):
+            cadences[analyst] = target
     piece["analyses"] = analyses
+    dcml = dcml_conversion(piece)
+    if dcml is not None:
+        target = convert_analysis(piece, "DCML", dcml, ([], [], None))
+        if target is not None:
+            cadences["DCML"] = target
+    if cadences:
+        piece["cadences"] = cadences
     return piece
+
+
+def convert_analysis(piece, analyst, analysis_file, corrections):
+    """Writes one analysis as JSON, with its cadence labels and phrase endings,
+    and returns its path within the data directory, or None if it cannot be read."""
+    text_corrections, shifts, span = corrections
+    try:
+        harmonies = extract_harmonies(DATA / analysis_file, text_corrections, phrase_end_rule(piece))
+    except Exception as error:  # noqa: BLE001 - malformed files are reported and skipped.
+        print(f"skipping {analysis_file}: {error}")
+        return None
+    table = dcml_table(DATA / analysis_file)
+    if table is not None:
+        unplaced = attach_dcml_cadences(harmonies, table)
+        if unplaced:
+            print(f"{analysis_file}: {unplaced} cadences of {table.name} found no harmony")
+    shift_measures(harmonies, shifts)
+    exclude_span(harmonies, span)
+    target = DATA / "groundtruth" / piece["id"] / f"{analyst}.json"
+    write_if_changed(target, json.dumps({"source": analysis_file, "harmonies": harmonies}))
+    return str(target.relative_to(DATA))
+
+
+def dcml_conversion(piece):
+    """Returns When in Rome's conversion of a DCML table for a BPS piece, whose benchmark analysis is another's."""
+    if not any(name.endswith("-bps") for name in piece["sets"]):
+        return None
+    path = DATA / "sources" / "When-in-Rome" / "Corpus" / piece["wir_path"] / "analysis_DCML.txt"
+    return str(path.relative_to(DATA)) if path.exists() else None
 
 
 def corrections_of(key):
@@ -394,7 +440,9 @@ def analyst_name(analysis_file):
     return "main" if stem == "analysis" else stem.removeprefix("analysis_")
 
 
-def extract_harmonies(path, corrections=()):
+def extract_harmonies(path, corrections=(), phrase_rule=None):
+    """Reads an analysis's Roman numerals as harmony records, marking phrase endings by `phrase_rule`
+    (see `phrase_end_rule`), or none when it is None."""
     import music21
 
     text = path.read_text(encoding="utf-8-sig")
@@ -409,11 +457,15 @@ def extract_harmonies(path, corrections=()):
         # Some files count the beats of 3/8 in eighth notes, which music21 reads only from "slow 3/8".
         slow_text = EIGHTH_NOTE_METER.sub(r"\1slow \2", text)
         score = music21.converter.parse(slow_text, format="romantext", forceSource=True)
-    return [
-        harmony_record(measure, rn, underlying_chord(rn))
-        for measure in score.parts[0].getElementsByClass("Measure")
-        for rn in measure.getElementsByClass("RomanNumeral")
-    ]
+    harmonies = []
+    marked = []
+    for measure in score.parts[0].getElementsByClass("Measure"):
+        rns = list(measure.getElementsByClass("RomanNumeral"))
+        marked += [len(harmonies) + index for index in phrase_marks(measure, rns)]
+        harmonies += [harmony_record(measure, rn, underlying_chord(rn)) for rn in rns]
+    if phrase_rule is not None:
+        mark_phrase_ends(harmonies, marked, phrase_rule)
+    return harmonies
 
 
 def underlying_chord(rn):
