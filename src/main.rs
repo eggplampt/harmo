@@ -4,7 +4,7 @@ use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
-use harmo::bench::{bootstrap, bootstrap_coverage};
+use harmo::bench::{bootstrap, bootstrap_coverage, cadence_summary};
 use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
 use harmo::diagnose::report_text::print_report;
@@ -21,7 +21,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
-  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N]
+  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences]
   harmo diagnose [--set NAME]... [--json] [--limit N]
   harmo results [--out FILE] [--limit N] [--uncorrected-data DIR]
   harmo sweep <sweep.json> [--limit N]
@@ -93,6 +93,9 @@ fn bench(args: &Args) -> Result<(), String> {
     }
     report::print_agreement(&sets_summary);
     report::print_listener(&sets_summary);
+    if config.measure_cadences {
+        cadence_summary::print_cadences(&cadence_summary::summarize_cadences(&results));
+    }
     if let Some(previous) = &previous {
         println!();
         bootstrap_coverage::print_coverage_intervals(&sets_summary, &results, previous);
@@ -137,7 +140,12 @@ fn diagnose(args: &Args) -> Result<(), String> {
 fn results(args: &Args) -> Result<(), String> {
     let started = Instant::now();
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = EvalConfig { measure_offer_delays: true, measure_calibration: true, ..eval_config(args)? };
+    let config = EvalConfig {
+        measure_offer_delays: true,
+        measure_calibration: true,
+        measure_cadences: true,
+        ..eval_config(args)?
+    };
     let names = |names: &[&str]| names.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     let bench_sets = expand_sets(&names(&["test", "agreement", "tune", "agreement-tune"]), &[]);
     let diagnose_sets = expand_sets(&names(&["tune", "agreement-tune"]), &[]);
@@ -147,6 +155,7 @@ fn results(args: &Args) -> Result<(), String> {
     let bench_seconds = bench_started.elapsed().as_secs_f64();
     let accuracy = report::summarize(&results, &bench_sets).into_iter().filter(|s| s.name != "all").collect();
     let runtime = set_runtimes(&results, &RUNTIME_SETS);
+    let cadences = cadence_summary::summarize_cadences(&results);
     let comparisons_started = Instant::now();
     let unlimited = evaluate_sets(&pieces, &rules, &without_chord_limit(&config), &bench_sets);
     let test_sets = expand_sets(&names(&["test"]), &[]);
@@ -177,7 +186,7 @@ fn results(args: &Args) -> Result<(), String> {
     let path = args.value("out").unwrap_or("RESULTS.md");
     std::fs::write(
         path,
-        render(&ResultsRecord { header, accuracy, runtime, diagnoses, unlimited, uncorrected }),
+        render(&ResultsRecord { header, accuracy, runtime, diagnoses, unlimited, uncorrected, cadences }),
     )
     .map_err(|e| format!("{path}: {e}"))?;
     println!("wrote {path} in {:.1}s", started.elapsed().as_secs_f64());
@@ -293,6 +302,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         numeral_offer_margin: number("numeral-offer-margin", defaults.numeral_offer_margin as f64)? as f32,
         interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
         measure_calibration: false,
+        measure_cadences: args.has("cadences"),
     })
 }
 

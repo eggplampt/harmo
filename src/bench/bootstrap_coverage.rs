@@ -145,6 +145,7 @@ mod tests {
             stability: Default::default(),
             calibration: None,
             interpretive_spans: None,
+            cadences: None,
             timing: Default::default(),
         }
     }

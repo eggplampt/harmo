@@ -11,6 +11,9 @@ pub struct ManifestPiece {
     pub sets: Vec<String>,
     /// Ground-truth files by analyst; "main" is the corpus's primary analysis.
     pub analyses: BTreeMap<String, String>,
+    /// The analysis files that carry cadence labels or phrase endings, by analyst.
+    #[serde(default)]
+    pub cadences: BTreeMap<String, String>,
 }
 
 pub struct Manifest {

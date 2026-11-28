@@ -1,6 +1,7 @@
 //! The data behind a results document: the run's circumstances and the summaries it produced.
 
 use super::set_runtime::SetRuntime;
+use crate::bench::cadence_summary::CadenceGroup;
 use crate::bench::report::SetRecord;
 use crate::diagnose::summary::SetDiagnosis;
 use std::collections::BTreeMap;
@@ -17,6 +18,8 @@ pub struct ResultsRecord {
     pub unlimited: Evaluation,
     /// The evaluation of the test split on its labels as published, without corrections, when it was run.
     pub uncorrected: Option<Evaluation>,
+    /// The cadences detected in the main evaluation, compared with the labels, by corpus.
+    pub cadences: Vec<CadenceGroup>,
 }
 
 /// The figures of an evaluation run beside the main one, with other settings or data.

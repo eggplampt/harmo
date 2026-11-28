@@ -8,6 +8,7 @@ mod markdown_accuracy_further;
 mod markdown_agreement;
 mod markdown_agreement_compact;
 mod markdown_blocks;
+mod markdown_cadences;
 mod markdown_calibration;
 mod markdown_chord_limit;
 mod markdown_corrections;

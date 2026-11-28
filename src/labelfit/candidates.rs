@@ -235,6 +235,8 @@ mod tests {
             measure: bar as i64 + 2,
             measure_suffix: String::new(),
             pitches: triad(root).to_vec(),
+            cadence: None,
+            is_phrase_end: false,
         };
         let harmonies: Vec<PlacedHarmony> = PROGRESSION.iter().enumerate().map(harmony).collect();
         PieceFit::new(("piece".into(), "main".into(), vec![]), &score, &harmonies)

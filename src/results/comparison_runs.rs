@@ -20,7 +20,12 @@ pub fn evaluate_sets(
     config: &EvalConfig,
     sets: &[String],
 ) -> Evaluation {
-    let config = EvalConfig { measure_offer_delays: false, measure_calibration: false, ..config.clone() };
+    let config = EvalConfig {
+        measure_offer_delays: false,
+        measure_calibration: false,
+        measure_cadences: false,
+        ..config.clone()
+    };
     let results = evaluate(pieces, rules, &config);
     Evaluation { accuracy: report::summarize(&results, sets), runtime: set_runtimes(&results, &RUNTIME_SETS) }
 }

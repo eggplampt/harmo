@@ -1,5 +1,7 @@
 //! Loads benchmark pieces once and evaluates rule sets on them in parallel.
 
+use super::cadence_labels::{CadenceLabels, load_cadence_labels};
+use super::cadence_match::{PieceCadences, count_cadences};
 use super::calibration::{Calibration, calibration};
 use super::equivalence::{ExpertEquivalents, ExpertView, FrameSounds};
 use super::frames::{FRAME, frame_labels, frame_slices};
@@ -12,6 +14,7 @@ use super::metrics::{Accuracy, Agreement, EquivalentMatches};
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::revision_window::revision_window;
 use super::stability::{Stability, StabilitySources, stability};
+use crate::cadence::reader::{cadences_now, cadences_top};
 use crate::engine::history::segment_at;
 use crate::engine::model::{Function, KeyHypothesisId};
 use crate::engine::path::segments_of;
@@ -38,6 +41,8 @@ pub struct BenchPiece {
     pub sounds: FrameSounds,
     /// What each analysis implies about equivalent labels, in the order of `analyses`.
     pub equivalents: Vec<ExpertEquivalents>,
+    /// The piece's labeled cadences or phrase endings, if it has any.
+    pub cadence_labels: Option<CadenceLabels>,
 }
 
 impl BenchPiece {
@@ -82,6 +87,9 @@ pub struct EvalConfig {
     /// (see `calibration`), and how many spans would be marked open at several margins
     /// (see `interpretive_spans`).
     pub measure_calibration: bool,
+    /// Whether to detect cadences in the key layer's readings and compare them with the labels
+    /// (see `cadence_match`).
+    pub measure_cadences: bool,
 }
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -105,6 +113,7 @@ impl Default for EvalConfig {
             numeral_offer_margin: 1.75,
             interpretive_margin: 1.0,
             measure_calibration: false,
+            measure_cadences: false,
         }
     }
 }
@@ -130,6 +139,9 @@ pub struct PieceResult {
     /// How many spans of the top reading would be marked open at each margin, when measured.
     #[serde(skip)]
     pub interpretive_spans: Option<InterpretiveSpans>,
+    /// The cadences detected and how they compare with the labels, when measured.
+    #[serde(skip)]
+    pub cadences: Option<PieceCadences>,
     pub timing: Timing,
 }
 
@@ -176,6 +188,7 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
     if analyses.first().is_none_or(|(analyst, _)| analyst != "main") {
         return Err("no main analysis".into());
     }
+    let cadence_labels = load_cadence_labels(&manifest.root, entry, &score)?;
     let slices = slice_score(&score);
     let sounds = FrameSounds::new(&slices, &frame_slices(&slices, analyses[0].1.len()));
     let equivalents = analyses.iter().map(|(_, labels)| ExpertEquivalents::new(labels, &sounds)).collect();
@@ -187,6 +200,7 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
         analyses,
         sounds,
         equivalents,
+        cadence_labels,
     })
 }
 
@@ -237,7 +251,21 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         interpretive_spans: config
             .measure_calibration
             .then(|| interpretive_spans(&analysis, &piece.slices, config)),
+        cadences: config.measure_cadences.then(|| piece_cadences(&analysis, piece, config)),
         timing,
+    }
+}
+
+/// Detects the cadences of the readings held at each moment and of the top reading,
+/// and compares them with the piece's labels.
+fn piece_cadences(analysis: &Analysis, piece: &BenchPiece, config: &EvalConfig) -> PieceCadences {
+    let labels = piece.cadence_labels.as_ref();
+    let count = |cadences: &[crate::cadence::Cadence]| count_cadences(labels, cadences, &piece.slices);
+    PieceCadences {
+        bars: piece.measures.len() as u64,
+        source: labels.map(|l| l.source),
+        now: count(&cadences_now(analysis, &piece.slices, config.offer_lag)),
+        top: count(&cadences_top(analysis, &piece.slices, config.offer_lag)),
     }
 }
 

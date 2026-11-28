@@ -27,6 +27,12 @@ struct Harmony {
     /// Why the harmony is left out of the benchmark, when the label is known to be wrong.
     #[serde(default)]
     excluded: Option<String>,
+    /// The type of the cadence that arrives on the harmony, as DCML abbreviates it, if one does.
+    #[serde(default)]
+    cadence: Option<String>,
+    /// Whether the analysis ends a phrase on the harmony.
+    #[serde(default)]
+    phrase_end: bool,
 }
 
 #[derive(Deserialize)]
@@ -52,6 +58,10 @@ pub struct PlacedHarmony {
     pub measure_suffix: String,
     /// The spelled pitches of the chord the label stands for, including added tones.
     pub pitches: Vec<Tpc>,
+    /// The type of the cadence that arrives on the harmony, as DCML abbreviates it, if one does.
+    pub cadence: Option<String>,
+    /// Whether the analysis ends a phrase on the harmony.
+    pub is_phrase_end: bool,
 }
 
 /// Loads a ground-truth file and returns its labels in time order.
@@ -80,6 +90,8 @@ pub fn load_harmonies(path: &Path, score: &Score) -> Result<Vec<PlacedHarmony>, 
             measure: harmony.measure,
             measure_suffix: harmony.measure_suffix.clone(),
             pitches: harmony.pitches.iter().filter_map(|p| tpc_from_name(p)).collect(),
+            cadence: harmony.cadence.clone(),
+            is_phrase_end: harmony.phrase_end,
         })
     };
     let mut harmonies: Vec<PlacedHarmony> = file.harmonies.iter().zip(located).filter_map(place).collect();

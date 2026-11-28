@@ -54,6 +54,7 @@ mod tests {
             stability: Default::default(),
             calibration: None,
             interpretive_spans: None,
+            cadences: None,
             timing: Timing { search_parts, chord_hypotheses: 6, ..Timing::default() },
         }
     }

@@ -2,6 +2,7 @@
 
 use super::markdown_accuracy::render_accuracy;
 use super::markdown_agreement::render_agreement;
+use super::markdown_cadences::render_cadences;
 use super::markdown_details::render_details;
 use super::markdown_errors::render_errors;
 use super::markdown_header::render_header;
@@ -27,6 +28,7 @@ pub fn render(record: &ResultsRecord) -> String {
         render_accuracy(&record.accuracy, uncorrected),
         render_agreement(&record.accuracy),
         render_listener(&record.accuracy, margins),
+        render_cadences(&record.cadences),
         render_errors(&record.diagnoses),
         render_details(record),
         LEFT_OUT.to_string(),

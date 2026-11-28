@@ -169,6 +169,7 @@ fn document() -> String {
         diagnoses,
         unlimited: Evaluation { accuracy: vec![], runtime: vec![] },
         uncorrected: None,
+        cadences: vec![],
     })
 }
 
@@ -183,7 +184,21 @@ fn document_with_comparisons() -> String {
     let Evaluation { accuracy, runtime } = evaluation();
     let unlimited = evaluation();
     let uncorrected = Some(Evaluation { accuracy: vec![set_record("anet-test-wir", None)], runtime: vec![] });
-    render(&ResultsRecord { header: header(), accuracy, runtime, diagnoses: vec![], unlimited, uncorrected })
+    render(&ResultsRecord {
+        header: header(),
+        accuracy,
+        runtime,
+        diagnoses: vec![],
+        unlimited,
+        uncorrected,
+        cadences: vec![],
+    })
+}
+
+#[test]
+fn renders_the_cadence_section_after_the_listener() {
+    let text = document();
+    assert!(text.find("## Cadences").is_some_and(|at| at > text.find("## The listener").unwrap()));
 }
 
 #[test]
