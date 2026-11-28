@@ -33,27 +33,56 @@ fn piece(labels: impl Fn(&Analysis, &BenchPiece) -> Vec<Option<Label>>) -> (Anal
     (analysis, piece)
 }
 
+fn summary(analysis: &Analysis, piece: &BenchPiece, layer: usize) -> DelaySummary {
+    offer_delays(analysis, piece, &EvalConfig::default())[layer].summary(DELAY_LAYERS[layer].0)
+}
+
 fn rn_summary(analysis: &Analysis, piece: &BenchPiece) -> DelaySummary {
-    offer_delays(analysis, piece, &EvalConfig::default())[0].summary("rn")
+    summary(analysis, piece, 0)
 }
 
-#[test]
-fn readings_the_beam_holds_at_once_are_offered_within_a_beat() {
-    let lag_zero = EvalConfig { offer_lag: 0.0, ..EvalConfig::default() };
-    let (analysis, piece) = piece(|a, p| now_frames(a, p, p.analyses[0].1.len(), &lag_zero));
-    assert_eq!(rn_summary(&analysis, &piece).within_beat, 1.0);
-}
-
-#[test]
-fn a_reading_the_music_never_suggests_is_not_offered() {
-    let remote = Label::new(
+fn remote() -> Label {
+    Label::new(
         Key::parse("F#", "major").unwrap(),
         None,
         Chord::new(tpc_from_name("C#").unwrap(), Quality::Major),
         tpc_from_name("C#").unwrap(),
-    );
-    let (analysis, piece) = piece(|_, p| vec![Some(remote); p.analyses[0].1.len()]);
+    )
+}
+
+fn held_at_once() -> (Analysis, BenchPiece) {
+    let lag_zero = EvalConfig { offer_lag: 0.0, ..EvalConfig::default() };
+    piece(|a, p| now_frames(a, p, p.analyses[0].1.len(), &lag_zero))
+}
+
+#[test]
+fn readings_the_beam_holds_at_once_are_offered_within_a_beat() {
+    let (analysis, piece) = held_at_once();
+    assert_eq!(rn_summary(&analysis, &piece).within_beat, 1.0);
+}
+
+#[test]
+fn keys_the_beam_holds_at_once_are_offered_by_layer_within_a_beat() {
+    let (analysis, piece) = held_at_once();
+    assert_eq!(summary(&analysis, &piece, 1).within_beat, 1.0);
+}
+
+#[test]
+fn chords_the_beam_holds_at_once_are_offered_by_layer_within_a_beat() {
+    let (analysis, piece) = held_at_once();
+    assert_eq!(summary(&analysis, &piece, 2).within_beat, 1.0);
+}
+
+#[test]
+fn a_reading_the_music_never_suggests_is_not_offered() {
+    let (analysis, piece) = piece(|_, p| vec![Some(remote()); p.analyses[0].1.len()]);
     assert_eq!(rn_summary(&analysis, &piece).not_offered, 1.0);
+}
+
+#[test]
+fn a_key_the_music_never_suggests_is_not_offered_by_layer() {
+    let (analysis, piece) = piece(|_, p| vec![Some(remote()); p.analyses[0].1.len()]);
+    assert_eq!(summary(&analysis, &piece, 1).not_offered, 1.0);
 }
 
 #[test]

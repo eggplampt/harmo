@@ -1,0 +1,124 @@
+//! How many spans of the top reading `analyze` would mark as open to interpretation (`?`)
+//! at several offer margins.
+//!
+//! A span is marked when the joint list of readings offered for its first slice
+//! holds a reading other than its own, as `analyze` decides it.
+//! A reading here is the label with the category of the chord in its key.
+
+use super::runner::{EvalConfig, lagged_beam, offered_holders};
+use crate::engine::history::segment_at;
+use crate::engine::model::{Category, KeyHypothesisId};
+use crate::engine::path::{SegmentReading, best_segments};
+use crate::engine::search::Analysis;
+use crate::score::slicing::Slice;
+use crate::theory::label::Label;
+use serde::{Deserialize, Serialize};
+
+/// The offer margins at which spans are counted.
+pub const MARGINS: [f32; 4] = [0.5, 1.0, 2.0, 4.0];
+
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct InterpretiveSpans {
+    pub spans: u64,
+    /// The spans marked at each of `MARGINS`.
+    pub marked: [u64; MARGINS.len()],
+}
+
+impl InterpretiveSpans {
+    pub fn merge(&mut self, other: &InterpretiveSpans) {
+        self.spans += other.spans;
+        (0..MARGINS.len()).for_each(|m| self.marked[m] += other.marked[m]);
+    }
+}
+
+/// Counts the spans of the piece's top reading, and those marked at each margin.
+pub fn interpretive_spans(analysis: &Analysis, slices: &[Slice], config: &EvalConfig) -> InterpretiveSpans {
+    let mut counts = InterpretiveSpans::default();
+    for segment in best_segments(analysis, slices) {
+        counts.spans += 1;
+        for (m, &margin) in MARGINS.iter().enumerate() {
+            let config = EvalConfig { offer_margin: margin, ..config.clone() };
+            counts.marked[m] += is_interpretive(analysis, slices, &segment, &config) as u64;
+        }
+    }
+    counts
+}
+
+/// Reports whether the joint list offered for the segment's first slice holds another reading.
+fn is_interpretive(
+    analysis: &Analysis,
+    slices: &[Slice],
+    segment: &SegmentReading,
+    config: &EvalConfig,
+) -> bool {
+    let at = segment.slices.0;
+    let Some(beam) = lagged_beam(analysis, slices, at, config.offer_lag) else {
+        return false;
+    };
+    let own = (segment.label, segment.reading.function.category);
+    let reading = |(holder, label): (KeyHypothesisId, Label)| (label, category_at(analysis, holder, at));
+    offered_holders(analysis, beam, at, config).into_iter().map(reading).any(|offer| offer != own)
+}
+
+fn category_at(analysis: &Analysis, hypothesis: KeyHypothesisId, at: usize) -> Category {
+    segment_at(analysis, hypothesis, at).map_or(Category::Diatonic, |segment| segment.function.category)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::ruleset::{RuleSet, Weights};
+    use crate::engine::search::{Config, analyze};
+    use crate::output::analysis::{Status, build_output};
+    use crate::rules::default_rules;
+    use crate::score::musicxml::read_score;
+    use crate::score::slicing::slice_score;
+    use std::path::Path;
+
+    fn cadence() -> InterpretiveSpans {
+        let score = read_score(Path::new("tests/fixtures/cadence.musicxml")).unwrap();
+        let slices = slice_score(&score);
+        let rules = RuleSet::new(default_rules(), &Weights::new()).unwrap();
+        interpretive_spans(&analyze(&slices, &rules, &Config::default()), &slices, &EvalConfig::default())
+    }
+
+    /// Counts the spans that `analyze` marks as interpretive on the cadence at the margin `margin`.
+    fn marked_by_analyze(margin: f32) -> u64 {
+        let score = read_score(Path::new("tests/fixtures/cadence.musicxml")).unwrap();
+        let slices = slice_score(&score);
+        let rules = RuleSet::new(default_rules(), &Weights::new()).unwrap();
+        let config = EvalConfig { offer_margin: margin, ..EvalConfig::default() };
+        let output =
+            build_output(&score, &slices, &analyze(&slices, &rules, &config.engine), &rules, &config);
+        output.segments.iter().filter(|s| s.status == Status::Interpretive).count() as u64
+    }
+
+    #[test]
+    fn spans_are_marked_as_analyze_marks_them_at_a_narrow_margin() {
+        assert_eq!(cadence().marked[0], marked_by_analyze(MARGINS[0]));
+    }
+
+    #[test]
+    fn spans_are_marked_as_analyze_marks_them_at_the_widest_margin() {
+        assert_eq!(cadence().marked[3], marked_by_analyze(MARGINS[3]));
+    }
+
+    #[test]
+    fn a_wider_margin_marks_no_fewer_spans() {
+        let marked = cadence().marked;
+        assert!(marked.windows(2).all(|pair| pair[0] <= pair[1]));
+    }
+
+    #[test]
+    fn no_more_spans_are_marked_than_there_are() {
+        let counts = cadence();
+        assert!(counts.marked.iter().all(|&marked| marked <= counts.spans));
+    }
+
+    #[test]
+    fn merging_adds_marked_spans() {
+        let mut counts = InterpretiveSpans { spans: 2, marked: [1, 1, 2, 2] };
+        counts.merge(&InterpretiveSpans { spans: 1, marked: [0, 1, 1, 1] });
+        assert_eq!(counts.marked, [1, 2, 3, 3]);
+    }
+}

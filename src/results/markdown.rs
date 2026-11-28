@@ -2,9 +2,11 @@
 
 use super::markdown_accuracy::{render_test, render_tune};
 use super::markdown_agreement::render_agreement;
+use super::markdown_calibration::render_calibration;
 use super::markdown_equivalents::render_equivalents;
 use super::markdown_errors::render_errors;
 use super::markdown_header::render_header;
+use super::markdown_listener::render_listener;
 use super::markdown_offer_delays::render_offer_delays;
 use super::record::ResultsRecord;
 
@@ -17,6 +19,8 @@ const LEFT_OUT: &str = "## What this document leaves out
 
 /// Renders every section, the most important first.
 pub fn render(record: &ResultsRecord) -> String {
+    let setting = |name: &str| record.header.settings.get(name).copied().unwrap_or(0.0);
+    let margins = ["offer_margin", "key_offer_margin", "chord_offer_margin"].map(setting);
     let sections = [
         render_header(&record.header),
         render_test(&record.accuracy),
@@ -24,6 +28,8 @@ pub fn render(record: &ResultsRecord) -> String {
         render_equivalents(&record.accuracy),
         render_agreement(&record.accuracy),
         render_offer_delays(&record.accuracy),
+        render_listener(&record.accuracy),
+        render_calibration(&record.accuracy, margins),
         render_errors(&record.diagnoses),
         LEFT_OUT.to_string(),
     ];
