@@ -79,7 +79,7 @@ const PROVISIONAL_SHARE: Param = Param {
     name: "provisional_share",
     default: 0.5,
     unit: "fraction of the weight",
-    provenance: "measured: branch key-areas-provisional, round 8 experiments (no source says when an unconfirmed area should cost; 0 / 0.25 / 0.5 / 0.75 / 1: tune key now +0 / +0.31 / +0.47 / +0.55 / +0.56, RN +0 / -0.01 / -0.01 / -0.08 / -0.14)",
+    provenance: "measured: 4f824a9, branch key-areas-provisional (no source says when an unconfirmed area should cost; 0 / 0.25 / 0.5 / 0.75 / 1: tune key now +0 / +0.31 / +0.47 / +0.55 / +0.56, RN +0 / -0.01 / -0.01 / -0.08 / -0.14)",
 };
 
 fn unconfirmed_departure(context: &KeyDepartureContext, params: &[f64]) -> f32 {
