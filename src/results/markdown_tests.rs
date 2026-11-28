@@ -11,6 +11,7 @@ use crate::bench::offer_delay::DelaySummary;
 use crate::bench::quantiles::quantiles;
 use crate::bench::report::SetRecord;
 use crate::bench::stability::{Changes, Stability};
+use crate::bench::stability_kinds::NowKeyChanges;
 use crate::diagnose::beam_diversity::BeamTally;
 use crate::diagnose::summary::SetDiagnosis;
 use crate::diagnose::tally::{Example, KindTally};
@@ -66,6 +67,7 @@ fn stability() -> Stability {
         expert: Changes { key: 1, chord: 6 },
         now: Changes { key: 2, chord: 7 },
         top: Changes { key: 1, chord: 5 },
+        now_key: NowKeyChanges { within_hypothesis: 1, undone: 2 },
     }
 }
 

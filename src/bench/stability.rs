@@ -7,6 +7,7 @@
 
 use super::layer_offers::ChordName;
 use super::runner::{BenchPiece, EvalConfig, lagged_slice, slice_values_by_frame};
+use super::stability_kinds::{NowKeyChanges, now_key_changes};
 use crate::engine::history::chord_reading_at;
 use crate::engine::search::Analysis;
 use crate::theory::label::Label;
@@ -29,6 +30,9 @@ pub struct Stability {
     pub now: Changes,
     /// The top reading, traced back from the best final hypothesis.
     pub top: Changes,
+    /// The changes of the in-the-moment key, by kind.
+    #[serde(default)]
+    pub now_key: NowKeyChanges,
 }
 
 /// The frame labels of each source of one piece.
@@ -47,6 +51,7 @@ impl Stability {
             mine.key += theirs.key;
             mine.chord += theirs.chord;
         }
+        self.now_key.merge(&other.now_key);
     }
 }
 
@@ -65,6 +70,7 @@ pub fn stability(
         expert: label_changes(sources.expert, sources.expert),
         now: Changes { chord: count_changes(now_chords), ..now },
         top: label_changes(sources.expert, sources.top),
+        now_key: now_key_changes(analysis, piece, (sources.expert, sources.now), config),
     }
 }
 

@@ -26,4 +26,5 @@ pub mod report;
 pub mod revision_window;
 pub mod runner;
 pub mod stability;
+pub mod stability_kinds;
 pub mod sweep;
