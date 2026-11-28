@@ -156,7 +156,9 @@ fn runtime(set: &str) -> SetRuntime {
 fn document() -> String {
     let accuracy = vec![
         set_record("anet-test-wir", None),
+        set_record("anet-test", Some(agreement())),
         set_record("agreement", Some(agreement())),
+        set_record("agreement-tune", Some(agreement())),
         set_record("tune", None),
     ];
     let (runtime, diagnoses) = (vec![runtime("tune")], vec![diagnosis()]);
@@ -309,4 +311,74 @@ fn gives_the_share_of_spans_marked_at_each_margin() {
 #[test]
 fn divides_the_search_time_by_layer() {
     assert!(document().contains("| all of tune | 2 | 4.0 | 1.0 (25.0%) | 2.5 (62.5%) | 0.5 (12.5%) |"));
+}
+
+/// Returns the part of the document from the given header up to the next second-level header.
+fn section(header: &str) -> String {
+    let document = document();
+    let start = document.find(header).expect("the section is written");
+    let rest = &document[start + header.len()..];
+    rest[..rest.find("\n## ").unwrap_or(rest.len())].to_string()
+}
+
+#[test]
+fn summarizes_rn_and_rn_eq_on_tune() {
+    assert!(
+        section("## Summary")
+            .contains("| set | RN | RN eq |\n|---|---:|---:|\n| all of tune | 50.0 | 50.0 |")
+    );
+}
+
+#[test]
+fn summarizes_the_keys_offered_by_layer() {
+    assert!(section("## Summary").contains("| key | by layer | 50.0 | 2.00 |"));
+}
+
+#[test]
+fn summarizes_the_numerals_offered_on_the_joint_list() {
+    assert!(section("## Summary").contains("| RN | joint list | 90.0 | 3.00 |"));
+}
+
+#[test]
+fn summarizes_the_test_split_beside_augmentednets_rn() {
+    assert!(section("## Summary").contains("| WiR | 50.0 | 56.4 | 50.0 |"));
+}
+
+#[test]
+fn gives_the_target_beside_the_top_reading_in_the_compact_agreement_table() {
+    let row = "| Top reading matches them (target) | 90.0 (90.0) | 90.0 (90.0) |";
+    assert!(section("### Other sets with two analyses").contains(row));
+}
+
+#[test]
+fn takes_keys_and_chords_by_layer_and_numerals_from_the_joint_list_in_the_compact_table() {
+    let row = "| Both offered where they differ | 50.0 | 25.0 | 90.0 | 90.0 |";
+    assert!(section("### Other sets with two analyses").contains(row));
+}
+
+#[test]
+fn gives_the_mean_offered_in_each_list_in_the_compact_table() {
+    let row = "| Readings offered per frame | 2.00 | 3.00 | 3.00 |  |";
+    assert!(section("### Other sets with two analyses").contains(row));
+}
+
+#[test]
+fn gives_the_full_agreement_tables_only_to_the_sets_with_two_analyses_throughout() {
+    assert!(!section("### Other sets with two analyses").contains("The two analysts give the same label"));
+}
+
+#[test]
+fn collapses_the_search_time_with_a_blank_line_after_its_title() {
+    assert!(section("## Details").contains("<summary>Search time by layer</summary>\n\nThe CPU seconds"));
+}
+
+#[test]
+fn collapses_the_cost_of_the_chord_hypothesis_limit() {
+    let block = "<summary>What the limit on chord hypotheses costs</summary>\n\nAfter each slice";
+    assert!(section("## Details").contains(block));
+}
+
+#[test]
+fn collapses_the_revision_window_of_each_corpus() {
+    assert!(section("## Details").contains("<summary>The revision window, by corpus</summary>"));
 }

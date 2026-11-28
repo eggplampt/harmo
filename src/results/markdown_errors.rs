@@ -1,9 +1,8 @@
-//! Renders where the engine's errors are, from the diagnosis of each set.
+//! Renders where the engine's errors are, from the diagnosis of `tune` and `agreement-tune`.
 
+use super::markdown_blocks::subsection;
 use super::markdown_disagreements::render_disagreements;
-use super::markdown_errors_examples::{render_examples, render_spans};
-use super::markdown_kinds::{render_corpus_kinds, render_kinds, render_unproducible};
-use super::markdown_set_figures::{render_beam, render_key_dependence};
+use super::markdown_kinds::{render_kinds, render_unproducible};
 use super::markdown_table::{share, table};
 use super::set_names::{family, row_name};
 use crate::diagnose::summary::SetDiagnosis;
@@ -27,29 +26,28 @@ These figures come from `diagnose` on `tune` and `agreement-tune`. Every frame t
 - **Where the analysts agree, or there is only one,** a wrong key is classed by how the two keys relate, and as sustained or brief. With the key right, the error is in the root (a third, fifth or step away), the function (applied or not), the quality (a seventh added or missing) or the inversion.
 - **Unproducible** labels are ones the engine cannot produce at all, whatever it hears. **Timing** means the label is right but its change falls up to a quarter note away from the expert's.
 - **Disagreement** frames are those where a piece's analysts differ. They are set apart here and broken down further below.
+";
 
-### Frames lost, by group
-
-Each figure is the percentage of the set's frames lost to that group of errors. RN is the share right, so a row adds up to 100 without the RN eq column, which is the share right under the equivalents measure.
+const GROUPS_INTRODUCTION: &str = "Each figure is the percentage of the set's frames lost to that group of errors. RN is the share right, so a row adds up to 100 without the RN eq column, which is the share right under the equivalents measure.
 ";
 
 pub fn render_errors(sets: &[SetDiagnosis]) -> String {
-    let ordered = ordered(sets);
-    let top_level: Vec<&SetDiagnosis> = sets.iter().filter(|s| !s.name.starts_with("tune-")).collect();
-    let mut sections = vec![format!("{INTRODUCTION}\n{}", groups_table(&ordered))];
-    sections.extend(top_level.iter().map(|s| render_kinds(s)));
-    sections.push(render_corpus_kinds(&family(sets, "tune", |s| &s.name)));
-    sections.extend(sets.iter().find(|s| s.name == "tune").map(render_unproducible));
-    sections.push(render_disagreements(&top_level));
-    sections.push(render_key_dependence(&ordered));
-    sections.push(render_spans(&top_level));
-    sections.push(render_beam(&ordered));
-    sections.push(render_examples(&top_level));
+    let find = |name: &str| sets.iter().find(|s| s.name == name);
+    let groups = format!("{GROUPS_INTRODUCTION}\n{}", groups_table(&ordered(sets)));
+    let mut sections = vec![INTRODUCTION.to_string(), subsection("Frames lost, by group", &groups)];
+    if let Some(tune) = find("tune") {
+        sections.push(subsection("Error kinds on `tune`, by frames lost", &render_kinds(tune)));
+        sections.push(subsection("Labels the engine cannot produce, on `tune`", &render_unproducible(tune)));
+    }
+    if let Some(agreement) = find("agreement-tune").filter(|s| !s.disagreements.is_empty()) {
+        let title = "Where the analysts of `agreement-tune` disagree, by class";
+        sections.push(subsection(title, &render_disagreements(agreement)));
+    }
     sections.join("\n")
 }
 
 /// Lists the subsets of `tune`, then `tune`, then the other sets.
-fn ordered(sets: &[SetDiagnosis]) -> Vec<&SetDiagnosis> {
+pub(super) fn ordered(sets: &[SetDiagnosis]) -> Vec<&SetDiagnosis> {
     let mut ordered = family(sets, "tune", |s| &s.name);
     ordered.extend(sets.iter().filter(|s| s.name != "tune" && !s.name.starts_with("tune-")));
     ordered

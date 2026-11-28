@@ -40,7 +40,7 @@ pub fn render_key_dependence(sets: &[&SetDiagnosis]) -> String {
         "chord errors with the key right",
     ];
     format!(
-        "### Chord accuracy with the key right and wrong\n\nThe frames of each set are split by whether the top reading's key is right. Each side gives its number of frames, then the percentage of them with the quality, inversion, root and whole chord right. The last column is the percentage of all chord-wrong frames whose key is right: where it is high, chord errors are not a side effect of key errors.\n\n{}",
+        "The frames of each set are split by whether the top reading's key is right. Each side gives its number of frames, then the percentage of them with the quality, inversion, root and whole chord right. The last column is the percentage of all chord-wrong frames whose key is right: where it is high, chord errors are not a side effect of key errors.\n\n{}",
         table(&header, &sets.iter().map(row).collect::<Vec<_>>())
     )
 }
@@ -71,10 +71,7 @@ pub fn render_beam(sets: &[&SetDiagnosis]) -> String {
         "distinct chords",
         "chord hypotheses kept",
     ];
-    format!(
-        "### Chord changes and the beam\n\n{BEAM_INTRODUCTION}\n\n{}",
-        table(&header, &sets.iter().map(row).collect::<Vec<_>>())
-    )
+    format!("{BEAM_INTRODUCTION}\n\n{}", table(&header, &sets.iter().map(row).collect::<Vec<_>>()))
 }
 
 const BEAM_INTRODUCTION: &str = "The first two columns give how often the expert's and the engine's labels change, per bar. The rest describe the beam, the set of hypotheses the engine keeps after each slice, as averages per slice. The hypotheses' readings of the slice amount to so many distinct readings (key and Roman numeral), distinct pairs of chord and key, distinct keys, and distinct chords (root, quality and inversion, whatever the key); keys and chords are offered from these one layer at a time. The last column is how many chord hypotheses the beam keeps, which the limit on chord hypotheses caps. Several hypotheses can read one chord hypothesis, each in its own key.";

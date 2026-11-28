@@ -1,0 +1,66 @@
+//! Renders the Details section: every further table, each in its own collapsed block.
+
+use super::markdown_blocks::details;
+use super::markdown_chord_limit::render_chord_limit;
+use super::markdown_disagreements::class_table;
+use super::markdown_equivalents::render_equivalent_credits;
+use super::markdown_errors::ordered;
+use super::markdown_errors_examples::{render_examples, render_spans};
+use super::markdown_kinds::{render_corpus_kinds, render_kinds};
+use super::markdown_listener::{render_stability_by_corpus, render_window_by_corpus};
+use super::markdown_runtime::render_runtime;
+use super::markdown_set_figures::{render_beam, render_key_dependence};
+use super::record::ResultsRecord;
+use super::set_names::family;
+use crate::diagnose::summary::SetDiagnosis;
+
+const INTRODUCTION: &str = "## Details
+
+The remaining tables, each collapsed under its title and introduced by a short note.
+";
+
+pub fn render_details(record: &ResultsRecord) -> String {
+    let mut blocks = diagnosis_blocks(&record.diagnoses);
+    blocks.extend([
+        details("What each equivalence credits, by corpus", &render_equivalent_credits(&record.accuracy)),
+        details("The revision window, by corpus", &render_window_by_corpus(&record.accuracy)),
+        details("Changes of key and chord, by corpus", &render_stability_by_corpus(&record.accuracy)),
+        details("Search time by layer", &render_runtime(&record.runtime)),
+        details("What the limit on chord hypotheses costs", &render_chord_limit(record)),
+    ]);
+    blocks.extend(diagnosed(&record.diagnoses).map(|s| details(&titled("Examples", s), &render_examples(s))));
+    format!("{INTRODUCTION}\n{}", blocks.join("\n"))
+}
+
+/// Renders the blocks drawn from the diagnoses, apart from the examples.
+fn diagnosis_blocks(sets: &[SetDiagnosis]) -> Vec<String> {
+    let find = |name: &str| sets.iter().find(|s| s.name == name);
+    let mut blocks = Vec::new();
+    blocks.extend(find("agreement-tune").map(|s| details(&titled("Error kinds", s), &render_kinds(s))));
+    blocks.extend(find("tune").filter(|s| !s.disagreements.is_empty()).map(tune_classes));
+    let corpora = family(sets, "tune", |s| &s.name);
+    blocks.push(details(
+        "The largest error kinds in each corpus of <code>tune</code>",
+        &render_corpus_kinds(&corpora),
+    ));
+    blocks
+        .push(details("Chord accuracy with the key right and wrong", &render_key_dependence(&ordered(sets))));
+    blocks.extend(diagnosed(sets).map(|s| details(&titled("The longest wrong spans", s), &render_spans(s))));
+    blocks.push(details("Chord changes and the beam", &render_beam(&ordered(sets))));
+    blocks
+}
+
+fn tune_classes(set: &SetDiagnosis) -> String {
+    let note = "The disagreement classes of the pieces in `tune` with two analyses, as defined under **Where the errors are**.";
+    details(&titled("Disagreement classes", set), &format!("{note}\n\n{}", class_table(set)))
+}
+
+/// Lists `tune` and `agreement-tune`, the sets diagnosed as a whole.
+fn diagnosed(sets: &[SetDiagnosis]) -> impl Iterator<Item = &SetDiagnosis> {
+    ["tune", "agreement-tune"].into_iter().filter_map(|name| sets.iter().find(|s| s.name == name))
+}
+
+/// Names a block after what it shows and the set it shows it for.
+fn titled(what: &str, set: &SetDiagnosis) -> String {
+    format!("{what} on <code>{}</code>", set.name)
+}

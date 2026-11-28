@@ -1,12 +1,15 @@
-//! Renders the expert-agreement tables, one for each set with pieces that have two analyses.
+//! Renders the expert-agreement section: full tables for the sets that hold two analyses
+//! for every piece, and a compact table for every other set with such pieces.
 
+use super::markdown_agreement_compact::render_compact;
+use super::markdown_blocks::{named, subsection};
 use super::markdown_table::{percent, table};
 use super::set_names::row_name;
 use crate::bench::layer_coverage::LAYERS;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::report::{SetRecord, agreement_features};
 
-/// Sets listed first, because they are the ones that hold two analyses for every piece.
+/// Sets given the full tables, because they are the ones that hold two analyses for every piece.
 const LEADING_SETS: [&str; 2] = ["agreement", "agreement-tune"];
 
 const INTRODUCTION: &str = "## Agreement with two experts
@@ -19,21 +22,30 @@ Each row is a percentage of frames.
 - **Where they disagree,** the measure is how often both readings are among those the engine offers. How often the top reading matches either analyst is given beside it.
 - **Offered by layer** lists keys and chords offered on their own rather than as parts of whole readings. A key's or chord's **shortfall** is the best score in the beam two quarter notes later minus the best score of a hypothesis holding it. Up to four keys and, separately, up to four chords are offered, those whose shortfall is within the offer margin, smallest first. A chord here is its root, quality and inversion, as in the chord column. The RN row pairs each offered key with each offered chord and offers up to four of these numerals, ranked by the sum of the two shortfalls, each with the tonicization of the best hypothesis holding that key and chord. Both offered is a share of the frames where the analysts differ in that layer, and **per frame** is how many keys, chords or numerals are offered on average.
 - **RN eq** counts two labels that are notational equivalents of each other as the same, for the analysts as for the engine. Its rows for where the analysts agree and disagree therefore cover different frames from the RN column's: analysts whose labels are equivalents count as agreeing.
+
+`agreement` and `agreement-tune` have the full tables, in which **both readings are among those offered** uses the joint list of whole readings in every column. Every other set has one compact table, whose **both offered** row takes keys and chords from the lists offered by layer, and RN and RN eq from the joint list; its **per frame** row gives the mean number offered in those same lists.
 ";
 
 pub fn render_agreement(sets: &[SetRecord]) -> String {
-    let leading = LEADING_SETS.iter().filter_map(|name| sets.iter().find(|s| s.name == *name));
+    let leading = named(sets, &LEADING_SETS, |s| &s.name).into_iter().filter_map(render_set);
     let rest = sets.iter().filter(|s| !LEADING_SETS.contains(&s.name.as_str()));
-    let sections: Vec<String> = leading.chain(rest).filter_map(render_set).collect();
-    format!("{INTRODUCTION}\n{}", sections.join("\n"))
+    let compact: Vec<String> = rest.filter_map(render_compact).collect();
+    let mut sections: Vec<String> = std::iter::once(INTRODUCTION.to_string()).chain(leading).collect();
+    sections.push(subsection("Other sets with two analyses", &compact.join("\n")));
+    sections.join("\n")
+}
+
+/// Names a set, with its corpus in brackets when the tables elsewhere name it so.
+pub(super) fn set_title(set: &str) -> String {
+    let name = row_name(set);
+    if name == set { format!("`{name}`") } else { format!("`{set}` ({name})") }
 }
 
 fn render_set(set: &SetRecord) -> Option<String> {
     let summary = set.agreement.as_ref()?;
-    let name = row_name(&set.name);
-    let title = if name == set.name { format!("`{name}`") } else { format!("`{}` ({name})", set.name) };
     Some(format!(
-        "### {title}\n\n{}\nThe engine offers {:.1} readings per frame on average here.\n{}",
+        "### {}\n\n{}\nThe engine offers {:.2} readings per frame on average here, on the joint list.\n{}",
+        set_title(&set.name),
         agreement_table(summary),
         summary.mean_offered,
         layer_table(summary).map_or(String::new(), |t| format!("\nOffered by layer:\n\n{t}"))

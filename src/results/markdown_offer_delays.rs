@@ -1,41 +1,36 @@
 //! Renders how soon after an expert's label begins the engine offers its reading.
 
+use super::markdown_blocks::subsection;
 use super::markdown_table::{percent, table};
 use super::set_names::row_name;
 use crate::bench::offer_delay::{DELAY_LAYERS, DelaySummary};
 use crate::bench::report::SetRecord;
 
-/// The sets given a row, in order.
-const SETS: [&str; 4] = ["anet-test", "tune", "agreement", "agreement-tune"];
-
 const HEADER: [&str; 7] =
     ["set", "labels", "median delay", "within a beat", "within a bar", "within two bars", "not offered"];
 
-const INTRODUCTION: &str = "## How soon readings are offered
-
-Offered readings, and the readings behind **key now** and **RN now**, are read from the beam two quarter notes after each moment. These tables show how soon each expert label's reading is first offered. Each label counts once, from its first frame to its last, and every analyst's labels count, so a piece with two analyses counts twice.
+const INTRODUCTION: &str = "These tables show how soon each expert label's reading is first offered. Each label counts once, from its first frame to its last, and every analyst's labels count, so a piece with two analyses counts twice.
 
 The beam after each slice is read for the label's first slice and for the latest slice of the label heard so far. For Roman numerals it is read as the joint list of whole readings, with the usual offer count and margin. For keys and chords it is read one layer at a time, as in the offered-by-layer figures of the agreement section: up to four keys or chords whose shortfall is within the margin. The **delay** is the time from the label's onset to the start of the first slice whose beam offers the reading, and 0 when the beam of the slice where the label begins already offers it. The search stops two bars after the onset or at the end of the label, whichever is later, and **not offered** is the share of labels whose reading is not offered by then.
 - **Median delay** is in quarter notes, over the labels whose reading is offered.
 - **Within a beat, a bar, two bars** are shares of all labels, measured by the time signature at the label's onset (a beat of 6/8 is a dotted quarter). Each includes the ones before it.
 ";
 
-pub fn render_offer_delays(sets: &[SetRecord]) -> String {
-    let rows: Vec<&SetRecord> =
-        SETS.iter().filter_map(|name| sets.iter().find(|s| s.name == *name)).collect();
+/// Renders one table for each layer, with a row for each of the given sets.
+pub fn render_offer_delays(sets: &[&SetRecord]) -> String {
     let tables: Vec<String> = DELAY_LAYERS
         .iter()
         .enumerate()
-        .map(|(layer, (name, ..))| format!("### {}\n\n{}", title(name), layer_table(&rows, layer)))
+        .map(|(layer, (name, ..))| format!("**{}**\n\n{}", title(name), layer_table(sets, layer)))
         .collect();
-    format!("{INTRODUCTION}\n{}", tables.join("\n"))
+    subsection("How soon readings are offered", &format!("{INTRODUCTION}\n{}", tables.join("\n")))
 }
 
 fn title(layer: &str) -> &'static str {
     match layer {
-        "rn" => "RN",
-        "key" => "Key",
-        _ => "Chord (root, quality and inversion, whatever the key)",
+        "rn" => "RN, on the joint list",
+        "key" => "Key, by layer",
+        _ => "Chord (root, quality and inversion, whatever the key), by layer",
     }
 }
 

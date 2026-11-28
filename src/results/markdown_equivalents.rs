@@ -6,9 +6,8 @@ use super::set_names::{family, row_name};
 use crate::bench::equivalence::EQUIVALENCES;
 use crate::bench::report::SetRecord;
 
-const INTRODUCTION: &str = "## Equivalents RN
-
-RN counts a frame as right only when the engine's label is the expert's exactly. Some differences are only notational conventions, two ways of writing the same reading, and **RN eq** also counts those as right. A frame counts when the engine's label is the expert's, or when one of these holds against the expert's label as given:
+/// What RN eq counts as right that RN does not.
+pub const EQUIVALENTS_DEFINITION: &str = "RN counts a frame as right only when the engine's label is the expert's exactly. Some differences are only notational conventions, two ways of writing the same reading, and **RN eq** also counts those as right. A frame counts when the engine's label is the expert's, or when one of these holds against the expert's label as given:
 - **Seventh:** the expert labels a triad and then its own seventh chord on the same bass, or the reverse (V then V7), and the engine gives either of those two labels anywhere over the pair. Analysts differ on whether a seventh that enters partway through a chord starts a new one (Kostka, Payne and Almén 2023, ch. 15). A seventh that enters in the bass (V then V42) changes the bass, so it does not count.
 - **Inversion:** the expert relabels one chord with another inversion as its bass moves (I6 then I), and the engine gives either of those two labels anywhere over the pair. Both labels name the same chord: Kostka, Payne and Almén (2023, ch. 8, p. 115) mark such a bass arpeggiation with figures alone, or leave it unmarked.
 - **Applied:** an applied chord X/Y against X in the key that Y stands for: V/V in C against V in G, or viio7/ii in C against viio7 in d. This also covers TAVERN's key-area labels such as I/V. Only the frames that carry the slash count, not the rest of a key area. A chord applied to the tonic of the other mode (VI/i in a major key) does not count, since that would credit the parallel key, and neither does the same chord applied from two keys (V/V in C against V/IV in D), which reads it in a different key.
@@ -17,11 +16,13 @@ RN counts a frame as right only when the engine's label is the expert's exactly.
 - **Timing:** the engine gives the expert's label, or one of the equivalents above, at a frame within the timing tolerance (given above with the search settings) of this one.
 
 Readings that genuinely differ never count: a cadential six-four read as V, a leading-tone seventh chord read as V7, an applied chord read from another key, a relative or parallel key, a tonicized area read as a modulation beyond the applied chord itself, or a root a third away.
-
-Each figure below is the percentage of the set's frames that the equivalence credits and RN does not. A frame that several equivalences credit is given to the first in the order listed, and timing comes last, so it counts only frames that no other equivalence credits at the frame itself.
 ";
 
-pub fn render_equivalents(sets: &[SetRecord]) -> String {
+const CREDITS_INTRODUCTION: &str = "Each figure is the percentage of the set's frames that the equivalence credits and RN does not. A frame that several equivalences credit is given to the first in the order listed, and timing comes last, so it counts only frames that no other equivalence credits at the frame itself.
+";
+
+/// Renders how many frames each equivalence credits in each corpus of both splits.
+pub fn render_equivalent_credits(sets: &[SetRecord]) -> String {
     let mut rows = family(sets, "anet-test", |s| &s.name);
     rows.extend(family(sets, "tune", |s| &s.name));
     let mut header = vec!["set", "RN", "RN eq"];
@@ -34,7 +35,7 @@ pub fn render_equivalents(sets: &[SetRecord]) -> String {
         cells.extend(EQUIVALENCES.iter().map(|e| share(credited(e.name()), set.frames)));
         cells
     };
-    format!("{INTRODUCTION}\n{}", table(&header, &rows.iter().map(row).collect::<Vec<_>>()))
+    format!("{CREDITS_INTRODUCTION}\n{}", table(&header, &rows.iter().map(row).collect::<Vec<_>>()))
 }
 
 /// Names a corpus row with its split, such as "WiR (test)", since the table lists both splits.

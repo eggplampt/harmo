@@ -16,8 +16,7 @@ pub fn render_kinds(set: &SetDiagnosis) -> String {
     };
     let rows: Vec<Vec<String>> = set.kinds.iter().map(row).collect();
     format!(
-        "### Error kinds on `{}`, by frames lost\n\nThe share is of all the set's frames. **RN eq** is the percentage of the kind's frames that the equivalents measure counts as right. The most common pairs are written expert first, then engine, with the number of frames each; a key is written as M (major) or m (minor) before the numeral.\n\n{}",
-        set.name,
+        "The share is of all the set's frames. **RN eq** is the percentage of the kind's frames that the equivalents measure counts as right. The most common pairs are written expert first, then engine, with the number of frames each; a key is written as M (major) or m (minor) before the numeral.\n\n{}",
         table(&["kind", "% of frames", "frames", "RN eq", "most common (expert vs engine)"], &rows)
     )
 }
@@ -36,7 +35,7 @@ pub fn render_corpus_kinds(sets: &[&SetDiagnosis]) -> String {
         std::iter::once(row_name(&set.name)).chain(cells).collect()
     };
     format!(
-        "### The largest error kinds in each corpus of `tune`\n\nEach cell gives a kind and, in brackets, the percentage of the corpus's frames it loses.\n\n{}",
+        "Each cell gives a kind and, in brackets, the percentage of the corpus's frames it loses.\n\n{}",
         table(
             &["corpus", "first", "second", "third", "fourth", "fifth"],
             &sets.iter().map(row).collect::<Vec<_>>()
@@ -59,7 +58,7 @@ pub fn render_unproducible(set: &SetDiagnosis) -> String {
         ]
     };
     format!(
-        "### Labels the engine cannot produce, on `tune`\n\nThese expert labels lie outside what the rule set's proposers and vocabulary can produce, so no weight can make the engine find them. They lose {}% of `tune`'s frames in all.\n\n{}",
+        "These expert labels lie outside what the rule set's proposers and vocabulary can produce, so no weight can make the engine find them. They lose {}% of `tune`'s frames in all.\n\n{}",
         share(total, set.frames),
         table(
             &["reason", "% of frames", "frames", "% of unproducible", "most common labels"],
