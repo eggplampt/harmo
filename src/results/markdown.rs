@@ -22,7 +22,7 @@ pub fn render(record: &ResultsRecord) -> String {
     let offer_count = record.header.settings.get("offer_count").copied().unwrap_or(0.0);
     let sections = [
         render_header(&record.header),
-        render_test(&record.accuracy),
+        render_test(&record.accuracy, record.uncorrected.as_ref().map(|u| u.accuracy.as_slice())),
         render_tune(&record.accuracy),
         render_equivalents(&record.accuracy),
         render_agreement(&record.accuracy),

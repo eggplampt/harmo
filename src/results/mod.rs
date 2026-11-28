@@ -6,6 +6,7 @@ pub mod markdown;
 mod markdown_accuracy;
 mod markdown_agreement;
 mod markdown_chord_limit;
+mod markdown_corrections;
 mod markdown_disagreements;
 mod markdown_equivalents;
 mod markdown_errors;

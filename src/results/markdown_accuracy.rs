@@ -1,5 +1,6 @@
 //! Renders the accuracy tables for the test split and for `tune`.
 
+use super::markdown_corrections::render_corrections;
 use super::markdown_table::{percent, table};
 use super::set_names::{family, row_name};
 use crate::bench::report::{AUGMENTEDNET_REFERENCE, SetRecord};
@@ -37,11 +38,14 @@ const TUNE_INTRODUCTION: &str = "## Accuracy on `tune`
 `tune` holds every piece outside the test split. It is the set the engine is refined on, so these are the figures that judge a change. The columns mean the same as for the test split.
 ";
 
-pub fn render_test(sets: &[SetRecord]) -> String {
+/// Renders the test split's tables, with the note on its corrected labels
+/// and the figures on the uncorrected labels when they were measured.
+pub fn render_test(sets: &[SetRecord], uncorrected: Option<&[SetRecord]>) -> String {
     let rows = family(sets, "anet-test", |s| &s.name);
     format!(
-        "{TEST_INTRODUCTION}\n{}\n### Further measures on the test split\n\n{FURTHER_INTRODUCTION}\n{}",
+        "{TEST_INTRODUCTION}\n{}\n{}\n### Further measures on the test split\n\n{FURTHER_INTRODUCTION}\n{}",
         feature_table(&rows),
+        render_corrections(uncorrected),
         further_table(&rows)
     )
 }
@@ -55,7 +59,7 @@ pub fn render_tune(sets: &[SetRecord]) -> String {
     )
 }
 
-fn feature_table(sets: &[&SetRecord]) -> String {
+pub(super) fn feature_table(sets: &[&SetRecord]) -> String {
     let row = |set: &&SetRecord| {
         let reference = AUGMENTEDNET_REFERENCE.iter().find(|(name, _)| *name == set.name).map(|(_, r)| r);
         let cell = |i: usize| match reference {

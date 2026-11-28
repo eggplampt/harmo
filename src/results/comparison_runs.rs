@@ -2,10 +2,12 @@
 
 use super::record::Evaluation;
 use super::set_runtime::set_runtimes;
+use crate::bench::manifest::Manifest;
 use crate::bench::report;
-use crate::bench::runner::{BenchPiece, EvalConfig, evaluate};
+use crate::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Config;
+use std::path::Path;
 
 /// The sets whose search time the results document gives.
 pub const RUNTIME_SETS: [&str; 4] = ["anet-test", "tune", "agreement", "agreement-tune"];
@@ -21,6 +23,21 @@ pub fn evaluate_sets(
     let config = EvalConfig { measure_offer_delays: false, measure_hindsight: false, ..config.clone() };
     let results = evaluate(pieces, rules, &config);
     Evaluation { accuracy: report::summarize(&results, sets), runtime: set_runtimes(&results, &RUNTIME_SETS) }
+}
+
+/// Loads the named sets' pieces from another data directory and evaluates them, as `evaluate_sets` does.
+pub fn evaluate_data(
+    data: &Path,
+    rules: &RuleSet,
+    config: &EvalConfig,
+    sets: &[String],
+) -> Result<Evaluation, String> {
+    let manifest = Manifest::load(data)?;
+    let (pieces, errors) = load_pieces(&manifest, &manifest.select(sets));
+    if let Some((id, error)) = errors.first() {
+        eprintln!("could not load {id} from {}: {error}", data.display());
+    }
+    Ok(evaluate_sets(&pieces, rules, config, sets))
 }
 
 /// Returns the settings with no limit on the chord hypotheses kept.

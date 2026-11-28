@@ -15,6 +15,8 @@ pub struct ResultsRecord {
     pub diagnoses: Vec<SetDiagnosis>,
     /// The evaluation with no limit on the chord hypotheses kept, when it was run.
     pub unlimited: Option<Evaluation>,
+    /// The evaluation of the test split on its labels as published, without corrections, when it was run.
+    pub uncorrected: Option<Evaluation>,
 }
 
 /// The figures of an evaluation run beside the main one, with other settings or data.

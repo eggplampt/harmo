@@ -116,30 +116,50 @@ fn runtime(set: &str) -> SetRuntime {
 fn document() -> String {
     let accuracy = vec![set_record("anet-test-wir", None), set_record("agreement", Some(agreement()))];
     let (runtime, diagnoses) = (vec![runtime("tune")], vec![diagnosis()]);
-    render(&ResultsRecord { header: header(), accuracy, runtime, diagnoses, unlimited: None })
+    render(&ResultsRecord {
+        header: header(),
+        accuracy,
+        runtime,
+        diagnoses,
+        unlimited: None,
+        uncorrected: None,
+    })
 }
 
-/// Renders a document whose main evaluation and evaluation with no chord hypothesis limit
-/// both hold `tune`.
-fn document_with_unlimited_run() -> String {
+/// Renders a document with the evaluations beside the main one:
+/// one with no chord hypothesis limit, which holds `tune` as the main evaluation does,
+/// and one on uncorrected labels, which holds the WiR test pieces.
+fn document_with_comparisons() -> String {
     let evaluation = || Evaluation {
         accuracy: vec![set_record("tune", Some(agreement()))],
         runtime: vec![runtime("tune")],
     };
     let Evaluation { accuracy, runtime } = evaluation();
     let unlimited = Some(evaluation());
-    render(&ResultsRecord { header: header(), accuracy, runtime, diagnoses: vec![], unlimited })
+    let uncorrected = Some(Evaluation { accuracy: vec![set_record("anet-test-wir", None)], runtime: vec![] });
+    render(&ResultsRecord { header: header(), accuracy, runtime, diagnoses: vec![], unlimited, uncorrected })
+}
+
+#[test]
+fn notes_the_corrected_labels_under_the_test_table() {
+    assert!(document().contains("**Corrected labels.**"));
+}
+
+#[test]
+fn gives_the_figures_on_uncorrected_labels() {
+    let table = "--no-corrections`.\n\n| corpus | key | degree | quality | inversion | root | RN | RN eq |";
+    assert!(document_with_comparisons().contains(table));
 }
 
 #[test]
 fn compares_the_figures_with_the_chord_hypothesis_limit() {
     let row = "| all of tune | 40 | 50.0 | 50.0 | 50.0 | 50.0 | 50.0 (2.00) | 25.0 (3.00) | 90.0 (3.00) | 3.5 | 4.0 |";
-    assert!(document_with_unlimited_run().contains(row));
+    assert!(document_with_comparisons().contains(row));
 }
 
 #[test]
 fn compares_the_figures_with_no_chord_hypothesis_limit() {
-    assert!(document_with_unlimited_run().contains("| all of tune | none | 50.0 |"));
+    assert!(document_with_comparisons().contains("| all of tune | none | 50.0 |"));
 }
 
 #[test]
