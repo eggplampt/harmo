@@ -64,5 +64,5 @@ Each stage was measured on `tune` and `agreement-tune` against the one before. C
 
 ## Still open
 
-- A cadence and phrase layer. The interaction rules that judge cadences and progressions are the natural start, but they stay in the key layer for now.
+- A cadence and phrase layer. The interaction rules that judge cadences and progressions stay in the key layer. A cadence layer was designed and not built, since the key errors and flips it would revise arise away from cadences ([`cadence-layer.md`](cadence-layer.md)).
 - Rank histories for chord hypotheses on their own, beside the histories of whole readings. A chord hypothesis now links both to the chord hypothesis it extends at the slice before and to the last chord hypothesis of the segment before it, as a key hypothesis does in its own layer, so such a history can follow the chord layer's own links.
