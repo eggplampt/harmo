@@ -1,9 +1,11 @@
 //! Writes RESULTS.md: every figure that `bench` and `diagnose` compute for the standard sets,
 //! with notes on how to read them.
 
+pub mod comparison_runs;
 pub mod markdown;
 mod markdown_accuracy;
 mod markdown_agreement;
+mod markdown_chord_limit;
 mod markdown_disagreements;
 mod markdown_equivalents;
 mod markdown_errors;

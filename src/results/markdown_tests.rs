@@ -1,7 +1,7 @@
 //! Tests the results document on a small synthetic record.
 
 use super::markdown::render;
-use super::record::{ResultsRecord, RunHeader};
+use super::record::{Evaluation, ResultsRecord, RunHeader};
 use super::set_runtime::SetRuntime;
 use crate::bench::layer_coverage::LayerSummary;
 use crate::bench::metrics::AgreementSummary;
@@ -17,13 +17,16 @@ fn header() -> RunHeader {
         commit: "abc1234".into(),
         has_uncommitted_changes: false,
         date: "2026-01-01".into(),
-        settings: [("offer_count".to_string(), 4.0)].into_iter().collect(),
+        settings: [("offer_count".to_string(), 4.0), ("chord_hypotheses".to_string(), 40.0)]
+            .into_iter()
+            .collect(),
         weights: None,
         pieces: 2,
         failures: vec![("k311-2".into(), "no main analysis".into())],
         threads: 1,
         bench_seconds: 1.0,
         diagnose_seconds: 1.0,
+        comparison_seconds: 0.0,
         total_seconds: 2.0,
     }
 }
@@ -105,11 +108,43 @@ fn diagnosis() -> SetDiagnosis {
     }
 }
 
+fn runtime(set: &str) -> SetRuntime {
+    let search = SearchTiming { chord: 1.0, key: 2.5, shared: 0.5 };
+    SetRuntime { name: set.into(), pieces: 2, search, slices: 10, chord_hypotheses: 35 }
+}
+
 fn document() -> String {
     let accuracy = vec![set_record("anet-test-wir", None), set_record("agreement", Some(agreement()))];
-    let search = SearchTiming { chord: 1.0, key: 2.5, shared: 0.5 };
-    let runtime = vec![SetRuntime { name: "tune".into(), pieces: 2, search }];
-    render(&ResultsRecord { header: header(), accuracy, runtime, diagnoses: vec![diagnosis()] })
+    let (runtime, diagnoses) = (vec![runtime("tune")], vec![diagnosis()]);
+    render(&ResultsRecord { header: header(), accuracy, runtime, diagnoses, unlimited: None })
+}
+
+/// Renders a document whose main evaluation and evaluation with no chord hypothesis limit
+/// both hold `tune`.
+fn document_with_unlimited_run() -> String {
+    let evaluation = || Evaluation {
+        accuracy: vec![set_record("tune", Some(agreement()))],
+        runtime: vec![runtime("tune")],
+    };
+    let Evaluation { accuracy, runtime } = evaluation();
+    let unlimited = Some(evaluation());
+    render(&ResultsRecord { header: header(), accuracy, runtime, diagnoses: vec![], unlimited })
+}
+
+#[test]
+fn compares_the_figures_with_the_chord_hypothesis_limit() {
+    let row = "| all of tune | 40 | 50.0 | 50.0 | 50.0 | 50.0 | 50.0 (2.00) | 25.0 (3.00) | 90.0 (3.00) | 3.5 | 4.0 |";
+    assert!(document_with_unlimited_run().contains(row));
+}
+
+#[test]
+fn compares_the_figures_with_no_chord_hypothesis_limit() {
+    assert!(document_with_unlimited_run().contains("| all of tune | none | 50.0 |"));
+}
+
+#[test]
+fn leaves_out_the_chord_limit_section_without_an_unlimited_run() {
+    assert!(!document().contains("What the limit on chord hypotheses costs"));
 }
 
 #[test]

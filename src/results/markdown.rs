@@ -2,6 +2,7 @@
 
 use super::markdown_accuracy::{render_test, render_tune};
 use super::markdown_agreement::render_agreement;
+use super::markdown_chord_limit::render_chord_limit;
 use super::markdown_equivalents::render_equivalents;
 use super::markdown_errors::render_errors;
 use super::markdown_header::render_header;
@@ -28,7 +29,9 @@ pub fn render(record: &ResultsRecord) -> String {
         render_offer_delays(&record.accuracy),
         render_errors(&record.diagnoses, offer_count as usize),
         render_runtime(&record.runtime),
+        render_chord_limit(record),
         LEFT_OUT.to_string(),
     ];
-    sections.join("\n")
+    let written: Vec<String> = sections.into_iter().filter(|s| !s.is_empty()).collect();
+    written.join("\n")
 }

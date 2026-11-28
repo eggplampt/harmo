@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 /// Options that take no value.
-const SWITCHES: &[&str] = &["json", "help", "hindsight"];
+const SWITCHES: &[&str] = &["json", "help", "hindsight", "chord-limit-cost"];
 
 pub struct Args {
     positional: Vec<String>,
