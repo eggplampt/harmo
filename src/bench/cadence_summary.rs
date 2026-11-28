@@ -49,7 +49,10 @@ fn group(results: &[PieceResult], name: &str, source: Option<CadenceSource>, set
 
 /// Prints each corpus's figures for the readings held at each moment, then for the top reading.
 pub fn print_cadences(groups: &[CadenceGroup]) {
-    println!("\ncadences (now | top), tolerance {} quarter notes", super::cadence_match::CADENCE_TOLERANCE);
+    println!(
+        "\ncadences (now | top; labels/detected/matched by type), tolerance {} quarter notes",
+        super::cadence_match::CADENCE_TOLERANCE
+    );
     for group in groups {
         println!("{} ({} pieces, {} bars)", group.name, group.pieces, group.bars);
         for (label, counts) in [("now", &group.now), ("top", &group.top)] {
@@ -67,7 +70,10 @@ fn describe(counts: &CadenceCounts, bars: u64) -> String {
         let (labels, detections, hits) = (counts.labels[k], counts.detections[k], counts.confusion[k][k]);
         if labels + detections > 0 {
             let (precision, recall) = (percent(hits, detections), percent(hits, labels));
-            text += &format!("{} {labels}/{detections} P{precision:.0} R{recall:.0}; ", kind.abbreviation());
+            text += &format!(
+                "{} {labels}/{detections}/{hits} P{precision:.0} R{recall:.0}; ",
+                kind.abbreviation()
+            );
         }
     }
     let matched: u64 = counts.confusion.iter().flatten().sum();
