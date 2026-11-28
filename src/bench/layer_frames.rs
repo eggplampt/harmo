@@ -3,7 +3,8 @@
 
 use super::layer_offers::{LayerLimits, LayerOffers, layer_offers};
 use super::runner::{BenchPiece, EvalConfig, lagged_beam, reading_at, slice_values_by_frame};
-use crate::engine::model::KeyHypothesisId;
+use crate::engine::model::{Function, KeyHypothesisId};
+use crate::engine::ranking::Ranking;
 use crate::engine::search::Analysis;
 use crate::score::slicing::Slice;
 use crate::theory::label::Label;
@@ -26,7 +27,18 @@ pub fn layer_frames(
 /// Returns the keys, chords and numerals offered for slice `at` one layer at a time,
 /// from the beam a short time later (see `EvalConfig::offer_lag`).
 pub fn layer_offers_at(analysis: &Analysis, slices: &[Slice], at: usize, config: &EvalConfig) -> LayerOffers {
-    let Some((best, close)) = layer_candidates(analysis, slices, at, config) else {
+    lagged_beam(analysis, slices, at, config.offer_lag)
+        .map_or_else(LayerOffers::default, |beam| layer_offers_from(analysis, beam, at, config))
+}
+
+/// Returns the keys, chords and numerals of slice `at` that `beam` offers one layer at a time.
+pub fn layer_offers_from(
+    analysis: &Analysis,
+    beam: Ranking<Function>,
+    at: usize,
+    config: &EvalConfig,
+) -> LayerOffers {
+    let Some((best, close)) = candidates_from(analysis, beam, config) else {
         return LayerOffers::default();
     };
     let score = |hypothesis: KeyHypothesisId| analysis.layers.score(hypothesis);
@@ -42,7 +54,15 @@ pub fn layer_candidates(
     at: usize,
     config: &EvalConfig,
 ) -> Option<(f32, Vec<KeyHypothesisId>)> {
-    let beam = lagged_beam(analysis, slices, at, config.offer_lag)?;
+    candidates_from(analysis, lagged_beam(analysis, slices, at, config.offer_lag)?, config)
+}
+
+/// Returns the best score of `beam` and its hypotheses within the largest layer margin of the best.
+fn candidates_from(
+    analysis: &Analysis,
+    beam: Ranking<Function>,
+    config: &EvalConfig,
+) -> Option<(f32, Vec<KeyHypothesisId>)> {
     let first = beam.first()?;
     let score = |hypothesis: KeyHypothesisId| analysis.layers.score(hypothesis);
     let limits = config.layer_limits();

@@ -1,12 +1,16 @@
 //! Measures how soon after an expert's label begins the engine offers its reading.
 //!
-//! The beam after each slice is read with the offer count and margin,
-//! for the label's first slice and for the latest slice of the label heard so far.
+//! The beam after each slice is read for the label's first slice
+//! and for the latest slice of the label heard so far:
+//! for Roman numerals, as the joint list of whole readings with the offer count and margin,
+//! and for keys and chords, as the keys or chords it offers one layer at a time (see `layer_offers`).
 //! The delay is the time from the label's onset
 //! to the start of the first slice whose beam offers the label's reading in either of those.
 //! The search ends two bars after the onset or at the end of the label, whichever is later.
 
 use super::frames::{FRAME, frame_slices, label_runs_by};
+use super::layer_frames::layer_offers_from;
+use super::layer_offers::{ChordName, LayerOffers};
 use super::metrics::{feature_matches, is_rn_match};
 use super::runner::{BenchPiece, EvalConfig, offered_from};
 use crate::engine::search::Analysis;
@@ -25,9 +29,24 @@ const CHORD: usize = 6;
 /// Tests whether two labels agree in some respect.
 pub type Matches = fn(&Label, &Label) -> bool;
 
-/// The respects in which an offered reading must match an expert's label, by name.
-pub const DELAY_LAYERS: [(&str, Matches); 3] =
-    [("rn", is_rn_match), ("key", is_same_key), ("chord", is_same_chord)];
+/// The list of offers in which a layer's reading is looked for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum OfferList {
+    /// Whole readings offered together.
+    Joint,
+    /// Keys offered one layer at a time.
+    Keys,
+    /// Chords offered one layer at a time.
+    Chords,
+}
+
+/// The layers measured, by name: the respect in which consecutive expert labels count as one,
+/// and where their reading is looked for.
+pub const DELAY_LAYERS: [(&str, Matches, OfferList); 3] = [
+    ("rn", is_rn_match, OfferList::Joint),
+    ("key", is_same_key, OfferList::Keys),
+    ("chord", is_same_chord, OfferList::Chords),
+];
 
 /// How soon each expert label's reading was offered, for each of `DELAY_LAYERS`.
 pub type OfferDelays = [LayerDelays; DELAY_LAYERS.len()];
@@ -99,10 +118,11 @@ pub fn offer_delays(analysis: &Analysis, piece: &BenchPiece, config: &EvalConfig
         config,
         slices: &piece.slices,
         frame_slices: frame_slices(&piece.slices, frames),
-        offered: HashMap::new(),
+        joint: HashMap::new(),
+        by_layer: HashMap::new(),
     };
     std::array::from_fn(|layer| {
-        let matches = DELAY_LAYERS[layer].1;
+        let (_, matches, list) = DELAY_LAYERS[layer];
         let mut delays = LayerDelays::default();
         for (_, labels) in &piece.analyses {
             for (start, end) in label_runs_by(labels, matches) {
@@ -111,7 +131,7 @@ pub fn offer_delays(analysis: &Analysis, piece: &BenchPiece, config: &EvalConfig
                 };
                 let measure = measure_at(&piece.measures, start as f64 * FRAME);
                 let (beat, bar) = measure.map_or((1.0, 4.0), |m| (beat_length(m), m.nominal_duration()));
-                delays.add(search.delay(truth, (start, end), bar, matches), beat, bar);
+                delays.add(search.delay(truth, (start, end), bar, list), beat, bar);
             }
         }
         delays
@@ -123,19 +143,21 @@ struct DelaySearch<'a> {
     config: &'a EvalConfig,
     slices: &'a [Slice],
     frame_slices: Vec<usize>,
-    /// The readings offered by the beam after a slice (first) for a slice (second).
-    offered: HashMap<(usize, usize), Vec<Label>>,
+    /// The joint list offered by the beam after a slice (first) for a slice (second).
+    joint: HashMap<(usize, usize), Vec<Label>>,
+    /// The same, offered one layer at a time.
+    by_layer: HashMap<(usize, usize), LayerOffers>,
 }
 
 impl DelaySearch<'_> {
     /// Returns the delay in quarter notes before `truth`, labeling the frames `start..end`,
-    /// is offered, or `None` if it is not offered before the search ends.
+    /// is offered in `list`, or `None` if it is not offered before the search ends.
     fn delay(
         &mut self,
         truth: &Label,
         (start, end): (usize, usize),
         bar: Offset,
-        matches: Matches,
+        list: OfferList,
     ) -> Option<f64> {
         let onset = start as f64 * FRAME;
         let search_end = (end as f64 * FRAME).max(onset + 2.0 * bar);
@@ -145,18 +167,37 @@ impl DelaySearch<'_> {
                 break;
             }
             let latest = heard.min(last);
-            if [first, latest].into_iter().any(|at| self.offered(heard, at).iter().any(|o| matches(o, truth)))
-            {
+            if [first, latest].into_iter().any(|at| self.is_offered(truth, (heard, at), list)) {
                 return Some((self.slices[heard].start - onset).max(0.0));
             }
         }
         None
     }
 
-    fn offered(&mut self, heard: usize, at: usize) -> &[Label] {
+    /// Reports whether the beam after slice `heard` offers `truth`'s reading of slice `at` in `list`.
+    fn is_offered(&mut self, truth: &Label, (heard, at): (usize, usize), list: OfferList) -> bool {
+        match list {
+            OfferList::Joint => self.joint(heard, at).iter().any(|o| is_rn_match(o, truth)),
+            OfferList::Keys => self.by_layer(heard, at).keys.contains(&truth.key),
+            OfferList::Chords => self.by_layer(heard, at).chords.contains(&ChordName::of(truth)),
+        }
+    }
+
+    fn joint(&mut self, heard: usize, at: usize) -> &[Label] {
         let (analysis, config) = (self.analysis, self.config);
-        self.offered.entry((heard, at)).or_insert_with(|| {
+        self.joint.entry((heard, at)).or_insert_with(|| {
             analysis.layers.key.ranking(heard).map_or(vec![], |beam| offered_from(analysis, beam, at, config))
+        })
+    }
+
+    fn by_layer(&mut self, heard: usize, at: usize) -> &LayerOffers {
+        let (analysis, config) = (self.analysis, self.config);
+        self.by_layer.entry((heard, at)).or_insert_with(|| {
+            analysis
+                .layers
+                .key
+                .ranking(heard)
+                .map_or_else(LayerOffers::default, |beam| layer_offers_from(analysis, beam, at, config))
         })
     }
 }
