@@ -1,8 +1,8 @@
 //! How many spans of the top reading `analyze` would mark as open to interpretation (`?`)
-//! at several offer margins.
+//! at several interpretive margins.
 //!
-//! A span is marked when the joint list of readings offered for its first slice
-//! holds a reading other than its own, as `analyze` decides it.
+//! A span is marked when the joint list of readings for its first slice,
+//! taken within the interpretive margin, holds a reading other than its own.
 //! A reading here is the label with the category of the chord in its key.
 
 use super::runner::{EvalConfig, lagged_beam, offered_holders};
@@ -14,7 +14,7 @@ use crate::score::slicing::Slice;
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
-/// The offer margins at which spans are counted.
+/// The interpretive margins at which spans are counted.
 pub const MARGINS: [f32; 4] = [0.5, 1.0, 2.0, 4.0];
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -37,15 +37,16 @@ pub fn interpretive_spans(analysis: &Analysis, slices: &[Slice], config: &EvalCo
     for segment in best_segments(analysis, slices) {
         counts.spans += 1;
         for (m, &margin) in MARGINS.iter().enumerate() {
-            let config = EvalConfig { offer_margin: margin, ..config.clone() };
+            let config = EvalConfig { interpretive_margin: margin, ..config.clone() };
             counts.marked[m] += is_interpretive(analysis, slices, &segment, &config) as u64;
         }
     }
     counts
 }
 
-/// Reports whether the joint list offered for the segment's first slice holds another reading.
-fn is_interpretive(
+/// Reports whether the joint list for the segment's first slice, taken within the interpretive margin,
+/// holds another reading.
+pub fn is_interpretive(
     analysis: &Analysis,
     slices: &[Slice],
     segment: &SegmentReading,
@@ -57,7 +58,8 @@ fn is_interpretive(
     };
     let own = (segment.label, segment.reading.function.category);
     let reading = |(holder, label): (KeyHypothesisId, Label)| (label, category_at(analysis, holder, at));
-    offered_holders(analysis, beam, at, config).into_iter().map(reading).any(|offer| offer != own)
+    let config = EvalConfig { offer_margin: config.interpretive_margin, ..config.clone() };
+    offered_holders(analysis, beam, at, &config).into_iter().map(reading).any(|offer| offer != own)
 }
 
 fn category_at(analysis: &Analysis, hypothesis: KeyHypothesisId, at: usize) -> Category {
@@ -84,10 +86,13 @@ mod tests {
 
     /// Counts the spans that `analyze` marks as interpretive on the cadence at the margin `margin`.
     fn marked_by_analyze(margin: f32) -> u64 {
+        marked_by_analyze_with(EvalConfig { interpretive_margin: margin, ..EvalConfig::default() })
+    }
+
+    fn marked_by_analyze_with(config: EvalConfig) -> u64 {
         let score = read_score(Path::new("tests/fixtures/cadence.musicxml")).unwrap();
         let slices = slice_score(&score);
         let rules = RuleSet::new(default_rules(), &Weights::new()).unwrap();
-        let config = EvalConfig { offer_margin: margin, ..EvalConfig::default() };
         let output =
             build_output(&score, &slices, &analyze(&slices, &rules, &config.engine), &rules, &config);
         output.segments.iter().filter(|s| s.status == Status::Interpretive).count() as u64
@@ -101,6 +106,13 @@ mod tests {
     #[test]
     fn spans_are_marked_as_analyze_marks_them_at_the_widest_margin() {
         assert_eq!(cadence().marked[3], marked_by_analyze(MARGINS[3]));
+    }
+
+    #[test]
+    fn the_offer_margin_does_not_change_the_spans_marked() {
+        let config =
+            EvalConfig { interpretive_margin: MARGINS[0], offer_margin: MARGINS[3], ..EvalConfig::default() };
+        assert_eq!(cadence().marked[0], marked_by_analyze_with(config));
     }
 
     #[test]

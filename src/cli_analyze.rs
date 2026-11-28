@@ -44,6 +44,7 @@ fn offer_config(args: &Args) -> Result<EvalConfig, String> {
         key_offer_margin: number("key-offer-margin", defaults.key_offer_margin as f64)? as f32,
         chord_offer_margin: number("chord-offer-margin", defaults.chord_offer_margin as f64)? as f32,
         numeral_offer_margin: number("numeral-offer-margin", defaults.numeral_offer_margin as f64)? as f32,
+        interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
         ..defaults
     })
 }

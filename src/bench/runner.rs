@@ -75,7 +75,10 @@ pub struct EvalConfig {
     /// When numerals are built from the keys and chords offered,
     /// the most their combined shortfall may be.
     pub numeral_offer_margin: f32,
-    /// Whether to measure how often readings at each score gap match the main analyst
+    /// A span is marked open to interpretation when the joint list offered for its first slice,
+    /// taken within this margin instead of the offer margin, holds another reading.
+    pub interpretive_margin: f32,
+    /// Whether to measure how often readings at each score gap match an analyst
     /// (see `calibration`), and how many spans would be marked open at several margins
     /// (see `interpretive_spans`).
     pub measure_calibration: bool,
@@ -99,6 +102,7 @@ impl Default for EvalConfig {
             key_offer_margin: 1.5,
             chord_offer_margin: 1.0,
             numeral_offer_margin: 1.0,
+            interpretive_margin: 1.0,
             measure_calibration: false,
         }
     }

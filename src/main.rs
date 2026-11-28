@@ -31,7 +31,8 @@ const USAGE: &str = "usage:
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
   --offer-count N --offer-margin X --offer-lag QUARTERS
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
-    offered one layer at a time)
+    offered one layer at a time) --interpretive-margin X (the margin within which another
+    reading marks a span as open to interpretation)
   --timing-tolerance QUARTERS (how far the equivalents RN measure looks for a shifted label)
   --weights FILE, --params FILE: JSON objects of rule weights by rule id and of rule
     parameters by <rule id>.<parameter name> (listed by harmo rules)
@@ -290,6 +291,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         key_offer_margin: number("key-offer-margin", defaults.key_offer_margin as f64)? as f32,
         chord_offer_margin: number("chord-offer-margin", defaults.chord_offer_margin as f64)? as f32,
         numeral_offer_margin: number("numeral-offer-margin", defaults.numeral_offer_margin as f64)? as f32,
+        interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
         measure_calibration: false,
     })
 }
@@ -305,6 +307,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("key_offer_margin", config.key_offer_margin as f64),
         ("chord_offer_margin", config.chord_offer_margin as f64),
         ("numeral_offer_margin", config.numeral_offer_margin as f64),
+        ("interpretive_margin", config.interpretive_margin as f64),
         ("timing_tolerance", config.timing_tolerance),
     ]
     .into_iter()

@@ -10,7 +10,7 @@ const INTRODUCTION: &str = "# Results
 const CORPORA: &str = "WiR (When in Rome), ABC (Beethoven string quartets), MPS (Mozart piano sonatas), WTC (Bach's Well-Tempered Clavier), HaydnSun (Haydn's Op. 20 quartets), TAVERN (Mozart and Beethoven variations), BPS (Beethoven piano sonata first movements)";
 
 /// Readable names for the search settings, in the order they are listed.
-const SETTING_NAMES: [(&str, &str); 10] = [
+const SETTING_NAMES: [(&str, &str); 11] = [
     ("beam", "beam width"),
     ("chord_hypotheses", "chord hypotheses kept (0: no limit)"),
     ("candidates", "candidate readings per slice"),
@@ -20,6 +20,7 @@ const SETTING_NAMES: [(&str, &str); 10] = [
     ("key_offer_margin", "key offer margin"),
     ("chord_offer_margin", "chord offer margin"),
     ("numeral_offer_margin", "numeral offer margin"),
+    ("interpretive_margin", "interpretive margin"),
     ("timing_tolerance", "RN eq timing tolerance in quarter notes"),
 ];
 

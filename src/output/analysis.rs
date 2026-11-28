@@ -6,6 +6,7 @@ use super::rank_history::{
     HistoryContext, PrunedAlternativeOutput, RankChangeOutput, RankHistoriesByLayerOutput,
     pruned_alternatives, rank_histories_by_layer, rank_history_output,
 };
+use crate::bench::interpretive_spans::is_interpretive;
 use crate::bench::runner::EvalConfig;
 use crate::engine::history::{ReadingHistory, rank_histories};
 use crate::engine::model::{Category, Reading};
@@ -40,7 +41,8 @@ pub struct RuleInfo {
 }
 
 /// Whether a span's reading is settled by the rules or open to interpretation:
-/// interpretive when the joint list of readings offered for its first slice holds another reading.
+/// interpretive when the joint list of readings for its first slice,
+/// taken within the interpretive margin, holds another reading.
 #[derive(Serialize, PartialEq)]
 pub enum Status {
     Determined,
@@ -122,7 +124,7 @@ fn segment_output(segment: &SegmentReading, context: &Context) -> SegmentOutput 
         config: context.config,
     };
     let offered = offers_output(&offer_context);
-    let is_open = offered.joint.iter().any(|offer| offer.reading != reading);
+    let is_open = is_interpretive(context.analysis, context.slices, segment, context.config);
     let measures = &context.score.measures;
     SegmentOutput {
         start: segment.start,

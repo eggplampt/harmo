@@ -29,6 +29,8 @@ pub struct OfferSettings {
     pub key_margin: f32,
     /// The largest shortfall of an offered chord.
     pub chord_margin: f32,
+    /// How far below the best score another reading marks a span as open to interpretation.
+    pub interpretive_margin: f32,
 }
 
 impl OfferSettings {
@@ -39,6 +41,7 @@ impl OfferSettings {
             lag: config.offer_lag,
             key_margin: config.key_offer_margin,
             chord_margin: config.chord_offer_margin,
+            interpretive_margin: config.interpretive_margin,
         }
     }
 }
