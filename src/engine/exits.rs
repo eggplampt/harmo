@@ -1,12 +1,11 @@
 //! What leaving each hypothesis in the beam scores, and which of them a new segment opens after.
 
-use super::chord_hooks::{ChordCloseContext, ChordRivalContext, ChordTransitionContext, Rival};
+use super::chord_hooks::{ChordCloseContext, ChordHistory, ChordRivalContext, ChordTransitionContext, Rival};
 use super::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
 use super::model::{ChordHypothesisId, ChordSegment, KeyHypothesisId, KeySegment};
 use super::moment::Moment;
 use super::proposals::{LayerScores, Opening, ProposedChord};
 use super::ruleset::RuleSet;
-use crate::score::slicing::Slice;
 use std::collections::HashMap;
 
 /// What leaving a chord hypothesis on the moment's slice scores in the chord layer.
@@ -183,7 +182,7 @@ fn chord_exit(
     rules: &RuleSet,
 ) -> ChordExit {
     let heard = moment.layers.chord.get(chord_hypothesis);
-    let close = chord_close(moment.slices, &heard.unit, moment.index, rules);
+    let close = chord_close(moment.history(chord_hypothesis), &heard.unit, moment.index, rules);
     let transitions = chord_transitions(moment, chord_hypothesis, proposed, rules);
     let start = heard.unit.start as usize;
     let rival = ChordRivalContext {
@@ -230,10 +229,12 @@ fn key_exit(moment: &Moment, hypothesis: KeyHypothesisId, chord_exit: usize, rul
     }
 }
 
-/// Returns the chord close rules' score of a segment whose last slice is the one before `end`.
-pub fn chord_close(slices: &[Slice], segment: &ChordSegment, end: usize, rules: &RuleSet) -> f32 {
+/// Returns the chord close rules' score of a segment whose last slice is the one before `end`,
+/// given the history that the segment ends.
+pub fn chord_close(history: ChordHistory, segment: &ChordSegment, end: usize, rules: &RuleSet) -> f32 {
+    let slices = history.slices;
     let (span, next_slice) = (&slices[segment.start as usize..end], slices.get(end));
-    rules.chord.score_close(&ChordCloseContext { segment, slices: span, next_slice })
+    rules.chord.score_close(&ChordCloseContext { segment, slices: span, next_slice, history })
 }
 
 /// Returns the key close rules' score of a segment whose last slice is the one before `end`,

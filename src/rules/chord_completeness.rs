@@ -134,6 +134,7 @@ fn completeness(context: &ChordCloseContext, params: &[f64]) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::engine::chord_hooks::ChordHistory;
     use crate::engine::model::ChordSegment;
     use crate::engine::test_layers::chord_segment;
     use crate::pitch::tpc_from_name;
@@ -161,7 +162,12 @@ mod tests {
         ];
         let segment = g7_segment();
         seventh_evidence(
-            &ChordCloseContext { segment: &segment, slices: &slices, next_slice: None },
+            &ChordCloseContext {
+                segment: &segment,
+                slices: &slices,
+                next_slice: None,
+                history: ChordHistory::empty(&[]),
+            },
             &RULES[1].default_params(),
         )
     }
@@ -183,7 +189,12 @@ mod tests {
         let next = slice(vec![pitch("C", next_midi, true)], 1.0);
         let segment = g7_segment();
         seventh_evidence(
-            &ChordCloseContext { segment: &segment, slices: &slices, next_slice: Some(&next) },
+            &ChordCloseContext {
+                segment: &segment,
+                slices: &slices,
+                next_slice: Some(&next),
+                history: ChordHistory::empty(&[]),
+            },
             &RULES[1].default_params(),
         )
     }

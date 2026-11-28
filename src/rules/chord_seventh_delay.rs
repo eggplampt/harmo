@@ -58,6 +58,7 @@ fn seventh_delay(context: &ChordCloseContext, params: &[f64]) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::engine::chord_hooks::ChordHistory;
     use crate::engine::model::ChordSegment;
     use crate::engine::test_layers::chord_segment;
     use crate::pitch::tpc_from_name;
@@ -82,7 +83,12 @@ mod tests {
         let duration = slices.iter().map(|s| s.duration).sum();
         let segment = ChordSegment { duration, members_heard: 0b1111, ..chord_segment(chord) };
         seventh_delay(
-            &ChordCloseContext { segment: &segment, slices, next_slice: None },
+            &ChordCloseContext {
+                segment: &segment,
+                slices,
+                next_slice: None,
+                history: ChordHistory::empty(&[]),
+            },
             &RULES[0].default_params(),
         )
     }

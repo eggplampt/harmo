@@ -57,6 +57,7 @@ fn is_six_four(segment: &ChordSegment) -> bool {
 mod tests {
     use super::*;
     use crate::engine::bass::Bass;
+    use crate::engine::chord_hooks::ChordHistory;
     use crate::engine::model::ChordSegment;
     use crate::engine::test_layers::chord_segment;
     use crate::pitch::tpc_from_name;
@@ -86,7 +87,15 @@ mod tests {
         let bass = Bass { note: Some((55, tpc_from_name("G").unwrap())), ..Bass::default() };
         let segment = ChordSegment { members_heard: 0b111, bass, ..chord_segment(chord) };
         let slices = [slice(&[(55, "G"), (60, "C"), (64, "E")])];
-        six_four(&ChordCloseContext { segment: &segment, slices: &slices, next_slice: Some(next) }, &[])
+        six_four(
+            &ChordCloseContext {
+                segment: &segment,
+                slices: &slices,
+                next_slice: Some(next),
+                history: ChordHistory::empty(&[]),
+            },
+            &[],
+        )
     }
 
     #[test]

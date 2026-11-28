@@ -53,6 +53,7 @@ pub fn trace_segment(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::engine::chord_hooks::ChordHistory;
     use crate::engine::exits::{chord_close, key_close};
     use crate::engine::key_contexts::KeyHistory;
     use crate::engine::model::KeyHypothesisId;
@@ -78,7 +79,9 @@ mod tests {
         let expected = |&(hypothesis, score): &(KeyHypothesisId, f32)| match layer {
             Some(Layer::Chord) => {
                 let chord_hypothesis = analysis.layers.chord_hypothesis_of(hypothesis);
-                chord_hypothesis.score + chord_close(&slices, &chord_hypothesis.unit, slices.len(), &rules)
+                let reads = analysis.layers.key.get(hypothesis).reads;
+                let history = ChordHistory::new(&analysis.layers, &slices, reads);
+                chord_hypothesis.score + chord_close(history, &chord_hypothesis.unit, slices.len(), &rules)
             }
             Some(Layer::Key) => {
                 let segment = analysis.layers.segment(hypothesis);

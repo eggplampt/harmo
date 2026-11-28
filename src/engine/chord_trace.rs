@@ -14,6 +14,8 @@ pub struct ChordTrace<'a> {
     span: (usize, usize),
     segment: &'a ChordSegment,
     transition: ChordTransitionContext<'a>,
+    /// The chord segments up to this one, beginning with this segment.
+    history: ChordHistory<'a>,
 }
 
 impl<'a> ChordTrace<'a> {
@@ -35,7 +37,8 @@ impl<'a> ChordTrace<'a> {
             slice: &slices[span.0],
             history: ChordHistory::new(layers, slices, hypothesis.previous),
         };
-        ChordTrace { slices, span, segment, transition }
+        let history = ChordHistory::new(layers, slices, last);
+        ChordTrace { slices, span, segment, transition, history }
     }
 
     /// Returns a scoring hook's unweighted evidence for the segment, or `None` for a hook that does not score.
@@ -45,11 +48,9 @@ impl<'a> ChordTrace<'a> {
             ChordHook::Slice(f) => self.slice_sum(f, params),
             ChordHook::Transition(f) => f(&self.transition, params),
             ChordHook::Close(f) => {
-                let slices = &self.slices[first..end];
-                f(
-                    &ChordCloseContext { segment: self.segment, slices, next_slice: self.slices.get(end) },
-                    params,
-                )
+                let (slices, next_slice, history) =
+                    (&self.slices[first..end], self.slices.get(end), self.history);
+                f(&ChordCloseContext { segment: self.segment, slices, next_slice, history }, params)
             }
             ChordHook::Propose(_) | ChordHook::Bass(_) | ChordHook::Rival(_) => return None,
         })

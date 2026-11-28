@@ -1,7 +1,7 @@
-//! Scores chord changes in a single melodic line by the harmony that the line's coming notes imply.
+//! Scores chord changes in a single melodic line by the harmony that the line's notes imply.
 
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
-use crate::engine::chord_hooks::{ChordHook, ChordTransitionContext};
+use crate::engine::chord_hooks::{ChordCloseContext, ChordHook, ChordTransitionContext};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 use crate::score::slicing::Slice;
 use crate::theory::chord::Chord;
@@ -10,10 +10,11 @@ pub const RULES: &[Rule] = &[Rule {
     id: "chord.implied_harmony",
     topic: Topic::Chord,
     summary: "Where a single line sounds alone (one pitch class, in unison or octaves), keep the \
-              harmony already heard unless the line's notes from here to shortly ahead fit the new \
-              chord better than the old. A new segment, even one restating the same chord, costs 1, \
-              less the share of the line's sounding time by which the new chord's tones exceed the \
-              old chord's.",
+              harmony already heard unless the line's notes over the next two quarter notes fit the \
+              new chord better than the old. A new segment, even one restating the same chord, costs \
+              1 as it opens on the line. Once the segment closes, it repays the share of the line's \
+              sounding time, over its first two quarter notes, by which the new chord's tones exceed \
+              the old chord's.",
     citations: &[
         Citation {
             source: TEMPERLEY_2001,
@@ -30,50 +31,45 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     default_weight: 0.25,
-    params: &[LOOKAHEAD],
-    hooks: &[Hook::Chord(ChordHook::Transition(implied_harmony))],
+    params: &[SPAN],
+    hooks: &[
+        Hook::Chord(ChordHook::Transition(implied_harmony)),
+        Hook::Chord(ChordHook::Close(line_support)),
+    ],
 }];
 
-/// How far past the start of the slice the line is read.
-/// A listener may look ahead about two quarter notes.
-const LOOKAHEAD: Param = Param {
+/// How much of the line, from the change, is read.
+const SPAN: Param = Param {
     index: 0,
-    name: "lookahead",
+    name: "span",
     default: 2.0,
     unit: "quarter notes",
-    provenance: "measured: r7-monody, round 7, on a first form of the rule at weight 0.5 (1 / 1.5 / 2 quarter notes: tune RN +0.12 / +0.14 / +0.16 against round7-base2; 2 is the most the listener may look ahead)",
+    provenance: "measured: r7-monody, round 7, as a look-ahead, on a first form of the rule at weight 0.5 (1 / 1.5 / 2 quarter notes: tune RN +0.12 / +0.14 / +0.16 against round7-base2; 2 was the most the listener could then look ahead)",
 };
 
 const EPSILON: f64 = 1e-6;
 
-fn implied_harmony(context: &ChordTransitionContext, params: &[f64]) -> f32 {
-    let Some(previous) = context.previous else {
-        return 0.0;
-    };
-    if !context.slice.is_single_line() {
-        return 0.0;
-    }
-    let slices = context.history.slices;
-    let index = slices.partition_point(|s| s.start < context.slice.start - EPSILON);
-    if slices.get(index).is_none_or(|s| (s.start - context.slice.start).abs() > EPSILON) {
-        return 0.0;
-    }
-    let line = line_ahead(slices, index, LOOKAHEAD.read(params));
-    let support = line_fit(line.clone(), context.next) - line_fit(line, previous.chord);
-    support.clamp(0.0, 1.0) as f32 - 1.0
+/// Charges a new segment that opens on a single line in full, until the line is heard.
+fn implied_harmony(context: &ChordTransitionContext, _: &[f64]) -> f32 {
+    if context.previous.is_none() || !context.slice.is_single_line() { 0.0 } else { -1.0 }
 }
 
-/// Returns the slices of the single line that sounds without interruption from the given slice
-/// until `lookahead` quarter notes past its start, each with the time it sounds within that span.
-fn line_ahead<'a>(
-    slices: &'a [Slice],
-    index: usize,
-    lookahead: f64,
-) -> impl Iterator<Item = (&'a Slice, f64)> + Clone {
-    let end = slices[index].start + lookahead;
+/// Repays a segment that opened on a single line the share of the line's sounding time,
+/// over its first quarter notes, by which its chord's tones exceed the chord before it.
+fn line_support(context: &ChordCloseContext, params: &[f64]) -> f32 {
+    let Some(opening) = context.slices.first().filter(|s| s.is_single_line()) else { return 0.0 };
+    let Some(previous) = context.history.segments().nth(1) else { return 0.0 };
+    let line = line_from(context.slices, opening.start + SPAN.read(params));
+    let support = line_fit(line.clone(), context.segment.chord) - line_fit(line, previous.chord);
+    support.clamp(0.0, 1.0) as f32
+}
+
+/// Returns the slices of the single line that sounds without interruption from the first slice
+/// until `end`, each with the time it sounds before then.
+fn line_from<'a>(slices: &'a [Slice], end: f64) -> impl Iterator<Item = (&'a Slice, f64)> + Clone {
     let sounds_in_span = move |s: &&Slice| s.start < end - EPSILON && s.is_single_line();
     let timed = move |s: &'a Slice| (s, (s.start + s.duration).min(end) - s.start);
-    slices[index..].iter().take_while(sounds_in_span).map(timed)
+    slices.iter().take_while(sounds_in_span).map(timed)
 }
 
 /// Returns the share of the line's sounding time taken by tones of the chord.
@@ -92,11 +88,14 @@ fn line_fit<'a>(line: impl Iterator<Item = (&'a Slice, f64)>, chord: Chord) -> f
 mod tests {
     use super::*;
     use crate::engine::chord_hooks::ChordHistory;
+    use crate::engine::model::ChordHypothesisId;
     use crate::engine::model::ChordSegment;
-    use crate::engine::test_layers::chord_segment;
+    use crate::engine::model::{Function, Reading};
+    use crate::engine::test_layers::{chord_segment, key_segment, path_of};
     use crate::pitch::tpc_from_name;
     use crate::score::slicing::SliceNote;
     use crate::theory::chord::Quality;
+    use crate::theory::key::{Key, Mode};
 
     /// The major triad on a root.
     fn major(root: &str) -> Chord {
@@ -123,7 +122,8 @@ mod tests {
         beats.iter().enumerate().map(slice).collect()
     }
 
-    /// Scores a change from C major to G major on the second of the given beats.
+    /// Scores a change from C major to G major on the second of the given beats,
+    /// charged as it opens and repaid as a segment holding the rest of the beats closes.
     fn change_from_c_to_g(beats: &[&[&str]]) -> f32 {
         let slices = slices(beats);
         let previous = ChordSegment { members_heard: 0b111, ..chord_segment(major("C")) };
@@ -133,7 +133,32 @@ mod tests {
             slice: &slices[1],
             history: ChordHistory::empty(&slices),
         };
-        implied_harmony(&context, &RULES[0].default_params())
+        let params = RULES[0].default_params();
+        let charge = implied_harmony(&context, &params);
+        let segment = ChordSegment { start: 1, ..chord_segment(major("G")) };
+        let in_c = |chord| {
+            key_segment(Reading {
+                chord,
+                function: Function::diatonic(Key::new(tpc_from_name("C").unwrap(), Mode::Major)),
+            })
+        };
+        let path = path_of(&[in_c(major("C")), in_c(major("G"))]);
+        let history = ChordHistory::new(&path, &slices, ChordHypothesisId::new(1));
+        let close = ChordCloseContext { segment: &segment, slices: &slices[1..], next_slice: None, history };
+        charge + line_support(&close, &params)
+    }
+
+    #[test]
+    fn a_change_on_a_line_is_charged_in_full_as_it_opens() {
+        let slices = slices(&[&["C", "E"], &["B"]]);
+        let previous = chord_segment(major("C"));
+        let context = ChordTransitionContext {
+            previous: Some(&previous),
+            next: major("G"),
+            slice: &slices[1],
+            history: ChordHistory::empty(&slices),
+        };
+        assert_eq!(implied_harmony(&context, &RULES[0].default_params()), -1.0);
     }
 
     #[test]

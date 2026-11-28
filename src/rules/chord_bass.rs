@@ -92,6 +92,7 @@ fn holds_until_next_beat(following: &[Slice], chord: Chord, member: usize, beat:
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::engine::chord_hooks::ChordHistory;
     use crate::engine::test_layers::chord_segment;
     use crate::pitch::tpc_from_name;
     use crate::theory::chord::Quality;
@@ -115,7 +116,12 @@ mod tests {
     fn score(slices: &[Slice]) -> f32 {
         let segment = chord_segment(Chord::new(tpc_from_name("C").unwrap(), Quality::Major));
         bass_change(
-            &ChordCloseContext { segment: &segment, slices, next_slice: None },
+            &ChordCloseContext {
+                segment: &segment,
+                slices,
+                next_slice: None,
+                history: ChordHistory::empty(&[]),
+            },
             &RULES[0].default_params(),
         )
     }

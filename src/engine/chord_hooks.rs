@@ -108,6 +108,8 @@ pub struct ChordCloseContext<'a> {
     pub slices: &'a [Slice],
     /// The slice that opens the following segment, if any.
     pub next_slice: Option<&'a Slice>,
+    /// The chord segments up to this one, most recent first, beginning with this segment.
+    pub history: ChordHistory<'a>,
 }
 
 /// Read-only access to the chord segments preceding a transition, most recent first.

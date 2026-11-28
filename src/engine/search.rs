@@ -15,6 +15,7 @@
 //! keeping the best history.
 
 use super::candidate_cut::CandidateCut;
+use super::chord_hooks::ChordHistory;
 use super::exits::{chord_close, key_close};
 use super::key_contexts::KeyHistory;
 use super::layers::Layers;
@@ -106,8 +107,9 @@ fn rank_final(
     let end = slices.len();
     let finish = |hypothesis: KeyHypothesisId| {
         let (segment, key_hypothesis) = (layers.segment(hypothesis), layers.key.get(hypothesis));
-        let chord =
-            layers.chord.get(key_hypothesis.reads).score + chord_close(slices, &segment.heard, end, rules);
+        let chord_history = ChordHistory::new(layers, slices, key_hypothesis.reads);
+        let chord = layers.chord.get(key_hypothesis.reads).score
+            + chord_close(chord_history, &segment.heard, end, rules);
         let history = KeyHistory::new(layers, slices, hypothesis);
         let key = key_hypothesis.score + key_close(history, &segment, end, rules);
         (hypothesis, chord + key)
