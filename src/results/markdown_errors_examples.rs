@@ -9,11 +9,10 @@ const KINDS_WITH_EXAMPLES: usize = 8;
 const EXAMPLES_PER_KIND: usize = 3;
 const EXAMPLE_HEADER: [&str; 6] = ["kind", "piece", "measure", "quarter notes", "expert", "engine"];
 
-pub fn render_spans(sets: &[&SetDiagnosis]) -> String {
-    let tables = sets.iter().map(|set| format!("**`{}`**\n\n{}", set.name, spans_table(set)));
+pub fn render_spans(set: &SetDiagnosis) -> String {
     format!(
-        "### The longest wrong spans where the analysts agree\n\nEach row is a run of consecutive wrong frames of one kind, with the measure where it starts and its length in quarter notes.\n\n{}",
-        tables.collect::<Vec<_>>().join("\n")
+        "Each row is a run of consecutive wrong frames of one kind where the analysts agree, with the measure where it starts and its length in quarter notes.\n\n{}",
+        spans_table(set)
     )
 }
 
@@ -27,17 +26,10 @@ fn spans_table(set: &SetDiagnosis) -> String {
     table(&EXAMPLE_HEADER, &rows)
 }
 
-pub fn render_examples(sets: &[&SetDiagnosis]) -> String {
-    let blocks = sets.iter().map(|set| {
-        format!(
-            "<details>\n<summary>Examples on <code>{}</code></summary>\n\n{}\n</details>\n",
-            set.name,
-            examples_table(set)
-        )
-    });
+pub fn render_examples(set: &SetDiagnosis) -> String {
     format!(
-        "### Examples of the largest kinds and classes\n\nThe longest spans of each of the largest error kinds and disagreement classes. For a disagreement, the expert column gives both analysts' labels.\n\n{}",
-        blocks.collect::<Vec<_>>().join("\n")
+        "The longest spans of each of the largest error kinds and disagreement classes. For a disagreement, the expert column gives both analysts' labels.\n\n{}",
+        examples_table(set)
     )
 }
 

@@ -27,19 +27,15 @@ const HEADER: [&str; 11] = [
 /// The positions in `FEATURES` of RN, RN eq, key and chord.
 const TOP_READING_FEATURES: [usize; 4] = [5, 11, 0, 6];
 
-const INTRODUCTION: &str = "## What the limit on chord hypotheses costs
-
-After each slice the beam keeps at most the number of chord hypotheses given with the search settings, ranked by the best hypothesis that reads each one. A chord hypothesis below that rank is dropped with every hypothesis that reads it, even when the beam has room for them. With `--chord-limit-cost`, `harmo results` evaluates the sets a second time with no such limit (`--chord-hypotheses 0`) and writes this section; the option is off by default because the second evaluation takes about as long as the benchmark. In each pair of rows, the row with no limit shows the readings that the limit costs, and the search column shows the time that it saves. The limit also leaves the beam's room to readings of the chord hypotheses it keeps, often the same chords in other keys, so removing it can lower the key figures.
+const INTRODUCTION: &str = "After each slice the beam keeps at most the number of chord hypotheses given with the search settings, ranked by the best hypothesis that reads each one. A chord hypothesis below that rank is dropped with every hypothesis that reads it, even when the beam has room for them. `harmo results` always evaluates the sets a second time with no such limit (`--chord-hypotheses 0`) to write this table. In each pair of rows, the row with no limit shows the readings that the limit costs, and the search column shows the time that it saves. The limit also leaves the beam's room to readings of the chord hypotheses it keeps, often the same chords in other keys, so removing it can lower the key figures.
 - **RN, RN eq, key, chord:** the engine's top reading, as in the accuracy tables.
-- **Key offered, chord offered:** keys and chords offered one layer at a time, as under **Agreement with two experts**: the share of frames where the two analysts disagree on which both their readings are offered, with the mean number offered per frame in brackets. **RN offered** is the same for whole readings offered from the beam.
+- **Key offered, chord offered:** keys and chords offered one layer at a time, as in the agreement section: the share of frames where the two analysts disagree on which both their readings are offered, with the mean number offered per frame in brackets. **RN offered** is the same for whole readings offered from the beam.
 - **Chord hypotheses:** the mean number of chord hypotheses kept after each slice.
 - **Search:** the search's CPU seconds, summed over the set's pieces.
 ";
 
 pub fn render_chord_limit(record: &ResultsRecord) -> String {
-    let Some(unlimited) = &record.unlimited else {
-        return String::new();
-    };
+    let unlimited = &record.unlimited;
     let limit = record.header.settings.get("chord_hypotheses").copied().unwrap_or(0.0).to_string();
     let main = (record.accuracy.as_slice(), record.runtime.as_slice());
     let without = (unlimited.accuracy.as_slice(), unlimited.runtime.as_slice());

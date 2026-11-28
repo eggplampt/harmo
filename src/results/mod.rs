@@ -4,10 +4,14 @@
 pub mod comparison_runs;
 pub mod markdown;
 mod markdown_accuracy;
+mod markdown_accuracy_further;
 mod markdown_agreement;
+mod markdown_agreement_compact;
+mod markdown_blocks;
 mod markdown_calibration;
 mod markdown_chord_limit;
 mod markdown_corrections;
+mod markdown_details;
 mod markdown_disagreements;
 mod markdown_equivalents;
 mod markdown_errors;
@@ -18,6 +22,7 @@ mod markdown_listener;
 mod markdown_offer_delays;
 mod markdown_runtime;
 mod markdown_set_figures;
+mod markdown_summary;
 mod markdown_table;
 #[cfg(test)]
 mod markdown_tests;

@@ -21,9 +21,7 @@ const DISAGREEMENT_HEADER: [&str; 14] = [
     "missing: never held",
 ];
 
-const DISAGREEMENT_INTRODUCTION: &str = "### Where the analysts disagree, by class
-
-Frames where two analysts differ are classed by what they differ on. **Frames** counts each pair of analysts once. **Top matches either** is the percentage of the class's frames where the top reading matches either analyst's whole reading.
+const DISAGREEMENT_INTRODUCTION: &str = "Frames where two analysts differ are classed by what they differ on. **Frames** counts each pair of analysts once. **Top matches either** is the percentage of the class's frames where the top reading matches either analyst's whole reading.
 
 Each class is judged on the **layer** where its analysts differ, as the engine offers readings (see the agreement tables):
 - **key:** the two analysts' keys, among the keys offered by layer. These are \"different key, same chord\" and \"tonicization vs modulation\".
@@ -33,24 +31,24 @@ Each class is judged on the **layer** where its analysts differ, as the engine o
 **Both offered** is the percentage of the class's frames where both analysts' readings of that layer are offered. The other columns explain the readings of that layer that are not offered. They count readings rather than frames, since a frame can miss both of its analysts' readings:
 - **Cannot produce:** the engine has no way to produce the reading. For a key or a chord, only the reasons that concern it alone count: a key outside the engine's keys or never proposed from the notes, a chord outside the chord templates or never proposed from the notes.
 - **In the beam, not offered:** a hypothesis in the beam holds it, but it is not offered. Beside it are its mean rank and mean shortfall. The rank is its place among the distinct readings of the layer that the beam holds (distinct keys, chords or whole readings), each ranked by the best score of a hypothesis holding it; 1 is the reading of the best hypothesis. The shortfall is how far the best score of a hypothesis holding it lies below the best hypothesis's.
-- **Not in the beam:** no hypothesis in the beam holds it. Either the hypotheses that held it were all pruned, or none ever held it. **Cut by beam width** means the last of them were pruned because the beam was full of better ones. **Last holders pruned by the chord hypothesis limit** means the last of them were pruned because the beam already held as many chord hypotheses as it may, each read by a better hypothesis, and they read another. This column says which limit pruned them, not how much the limit costs: the cost of the chord hypothesis limit is given under runtime. The mean time to pruning is how many quarter notes after the frame's slice began the last of them was pruned; 0 means on arrival. **Cut at proposal** means no hypothesis ever held it, and at the frame's slice the limit on new readings per slice dropped a reading that holds it while keeping none that does. Since a new reading has no bass yet, this check ignores the inversion. **Never held** covers the rest.
+- **Not in the beam:** no hypothesis in the beam holds it. Either the hypotheses that held it were all pruned, or none ever held it. **Cut by beam width** means the last of them were pruned because the beam was full of better ones. **Last holders pruned by the chord hypothesis limit** means the last of them were pruned because the beam already held as many chord hypotheses as it may, each read by a better hypothesis, and they read another. This column says which limit pruned them, not how much the limit costs: the cost of the chord hypothesis limit is given under **Details**. The mean time to pruning is how many quarter notes after the frame's slice began the last of them was pruned; 0 means on arrival. **Cut at proposal** means no hypothesis ever held it, and at the frame's slice the limit on new readings per slice dropped a reading that holds it while keeping none that does. Since a new reading has no bass yet, this check ignores the inversion. **Never held** covers the rest.
 ";
 
-pub fn render_disagreements(sets: &[&SetDiagnosis]) -> String {
-    let mut sections = vec![DISAGREEMENT_INTRODUCTION.to_string()];
-    let mut with_classes: Vec<&&SetDiagnosis> = sets.iter().filter(|s| !s.disagreements.is_empty()).collect();
-    with_classes.sort_by_key(|s| s.name != "agreement-tune");
-    for set in with_classes {
-        let mut total = ClassTally::default();
-        let mut rows: Vec<Vec<String>> = Vec::new();
-        for (name, class) in &set.disagreements {
-            rows.push(class_row(name, &class.layer, class));
-            total.merge(class);
-        }
-        rows.push(class_row("all", "each class's", &total));
-        sections.push(format!("**`{}`**\n\n{}", set.name, table(&DISAGREEMENT_HEADER, &rows)));
+/// Renders what the classes and columns mean, followed by the set's table.
+pub fn render_disagreements(set: &SetDiagnosis) -> String {
+    format!("{DISAGREEMENT_INTRODUCTION}\n{}", class_table(set))
+}
+
+/// Renders the table of a set's disagreement classes, with their total.
+pub fn class_table(set: &SetDiagnosis) -> String {
+    let mut total = ClassTally::default();
+    let mut rows: Vec<Vec<String>> = Vec::new();
+    for (name, class) in &set.disagreements {
+        rows.push(class_row(name, &class.layer, class));
+        total.merge(class);
     }
-    sections.join("\n")
+    rows.push(class_row("all", "each class's", &total));
+    table(&DISAGREEMENT_HEADER, &rows)
 }
 
 fn class_row(name: &str, layer: &str, class: &ClassTally) -> Vec<String> {
