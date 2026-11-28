@@ -11,9 +11,11 @@ This script is the only part of the project that uses Python. It runs once, offl
 - data/groundtruth/<piece>/<analyst>.json: one harmony list per analysis file.
 - data/manifest.json: every piece with its score, its analyses and the benchmark sets it belongs to.
 
-Usage: uv run tools/prepare_corpus.py [--jobs N] [--data DIR] [--manifest PATH]
+Usage: uv run tools/prepare_corpus.py [--jobs N] [--data DIR] [--manifest PATH] [--no-corrections]
 
 --data writes into another data directory, such as a copy of data/ whose sources are already downloaded.
+--no-corrections writes the analyses as published, without KEY_CORRECTIONS, MEASURE_SHIFTS or EXCLUDED_SPANS,
+for comparison with figures scored on the published labels. Use it only with --data.
 """
 
 import argparse
@@ -174,6 +176,8 @@ ADDED_TONES = re.compile(r"\[(?:no|add)[^\]]*\]")
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+# Whether to apply KEY_CORRECTIONS, MEASURE_SHIFTS and EXCLUDED_SPANS.
+APPLY_CORRECTIONS = True
 
 
 def main():
@@ -181,15 +185,19 @@ def main():
     parser.add_argument("--jobs", type=int, default=os.cpu_count())
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--no-corrections", action="store_true")
     args = parser.parse_args()
-    use_data_directory(args.data.resolve())
+    if args.no_corrections and args.data.resolve() == DATA.resolve():
+        parser.error("--no-corrections needs --data, so that data/ keeps the corrected labels")
+    use_data_directory(args.data.resolve(), not args.no_corrections)
     fetch_sources()
     wir_pieces = discover_pieces()
     attach_anet_splits(wir_pieces)
     anet_pieces = discover_anet_pieces()
     for piece in anet_pieces:
         piece["id"] = slugify(piece["wir_path"])
-    with multiprocessing.Pool(args.jobs, initializer=use_data_directory, initargs=(DATA,)) as pool:
+    initargs = (DATA, APPLY_CORRECTIONS)
+    with multiprocessing.Pool(args.jobs, initializer=use_data_directory, initargs=initargs) as pool:
         wir_results = pool.map(convert_piece, wir_pieces, chunksize=4)
         anet_results = pool.map(convert_piece, anet_pieces, chunksize=4)
     # The agreement set predates the TAVERN pieces and keeps to When in Rome's own scores.
@@ -202,10 +210,12 @@ def main():
     print_summary(manifest)
 
 
-def use_data_directory(path):
-    """Reads and writes the corpus in `path` instead of data/, in this process and in the module it uses."""
-    global DATA
+def use_data_directory(path, apply_corrections=True):
+    """Reads and writes the corpus in `path` instead of data/, in this process and in the module it uses,
+    applying the corrections to the analyses or not."""
+    global DATA, APPLY_CORRECTIONS
     DATA = path
+    APPLY_CORRECTIONS = apply_corrections
     prepare_corpus_anet.use_data_directory(path)
 
 
@@ -329,19 +339,27 @@ def anet_match_key(module, anet_id, duples):
 def convert_piece(piece):
     analyses = {}
     for analyst, analysis_file in piece.pop("analysis_files").items():
-        key = (piece["id"], analyst)
+        corrections, shifts, span = corrections_of((piece["id"], analyst))
         try:
-            harmonies = extract_harmonies(DATA / analysis_file, KEY_CORRECTIONS.get(key, []))
+            harmonies = extract_harmonies(DATA / analysis_file, corrections)
         except Exception as error:  # noqa: BLE001 - malformed files are reported and skipped.
             print(f"skipping {analysis_file}: {error}")
             continue
-        shift_measures(harmonies, MEASURE_SHIFTS.get(key, []))
-        exclude_span(harmonies, EXCLUDED_SPANS.get(key))
+        shift_measures(harmonies, shifts)
+        exclude_span(harmonies, span)
         target = DATA / "groundtruth" / piece["id"] / f"{analyst}.json"
         write_if_changed(target, json.dumps({"source": analysis_file, "harmonies": harmonies}))
         analyses[analyst] = str(target.relative_to(DATA))
     piece["analyses"] = analyses
     return piece
+
+
+def corrections_of(key):
+    """Returns the text corrections, measure shifts and excluded span of an analysis, by piece and analyst,
+    or none of them when corrections are off."""
+    if not APPLY_CORRECTIONS:
+        return [], [], None
+    return KEY_CORRECTIONS.get(key, []), MEASURE_SHIFTS.get(key, []), EXCLUDED_SPANS.get(key)
 
 
 def shift_measures(harmonies, shifts):

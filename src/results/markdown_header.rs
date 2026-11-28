@@ -46,8 +46,12 @@ fn settings(header: &RunHeader) -> String {
 
 fn runtime(header: &RunHeader) -> String {
     format!(
-        "{:.1} s in all on {} threads: {:.1} s for the benchmark and {:.1} s for the diagnosis",
-        header.total_seconds, header.threads, header.bench_seconds, header.diagnose_seconds
+        "{:.1} s in all on {} threads: {:.1} s for the benchmark, {:.1} s for the diagnosis and {:.1} s for the evaluations set beside the benchmark",
+        header.total_seconds,
+        header.threads,
+        header.bench_seconds,
+        header.diagnose_seconds,
+        header.comparison_seconds
     )
 }
 

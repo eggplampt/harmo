@@ -1,5 +1,6 @@
 //! The data behind a results document: the run's circumstances and the summaries it produced.
 
+use super::set_runtime::SetRuntime;
 use crate::bench::report::SetRecord;
 use crate::diagnose::summary::SetDiagnosis;
 use std::collections::BTreeMap;
@@ -8,8 +9,20 @@ pub struct ResultsRecord {
     pub header: RunHeader,
     /// Accuracy and expert agreement for each evaluated set.
     pub accuracy: Vec<SetRecord>,
+    /// The search time of the main sets, by layer.
+    pub runtime: Vec<SetRuntime>,
     /// The error diagnosis for each diagnosed set.
     pub diagnoses: Vec<SetDiagnosis>,
+    /// The evaluation with no limit on the chord hypotheses kept, when it was run.
+    pub unlimited: Option<Evaluation>,
+    /// The evaluation of the test split on its labels as published, without corrections, when it was run.
+    pub uncorrected: Option<Evaluation>,
+}
+
+/// The figures of an evaluation run beside the main one, with other settings or data.
+pub struct Evaluation {
+    pub accuracy: Vec<SetRecord>,
+    pub runtime: Vec<SetRuntime>,
 }
 
 /// What was run, when, and how long it took.
@@ -28,5 +41,7 @@ pub struct RunHeader {
     pub threads: usize,
     pub bench_seconds: f64,
     pub diagnose_seconds: f64,
+    /// The evaluations run beside the main one.
+    pub comparison_seconds: f64,
     pub total_seconds: f64,
 }

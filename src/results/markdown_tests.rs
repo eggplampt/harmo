@@ -1,7 +1,8 @@
 //! Tests the results document on a small synthetic record.
 
 use super::markdown::render;
-use super::record::{ResultsRecord, RunHeader};
+use super::record::{Evaluation, ResultsRecord, RunHeader};
+use super::set_runtime::SetRuntime;
 use crate::bench::calibration::Calibration;
 use crate::bench::interpretive_spans::InterpretiveSpans;
 use crate::bench::layer_coverage::LayerSummary;
@@ -14,6 +15,7 @@ use crate::diagnose::beam_diversity::BeamTally;
 use crate::diagnose::summary::SetDiagnosis;
 use crate::diagnose::tally::{Example, KindTally};
 use crate::diagnose::tally_class::ClassTally;
+use crate::engine::search_timing::SearchTiming;
 
 fn header() -> RunHeader {
     RunHeader {
@@ -25,6 +27,7 @@ fn header() -> RunHeader {
             ("offer_margin", 4.0),
             ("key_offer_margin", 4.0),
             ("chord_offer_margin", 4.0),
+            ("chord_hypotheses", 40.0),
         ]
         .into_iter()
         .map(|(name, value)| (name.to_string(), value))
@@ -35,6 +38,7 @@ fn header() -> RunHeader {
         threads: 1,
         bench_seconds: 1.0,
         diagnose_seconds: 1.0,
+        comparison_seconds: 0.0,
         total_seconds: 2.0,
     }
 }
@@ -144,13 +148,67 @@ fn diagnosis() -> SetDiagnosis {
     }
 }
 
+fn runtime(set: &str) -> SetRuntime {
+    let search = SearchTiming { chord: 1.0, key: 2.5, shared: 0.5 };
+    SetRuntime { name: set.into(), pieces: 2, search, slices: 10, chord_hypotheses: 35 }
+}
+
 fn document() -> String {
     let accuracy = vec![
         set_record("anet-test-wir", None),
         set_record("agreement", Some(agreement())),
         set_record("tune", None),
     ];
-    render(&ResultsRecord { header: header(), accuracy, diagnoses: vec![diagnosis()] })
+    let (runtime, diagnoses) = (vec![runtime("tune")], vec![diagnosis()]);
+    render(&ResultsRecord {
+        header: header(),
+        accuracy,
+        runtime,
+        diagnoses,
+        unlimited: None,
+        uncorrected: None,
+    })
+}
+
+/// Renders a document with the evaluations beside the main one:
+/// one with no chord hypothesis limit, which holds `tune` as the main evaluation does,
+/// and one on uncorrected labels, which holds the WiR test pieces.
+fn document_with_comparisons() -> String {
+    let evaluation = || Evaluation {
+        accuracy: vec![set_record("tune", Some(agreement()))],
+        runtime: vec![runtime("tune")],
+    };
+    let Evaluation { accuracy, runtime } = evaluation();
+    let unlimited = Some(evaluation());
+    let uncorrected = Some(Evaluation { accuracy: vec![set_record("anet-test-wir", None)], runtime: vec![] });
+    render(&ResultsRecord { header: header(), accuracy, runtime, diagnoses: vec![], unlimited, uncorrected })
+}
+
+#[test]
+fn notes_the_corrected_labels_under_the_test_table() {
+    assert!(document().contains("**Corrected labels.**"));
+}
+
+#[test]
+fn gives_the_figures_on_uncorrected_labels() {
+    let table = "--no-corrections`.\n\n| corpus | key | degree | quality | inversion | root | RN | RN eq |";
+    assert!(document_with_comparisons().contains(table));
+}
+
+#[test]
+fn compares_the_figures_with_the_chord_hypothesis_limit() {
+    let row = "| all of tune | 40 | 50.0 | 50.0 | 50.0 | 50.0 | 50.0 (2.00) | 25.0 (3.00) | 90.0 (3.00) | 3.5 | 4.0 |";
+    assert!(document_with_comparisons().contains(row));
+}
+
+#[test]
+fn compares_the_figures_with_no_chord_hypothesis_limit() {
+    assert!(document_with_comparisons().contains("| all of tune | none | 50.0 |"));
+}
+
+#[test]
+fn leaves_out_the_chord_limit_section_without_an_unlimited_run() {
+    assert!(!document().contains("What the limit on chord hypotheses costs"));
 }
 
 #[test]
@@ -246,4 +304,9 @@ fn marks_the_gaps_beyond_the_margin_as_not_offered() {
 #[test]
 fn gives_the_share_of_spans_marked_at_each_margin() {
     assert!(document().contains("| agreement | 10 | 10.0 | 20.0 | 50.0 | 90.0 |"));
+}
+
+#[test]
+fn divides_the_search_time_by_layer() {
+    assert!(document().contains("| all of tune | 2 | 4.0 | 1.0 (25.0%) | 2.5 (62.5%) | 0.5 (12.5%) |"));
 }

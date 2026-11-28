@@ -55,6 +55,66 @@ pub struct Predecessor {
     pub score: LayerScores,
 }
 
+/// The exits of the chord hypotheses that the hypotheses in the beam interpret,
+/// before the hypotheses' own exits are scored.
+pub struct ChordExits {
+    chords: Vec<ChordExit>,
+    /// The position in `chords` of the exit of each hypothesis's chord hypothesis, in beam order.
+    positions: Vec<usize>,
+}
+
+impl ChordExits {
+    /// Returns one exit for each chord hypothesis that the hypotheses in the beam interpret,
+    /// or the exit from the start of the piece when the beam is empty.
+    pub fn of(
+        moment: &Moment,
+        beam: &[KeyHypothesisId],
+        proposed: &[ProposedChord],
+        rules: &RuleSet,
+    ) -> ChordExits {
+        if beam.is_empty() {
+            let start = chord_exit_from_start(moment, proposed, rules);
+            return ChordExits { chords: vec![start], positions: Vec::new() };
+        }
+        let mut chords = Vec::new();
+        let mut seen: HashMap<ChordHypothesisId, usize> = HashMap::new();
+        let mut position = |hypothesis: &KeyHypothesisId| {
+            let chord_hypothesis = moment.layers.key.get(*hypothesis).reads;
+            *seen.entry(chord_hypothesis).or_insert_with(|| {
+                chords.push(chord_exit(moment, chord_hypothesis, proposed, rules));
+                chords.len() - 1
+            })
+        };
+        let positions = beam.iter().map(&mut position).collect();
+        ChordExits { chords, positions }
+    }
+
+    /// Adds the exits of the hypotheses in the beam,
+    /// or the exit from the start of the piece when the beam is empty.
+    pub fn with_keys(self, moment: &Moment, beam: &[KeyHypothesisId], rules: &RuleSet) -> Exits {
+        let exit = |(&hypothesis, &chord_exit): (&KeyHypothesisId, &usize)| {
+            key_exit(moment, hypothesis, chord_exit, rules)
+        };
+        let mut keys: Vec<KeyExit> = beam.iter().zip(&self.positions).map(exit).collect();
+        if beam.is_empty() {
+            keys.push(key_exit_from_start());
+        }
+        Exits { chords: self.chords, keys }
+    }
+}
+
+fn chord_exit_from_start(moment: &Moment, proposed: &[ProposedChord], rules: &RuleSet) -> ChordExit {
+    let transitions = chord_transitions(moment, ChordHypothesisId::NONE, proposed, rules);
+    let none = ChordHypothesisId::NONE;
+    ChordExit { chord_hypothesis: none, score: 0.0, close: 0.0, transitions, rivals: Vec::new() }
+}
+
+fn key_exit_from_start() -> KeyExit {
+    let departures = Vec::new();
+    let none = KeyHypothesisId::NONE;
+    KeyExit { hypothesis: none, chord_exit: 0, score: 0.0, segment: None, close: 0.0, departures }
+}
+
 impl Exits {
     /// Returns the exits of the hypotheses in the beam,
     /// or the exit from the start of the piece when the beam is empty.
@@ -64,41 +124,7 @@ impl Exits {
         proposed: &[ProposedChord],
         rules: &RuleSet,
     ) -> Exits {
-        if beam.is_empty() {
-            return Exits::from_start(moment, proposed, rules);
-        }
-        let (mut chords, mut keys) = (Vec::new(), Vec::with_capacity(beam.len()));
-        let mut positions: HashMap<ChordHypothesisId, usize> = HashMap::new();
-        for &hypothesis in beam {
-            let chord_hypothesis = moment.layers.key.get(hypothesis).reads;
-            let chord_exit = *positions.entry(chord_hypothesis).or_insert_with(|| {
-                chords.push(chord_exit(moment, chord_hypothesis, proposed, rules));
-                chords.len() - 1
-            });
-            keys.push(key_exit(moment, hypothesis, chord_exit, rules));
-        }
-        Exits { chords, keys }
-    }
-
-    fn from_start(moment: &Moment, proposed: &[ProposedChord], rules: &RuleSet) -> Exits {
-        let transitions = chord_transitions(moment, ChordHypothesisId::NONE, proposed, rules);
-        let chord = ChordExit {
-            chord_hypothesis: ChordHypothesisId::NONE,
-            score: 0.0,
-            close: 0.0,
-            transitions,
-            rivals: Vec::new(),
-        };
-        let departures = Vec::new();
-        let key = KeyExit {
-            hypothesis: KeyHypothesisId::NONE,
-            chord_exit: 0,
-            score: 0.0,
-            segment: None,
-            close: 0.0,
-            departures,
-        };
-        Exits { chords: vec![chord], keys: vec![key] }
+        ChordExits::of(moment, beam, proposed, rules).with_keys(moment, beam, rules)
     }
 
     /// Finds the hypotheses that a new reading opens after: the one that leads into it best and,

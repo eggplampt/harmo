@@ -11,8 +11,10 @@ use harmo::diagnose::report_text::print_report;
 use harmo::diagnose::summary as diagnosis;
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::Config;
+use harmo::results::comparison_runs::{RUNTIME_SETS, evaluate_data, evaluate_sets, without_chord_limit};
 use harmo::results::markdown::render;
 use harmo::results::record::{ResultsRecord, RunHeader};
+use harmo::results::set_runtime::set_runtimes;
 use harmo::rules::default_rules;
 use std::path::{Path, PathBuf};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -21,7 +23,7 @@ const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
   harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N]
   harmo diagnose [--set NAME]... [--json] [--limit N]
-  harmo results [--out FILE] [--limit N]
+  harmo results [--out FILE] [--limit N] [--chord-limit-cost] [--uncorrected-data DIR]
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
@@ -143,6 +145,15 @@ fn results(args: &Args) -> Result<(), String> {
     let results = evaluate(&pieces, &rules, &config);
     let bench_seconds = bench_started.elapsed().as_secs_f64();
     let accuracy = report::summarize(&results, &bench_sets).into_iter().filter(|s| s.name != "all").collect();
+    let runtime = set_runtimes(&results, &RUNTIME_SETS);
+    let comparisons_started = Instant::now();
+    let unlimited = args
+        .has("chord-limit-cost")
+        .then(|| evaluate_sets(&pieces, &rules, &without_chord_limit(&config), &bench_sets));
+    let test_sets = expand_sets(&names(&["test"]), &[]);
+    let uncorrected = args.value("uncorrected-data").map(Path::new);
+    let uncorrected = uncorrected.map(|data| evaluate_data(data, &rules, &config, &test_sets)).transpose()?;
+    let comparison_seconds = comparisons_started.elapsed().as_secs_f64();
     let piece_count = pieces.len();
     let diagnosed: Vec<_> =
         pieces.into_iter().filter(|p| p.sets.iter().any(|s| diagnose_sets.contains(s))).collect();
@@ -161,11 +172,15 @@ fn results(args: &Args) -> Result<(), String> {
         threads: rayon::current_num_threads(),
         bench_seconds,
         diagnose_seconds,
+        comparison_seconds,
         total_seconds: started.elapsed().as_secs_f64(),
     };
     let path = args.value("out").unwrap_or("RESULTS.md");
-    std::fs::write(path, render(&ResultsRecord { header, accuracy, diagnoses }))
-        .map_err(|e| format!("{path}: {e}"))?;
+    std::fs::write(
+        path,
+        render(&ResultsRecord { header, accuracy, runtime, diagnoses, unlimited, uncorrected }),
+    )
+    .map_err(|e| format!("{path}: {e}"))?;
     println!("wrote {path} in {:.1}s", started.elapsed().as_secs_f64());
     Ok(())
 }

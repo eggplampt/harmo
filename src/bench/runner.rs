@@ -18,6 +18,7 @@ use crate::engine::path::segments_of;
 use crate::engine::ranking::Ranking;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, Config, analyze};
+use crate::engine::search_timing::SearchTiming;
 use crate::score::model::Measure;
 use crate::score::musicxml::read_score;
 use crate::score::slicing::{Slice, slice_score};
@@ -130,6 +131,8 @@ pub struct PieceResult {
 #[derive(Clone, Copy, Debug, Default, Serialize)]
 pub struct Timing {
     pub search: f64,
+    /// The search divided between the chord layer's work, the key layer's and the work shared by both.
+    pub search_parts: SearchTiming,
     /// Offering keys, chords and numerals one layer at a time.
     pub layers: f64,
     /// The number of hypotheses that the search kept, over all slices.
@@ -206,6 +209,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let timing = Timing {
         search,
         layers: layers_started.elapsed().as_secs_f64(),
+        search_parts: analysis.timing,
         hypotheses: analysis.layers.key.hypotheses.len(),
         chord_hypotheses: analysis.layers.chord.hypotheses.len(),
     };

@@ -1,10 +1,11 @@
 use super::*;
 use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival};
 use crate::engine::key_hooks::KeyHook;
+use crate::engine::model::ChordHypothesisId;
 use crate::engine::model::{
     ChordHypothesis, ChordSegment, Function, KeyHypothesis, KeyHypothesisId, Reading,
 };
-use crate::engine::pending::PendingKeyHypothesis;
+use crate::engine::pending::{Pending, PendingChordHypothesisId, PendingKeyHypothesis};
 use crate::engine::rule::{Hook, Rule, Topic};
 use crate::engine::test_layers::{i_v_i, key_segment, layers_of, slice_of};
 use crate::pitch::tpc_from_name;
@@ -117,7 +118,9 @@ fn step_after(readings: &[Reading], rules: &RuleSet) -> Pending {
         slice_of(1.0, &[("C", 48), ("E", 64), ("G", 67)]),
     ];
     let beam: Vec<KeyHypothesisId> = (0..readings.len() as u32).map(KeyHypothesisId::new).collect();
-    step(&Moment { slices: &slices, index: 1, layers: &layers }, &beam, rules, &Config::default()).0
+    let config = Config::default();
+    let mut search = Search { rules, config: &config, stopwatch: Stopwatch::start() };
+    search.step(&Moment { slices: &slices, index: 1, layers: &layers }, &beam).0
 }
 
 /// Returns the pending chord hypothesis of each hypothesis that opens a C major chord after `parent`.

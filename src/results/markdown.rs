@@ -3,11 +3,13 @@
 use super::markdown_accuracy::{render_test, render_tune};
 use super::markdown_agreement::render_agreement;
 use super::markdown_calibration::render_calibration;
+use super::markdown_chord_limit::render_chord_limit;
 use super::markdown_equivalents::render_equivalents;
 use super::markdown_errors::render_errors;
 use super::markdown_header::render_header;
 use super::markdown_listener::render_listener;
 use super::markdown_offer_delays::render_offer_delays;
+use super::markdown_runtime::render_runtime;
 use super::record::ResultsRecord;
 
 const LEFT_OUT: &str = "## What this document leaves out
@@ -23,7 +25,7 @@ pub fn render(record: &ResultsRecord) -> String {
     let margins = ["offer_margin", "key_offer_margin", "chord_offer_margin"].map(setting);
     let sections = [
         render_header(&record.header),
-        render_test(&record.accuracy),
+        render_test(&record.accuracy, record.uncorrected.as_ref().map(|u| u.accuracy.as_slice())),
         render_tune(&record.accuracy),
         render_equivalents(&record.accuracy),
         render_agreement(&record.accuracy),
@@ -31,7 +33,10 @@ pub fn render(record: &ResultsRecord) -> String {
         render_listener(&record.accuracy),
         render_calibration(&record.accuracy, margins),
         render_errors(&record.diagnoses),
+        render_runtime(&record.runtime),
+        render_chord_limit(record),
         LEFT_OUT.to_string(),
     ];
-    sections.join("\n")
+    let written: Vec<String> = sections.into_iter().filter(|s| !s.is_empty()).collect();
+    written.join("\n")
 }

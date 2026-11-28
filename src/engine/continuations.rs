@@ -3,7 +3,7 @@
 use super::chord_hooks::ChordSliceContext;
 use super::hypothesis::Hypothesis;
 use super::key_contexts::KeySliceContext;
-use super::model::{ChordHypothesisId, KeyHypothesisId, Reading};
+use super::model::{ChordHypothesisId, ChordSegment, KeyHypothesisId, Reading};
 use super::moment::Moment;
 use super::pending::{Pending, PendingChordHypothesisId, Proposed};
 use super::ruleset::RuleSet;
@@ -11,44 +11,70 @@ use super::segment_extension::extend_segment;
 use crate::theory::chord::Chord;
 use std::collections::HashMap;
 
-/// Extends every hypothesis in the beam by the moment's slice, and with it the chord hypothesis it reads.
+/// The chord hypotheses of the beam extended by a slice,
+/// with the extension that each hypothesis in the beam reads, in beam order.
+pub struct ChordExtensions {
+    pub pending: Proposed<ChordSegment, u32>,
+    pub reads: Vec<PendingChordHypothesisId>,
+}
+
+/// Extends the chord hypothesis that each hypothesis in the beam reads by the moment's slice.
 /// Each chord hypothesis is extended once, however many hypotheses read it.
-pub fn continuations(moment: &Moment, beam: &[KeyHypothesisId], rules: &RuleSet) -> Pending {
+pub fn extend_chord_hypotheses(
+    moment: &Moment,
+    beam: &[KeyHypothesisId],
+    rules: &RuleSet,
+) -> ChordExtensions {
     let mut extension = Extension {
         moment,
         rules,
-        pending: Pending { chord: Proposed::with_capacity(0), key: Proposed::with_capacity(beam.len()) },
+        pending: Proposed::with_capacity(0),
         extended: HashMap::new(),
         chord_fits: HashMap::new(),
-        key_fits: HashMap::new(),
     };
-    for &hypothesis in beam {
-        extension.extend(hypothesis);
-    }
-    extension.pending
+    let reads = beam.iter().map(|&hypothesis| extension.extend(hypothesis)).collect();
+    ChordExtensions { pending: extension.pending, reads }
 }
 
-/// The continuations proposed so far, with the slice rules' scores already computed.
+/// Extends every hypothesis in the beam by the moment's slice,
+/// each reading the extension of its chord hypothesis.
+pub fn continuations(
+    moment: &Moment,
+    beam: &[KeyHypothesisId],
+    chords: ChordExtensions,
+    rules: &RuleSet,
+) -> Pending {
+    let mut key = Proposed::with_capacity(beam.len());
+    let mut key_fits: HashMap<Reading, f32> = HashMap::new();
+    for (&parent, reads) in beam.iter().zip(chords.reads) {
+        let hypothesis = *moment.layers.key.get(parent);
+        let chord = moment.layers.chord.get(hypothesis.reads).unit.chord;
+        let reading = Reading { chord, function: hypothesis.unit };
+        let key_fit = *key_fits.entry(reading).or_insert_with(|| {
+            rules.key.score_slice(&KeySliceContext::at(moment.slices, moment.index, &reading, false))
+        });
+        let (previous, unit, score) = (hypothesis.previous, hypothesis.unit, hypothesis.score + key_fit);
+        key.add(Hypothesis { parent, previous, reads, unit, score });
+    }
+    Pending { chord: chords.pending, key }
+}
+
+/// The chord hypotheses extended so far, with the chord slice rules' scores already computed.
 struct Extension<'a> {
     moment: &'a Moment<'a>,
     rules: &'a RuleSet,
-    pending: Pending,
+    pending: Proposed<ChordSegment, u32>,
     /// The extension of each chord hypothesis extended so far.
     extended: HashMap<ChordHypothesisId, PendingChordHypothesisId>,
     chord_fits: HashMap<Chord, f32>,
-    key_fits: HashMap<Reading, f32>,
 }
 
 impl Extension<'_> {
-    fn extend(&mut self, parent: KeyHypothesisId) {
-        let hypothesis = *self.moment.layers.key.get(parent);
-        let chord = self.moment.layers.chord.get(hypothesis.reads).unit.chord;
-        let chord_fit = self.chord_fit(chord);
-        let reads = self.extend_chord_hypothesis(hypothesis.reads, chord_fit);
-        let key_fit = self.key_fit(Reading { chord, function: hypothesis.unit });
-        let (previous, unit) = (hypothesis.previous, hypothesis.unit);
-        let score = hypothesis.score + key_fit;
-        self.pending.key.add(Hypothesis { parent, previous, reads, unit, score });
+    /// Returns the extension of the chord hypothesis that a hypothesis reads.
+    fn extend(&mut self, hypothesis: KeyHypothesisId) -> PendingChordHypothesisId {
+        let reads = self.moment.layers.key.get(hypothesis).reads;
+        let chord_fit = self.chord_fit(self.moment.layers.chord.get(reads).unit.chord);
+        self.extend_chord_hypothesis(reads, chord_fit)
     }
 
     /// Returns the extension of a chord hypothesis by the slice, given its chord's fit to the slice.
@@ -64,7 +90,7 @@ impl Extension<'_> {
             unit: extend_segment(chord_hypothesis.unit, self.moment.slice(), self.rules),
             score: chord_hypothesis.score + chord_fit,
         };
-        let extended = self.pending.chord.add(next);
+        let extended = self.pending.add(next);
         self.extended.insert(id, extended);
         extended
     }
@@ -73,13 +99,6 @@ impl Extension<'_> {
         let (moment, rules) = (self.moment, self.rules);
         *self.chord_fits.entry(chord).or_insert_with(|| {
             rules.chord.score_slice(&ChordSliceContext::at(moment.slices, moment.index, chord, false))
-        })
-    }
-
-    fn key_fit(&mut self, reading: Reading) -> f32 {
-        let (moment, rules) = (self.moment, self.rules);
-        *self.key_fits.entry(reading).or_insert_with(|| {
-            rules.key.score_slice(&KeySliceContext::at(moment.slices, moment.index, &reading, false))
         })
     }
 }
