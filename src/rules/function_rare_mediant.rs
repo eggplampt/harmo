@@ -30,7 +30,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.0,
     params: &[],
-    hook: Hook::Key(KeyHook::Close(rare_mediant)),
+    hooks: &[Hook::Key(KeyHook::Close(rare_mediant))],
 }];
 
 /// The mediant root in major, in fifths above the tonic.

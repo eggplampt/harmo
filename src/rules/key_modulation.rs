@@ -17,7 +17,7 @@ pub const RULES: &[Rule] = &[
         ],
         default_weight: 1.0,
         params: &[],
-        hook: Hook::Key(KeyHook::Transition(modulation)),
+        hooks: &[Hook::Key(KeyHook::Transition(modulation))],
     },
     Rule {
         id: "key.area_duration",
@@ -31,7 +31,7 @@ pub const RULES: &[Rule] = &[
         }],
         default_weight: 0.1875,
         params: &[ESTABLISHED_AREA],
-        hook: Hook::Key(KeyHook::Departure(area_duration)),
+        hooks: &[Hook::Key(KeyHook::Departure(area_duration))],
     },
 ];
 

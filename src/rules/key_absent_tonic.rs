@@ -29,7 +29,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.0,
     params: &[],
-    hook: Hook::Key(KeyHook::Departure(absent_tonic)),
+    hooks: &[Hook::Key(KeyHook::Departure(absent_tonic))],
 }];
 
 fn absent_tonic(context: &KeyDepartureContext, _: &[f64]) -> f32 {

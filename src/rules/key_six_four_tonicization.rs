@@ -28,7 +28,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 0.5,
     params: &[STRONG_BEAT],
-    hook: Hook::Key(KeyHook::Transition(six_four_tonicization)),
+    hooks: &[Hook::Key(KeyHook::Transition(six_four_tonicization))],
 }];
 
 /// The weakest metric level on which a cadential six-four may begin (3 = mid-measure in duple meters).

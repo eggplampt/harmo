@@ -24,7 +24,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 0.5,
     params: &[BEAT_LEVEL, BASS_REGISTER],
-    hook: Hook::Chord(ChordHook::Close(bass_change)),
+    hooks: &[Hook::Chord(ChordHook::Close(bass_change))],
 }];
 
 /// The weakest metric level at which a bass change counts,

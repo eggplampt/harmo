@@ -25,7 +25,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.25,
     params: &[SHARE_TARGET],
-    hook: Hook::Chord(ChordHook::Close(seventh_sonority)),
+    hooks: &[Hook::Chord(ChordHook::Close(seventh_sonority))],
 }];
 
 /// Share of the segment's duration, with root and seventh sounding together, at which the rule costs nothing.

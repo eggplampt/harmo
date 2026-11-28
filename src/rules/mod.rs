@@ -88,7 +88,7 @@ mod tests {
 
     /// Returns the rules whose hook receives the state of another layer than that of the rule's topic.
     fn rules_outside_their_layer() -> Vec<&'static str> {
-        let is_outside = |rule: &&Rule| rule.hook.layer() != rule.topic.layer();
+        let is_outside = |rule: &&Rule| rule.hooks.iter().any(|hook| hook.layer() != rule.topic.layer());
         default_rules().iter().filter(is_outside).map(|rule| rule.id).collect()
     }
 

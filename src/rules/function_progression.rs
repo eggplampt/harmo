@@ -36,7 +36,7 @@ pub const RULES: &[Rule] = &[
         ],
         default_weight: 1.0,
         params: &[LOWERED_SIXTH_MIXTURE, CONTINUED_TONICIZATION],
-        hook: Hook::Key(KeyHook::Transition(diatonic_preference)),
+        hooks: &[Hook::Key(KeyHook::Transition(diatonic_preference))],
     },
     Rule {
         id: "function.applied_resolution",
@@ -48,7 +48,7 @@ pub const RULES: &[Rule] = &[
         }],
         default_weight: 0.75,
         params: &[UNRESOLVED_COST],
-        hook: Hook::Key(KeyHook::Transition(applied_resolution)),
+        hooks: &[Hook::Key(KeyHook::Transition(applied_resolution))],
     },
     Rule {
         id: "function.dominant_resolution",
@@ -73,7 +73,7 @@ pub const RULES: &[Rule] = &[
         ],
         default_weight: 0.75,
         params: &[],
-        hook: Hook::Key(KeyHook::Transition(dominant_resolution)),
+        hooks: &[Hook::Key(KeyHook::Transition(dominant_resolution))],
     },
 ];
 

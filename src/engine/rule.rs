@@ -44,9 +44,12 @@ pub struct Citation {
     pub locator: &'static str,
 }
 
-/// A rule: one hook into the engine, documented with its sources.
+/// A rule: one judgment, documented with its sources, made at one or more hooks of one layer.
 ///
 /// Scoring hooks return unweighted evidence; the engine multiplies it by the rule's weight.
+/// A judgment that is scored in parts at different moments, such as a cost charged when
+/// something begins and repaid when it is resolved, hooks in at each of them,
+/// so that its parts share one weight and one set of parameters.
 /// Generator and constraint hooks are switched off by a weight of zero.
 #[derive(Clone, Copy)]
 pub struct Rule {
@@ -57,13 +60,24 @@ pub struct Rule {
     pub default_weight: f32,
     /// The constants inside the rule that can be overridden at runtime, in the order of their `index`.
     pub params: &'static [Param],
-    pub hook: Hook,
+    /// The hooks at which the rule scores, all in the same layer.
+    pub hooks: &'static [Hook],
 }
 
 impl Rule {
     /// Returns the default value of each of the rule's parameters, in order.
     pub fn default_params(&self) -> Vec<f64> {
         self.params.iter().map(|p| p.default).collect()
+    }
+
+    /// Returns the layer of the search whose state the rule's hooks receive.
+    pub fn layer(&self) -> Layer {
+        self.hooks[0].layer()
+    }
+
+    /// Returns the names of the kinds of the rule's hooks, such as `key_departure`.
+    pub fn hook_kinds(&self) -> Vec<&'static str> {
+        self.hooks.iter().map(Hook::kind).collect()
     }
 }
 

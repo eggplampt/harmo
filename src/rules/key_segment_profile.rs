@@ -50,7 +50,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 0.25,
     params: &[LOOK_AHEAD, TONICIZED_SHARE, DOMINANT_ALLOWANCE],
-    hook: Hook::Key(KeyHook::Slice(segment_fit)),
+    hooks: &[Hook::Key(KeyHook::Slice(segment_fit))],
 }];
 
 /// How far the set reaches past the end of the slice,

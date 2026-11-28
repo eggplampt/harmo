@@ -20,7 +20,7 @@ pub const RULES: &[Rule] = &[Rule {
     citations: &[CADENTIAL_SIX_FOUR],
     default_weight: 1.0,
     params: &[],
-    hook: Hook::Key(KeyHook::RivalCandidate(cadential_rival)),
+    hooks: &[Hook::Key(KeyHook::RivalCandidate(cadential_rival))],
 }];
 
 /// Returns the dominant on the bass for a tonic triad over a six-four in its key,

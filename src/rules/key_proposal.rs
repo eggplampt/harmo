@@ -25,7 +25,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.0,
     params: &[],
-    hook: Hook::Key(KeyHook::Propose(propose_all)),
+    hooks: &[Hook::Key(KeyHook::Propose(propose_all))],
 }];
 
 fn propose_all(_: &Slice) -> Vec<Key> {

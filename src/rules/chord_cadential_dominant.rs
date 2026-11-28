@@ -23,7 +23,7 @@ pub const RULES: &[Rule] = &[Rule {
     citations: &[CADENTIAL_SIX_FOUR],
     default_weight: 1.0,
     params: &[],
-    hook: Hook::Chord(ChordHook::Propose(propose_cadential_dominant)),
+    hooks: &[Hook::Chord(ChordHook::Propose(propose_cadential_dominant))],
 }];
 
 /// A perfect fourth above a pitch, on the line of fifths.

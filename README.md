@@ -29,7 +29,7 @@ Rules hook into the engine at thirteen points, six in the chord layer and seven 
 | `Key(Slice)` | scores one slice against a reading | `key.context_profile`, `key.segment_profile` |
 | `Key(Transition)` | scores opening a new segment after the previous one | `key.modulation`, `function.applied_resolution` |
 | `Key(Departure)` | scores leaving the previous segment's key, from the hypothesis alone (scored once per hypothesis, not per new reading) | `key.area_duration`, `key.unconfirmed_departure` |
-| `Key(Close)` | scores a segment once its extent is known, with the segments up to it (scored once per hypothesis, whatever follows) | `key.phrase_close`, `key.confirmed_area` |
+| `Key(Close)` | scores a segment once its extent is known, with the segments up to it (scored once per hypothesis, whatever follows) | `key.phrase_close`, `key.unconfirmed_departure` |
 | `Key(RivalCandidate)` | names a rival reading of a slice for a candidate reading of a segment opening there, which is then kept as a candidate whatever its fit | `function.cadential_rival` |
 
 ### What the engine represents
@@ -47,7 +47,7 @@ These choices define what a reading can be, not which reading is right, so they 
 
 Which note is a segment's bass, and so its inversion, is decided by `Bass` rules: the engine hands them each chord tone with whether it is its slice's lowest note, the slice's metric level and whether the slice opens the segment.
 
-Rules are pure functions with a weight, a topic (`chord`, `key` or `function`, the prefix of the rule's id), a summary and citations. A rule's hook decides the layer of the search it belongs to; function rules belong to the key layer. A rule may also declare **parameters**: the thresholds, durations and ratios inside it, each with a default, a unit and its provenance (the source that gives the value, or the measurement that set it). The engine passes a scoring hook its rule's parameter values. Because rules are pure, the search stores only scores, and traces are rebuilt on demand by evaluating the rules again along a path. Run `harmo rules` to list the catalog.
+Rules are pure functions with a weight, a topic (`chord`, `key` or `function`, the prefix of the rule's id), a summary and citations. A rule's hooks decide the layer of the search it belongs to; function rules belong to the key layer. A rule usually has one hook, but a judgment scored in parts at different moments hooks in at each of them, so that the parts share one weight and one set of parameters: `key.unconfirmed_departure` charges part of its cost as a key area opens and repays it when a segment closes that confirms the area. A rule may also declare **parameters**: the thresholds, durations and ratios inside it, each with a default, a unit and its provenance (the source that gives the value, or the measurement that set it). The engine passes a scoring hook its rule's parameter values. Because rules are pure, the search stores only scores, and traces are rebuilt on demand by evaluating the rules again along a path. Run `harmo rules` to list the catalog.
 
 ### Layout
 

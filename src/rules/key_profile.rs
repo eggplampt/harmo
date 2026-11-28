@@ -29,7 +29,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 0.0,
     params: &[],
-    hook: Hook::Key(KeyHook::Slice(profile_fit)),
+    hooks: &[Hook::Key(KeyHook::Slice(profile_fit))],
 }];
 
 /// How much of an applied chord's score comes from the key it tonicizes rather than the main key.

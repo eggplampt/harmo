@@ -31,7 +31,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 0.5,
     params: &[LOOK_AHEAD],
-    hook: Hook::Key(KeyHook::Transition(raised_fourth)),
+    hooks: &[Hook::Key(KeyHook::Transition(raised_fourth))],
 }];
 
 /// How far past the tonic's arrival the key's own fourth degree may sound to waive the charge.

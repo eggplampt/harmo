@@ -18,7 +18,7 @@ pub const RULES: &[Rule] = &[Rule {
     }],
     default_weight: 1.0,
     params: &[],
-    hook: Hook::Chord(ChordHook::Propose(propose_templates)),
+    hooks: &[Hook::Chord(ChordHook::Propose(propose_templates))],
 }];
 
 fn propose_templates(slice: &Slice) -> Vec<Chord> {

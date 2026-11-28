@@ -29,7 +29,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.0,
     params: &[],
-    hook: Hook::Chord(ChordHook::Rival(seventh_rival)),
+    hooks: &[Hook::Chord(ChordHook::Rival(seventh_rival))],
 }];
 
 /// Groups a segment heard as a major triad or dominant seventh chord, by its root,

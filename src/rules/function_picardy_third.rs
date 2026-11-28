@@ -27,7 +27,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.0,
     params: &[],
-    hook: Hook::Key(KeyHook::Close(picardy_third)),
+    hooks: &[Hook::Key(KeyHook::Close(picardy_third))],
 }];
 
 fn picardy_third(context: &KeyCloseContext, _: &[f64]) -> f32 {

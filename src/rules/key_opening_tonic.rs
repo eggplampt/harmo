@@ -23,7 +23,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.25,
     params: &[],
-    hook: Hook::Key(KeyHook::Transition(opening_tonic)),
+    hooks: &[Hook::Key(KeyHook::Transition(opening_tonic))],
 }];
 
 fn opening_tonic(context: &KeyTransitionContext, _: &[f64]) -> f32 {

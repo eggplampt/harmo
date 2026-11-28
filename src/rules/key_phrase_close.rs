@@ -25,7 +25,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.0,
     params: &[HALF_CADENCE],
-    hook: Hook::Key(KeyHook::Close(phrase_close)),
+    hooks: &[Hook::Key(KeyHook::Close(phrase_close))],
 }];
 
 /// The score of a phrase that ends on the dominant, relative to one that ends on the tonic.

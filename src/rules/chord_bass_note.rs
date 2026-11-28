@@ -31,7 +31,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.0,
     params: &[ACCENT_LEVEL, ROOT_REGISTER],
-    hook: Hook::Chord(ChordHook::Bass(hear)),
+    hooks: &[Hook::Chord(ChordHook::Bass(hear))],
 }];
 
 /// The weakest metric level on which a slice's lowest note counts as an accented bass note.

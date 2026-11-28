@@ -28,7 +28,9 @@ fn analyze_i_v_i(overrides: &[(&str, f32)]) -> Analysis {
 fn key_scoring_rules() -> Vec<(&'static str, f32)> {
     let scores = |rule: &&Rule| {
         use KeyHook::{Close, Departure, Slice, Transition};
-        matches!(rule.hook, Hook::Key(Slice(_) | Transition(_) | Departure(_) | Close(_)))
+        rule.hooks
+            .iter()
+            .any(|hook| matches!(hook, Hook::Key(Slice(_) | Transition(_) | Departure(_) | Close(_))))
     };
     crate::rules::default_rules().iter().filter(scores).map(|rule| (rule.id, 0.0)).collect()
 }
@@ -99,7 +101,7 @@ fn rules_with(rival_hook: bool) -> RuleSet {
         citations: &[],
         default_weight: 1.0,
         params: &[],
-        hook: Hook::Chord(ChordHook::Rival(same_group)),
+        hooks: &[Hook::Chord(ChordHook::Rival(same_group))],
     };
     let rules = crate::rules::default_rules().into_iter().chain(rival_hook.then_some(rival));
     RuleSet::new(rules.collect(), &Default::default()).unwrap()

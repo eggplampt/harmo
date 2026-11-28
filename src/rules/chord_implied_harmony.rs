@@ -31,7 +31,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 0.25,
     params: &[LOOKAHEAD],
-    hook: Hook::Chord(ChordHook::Transition(implied_harmony)),
+    hooks: &[Hook::Chord(ChordHook::Transition(implied_harmony))],
 }];
 
 /// How far past the start of the slice the line is read.

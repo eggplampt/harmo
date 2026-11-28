@@ -65,7 +65,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 0.5,
     params: &[LOOK_AHEAD, HALF_LIFE, REACH, MODAL_LOOK_BACK],
-    hook: Hook::Key(KeyHook::Slice(context_fit)),
+    hooks: &[Hook::Key(KeyHook::Slice(context_fit))],
 }];
 
 /// How far the window reaches past the end of the slice.

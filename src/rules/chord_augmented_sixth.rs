@@ -16,7 +16,7 @@ pub const RULES: &[Rule] = &[Rule {
     }],
     default_weight: 1.0,
     params: &[],
-    hook: Hook::Chord(ChordHook::Transition(augmented_sixth_bass)),
+    hooks: &[Hook::Chord(ChordHook::Transition(augmented_sixth_bass))],
 }];
 
 fn augmented_sixth_bass(context: &ChordTransitionContext, _: &[f64]) -> f32 {

@@ -33,7 +33,7 @@ fn rules(rival_hook: bool) -> RuleSet {
         citations: &[],
         default_weight: 1.0,
         params: &[],
-        hook: Hook::Chord(ChordHook::Rival(same_group)),
+        hooks: &[Hook::Chord(ChordHook::Rival(same_group))],
     };
     RuleSet::new(if rival_hook { vec![rule] } else { vec![] }, &Default::default()).unwrap()
 }

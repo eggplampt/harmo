@@ -27,7 +27,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.0,
     params: &[MIN_DELAY],
-    hook: Hook::Chord(ChordHook::Close(seventh_delay)),
+    hooks: &[Hook::Chord(ChordHook::Close(seventh_delay))],
 }];
 
 /// The least time, from the start of the chord, after which a seventh first heard in a later bar costs.

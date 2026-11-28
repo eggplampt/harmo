@@ -24,7 +24,7 @@ pub const RULES: &[Rule] = &[
         ],
         default_weight: 1.5,
         params: &[MISSING_THIRD],
-        hook: Hook::Chord(ChordHook::Close(completeness)),
+        hooks: &[Hook::Chord(ChordHook::Close(completeness))],
     },
     Rule {
         id: "chord.seventh_evidence",
@@ -50,7 +50,7 @@ pub const RULES: &[Rule] = &[
         ],
         default_weight: 1.0,
         params: &[SEVENTH_SHARE_TARGET, LEAPING_SEVENTH_FACTOR],
-        hook: Hook::Chord(ChordHook::Close(seventh_evidence)),
+        hooks: &[Hook::Chord(ChordHook::Close(seventh_evidence))],
     },
 ];
 

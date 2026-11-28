@@ -37,7 +37,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 1.0,
     params: &[],
-    hook: Hook::Key(KeyHook::Interpret(interpret)),
+    hooks: &[Hook::Key(KeyHook::Interpret(interpret))],
 }];
 
 use Category::{Chromatic, Diatonic, Mixture};

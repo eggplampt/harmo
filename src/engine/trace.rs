@@ -35,20 +35,17 @@ pub fn trace_segment(
     let mut contributions = Vec::new();
     let rules_with_params = rules.rules.iter().zip(&rules.weights).zip(&rules.params);
     for ((rule, &weight), params) in rules_with_params.filter(|((_, w), _)| **w != 0.0) {
-        let raw = match rule.hook {
-            Hook::Chord(hook) => chord.raw(hook, params),
-            Hook::Key(hook) => key.raw(hook, params),
-        };
-        let Some(raw) = raw else {
-            continue;
-        };
-        contributions.push(Contribution {
-            rule: rule.id,
-            hook: rule.hook.kind(),
-            topic: rule.topic,
-            raw,
-            weighted: raw * weight,
-        });
+        for hook in rule.hooks {
+            let raw = match *hook {
+                Hook::Chord(hook) => chord.raw(hook, params),
+                Hook::Key(hook) => key.raw(hook, params),
+            };
+            let Some(raw) = raw else {
+                continue;
+            };
+            let (rule, kind, topic) = (rule.id, hook.kind(), rule.topic);
+            contributions.push(Contribution { rule, hook: kind, topic, raw, weighted: raw * weight });
+        }
     }
     contributions
 }
@@ -72,7 +69,7 @@ mod tests {
         let (slices, rules) =
             (i_v_i(), RuleSet::new(crate::rules::default_rules(), &Default::default()).unwrap());
         let analysis = analyze(&slices, &rules, &Config::default());
-        let layer_of = |id: &str| rules.rules.iter().find(|r| r.id == id).unwrap().hook.layer();
+        let layer_of = |id: &str| rules.rules.iter().find(|r| r.id == id).unwrap().layer();
         let traced = |hypothesis: KeyHypothesisId| -> f32 {
             let segments = segments_of(&analysis, &slices, hypothesis);
             let contributions = segments.iter().flat_map(|s| trace_segment(&analysis, &slices, &rules, s));

@@ -18,7 +18,7 @@ pub const RULES: &[Rule] = &[Rule {
     }],
     default_weight: 1.5,
     params: &[],
-    hook: Hook::Key(KeyHook::Transition(rare_seventh)),
+    hooks: &[Hook::Key(KeyHook::Transition(rare_seventh))],
 }];
 
 /// Roots of the rare seventh chords, in fifths above the tonic: tonic, mediant and submediant.

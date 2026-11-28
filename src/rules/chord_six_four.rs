@@ -23,7 +23,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 0.5,
     params: &[],
-    hook: Hook::Chord(ChordHook::Close(six_four)),
+    hooks: &[Hook::Chord(ChordHook::Close(six_four))],
 }];
 
 /// The largest bass motion, in semitones, that counts as a step.

@@ -34,7 +34,7 @@ pub struct AnalysisOutput {
 pub struct RuleInfo {
     pub id: &'static str,
     pub topic: Topic,
-    pub hook: &'static str,
+    pub hooks: Vec<&'static str>,
     pub summary: &'static str,
     pub citations: &'static [Citation],
     pub weight: f32,
@@ -167,7 +167,7 @@ fn rule_infos(rules: &RuleSet) -> Vec<RuleInfo> {
     let info = |(rule, weight): (&Rule, &f32)| RuleInfo {
         id: rule.id,
         topic: rule.topic,
-        hook: rule.hook.kind(),
+        hooks: rule.hook_kinds(),
         summary: rule.summary,
         citations: rule.citations,
         weight: *weight,

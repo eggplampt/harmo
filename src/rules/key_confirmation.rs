@@ -9,60 +9,44 @@ use crate::score::slicing::Slice;
 use crate::theory::chord::Quality;
 use crate::theory::key::Key;
 
-pub const RULES: &[Rule] = &[
-    Rule {
-        id: "key.unconfirmed_departure",
-        topic: Topic::Key,
-        summary: "Prefer not to leave a key area that no cadence has confirmed. Leaving a key area costs \
-                  unless it holds a phrase ending (a fermata), a root-position V–I with the tonic on a \
-                  strong beat, or a cadential six-four resolving to V. An area left unconfirmed is \
-                  better heard as a tonicization within the surrounding key. The piece's first key \
-                  area is exempt, since the opening establishes the main key. A share of the cost is \
-                  charged as each area opens, since it is unconfirmed until a cadence is heard; \
-                  `key.confirmed_area` returns that share once the area is confirmed, and leaving the \
-                  area charges the rest only if it is still unconfirmed.",
-        citations: &[
-            Citation {
-                source: KOSTKA_PAYNE_ALMEN_2023,
-                locator: "p. 299 (a cadential six-four or V in the new key as evidence of a modulation)",
-            },
-            Citation {
-                source: KOSTKA_PAYNE_ALMEN_2023,
-                locator: "p. 316 (short modulations that return at once to the first key are better called tonicizations)",
-            },
-        ],
-        default_weight: 0.5,
-        params: &[STRONG_BEAT, PROVISIONAL_SHARE],
-        hook: Hook::Key(KeyHook::Departure(unconfirmed_departure)),
-    },
-    Rule {
-        id: "key.confirmed_area",
-        topic: Topic::Key,
-        summary: "Return the share of `key.unconfirmed_departure` charged when a key area opened, once \
-                  the area is confirmed: when a segment closes that completes a root-position V–I \
-                  with the tonic on a strong beat or a cadential six-four resolving to V, or that \
-                  ends at a phrase ending or at the end of the piece. A listener's analysis at each \
-                  moment is the best analysis of the music heard so far, so an area counts as \
-                  unconfirmed until its confirmation is heard. The piece's first key area is charged \
-                  too, as the piece opens, and is repaid when it is confirmed or left; that charge is \
-                  the same for every reading, so it is left out. The weight is the provisional share \
-                  of `key.unconfirmed_departure`'s weight.",
-        citations: &[
-            Citation {
-                source: CAPLIN_2024,
-                locator: "p. 23 (the role of a cadential progression is to confirm a tonal center)",
-            },
-            Citation { source: CAPLIN_2024, locator: "p. 85 (a quick modulation confirmed by an IAC)" },
-            Citation {
-                source: TEMPERLEY_2001,
-                locator: "pp. 205–206, 214 (at each moment the preferred analysis is the best analysis of what has been heard; provisional key sections may later be revised)",
-            },
-        ],
-        default_weight: 0.25,
-        params: &[STRONG_BEAT],
-        hook: Hook::Key(KeyHook::Close(confirmed_area)),
-    },
-];
+pub const RULES: &[Rule] = &[Rule {
+    id: "key.unconfirmed_departure",
+    topic: Topic::Key,
+    summary: "Prefer not to leave a key area that no cadence has confirmed. A key area is confirmed \
+                  by a phrase ending (a fermata), a root-position V–I with the tonic on a strong beat, \
+                  or a cadential six-four resolving to V; an area left unconfirmed is better heard as \
+                  a tonicization within the surrounding key. A listener's analysis at each moment is \
+                  the best analysis of the music heard so far, so an area counts as unconfirmed until \
+                  its confirmation is heard: a share of the cost is charged as each area opens and \
+                  repaid when a segment closes that confirms it (or at the end of the piece), and \
+                  leaving the area charges the rest only if it is still unconfirmed. An area left \
+                  unconfirmed therefore costs the full weight and a confirmed one nothing. The \
+                  piece's first key area is exempt, since the opening establishes the main key: its \
+                  charge as the piece opens is the same for every reading, so it is left out, and \
+                  leaving it unconfirmed repays it.",
+    citations: &[
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 299 (a cadential six-four or V in the new key as evidence of a modulation)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 316 (short modulations that return at once to the first key are better called tonicizations)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 23 (the role of a cadential progression is to confirm a tonal center)",
+        },
+        Citation { source: CAPLIN_2024, locator: "p. 85 (a quick modulation confirmed by an IAC)" },
+        Citation {
+            source: TEMPERLEY_2001,
+            locator: "pp. 205–206, 214 (at each moment the preferred analysis is the best analysis of what has been heard; provisional key sections may later be revised)",
+        },
+    ],
+    default_weight: 0.5,
+    params: &[STRONG_BEAT, PROVISIONAL_SHARE],
+    hooks: &[Hook::Key(KeyHook::Departure(unconfirmed_departure)), Hook::Key(KeyHook::Close(confirmed_area))],
+}];
 
 /// The weakest metric level on which a cadential tonic may arrive (3 = mid-measure in duple meters).
 const STRONG_BEAT: Param = Param {
@@ -93,7 +77,8 @@ fn unconfirmed_departure(context: &KeyDepartureContext, params: &[f64]) -> f32 {
     -(share + left)
 }
 
-/// Scores 1 when the closing segment confirms a key area that was unconfirmed when the segment opened.
+/// Repays the provisional share when the closing segment confirms a key area
+/// that was unconfirmed when the segment opened.
 fn confirmed_area(context: &KeyCloseContext, params: &[f64]) -> f32 {
     let strong_beat = STRONG_BEAT.read(params) as u8;
     let Some(opening) = context.slices.first() else { return 0.0 };
@@ -102,7 +87,7 @@ fn confirmed_area(context: &KeyCloseContext, params: &[f64]) -> f32 {
     }
     let key = context.segment.function.key;
     let before = find_confirmation(context.history.earlier(), key, opening, strong_beat);
-    if matches!(before, Confirmation::Confirmed) { 0.0 } else { 1.0 }
+    if matches!(before, Confirmation::Confirmed) { 0.0 } else { PROVISIONAL_SHARE.read(params) as f32 }
 }
 
 /// Reports whether the closing segment, which opened on `opening`, ends at a phrase ending
@@ -200,6 +185,7 @@ mod tests {
     use super::*;
     use crate::engine::bass::Bass;
     use crate::engine::model::{ChordSegment, Function};
+    use crate::engine::ruleset::RuleSet;
     use crate::engine::test_layers::{history_after, key_segment, path_of};
     use crate::pitch::tpc_from_name;
     use crate::theory::chord::Chord;
@@ -261,8 +247,30 @@ mod tests {
         let (span, next_slice) = (&slices[last..chords.len()], slices.get(chords.len()));
         confirmed_area(
             &KeyCloseContext { segment: &segment, slices: span, next_slice, history },
-            &RULES[1].default_params(),
+            &RULES[0].default_params(),
         )
+    }
+
+    /// Returns what a key area confirmed by an authentic cadence costs, under the given weight:
+    /// the share charged as it opens after a confirmed area in C, and the share repaid
+    /// when its tonic closes.
+    fn confirmed_area_cost(weight: f32) -> f32 {
+        let overrides = [("key.unconfirmed_departure".to_string(), weight)].into_iter().collect();
+        let rules = RuleSet::new(RULES.to_vec(), &overrides).unwrap();
+        let chords =
+            [("C", "G", MAJOR, "G"), ("C", "C", MAJOR, "C"), ("G", "D", MAJOR, "D"), ("G", "G", MAJOR, "G")];
+        let (segments, slices) = (chords.iter().map(segment).collect::<Vec<_>>(), strong(5));
+        let before = path_of(&segments[..2]);
+        let history = history_after(&before, &slices);
+        let previous = before.segment(history.last);
+        let context = KeyDepartureContext { previous: &previous, slice: &slices[2], history };
+        let entry: f32 = rules.key.score_departures(&context).iter().sum();
+        let path = path_of(&segments);
+        let history = history_after(&path, &slices);
+        let tonic = path.segment(history.last);
+        let context =
+            KeyCloseContext { segment: &tonic, slices: &slices[3..4], next_slice: slices.get(4), history };
+        entry + rules.key.score_close(&context)
     }
 
     fn strong(count: usize) -> Vec<Slice> {
@@ -328,9 +336,9 @@ mod tests {
     }
 
     #[test]
-    fn closing_the_tonic_of_an_authentic_cadence_confirms_the_area() {
+    fn closing_the_tonic_of_an_authentic_cadence_repays_the_share() {
         let chords = [("C", "C", MAJOR, "C"), ("G", "D", MAJOR, "D"), ("G", "G", MAJOR, "G")];
-        assert_eq!(close(&chords, &strong(4)), 1.0);
+        assert_eq!(close(&chords, &strong(4)), PROVISIONAL_SHARE.default as f32);
     }
 
     #[test]
@@ -346,10 +354,10 @@ mod tests {
     }
 
     #[test]
-    fn closing_a_segment_that_ends_a_phrase_confirms_the_area() {
+    fn closing_a_segment_that_ends_a_phrase_repays_the_share() {
         let chords = [("C", "C", MAJOR, "C"), ("G", "D", MAJOR, "D")];
         let slices = [slice(4, 0), slice(4, 0), slice(4, 1)];
-        assert_eq!(close(&chords, &slices), 1.0);
+        assert_eq!(close(&chords, &slices), PROVISIONAL_SHARE.default as f32);
     }
 
     #[test]
@@ -359,8 +367,13 @@ mod tests {
     }
 
     #[test]
-    fn the_end_of_the_piece_confirms_the_area() {
+    fn the_end_of_the_piece_repays_the_share() {
         let chords = [("C", "C", MAJOR, "C"), ("G", "D", MAJOR, "D")];
-        assert_eq!(close(&chords, &strong(2)), 1.0);
+        assert_eq!(close(&chords, &strong(2)), PROVISIONAL_SHARE.default as f32);
+    }
+
+    #[test]
+    fn retuning_the_weight_leaves_a_confirmed_area_free() {
+        assert_eq!(confirmed_area_cost(2.0), 0.0);
     }
 }

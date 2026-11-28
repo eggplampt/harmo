@@ -40,11 +40,12 @@ impl RuleSet {
         }
         let (mut chord, mut key) = (ChordRules::default(), KeyRules::default());
         for ((rule, &weight), params) in rules.iter().zip(&weights).zip(&params) {
-            let params: Box<[f64]> = params.clone().into_boxed_slice();
-            match rule.hook {
-                _ if weight == 0.0 => {}
-                Hook::Chord(hook) => chord.add(hook, weight, params),
-                Hook::Key(hook) => key.add(hook, weight, params),
+            for hook in rule.hooks.iter().filter(|_| weight != 0.0) {
+                let params: Box<[f64]> = params.clone().into_boxed_slice();
+                match *hook {
+                    Hook::Chord(hook) => chord.add(hook, weight, params),
+                    Hook::Key(hook) => key.add(hook, weight, params),
+                }
             }
         }
         Ok(RuleSet { rules, weights, params, chord, key })
@@ -104,7 +105,7 @@ mod tests {
             citations: &[],
             default_weight: 0.5,
             params: &[COST],
-            hook: Hook::Key(KeyHook::Departure(departure_cost)),
+            hooks: &[Hook::Key(KeyHook::Departure(departure_cost))],
         };
         RuleSet::new(vec![rule], &overrides.iter().map(|(k, v)| (k.to_string(), *v)).collect())
     }

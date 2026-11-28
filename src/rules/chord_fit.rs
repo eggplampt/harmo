@@ -17,7 +17,7 @@ pub const RULES: &[Rule] = &[
         }],
         default_weight: 1.0,
         params: &[THIRD_VALUE, FIFTH_VALUE, SEVENTH_VALUE, ENHARMONIC_SHARE],
-        hook: Hook::Chord(ChordHook::Slice(compatibility)),
+        hooks: &[Hook::Chord(ChordHook::Slice(compatibility))],
     },
     Rule {
         id: "chord.ornamental_dissonance",
@@ -35,7 +35,7 @@ pub const RULES: &[Rule] = &[
         ],
         default_weight: 2.625,
         params: &[STEP_RESOLUTION, ACCENT],
-        hook: Hook::Chord(ChordHook::Slice(ornamental_dissonance)),
+        hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
 ];
 

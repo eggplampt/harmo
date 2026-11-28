@@ -45,7 +45,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     default_weight: 0.1,
     params: &[],
-    hook: Hook::Key(KeyHook::Slice(signature_key)),
+    hooks: &[Hook::Key(KeyHook::Slice(signature_key))],
 }];
 
 /// The Dorian tonic's distance above the tonic of the signature's major key, in fifths.
