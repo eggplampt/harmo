@@ -14,19 +14,17 @@
 //! Hypotheses that open the same reading at the same slice after the same chord hypothesis are one,
 //! keeping the best history.
 
-use super::continuations::continuations;
-use super::exits::{Exits, Predecessor, chord_close, key_close};
-use super::hypothesis::Hypothesis;
+use super::exits::{chord_close, key_close};
 use super::layers::Layers;
-use super::model::{ChordHypothesisId, KeyHypothesisId};
+use super::model::KeyHypothesisId;
 use super::moment::Moment;
-use super::pending::{Pending, PendingChordHypothesisId, commit};
-use super::proposals::{Opening, Proposals, propose};
+use super::pending::commit;
 use super::pruning::{Pruned, prune};
 use super::rule::Layer;
 use super::ruleset::RuleSet;
+use super::search_step::Search;
+use super::search_timing::{SearchPart, SearchTiming, Stopwatch};
 use crate::score::slicing::Slice;
-use std::collections::HashMap;
 
 #[derive(Clone, Debug)]
 pub struct Config {
@@ -69,81 +67,27 @@ pub struct Analysis {
     pub ranking: Vec<(KeyHypothesisId, f32)>,
     /// The hypotheses dropped at each slice, best first. Empty unless `Config::record_pruning` is set.
     pub pruned: Vec<Vec<Pruned>>,
+    /// The time the search spent on each layer's work.
+    pub timing: SearchTiming,
 }
 
 pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
+    let mut search = Search { rules, config, stopwatch: Stopwatch::start() };
     let mut layers = Layers::default();
     let mut beam: Vec<KeyHypothesisId> = Vec::new();
     let mut pruned = Vec::new();
     for index in 0..slices.len() {
-        let pending = step(&Moment { slices, index, layers: &layers }, &beam, rules, config);
+        let pending = search.step(&Moment { slices, index, layers: &layers }, &beam);
         let (kept, dropped) = prune(&pending, config);
         beam = commit(&mut layers, &pending.chord, kept);
         if config.record_pruning {
             pruned.push(dropped);
         }
+        search.stopwatch.lap(SearchPart::Shared);
     }
     let ranking = rank_final(slices, &layers, &beam, rules);
-    Analysis { layers, ranking, pruned }
-}
-
-/// Proposes the hypotheses of one slice: every hypothesis in the beam extended by the slice,
-/// and every new reading of the slice opened after the hypotheses that lead into it best.
-fn step(moment: &Moment, beam: &[KeyHypothesisId], rules: &RuleSet, config: &Config) -> Pending {
-    let proposals = propose(moment, rules, config.candidate_limit);
-    let exits = Exits::of(moment, beam, &proposals.chords, rules);
-    let mut pending = continuations(moment, beam, rules);
-    let mut opened = Opened {
-        proposals: &proposals,
-        exits: &exits,
-        slice: moment.index as u32,
-        chord_hypotheses: HashMap::new(),
-    };
-    for opening in &proposals.openings {
-        for predecessor in exits.predecessors(opening, moment, rules) {
-            opened.open(&mut pending, opening, &predecessor);
-        }
-    }
-    pending
-}
-
-/// The new segments opened on one slice. Each new segment is heard in a new chord hypothesis,
-/// shared by every new segment of the same chord after the same chord hypothesis.
-struct Opened<'a> {
-    proposals: &'a Proposals,
-    exits: &'a Exits,
-    slice: u32,
-    /// The new chord hypothesis for each chord hypothesis left and each proposed chord, by its index.
-    chord_hypotheses: HashMap<(ChordHypothesisId, usize), PendingChordHypothesisId>,
-}
-
-impl Opened<'_> {
-    /// Adds a hypothesis that opens a new segment with the opening's reading after a predecessor.
-    fn open(&mut self, pending: &mut Pending, opening: &Opening, predecessor: &Predecessor) {
-        let reads = self.chord_hypothesis(pending, opening, predecessor);
-        let (parent, unit) = (self.exits.keys[predecessor.exit].hypothesis, opening.reading.function);
-        let score = predecessor.score.key + opening.fit.key;
-        pending.key.add(Hypothesis { parent, previous: parent, reads, unit, score });
-    }
-
-    /// Returns the chord hypothesis in which the opening's chord opens after the predecessor's chord hypothesis.
-    fn chord_hypothesis(
-        &mut self,
-        pending: &mut Pending,
-        opening: &Opening,
-        predecessor: &Predecessor,
-    ) -> PendingChordHypothesisId {
-        let chord_exit = &self.exits.chords[self.exits.keys[predecessor.exit].chord_exit];
-        let unit = self.proposals.chords[opening.chord_index].segment;
-        let reads = self.slice;
-        *self.chord_hypotheses.entry((chord_exit.chord_hypothesis, opening.chord_index)).or_insert_with(
-            || {
-                let score = predecessor.score.chord + opening.fit.chord;
-                let parent = chord_exit.chord_hypothesis;
-                pending.chord.add(Hypothesis { parent, previous: parent, reads, unit, score })
-            },
-        )
-    }
+    search.stopwatch.lap(SearchPart::Shared);
+    Analysis { layers, ranking, pruned, timing: search.stopwatch.timing() }
 }
 
 /// Ranks the final hypotheses by their scores once their last segments are closed, best first.

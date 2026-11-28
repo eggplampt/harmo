@@ -5,6 +5,7 @@ use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
 use super::metrics::{Accuracy, Agreement, AgreementSummary, FEATURES, MATCHED_FEATURES};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
 use super::runner::PieceResult;
+use crate::engine::search_timing::SearchTiming;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -214,6 +215,12 @@ pub fn print_timing(results: &[PieceResult]) {
         sum(|r| r.timing.layers),
         sum(|r| r.timing.hindsight),
         sum(|r| r.seconds)
+    );
+    let parts: SearchTiming = results.iter().map(|r| &r.timing.search_parts).sum();
+    let [chord, key, shared] = parts.shares().map(|share| 100.0 * share);
+    println!(
+        "search by layer: chord {:.2} ({chord:.0}%), key {:.2} ({key:.0}%), shared {:.2} ({shared:.0}%)",
+        parts.chord, parts.key, parts.shared
     );
     let slices = results.iter().map(|r| r.slices).sum::<usize>().max(1) as f64;
     let (hypotheses, chord_hypotheses) =

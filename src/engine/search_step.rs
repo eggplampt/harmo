@@ -1,0 +1,108 @@
+//! One slice of the search: the hypotheses it proposes before pruning, timed layer by layer.
+
+use super::continuations::{continuations, extend_chord_hypotheses};
+use super::exits::{ChordExits, Exits, Predecessor};
+use super::hypothesis::Hypothesis;
+use super::model::{ChordHypothesisId, KeyHypothesisId};
+use super::moment::Moment;
+use super::pending::{Pending, PendingChordHypothesisId};
+use super::proposals::{Opening, Proposals, propose, propose_chords};
+use super::ruleset::RuleSet;
+use super::search::Config;
+use super::search_timing::{SearchPart, Stopwatch};
+use std::collections::HashMap;
+
+/// The search's rules and settings, and the time it has spent on each part so far.
+pub struct Search<'a> {
+    pub rules: &'a RuleSet,
+    pub config: &'a Config,
+    pub stopwatch: Stopwatch,
+}
+
+impl Search<'_> {
+    /// Proposes the hypotheses of one slice: every hypothesis in the beam extended by the slice,
+    /// and every new reading of the slice opened after the hypotheses that lead into it best.
+    pub fn step(&mut self, moment: &Moment, beam: &[KeyHypothesisId]) -> Pending {
+        let proposals = self.propose(moment);
+        let exits = self.exits(moment, beam, &proposals);
+        let mut pending = self.extend(moment, beam);
+        self.open(&mut pending, moment, &proposals, &exits);
+        pending
+    }
+
+    fn propose(&mut self, moment: &Moment) -> Proposals {
+        let chords = propose_chords(moment, self.rules);
+        self.stopwatch.lap(SearchPart::Chord);
+        let proposals = propose(chords, moment, self.rules, self.config.candidate_limit);
+        self.stopwatch.lap(SearchPart::Key);
+        proposals
+    }
+
+    fn exits(&mut self, moment: &Moment, beam: &[KeyHypothesisId], proposals: &Proposals) -> Exits {
+        let chord_exits = ChordExits::of(moment, beam, &proposals.chords, self.rules);
+        self.stopwatch.lap(SearchPart::Chord);
+        let exits = chord_exits.with_keys(moment, beam, self.rules);
+        self.stopwatch.lap(SearchPart::Key);
+        exits
+    }
+
+    fn extend(&mut self, moment: &Moment, beam: &[KeyHypothesisId]) -> Pending {
+        let chords = extend_chord_hypotheses(moment, beam, self.rules);
+        self.stopwatch.lap(SearchPart::Chord);
+        let pending = continuations(moment, beam, chords, self.rules);
+        self.stopwatch.lap(SearchPart::Key);
+        pending
+    }
+
+    /// Adds a hypothesis for each new reading after each hypothesis that it opens after.
+    fn open(&mut self, pending: &mut Pending, moment: &Moment, proposals: &Proposals, exits: &Exits) {
+        let predecessors = |opening| exits.predecessors(opening, moment, self.rules).into_iter();
+        let leads: Vec<(&Opening, Predecessor)> =
+            proposals.openings.iter().flat_map(|o| predecessors(o).map(move |p| (o, p))).collect();
+        self.stopwatch.lap(SearchPart::Key);
+        let mut opened =
+            Opened { proposals, exits, slice: moment.index as u32, chord_hypotheses: HashMap::new() };
+        let reads: Vec<PendingChordHypothesisId> = leads
+            .iter()
+            .map(|(opening, predecessor)| opened.chord_hypothesis(pending, opening, predecessor))
+            .collect();
+        self.stopwatch.lap(SearchPart::Chord);
+        for ((opening, predecessor), reads) in leads.into_iter().zip(reads) {
+            let parent = exits.keys[predecessor.exit].hypothesis;
+            let (unit, score) = (opening.reading.function, predecessor.score.key + opening.fit.key);
+            pending.key.add(Hypothesis { parent, previous: parent, reads, unit, score });
+        }
+        self.stopwatch.lap(SearchPart::Key);
+    }
+}
+
+/// The new chord segments opened on one slice. Each new segment is heard in a new chord hypothesis,
+/// shared by every new segment of the same chord after the same chord hypothesis.
+struct Opened<'a> {
+    proposals: &'a Proposals,
+    exits: &'a Exits,
+    slice: u32,
+    /// The new chord hypothesis for each chord hypothesis left and each proposed chord, by its index.
+    chord_hypotheses: HashMap<(ChordHypothesisId, usize), PendingChordHypothesisId>,
+}
+
+impl Opened<'_> {
+    /// Returns the chord hypothesis in which the opening's chord opens after the predecessor's chord hypothesis.
+    fn chord_hypothesis(
+        &mut self,
+        pending: &mut Pending,
+        opening: &Opening,
+        predecessor: &Predecessor,
+    ) -> PendingChordHypothesisId {
+        let chord_exit = &self.exits.chords[self.exits.keys[predecessor.exit].chord_exit];
+        let unit = self.proposals.chords[opening.chord_index].segment;
+        let reads = self.slice;
+        *self.chord_hypotheses.entry((chord_exit.chord_hypothesis, opening.chord_index)).or_insert_with(
+            || {
+                let score = predecessor.score.chord + opening.fit.chord;
+                let parent = chord_exit.chord_hypothesis;
+                pending.chord.add(Hypothesis { parent, previous: parent, reads, unit, score })
+            },
+        )
+    }
+}

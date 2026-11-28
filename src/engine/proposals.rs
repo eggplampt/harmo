@@ -47,16 +47,21 @@ pub struct Proposals {
     pub openings: Vec<Opening>,
 }
 
-/// Proposes new readings for a segment opening on the moment's slice,
+/// Proposes chords for a segment opening on the moment's slice, in order and without repeats.
+pub fn propose_chords(moment: &Moment, rules: &RuleSet) -> Vec<ProposedChord> {
+    let propose = |chord| propose_chord(chord, moment, rules);
+    rules.chord.propose(moment.slice()).into_iter().map(propose).collect()
+}
+
+/// Proposes new readings of the proposed chords for a segment opening on the moment's slice,
 /// and keeps the `candidate_limit` that fit it best,
 /// with the rival candidates that rules name for them.
-pub fn propose(moment: &Moment, rules: &RuleSet, candidate_limit: usize) -> Proposals {
-    let chords: Vec<ProposedChord> = rules
-        .chord
-        .propose(moment.slice())
-        .into_iter()
-        .map(|chord| propose_chord(chord, moment, rules))
-        .collect();
+pub fn propose(
+    chords: Vec<ProposedChord>,
+    moment: &Moment,
+    rules: &RuleSet,
+    candidate_limit: usize,
+) -> Proposals {
     let fit = |reading: Reading| fit_opening(reading, &chords, moment, rules);
     let mut openings: Vec<Opening> = readings(&chords, moment.slice(), rules).into_iter().map(fit).collect();
     openings.sort_by(|a, b| b.fit.total().total_cmp(&a.fit.total()));
