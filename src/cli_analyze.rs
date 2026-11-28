@@ -79,6 +79,14 @@ pub fn print_rules() {
             println!("        {}", param.provenance);
         }
     }
+    println!("\ncadence detector (reads the key layer's readings after the search and scores nothing):");
+    for rule in crate::cadence::rules::CADENCE_RULES {
+        println!("{}", rule.id);
+        println!("    {}", rule.summary);
+        for citation in rule.citations {
+            println!("    - {} {}", citation.source, citation.locator);
+        }
+    }
     println!("\nsources:");
     for source in SOURCES {
         println!("  {}: {}", source.id, source.reference);
