@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 /// Options that take no value.
-const SWITCHES: &[&str] = &["json", "help"];
+const SWITCHES: &[&str] = &["json", "help", "cadences"];
 
 pub struct Args {
     positional: Vec<String>,
@@ -55,5 +55,19 @@ impl Args {
     pub fn number(&self, name: &str) -> Result<Option<f64>, String> {
         let parse = |v: &str| v.parse::<f64>().map_err(|_| format!("--{name} expects a number, got {v}"));
         self.value(name).map(parse).transpose()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(line: &str) -> Args {
+        Args::parse(line.split_whitespace().map(String::from))
+    }
+
+    #[test]
+    fn a_switch_does_not_take_the_next_option_as_its_value() {
+        assert_eq!(parse("bench --cadences --weights w.json").value("weights"), Some("w.json"));
     }
 }
