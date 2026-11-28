@@ -56,8 +56,9 @@ Rules are pure functions with a weight, a topic (`chord`, `key` or `function`, t
 - `src/theory/` holds keys, chord templates and Roman numeral labels.
 - `src/score/` holds the MusicXML reader, meter and slicing.
 - `src/output/` builds the analysis document: readings, the readings offered for each span, `Determined`/`Interpretive` status, traces and rank histories.
+- `src/cadence/` is the cadence detector, which reads the key layer's readings after the search and names the cadences they imply, by the cited rules in `rules.rs`. It takes no part in the search.
 - `src/bench/` loads the corpus, computes metrics, runs weight sweeps and writes reports.
-- `tools/prepare_corpus.py` is the only Python. It runs once, offline, to download the corpora and convert the RomanText analyses to JSON with music21. `tools/prepare_corpus_anet.py` adds the AugmentedNet corpora that When in Rome has no MusicXML for, converting Humdrum scores to MusicXML.
+- `tools/prepare_corpus.py` is the only Python. It runs once, offline, to download the corpora and convert the RomanText analyses to JSON with music21. `tools/prepare_corpus_anet.py` adds the AugmentedNet corpora that When in Rome has no MusicXML for, converting Humdrum scores to MusicXML. `tools/prepare_corpus_cadences.py` brings in the cadence labels that RomanText drops, from DCML's tables, and the phrase endings that some analyses mark.
 
 The code avoids trait objects and macros: rules are plain structs holding function pointers, and each layer's hypotheses live in an index-linked arena of one generic record. The layers form an ordered sequence, lowest first, with one store and one step of the search per layer and the same machinery for each; [docs/layers-in-the-engine.md](docs/layers-in-the-engine.md) describes it and how a layer would be added. This keeps a TypeScript port straightforward.
 
@@ -109,6 +110,7 @@ cargo build --release
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
 ./target/release/harmo bench --set tune --label my-change
 ./target/release/harmo bench --set test --set agreement --label my-change
+./target/release/harmo bench --set tune --cadences   # also detect cadences and compare them with the labels
 ./target/release/harmo diagnose --set tune --set agreement-tune   # wrong frames by kind, ranked
 ./target/release/harmo sweep sweeps/key-area.json
 ./target/release/harmo results                    # regenerate RESULTS.md
@@ -178,13 +180,17 @@ Genuinely different readings never count: a cadential six-four read as V, a lead
 - **Calibration:** how often a reading held in the beam matches an analyst, by how far it falls below the best. On a piece with two analyses, a reading matches when it is either analyst's, so that a second analyst's reading counts as right. Whole readings are banded by their score gap, and keys and chords by their shortfall, out to 8, with no limit on how many are counted. Each band gives the readings per frame and the share of them that match. The default offer margins and the interpretive margin were chosen from it (see [Settings](#settings)).
 - **Spans marked open:** the share of the top reading's spans that `analyze` would mark with `?` at several interpretive margins.
 
+**Cadence detection** measures how well the cadences implied by the key layer's readings match those that analysts label, before cadences inform the search. The detector (`src/cadence/`) reads the readings held at the moment, and also the top reading, and names each cadence's arrival, type (PAC, IAC, HC or DC) and key. `harmo results` and `bench --cadences` report it, and it changes no other figure.
+- **Labels:** DCML's annotators label cadences by Caplin's definitions (PAC, IAC, HC, DC, EC and PC), but When in Rome's RomanText conversions drop them, so `tools/prepare_corpus_cadences.py` reads them from DCML's tables at pinned commits: for the main analyses of Mozart's piano sonatas (53 movements with 1,081 cadences; K. 311/ii does not load), and for 15 BPS first movements whose DCML analysis When in Rome converts and music21 reads (374 cadences), as a separate `DCML.json` that no other measure scores. DCML's ABC tables of the Beethoven quartets mark phrase endings but no cadences. As a weaker source, the phrase endings marked `||` in the main analyses of the 371 Bach chorales (1,955, one per fermata) and of TAVERN's 27 pieces (1,066 by the first analyst) count without a type. The manifest lists each piece's files under `cadences`.
+- **Matching:** a detected cadence matches a label when its final chord arrives within a quarter note of the labeled chord's onset, paired one to one, the closest first. Precision and recall are given by type, with the confusion between types, the detections that match no label per 100 bars by corpus, and the share of matched cadences whose key is the analyst's.
+
 **Runtime** splits the search's CPU time between the chord layer (proposing chords and the chord rules), the key layer (proposing readings in keys and the key rules) and the work they share (pruning, storing and the final ranking). `bench` prints it after each run. `harmo results` also runs the sets a second time with no limit on chord hypotheses (`--chord-hypotheses 0`), to show what the limit costs in accuracy and coverage and what it saves in time.
 
 Tune on `tune`, and report on `test`.
 
 ### Current results
 
-**[`RESULTS.md`](RESULTS.md)** has every figure that `bench` and `diagnose` compute on the standard sets, with notes on how to read them. It opens with a summary of the figures that step 4 below judges a change by, then gives accuracy, agreement with two experts, the listener measures and the errors, with the detail tables collapsed at the end. Regenerate it with `harmo results` rather than editing it by hand.
+**[`RESULTS.md`](RESULTS.md)** has every figure that `bench` and `diagnose` compute on the standard sets, with notes on how to read them. It opens with a summary of the figures that step 4 below judges a change by, then gives accuracy, agreement with two experts, the listener measures, cadence detection and the errors, with the detail tables collapsed at the end. Regenerate it with `harmo results` rather than editing it by hand.
 
 ## Improving the engine
 
