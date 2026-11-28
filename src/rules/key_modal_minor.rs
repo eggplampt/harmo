@@ -11,10 +11,6 @@ use crate::pitch::pitch_class;
 use crate::score::slicing::Slice;
 use std::cell::Cell;
 
-/// How far the recent music reaches past the end of the slice, in quarter notes,
-/// the lag the benchmark allows offered readings.
-const LOOK_AHEAD: f64 = 2.0;
-
 /// The raised leading tone, in semitones above the tonic.
 const LEADING_TONE: usize = 11;
 
@@ -37,8 +33,7 @@ thread_local! {
 
 /// Marks, by tonic pitch class, the minor keys to score with the natural minor profile at a slice:
 /// those established earlier, by their raised leading tone or by the piece's opening chord,
-/// whose raised leading tone has not sounded in the last `look_back` quarter notes,
-/// the slice itself or the next two quarter notes.
+/// whose raised leading tone has not sounded in the last `look_back` quarter notes or in the slice itself.
 pub fn modal_minor_tonics(slices: &[Slice], index: usize, look_back: f64) -> [bool; 12] {
     let identity = (slices.as_ptr() as usize, slices[index].notes.as_ptr() as usize, slices.len(), index);
     let (cached_identity, cached_look_back, modal) = LAST_MODAL.get();
@@ -77,15 +72,12 @@ fn earlier_pitch_classes(slices: &[Slice], index: usize) -> [bool; 12] {
     earlier
 }
 
-/// Marks the pitch classes sounding in the slice,
-/// in the `look_back` quarter notes before it and in the next two quarter notes.
+/// Marks the pitch classes sounding in the slice and in the `look_back` quarter notes before it.
 fn recent_pitch_classes(slices: &[Slice], index: usize, look_back: f64) -> [bool; 12] {
     let slice = &slices[index];
-    let horizon = slice.start + slice.duration + LOOK_AHEAD;
     let before = slices[..index].iter().rev().take_while(|s| s.start + s.duration > slice.start - look_back);
-    let after = slices[index + 1..].iter().take_while(|s| s.start < horizon);
     let mut recent = [false; 12];
-    for other in before.chain(after).chain(std::iter::once(slice)) {
+    for other in before.chain(std::iter::once(slice)) {
         for note in &other.notes {
             recent[pitch_class(note.tpc) as usize] = true;
         }
@@ -145,9 +137,9 @@ mod tests {
     }
 
     #[test]
-    fn a_leading_tone_in_the_next_two_quarter_notes_counts_as_recent() {
+    fn a_leading_tone_still_to_come_does_not_count_as_recent() {
         let slices = [slice(0.0, &["E", "G#", "B"]), slice(80.0, &["G", "B", "D"]), slice(84.0, &["G#"])];
-        assert!(!is_modal(&slices, 1, "A"));
+        assert!(is_modal(&slices, 1, "A"));
     }
 
     #[test]

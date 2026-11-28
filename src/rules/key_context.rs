@@ -17,17 +17,17 @@ pub const RULES: &[Rule] = &[Rule {
     id: "key.context_profile",
     topic: Topic::Key,
     summary: "Prefer keys that fit the music heard so far, not only the slice itself. Each slice \
-              scores the key profile against the pitch classes sounding in the slice, in the music \
-              before it, and in at most the next two quarter notes, the same lag the benchmark \
-              allows offered readings. Earlier music counts for less the further back it is, half \
-              as much every sixteen quarter notes, and each note counts by its duration. The fit \
-              is multiplied by the slice's duration. A chord that briefly sounds like a tonic is then heard within \
-              what led up to it. The window stops at a fermata, which ends a phrase in a chorale, \
+              scores the key profile against the pitch classes sounding in the slice and in the music \
+              before it. Earlier music counts for less the further back it is, half as much every \
+              sixteen quarter notes, and each note counts by its duration. The fit is multiplied by \
+              the slice's duration. A chord that briefly sounds like a tonic is then heard within \
+              what led up to it, and the music after a slice counts once it is heard, in the fit of \
+              the slices that follow. The window stops at a fermata, which ends a phrase in a chorale, \
               so that each phrase is heard afresh. A minor key is scored with a natural minor \
               profile, in which the subtonic and the raised leading tone exchange values, once the \
               key has been established, by its raised leading tone earlier in the piece or by a \
               piece that opens on its tonic triad over the tonic, and its raised leading tone has \
-              not sounded in the last 64 quarter notes or the next two. A stretch in natural minor \
+              not sounded in the last 64 quarter notes. A stretch in natural minor \
               is then not heard as the relative major.",
     citations: &[
         Citation {
@@ -64,23 +64,13 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     default_weight: 0.5,
-    params: &[LOOK_AHEAD, HALF_LIFE, REACH, MODAL_LOOK_BACK],
+    params: &[HALF_LIFE, REACH, MODAL_LOOK_BACK],
     hooks: &[Hook::Key(KeyHook::Slice(context_fit))],
 }];
 
-/// How far the window reaches past the end of the slice.
-/// It is at most the lag the benchmark allows offered readings,
-/// so the window holds only music a listener has heard, or will hear within a beat or two.
-const LOOK_AHEAD: Param = Param {
-    index: 0,
-    name: "look_ahead",
-    default: 2.0,
-    unit: "quarter notes",
-    provenance: "limit: the listener may hear at most two quarter notes ahead (README, How it works); 14ea08d, round 4, also tried no look-ahead; measured: sweeps/round7-constants.json, round 7 (0 / 1: tune RN -0.04 / -0.07; kept)",
-};
 /// The distance back at which a slice's weight halves.
 const HALF_LIFE: Param = Param {
-    index: 1,
+    index: 0,
     name: "half_life",
     default: 16.0,
     unit: "quarter notes",
@@ -88,7 +78,7 @@ const HALF_LIFE: Param = Param {
 };
 /// How far back the window reaches.
 const REACH: Param = Param {
-    index: 2,
+    index: 1,
     name: "reach",
     default: 64.0,
     unit: "quarter notes",
@@ -96,27 +86,22 @@ const REACH: Param = Param {
 };
 /// How far back a minor key's raised leading tone must be absent for the natural minor profile to apply.
 const MODAL_LOOK_BACK: Param = Param {
-    index: 3,
+    index: 2,
     name: "modal_look_back",
     default: 64.0,
     unit: "quarter notes",
     provenance: "measured: 6083e2a, round 5 (32 / 48 / 64 / 96: tune RN +0.03 / +0.04 / +0.03 / +0.03, both offered 21.02 / 21.07 / 21.10 / 21.09); measured: sweeps/round7-constants.json and round7-constants-refine.json, round 7 (8 / 16 / 24 / 32 / 48 / 96 / 128: tune RN +0.07 / +0.07 / +0.05 / +0.03 / +0.01 / +0.01 / -0.00; 16 gives +0.07 [-0.03, +0.20] and tune both offered -0.15 [-0.29, -0.05]; kept)",
 };
 
-/// The extent of the window around a slice, in quarter notes.
+/// The extent of the window before a slice, in quarter notes.
 #[derive(Clone, Copy, PartialEq, Debug)]
 struct Window {
-    look_ahead: f64,
     half_life: f64,
     reach: f64,
 }
 
 fn context_fit(context: &KeySliceContext, params: &[f64]) -> f32 {
-    let window = Window {
-        look_ahead: LOOK_AHEAD.read(params),
-        half_life: HALF_LIFE.read(params),
-        reach: REACH.read(params),
-    };
+    let window = Window { half_life: HALF_LIFE.read(params), reach: REACH.read(params) };
     let weights = cached_window_weights(context.slices, context.index, window);
     let total: f32 = weights.iter().sum();
     if total == 0.0 {
@@ -141,7 +126,7 @@ thread_local! {
     /// The most recent window. The engine scores many readings of one slice in a row,
     /// so one entry avoids nearly all recomputation without changing any result.
     static LAST_WINDOW: Cell<(SliceIdentity, Window, [f32; 12])> = const {
-        let window = Window { look_ahead: 0.0, half_life: 0.0, reach: 0.0 };
+        let window = Window { half_life: 0.0, reach: 0.0 };
         Cell::new(((0, 0, 0, usize::MAX), window, [0.0; 12]))
     };
 }
@@ -157,18 +142,16 @@ fn cached_window_weights(slices: &[Slice], index: usize, window: Window) -> [f32
     weights
 }
 
-/// Sums the sounding duration of each pitch class in the slice,
-/// in the music of its phrase heard before it, tapering with distance, and in the music just ahead.
+/// Sums the sounding duration of each pitch class in the slice
+/// and in the music of its phrase heard before it, tapering with distance.
 fn window_weights(slices: &[Slice], index: usize, window: Window) -> [f32; 12] {
     let slice = &slices[index];
-    let horizon = slice.start + slice.duration + window.look_ahead;
     let in_phrase = |other: &&Slice| other.phrase == slice.phrase;
     let before = slices[..index]
         .iter()
         .rev()
         .take_while(in_phrase)
         .take_while(|s| s.start + s.duration > slice.start - window.reach);
-    let after = slices[index + 1..].iter().take_while(in_phrase).take_while(|s| s.start < horizon);
     let mut weights = [0.0; 12];
     let mut add = |other: &Slice, weight: f64| {
         for note in &other.notes {
@@ -179,9 +162,6 @@ fn window_weights(slices: &[Slice], index: usize, window: Window) -> [f32; 12] {
     for other in before {
         let distance = slice.start - (other.start + other.duration / 2.0);
         add(other, 0.5f64.powf(distance / window.half_life) * other.duration);
-    }
-    for other in after {
-        add(other, horizon.min(other.start + other.duration) - other.start);
     }
     weights
 }
@@ -271,7 +251,7 @@ mod tests {
     }
 
     fn default_window() -> Window {
-        Window { look_ahead: 2.0, half_life: 16.0, reach: 64.0 }
+        Window { half_life: 16.0, reach: 64.0 }
     }
 
     fn weight(weights: &[f32; 12], name: &str) -> f32 {
@@ -286,13 +266,6 @@ mod tests {
     }
 
     #[test]
-    fn window_weights_stop_at_the_end_of_the_phrase() {
-        let mut slices = [slice(0.0, &["C"]), slice(4.0, &["D"])];
-        slices[1].phrase = 1;
-        assert_eq!(weight(&window_weights(&slices, 0, default_window()), "D"), 0.0);
-    }
-
-    #[test]
     fn window_weights_fade_with_distance() {
         let slices = [slice(0.0, &["C"]), slice(12.0, &["D"]), slice(16.0, &["E"])];
         let weights = window_weights(&slices, 2, default_window());
@@ -300,14 +273,8 @@ mod tests {
     }
 
     #[test]
-    fn window_weights_count_the_next_two_quarter_notes() {
+    fn window_weights_ignore_the_music_after_the_slice() {
         let slices = [slice(0.0, &["C"]), slice(4.0, &["D"])];
-        assert_eq!(weight(&window_weights(&slices, 0, default_window()), "D"), 2.0);
-    }
-
-    #[test]
-    fn window_weights_ignore_music_more_than_two_quarter_notes_ahead() {
-        let slices = [slice(0.0, &["C"]), slice(4.0, &["D"]), slice(8.0, &["E"])];
-        assert_eq!(weight(&window_weights(&slices, 0, default_window()), "E"), 0.0);
+        assert_eq!(weight(&window_weights(&slices, 0, default_window()), "D"), 0.0);
     }
 }
