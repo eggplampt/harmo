@@ -1,7 +1,7 @@
 //! Rules about changes of key.
 
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
-use crate::engine::key_contexts::{KeyDepartureContext, KeyHistory, KeyTransitionContext};
+use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 use crate::theory::key::Key;
@@ -24,14 +24,41 @@ pub const RULES: &[Rule] = &[
         topic: Topic::Key,
         summary: "Prefer key areas that last. Leaving a key that has lasted less than four quarter-note \
                   measures costs in proportion to the shortfall; briefer areas are better heard as \
-                  tonicizations.",
+                  tonicizations. A share of the cost is charged in full as each area opens, \
+                  since it has not yet lasted at all; `key.lasting_area` returns that share as the \
+                  area lasts, and leaving the area charges the rest of the shortfall.",
         citations: &[Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
         }],
         default_weight: 0.1875,
-        params: &[ESTABLISHED_AREA],
+        params: &[ESTABLISHED_AREA, PROVISIONAL_SHARE],
         hook: Hook::Key(KeyHook::Departure(area_duration)),
+    },
+    Rule {
+        id: "key.lasting_area",
+        topic: Topic::Key,
+        summary: "Return the share of `key.area_duration` charged when a key area opened, as the area \
+                  lasts: each segment that closes in the area returns its duration's part of the \
+                  four quarter-note measures, until the area is established. A listener's analysis at \
+                  each moment is the best analysis of the music heard so far, so an area has lasted \
+                  only as long as has been heard. An area still open at the end of the piece is \
+                  repaid in full, since it is never left. The piece's first key area is charged too, \
+                  as the piece opens; that charge is the same for every reading, so it is left out. \
+                  The weight is the provisional share of `key.area_duration`'s weight.",
+        citations: &[
+            Citation {
+                source: KOSTKA_PAYNE_ALMEN_2023,
+                locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
+            },
+            Citation {
+                source: TEMPERLEY_2001,
+                locator: "pp. 205–206, 214 (at each moment the preferred analysis is the best analysis of what has been heard; provisional key sections may later be revised)",
+            },
+        ],
+        default_weight: 0.0,
+        params: &[ESTABLISHED_AREA],
+        hook: Hook::Key(KeyHook::Close(lasting_area)),
     },
 ];
 
@@ -44,6 +71,15 @@ const ESTABLISHED_AREA: Param = Param {
     provenance: "chosen: 4e0fbe2, round 1 (four measures of common time; Kostka, Payne and Almen 2023, p. 299, name the time spent in the new key as evidence but give no length); measured: sweeps/round7-constants.json, round 7 (4 / 8 / 12 / 24 / 32: tune RN -0.03 / -0.03 / +0.01 / -0.00 / +0.02; kept)",
 };
 
+/// The share of the cost charged as a key area opens rather than when it is left.
+const PROVISIONAL_SHARE: Param = Param {
+    index: 1,
+    name: "provisional_share",
+    default: 0.0,
+    unit: "fraction of the weight",
+    provenance: "chosen: no source says when a brief area should cost; 0 charges only on leaving",
+};
+
 fn modulation(context: &KeyTransitionContext, _: &[f64]) -> f32 {
     match context.previous {
         Some(previous) if previous.function.key != context.next.function.key => -1.0,
@@ -52,9 +88,20 @@ fn modulation(context: &KeyTransitionContext, _: &[f64]) -> f32 {
 }
 
 fn area_duration(context: &KeyDepartureContext, params: &[f64]) -> f32 {
-    let key = context.previous.function.key;
+    let (share, established) = (PROVISIONAL_SHARE.read(params), ESTABLISHED_AREA.read(params));
+    let area = area_heard(context.history, context.previous.function.key, established);
+    let shortfall = (1.0 - area / established).max(0.0);
+    -((share + (1.0 - share) * shortfall) as f32)
+}
+
+/// Scores the part of an established area that the closing segment adds to its key area.
+/// At the end of the piece the area counts as established.
+fn lasting_area(context: &KeyCloseContext, params: &[f64]) -> f32 {
     let established = ESTABLISHED_AREA.read(params);
-    -((1.0 - area_heard(context.history, key, established) / established).max(0.0) as f32)
+    let before = area_heard(context.history.earlier(), context.segment.function.key, established);
+    let lasted = if context.next_slice.is_some() { context.segment.heard.duration } else { established };
+    let after = (before + lasted).min(established);
+    ((after - before.min(established)) / established) as f32
 }
 
 /// Sums the durations of the latest segments in the given key,
@@ -100,21 +147,34 @@ mod tests {
         area_heard(history_after(&path(segments), &[]), reading("C").function.key, 16.0)
     }
 
+    fn slice() -> Slice {
+        let (start, duration, notes, measure, metric_level, phrase) = (0.0, 1.0, vec![], 0, 0, 0);
+        Slice { start, duration, notes, measure, metric_level, phrase, key_signature: None }
+    }
+
     /// Scores leaving the key of the given segments.
     fn leaving(segments: &[(&str, f64)]) -> f32 {
-        let path = path(segments);
-        let slice = Slice {
-            start: 0.0,
-            duration: 1.0,
-            notes: vec![],
-            measure: 0,
-            metric_level: 0,
-            phrase: 0,
-            key_signature: None,
-        };
+        leaving_with_share(segments, 0.0)
+    }
+
+    /// Scores leaving the key of the given segments, as `leaving` does, with the given provisional share.
+    fn leaving_with_share(segments: &[(&str, f64)], share: f64) -> f32 {
+        let (path, slice) = (path(segments), slice());
         let history = history_after(&path, &[]);
         let context = KeyDepartureContext { previous: &path.segment(history.last), slice: &slice, history };
-        area_duration(&context, &RULES[1].default_params())
+        area_duration(&context, &[ESTABLISHED_AREA.default, share])
+    }
+
+    /// Scores closing the last of the given segments, before another slice or at the end of the piece.
+    fn closing(segments: &[(&str, f64)], is_end: bool) -> f32 {
+        let path = path(segments);
+        let slices = vec![slice(); segments.len() + 1];
+        let history = history_after(&path, &slices);
+        let (segment, last) = (path.segment(history.last), segments.len() - 1);
+        let next_slice = (!is_end).then(|| &slices[segments.len()]);
+        let context =
+            KeyCloseContext { segment: &segment, slices: &slices[last..last + 1], next_slice, history };
+        lasting_area(&context, &RULES[2].default_params())
     }
 
     #[test]
@@ -135,5 +195,25 @@ mod tests {
     #[test]
     fn leaving_an_established_area_costs_nothing() {
         assert_eq!(leaving(&[("C", 10.0), ("C", 10.0)]), 0.0);
+    }
+
+    #[test]
+    fn leaving_a_brief_area_costs_its_shortfall_whatever_the_share() {
+        assert_eq!(leaving_with_share(&[("G", 4.0), ("C", 4.0)], 0.5), -0.875);
+    }
+
+    #[test]
+    fn a_closing_segment_repays_its_part_of_an_established_area() {
+        assert_eq!(closing(&[("G", 4.0), ("C", 4.0)], false), 0.25);
+    }
+
+    #[test]
+    fn a_closing_segment_repays_only_up_to_an_established_area() {
+        assert_eq!(closing(&[("C", 14.0), ("C", 4.0)], false), 0.125);
+    }
+
+    #[test]
+    fn the_end_of_the_piece_repays_the_rest_of_the_area() {
+        assert_eq!(closing(&[("G", 4.0), ("C", 4.0)], true), 1.0);
     }
 }

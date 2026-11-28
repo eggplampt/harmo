@@ -29,7 +29,7 @@ Rules hook into the engine at thirteen points, six in the chord layer and seven 
 | `Key(Slice)` | scores one slice against a reading | `key.context_profile`, `key.segment_profile` |
 | `Key(Transition)` | scores opening a new segment after the previous one | `key.modulation`, `function.applied_resolution` |
 | `Key(Departure)` | scores leaving the previous segment's key, from the hypothesis alone (scored once per hypothesis, not per new reading) | `key.area_duration`, `key.unconfirmed_departure` |
-| `Key(Close)` | scores a segment once its extent is known | `key.phrase_close`, `function.picardy_third` |
+| `Key(Close)` | scores a segment once its extent is known, with the segments up to it (scored once per hypothesis, whatever follows) | `key.phrase_close`, `key.confirmed_area` |
 | `Key(RivalCandidate)` | names a rival reading of a slice for a candidate reading of a segment opening there, which is then kept as a candidate whatever its fit | `function.cadential_rival` |
 
 ### What the engine represents

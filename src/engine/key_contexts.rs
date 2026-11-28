@@ -2,7 +2,7 @@
 //! as a later layer interprets an earlier one.
 
 use super::layer_history::History;
-use super::model::{Function, KeySegment, Reading};
+use super::model::{Function, KeyHypothesisId, KeySegment, Reading};
 use crate::score::slicing::Slice;
 
 pub struct KeySliceContext<'a> {
@@ -74,6 +74,14 @@ impl<'a> KeyHistory<'a> {
         let layers = self.layers;
         layers.key.path_back(self.last).map(|hypothesis| layers.segment(hypothesis))
     }
+
+    /// Returns the history of the segments before the most recent one.
+    pub fn earlier(self) -> KeyHistory<'a> {
+        if self.last == KeyHypothesisId::NONE {
+            return self;
+        }
+        KeyHistory { last: self.layers.key.get(self.last).previous, ..self }
+    }
 }
 
 #[cfg(test)]
@@ -119,5 +127,14 @@ mod tests {
     #[test]
     fn the_opening_segment_departs_from_nothing() {
         assert!(!is_departure(None));
+    }
+
+    #[test]
+    fn the_earlier_history_starts_with_the_segment_before_the_last() {
+        let path =
+            crate::engine::test_layers::path_of(&[key_segment(reading("G")), key_segment(reading("C"))]);
+        let history = crate::engine::test_layers::history_after(&path, &[]);
+        let first = history.earlier().segments().next().map(|s| s.function.key);
+        assert_eq!(first, Some(reading("G").function.key));
     }
 }
