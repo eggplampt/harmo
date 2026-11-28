@@ -12,7 +12,7 @@ The engine represents the music and the readings (slices, chords, keys, function
 
 Each hypothesis stores only its own layer's rule scores, and a complete interpretation's score is the sum of the two layers' scores along it, as Temperley sums the rules of interacting preference rule systems (2001, pp. 157–158). [docs/layered-search.md](docs/layered-search.md) records the decisions behind this model and what was measured.
 
-Rules hook into the engine at thirteen points, six in the chord layer and seven in the key layer. A hook of the chord layer receives only the chord layer's state. Transition hooks of either layer can also read their own layer's earlier segments.
+Rules hook into the engine at thirteen points, six in the chord layer and seven in the key layer. A hook of the chord layer receives only the chord layer's state. Transition and close hooks of either layer can also read their own layer's earlier segments.
 
 | hook | what it does | example |
 |---|---|---|
@@ -20,7 +20,7 @@ Rules hook into the engine at thirteen points, six in the chord layer and seven 
 | `Chord(Propose)` | proposes chords for a segment opening on a slice | `chord.propose_templates` |
 | `Chord(Slice)` | scores one slice against a chord | `chord.compatibility`, `chord.ornamental_dissonance` |
 | `Chord(Transition)` | scores opening a new chord segment after the previous one | `chord.strong_beat`, `chord.implied_harmony` |
-| `Chord(Close)` | scores a chord segment once its extent is known | `chord.seventh_evidence`, `chord.six_four` |
+| `Chord(Close)` | scores a chord segment once its extent is known, with the segments up to it | `chord.seventh_evidence`, `chord.implied_harmony` |
 | `Chord(Bass)` | decides a segment's bass note, and so its inversion, as the segment hears each chord tone (with no bass rule, every chord is in root position) | `chord.bass_note` |
 | `Chord(Rival)` | puts a chord segment in a group of rival chords for the same music, so that a new segment also opens after the best hypothesis whose chord hypothesis ends in the rival chord (see [Search](#search)) | `chord.seventh_rival` |
 | **key layer** | | |
@@ -47,7 +47,7 @@ These choices define what a reading can be, not which reading is right, so they 
 
 Which note is a segment's bass, and so its inversion, is decided by `Bass` rules: the engine hands them each chord tone with whether it is its slice's lowest note, the slice's metric level and whether the slice opens the segment.
 
-Rules are pure functions with a weight, a topic (`chord`, `key` or `function`, the prefix of the rule's id), a summary and citations. A rule's hooks decide the layer of the search it belongs to; function rules belong to the key layer. A rule usually has one hook, but a judgment scored in parts at different moments hooks in at each of them, so that the parts share one weight and one set of parameters: `key.unconfirmed_departure` charges part of its cost as a key area opens and repays it when a segment closes that confirms the area. A rule may also declare **parameters**: the thresholds, durations and ratios inside it, each with a default, a unit and its provenance (the source that gives the value, or the measurement that set it). The engine passes a scoring hook its rule's parameter values. Because rules are pure, the search stores only scores, and traces are rebuilt on demand by evaluating the rules again along a path. Run `harmo rules` to list the catalog.
+Rules are pure functions with a weight, a topic (`chord`, `key` or `function`, the prefix of the rule's id), a summary and citations. A rule's hooks decide the layer of the search it belongs to; function rules belong to the key layer. A rule usually has one hook, but a judgment scored in parts at different moments hooks in at each of them, so that the parts share one weight and one set of parameters: `key.unconfirmed_departure` charges part of its cost as a key area opens and repays it when a segment closes that confirms the area, and `chord.implied_harmony` charges a chord change on an unaccompanied line as the new segment opens and repays it, as the segment closes, by how well the line heard since fits the new chord. A rule may also declare **parameters**: the thresholds, durations and ratios inside it, each with a default, a unit and its provenance (the source that gives the value, or the measurement that set it). The engine passes a scoring hook its rule's parameter values. Because rules are pure, the search stores only scores, and traces are rebuilt on demand by evaluating the rules again along a path. Run `harmo rules` to list the catalog.
 
 ### Layout
 
