@@ -165,7 +165,7 @@ fn document() -> String {
         accuracy,
         runtime,
         diagnoses,
-        unlimited: None,
+        unlimited: Evaluation { accuracy: vec![], runtime: vec![] },
         uncorrected: None,
     })
 }
@@ -179,7 +179,7 @@ fn document_with_comparisons() -> String {
         runtime: vec![runtime("tune")],
     };
     let Evaluation { accuracy, runtime } = evaluation();
-    let unlimited = Some(evaluation());
+    let unlimited = evaluation();
     let uncorrected = Some(Evaluation { accuracy: vec![set_record("anet-test-wir", None)], runtime: vec![] });
     render(&ResultsRecord { header: header(), accuracy, runtime, diagnoses: vec![], unlimited, uncorrected })
 }
@@ -207,8 +207,8 @@ fn compares_the_figures_with_no_chord_hypothesis_limit() {
 }
 
 #[test]
-fn leaves_out_the_chord_limit_section_without_an_unlimited_run() {
-    assert!(!document().contains("What the limit on chord hypotheses costs"));
+fn says_the_chord_limit_cost_is_always_measured() {
+    assert!(document().contains("`harmo results` always evaluates the sets a second time"));
 }
 
 #[test]

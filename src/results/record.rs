@@ -13,8 +13,8 @@ pub struct ResultsRecord {
     pub runtime: Vec<SetRuntime>,
     /// The error diagnosis for each diagnosed set.
     pub diagnoses: Vec<SetDiagnosis>,
-    /// The evaluation with no limit on the chord hypotheses kept, when it was run.
-    pub unlimited: Option<Evaluation>,
+    /// The evaluation with no limit on the chord hypotheses kept.
+    pub unlimited: Evaluation,
     /// The evaluation of the test split on its labels as published, without corrections, when it was run.
     pub uncorrected: Option<Evaluation>,
 }
