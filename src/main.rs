@@ -134,7 +134,7 @@ fn diagnose(args: &Args) -> Result<(), String> {
 fn results(args: &Args) -> Result<(), String> {
     let started = Instant::now();
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = EvalConfig { measure_offer_delays: true, ..eval_config(args)? };
+    let config = EvalConfig { measure_offer_delays: true, measure_calibration: true, ..eval_config(args)? };
     let names = |names: &[&str]| names.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     let bench_sets = expand_sets(&names(&["test", "agreement", "tune", "agreement-tune"]), &[]);
     let diagnose_sets = expand_sets(&names(&["tune", "agreement-tune"]), &[]);
@@ -277,6 +277,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         key_offer_margin: number("key-offer-margin", offer_margin)? as f32,
         chord_offer_margin: number("chord-offer-margin", offer_margin)? as f32,
         numeral_offer_margin: number("numeral-offer-margin", offer_margin)? as f32,
+        measure_calibration: false,
     })
 }
 

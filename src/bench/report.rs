@@ -1,6 +1,8 @@
 //! Summarizes evaluation results by benchmark set, prints them, and saves them as run records.
 
+use super::calibration::Calibration;
 use super::equivalence::EQUIVALENCES;
+use super::interpretive_spans::InterpretiveSpans;
 use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
 use super::metrics::{Accuracy, Agreement, AgreementSummary, FEATURES, MATCHED_FEATURES};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
@@ -48,6 +50,12 @@ pub struct SetRecord {
     /// How often keys and chords change. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stability: Option<Stability>,
+    /// How often readings at each score gap match the main analyst, when measured.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calibration: Option<Calibration>,
+    /// How many spans of the top reading would be marked open at each margin, when measured.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interpretive_spans: Option<InterpretiveSpans>,
 }
 
 /// The column names of the expert-agreement figures: the matched features, then "rn eq".
@@ -108,8 +116,16 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
     let mut agreement: Option<Agreement> = None;
     let mut delays: Option<OfferDelays> = None;
     let mut stability = Stability::default();
+    let mut calibration: Option<Calibration> = None;
+    let mut interpretive: Option<InterpretiveSpans> = None;
     for result in &members {
         stability.merge(&result.stability);
+        if let Some(piece) = &result.calibration {
+            calibration.get_or_insert_with(Calibration::default).merge(piece);
+        }
+        if let Some(piece) = &result.interpretive_spans {
+            interpretive.get_or_insert_with(InterpretiveSpans::default).merge(piece);
+        }
         if let Some(piece_delays) = &result.offer_delays {
             let merged = delays.get_or_insert_with(Default::default);
             merged.iter_mut().zip(piece_delays).for_each(|(set, piece)| set.merge(piece));
@@ -131,6 +147,8 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
             .map(|d| d.iter().zip(DELAY_LAYERS).map(|(l, (name, ..))| l.summary(name)).collect()),
         revision_window: quantiles(&members.iter().filter_map(|r| r.revision_window).collect::<Vec<_>>()),
         stability: Some(stability),
+        calibration,
+        interpretive_spans: interpretive,
     }
 }
 

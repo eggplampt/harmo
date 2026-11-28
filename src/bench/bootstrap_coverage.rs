@@ -143,6 +143,8 @@ mod tests {
             offer_delays: None,
             revision_window: None,
             stability: Default::default(),
+            calibration: None,
+            interpretive_spans: None,
             timing: Default::default(),
         }
     }

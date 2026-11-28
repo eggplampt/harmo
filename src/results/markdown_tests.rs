@@ -2,10 +2,14 @@
 
 use super::markdown::render;
 use super::record::{ResultsRecord, RunHeader};
+use crate::bench::calibration::Calibration;
+use crate::bench::interpretive_spans::InterpretiveSpans;
 use crate::bench::layer_coverage::LayerSummary;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::offer_delay::DelaySummary;
+use crate::bench::quantiles::quantiles;
 use crate::bench::report::SetRecord;
+use crate::bench::stability::{Changes, Stability};
 use crate::diagnose::summary::SetDiagnosis;
 use crate::diagnose::tally::{Example, KindTally};
 use crate::diagnose::tally_class::ClassTally;
@@ -15,7 +19,15 @@ fn header() -> RunHeader {
         commit: "abc1234".into(),
         has_uncommitted_changes: false,
         date: "2026-01-01".into(),
-        settings: [("offer_count".to_string(), 4.0)].into_iter().collect(),
+        settings: [
+            ("offer_count", 4.0),
+            ("offer_margin", 4.0),
+            ("key_offer_margin", 4.0),
+            ("chord_offer_margin", 4.0),
+        ]
+        .into_iter()
+        .map(|(name, value)| (name.to_string(), value))
+        .collect(),
         weights: None,
         pieces: 2,
         failures: vec![("k311-2".into(), "no main analysis".into())],
@@ -36,9 +48,28 @@ fn set_record(name: &str, agreement: Option<AgreementSummary>) -> SetRecord {
         agreement,
         equivalence_credits: Some([("timing".to_string(), 2)].into_iter().collect()),
         offer_delays: Some(vec![delays(); 3]),
-        revision_window: None,
-        stability: None,
+        revision_window: quantiles(&[2.0, 4.0, 6.0]),
+        stability: Some(stability()),
+        calibration: Some(calibration()),
+        interpretive_spans: Some(InterpretiveSpans { spans: 10, marked: [1, 2, 5, 9] }),
     }
+}
+
+fn stability() -> Stability {
+    Stability {
+        bars: 4,
+        expert: Changes { key: 1, chord: 6 },
+        now: Changes { key: 2, chord: 7 },
+        top: Changes { key: 1, chord: 5 },
+    }
+}
+
+/// Two frames, with four whole readings at a gap of 0, one of them matching.
+fn calibration() -> Calibration {
+    let mut calibration = Calibration { frames: 2, ..Calibration::default() };
+    calibration.lists[0].readings[0] = 4;
+    calibration.lists[0].matching[0] = 1;
+    calibration
 }
 
 fn delays() -> DelaySummary {
@@ -106,7 +137,11 @@ fn diagnosis() -> SetDiagnosis {
 }
 
 fn document() -> String {
-    let accuracy = vec![set_record("anet-test-wir", None), set_record("agreement", Some(agreement()))];
+    let accuracy = vec![
+        set_record("anet-test-wir", None),
+        set_record("agreement", Some(agreement())),
+        set_record("tune", None),
+    ];
     render(&ResultsRecord { header: header(), accuracy, diagnoses: vec![diagnosis()] })
 }
 
@@ -158,4 +193,34 @@ fn gives_the_length_of_wrong_spans_in_quarter_notes() {
 #[test]
 fn gives_how_soon_readings_are_offered() {
     assert!(document().contains("| agreement | 10 | 0.50 | 60.0 | 70.0 | 80.0 | 10.0 |"));
+}
+
+#[test]
+fn gives_the_reading_held_at_the_moment_against_the_consensus() {
+    assert!(document().contains("| Where they agree, the reading held at the moment matches them | 80.0 |"));
+}
+
+#[test]
+fn gives_the_quantiles_of_the_revision_window() {
+    assert!(document().contains("| agreement | 3 | 2.4 | 3.0 | 4.0 | 5.0 | 5.6 | 6.0 |"));
+}
+
+#[test]
+fn gives_changes_per_bar() {
+    assert!(document().contains("| agreement | 4 | 0.25 | 0.50 | 0.25 | 1.50 | 1.75 | 1.25 |"));
+}
+
+#[test]
+fn gives_readings_per_frame_and_their_match_rate_by_gap() {
+    assert!(document().contains("| 0 | yes | 2.00 | 25.0 |"));
+}
+
+#[test]
+fn marks_the_gaps_beyond_the_margin_as_not_offered() {
+    assert!(document().contains("| 4–6 | no |"));
+}
+
+#[test]
+fn gives_the_share_of_spans_marked_at_each_margin() {
+    assert!(document().contains("| agreement | 10 | 10.0 | 20.0 | 50.0 | 90.0 |"));
 }

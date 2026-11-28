@@ -72,7 +72,7 @@ fn candidates_from(
 }
 
 /// Returns each hypothesis's value with its label of slice `at`.
-fn held_readings(
+pub(super) fn held_readings(
     analysis: &Analysis,
     hypotheses: impl Iterator<Item = KeyHypothesisId>,
     at: usize,

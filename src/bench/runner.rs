@@ -1,8 +1,10 @@
 //! Loads benchmark pieces once and evaluates rule sets on them in parallel.
 
+use super::calibration::{Calibration, calibration};
 use super::equivalence::{ExpertEquivalents, ExpertView, FrameSounds};
 use super::frames::{FRAME, frame_labels, frame_slices};
 use super::groundtruth::load_labels;
+use super::interpretive_spans::{InterpretiveSpans, interpretive_spans};
 use super::layer_frames::layer_frames;
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
@@ -72,6 +74,10 @@ pub struct EvalConfig {
     /// When numerals are built from the keys and chords offered,
     /// the most their combined shortfall may be.
     pub numeral_offer_margin: f32,
+    /// Whether to measure how often readings at each score gap match the main analyst
+    /// (see `calibration`), and how many spans would be marked open at several margins
+    /// (see `interpretive_spans`).
+    pub measure_calibration: bool,
 }
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -91,6 +97,7 @@ impl Default for EvalConfig {
             key_offer_margin: 4.0,
             chord_offer_margin: 4.0,
             numeral_offer_margin: 4.0,
+            measure_calibration: false,
         }
     }
 }
@@ -110,6 +117,12 @@ pub struct PieceResult {
     /// in quarter notes, or `None` if the search left none.
     pub revision_window: Option<f64>,
     pub stability: Stability,
+    /// How often readings at each score gap match the main analyst, when measured.
+    #[serde(skip)]
+    pub calibration: Option<Calibration>,
+    /// How many spans of the top reading would be marked open at each margin, when measured.
+    #[serde(skip)]
+    pub interpretive_spans: Option<InterpretiveSpans>,
     pub timing: Timing,
 }
 
@@ -210,6 +223,10 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         offer_delays,
         revision_window: revision_window(&analysis, &piece.slices),
         stability: stability(&analysis, piece, &sources, config),
+        calibration: config.measure_calibration.then(|| calibration(&analysis, piece, config)),
+        interpretive_spans: config
+            .measure_calibration
+            .then(|| interpretive_spans(&analysis, &piece.slices, config)),
         timing,
     }
 }
