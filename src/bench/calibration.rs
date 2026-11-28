@@ -20,7 +20,8 @@ pub const REACH: f32 = 8.0;
 
 /// The upper end of each band of gap. The first band holds the gap 0 alone,
 /// and each later one the gaps above the previous end up to its own.
-pub const GAP_BANDS: [f32; 8] = [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0];
+/// The bands are a quarter wide up to a gap of 2, where the offer margins are chosen.
+pub const GAP_BANDS: [f32; 13] = [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 3.0, 4.0, 6.0, 8.0];
 
 /// The lists of readings measured, in the order of `Calibration::lists`.
 pub const CALIBRATION_LISTS: [OfferLayer; 3] = OFFER_LAYERS;

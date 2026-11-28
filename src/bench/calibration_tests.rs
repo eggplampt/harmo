@@ -35,7 +35,7 @@ fn a_gap_of_zero_has_a_band_of_its_own() {
 
 #[test]
 fn a_band_includes_its_upper_end() {
-    assert_eq!(band_of(0.5), Some(1));
+    assert_eq!(band_of(0.5), Some(2));
 }
 
 #[test]
@@ -50,12 +50,12 @@ fn a_gap_beyond_the_reach_has_no_band() {
 
 #[test]
 fn readings_are_counted_in_the_band_of_their_gap() {
-    assert_eq!(calibrated().lists[0].readings, [1, 0, 1, 0, 0, 0, 1, 0]);
+    assert_eq!(calibrated().lists[0].readings, [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0]);
 }
 
 #[test]
 fn a_whole_reading_matches_on_the_roman_numeral() {
-    assert_eq!(calibrated().lists[0].matching, [0, 0, 1, 0, 0, 0, 0, 0]);
+    assert_eq!(calibrated().lists[0].matching, [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 }
 
 #[test]
@@ -67,5 +67,5 @@ fn a_chord_matches_whatever_its_key() {
 fn merging_adds_frames_and_counts() {
     let mut merged = calibrated();
     merged.merge(&calibrated());
-    assert_eq!((merged.frames, merged.lists[1].matching[2]), (2, 2));
+    assert_eq!((merged.frames, merged.lists[1].matching[3]), (2, 2));
 }
