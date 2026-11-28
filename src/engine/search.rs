@@ -14,6 +14,7 @@
 //! Hypotheses that open the same reading at the same slice after the same chord hypothesis are one,
 //! keeping the best history.
 
+use super::candidate_cut::CandidateCut;
 use super::continuations::continuations;
 use super::exits::{Exits, Predecessor, chord_close, key_close};
 use super::hypothesis::Hypothesis;
@@ -69,28 +70,38 @@ pub struct Analysis {
     pub ranking: Vec<(KeyHypothesisId, f32)>,
     /// The hypotheses dropped at each slice, best first. Empty unless `Config::record_pruning` is set.
     pub pruned: Vec<Vec<Pruned>>,
+    /// The new readings that the limit on candidates dropped at each slice.
+    /// Empty unless `Config::record_pruning` is set.
+    pub candidate_cuts: Vec<CandidateCut>,
 }
 
 pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     let mut layers = Layers::default();
     let mut beam: Vec<KeyHypothesisId> = Vec::new();
-    let mut pruned = Vec::new();
+    let (mut pruned, mut candidate_cuts) = (Vec::new(), Vec::new());
     for index in 0..slices.len() {
-        let pending = step(&Moment { slices, index, layers: &layers }, &beam, rules, config);
+        let (pending, cut) = step(&Moment { slices, index, layers: &layers }, &beam, rules, config);
         let (kept, dropped) = prune(&pending, config);
         beam = commit(&mut layers, &pending.chord, kept);
         if config.record_pruning {
             pruned.push(dropped);
+            candidate_cuts.push(cut.unwrap_or_default());
         }
     }
     let ranking = rank_final(slices, &layers, &beam, rules);
-    Analysis { layers, ranking, pruned }
+    Analysis { layers, ranking, pruned, candidate_cuts }
 }
 
 /// Proposes the hypotheses of one slice: every hypothesis in the beam extended by the slice,
 /// and every new reading of the slice opened after the hypotheses that lead into it best.
-fn step(moment: &Moment, beam: &[KeyHypothesisId], rules: &RuleSet, config: &Config) -> Pending {
-    let proposals = propose(moment, rules, config.candidate_limit);
+/// Also returns the readings that the limit on candidates dropped, when they are recorded.
+fn step(
+    moment: &Moment,
+    beam: &[KeyHypothesisId],
+    rules: &RuleSet,
+    config: &Config,
+) -> (Pending, Option<CandidateCut>) {
+    let proposals = propose(moment, rules, config);
     let exits = Exits::of(moment, beam, &proposals.chords, rules);
     let mut pending = continuations(moment, beam, rules);
     let mut opened = Opened {
@@ -104,7 +115,7 @@ fn step(moment: &Moment, beam: &[KeyHypothesisId], rules: &RuleSet, config: &Con
             opened.open(&mut pending, opening, &predecessor);
         }
     }
-    pending
+    (pending, proposals.cut)
 }
 
 /// The new segments opened on one slice. Each new segment is heard in a new chord hypothesis,

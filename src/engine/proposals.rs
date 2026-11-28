@@ -1,10 +1,12 @@
 //! The new readings that the search proposes for a segment opening on a slice.
 
+use super::candidate_cut::CandidateCut;
 use super::chord_hooks::ChordSliceContext;
 use super::key_contexts::KeySliceContext;
 use super::model::{ChordSegment, Reading};
 use super::moment::Moment;
 use super::ruleset::RuleSet;
+use super::search::Config;
 use super::segment_extension::open_segment;
 use crate::score::slicing::Slice;
 use crate::theory::chord::Chord;
@@ -45,12 +47,14 @@ pub struct Proposals {
     pub chords: Vec<ProposedChord>,
     /// The new readings considered, best-fitting first, followed by the rival candidates of those.
     pub openings: Vec<Opening>,
+    /// The readings that the limit on candidates dropped. `None` unless `Config::record_pruning` is set.
+    pub cut: Option<CandidateCut>,
 }
 
 /// Proposes new readings for a segment opening on the moment's slice,
-/// and keeps the `candidate_limit` that fit it best,
+/// and keeps the `Config::candidate_limit` that fit it best,
 /// with the rival candidates that rules name for them.
-pub fn propose(moment: &Moment, rules: &RuleSet, candidate_limit: usize) -> Proposals {
+pub fn propose(moment: &Moment, rules: &RuleSet, config: &Config) -> Proposals {
     let chords: Vec<ProposedChord> = rules
         .chord
         .propose(moment.slice())
@@ -60,10 +64,13 @@ pub fn propose(moment: &Moment, rules: &RuleSet, candidate_limit: usize) -> Prop
     let fit = |reading: Reading| fit_opening(reading, &chords, moment, rules);
     let mut openings: Vec<Opening> = readings(&chords, moment.slice(), rules).into_iter().map(fit).collect();
     openings.sort_by(|a, b| b.fit.total().total_cmp(&a.fit.total()));
-    let rest = openings.split_off(candidate_limit.min(openings.len()));
+    let rest = openings.split_off(config.candidate_limit.min(openings.len()));
     let rivals = rival_candidates(&openings, moment.slice(), rules);
-    openings.extend(rest.into_iter().filter(|opening| is_named(&rivals, &opening.reading)));
-    Proposals { chords, openings }
+    let (named, dropped): (Vec<Opening>, Vec<Opening>) =
+        rest.into_iter().partition(|opening| is_named(&rivals, &opening.reading));
+    openings.extend(named);
+    let cut = config.record_pruning.then(|| CandidateCut::of(&openings, &dropped));
+    Proposals { chords, openings, cut }
 }
 
 fn propose_chord(chord: Chord, moment: &Moment, rules: &RuleSet) -> ProposedChord {

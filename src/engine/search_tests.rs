@@ -117,7 +117,7 @@ fn step_after(readings: &[Reading], rules: &RuleSet) -> Pending {
         slice_of(1.0, &[("C", 48), ("E", 64), ("G", 67)]),
     ];
     let beam: Vec<KeyHypothesisId> = (0..readings.len() as u32).map(KeyHypothesisId::new).collect();
-    step(&Moment { slices: &slices, index: 1, layers: &layers }, &beam, rules, &Config::default())
+    step(&Moment { slices: &slices, index: 1, layers: &layers }, &beam, rules, &Config::default()).0
 }
 
 /// Returns the pending chord hypothesis of each hypothesis that opens a C major chord after `parent`.
@@ -145,4 +145,26 @@ fn a_new_segment_after_a_rival_has_a_chord_hypothesis_of_its_own() {
         c_major_chord_hypotheses(&pending, KeyHypothesisId::new(1)),
     );
     assert!(!after_rival.is_empty() && after_rival.iter().all(|h| !after_best.contains(h)));
+}
+
+/// Analyzes I–V–I in C major with the default rules, keeping only `candidate_limit` new readings per slice.
+fn analyze_i_v_i_with(candidate_limit: usize, record_pruning: bool) -> Analysis {
+    let rules = RuleSet::new(crate::rules::default_rules(), &crate::engine::ruleset::Weights::new()).unwrap();
+    analyze(&i_v_i(), &rules, &Config { candidate_limit, record_pruning, ..Config::default() })
+}
+
+#[test]
+fn recording_pruning_leaves_the_final_ranking_unchanged() {
+    let ranking = |record: bool| analyze_i_v_i_with(4, record).ranking;
+    assert_eq!(ranking(true), ranking(false));
+}
+
+#[test]
+fn the_limit_on_candidates_records_the_readings_it_drops() {
+    assert!(!analyze_i_v_i_with(4, true).candidate_cuts[0].dropped.is_empty());
+}
+
+#[test]
+fn the_limit_on_candidates_records_no_cut_unless_pruning_is_recorded() {
+    assert!(analyze_i_v_i_with(4, false).candidate_cuts.is_empty());
 }

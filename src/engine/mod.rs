@@ -1,6 +1,7 @@
 //! The engine core and its interface to rules.
 
 pub mod bass;
+pub mod candidate_cut;
 pub mod chord_hooks;
 pub mod chord_rules;
 pub mod chord_trace;
