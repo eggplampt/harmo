@@ -23,10 +23,13 @@ struct Analyzed {
 }
 
 fn analyze_cadence() -> Analyzed {
+    analyze_cadence_with(EvalConfig::default())
+}
+
+fn analyze_cadence_with(config: EvalConfig) -> Analyzed {
     let score = read_score(Path::new("tests/fixtures/cadence.musicxml")).unwrap();
     let slices = slice_score(&score);
     let rules = RuleSet::new(default_rules(), &Weights::new()).unwrap();
-    let config = EvalConfig::default();
     let analysis = analyze(&slices, &rules, &config.engine);
     let output = build_output(&score, &slices, &analysis, &rules, &config);
     Analyzed { slices, analysis, output, config }
@@ -97,8 +100,10 @@ fn every_offered_reading_key_and_chord_has_a_trace() {
 }
 
 #[test]
-fn a_span_is_interpretive_exactly_when_another_reading_is_offered_for_it() {
-    let analyzed = analyze_cadence();
+fn a_span_is_interpretive_exactly_when_another_reading_is_offered_within_the_interpretive_margin() {
+    let defaults = EvalConfig::default();
+    let analyzed =
+        analyze_cadence_with(EvalConfig { offer_margin: defaults.interpretive_margin, ..defaults });
     let agrees = |s: &SegmentOutput| {
         let has_rival = s.offered.joint.iter().any(|o| o.reading != s.reading);
         has_rival == (s.status == Status::Interpretive)

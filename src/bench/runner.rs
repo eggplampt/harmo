@@ -93,15 +93,16 @@ impl Default for EvalConfig {
     fn default() -> EvalConfig {
         EvalConfig {
             engine: Config::default(),
-            // The offer margins were chosen from the calibration on `tune`, as the README's Settings records.
+            // The margins were chosen from the calibration on `tune`, as the README's Settings records:
+            // the offer margins at a match rate of 2%, the interpretive margin at 5%.
             offer_count: 4,
-            offer_margin: 1.0,
+            offer_margin: 1.75,
             offer_lag: 2.0,
             timing_tolerance: TIMING_TOLERANCE,
             measure_offer_delays: false,
-            key_offer_margin: 1.5,
-            chord_offer_margin: 1.0,
-            numeral_offer_margin: 1.0,
+            key_offer_margin: 2.5,
+            chord_offer_margin: 2.5,
+            numeral_offer_margin: 1.75,
             interpretive_margin: 1.0,
             measure_calibration: false,
         }
