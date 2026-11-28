@@ -24,7 +24,7 @@ fn held() -> GappedReadings {
 /// One frame on which the main analyst reads G in G.
 fn calibrated() -> Calibration {
     let mut calibration = Calibration::default();
-    calibration.add_frame(&held(), &label("G", "G"));
+    calibration.add_frame(&held(), &[label("G", "G")]);
     calibration
 }
 
@@ -50,12 +50,12 @@ fn a_gap_beyond_the_reach_has_no_band() {
 
 #[test]
 fn readings_are_counted_in_the_band_of_their_gap() {
-    assert_eq!(calibrated().lists[0].readings, [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0]);
+    assert_eq!(calibrated().lists[0].readings, [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]);
 }
 
 #[test]
 fn a_whole_reading_matches_on_the_roman_numeral() {
-    assert_eq!(calibrated().lists[0].matching, [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    assert_eq!(calibrated().lists[0].matching, [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 }
 
 #[test]
@@ -68,4 +68,11 @@ fn merging_adds_frames_and_counts() {
     let mut merged = calibrated();
     merged.merge(&calibrated());
     assert_eq!((merged.frames, merged.lists[1].matching[3]), (2, 2));
+}
+
+#[test]
+fn a_reading_matches_when_any_analyst_gives_it() {
+    let mut calibration = Calibration::default();
+    calibration.add_frame(&held(), &[label("C", "F"), label("G", "G")]);
+    assert_eq!(calibration.lists[0].matching[3], 1);
 }

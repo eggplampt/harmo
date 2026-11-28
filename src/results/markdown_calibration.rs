@@ -1,4 +1,4 @@
-//! Renders how often the readings held at each score gap below the best are the main analyst's,
+//! Renders how often the readings held at each score gap below the best are an analyst's,
 //! and how many spans `analyze` would mark as open to interpretation at several margins.
 
 use super::markdown_blocks::{named, subsection};
@@ -22,7 +22,7 @@ const HEADER: [&str; 8] = [
     "match",
 ];
 
-const INTRODUCTION: &str = "For every frame that the main analyst labels, these tables take the distinct readings of its slice held in the beam two quarter notes later, out to a score gap of 8 below the best, with no limit on their number. A whole reading's **gap** is the best score of the beam minus the best score of a hypothesis holding it; a key's or a chord's is its shortfall, as in the offered-by-layer figures. Each row is a band of gap: 0 alone, then each band from just above the previous one up to and including its own upper end. **Per frame** is the mean number of readings in the band at a frame, and **match** the share of them that are the main analyst's reading (the whole Roman numeral, the key, or the chord's root, quality and inversion). **Offered** marks the bands within the current offer margin; the joint list also offers at most four whole readings, so it may leave out readings of those bands, which the by-layer lists offer up to four of each.
+const INTRODUCTION: &str = "For every frame that the main analyst labels, these tables take the distinct readings of its slice held in the beam two quarter notes later, out to a score gap of 8 below the best, with no limit on their number. A whole reading's **gap** is the best score of the beam minus the best score of a hypothesis holding it; a key's or a chord's is its shortfall, as in the offered-by-layer figures. Each row is a band of gap: 0 alone, then each band from just above the previous one up to and including its own upper end. **Per frame** is the mean number of readings in the band at a frame, and **match** the share of them that are an analyst's reading (the whole Roman numeral, the key, or the chord's root, quality and inversion): on a piece with two analyses, either analyst's. **Offered** marks the bands within the current offer margin; the joint list also offers at most four whole readings, so it may leave out readings of those bands, which the by-layer lists offer up to four of each.
 ";
 
 const SPANS_INTRODUCTION: &str = "`harmo analyze` marks a span of the top reading with `?` when the readings offered for its first slice, as the joint list, include one other than its own. This table gives the share of the top reading's spans that would be marked at several offer margins, with the offer count unchanged. The current margin is given with the search settings above.
