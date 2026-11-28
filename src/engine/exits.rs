@@ -21,6 +21,8 @@ pub struct ChordExit {
     pub transitions: Vec<f32>,
     /// The chord rival hooks' groups for the last segment, in rule order.
     pub rivals: Vec<Option<Rival>>,
+    /// Whether the last segment follows its bass rather than a rival bass.
+    pub follows_bass: bool,
 }
 
 /// What leaving a hypothesis on the moment's slice scores in the key layer.
@@ -105,7 +107,8 @@ impl ChordExits {
 fn chord_exit_from_start(moment: &Moment, proposed: &[ProposedChord], rules: &RuleSet) -> ChordExit {
     let transitions = chord_transitions(moment, ChordHypothesisId::NONE, proposed, rules);
     let none = ChordHypothesisId::NONE;
-    ChordExit { chord_hypothesis: none, score: 0.0, close: 0.0, transitions, rivals: Vec::new() }
+    let rivals = Vec::new();
+    ChordExit { chord_hypothesis: none, score: 0.0, close: 0.0, transitions, rivals, follows_bass: true }
 }
 
 fn key_exit_from_start() -> KeyExit {
@@ -132,7 +135,11 @@ impl Exits {
     pub fn predecessors(&self, opening: &Opening, moment: &Moment, rules: &RuleSet) -> Vec<Predecessor> {
         let lead_in = |position: usize| self.lead_in(position, opening, moment, rules);
         let scored: Vec<Predecessor> = (0..self.keys.len()).map(lead_in).collect();
-        let Some(best) = best_of(&scored, 0..scored.len()) else {
+        let follows = |p: &Predecessor| self.chords[self.keys[p.exit].chord_exit].follows_bass;
+        let best_of = |scored: &[Predecessor], positions: &mut dyn Iterator<Item = usize>| {
+            best_of(scored, positions, &follows)
+        };
+        let Some(best) = best_of(&scored, &mut (0..scored.len())) else {
             return vec![];
         };
         let rival = |i: usize, rule: usize| self.rivals_of(scored[i].exit)[rule];
@@ -143,7 +150,7 @@ impl Exits {
             };
             let is_rival = |&i: &usize| rival(i, rule).is_some_and(|r| r.is_rival_of(best_rival));
             if let Some(rival) =
-                best_of(&scored, (0..scored.len()).filter(is_rival)).filter(|r| !found.contains(r))
+                best_of(&scored, &mut (0..scored.len()).filter(is_rival)).filter(|r| !found.contains(r))
             {
                 found.push(rival);
             }
@@ -171,8 +178,18 @@ impl Exits {
 }
 
 /// Returns the best of the predecessors at the given positions, the last of any that tie.
-fn best_of(scored: &[Predecessor], positions: impl Iterator<Item = usize>) -> Option<usize> {
-    positions.max_by(|&a, &b| scored[a].score.total().total_cmp(&scored[b].score.total()))
+/// Of equally good predecessors, one that follows its segment's bass is kept over one that
+/// follows a rival bass, so that a rival leads only where some rule prefers it.
+fn best_of(
+    scored: &[Predecessor],
+    positions: &mut dyn Iterator<Item = usize>,
+    follows_bass: &dyn Fn(&Predecessor) -> bool,
+) -> Option<usize> {
+    let order = |&a: &usize, &b: &usize| {
+        let (a, b) = (&scored[a], &scored[b]);
+        a.score.total().total_cmp(&b.score.total()).then(follows_bass(a).cmp(&follows_bass(b)))
+    };
+    positions.max_by(order)
 }
 
 fn chord_exit(
@@ -191,7 +208,8 @@ fn chord_exit(
         previous_slice: start.checked_sub(1).map(|i| &moment.slices[i]),
     };
     let rivals = rules.chord.rival_groups(&rival);
-    ChordExit { chord_hypothesis, score: heard.score, close, transitions, rivals }
+    let follows_bass = heard.unit.bass.follows == 0;
+    ChordExit { chord_hypothesis, score: heard.score, close, transitions, rivals, follows_bass }
 }
 
 /// Scores, in the chord layer, opening each proposed chord after a chord hypothesis,

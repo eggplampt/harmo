@@ -1,5 +1,6 @@
 //! One slice of the search: the hypotheses it proposes before pruning, timed layer by layer.
 
+use super::bass::Bass;
 use super::candidate_cut::CandidateCut;
 use super::continuations::{continuations, extend_chord_hypotheses};
 use super::exits::{ChordExits, Exits, Predecessor};
@@ -12,6 +13,7 @@ use super::ruleset::RuleSet;
 use super::search::Config;
 use super::search_timing::{SearchPart, Stopwatch};
 use std::collections::HashMap;
+use std::ops::Range;
 
 /// The search's rules and settings, and the time it has spent on each part so far.
 pub struct Search<'a> {
@@ -64,15 +66,17 @@ impl Search<'_> {
         self.stopwatch.lap(SearchPart::Key);
         let mut opened =
             Opened { proposals, exits, slice: moment.index as u32, chord_hypotheses: HashMap::new() };
-        let reads: Vec<PendingChordHypothesisId> = leads
+        let reads: Vec<Range<u32>> = leads
             .iter()
             .map(|(opening, predecessor)| opened.chord_hypothesis(pending, opening, predecessor))
             .collect();
         self.stopwatch.lap(SearchPart::Chord);
-        for ((opening, predecessor), reads) in leads.into_iter().zip(reads) {
+        for ((opening, predecessor), all_reads) in leads.into_iter().zip(reads) {
             let parent = exits.keys[predecessor.exit].hypothesis;
             let (unit, score) = (opening.reading.function, predecessor.score.key + opening.fit.key);
-            pending.key.add(Hypothesis { parent, previous: parent, reads, unit, score });
+            for reads in all_reads.map(PendingChordHypothesisId::new) {
+                pending.key.add(Hypothesis { parent, previous: parent, reads, unit, score });
+            }
         }
         self.stopwatch.lap(SearchPart::Key);
     }
@@ -85,7 +89,7 @@ struct Opened<'a> {
     exits: &'a Exits,
     slice: u32,
     /// The new chord hypothesis for each chord hypothesis left and each proposed chord, by its index.
-    chord_hypotheses: HashMap<(ChordHypothesisId, usize), PendingChordHypothesisId>,
+    chord_hypotheses: HashMap<(ChordHypothesisId, usize), Range<u32>>,
 }
 
 impl Opened<'_> {
@@ -95,16 +99,18 @@ impl Opened<'_> {
         pending: &mut Pending,
         opening: &Opening,
         predecessor: &Predecessor,
-    ) -> PendingChordHypothesisId {
+    ) -> Range<u32> {
         let chord_exit = &self.exits.chords[self.exits.keys[predecessor.exit].chord_exit];
         let unit = self.proposals.chords[opening.chord_index].segment;
         let reads = self.slice;
-        *self.chord_hypotheses.entry((chord_exit.chord_hypothesis, opening.chord_index)).or_insert_with(
-            || {
+        self.chord_hypotheses
+            .entry((chord_exit.chord_hypothesis, opening.chord_index))
+            .or_insert_with(|| {
                 let score = predecessor.score.chord + opening.fit.chord;
                 let parent = chord_exit.chord_hypothesis;
-                pending.chord.add(Hypothesis { parent, previous: parent, reads, unit, score })
-            },
-        )
+                let hypothesis = Hypothesis { parent, previous: parent, reads, unit, score };
+                pending.chord.add_with_rivals(hypothesis, &Bass::default())
+            })
+            .clone()
     }
 }

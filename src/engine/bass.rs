@@ -1,10 +1,14 @@
 //! The bass of a chord segment, from which its inversion is read.
 //!
-//! The engine hands every chord tone a segment hears to the `Bass` rules,
-//! which keep the evidence below and decide the bass note. With no bass rule a segment has no bass,
-//! and its chord is read in root position.
+//! The engine hands every chord tone a segment hears to the `Bass` rules, which keep the evidence
+//! below and decide the bass note. With no bass rule a segment has no bass, and its chord is read
+//! in root position. The rules may also hear rival bass notes for the same chord and span; the
+//! engine opens each rival as a separate hearing of the chords once it differs from the bass.
 
 use crate::pitch::Tpc;
+
+/// The most rival bass notes the rules may hear for one segment.
+pub const RIVALS: usize = 2;
 
 /// The bass evidence gathered while a segment is extended slice by slice, kept by the bass rules.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -17,8 +21,14 @@ pub struct Bass {
     pub lowest_accented: bool,
     /// The lowest root that has been an accented bass note.
     pub accented_root: Option<(i32, Tpc)>,
+    /// The lowest chord tone of the segment's opening slice.
+    pub opening: Option<(i32, Tpc)>,
     /// The bass note that gives the segment's inversion, as the bass rules decided it.
     pub note: Option<(i32, Tpc)>,
+    /// The rival bass notes the rules hear for the same chord and span, in a fixed order.
+    pub rivals: [Option<(i32, Tpc)>; RIVALS],
+    /// Which bass the segment follows: 0 for the bass, or 1 plus the index of a rival.
+    pub follows: u8,
 }
 
 /// A chord tone sounding in a slice, with where it falls.
@@ -33,4 +43,61 @@ pub struct BassNote {
     pub metric_level: u8,
     /// Whether the slice opens the segment.
     pub opens_segment: bool,
+}
+
+impl Bass {
+    /// Returns the bass note that gives the segment's inversion.
+    pub fn note(&self) -> Option<(i32, Tpc)> {
+        self.note
+    }
+
+    /// Returns the bass evidence of a segment for each rival that is spelled differently from the
+    /// bass now but was not in the evidence `before`, one per spelling, each following its rival.
+    /// A segment that already follows a rival opens none.
+    pub fn new_rivals(&self, before: &Bass) -> Vec<Bass> {
+        let spelling = |note: Option<(i32, Tpc)>| note.map(|(_, tpc)| tpc);
+        let differs = |bass: &Bass, index: usize| {
+            bass.rivals[index].is_some() && spelling(bass.rivals[index]) != spelling(bass.note)
+        };
+        let mut opened: Vec<Bass> = Vec::new();
+        for index in 0..RIVALS {
+            let is_new = differs(self, index) && !differs(before, index);
+            let is_repeat = opened.iter().any(|b| spelling(b.note) == spelling(self.rivals[index]));
+            if self.follows == 0 && is_new && !is_repeat {
+                opened.push(Bass { note: self.rivals[index], follows: index as u8 + 1, ..*self });
+            }
+        }
+        opened
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pitch::tpc_from_name;
+
+    fn note(name: &str) -> Option<(i32, Tpc)> {
+        Some((48, tpc_from_name(name).unwrap()))
+    }
+
+    fn bass(bass: &str, rival: &str) -> Bass {
+        Bass { note: note(bass), rivals: [note(rival), None], ..Bass::default() }
+    }
+
+    #[test]
+    fn a_rival_that_comes_to_differ_from_the_bass_is_opened() {
+        let opened = bass("C", "E").new_rivals(&bass("E", "E"));
+        assert_eq!(opened.iter().map(|b| (b.note, b.follows)).collect::<Vec<_>>(), [(note("E"), 1)]);
+    }
+
+    #[test]
+    fn a_rival_that_already_differed_is_not_opened_again() {
+        assert!(bass("C", "E").new_rivals(&bass("G", "E")).is_empty());
+    }
+
+    #[test]
+    fn a_segment_following_a_rival_opens_none() {
+        let following = Bass { follows: 1, ..bass("C", "E") };
+        assert!(following.new_rivals(&bass("E", "E")).is_empty());
+    }
 }

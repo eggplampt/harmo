@@ -1,6 +1,7 @@
 //! What the search proposes at one slice before pruning,
 //! and how the hypotheses that pruning keeps are stored.
 
+use super::bass::Bass;
 use super::hypothesis::{Hypothesis, HypothesisId};
 use super::layers::{Layers, Store};
 use super::model::{ChordSegment, Function, KeyHypothesisId, KeySegment};
@@ -68,6 +69,23 @@ impl<U, R> Proposed<U, R> {
     pub fn add(&mut self, hypothesis: Hypothesis<U, R>) -> PendingId<U> {
         self.hypotheses.push(hypothesis);
         PendingId::new(self.hypotheses.len() as u32 - 1)
+    }
+}
+
+impl Proposed<ChordSegment, u32> {
+    /// Adds a chord hypothesis, followed by a copy for each rival bass that the bass rules
+    /// came to hear apart from the bass since the evidence `before`, and returns their indices.
+    pub fn add_with_rivals(
+        &mut self,
+        hypothesis: Hypothesis<ChordSegment, u32>,
+        before: &Bass,
+    ) -> std::ops::Range<u32> {
+        let first = self.hypotheses.len() as u32;
+        let rivals = hypothesis.unit.bass.new_rivals(before);
+        self.hypotheses.push(hypothesis);
+        let follow = |bass: Bass| Hypothesis { unit: ChordSegment { bass, ..hypothesis.unit }, ..hypothesis };
+        self.hypotheses.extend(rivals.into_iter().map(follow));
+        first..self.hypotheses.len() as u32
     }
 }
 
