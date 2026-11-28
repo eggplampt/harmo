@@ -36,6 +36,8 @@ fn set_record(name: &str, agreement: Option<AgreementSummary>) -> SetRecord {
         agreement,
         equivalence_credits: Some([("timing".to_string(), 2)].into_iter().collect()),
         offer_delays: Some(vec![delays(); 3]),
+        revision_window: None,
+        stability: None,
     }
 }
 
@@ -57,11 +59,11 @@ fn agreement() -> AgreementSummary {
         analyst_agreement: rates.clone(),
         target_consensus_rate: rates.clone(),
         consensus_rate: rates.clone(),
+        now_consensus_rate: Some(vec![0.8; 8]),
         disagreement_coverage: rates.clone(),
         disagreement_top_matches_either: rates,
         mean_offered: 3.0,
         layers: Some(LayerSummary { coverage: vec![0.5, 0.25, 0.125], mean_offered: vec![2.0, 3.0, 4.0] }),
-        hindsight: Some(LayerSummary { coverage: vec![0.0; 3], mean_offered: vec![1.0; 3] }),
     }
 }
 
@@ -139,8 +141,8 @@ fn heads_the_agreement_table_with_the_equivalents_column() {
 }
 
 #[test]
-fn gives_coverage_by_layer_beside_coverage_in_hindsight() {
-    assert!(document().contains("| chord | 25.0 | 3.00 | 0.0 | 1.00 |"));
+fn gives_coverage_by_layer() {
+    assert!(document().contains("| chord | 25.0 | 3.00 |"));
 }
 
 #[test]

@@ -141,6 +141,8 @@ mod tests {
             accuracy: Accuracy::default(),
             agreement: Some(agreement),
             offer_delays: None,
+            revision_window: None,
+            stability: Default::default(),
             timing: Default::default(),
         }
     }

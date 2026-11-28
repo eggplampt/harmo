@@ -19,7 +19,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
-  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--hindsight]
+  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N]
   harmo diagnose [--set NAME]... [--json] [--limit N]
   harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
@@ -89,6 +89,7 @@ fn bench(args: &Args) -> Result<(), String> {
         bootstrap::print_intervals(&sets_summary, &results, previous);
     }
     report::print_agreement(&sets_summary);
+    report::print_listener(&sets_summary);
     if let Some(previous) = &previous {
         println!();
         bootstrap_coverage::print_coverage_intervals(&sets_summary, &results, previous);
@@ -133,7 +134,7 @@ fn diagnose(args: &Args) -> Result<(), String> {
 fn results(args: &Args) -> Result<(), String> {
     let started = Instant::now();
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = EvalConfig { measure_offer_delays: true, measure_hindsight: true, ..eval_config(args)? };
+    let config = EvalConfig { measure_offer_delays: true, ..eval_config(args)? };
     let names = |names: &[&str]| names.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     let bench_sets = expand_sets(&names(&["test", "agreement", "tune", "agreement-tune"]), &[]);
     let diagnose_sets = expand_sets(&names(&["tune", "agreement-tune"]), &[]);
@@ -276,7 +277,6 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         key_offer_margin: number("key-offer-margin", offer_margin)? as f32,
         chord_offer_margin: number("chord-offer-margin", offer_margin)? as f32,
         numeral_offer_margin: number("numeral-offer-margin", offer_margin)? as f32,
-        measure_hindsight: args.has("hindsight"),
     })
 }
 

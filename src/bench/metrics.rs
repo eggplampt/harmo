@@ -157,12 +157,15 @@ impl Accuracy {
 /// Where the analysts agree,
 /// the engine's top reading should match them about as often as a third expert would,
 /// estimated as the square root of the analysts' agreement rate.
+/// How often the in-the-moment reading matches them is counted beside it.
 /// Where they disagree, the engine's offered readings should include both analysts' readings.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Agreement {
     pub frames: u64,
     pub analysts_agree: AgreementCounts,
     pub top_matches_consensus: AgreementCounts,
+    /// Frames where the analysts agree and the in-the-moment reading matches them.
+    pub now_matches_consensus: AgreementCounts,
     pub offered_first_analyst: AgreementCounts,
     pub offered_second_analyst: AgreementCounts,
     pub offered_both: AgreementCounts,
@@ -171,8 +174,6 @@ pub struct Agreement {
     pub offered_readings: u64,
     /// Coverage with keys, chords and numerals offered one layer at a time.
     pub layers: LayerCoverage,
-    /// Coverage with readings ranked by the final scores they led to, when measured.
-    pub hindsight: Option<LayerCoverage>,
 }
 
 /// How the labels of one frame match under the equivalents measure, for a pair of analysts.
@@ -181,14 +182,17 @@ pub struct EquivalentMatches {
     pub analysts: bool,
     pub top_first: bool,
     pub top_second: bool,
+    pub now_first: bool,
     pub offers_first: bool,
     pub offers_second: bool,
 }
 
 impl Agreement {
+    /// Adds a frame, given the top reading and the in-the-moment reading, the offered readings,
+    /// and the analysts' labels.
     pub fn add_frame(
         &mut self,
-        top: Option<&Label>,
+        (top, now): (Option<&Label>, Option<&Label>),
         offered: &[Label],
         (first, second): (&Label, &Label),
         equivalents: EquivalentMatches,
@@ -200,11 +204,13 @@ impl Agreement {
         let agree = with(feature_matches(first, second), equivalents.analysts);
         let top_first = with(top.map_or(none, |t| feature_matches(t, first)), equivalents.top_first);
         let top_second = with(top.map_or(none, |t| feature_matches(t, second)), equivalents.top_second);
+        let now_first = with(now.map_or(none, |n| feature_matches(n, first)), equivalents.now_first);
         let offers_first = with(offers(first), equivalents.offers_first);
         let offers_second = with(offers(second), equivalents.offers_second);
         let disagree = agree.map(|a| !a);
         add_where(&mut self.analysts_agree, agree);
         add_where(&mut self.top_matches_consensus, and(agree, top_first));
+        add_where(&mut self.now_matches_consensus, and(agree, now_first));
         add_where(&mut self.offered_first_analyst, and(disagree, offers_first));
         add_where(&mut self.offered_second_analyst, and(disagree, offers_second));
         add_where(&mut self.offered_both, and(disagree, and(offers_first, offers_second)));
@@ -215,12 +221,10 @@ impl Agreement {
         self.frames += other.frames;
         self.offered_readings += other.offered_readings;
         self.layers.merge(&other.layers);
-        if let Some(theirs) = &other.hindsight {
-            self.hindsight.get_or_insert_with(LayerCoverage::default).merge(theirs);
-        }
         let pairs = [
             (&mut self.analysts_agree, &other.analysts_agree),
             (&mut self.top_matches_consensus, &other.top_matches_consensus),
+            (&mut self.now_matches_consensus, &other.now_matches_consensus),
             (&mut self.offered_first_analyst, &other.offered_first_analyst),
             (&mut self.offered_second_analyst, &other.offered_second_analyst),
             (&mut self.offered_both, &other.offered_both),
@@ -243,13 +247,15 @@ impl Agreement {
             analyst_agreement: per_feature(&|i| ratio(self.analysts_agree[i], self.frames)),
             target_consensus_rate: per_feature(&|i| ratio(self.analysts_agree[i], self.frames).sqrt()),
             consensus_rate: per_feature(&|i| ratio(self.top_matches_consensus[i], self.analysts_agree[i])),
+            now_consensus_rate: Some(per_feature(&|i| {
+                ratio(self.now_matches_consensus[i], self.analysts_agree[i])
+            })),
             disagreement_coverage: per_feature(&|i| ratio(self.offered_both[i], disagreements(i))),
             disagreement_top_matches_either: per_feature(&|i| {
                 ratio(self.top_matches_either[i], disagreements(i))
             }),
             mean_offered: ratio(self.offered_readings, self.frames),
             layers: Some(self.layers.summary()),
-            hindsight: self.hindsight.as_ref().map(LayerCoverage::summary),
         }
     }
 }
@@ -261,15 +267,15 @@ pub struct AgreementSummary {
     pub analyst_agreement: Vec<f64>,
     pub target_consensus_rate: Vec<f64>,
     pub consensus_rate: Vec<f64>,
+    /// Where the analysts agree, how often the in-the-moment reading matches them. Older runs lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub now_consensus_rate: Option<Vec<f64>>,
     pub disagreement_coverage: Vec<f64>,
     pub disagreement_top_matches_either: Vec<f64>,
     pub mean_offered: f64,
     /// Coverage with each layer offered on its own. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layers: Option<LayerSummary>,
-    /// Coverage in hindsight, when measured.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub hindsight: Option<LayerSummary>,
 }
 
 fn add_where_counts<const N: usize>(counts: &mut [u64; N], other: &[u64; N]) {
@@ -445,6 +451,31 @@ mod tests {
         let mut merged = revised();
         merged.merge(&accuracy());
         assert_eq!(rate(&merged, "rn now"), 0.25);
+    }
+
+    /// One frame where the analysts agree, whose top reading is in another key
+    /// and whose in-the-moment reading matches them.
+    fn consensus() -> Agreement {
+        let mut agreement = Agreement::default();
+        let (truth, other) = (label("C", "G", "G"), label("G", "G", "G"));
+        let equivalents = EquivalentMatches { analysts: true, now_first: true, ..Default::default() };
+        agreement.add_frame((Some(&other), Some(&truth)), &[], (&truth, &truth), equivalents);
+        agreement
+    }
+
+    #[test]
+    fn the_in_the_moment_reading_is_scored_against_the_consensus() {
+        assert_eq!(consensus().summary().now_consensus_rate.unwrap()[index("rn")], 1.0);
+    }
+
+    #[test]
+    fn the_top_reading_is_scored_apart_from_the_in_the_moment_reading() {
+        assert_eq!(consensus().summary().consensus_rate[index("rn")], 0.0);
+    }
+
+    #[test]
+    fn the_in_the_moment_consensus_counts_equivalents() {
+        assert_eq!(consensus().now_matches_consensus[AGREEMENT_FEATURES - 1], 1);
     }
 
     #[test]

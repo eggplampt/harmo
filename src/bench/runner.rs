@@ -3,12 +3,13 @@
 use super::equivalence::{ExpertEquivalents, ExpertView, FrameSounds};
 use super::frames::{FRAME, frame_labels, frame_slices};
 use super::groundtruth::load_labels;
-use super::hindsight::descendant_bests;
-use super::layer_frames::{hindsight_frames, layer_frames};
+use super::layer_frames::layer_frames;
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::{Accuracy, Agreement, EquivalentMatches};
 use super::offer_delay::{OfferDelays, offer_delays};
+use super::revision_window::revision_window;
+use super::stability::{Stability, StabilitySources, stability};
 use crate::engine::history::segment_at;
 use crate::engine::model::{Function, KeyHypothesisId};
 use crate::engine::path::segments_of;
@@ -71,8 +72,6 @@ pub struct EvalConfig {
     /// When numerals are built from the keys and chords offered,
     /// the most their combined shortfall may be.
     pub numeral_offer_margin: f32,
-    /// Whether to measure coverage in hindsight (see `hindsight`).
-    pub measure_hindsight: bool,
 }
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -92,7 +91,6 @@ impl Default for EvalConfig {
             key_offer_margin: 4.0,
             chord_offer_margin: 4.0,
             numeral_offer_margin: 4.0,
-            measure_hindsight: false,
         }
     }
 }
@@ -108,6 +106,10 @@ pub struct PieceResult {
     /// How soon each expert reading was offered, when measured.
     #[serde(skip)]
     pub offer_delays: Option<OfferDelays>,
+    /// How far before the end of the piece the final hypotheses part (see `revision_window`),
+    /// in quarter notes, or `None` if the search left none.
+    pub revision_window: Option<f64>,
+    pub stability: Stability,
     pub timing: Timing,
 }
 
@@ -117,8 +119,6 @@ pub struct Timing {
     pub search: f64,
     /// Offering keys, chords and numerals one layer at a time.
     pub layers: f64,
-    /// The backward pass and the readings offered in hindsight.
-    pub hindsight: f64,
     /// The number of hypotheses that the search kept, over all slices.
     pub hypotheses: usize,
     /// The number of chord hypotheses that the search kept, over all slices.
@@ -188,17 +188,18 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
             accuracy.add_equivalence(credit(&top[frame]), credit(&now[frame]));
         }
     }
-    let (layers, hindsight, timing) = layered_frames(&analysis, piece, top.len(), config);
+    let layers_started = Instant::now();
+    let layers = layer_frames(&analysis, piece, top.len(), config);
     let timing = Timing {
         search,
+        layers: layers_started.elapsed().as_secs_f64(),
         hypotheses: analysis.layers.key.hypotheses.len(),
         chord_hypotheses: analysis.layers.chord.hypotheses.len(),
-        ..timing
     };
-    let layered = (layers.as_slice(), hindsight.as_deref());
     let agreement = (piece.analyses.len() >= 2)
-        .then(|| agreement(piece, (&top, &offered), layered, config.timing_tolerance));
+        .then(|| agreement(piece, (&top, &now, &offered), &layers, config.timing_tolerance));
     let offer_delays = config.measure_offer_delays.then(|| offer_delays(&analysis, piece, config));
+    let sources = StabilitySources { expert: &piece.analyses[0].1, now: &now, top: &top };
     PieceResult {
         id: piece.id.clone(),
         sets: piece.sets.clone(),
@@ -207,27 +208,10 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         accuracy,
         agreement,
         offer_delays,
+        revision_window: revision_window(&analysis, &piece.slices),
+        stability: stability(&analysis, piece, &sources, config),
         timing,
     }
-}
-
-/// Returns the readings offered layer by layer at each frame,
-/// those offered in hindsight when measured, and the time each took.
-fn layered_frames(
-    analysis: &Analysis,
-    piece: &BenchPiece,
-    count: usize,
-    config: &EvalConfig,
-) -> (Vec<LayerOffers>, Option<Vec<LayerOffers>>, Timing) {
-    let started = Instant::now();
-    let layers = layer_frames(analysis, piece, count, config);
-    let layers_seconds = started.elapsed().as_secs_f64();
-    let hindsight = config.measure_hindsight.then(|| {
-        let bests = descendant_bests(analysis);
-        hindsight_frames(analysis, piece, (count, &bests), config)
-    });
-    let hindsight_seconds = started.elapsed().as_secs_f64() - layers_seconds;
-    (layers, hindsight, Timing { layers: layers_seconds, hindsight: hindsight_seconds, ..Timing::default() })
 }
 
 /// Returns the label of the best final hypothesis at each frame of the piece.
@@ -253,15 +237,17 @@ fn hypothesis_frames(
     frames
 }
 
-/// Compares the engine's top and offered readings with every pair of analysts of the piece.
+/// A label, or none, for each frame of a piece.
+type FrameLabels = [Option<Label>];
+
+/// Compares the engine's top, in-the-moment and offered readings with every pair of analysts of the piece.
 fn agreement(
     piece: &BenchPiece,
-    (top, offered): (&[Option<Label>], &[Vec<Label>]),
-    (layers, hindsight): (&[LayerOffers], Option<&[LayerOffers]>),
+    (top, now, offered): (&FrameLabels, &FrameLabels, &[Vec<Label>]),
+    layers: &[LayerOffers],
     tolerance: f64,
 ) -> Agreement {
-    let mut agreement =
-        Agreement { hindsight: hindsight.map(|_| Default::default()), ..Agreement::default() };
+    let mut agreement = Agreement::default();
     let count = piece.analyses.len();
     for (i, j) in (0..count).flat_map(|i| (i + 1..count).map(move |j| (i, j))) {
         let (first, second) = (piece.expert_view(i, tolerance), piece.expert_view(j, tolerance));
@@ -269,19 +255,17 @@ fn agreement(
             if let (Some(a), Some(b)) = (&first.labels[frame], &second.labels[frame]) {
                 let is_credited = |view: &ExpertView, label: &Label| view.credit(label, frame).is_some();
                 let offers = |view: &ExpertView| offered[frame].iter().any(|o| is_credited(view, o));
-                let top = top[frame].as_ref();
+                let (top, now) = (top[frame].as_ref(), now[frame].as_ref());
                 let equivalents = EquivalentMatches {
                     analysts: is_credited(&first, b) || is_credited(&second, a),
                     top_first: top.is_some_and(|t| is_credited(&first, t)),
                     top_second: top.is_some_and(|t| is_credited(&second, t)),
+                    now_first: now.is_some_and(|n| is_credited(&first, n)),
                     offers_first: offers(&first),
                     offers_second: offers(&second),
                 };
-                agreement.add_frame(top, &offered[frame], (a, b), equivalents);
+                agreement.add_frame((top, now), &offered[frame], (a, b), equivalents);
                 agreement.layers.add_frame(&layers[frame], (a, b));
-                if let (Some(coverage), Some(hindsight)) = (agreement.hindsight.as_mut(), hindsight) {
-                    coverage.add_frame(&hindsight[frame], (a, b));
-                }
             }
         }
     }

@@ -4,7 +4,9 @@ use super::equivalence::EQUIVALENCES;
 use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
 use super::metrics::{Accuracy, Agreement, AgreementSummary, FEATURES, MATCHED_FEATURES};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
+use super::quantiles::{Quantiles, quantiles};
 use super::runner::PieceResult;
+use super::stability::Stability;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -40,6 +42,12 @@ pub struct SetRecord {
     /// How soon each expert reading is offered, for each of `DELAY_LAYERS`, when it was measured.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offer_delays: Option<Vec<DelaySummary>>,
+    /// The quantiles over pieces of the revision window, in quarter notes. Older runs lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revision_window: Option<Quantiles>,
+    /// How often keys and chords change. Older runs lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stability: Option<Stability>,
 }
 
 /// The column names of the expert-agreement figures: the matched features, then "rn eq".
@@ -99,7 +107,9 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
     let mut accuracy = Accuracy::default();
     let mut agreement: Option<Agreement> = None;
     let mut delays: Option<OfferDelays> = None;
+    let mut stability = Stability::default();
     for result in &members {
+        stability.merge(&result.stability);
         if let Some(piece_delays) = &result.offer_delays {
             let merged = delays.get_or_insert_with(Default::default);
             merged.iter_mut().zip(piece_delays).for_each(|(set, piece)| set.merge(piece));
@@ -119,6 +129,8 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
         equivalence_credits: Some(credits_by_name(&accuracy)),
         offer_delays: delays
             .map(|d| d.iter().zip(DELAY_LAYERS).map(|(l, (name, _))| l.summary(name)).collect()),
+        revision_window: quantiles(&members.iter().filter_map(|r| r.revision_window).collect::<Vec<_>>()),
+        stability: Some(stability),
     }
 }
 
@@ -174,10 +186,12 @@ pub fn print_agreement(sets: &[SetRecord]) {
             set.name, summary.mean_offered
         );
         println!("{:<40} {}", "", header(&agreement_features()));
-        let rows: [(&str, &[f64]); 5] = [
+        let now = summary.now_consensus_rate.as_deref().unwrap_or_default();
+        let rows: [(&str, &[f64]); 6] = [
             ("analysts agree", &summary.analyst_agreement),
             ("target: top matches consensus", &summary.target_consensus_rate),
             ("top matches consensus", &summary.consensus_rate),
+            ("now matches consensus", now),
             ("disagreements: both readings offered", &summary.disagreement_coverage),
             ("disagreements: top matches either", &summary.disagreement_top_matches_either),
         ];
@@ -185,7 +199,6 @@ pub fn print_agreement(sets: &[SetRecord]) {
             println!("{name:<40} {}", percentages(values));
         }
         print_layers("offered by layer, at the moment", summary.layers.as_ref());
-        print_layers("offered by layer, in hindsight", summary.hindsight.as_ref());
     }
 }
 
@@ -205,14 +218,45 @@ fn print_layers(title: &str, summary: Option<&LayerSummary>) {
     println!("{:<40} {}", format!("{title}: both offered"), cells.join("  "));
 }
 
+/// Prints, for each set, the median and 90th percentile of the revision window
+/// and how often the key and chord change per bar.
+pub fn print_listener(sets: &[SetRecord]) {
+    println!(
+        "\n{:<28} {:>9} {:>9}   changes per bar: key expert/now/top, chord expert/now/top",
+        "revision window (quarters)", "median", "90%"
+    );
+    for set in sets {
+        let window = set
+            .revision_window
+            .as_ref()
+            .map_or(String::new(), |q| format!("{:>9.1} {:>9.1}", q.values[2], q.values[4]));
+        let changes = set.stability.map_or(String::new(), |s| per_bar(&s));
+        println!("{:<28} {window:>19}   {changes}", set.name);
+    }
+}
+
+fn per_bar(stability: &Stability) -> String {
+    let bars = stability.bars.max(1) as f64;
+    let rate = |count: u64| format!("{:.2}", count as f64 / bars);
+    let (e, n, t) = (stability.expert, stability.now, stability.top);
+    format!(
+        "{}/{}/{}  {}/{}/{}",
+        rate(e.key),
+        rate(n.key),
+        rate(t.key),
+        rate(e.chord),
+        rate(n.chord),
+        rate(t.chord)
+    )
+}
+
 /// Prints the CPU time summed over pieces for each part of the evaluation.
 pub fn print_timing(results: &[PieceResult]) {
     let sum = |part: fn(&PieceResult) -> f64| results.iter().map(part).sum::<f64>();
     println!(
-        "CPU seconds summed over pieces: search {:.2}, offering by layer {:.2}, hindsight {:.2}, whole evaluation {:.2}",
+        "CPU seconds summed over pieces: search {:.2}, offering by layer {:.2}, whole evaluation {:.2}",
         sum(|r| r.timing.search),
         sum(|r| r.timing.layers),
-        sum(|r| r.timing.hindsight),
         sum(|r| r.seconds)
     );
     let slices = results.iter().map(|r| r.slices).sum::<usize>().max(1) as f64;

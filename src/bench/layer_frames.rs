@@ -1,7 +1,7 @@
 //! The keys, chords and numerals offered at each frame one layer at a time,
-//! as the beam stood a short time later, and the same ranked in hindsight.
+//! as the beam stood a short time later.
 
-use super::layer_offers::{LayerLimits, LayerOffers, by_shortfall, layer_offers};
+use super::layer_offers::{LayerLimits, LayerOffers, layer_offers};
 use super::runner::{BenchPiece, EvalConfig, lagged_beam, reading_at, slice_values_by_frame};
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::search::Analysis;
@@ -20,34 +20,6 @@ pub fn layer_frames(
     let slices = &piece.slices;
     let per_slice: Vec<LayerOffers> =
         (0..slices.len()).map(|at| layer_offers_at(analysis, slices, at, config)).collect();
-    slice_values_by_frame(slices, count, &per_slice)
-}
-
-/// Returns, for each frame, the readings that the same beam offers
-/// when each is ranked by the best final score
-/// that a hypothesis holding it led to (see `hindsight::descendant_bests`).
-/// The Roman numeral layer holds the full readings, ranked the same way.
-/// This is a report on the finished analysis and is never used in scoring.
-pub fn hindsight_frames(
-    analysis: &Analysis,
-    piece: &BenchPiece,
-    (count, bests): (usize, &[f32]),
-    config: &EvalConfig,
-) -> Vec<LayerOffers> {
-    let slices = &piece.slices;
-    let Some(&(_, best)) = analysis.ranking.first() else {
-        return vec![LayerOffers::default(); count];
-    };
-    let at_slice = |at: usize| {
-        let Some(beam) = lagged_beam(analysis, slices, at, config.offer_lag) else {
-            return LayerOffers::default();
-        };
-        let held = held_readings(analysis, beam.iter(), at, |n| bests[n.0 as usize]);
-        let numerals = by_shortfall(held.iter().copied(), best, config.offer_margin, config.offer_count);
-        let offers = layer_offers(&held, best, &config.layer_limits());
-        LayerOffers { numerals: numerals.into_iter().map(|(label, _)| label).collect(), ..offers }
-    };
-    let per_slice: Vec<LayerOffers> = (0..slices.len()).map(at_slice).collect();
     slice_values_by_frame(slices, count, &per_slice)
 }
 
