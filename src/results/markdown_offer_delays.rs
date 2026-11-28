@@ -21,7 +21,7 @@ pub fn render_offer_delays(sets: &[&SetRecord]) -> String {
     let tables: Vec<String> = DELAY_LAYERS
         .iter()
         .enumerate()
-        .map(|(layer, (name, ..))| format!("**{}**\n\n{}", title(name), layer_table(sets, layer)))
+        .map(|(index, layer)| format!("**{}**\n\n{}", title(layer.feature()), layer_table(sets, index)))
         .collect();
     subsection("How soon readings are offered", &format!("{INTRODUCTION}\n{}", tables.join("\n")))
 }

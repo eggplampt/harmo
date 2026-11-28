@@ -145,7 +145,7 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
         agreement: agreement.map(|a| a.summary()),
         equivalence_credits: Some(credits_by_name(&accuracy)),
         offer_delays: delays
-            .map(|d| d.iter().zip(DELAY_LAYERS).map(|(l, (name, ..))| l.summary(name)).collect()),
+            .map(|d| d.iter().zip(DELAY_LAYERS).map(|(l, layer)| l.summary(layer.feature())).collect()),
         revision_window: quantiles(&members.iter().filter_map(|r| r.revision_window).collect::<Vec<_>>()),
         stability: Some(stability),
         calibration,

@@ -2,9 +2,9 @@
 //! the key, the chord or the whole reading.
 
 use super::beam_absence::{Absence, find_pruning};
-use super::class_layer::ClassLayer;
 use super::layer_rank::{LayerRank, rank_in_beam};
 use super::piece_context::PieceContext;
+use crate::bench::offer_layer::OfferLayer;
 use crate::bench::runner::{EvalConfig, lagged_beam, lagged_slice};
 use crate::engine::candidate_cut::CandidateCut;
 use crate::engine::ranking::Ranking;
@@ -24,7 +24,7 @@ pub enum MissingReason {
 pub fn missing_reason(
     context: &PieceContext,
     (analyst, frame): (usize, usize),
-    (layer, label): (ClassLayer, &Label),
+    (layer, label): (OfferLayer, &Label),
     config: &EvalConfig,
 ) -> MissingReason {
     let (analysis, slices) = (&context.analysis, &context.piece.slices);
@@ -44,7 +44,7 @@ pub fn missing_reason(
 
 /// Tells a reading that no hypothesis held and that the limit on candidates dropped at the frame's slice,
 /// as `cut` records it, from one that it did not drop there.
-fn unheld_absence(cut: Option<&CandidateCut>, (layer, label): (ClassLayer, &Label)) -> Absence {
+fn unheld_absence(cut: Option<&CandidateCut>, (layer, label): (OfferLayer, &Label)) -> Absence {
     if cut.is_some_and(|cut| cut.drops(|reading| layer.is_proposal_of(label, reading))) {
         Absence::CutAtProposal
     } else {
@@ -77,24 +77,24 @@ mod tests {
 
     #[test]
     fn a_key_only_dropped_readings_hold_was_cut_at_proposal() {
-        let absence = unheld_absence(Some(&cut()), (ClassLayer::Key, &label("G", "D")));
+        let absence = unheld_absence(Some(&cut()), (OfferLayer::Key, &label("G", "D")));
         assert_eq!(absence, Absence::CutAtProposal);
     }
 
     #[test]
     fn a_chord_that_a_kept_reading_holds_was_never_held_rather_than_cut() {
-        let absence = unheld_absence(Some(&cut()), (ClassLayer::Chord, &label("G", "G")));
+        let absence = unheld_absence(Some(&cut()), (OfferLayer::Chord, &label("G", "G")));
         assert_eq!(absence, Absence::NeverHeld);
     }
 
     #[test]
     fn a_whole_reading_that_was_dropped_was_cut_at_proposal() {
-        let absence = unheld_absence(Some(&cut()), (ClassLayer::Joint, &label("G", "G")));
+        let absence = unheld_absence(Some(&cut()), (OfferLayer::Joint, &label("G", "G")));
         assert_eq!(absence, Absence::CutAtProposal);
     }
 
     #[test]
     fn a_reading_without_a_recorded_cut_was_never_held() {
-        assert_eq!(unheld_absence(None, (ClassLayer::Joint, &label("G", "G"))), Absence::NeverHeld);
+        assert_eq!(unheld_absence(None, (OfferLayer::Joint, &label("G", "G"))), Absence::NeverHeld);
     }
 }

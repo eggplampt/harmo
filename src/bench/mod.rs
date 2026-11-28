@@ -17,6 +17,7 @@ pub mod layer_offers;
 pub mod manifest;
 pub mod metrics;
 pub mod offer_delay;
+pub mod offer_layer;
 pub mod quantiles;
 pub mod report;
 pub mod revision_window;

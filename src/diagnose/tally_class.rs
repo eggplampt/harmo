@@ -7,7 +7,7 @@ use serde::Serialize;
 /// Disagreement frames of one class, counted per pair of analysts as the benchmark counts them.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct ClassTally {
-    /// The layer on which the class is judged (see `ClassLayer`).
+    /// The layer on which the class is judged (see `OfferLayer`).
     pub layer: String,
     pub frames: u64,
     /// Frames where the top reading matches either analyst's whole reading.

@@ -8,11 +8,10 @@
 //! No count limits the readings, and no rule or offer uses these figures.
 
 use super::layer_frames::held_readings;
-use super::layer_offers::{ChordName, by_shortfall};
-use super::metrics::is_rn_match;
+use super::layer_offers::by_shortfall;
+use super::offer_layer::{LayerReading, OFFER_LAYERS, OfferLayer};
 use super::runner::{BenchPiece, EvalConfig, lagged_beam, slice_values_by_frame};
 use crate::engine::search::Analysis;
-use crate::theory::key::Key;
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
@@ -24,7 +23,7 @@ pub const REACH: f32 = 8.0;
 pub const GAP_BANDS: [f32; 8] = [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0];
 
 /// The lists of readings measured, in the order of `Calibration::lists`.
-pub const CALIBRATION_LISTS: [&str; 3] = ["joint", "key", "chord"];
+pub const CALIBRATION_LISTS: [OfferLayer; 3] = OFFER_LAYERS;
 
 const EPSILON: f32 = 1e-4;
 
@@ -43,22 +42,17 @@ pub struct Calibration {
     pub lists: [ListCalibration; CALIBRATION_LISTS.len()],
 }
 
-/// The distinct readings of one slice held in a beam, each with its gap from the best.
-#[derive(Clone, Debug, Default)]
-pub struct GappedReadings {
-    pub joint: Vec<(Label, f32)>,
-    pub keys: Vec<(Key, f32)>,
-    pub chords: Vec<(ChordName, f32)>,
-}
+/// The distinct readings of one slice held in a beam, each with its gap from the best,
+/// for each of `CALIBRATION_LISTS`.
+pub type GappedReadings = [Vec<(LayerReading, f32)>; CALIBRATION_LISTS.len()];
 
 impl Calibration {
     /// Adds a frame on which the main analyst reads `truth`.
     pub fn add_frame(&mut self, held: &GappedReadings, truth: &Label) {
         self.frames += 1;
-        let [joint, keys, chords] = &mut self.lists;
-        held.joint.iter().for_each(|(l, gap)| joint.add(*gap, is_rn_match(l, truth)));
-        held.keys.iter().for_each(|(k, gap)| keys.add(*gap, *k == truth.key));
-        held.chords.iter().for_each(|(c, gap)| chords.add(*gap, *c == ChordName::of(truth)));
+        for (list, readings) in self.lists.iter_mut().zip(held) {
+            readings.iter().for_each(|(reading, gap)| list.add(*gap, reading.matches(truth)));
+        }
     }
 
     pub fn merge(&mut self, other: &Calibration) {
@@ -106,17 +100,13 @@ fn gapped_readings(
     config: &EvalConfig,
 ) -> GappedReadings {
     let Some(beam) = lagged_beam(analysis, &piece.slices, at, config.offer_lag) else {
-        return GappedReadings::default();
+        return Default::default();
     };
     let score = |hypothesis| analysis.layers.score(hypothesis);
     let best = beam.first().map_or(0.0, score);
     let close = beam.iter().take_while(|&n| best - score(n) <= REACH);
     let held = held_readings(analysis, close, at, score);
-    GappedReadings {
-        joint: within_reach(held.iter().copied(), best),
-        keys: within_reach(held.iter().map(|(v, l)| (*v, l.key)), best),
-        chords: within_reach(held.iter().map(|(v, l)| (*v, ChordName::of(l))), best),
-    }
+    CALIBRATION_LISTS.map(|list| within_reach(held.iter().map(|(v, l)| (*v, list.reading_of(l))), best))
 }
 
 /// Returns the distinct values of `held` within `REACH` of `best`, each with its gap, smallest first.

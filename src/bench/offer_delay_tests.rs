@@ -34,7 +34,7 @@ fn piece(labels: impl Fn(&Analysis, &BenchPiece) -> Vec<Option<Label>>) -> (Anal
 }
 
 fn summary(analysis: &Analysis, piece: &BenchPiece, layer: usize) -> DelaySummary {
-    offer_delays(analysis, piece, &EvalConfig::default())[layer].summary(DELAY_LAYERS[layer].0)
+    offer_delays(analysis, piece, &EvalConfig::default())[layer].summary(DELAY_LAYERS[layer].feature())
 }
 
 fn rn_summary(analysis: &Analysis, piece: &BenchPiece) -> DelaySummary {

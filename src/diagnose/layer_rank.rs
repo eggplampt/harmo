@@ -1,7 +1,7 @@
 //! Ranks an analyst's reading among the distinct readings that the beam holds for a slice,
 //! one layer at a time.
 
-use super::class_layer::ClassLayer;
+use crate::bench::offer_layer::OfferLayer;
 use crate::bench::runner::reading_at;
 use crate::engine::model::Function;
 use crate::engine::ranking::Ranking;
@@ -23,7 +23,7 @@ pub fn rank_in_beam(
     analysis: &Analysis,
     beam: Ranking<Function>,
     at: usize,
-    (layer, label): (ClassLayer, &Label),
+    (layer, label): (OfferLayer, &Label),
 ) -> Option<LayerRank> {
     let scored = |h| Some((analysis.layers.score(h), reading_at(analysis, h, at)?));
     let held: Vec<(f32, Label)> = beam.iter().filter_map(scored).collect();
@@ -33,7 +33,7 @@ pub fn rank_in_beam(
 /// Ranks `label` among the distinct readings of `layer` in `held`,
 /// a list of scores with the reading of their hypotheses, best first,
 /// so that each reading is ranked by the best score that holds it.
-pub fn rank_among(held: &[(f32, Label)], layer: ClassLayer, label: &Label) -> Option<LayerRank> {
+pub fn rank_among(held: &[(f32, Label)], layer: OfferLayer, label: &Label) -> Option<LayerRank> {
     let best = held.first()?.0;
     let mut distinct: Vec<&Label> = Vec::new();
     for (score, reading) in held {
@@ -71,22 +71,22 @@ mod tests {
 
     #[test]
     fn a_key_is_ranked_among_distinct_keys() {
-        assert_eq!(rank_among(&held(), ClassLayer::Key, &label("G", "G")).map(|r| r.rank), Some(2));
+        assert_eq!(rank_among(&held(), OfferLayer::Key, &label("G", "G")).map(|r| r.rank), Some(2));
     }
 
     #[test]
     fn a_reading_is_ranked_by_the_best_hypothesis_holding_it() {
-        let rank = rank_among(&held(), ClassLayer::Key, &label("G", "G"));
+        let rank = rank_among(&held(), OfferLayer::Key, &label("G", "G"));
         assert_eq!(rank.map(|r| r.shortfall), Some(3.0));
     }
 
     #[test]
     fn a_whole_reading_is_ranked_among_distinct_whole_readings() {
-        assert_eq!(rank_among(&held(), ClassLayer::Joint, &label("C", "F")).map(|r| r.rank), Some(3));
+        assert_eq!(rank_among(&held(), OfferLayer::Joint, &label("C", "F")).map(|r| r.rank), Some(3));
     }
 
     #[test]
     fn a_reading_no_hypothesis_holds_has_no_rank() {
-        assert_eq!(rank_among(&held(), ClassLayer::Chord, &label("C", "E")), None);
+        assert_eq!(rank_among(&held(), OfferLayer::Chord, &label("C", "E")), None);
     }
 }

@@ -10,8 +10,8 @@
 
 use super::frames::{FRAME, frame_slices, label_runs_by};
 use super::layer_frames::layer_offers_from;
-use super::layer_offers::{ChordName, LayerOffers};
-use super::metrics::{feature_matches, is_rn_match};
+use super::layer_offers::LayerOffers;
+use super::offer_layer::{OFFER_LAYERS, OfferLayer};
 use super::runner::{BenchPiece, EvalConfig, offered_from};
 use crate::engine::search::Analysis;
 use crate::score::meter::beat_length;
@@ -23,30 +23,9 @@ use std::collections::HashMap;
 
 const EPSILON: f64 = 1e-6;
 
-/// The index of "chord" in the flags of `feature_matches`.
-const CHORD: usize = 6;
-
-/// Tests whether two labels agree in some respect.
-pub type Matches = fn(&Label, &Label) -> bool;
-
-/// The list of offers in which a layer's reading is looked for.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum OfferList {
-    /// Whole readings offered together.
-    Joint,
-    /// Keys offered one layer at a time.
-    Keys,
-    /// Chords offered one layer at a time.
-    Chords,
-}
-
-/// The layers measured, by name: the respect in which consecutive expert labels count as one,
-/// and where their reading is looked for.
-pub const DELAY_LAYERS: [(&str, Matches, OfferList); 3] = [
-    ("rn", is_rn_match, OfferList::Joint),
-    ("key", is_same_key, OfferList::Keys),
-    ("chord", is_same_chord, OfferList::Chords),
-];
+/// The lists measured, in the order of `OfferDelays`: RN in the joint list,
+/// and keys and chords offered by layer.
+pub const DELAY_LAYERS: [OfferLayer; 3] = OFFER_LAYERS;
 
 /// How soon each expert label's reading was offered, for each of `DELAY_LAYERS`.
 pub type OfferDelays = [LayerDelays; DELAY_LAYERS.len()];
@@ -122,10 +101,10 @@ pub fn offer_delays(analysis: &Analysis, piece: &BenchPiece, config: &EvalConfig
         by_layer: HashMap::new(),
     };
     std::array::from_fn(|layer| {
-        let (_, matches, list) = DELAY_LAYERS[layer];
+        let list = DELAY_LAYERS[layer];
         let mut delays = LayerDelays::default();
         for (_, labels) in &piece.analyses {
-            for (start, end) in label_runs_by(labels, matches) {
+            for (start, end) in label_runs_by(labels, list.same_reading()) {
                 let Some(truth) = &labels[start] else {
                     continue;
                 };
@@ -157,7 +136,7 @@ impl DelaySearch<'_> {
         truth: &Label,
         (start, end): (usize, usize),
         bar: Offset,
-        list: OfferList,
+        list: OfferLayer,
     ) -> Option<f64> {
         let onset = start as f64 * FRAME;
         let search_end = (end as f64 * FRAME).max(onset + 2.0 * bar);
@@ -175,11 +154,10 @@ impl DelaySearch<'_> {
     }
 
     /// Reports whether the beam after slice `heard` offers `truth`'s reading of slice `at` in `list`.
-    fn is_offered(&mut self, truth: &Label, (heard, at): (usize, usize), list: OfferList) -> bool {
+    fn is_offered(&mut self, truth: &Label, (heard, at): (usize, usize), list: OfferLayer) -> bool {
         match list {
-            OfferList::Joint => self.joint(heard, at).iter().any(|o| is_rn_match(o, truth)),
-            OfferList::Keys => self.by_layer(heard, at).keys.contains(&truth.key),
-            OfferList::Chords => self.by_layer(heard, at).chords.contains(&ChordName::of(truth)),
+            OfferLayer::Joint => list.is_offered((self.joint(heard, at), &LayerOffers::default()), truth),
+            _ => list.is_offered((&[], self.by_layer(heard, at)), truth),
         }
     }
 
@@ -200,14 +178,6 @@ impl DelaySearch<'_> {
                 .map_or_else(LayerOffers::default, |beam| layer_offers_from(analysis, beam, at, config))
         })
     }
-}
-
-fn is_same_key(a: &Label, b: &Label) -> bool {
-    a.key == b.key
-}
-
-fn is_same_chord(a: &Label, b: &Label) -> bool {
-    feature_matches(a, b)[CHORD]
 }
 
 /// Returns the measure sounding at `time`.

@@ -1,7 +1,7 @@
 //! Decides whether the engine could produce a label's key alone, its chord alone, and the whole label.
 
-use super::class_layer::ClassLayer;
 use super::producibility::{Gap, find_gap};
+use crate::bench::offer_layer::OfferLayer;
 use crate::engine::ruleset::RuleSet;
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
@@ -17,11 +17,11 @@ pub struct LayerGaps {
 }
 
 impl LayerGaps {
-    pub fn of(&self, layer: ClassLayer) -> Option<Gap> {
+    pub fn of(&self, layer: OfferLayer) -> Option<Gap> {
         match layer {
-            ClassLayer::Key => self.key,
-            ClassLayer::Chord => self.chord,
-            ClassLayer::Joint => self.joint,
+            OfferLayer::Key => self.key,
+            OfferLayer::Chord => self.chord,
+            OfferLayer::Joint => self.joint,
         }
     }
 }

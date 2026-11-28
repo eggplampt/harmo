@@ -1,6 +1,8 @@
 use super::*;
+use crate::bench::layer_offers::ChordName;
 use crate::pitch::tpc_from_name;
 use crate::theory::chord::{Chord, Quality};
+use crate::theory::key::Key;
 
 fn label(key: &str, root: &str) -> Label {
     let chord = Chord::new(tpc_from_name(root).unwrap(), Quality::Major);
@@ -9,11 +11,14 @@ fn label(key: &str, root: &str) -> Label {
 
 /// The best reading, G in C, then G in G at a gap of 0.7 and F in C at a gap of 5.
 fn held() -> GappedReadings {
-    GappedReadings {
-        joint: vec![(label("C", "G"), 0.0), (label("G", "G"), 0.7), (label("C", "F"), 5.0)],
-        keys: vec![(label("C", "G").key, 0.0), (label("G", "G").key, 0.7)],
-        chords: vec![(ChordName::of(&label("C", "G")), 0.0), (ChordName::of(&label("C", "F")), 5.0)],
-    }
+    let whole = |key, root| LayerReading::Whole(label(key, root));
+    let key = |key| LayerReading::Key(label(key, "C").key);
+    let chord = |root| LayerReading::Chord(ChordName::of(&label("C", root)));
+    [
+        vec![(whole("C", "G"), 0.0), (whole("G", "G"), 0.7), (whole("C", "F"), 5.0)],
+        vec![(key("C"), 0.0), (key("G"), 0.7)],
+        vec![(chord("G"), 0.0), (chord("F"), 5.0)],
+    ]
 }
 
 /// One frame on which the main analyst reads G in G.
