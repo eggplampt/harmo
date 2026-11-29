@@ -32,3 +32,4 @@ pub mod segment_extension;
 #[cfg(test)]
 pub mod test_layers;
 pub mod trace;
+pub mod trace_difference;
