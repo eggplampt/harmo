@@ -230,7 +230,7 @@ A systematic offset or a wrong key in the labels can look like an engine error. 
 
 A change can be a cited rule, a vocabulary entry or a weight, or a change to the search or the theory model, such as how the beam is pruned or what a key can be. Its size does not matter. Making one change at a time keeps each change's effect measurable, so a large change is tested as one unit. Before benching a change, write down which `diagnose` error kind it targets and about how many frames are at stake.
 
-Keep a change only if it passes all five checks:
+Keep a change only if it passes all six checks:
 
 | check | passes when |
 |---|---|
@@ -239,6 +239,7 @@ Keep a change only if it passes all five checks:
 | **Coverage** | how often both readings are offered where analysts disagree does not fall: keys and chords as offered by layer, and RN as offered in the joint list |
 | **Mechanism** | `diagnose` shows most of the gain coming from the targeted error kind |
 | **Not a convention** | where a change is kept for its RN gain, RN eq improves too and its 95% interval excludes zero |
+| **Stability** | settled key changes per bar on `tune` move toward the analysts' rate, or do not move away from it, while the share of frames marked open does not rise by more than its gain in key now |
 
 Record rejected and masked ideas in the commit message or the round report.
 

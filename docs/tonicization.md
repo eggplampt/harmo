@@ -60,11 +60,9 @@ In the last kind, the fixed per-chord terms cancel: `function.diatonic_preferenc
 - **where the open frames fall** on sets with two analyses: the share open where the analysts' keys differ, by class, and where they agree;
 - **settled key changes per bar,** counted between settled frames only, beside the analyst's, the key held at every moment and the top reading.
 
-A change could be judged by settled key changes in spans not marked open, against the analysts' rate, alongside RN. This changes README step 4's acceptance rules, so it is drafted here and left for the user:
-
-> **Stability** | settled key changes per bar on `tune` move toward the analysts' rate, or do not move away from it, while the share of frames marked open does not rise by more than its gain in key now
+README step 4 now judges a change by settled key changes, the key changes counted between moments not marked open, against the analysts' rate, alongside RN.
 
 ## Open questions
 
-- **Near ties inside long key areas.** A fifth of the frames deep inside long analyst key areas are still open, and the key held is right on 60% of them. The rival there reads the moment as a common chord in 46% of these frames, as a different chord in 22% and as the other side of a tonicization in 29%. Earlier cadence probes found these errors away from cadences (`cadence-layer.md`).
+- **Near ties inside long key areas** (being investigated). A fifth of the frames deep inside long analyst key areas are still open, and the key held is right on 60% of them. The rival there reads the moment as a common chord in 46% of these frames, as a different chord in 22% and as the other side of a tonicization in 29%. Earlier cadence probes found these errors away from cadences (`cadence-layer.md`).
 - **Which margin.** The interpretive margin is calibrated on whole readings at one match in twenty. Keys at the same gap match an analyst more often, so the key mark is stricter than that level; RESULTS.md gives the open share at 0.5 and 2 as well.
