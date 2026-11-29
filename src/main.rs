@@ -2,6 +2,7 @@
 
 use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
+use harmo::bench::report_key_status;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
 use harmo::bench::{bootstrap, bootstrap_coverage, cadence_summary};
@@ -93,6 +94,7 @@ fn bench(args: &Args) -> Result<(), String> {
     }
     report::print_agreement(&sets_summary);
     report::print_listener(&sets_summary);
+    report_key_status::print_key_status(&sets_summary);
     if config.measure_cadences {
         cadence_summary::print_cadences(&cadence_summary::summarize_cadences(&results));
     }

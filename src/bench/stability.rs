@@ -5,6 +5,8 @@
 //! between two consecutive such frames that both have a value and differ.
 //! A chord is its root, quality and inversion, whatever the key.
 
+use super::key_status::KeyStatus;
+use super::key_status_counts::settled_key_changes;
 use super::layer_offers::ChordName;
 use super::runner::{BenchPiece, EvalConfig, lagged_slice, slice_values_by_frame};
 use super::stability_kinds::{NowKeyChanges, now_key_changes};
@@ -33,6 +35,10 @@ pub struct Stability {
     /// The changes of the in-the-moment key, by kind.
     #[serde(default)]
     pub now_key: NowKeyChanges,
+    /// The changes of the in-the-moment key over the frames whose key is settled
+    /// at the interpretive margin, passing over open frames (see `key_status`).
+    #[serde(default)]
+    pub settled_key: u64,
 }
 
 /// The frame labels of each source of one piece.
@@ -40,6 +46,8 @@ pub struct StabilitySources<'a> {
     pub expert: &'a [Option<Label>],
     pub now: &'a [Option<Label>],
     pub top: &'a [Option<Label>],
+    /// The key status of each frame at the moment.
+    pub key_status: &'a [Option<KeyStatus>],
 }
 
 impl Stability {
@@ -52,6 +60,7 @@ impl Stability {
             mine.chord += theirs.chord;
         }
         self.now_key.merge(&other.now_key);
+        self.settled_key += other.settled_key;
     }
 }
 
@@ -71,6 +80,12 @@ pub fn stability(
         now: Changes { chord: count_changes(now_chords), ..now },
         top: label_changes(sources.expert, sources.top),
         now_key: now_key_changes(analysis, piece, (sources.expert, sources.now), config),
+        settled_key: settled_key_changes(
+            sources.expert,
+            sources.now,
+            sources.key_status,
+            config.interpretive_margin,
+        ),
     }
 }
 

@@ -3,6 +3,7 @@
 use super::calibration::Calibration;
 use super::equivalence::EQUIVALENCES;
 use super::interpretive_spans::InterpretiveSpans;
+use super::key_status_counts::KeyStatusCounts;
 use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
 use super::metrics::{Accuracy, Agreement, AgreementSummary, FEATURES, MATCHED_FEATURES};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
@@ -57,6 +58,10 @@ pub struct SetRecord {
     /// How many spans of the top reading would be marked open at each margin, when measured.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub interpretive_spans: Option<InterpretiveSpans>,
+    /// How often the key held at the moment is open, and how often it is right when open and when settled.
+    /// Older runs lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key_status: Option<KeyStatusCounts>,
 }
 
 /// The column names of the expert-agreement figures: the matched features, then "rn eq".
@@ -119,8 +124,10 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
     let mut stability = Stability::default();
     let mut calibration: Option<Calibration> = None;
     let mut interpretive: Option<InterpretiveSpans> = None;
+    let mut key_status = KeyStatusCounts::default();
     for result in &members {
         stability.merge(&result.stability);
+        key_status.merge(&result.key_status);
         if let Some(piece) = &result.calibration {
             calibration.get_or_insert_with(Calibration::default).merge(piece);
         }
@@ -150,6 +157,7 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
         stability: Some(stability),
         calibration,
         interpretive_spans: interpretive,
+        key_status: Some(key_status),
     }
 }
 
@@ -241,7 +249,7 @@ fn print_layers(title: &str, summary: Option<&LayerSummary>) {
 /// and how often the key and chord change per bar.
 pub fn print_listener(sets: &[SetRecord]) {
     println!(
-        "\n{:<28} {:>9} {:>9}   changes per bar: key expert/now/top, chord expert/now/top",
+        "\n{:<28} {:>9} {:>9}   changes per bar: key expert/now/top/settled, chord expert/now/top",
         "revision window (quarters)", "median", "90%"
     );
     for set in sets {
@@ -259,10 +267,11 @@ fn per_bar(stability: &Stability) -> String {
     let rate = |count: u64| format!("{:.2}", count as f64 / bars);
     let (e, n, t) = (stability.expert, stability.now, stability.top);
     format!(
-        "{}/{}/{}  {}/{}/{}",
+        "{}/{}/{}/{}  {}/{}/{}",
         rate(e.key),
         rate(n.key),
         rate(t.key),
+        rate(stability.settled_key),
         rate(e.chord),
         rate(n.chord),
         rate(t.chord)
@@ -372,6 +381,13 @@ mod tests {
         let json = r#"{"name": "tune", "pieces": 1, "frames": 8, "rates": [0.5], "agreement": null}"#;
         let record: SetRecord = serde_json::from_str(json).unwrap();
         assert_eq!(record.equivalence_credits, None);
+    }
+
+    #[test]
+    fn set_records_without_key_status_still_load() {
+        let json = r#"{"name": "tune", "pieces": 1, "frames": 8, "rates": [0.5], "agreement": null}"#;
+        let record: SetRecord = serde_json::from_str(json).unwrap();
+        assert_eq!(record.key_status, None);
     }
 
     #[test]

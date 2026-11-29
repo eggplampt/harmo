@@ -5,6 +5,8 @@ use super::record::{Evaluation, ResultsRecord, RunHeader};
 use super::set_runtime::SetRuntime;
 use crate::bench::calibration::Calibration;
 use crate::bench::interpretive_spans::InterpretiveSpans;
+use crate::bench::key_status_analysts::AnalystKeyStatus;
+use crate::bench::key_status_counts::{FrameTally, KeyStatusCounts};
 use crate::bench::layer_coverage::LayerSummary;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::offer_delay::DelaySummary;
@@ -58,6 +60,7 @@ fn set_record(name: &str, agreement: Option<AgreementSummary>) -> SetRecord {
         stability: Some(stability()),
         calibration: Some(calibration()),
         interpretive_spans: Some(InterpretiveSpans { spans: 10, marked: [1, 2, 5, 9] }),
+        key_status: Some(key_status()),
     }
 }
 
@@ -68,6 +71,24 @@ fn stability() -> Stability {
         now: Changes { key: 2, chord: 7 },
         top: Changes { key: 1, chord: 5 },
         now_key: NowKeyChanges { within_hypothesis: 1, undone: 2 },
+        settled_key: 1,
+    }
+}
+
+/// Ten frames, four of them open at the interpretive margin, with two analyses.
+fn key_status() -> KeyStatusCounts {
+    let tally = |frames, with| FrameTally { frames, with };
+    KeyStatusCounts {
+        frames: 10,
+        open_by_margin: [2, 4, 8],
+        open_right: tally(4, 2),
+        settled_right: tally(6, 6),
+        analysts: Some(AnalystKeyStatus {
+            keys_differ: tally(4, 3),
+            tonicization: tally(2, 2),
+            same_chord: tally(1, 0),
+            keys_agree: tally(6, 1),
+        }),
     }
 }
 
@@ -307,7 +328,7 @@ fn gives_the_quantiles_of_the_revision_window() {
 
 #[test]
 fn gives_changes_per_bar() {
-    assert!(document().contains("| agreement | 4 | 0.25 | 0.50 | 0.25 | 1.50 | 1.75 | 1.25 |"));
+    assert!(document().contains("| agreement | 4 | 0.25 | 0.50 | 0.25 | 0.25 | 1.50 | 1.75 | 1.25 |"));
 }
 
 #[test]
@@ -318,6 +339,23 @@ fn gives_readings_per_frame_and_their_match_rate_by_gap() {
 #[test]
 fn marks_the_gaps_beyond_the_margin_as_not_offered() {
     assert!(document().contains("| 4–6 | no |"));
+}
+
+#[test]
+fn gives_the_share_of_open_frames_and_the_key_right_when_open_and_settled() {
+    assert!(document().contains("| agreement | 10 | 20.0 | 40.0 | 80.0 | 50.0 | 100.0 |"));
+}
+
+#[test]
+fn gives_the_share_of_open_frames_where_the_analysts_keys_differ_and_agree() {
+    assert!(document().contains("| agreement | 4 | 75.0 | 2 | 100.0 | 1 | 0.0 | 6 | 16.7 |"));
+}
+
+#[test]
+fn places_the_key_status_after_the_changes_of_key_and_chord() {
+    let text = document();
+    let changes = text.find("### How often the key and the chord change").unwrap();
+    assert!(text.find("### How often the key held at the moment is open").is_some_and(|at| at > changes));
 }
 
 #[test]
