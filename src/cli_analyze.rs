@@ -1,6 +1,7 @@
 //! The `analyze` and `rules` commands.
 
 use crate::bench::runner::EvalConfig;
+use crate::cli_analyze_key_status::key_status_line;
 use crate::cli_args::Args;
 use crate::cli_overrides::load_overrides;
 use crate::engine::ruleset::RuleSet;
@@ -26,6 +27,11 @@ pub fn run(args: &Args) -> Result<(), String> {
     }
     for segment in &output.segments {
         println!("{}", segment_line(segment));
+        if let Some(line) =
+            segment.key_status.as_ref().and_then(|status| key_status_line(status, &segment.reading.key))
+        {
+            println!("            {line}");
+        }
     }
     Ok(())
 }
