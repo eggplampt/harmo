@@ -7,6 +7,7 @@ use super::equivalence::{ExpertEquivalents, ExpertView, FrameSounds};
 use super::frames::{FRAME, frame_labels, frame_slices};
 use super::groundtruth::load_labels;
 use super::interpretive_spans::{InterpretiveSpans, interpretive_spans};
+use super::key_status_counts::{KeyStatusCounts, key_status_frames, piece_key_status};
 use super::layer_frames::layer_frames;
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
@@ -133,6 +134,8 @@ pub struct PieceResult {
     /// in quarter notes, or `None` if the search left none.
     pub revision_window: Option<f64>,
     pub stability: Stability,
+    /// How often the key held at the moment is open, and how often it is right when open and when settled.
+    pub key_status: KeyStatusCounts,
     /// How often readings at each score gap match the main analyst, when measured.
     #[serde(skip)]
     pub calibration: Option<Calibration>,
@@ -236,7 +239,9 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let agreement = (piece.analyses.len() >= 2)
         .then(|| agreement(piece, (&top, &now, &offered), &layers, config.timing_tolerance));
     let offer_delays = config.measure_offer_delays.then(|| offer_delays(&analysis, piece, config));
-    let sources = StabilitySources { expert: &piece.analyses[0].1, now: &now, top: &top };
+    let key_status = key_status_frames(&analysis, piece, top.len(), config);
+    let sources =
+        StabilitySources { expert: &piece.analyses[0].1, now: &now, top: &top, key_status: &key_status };
     PieceResult {
         id: piece.id.clone(),
         sets: piece.sets.clone(),
@@ -247,6 +252,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         offer_delays,
         revision_window: revision_window(&analysis, &piece.slices),
         stability: stability(&analysis, piece, &sources, config),
+        key_status: piece_key_status(piece, &now, &key_status, config.interpretive_margin),
         calibration: config.measure_calibration.then(|| calibration(&analysis, piece, config)),
         interpretive_spans: config
             .measure_calibration

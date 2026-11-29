@@ -1,9 +1,10 @@
 //! Renders the measures of the engine as a listener: how soon it offers readings,
-//! how often its readings change, how well its scores predict the analyst's reading,
+//! how often its readings change, how often the key it holds is open between rival keys, how well its scores predict the analyst's reading,
 //! how far back the search could still change its mind, and which spans it marks as open.
 
 use super::markdown_blocks::{named, subsection};
 use super::markdown_calibration::{render_calibration, render_spans};
+use super::markdown_key_status::render_key_status;
 use super::markdown_offer_delays::render_offer_delays;
 use super::markdown_table::table;
 use super::set_names::{family, row_name};
@@ -19,7 +20,7 @@ const INTRODUCTION: &str = "## The listener
 The engine reads a piece from left to right, as a listener hears it. After each slice it keeps a beam of hypotheses: what a listener might believe at that point. Offered readings, and the readings held at the moment behind **key now** and **RN now**, are read from the beam two quarter notes after each moment. The top reading is traced back from the best hypothesis at the end of the piece, so it can differ from what the engine believed at the time.
 ";
 
-const STABILITY_INTRODUCTION: &str = "Changes per bar of the key and of the chord (root, quality and inversion, whatever the key) in three sequences of readings: the main analyst's; the readings held at the moment (the key of the best hypothesis and the chord of the best chord hypothesis); and the top reading. Only frames that the main analyst labels count, and a change is counted between two consecutive such frames that both have a reading and differ. A bar is a measure of the score.
+const STABILITY_INTRODUCTION: &str = "Changes per bar of the key and of the chord (root, quality and inversion, whatever the key) in three sequences of readings: the main analyst's; the readings held at the moment (the key of the best hypothesis and the chord of the best chord hypothesis); and the top reading. Only frames that the main analyst labels count, and a change is counted between two consecutive such frames that both have a reading and differ. A bar is a measure of the score. **Key: settled** counts the changes of the key held at the moment only between the frames where that key is settled, as defined in the next subsection, and passes over the frames where it is open: a key held that moves from C through frames open between C and G to a settled G changes once, and one that returns to a settled C does not change.
 ";
 
 const NOW_KEY_INTRODUCTION: &str = "The changes of the key held at the moment, per bar, by how they arise. In a change **within one hypothesis**, the best hypothesis behind the later moment reads the moment before in the old key, so it changes key there itself. In a **change of best hypothesis**, it already reads the moment before in the new key: a different hypothesis has taken the lead, and the key held changes because the engine has revised what it heard. A change is **undone** when the key held returns to the key it left within four quarter notes, with no frame between them left without a key; the change away, any changes before the return and the return itself all count.
@@ -35,6 +36,7 @@ pub fn render_listener(sets: &[SetRecord], margins: [f64; 3]) -> String {
         INTRODUCTION.to_string(),
         render_offer_delays(&top),
         subsection("How often the key and the chord change", &stability_body(&top)),
+        render_key_status(&top),
         render_calibration(sets, margins),
         subsection("How far back the search can still revise", &window_body(&top)),
         render_spans(&top),
@@ -97,8 +99,17 @@ fn window_cells(quantiles: &Quantiles) -> Vec<String> {
 }
 
 fn stability_table(sets: &[&SetRecord]) -> String {
-    let header =
-        ["set", "bars", "key: analyst", "key: now", "key: top", "chord: analyst", "chord: now", "chord: top"];
+    let header = [
+        "set",
+        "bars",
+        "key: analyst",
+        "key: now",
+        "key: top",
+        "key: settled",
+        "chord: analyst",
+        "chord: now",
+        "chord: top",
+    ];
     let row = |set: &&SetRecord| {
         let cells = set.stability.as_ref().map_or(vec![], stability_cells);
         std::iter::once(row_name(&set.name)).chain(cells).collect()
@@ -109,6 +120,7 @@ fn stability_table(sets: &[&SetRecord]) -> String {
 fn stability_cells(stability: &Stability) -> Vec<String> {
     let rate = |changes: u64| format!("{:.2}", changes as f64 / stability.bars.max(1) as f64);
     let (expert, now, top) = (stability.expert, stability.now, stability.top);
-    let rates = [expert.key, now.key, top.key, expert.chord, now.chord, top.chord].map(rate);
+    let rates = [expert.key, now.key, top.key, stability.settled_key, expert.chord, now.chord, top.chord];
+    let rates = rates.map(rate);
     std::iter::once(stability.bars.to_string()).chain(rates).collect()
 }

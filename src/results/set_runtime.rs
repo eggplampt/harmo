@@ -52,6 +52,7 @@ mod tests {
             offer_delays: None,
             revision_window: None,
             stability: Default::default(),
+            key_status: Default::default(),
             calibration: None,
             interpretive_spans: None,
             cadences: None,
