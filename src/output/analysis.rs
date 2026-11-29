@@ -1,6 +1,7 @@
 //! The analysis document: the favored reading of each chord span, the readings offered for it,
 //! the rules behind each reading and how its ranking changed over time.
 
+use super::key_status::{KeyStatusOutput, key_status_output};
 use super::offers::{OfferContext, OfferSettings, OffersOutput, offers_output};
 use super::rank_history::{
     HistoryContext, PrunedAlternativeOutput, RankChangeOutput, RankHistoriesByLayerOutput,
@@ -58,6 +59,8 @@ pub struct SegmentOutput {
     pub status: Status,
     /// The readings offered for the span's first slice, as the bench offers them.
     pub offered: OffersOutput,
+    /// Whether the key of the span's first slice is settled or open, from the beam that offers its readings.
+    pub key_status: Option<KeyStatusOutput>,
     pub trace: Vec<Contribution>,
     pub rank_history: Vec<RankChangeOutput>,
     /// Readings that the beam held for the span's first slice but later dropped, best first.
@@ -133,6 +136,7 @@ fn segment_output(segment: &SegmentReading, context: &Context) -> SegmentOutput 
         reading,
         status: if is_open { Status::Interpretive } else { Status::Determined },
         offered,
+        key_status: key_status_output(&offer_context),
         trace: trace_segment(context.analysis, context.slices, context.rules, segment),
         rank_history: history_for(&histories, &segment.reading, &history_context),
         pruned_alternatives: pruned_alternatives(&histories, &history_context, PRUNED_ALTERNATIVES),
