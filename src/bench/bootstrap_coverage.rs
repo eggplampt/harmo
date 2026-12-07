@@ -147,6 +147,7 @@ mod tests {
             calibration: None,
             interpretive_spans: None,
             cadences: None,
+            phrases: None,
             timing: Default::default(),
         }
     }

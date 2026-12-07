@@ -1,0 +1,23 @@
+//! Loads a piece's labeled phrase endings, placed on the score's timeline.
+
+use super::groundtruth::load_harmonies;
+use super::manifest::ManifestPiece;
+use crate::score::model::{Offset, Score};
+use std::path::Path;
+
+/// Loads the times of the piece's labeled phrase endings, from the file that carries its cadence labels:
+/// the fermatas of the chorales and the phrase marks of TAVERN's first analyst, or DCML's phrase endings.
+/// Returns `None` when the piece has no such labels.
+pub fn load_phrase_ends(
+    root: &Path,
+    entry: &ManifestPiece,
+    score: &Score,
+) -> Result<Option<Vec<Offset>>, String> {
+    let Some(path) = entry.cadences.get("DCML").or_else(|| entry.cadences.get("main")) else {
+        return Ok(None);
+    };
+    let harmonies = load_harmonies(&root.join(path), score)?;
+    let times: Vec<Offset> =
+        harmonies.iter().filter(|h| h.is_phrase_end || h.is_dcml_phrase_end).map(|h| h.time).collect();
+    Ok((!times.is_empty()).then_some(times))
+}

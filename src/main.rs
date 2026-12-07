@@ -5,7 +5,7 @@ use harmo::bench::report::{self, RunRecord};
 use harmo::bench::report_key_status;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
-use harmo::bench::{bootstrap, bootstrap_coverage, cadence_summary};
+use harmo::bench::{bootstrap, bootstrap_coverage, cadence_summary, phrase_summary};
 use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
 use harmo::diagnose::report_text::print_report;
@@ -109,6 +109,7 @@ fn bench(args: &Args) -> Result<(), String> {
     report_key_status::print_key_status(&sets_summary);
     if config.measure_cadences {
         cadence_summary::print_cadences(&cadence_summary::summarize_cadences(&results));
+        phrase_summary::print_phrases(&phrase_summary::summarize_phrases(&results));
     }
     if let Some(previous) = &previous {
         println!();

@@ -13,6 +13,7 @@ pub mod diagnose;
 pub mod engine;
 pub mod labelfit;
 pub mod output;
+pub mod phrase;
 pub mod pitch;
 pub mod results;
 pub mod rules;

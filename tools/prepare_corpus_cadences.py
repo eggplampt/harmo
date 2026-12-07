@@ -9,6 +9,8 @@ tables to RomanText, but RomanText has no cadence labels, so they are read from 
   When in Rome also holds as a DCML conversion (analysis_DCML.txt). That conversion becomes a separate analysis
   file, DCML.json, which carries the cadence labels and is not one of the piece's benchmark analyses.
 The ABC tables of Beethoven's string quartets mark phrase endings but no cadences.
+The same DCML tables mark phrases with "{" where one begins and "}" where one ends, on the harmony that begins
+or ends it.
 
 Two analyses mark phrase endings with "||", a weaker source that gives no cadence type:
 - Bach's chorales, whose main analyses (Andrew Jones's) put "||" after the chord under each fermata.
@@ -17,7 +19,8 @@ Two analyses mark phrase endings with "||", a weaker source that gives no cadenc
 A "||" between two chords in one position is When in Rome's notation for a pivot chord, and is not counted.
 
 Every harmony record that ends a cadence gets "cadence" (its DCML type), and every one that ends a phrase gets
-"phrase_end": true. The manifest lists, for each piece, the analysis files that carry them under "cadences".
+"phrase_end": true, or "dcml_phrase_end": true when the phrase ending comes from a DCML table. DCML's phrase
+endings are kept apart because a DCML analysis's cadence labels are measured on their own. The manifest lists, for each piece, the analysis files that carry them under "cadences".
 """
 
 import csv
@@ -78,20 +81,25 @@ def dcml_table(analysis_file):
 
 
 def attach_dcml_cadences(harmonies, table):
-    """Marks each harmony on which the table's annotators place a cadence, returning how many found no harmony.
+    """Marks each harmony on which the table's annotators place a cadence or end a phrase,
+    returning how many cadences found no harmony.
 
-    A cadence is placed on the harmony that begins at its position (measure number and onset), or else on the
+    A label is placed on the harmony that begins at its position (measure number and onset), or else on the
     harmony sounding there in the same measure.
     """
     unplaced = 0
     for row in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t"):
-        if not row.get("cadence"):
+        ends_phrase = "}" in (row.get("phraseend") or "")
+        if not row.get("cadence") and not ends_phrase:
             continue
         harmony = harmony_at(harmonies, int(row["mn"]), 4 * fraction(row["mn_onset"]))
         if harmony is None:
-            unplaced += 1
-        else:
+            unplaced += bool(row.get("cadence"))
+            continue
+        if row.get("cadence"):
             harmony["cadence"] = row["cadence"]
+        if ends_phrase:
+            harmony["dcml_phrase_end"] = True
     return unplaced
 
 

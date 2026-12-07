@@ -1,0 +1,134 @@
+//! Finds the best division of a piece into phrases, left to right, as Temperley's phrase model does
+//! (2001, pp. 72–73): for each candidate, the best division of the music so far whose last phrase ends there.
+
+use super::Evidence;
+use super::candidates::Candidate;
+use super::score::{Weights, length_score, open_length_score, parallelism_score};
+
+/// The longest phrase, in quarter notes, compared directly with the others. Endings further back are
+/// still reached through the best of them.
+const LONGEST: f64 = 96.0;
+
+/// The phrases the reader may weigh: candidates, the score of ending a phrase at each, and the weights.
+pub struct Phrasing<'a> {
+    pub candidates: &'a [Candidate],
+    pub endings: &'a [f32],
+    pub evidence: Evidence,
+    pub weights: &'a Weights,
+}
+
+/// For each candidate, the score of the best division whose last phrase ends there,
+/// and the ending of the phrase before (`None` when it is the first phrase).
+pub struct Division {
+    pub best: Vec<f32>,
+    pub previous: Vec<Option<usize>>,
+}
+
+impl Phrasing<'_> {
+    fn time(&self, ending: Option<usize>) -> f64 {
+        ending.map_or(0.0, |index| self.candidates[index].time)
+    }
+
+    /// The candidate on which the phrase after `ending` begins.
+    fn start(&self, ending: Option<usize>) -> Option<&Candidate> {
+        self.candidates.get(ending.map_or(0, |index| index + 1))
+    }
+
+    /// The score of the phrase from just after `from` to `to`, given the ending before `from`.
+    pub fn phrase_score(&self, before: Option<Option<usize>>, from: Option<usize>, to: usize) -> f32 {
+        self.endings[to] + self.shape_score(before, from, to)
+    }
+
+    /// `phrase.length` and `phrase.parallelism` for the phrase from just after `from` to `to`.
+    pub fn shape_score(&self, before: Option<Option<usize>>, from: Option<usize>, to: usize) -> f32 {
+        if !self.evidence.shape {
+            return 0.0;
+        }
+        let length = length_score(self.candidates[to].time - self.time(from), self.weights);
+        let previous_start = before.and_then(|before| self.start(before));
+        let parallel = match (self.start(from), previous_start) {
+            (Some(start), Some(previous)) => parallelism_score(start, previous, self.weights),
+            _ => 0.0,
+        };
+        length + parallel
+    }
+
+    /// The score of a division that ended its last phrase at `from` and, at `time`, has not ended the next.
+    fn open_score(&self, division: &Division, from: Option<usize>, time: f64) -> f32 {
+        let best = from.map_or(0.0, |index| division.best[index]);
+        let open =
+            if self.evidence.shape { open_length_score(time - self.time(from), self.weights) } else { 0.0 };
+        best + open
+    }
+
+    /// Finds the best division ending at each candidate.
+    pub fn divide(&self) -> Division {
+        let count = self.candidates.len();
+        let mut division = Division { best: Vec::with_capacity(count), previous: Vec::with_capacity(count) };
+        let mut far: Option<usize> = None;
+        let mut nearest = 0;
+        for to in 0..count {
+            while self.candidates[to].time - self.candidates[nearest].time > LONGEST {
+                far = better(&division, far, Some(nearest));
+                nearest += 1;
+            }
+            let froms = [None].into_iter().chain(far.map(Some)).chain((nearest..to).map(Some));
+            let score = |from: Option<usize>| {
+                let before = from.map(|index| division.previous[index]);
+                from.map_or(0.0, |index| division.best[index]) + self.phrase_score(before, from, to)
+            };
+            let (from, best) =
+                froms.map(|from| (from, score(from))).fold((None, f32::NEG_INFINITY), keep_first_best);
+            division.best.push(best);
+            division.previous.push(from);
+        }
+        division
+    }
+
+    /// Returns the endings of the best division of the whole piece, which ends with its last candidate.
+    pub fn top_endings(&self, division: &Division) -> Vec<usize> {
+        let mut endings = Vec::new();
+        let mut at = self.candidates.len().checked_sub(1);
+        while let Some(index) = at {
+            endings.push(index);
+            at = division.previous[index];
+        }
+        endings.reverse();
+        endings
+    }
+
+    /// Returns the endings heard at the moment: each candidate that ends the last phrase of the best
+    /// division heard `LOOK_AHEAD` quarter notes after it.
+    pub fn endings_now(&self, division: &Division) -> Vec<usize> {
+        let mut heard = Vec::new();
+        let mut far: Option<usize> = None;
+        let mut nearest = 0;
+        for to in 0..self.candidates.len() {
+            let now = self.candidates[to].time;
+            while now - self.candidates[nearest].time > LONGEST {
+                far = better(division, far, Some(nearest));
+                nearest += 1;
+            }
+            let froms = [None].into_iter().chain(far.map(Some)).chain((nearest..to).map(Some));
+            let open = froms.map(|from| self.open_score(division, from, now + super::LOOK_AHEAD));
+            if division.best[to] > open.fold(f32::NEG_INFINITY, f32::max) {
+                heard.push(to);
+            }
+        }
+        heard
+    }
+}
+
+/// Keeps the earlier of two equally good choices, so that a tie favors fewer phrase endings.
+fn keep_first_best(kept: (Option<usize>, f32), next: (Option<usize>, f32)) -> (Option<usize>, f32) {
+    if next.1 > kept.1 { next } else { kept }
+}
+
+fn better(division: &Division, kept: Option<usize>, next: Option<usize>) -> Option<usize> {
+    let score = |ending: Option<usize>| ending.map_or(f32::NEG_INFINITY, |index| division.best[index]);
+    if score(next) > score(kept) { next } else { kept }
+}
+
+#[cfg(test)]
+#[path = "division_tests.rs"]
+mod tests;

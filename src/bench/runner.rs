@@ -14,6 +14,8 @@ use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::{Accuracy, Agreement, EquivalentMatches};
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_pool::OfferPool;
+use super::phrase_labels::load_phrase_ends;
+use super::phrase_match::{HeardCadences, PiecePhrases, piece_phrases};
 use super::revision_window::revision_window;
 use super::stability::{Stability, StabilitySources, stability};
 use crate::cadence::reader::{cadences_now, cadences_top};
@@ -45,6 +47,8 @@ pub struct BenchPiece {
     pub equivalents: Vec<ExpertEquivalents>,
     /// The piece's labeled cadences or phrase endings, if it has any.
     pub cadence_labels: Option<CadenceLabels>,
+    /// The times of the piece's labeled phrase endings, if it has any.
+    pub phrase_ends: Option<Vec<f64>>,
 }
 
 impl BenchPiece {
@@ -90,7 +94,7 @@ pub struct EvalConfig {
     /// (see `interpretive_spans`).
     pub measure_calibration: bool,
     /// Whether to detect cadences in the key layer's readings and compare them with the labels
-    /// (see `cadence_match`).
+    /// (see `cadence_match`), and likewise phrase endings (see `phrase_match`).
     pub measure_cadences: bool,
 }
 
@@ -146,6 +150,9 @@ pub struct PieceResult {
     /// The cadences detected and how they compare with the labels, when measured.
     #[serde(skip)]
     pub cadences: Option<PieceCadences>,
+    /// The phrase endings placed and how they compare with the labels, when measured on a piece that has some.
+    #[serde(skip)]
+    pub phrases: Option<PiecePhrases>,
     pub timing: Timing,
 }
 
@@ -193,6 +200,7 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
         return Err("no main analysis".into());
     }
     let cadence_labels = load_cadence_labels(&manifest.root, entry, &score)?;
+    let phrase_ends = load_phrase_ends(&manifest.root, entry, &score)?;
     let slices = slice_score(&score);
     let sounds = FrameSounds::new(&slices, &frame_slices(&slices, analyses[0].1.len()));
     let equivalents = analyses.iter().map(|(_, labels)| ExpertEquivalents::new(labels, &sounds)).collect();
@@ -205,6 +213,7 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
         sounds,
         equivalents,
         cadence_labels,
+        phrase_ends,
     })
 }
 
@@ -244,6 +253,10 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let key_status = key_status_frames(&analysis, piece, top.len(), config);
     let sources =
         StabilitySources { expert: &piece.analyses[0].1, now: &now, top: &top, key_status: &key_status };
+    let (cadences, phrases) = match config.measure_cadences {
+        true => piece_cadences(&analysis, piece, config),
+        false => (None, None),
+    };
     PieceResult {
         id: piece.id.clone(),
         sets: piece.sets.clone(),
@@ -259,22 +272,29 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         interpretive_spans: config
             .measure_calibration
             .then(|| interpretive_spans(&analysis, &piece.slices, config)),
-        cadences: config.measure_cadences.then(|| piece_cadences(&analysis, piece, config)),
+        cadences,
+        phrases,
         timing,
     }
 }
 
-/// Detects the cadences of the readings held at each moment and of the top reading,
-/// and compares them with the piece's labels.
-fn piece_cadences(analysis: &Analysis, piece: &BenchPiece, config: &EvalConfig) -> PieceCadences {
+/// Detects the cadences of the readings held at each moment and of the top reading, and places phrase
+/// endings from them, comparing both with the piece's labels.
+fn piece_cadences(
+    analysis: &Analysis,
+    piece: &BenchPiece,
+    config: &EvalConfig,
+) -> (Option<PieceCadences>, Option<PiecePhrases>) {
     let labels = piece.cadence_labels.as_ref();
     let count = |cadences: &[crate::cadence::Cadence]| count_cadences(labels, cadences, &piece.slices);
-    PieceCadences {
-        bars: piece.measures.len() as u64,
-        source: labels.map(|l| l.source),
-        now: count(&cadences_now(analysis, &piece.slices, config.offer_lag)),
-        top: count(&cadences_top(analysis, &piece.slices, config.offer_lag)),
-    }
+    let now = cadences_now(analysis, &piece.slices, config.offer_lag);
+    let top = cadences_top(analysis, &piece.slices, config.offer_lag);
+    let bars = piece.measures.len() as u64;
+    let cadences =
+        PieceCadences { bars, source: labels.map(|l| l.source), now: count(&now), top: count(&top) };
+    let heard = HeardCadences { now: &now, top: &top };
+    let phrases = piece.phrase_ends.as_ref().map(|ends| piece_phrases(&piece.slices, ends, &heard, bars));
+    (Some(cadences), phrases)
 }
 
 /// Returns the label of the best final hypothesis at each frame of the piece.
