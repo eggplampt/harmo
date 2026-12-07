@@ -29,6 +29,7 @@ const USAGE: &str = "usage:
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
   harmo probe-succession [--set NAME]... [--embellish]
+  harmo probe-bass [--set NAME]... [--disagreements] [--json]
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
@@ -67,6 +68,7 @@ fn main() {
         Some("analyze") => harmo::cli_analyze::run(&args),
         Some("bench") => bench(&args),
         Some("diagnose") => diagnose(&args),
+        Some("probe-bass") => probe_bass(&args),
         Some("probe-evidence") => probe_evidence(&args),
         Some("probe-oracle") => probe_oracle(&args),
         Some("probe-syntax") => probe_syntax(&args),
@@ -159,6 +161,27 @@ fn probe_oracle(args: &Args) -> Result<(), String> {
         harmo::bench::oracle_retrospection::retrospection(&pieces, (&base, &probe), &config)
     };
     println!("{}", serde_json::to_string_pretty(&tally).map_err(|e| e.to_string())?);
+    Ok(())
+}
+
+fn probe_bass(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
+    let records = if args.has("disagreements") {
+        harmo::bench::probe_bass_disagreement::probe(&pieces, &rules, &config, &manifest)
+    } else {
+        harmo::bench::probe_bass::probe(&pieces, &rules, &config, &manifest)
+    };
+    if args.has("json") {
+        for record in &records {
+            println!("{}", serde_json::to_string(record).map_err(|e| e.to_string())?);
+        }
+    } else {
+        print!("{}", harmo::bench::probe_bass_report::report(&records));
+    }
     Ok(())
 }
 
