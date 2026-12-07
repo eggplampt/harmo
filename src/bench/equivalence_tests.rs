@@ -40,6 +40,13 @@ impl Fixture {
         Fixture { labels, sounds }
     }
 
+    /// Makes the given pitch classes sound alone at the given frames.
+    fn sounding_at(mut self, frames: std::ops::Range<usize>, sounding: &[&str]) -> Fixture {
+        let mask = sounding.iter().fold(0, |mask, name| mask | 1 << pitch_class(tpc(name)));
+        self.sounds.sounding[frames].fill(mask);
+        self
+    }
+
     /// Returns how the label matches at the frame, with a timing reach of `reach` frames.
     fn credit(&self, label: Label, frame: usize, reach: usize) -> Option<Credit> {
         let equivalents = ExpertEquivalents::new(&self.labels, &self.sounds);
@@ -197,4 +204,87 @@ fn a_cadential_six_four_between_dominants_is_not_a_pedal() {
     let spans = [(label(V, "G"), 4), (label(I, "G"), 4), (label(V, "G"), 4)];
     let fixture = Fixture::new(&spans, "G", &["G", "C", "E"]);
     assert_eq!(fixture.credit(label(V, "G"), 5, 0), None);
+}
+
+/// One V7 over eight frames whose seventh, F, sounds only in the second half.
+fn dominant_with_late_seventh() -> Fixture {
+    Fixture::new(&[(label(V7, "G"), 8)], "G", &["G", "B", "D", "F"]).sounding_at(0..4, &["G", "B", "D"])
+}
+
+#[test]
+fn the_triad_counts_over_a_seventh_chord_whose_seventh_sounds_in_part() {
+    assert_eq!(dominant_with_late_seventh().credit(label(V, "G"), 1, 0), Some(Credit::Seventh));
+}
+
+#[test]
+fn the_triad_counts_where_the_partial_seventh_sounds() {
+    assert_eq!(dominant_with_late_seventh().credit(label(V, "G"), 6, 0), Some(Credit::Seventh));
+}
+
+#[test]
+fn the_triad_does_not_count_over_a_seventh_that_sounds_throughout() {
+    let fixture = Fixture::new(&[(label(V7, "G"), 8)], "G", &["G", "B", "D", "F"]);
+    assert_eq!(fixture.credit(label(V, "G"), 1, 0), None);
+}
+
+#[test]
+fn the_seventh_chord_counts_over_a_triad_whose_seventh_sounds_in_part() {
+    let fixture =
+        Fixture::new(&[(label(V, "G"), 8)], "G", &["G", "B", "D"]).sounding_at(4..6, &["G", "B", "D", "F"]);
+    assert_eq!(fixture.credit(label(V7, "G"), 1, 0), Some(Credit::Seventh));
+}
+
+#[test]
+fn the_seventh_chord_does_not_count_over_a_triad_without_its_seventh() {
+    let fixture = Fixture::new(&[(label(V, "G"), 8)], "G", &["G", "B", "D"]);
+    assert_eq!(fixture.credit(label(V7, "G"), 1, 0), None);
+}
+
+#[test]
+fn a_partial_seventh_does_not_let_the_bass_change() {
+    assert_eq!(dominant_with_late_seventh().credit(label(V, "B"), 1, 0), None);
+}
+
+/// I, IV and I again over a held C, with IV written in root position.
+fn unmarked_pedal_six_four() -> Fixture {
+    let spans = [(label(I, "C"), 4), (label(IV, "F"), 4), (label(I, "C"), 4)];
+    Fixture::new(&spans, "C", &["C", "F", "A"])
+}
+
+#[test]
+fn the_chord_over_the_held_bass_counts_against_its_unmarked_root_position() {
+    assert_eq!(unmarked_pedal_six_four().credit(label(IV, "C"), 5, 0), Some(Credit::Pedal));
+}
+
+#[test]
+fn another_inversion_does_not_count_over_a_held_bass_that_every_chord_contains() {
+    assert_eq!(unmarked_pedal_six_four().credit(label(IV, "A"), 5, 0), None);
+}
+
+#[test]
+fn the_outer_chord_does_not_count_over_a_held_bass_that_every_chord_contains() {
+    assert_eq!(unmarked_pedal_six_four().credit(label(I, "C"), 5, 0), None);
+}
+
+/// V, I and V again over a held G, with I written in root position.
+fn tonic_over_dominant_pedal() -> Fixture {
+    let spans = [(label(V, "G"), 4), (label(I, "C"), 4), (label(V, "G"), 4)];
+    Fixture::new(&spans, "G", &["G", "C", "E"])
+}
+
+#[test]
+fn a_tonic_six_four_counts_against_the_tonic_written_over_a_held_dominant() {
+    assert_eq!(tonic_over_dominant_pedal().credit(label(I, "G"), 5, 0), Some(Credit::Pedal));
+}
+
+#[test]
+fn the_dominant_does_not_count_against_the_tonic_over_a_held_dominant() {
+    assert_eq!(tonic_over_dominant_pedal().credit(label(V, "G"), 5, 0), None);
+}
+
+#[test]
+fn a_chord_over_a_held_bass_needs_the_held_bass_as_its_bass() {
+    let spans = [(label(I, "C"), 4), (label(IV, "F"), 4)];
+    let fixture = Fixture::new(&spans, "C", &["C", "F", "A"]);
+    assert_eq!(fixture.credit(label(IV, "A"), 5, 0), None);
 }
