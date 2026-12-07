@@ -59,6 +59,20 @@ pub struct Region {
     pub lost: Option<f64>,
     /// The evidence at the last slice where one still did, if it was not the leader.
     pub last_evidence: BTreeMap<&'static str, f32>,
+    /// How pruning dropped the last holders, at the slice where they were lost.
+    pub prune: Option<PruneAt>,
+    /// The first time, from the region's start to the area's end, at which the top reading
+    /// reads the analyst's key, if it does.
+    pub top_enters: Option<f64>,
+}
+
+/// The gaps below the best hypothesis at the slice where the analyst's key was lost.
+#[derive(Serialize)]
+pub struct PruneAt {
+    /// The gap of the best dropped continuation of a holder.
+    pub gap: f32,
+    /// The gap of the worst hypothesis the beam kept.
+    pub cut: f32,
 }
 
 #[derive(Serialize)]
@@ -79,7 +93,8 @@ pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec
 }
 
 fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<Region> {
-    let analysis = analyze(&piece.slices, rules, &config.engine);
+    let engine = crate::engine::search::Config { record_pruning: true, ..config.engine.clone() };
+    let analysis = analyze(&piece.slices, rules, &engine);
     let top = top_frames(&analysis, piece);
     let expert = &piece.analyses[0].1;
     let sustained = (SUSTAINED_BARS * mean_bar(piece) / FRAME).round() as usize;
@@ -179,7 +194,9 @@ impl Probe<'_> {
             .collect();
         checkpoints.push(self.final_checkpoint(&frames, truth.key));
         let horizon = t_area_end.max(t_end) + 16.0;
-        let (trajectory, lost, last_evidence) = self.trajectory(&frames, truth.key, horizon);
+        let (trajectory, lost, last_evidence, prune) = self.trajectory(&frames, truth.key, horizon);
+        let top_enters =
+            (start..area.1).find(|&f| key_of(self.top, f) == Some(truth.key)).map(|f| f as f64 * FRAME);
         Region {
             piece: self.piece.id.clone(),
             set: self.piece.sets.iter().find(|s| s.starts_with("tune-")).cloned().unwrap_or_default(),
@@ -202,6 +219,8 @@ impl Probe<'_> {
             trajectory,
             lost,
             last_evidence,
+            prune,
+            top_enters,
         }
     }
 
@@ -277,7 +296,7 @@ impl Probe<'_> {
 }
 
 /// The gap at each slice while the analyst's key is held, when it was lost, and the evidence before that.
-type Trajectory = (Vec<(f64, f32)>, Option<f64>, BTreeMap<&'static str, f32>);
+type Trajectory = (Vec<(f64, f32)>, Option<f64>, BTreeMap<&'static str, f32>, Option<PruneAt>);
 
 impl Probe<'_> {
     /// Follows the best hypothesis holding `key` over the region's frames heard by each slice.
@@ -286,21 +305,36 @@ impl Probe<'_> {
         let (first, layers) = (frames[0], &self.analysis.layers);
         let mut trajectory = Vec::new();
         let mut last = None;
+        let mut holders: Vec<KeyHypothesisId> = Vec::new();
         for (at, slice) in slices.iter().enumerate().skip(first) {
             if slice.start > horizon {
-                return (trajectory, None, self.evidence_of(last));
+                return (trajectory, None, self.evidence_of(last), None);
             }
             let heard: Vec<usize> = frames.iter().copied().filter(|&s| s <= at).collect();
             let Some(beam) = layers.key.ranking(at) else { break };
             let Some(best) = beam.first() else { break };
-            let holder = beam.iter().find(|&h| share_in_key(self.analysis, h, &heard, key) >= HOLDS);
-            let Some(holder) = holder else {
-                return (trajectory, Some(slice.start), self.evidence_of(last));
+            let now: Vec<KeyHypothesisId> =
+                beam.iter().filter(|&h| share_in_key(self.analysis, h, &heard, key) >= HOLDS).collect();
+            let Some(&holder) = now.first() else {
+                let prune = self.prune_at(at, &holders);
+                return (trajectory, Some(slice.start), self.evidence_of(last), prune);
             };
             trajectory.push((slice.start, layers.score(best) - layers.score(holder)));
             last = Some((best, holder));
+            holders = now;
         }
-        (trajectory, None, self.evidence_of(last))
+        (trajectory, None, self.evidence_of(last), None)
+    }
+
+    /// The gap of the best dropped continuation of the given holders at a slice, and of the beam's worst.
+    fn prune_at(&self, at: usize, holders: &[KeyHypothesisId]) -> Option<PruneAt> {
+        let layers = &self.analysis.layers;
+        let beam = layers.key.ranking(at)?;
+        let best = layers.score(beam.first()?);
+        let worst = layers.score(beam.get(beam.len() - 1));
+        let dropped = self.analysis.pruned.get(at)?.iter().filter(|p| holders.contains(&p.parent));
+        let score = dropped.map(|p| p.score).fold(f32::NEG_INFINITY, f32::max);
+        score.is_finite().then_some(PruneAt { gap: best - score, cut: best - worst })
     }
 
     fn evidence_of(&self, pair: Option<(KeyHypothesisId, KeyHypothesisId)>) -> BTreeMap<&'static str, f32> {

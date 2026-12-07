@@ -16,13 +16,14 @@
 
 use super::candidate_cut::CandidateCut;
 use super::chord_hooks::ChordHistory;
+use super::deferred_charge::{DeferredCharge, deferred_charges};
 use super::exits::{chord_close, key_close};
 use super::key_contexts::KeyHistory;
 use super::layers::Layers;
 use super::model::KeyHypothesisId;
 use super::moment::Moment;
 use super::pending::commit;
-use super::pruning::{Pruned, prune};
+use super::pruning::{Pruned, prune_deferring};
 use super::rule::Layer;
 use super::ruleset::RuleSet;
 use super::search_step::Search;
@@ -42,6 +43,8 @@ pub struct Config {
     /// Keeps the hypotheses that pruning drops at every slice, with the reason,
     /// for explaining why readings leave the beam.
     pub record_pruning: bool,
+    /// A round 12 probe, off by default: charges for a change of key that pruning leaves out for a while.
+    pub deferred_charge: DeferredCharge,
 }
 
 impl Config {
@@ -57,7 +60,13 @@ impl Config {
 
 impl Default for Config {
     fn default() -> Config {
-        Config { beam_width: 80, chord_hypothesis_width: 40, candidate_limit: 48, record_pruning: false }
+        Config {
+            beam_width: 80,
+            chord_hypothesis_width: 40,
+            candidate_limit: 48,
+            record_pruning: false,
+            deferred_charge: DeferredCharge::default(),
+        }
     }
 }
 
@@ -84,7 +93,13 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     let (mut pruned, mut candidate_cuts) = (Vec::new(), Vec::new());
     for index in 0..slices.len() {
         let (pending, cut) = search.step(&Moment { slices, index, layers: &layers }, &beam);
-        let (kept, dropped) = prune(&pending, config);
+        let moment = Moment { slices, index, layers: &layers };
+        let deferred = if config.deferred_charge.horizon > 0.0 {
+            deferred_charges(&pending, &moment, rules, config.deferred_charge)
+        } else {
+            Vec::new()
+        };
+        let (kept, dropped) = prune_deferring(&pending, config, &deferred);
         beam = commit(&mut layers, &pending.chord, kept);
         if config.record_pruning {
             pruned.push(dropped);

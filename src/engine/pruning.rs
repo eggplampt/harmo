@@ -67,8 +67,21 @@ pub struct Departure {
 /// so ties are broken by the order in which the hypotheses were proposed.
 /// Also returns the dropped hypotheses when `Config::record_pruning` is set.
 pub fn prune(pending: &Pending, config: &Config) -> (Vec<PendingKeyHypothesis>, Vec<Pruned>) {
+    prune_deferring(pending, config, &[])
+}
+
+/// Prunes as `prune` does, ranking each hypothesis by its score less its deferred charges
+/// (see `deferred_charge`), given in the order of the pending hypotheses, or none.
+/// The dropped hypotheses keep their own scores.
+pub fn prune_deferring(
+    pending: &Pending,
+    config: &Config,
+    deferred: &[f32],
+) -> (Vec<PendingKeyHypothesis>, Vec<Pruned>) {
+    let rank_score =
+        |(i, h): (usize, &PendingKeyHypothesis)| pending.score(h) - deferred.get(i).copied().unwrap_or(0.0);
     let mut ranked: Vec<(f32, PendingKeyHypothesis)> =
-        pending.key.hypotheses.iter().map(|h| (pending.score(h), *h)).collect();
+        pending.key.hypotheses.iter().enumerate().map(|ih| (rank_score(ih), *ih.1)).collect();
     ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut kept = Kept::new(config);
     let mut dropped = Vec::new();
@@ -77,12 +90,18 @@ pub fn prune(pending: &Pending, config: &Config) -> (Vec<PendingKeyHypothesis>, 
             Ok(()) => kept.add(hypothesis),
             Err(PruneCause::Width { layer: Layer::TOP }) if !config.record_pruning => break,
             Err(cause) if config.record_pruning => {
+                let score = if deferred.is_empty() { score } else { pending.score(&hypothesis) };
                 dropped.push(record(pending, &hypothesis, score, rank + 1, cause))
             }
             Err(_) => {}
         }
     }
-    (kept.key_hypotheses, dropped)
+    let mut key_hypotheses = kept.key_hypotheses;
+    if !deferred.is_empty() {
+        // The beam is stored best first by the hypotheses' own scores, which every reading reported from it uses.
+        key_hypotheses.sort_by(|a, b| pending.score(b).total_cmp(&pending.score(a)));
+    }
+    (key_hypotheses, dropped)
 }
 
 /// The hypotheses kept so far, best first.
