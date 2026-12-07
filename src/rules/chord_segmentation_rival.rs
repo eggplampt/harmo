@@ -1,19 +1,19 @@
-//! The rule that keeps a chord heard as changing lately and a chord heard as held as rival readings,
-//! a round 14 probe that is off by default.
+//! The rule that hears a chord that changed lately and a chord held longer
+//! as two levels of detail of the same music.
 
-use super::sources::{KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
-use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival};
+use super::sources::{BURSTEIN_STRAUS_2016, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
+use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.segmentation_rival",
     topic: Topic::Chord,
-    summary: "Keep a chord heard as changing lately and a chord heard as held as rival readings of the \
-              latest music, since a brief chord may be a harmony of its own or only an embellishment \
-              within a longer one. When the next chord opens, it opens after the best hypothesis whose \
-              chord began within the horizon and after the best one whose chord began before it, the \
-              second a little less likely. Off by default: in round 14 it raised the chords offered by \
-              layer but lowered full on tune (see the commit adding it).",
+    summary: "Hear a chord that changed lately and a chord held longer as two levels of detail of the \
+              latest music, since a brief chord may be labeled as a harmony of its own or left as an \
+              embellishment within a longer one, as the level of detail desired. When the next chord \
+              opens, it also opens after the best hypothesis of the other kind, and that segmentation is \
+              held beside the beam, at the other level of detail, so that its readings are offered \
+              without changing the top reading.",
     citations: &[
         Citation {
             source: TEMPERLEY_2001,
@@ -28,6 +28,11 @@ pub const RULES: &[Rule] = &[Rule {
                       implausible ones)",
         },
         Citation {
+            source: BURSTEIN_STRAUS_2016,
+            locator: "ch. 24, pp. 330–331 (passing and neighbor chords: one may label all the chords or \
+                      just the underlying harmonies, depending on the level of detail desired)",
+        },
+        Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 99 (a chord's domain is expanded by subsidiary chords, a prolongation)",
         },
@@ -37,7 +42,7 @@ pub const RULES: &[Rule] = &[Rule {
                       some theorists give them no Roman numeral)",
         },
     ],
-    default_weight: 0.0,
+    default_weight: 1.0,
     params: &[HORIZON, COST],
     hooks: &[Hook::Chord(ChordHook::Rival(segmentation_rival))],
 }];
@@ -49,17 +54,18 @@ const HORIZON: Param = Param {
     default: 2.0,
     unit: "quarter notes",
     provenance: "chosen: the offer lag, the time after a moment at which readings are offered for it \
-                 (round 14: 1 quarter with a cost of 0.5 gave tune full -0.06, full eq -0.08 [-0.15,-0.01])",
+                 (round 14, with the rivals in the beam: 1 quarter with a cost of 0.5 gave tune full -0.06, \
+                 full eq -0.08 [-0.15,-0.01])",
 };
 /// How far below its lead-in a new segment scores when it opens after the rival rather than the best.
 const COST: Param = Param {
     index: 1,
     name: "cost",
-    default: 0.5,
+    default: 0.0,
     unit: "score",
-    provenance: "measured: round 14 (0 / 0.25 / 0.5 / 1: tune full -0.18 / -0.09 / -0.09 / -0.10, \
-                 agreement-tune chords offered by layer +3.6 / +3.2 / +2.6 / +1.8 before equalizing \
-                 the number offered)",
+    provenance: "measured: round 15, with the other level of detail held beside the beam, where the cost \
+                 changes only the offered readings: at an equal number offered on agreement-tune, \
+                 0 offers more of both analysts' chords by layer than 0.5 (+2.3 against +1.8)",
 };
 
 /// The rule's one group, in which every segment is either recent or held.
@@ -68,7 +74,12 @@ const GROUP: u64 = 0x5e9;
 /// Places a segment as recent, when it has lasted less than the horizon, or as held.
 fn segmentation_rival(context: &ChordRivalContext, params: &[f64]) -> Option<Rival> {
     let is_recent = context.segment.duration < HORIZON.read(params);
-    Some(Rival { group: GROUP, member: is_recent as u64, cost: COST.read(params) as f32 })
+    Some(Rival {
+        group: GROUP,
+        member: is_recent as u64,
+        cost: COST.read(params) as f32,
+        kind: RivalKind::Detail,
+    })
 }
 
 #[cfg(test)]

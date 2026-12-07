@@ -32,6 +32,8 @@ const USAGE: &str = "usage:
   harmo rules
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
   --key-parents N (new segments also open after the best hypothesis in up to N - 1 other keys)
+  --detail N --detail-chords N --detail-nested 0|1 (hypotheses held beside the beam at another level
+    of detail, the chord hypotheses they may read, and whether they open after their own rivals)
   --offer-count N --offer-margin X --offer-lag QUARTERS
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
     offered one layer at a time) --interpretive-margin X (the margin within which another
@@ -371,6 +373,11 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 horizon: number("defer-change", 0.0)?,
                 departures: args.has("defer-departures"),
             },
+            detail: harmo::engine::search::DetailConfig {
+                width: number("detail", defaults.engine.detail.width as f64)? as usize,
+                chord_width: number("detail-chords", defaults.engine.detail.chord_width as f64)? as usize,
+                nested: number("detail-nested", defaults.engine.detail.nested as u8 as f64)? != 0.0,
+            },
         },
         offer_count: number("offer-count", defaults.offer_count as f64)? as usize,
         offer_margin: offer_margin as f32,
@@ -392,6 +399,8 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("chord_hypotheses", config.engine.chord_hypothesis_width as f64),
         ("candidates", config.engine.candidate_limit as f64),
         ("key_parents", config.engine.key_parents as f64),
+        ("detail", config.engine.detail.width as f64),
+        ("detail_chords", config.engine.detail.chord_width as f64),
         ("offer_count", config.offer_count as f64),
         ("offer_margin", config.offer_margin as f64),
         ("offer_lag", config.offer_lag),

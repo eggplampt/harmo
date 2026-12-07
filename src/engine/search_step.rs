@@ -7,6 +7,7 @@ use super::exits::{ChordExits, Exits, Predecessor};
 use super::hypothesis::Hypothesis;
 use super::model::{ChordHypothesisId, KeyHypothesisId};
 use super::moment::Moment;
+use super::parents::Level;
 use super::pending::{Pending, PendingChordHypothesisId};
 use super::proposals::{Opening, Proposals, propose, propose_chords};
 use super::ruleset::RuleSet;
@@ -23,13 +24,21 @@ pub struct Search<'a> {
 }
 
 impl Search<'_> {
-    /// Proposes the hypotheses of one slice: every hypothesis in the beam extended by the slice,
+    /// Proposes the hypotheses of one slice: every hypothesis in the beam, or held beside it
+    /// at another level of detail, extended by the slice,
     /// and every new reading of the slice opened after the hypotheses that lead into it best.
     /// Also returns the readings that the limit on candidates dropped, when they are recorded.
-    pub fn step(&mut self, moment: &Moment, beam: &[KeyHypothesisId]) -> (Pending, Option<CandidateCut>) {
+    pub fn step(
+        &mut self,
+        moment: &Moment,
+        beam: &[KeyHypothesisId],
+        detail: &[KeyHypothesisId],
+    ) -> (Pending, Option<CandidateCut>) {
         let mut proposals = self.propose(moment);
-        let exits = self.exits(moment, beam, &proposals);
-        let mut pending = self.extend(moment, beam);
+        let held: Vec<KeyHypothesisId> = beam.iter().chain(detail).copied().collect();
+        let mut exits = self.exits(moment, &held, &proposals);
+        exits.detail_start = exits.keys.len() - detail.len();
+        let mut pending = self.extend(moment, &held, beam.len());
         self.open(&mut pending, moment, &proposals, &exits);
         (pending, proposals.cut.take())
     }
@@ -50,18 +59,21 @@ impl Search<'_> {
         exits
     }
 
-    fn extend(&mut self, moment: &Moment, beam: &[KeyHypothesisId]) -> Pending {
-        let chords = extend_chord_hypotheses(moment, beam, self.rules);
+    /// Extends the held hypotheses, of which the first `beam_len` are the beam and the rest
+    /// are at another level of detail.
+    fn extend(&mut self, moment: &Moment, held: &[KeyHypothesisId], beam_len: usize) -> Pending {
+        let chords = extend_chord_hypotheses(moment, held, self.rules);
         self.stopwatch.lap(SearchPart::Chord);
-        let pending = continuations(moment, beam, chords, self.rules);
+        let beam_count = chords.reads[..beam_len].iter().map(|reads| reads.len()).sum();
+        let mut pending = continuations(moment, held, chords, self.rules);
+        pending.detail.hypotheses = pending.key.hypotheses.split_off(beam_count);
         self.stopwatch.lap(SearchPart::Key);
         pending
     }
 
     /// Adds a hypothesis for each new reading after each hypothesis that it opens after.
     fn open(&mut self, pending: &mut Pending, moment: &Moment, proposals: &Proposals, exits: &Exits) {
-        let predecessors =
-            |opening| exits.predecessors(opening, moment, self.rules, self.config.key_parents).into_iter();
+        let predecessors = |opening| exits.predecessors(opening, moment, self.rules, self.config).into_iter();
         let leads: Vec<(&Opening, Predecessor)> =
             proposals.openings.iter().flat_map(|o| predecessors(o).map(move |p| (o, p))).collect();
         self.stopwatch.lap(SearchPart::Key);
@@ -75,8 +87,12 @@ impl Search<'_> {
         for ((opening, predecessor), all_reads) in leads.into_iter().zip(reads) {
             let parent = exits.keys[predecessor.exit].hypothesis;
             let (unit, score) = (opening.reading.function, predecessor.score.key + opening.fit.key);
+            let proposed = match predecessor.level {
+                Level::Beam => &mut pending.key,
+                Level::Detail => &mut pending.detail,
+            };
             for reads in all_reads.map(PendingChordHypothesisId::new) {
-                pending.key.add(Hypothesis { parent, previous: parent, reads, unit, score });
+                proposed.add(Hypothesis { parent, previous: parent, reads, unit, score });
             }
         }
         self.stopwatch.lap(SearchPart::Key);
@@ -89,8 +105,9 @@ struct Opened<'a> {
     proposals: &'a Proposals,
     exits: &'a Exits,
     slice: u32,
-    /// The new chord hypothesis for each chord hypothesis left and each proposed chord, by its index.
-    chord_hypotheses: HashMap<(ChordHypothesisId, usize), Range<u32>>,
+    /// The new chord hypothesis for each chord hypothesis left, each proposed chord, by its index,
+    /// and each level of detail.
+    chord_hypotheses: HashMap<(ChordHypothesisId, usize, Level), Range<u32>>,
 }
 
 impl Opened<'_> {
@@ -105,7 +122,7 @@ impl Opened<'_> {
         let unit = self.proposals.chords[opening.chord_index].segment;
         let reads = self.slice;
         self.chord_hypotheses
-            .entry((chord_exit.chord_hypothesis, opening.chord_index))
+            .entry((chord_exit.chord_hypothesis, opening.chord_index, predecessor.level))
             .or_insert_with(|| {
                 let score = predecessor.score.chord + opening.fit.chord;
                 let parent = chord_exit.chord_hypothesis;

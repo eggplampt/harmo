@@ -13,6 +13,7 @@ use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::{Accuracy, Agreement, EquivalentMatches};
 use super::offer_delay::{OfferDelays, offer_delays};
+use super::offer_pool::OfferPool;
 use super::revision_window::revision_window;
 use super::stability::{Stability, StabilitySources, stability};
 use crate::cadence::reader::{cadences_now, cadences_top};
@@ -385,38 +386,27 @@ pub fn lagged_slice(slices: &[Slice], at: usize, lag: f64) -> usize {
 }
 
 fn offered_at(analysis: &Analysis, slices: &[Slice], at: usize, config: &EvalConfig) -> Vec<Label> {
-    let Some(beam) = lagged_beam(analysis, slices, at, config.offer_lag) else {
+    let Some(pool) = OfferPool::after(analysis, lagged_slice(slices, at, config.offer_lag)) else {
         return vec![];
     };
-    offered_from(analysis, beam, at, config)
+    offered_from(analysis, &pool, at, config)
 }
 
-/// Returns the distinct readings of slice `at` that `beam` offers under the offer count and margin.
-pub fn offered_from(
-    analysis: &Analysis,
-    beam: Ranking<Function>,
-    at: usize,
-    config: &EvalConfig,
-) -> Vec<Label> {
-    offered_holders(analysis, beam, at, config).into_iter().map(|(_, label)| label).collect()
+/// Returns the distinct readings of slice `at` that `pool` offers under the offer count and margin.
+pub fn offered_from(analysis: &Analysis, pool: &OfferPool, at: usize, config: &EvalConfig) -> Vec<Label> {
+    offered_holders(analysis, pool, at, config).into_iter().map(|(_, label)| label).collect()
 }
 
 /// Returns the readings that `offered_from` gives, best first,
-/// each with the best hypothesis of `beam` holding it.
+/// each with the best hypothesis of `pool` holding it.
 pub fn offered_holders(
     analysis: &Analysis,
-    beam: Ranking<Function>,
+    pool: &OfferPool,
     at: usize,
     config: &EvalConfig,
 ) -> Vec<(KeyHypothesisId, Label)> {
-    let Some(best) = beam.first() else {
-        return vec![];
-    };
-    let best_score = analysis.layers.score(best);
-    let is_close =
-        |hypothesis: &KeyHypothesisId| best_score - analysis.layers.score(*hypothesis) <= config.offer_margin;
     let mut offered: Vec<(KeyHypothesisId, Label)> = Vec::new();
-    for hypothesis in beam.iter().filter(is_close) {
+    for hypothesis in pool.within(analysis, config.offer_margin) {
         if offered.len() == config.offer_count {
             break;
         }

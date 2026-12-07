@@ -83,10 +83,10 @@ pub fn prune_deferring(
     let mut ranked: Vec<(f32, PendingKeyHypothesis)> =
         pending.key.hypotheses.iter().enumerate().map(|ih| (rank_score(ih), *ih.1)).collect();
     ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
-    let mut kept = Kept::new(config);
+    let mut kept = Kept::new(config.width(Layer::Key), config.width(Layer::Chord));
     let mut dropped = Vec::new();
     for (rank, (score, hypothesis)) in ranked.into_iter().enumerate() {
-        match kept.judge(&hypothesis, config) {
+        match kept.judge(&hypothesis) {
             Ok(()) => kept.add(hypothesis),
             Err(PruneCause::Width { layer: Layer::TOP }) if !config.record_pruning => break,
             Err(cause) if config.record_pruning => {
@@ -104,22 +104,42 @@ pub fn prune_deferring(
     (key_hypotheses, dropped)
 }
 
+/// Keeps the best of the pending hypotheses at another level of detail than the beam's,
+/// as `prune` keeps the beam's, within the limits of `DetailConfig`.
+pub fn prune_detail(pending: &Pending, config: &Config) -> Vec<PendingKeyHypothesis> {
+    let mut ranked: Vec<(f32, PendingKeyHypothesis)> =
+        pending.detail.hypotheses.iter().map(|h| (pending.score(h), *h)).collect();
+    ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let mut kept = Kept::new(config.detail.width, config.detail.chord_width);
+    for (_, hypothesis) in ranked {
+        match kept.judge(&hypothesis) {
+            Ok(()) => kept.add(hypothesis),
+            Err(PruneCause::Width { layer: Layer::TOP }) => break,
+            Err(_) => {}
+        }
+    }
+    kept.key_hypotheses
+}
+
 /// The hypotheses kept so far, best first.
 struct Kept {
     key_hypotheses: Vec<PendingKeyHypothesis>,
+    /// The most hypotheses that may be kept.
+    width: usize,
     /// The chord hypotheses that the kept hypotheses read.
     chord_hypotheses: Held<PendingChordHypothesisId>,
 }
 
 impl Kept {
-    fn new(config: &Config) -> Kept {
-        let key_hypotheses = Vec::with_capacity(config.width(Layer::Key));
-        Kept { key_hypotheses, chord_hypotheses: Held::new(config.width(Layer::Chord)) }
+    /// Keeps up to `width` hypotheses, reading up to `chord_width` chord hypotheses (zero: no limit).
+    fn new(width: usize, chord_width: usize) -> Kept {
+        let key_hypotheses = Vec::with_capacity(width);
+        Kept { key_hypotheses, width, chord_hypotheses: Held::new(chord_width) }
     }
 
-    /// Returns why the hypothesis cannot join the beam, if it cannot.
-    fn judge(&self, hypothesis: &PendingKeyHypothesis, config: &Config) -> Result<(), PruneCause> {
-        if self.key_hypotheses.len() == config.width(Layer::Key) {
+    /// Returns why the hypothesis cannot be kept, if it cannot.
+    fn judge(&self, hypothesis: &PendingKeyHypothesis) -> Result<(), PruneCause> {
+        if self.key_hypotheses.len() == self.width {
             return Err(PruneCause::Width { layer: Layer::Key });
         }
         if !self.chord_hypotheses.admits(hypothesis.reads) {

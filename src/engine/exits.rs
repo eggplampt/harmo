@@ -4,6 +4,7 @@ use super::chord_hooks::{ChordCloseContext, ChordHistory, ChordRivalContext, Cho
 use super::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
 use super::model::{ChordHypothesisId, ChordSegment, KeyHypothesisId, KeySegment};
 use super::moment::Moment;
+use super::parents::Level;
 use super::proposals::{LayerScores, Opening, ProposedChord};
 use super::ruleset::RuleSet;
 use std::collections::HashMap;
@@ -41,10 +42,13 @@ pub struct KeyExit {
     pub departures: Vec<f32>,
 }
 
-/// The exits of every hypothesis in the beam, and one exit for each chord hypothesis that they interpret.
+/// The exits of every hypothesis held, and one exit for each chord hypothesis that they interpret.
 pub struct Exits {
     pub chords: Vec<ChordExit>,
     pub keys: Vec<KeyExit>,
+    /// The position in `keys` of the first exit of a hypothesis held at another level of detail
+    /// than the beam's: those before it are the beam's.
+    pub detail_start: usize,
 }
 
 /// A hypothesis that a new reading opens after.
@@ -54,6 +58,8 @@ pub struct Predecessor {
     pub exit: usize,
     /// The score of the path up to the new segment in each layer, closing and transition scores included.
     pub score: LayerScores,
+    /// The level of detail at which the new segment is held.
+    pub level: Level,
 }
 
 /// The exits of the chord hypotheses that the hypotheses in the beam interpret,
@@ -100,7 +106,8 @@ impl ChordExits {
         if beam.is_empty() {
             keys.push(key_exit_from_start());
         }
-        Exits { chords: self.chords, keys }
+        let detail_start = keys.len();
+        Exits { chords: self.chords, keys, detail_start }
     }
 }
 
@@ -129,69 +136,19 @@ impl Exits {
         ChordExits::of(moment, beam, proposed, rules).with_keys(moment, beam, rules)
     }
 
-    /// Finds the hypotheses that a new reading opens after: the one that leads into it best;
-    /// for each rival hook that puts that hypothesis's last segment in a group,
-    /// the best one whose last segment is another member of the group, its lead-in lowered by that member's cost;
-    /// and, until `key_parents` keys are represented, the best one whose last segment
-    /// is in a key that none of the others found this way is in. Returns them best first.
-    pub fn predecessors(
-        &self,
-        opening: &Opening,
-        moment: &Moment,
-        rules: &RuleSet,
-        key_parents: usize,
-    ) -> Vec<Predecessor> {
-        let lead_in = |position: usize| self.lead_in(position, opening, moment, rules);
-        let scored: Vec<Predecessor> = (0..self.keys.len()).map(lead_in).collect();
-        let follows = |p: &Predecessor| self.chords[self.keys[p.exit].chord_exit].follows_bass;
-        let best_of = |scored: &[Predecessor], positions: &mut dyn Iterator<Item = usize>| {
-            best_of(scored, positions, &follows)
-        };
-        let Some(best) = best_of(&scored, &mut (0..scored.len())) else {
-            return vec![];
-        };
-        let rival = |i: usize, rule: usize| self.rivals_of(scored[i].exit)[rule];
-        let mut found = vec![best];
-        let mut costs = Vec::new();
-        for (rule, best_rival) in self.rivals_of(scored[best].exit).iter().enumerate() {
-            let Some(best_rival) = *best_rival else {
-                continue;
-            };
-            let is_rival = |&i: &usize| rival(i, rule).is_some_and(|r| r.is_rival_of(best_rival));
-            if let Some(found_rival) =
-                best_of(&scored, &mut (0..scored.len()).filter(is_rival)).filter(|r| !found.contains(r))
-            {
-                found.push(found_rival);
-                costs.push((found_rival, rival(found_rival, rule).map_or(0.0, |r| r.cost)));
-            }
-        }
-        let key_of = |i: usize| self.keys[scored[i].exit].segment.as_ref().map(|s| s.function.key);
-        let mut keys = vec![key_of(best)];
-        while keys.len() < key_parents {
-            let in_new_key = |&i: &usize| !keys.contains(&key_of(i));
-            let Some(parent) = best_of(&scored, &mut (0..scored.len()).filter(in_new_key)) else {
-                break;
-            };
-            keys.push(key_of(parent));
-            if !found.contains(&parent) {
-                found.push(parent);
-            }
-        }
-        let charged = |i: usize| {
-            let cost = costs.iter().find(|(at, _)| *at == i).map_or(0.0, |(_, cost)| *cost);
-            let score = LayerScores { chord: scored[i].score.chord - cost, ..scored[i].score };
-            Predecessor { score, ..scored[i] }
-        };
-        found.into_iter().map(charged).collect()
-    }
-
     /// Returns the rival groups of the last segment of the chord hypothesis that a hypothesis reads.
-    fn rivals_of(&self, position: usize) -> &[Option<Rival>] {
+    pub(super) fn rivals_of(&self, position: usize) -> &[Option<Rival>] {
         &self.chords[self.keys[position].chord_exit].rivals
     }
 
     /// Scores opening a new reading after the hypothesis of one exit.
-    fn lead_in(&self, position: usize, opening: &Opening, moment: &Moment, rules: &RuleSet) -> Predecessor {
+    pub(super) fn lead_in(
+        &self,
+        position: usize,
+        opening: &Opening,
+        moment: &Moment,
+        rules: &RuleSet,
+    ) -> Predecessor {
         let exit = &self.keys[position];
         let chord_exit = &self.chords[exit.chord_exit];
         let chord_transition = chord_exit.transitions[opening.chord_index];
@@ -200,14 +157,14 @@ impl Exits {
             KeyTransitionContext { previous: exit.segment.as_ref(), next: &opening.reading, slice, history };
         let chord = chord_exit.score + chord_exit.close + chord_transition;
         let key = exit.score + exit.close + rules.key.score_transition(&context, &exit.departures);
-        Predecessor { exit: position, score: LayerScores { chord, key } }
+        Predecessor { exit: position, score: LayerScores { chord, key }, level: Level::Beam }
     }
 }
 
 /// Returns the best of the predecessors at the given positions, the last of any that tie.
 /// Of equally good predecessors, one that follows its segment's bass is kept over one that
 /// follows a rival bass, so that a rival leads only where some rule prefers it.
-fn best_of(
+pub(super) fn best_of(
     scored: &[Predecessor],
     positions: &mut dyn Iterator<Item = usize>,
     follows_bass: &dyn Fn(&Predecessor) -> bool,

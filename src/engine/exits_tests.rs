@@ -1,9 +1,11 @@
 use super::*;
-use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival};
+use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
 use crate::engine::layers::Layers;
 use crate::engine::model::{Function, KeyHypothesisId, Reading};
+use crate::engine::parents::Level;
 use crate::engine::proposals::LayerScores;
 use crate::engine::rule::{Hook, Rule, Topic};
+use crate::engine::search::{Config, DetailConfig};
 use crate::engine::test_layers::{
     chord_layer_of, chord_segment, key_layer_of, key_segment, layers_of, slice_of,
 };
@@ -19,23 +21,33 @@ fn reading(root: &str) -> Reading {
     }
 }
 
-/// Puts every segment in one rival group, as a member named by its chord.
+/// Puts every segment in one rival group of readings, as a member named by its chord.
 fn same_group(context: &ChordRivalContext, _: &[f64]) -> Option<Rival> {
     let chord = context.segment.chord;
-    Some(Rival { group: 0, member: (chord.root as u64) << 8 | chord.quality as u64, cost: 0.0 })
+    let member = (chord.root as u64) << 8 | chord.quality as u64;
+    Some(Rival { group: 0, member, cost: 0.0, kind: RivalKind::Reading })
+}
+
+/// Puts every segment in one rival group of levels of detail, as a member named by its chord.
+fn same_detail_group(context: &ChordRivalContext, params: &[f64]) -> Option<Rival> {
+    same_group(context, params).map(|rival| Rival { kind: RivalKind::Detail, ..rival })
 }
 
 fn rules(rival_hook: bool) -> RuleSet {
-    let rule = Rule {
+    rules_with_hook(rival_hook.then_some(same_group))
+}
+
+fn rules_with_hook(hook: Option<crate::engine::chord_hooks::ChordRivalFn>) -> RuleSet {
+    let rule = |hook| Rule {
         id: "test.rival",
         topic: Topic::Chord,
         summary: "",
         citations: &[],
         default_weight: 1.0,
         params: &[],
-        hooks: &[Hook::Chord(ChordHook::Rival(same_group))],
+        hooks: Vec::leak(vec![Hook::Chord(ChordHook::Rival(hook))]),
     };
-    RuleSet::new(if rival_hook { vec![rule] } else { vec![] }, &Default::default()).unwrap()
+    RuleSet::new(hook.map(rule).into_iter().collect(), &Default::default()).unwrap()
 }
 
 /// Returns the parents that a new reading of C on slice 3 opens after,
@@ -52,7 +64,18 @@ fn parents_in_keys(
     scores: [f32; 2],
     key_parents: usize,
 ) -> Vec<u32> {
-    let rules = rules(rival_hook);
+    let config = Config { key_parents, ..Config::default() };
+    found_parents(&rules(rival_hook), readings, scores, &config).into_iter().map(|(h, _)| h).collect()
+}
+
+/// Returns the parents, with the level at which each new segment is held,
+/// that a new reading of C on slice 3 opens after, as `parents` does.
+fn found_parents(
+    rules: &RuleSet,
+    readings: [Reading; 2],
+    scores: [f32; 2],
+    config: &Config,
+) -> Vec<(u32, Level)> {
     let mut layers = layers_of(&readings.map(key_segment), &[KeyHypothesisId::NONE; 2]);
     for (i, score) in scores.into_iter().enumerate() {
         (layers.key.hypotheses[i].score, layers.chord.hypotheses[i].reads) = (score, 2);
@@ -65,9 +88,31 @@ fn parents_in_keys(
         fit: 0.0,
         segment: chord_segment(opening.reading.chord),
     }];
-    let exits = Exits::of(&moment, &[KeyHypothesisId::new(0), KeyHypothesisId::new(1)], &proposed, &rules);
-    let found = exits.predecessors(&opening, &moment, &rules, key_parents);
-    found.iter().map(|p| exits.keys[p.exit].hypothesis.0).collect()
+    let exits = Exits::of(&moment, &[KeyHypothesisId::new(0), KeyHypothesisId::new(1)], &proposed, rules);
+    let found = exits.predecessors(&opening, &moment, rules, config);
+    found.iter().map(|p| (exits.keys[p.exit].hypothesis.0, p.level)).collect()
+}
+
+/// Returns the parents found after the beam of `parents`, G then F, under a rival hook of levels of detail.
+fn detail_parents(detail_width: usize) -> Vec<(u32, Level)> {
+    let config =
+        Config { detail: DetailConfig { width: detail_width, ..DetailConfig::OFF }, ..Config::default() };
+    found_parents(
+        &rules_with_hook(Some(same_detail_group)),
+        [reading("G"), reading("F")],
+        [0.0, -1.0],
+        &config,
+    )
+}
+
+#[test]
+fn a_new_segment_after_a_rival_level_of_detail_is_held_at_that_level() {
+    assert_eq!(detail_parents(8), [(0, Level::Beam), (1, Level::Detail)]);
+}
+
+#[test]
+fn without_room_for_another_level_of_detail_a_new_segment_after_its_rival_joins_the_beam() {
+    assert_eq!(detail_parents(0), [(0, Level::Beam), (1, Level::Beam)]);
 }
 
 #[test]

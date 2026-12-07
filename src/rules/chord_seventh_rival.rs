@@ -1,7 +1,7 @@
 //! Rules that keep a major triad and the dominant seventh chord on its root as rival chords of one span.
 
 use super::sources::KOSTKA_PAYNE_ALMEN_2023;
-use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival};
+use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
 use crate::engine::rule::{Citation, Hook, Rule, Topic};
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
@@ -45,7 +45,7 @@ fn seventh_rival(context: &ChordRivalContext, _: &[f64]) -> Option<Rival> {
     }
     let mut hasher = DefaultHasher::new();
     chord.root.hash(&mut hasher);
-    Some(Rival { group: hasher.finish(), member: chord.quality as u64, cost: 0.0 })
+    Some(Rival { group: hasher.finish(), member: chord.quality as u64, cost: 0.0, kind: RivalKind::Reading })
 }
 
 #[cfg(test)]

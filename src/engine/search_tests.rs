@@ -1,5 +1,5 @@
 use super::*;
-use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival};
+use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::ChordHypothesisId;
 use crate::engine::model::{
@@ -89,7 +89,12 @@ fn the_chord_path_of_a_final_hypothesis_holds_the_chords_of_its_key_path() {
 /// Puts every segment in one rival group, as a member named by its chord.
 fn same_group(context: &ChordRivalContext, _: &[f64]) -> Option<Rival> {
     let chord = context.segment.chord;
-    Some(Rival { group: 0, member: (chord.root as u64) << 8 | chord.quality as u64, cost: 0.0 })
+    Some(Rival {
+        group: 0,
+        member: (chord.root as u64) << 8 | chord.quality as u64,
+        cost: 0.0,
+        kind: RivalKind::Reading,
+    })
 }
 
 /// The default rules, with a rival hook that puts every segment in the same group if `rival_hook`.
@@ -122,7 +127,7 @@ fn step_after(readings: &[Reading], rules: &RuleSet) -> Pending {
     let beam: Vec<KeyHypothesisId> = (0..readings.len() as u32).map(KeyHypothesisId::new).collect();
     let config = Config::default();
     let mut search = Search { rules, config: &config, stopwatch: Stopwatch::start() };
-    search.step(&Moment { slices: &slices, index: 1, layers: &layers }, &beam).0
+    search.step(&Moment { slices: &slices, index: 1, layers: &layers }, &beam, &[]).0
 }
 
 /// Returns the pending chord hypothesis of each hypothesis that opens a C major chord after `parent`.
@@ -172,4 +177,39 @@ fn the_limit_on_candidates_records_the_readings_it_drops() {
 #[test]
 fn the_limit_on_candidates_records_no_cut_unless_pruning_is_recorded() {
     assert!(analyze_i_v_i_with(4, false).candidate_cuts.is_empty());
+}
+
+/// A tonic held for three quarter notes, a brief supertonic, then a dominant and the tonic, in C major.
+fn held_then_brief() -> Vec<crate::score::slicing::Slice> {
+    let tonic = [("C", 48), ("E", 64), ("G", 67)];
+    let (supertonic, dominant) = ([("D", 50), ("F", 65), ("A", 69)], [("G", 43), ("B", 62), ("D", 67)]);
+    let chords = [tonic, tonic, tonic, supertonic, dominant, dominant, tonic, tonic];
+    chords.iter().enumerate().map(|(i, notes)| slice_of(i as f64, notes)).collect()
+}
+
+/// Analyzes `held_then_brief` with the default rules and `chord.segmentation_rival` at the given weight.
+fn analyze_with_segmentation_rival(weight: f32) -> Analysis {
+    let weights = [("chord.segmentation_rival".to_string(), weight)].into_iter().collect();
+    let rules = RuleSet::new(crate::rules::default_rules(), &weights).unwrap();
+    analyze(&held_then_brief(), &rules, &Config::default())
+}
+
+/// Returns the score of every hypothesis in the beam after each slice, and the final ranking's scores.
+fn beam_scores(analysis: &Analysis) -> (Vec<Vec<f32>>, Vec<f32>) {
+    let layers = &analysis.layers;
+    let beams = layers.key.rankings().map(|beam| beam.iter().map(|h| layers.score(h)).collect()).collect();
+    (beams, analysis.ranking.iter().map(|&(_, score)| score).collect())
+}
+
+#[test]
+fn hypotheses_held_at_another_level_of_detail_leave_the_beam_unchanged() {
+    let (with, without) = (analyze_with_segmentation_rival(1.0), analyze_with_segmentation_rival(0.0));
+    assert_eq!(beam_scores(&with), beam_scores(&without));
+}
+
+#[test]
+fn a_rival_level_of_detail_holds_hypotheses_beside_the_beam() {
+    let analysis = analyze_with_segmentation_rival(1.0);
+    let slices = analysis.layers.key.slice_starts.len();
+    assert!((0..slices).any(|slice| !analysis.layers.key.detail(slice).unwrap().is_empty()));
 }

@@ -2,7 +2,8 @@
 
 use harmo::bench::layer_frames::layer_offers_at;
 use harmo::bench::layer_offers::ChordName;
-use harmo::bench::runner::{EvalConfig, lagged_beam, offered_from};
+use harmo::bench::offer_pool::OfferPool;
+use harmo::bench::runner::{EvalConfig, lagged_slice, offered_from};
 use harmo::engine::path::best_segments;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::{Analysis, analyze};
@@ -44,8 +45,9 @@ fn span_starts(analyzed: &Analyzed) -> Vec<usize> {
 fn each_span_offers_the_joint_readings_the_bench_offers_for_its_first_slice() {
     let analyzed = analyze_cadence();
     let bench = |at: usize| -> Vec<(String, String)> {
-        let beam = lagged_beam(&analyzed.analysis, &analyzed.slices, at, analyzed.config.offer_lag).unwrap();
-        let offered = offered_from(&analyzed.analysis, beam, at, &analyzed.config);
+        let heard = lagged_slice(&analyzed.slices, at, analyzed.config.offer_lag);
+        let pool = OfferPool::after(&analyzed.analysis, heard).unwrap();
+        let offered = offered_from(&analyzed.analysis, &pool, at, &analyzed.config);
         offered.iter().map(|l| (l.key.name(), l.figure())).collect()
     };
     let expected: Vec<_> = span_starts(&analyzed).into_iter().map(bench).collect();

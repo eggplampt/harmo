@@ -2,10 +2,12 @@
 //! the joint list of whole readings, and the keys and chords offered one layer at a time.
 
 use super::analysis::{ReadingOutput, history_for, reading_output};
+use super::offer_detail::{DetailOutput, detail_output};
 use super::rank_history::{HistoryContext, RankChangeOutput};
 use crate::bench::layer_frames::{layer_candidates, layer_offers_at};
 use crate::bench::layer_offers::ChordName;
-use crate::bench::runner::{EvalConfig, lagged_beam, lagged_slice, offered_holders, reading_at};
+use crate::bench::offer_pool::OfferPool;
+use crate::bench::runner::{EvalConfig, lagged_slice, offered_holders, reading_at};
 use crate::engine::history::ReadingHistory;
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::path::{SegmentReading, segment_covering};
@@ -67,6 +69,9 @@ pub struct JointOfferOutput {
     /// The rules behind the segment of that hypothesis that covers the slice.
     pub trace: Vec<Contribution>,
     pub rank_history: Vec<RankChangeOutput>,
+    /// For a reading held at another level of detail than the beam's, its role relative to the top reading.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<DetailOutput>,
 }
 
 #[derive(Serialize)]
@@ -93,6 +98,9 @@ pub struct HolderOutput {
     pub held_by: ReadingOutput,
     /// The rules behind this hypothesis's segment that covers the slice.
     pub trace: Vec<Contribution>,
+    /// For a hypothesis held at another level of detail than the beam's, its role relative to the top reading.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<DetailOutput>,
 }
 
 /// What finding and explaining the offered readings of a slice needs.
@@ -116,10 +124,10 @@ pub fn offers_output(context: &OfferContext) -> OffersOutput {
 
 fn joint_offers(context: &OfferContext) -> Vec<JointOfferOutput> {
     let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
-    let Some(beam) = lagged_beam(analysis, slices, at, context.config.offer_lag) else {
+    let Some(pool) = OfferPool::after(analysis, beam_slice(context)) else {
         return vec![];
     };
-    let best = beam.first().map(|n| analysis.layers.score(n)).unwrap_or_default();
+    let best = pool.best;
     let offer = |(hypothesis, _): (KeyHypothesisId, Label)| {
         let segment = covering(context, hypothesis);
         JointOfferOutput {
@@ -127,9 +135,10 @@ fn joint_offers(context: &OfferContext) -> Vec<JointOfferOutput> {
             score_gap: best - analysis.layers.score(hypothesis),
             trace: trace_segment(analysis, slices, context.rules, &segment),
             rank_history: history_for(context.histories, &segment.reading, context.history),
+            detail: detail_output(analysis, slices, (beam_slice(context), at), hypothesis),
         }
     };
-    offered_holders(analysis, beam, at, context.config).into_iter().map(offer).collect()
+    offered_holders(analysis, &pool, at, context.config).into_iter().map(offer).collect()
 }
 
 fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
@@ -171,7 +180,13 @@ fn holder_output(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Hold
         shortfall: best - score(holder),
         held_by: reading_output(&segment.label, segment.reading.function.category),
         trace: trace_segment(analysis, slices, context.rules, &segment),
+        detail: detail_output(analysis, slices, (beam_slice(context), at), holder),
     }
+}
+
+/// Returns the slice whose beam offers the readings of the context's slice.
+fn beam_slice(context: &OfferContext) -> usize {
+    lagged_slice(context.history.slices, context.history.at, context.config.offer_lag)
 }
 
 fn covering(context: &OfferContext, hypothesis: KeyHypothesisId) -> SegmentReading {

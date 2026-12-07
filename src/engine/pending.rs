@@ -96,10 +96,12 @@ impl Proposed<ChordSegment, u32> {
 
 /// What the search proposes at one slice, before pruning, in every layer:
 /// hypotheses, each extending or opening after one in the beam,
+/// those held at another level of detail than the beam's (see `search::DetailConfig`),
 /// and the new chord hypotheses that they read.
 pub struct Pending {
     pub chord: Proposed<ChordSegment, u32>,
     pub key: Proposed<Function, PendingChordHypothesisId>,
+    pub detail: Proposed<Function, PendingChordHypothesisId>,
 }
 
 impl Pending {
@@ -117,18 +119,37 @@ impl Pending {
 
 /// Adds the kept hypotheses to the layers, with the pending chord hypotheses that they read,
 /// in the order in which the hypotheses first read them, as each layer's ranking at the next slice.
-/// Returns the new beam.
+/// Then adds the kept hypotheses at another level of detail, and the chord hypotheses that only they read,
+/// as each layer's detail at that slice.
+/// Returns the new beam and the new hypotheses at another level of detail.
 pub fn commit(
     layers: &mut Layers,
     chord: &Proposed<ChordSegment, u32>,
     kept: Vec<PendingKeyHypothesis>,
-) -> Vec<KeyHypothesisId> {
-    let first = layers.key.len() as u32;
+    detail: Vec<PendingKeyHypothesis>,
+) -> (Vec<KeyHypothesisId>, Vec<KeyHypothesisId>) {
     layers.chord.begin_slice();
     layers.key.begin_slice();
     let mut stored = vec![HypothesisId::NONE; chord.hypotheses.len()];
+    let beam = store_kept(layers, chord, &mut stored, kept);
+    if detail.is_empty() {
+        return (beam, Vec::new());
+    }
+    layers.chord.begin_detail();
+    layers.key.begin_detail();
+    (beam, store_kept(layers, chord, &mut stored, detail))
+}
+
+/// Stores kept hypotheses, and each pending chord hypothesis that they read the first time one reads it.
+fn store_kept(
+    layers: &mut Layers,
+    chord: &Proposed<ChordSegment, u32>,
+    stored: &mut [HypothesisId<ChordSegment>],
+    kept: Vec<PendingKeyHypothesis>,
+) -> Vec<KeyHypothesisId> {
+    let first = layers.key.len() as u32;
     for hypothesis in kept {
-        let reads = store_once(&mut layers.chord, chord, &mut stored, hypothesis.reads, |slice| slice);
+        let reads = store_once(&mut layers.chord, chord, stored, hypothesis.reads, |slice| slice);
         layers.key.push(hypothesis.reading(reads));
     }
     (first..layers.key.len() as u32).map(HypothesisId::new).collect()
@@ -194,7 +215,7 @@ mod tests {
             score: 0.0,
         };
         let proposed = Proposed { hypotheses: chord_hypotheses() };
-        commit(&mut layers, &proposed, readers.iter().map(pending).collect());
+        commit(&mut layers, &proposed, readers.iter().map(pending).collect(), Vec::new());
         layers
     }
 

@@ -94,6 +94,20 @@ pub struct Rival {
     /// How far below its lead-in a new segment scores when it opens after this segment as the best rival,
     /// rather than after the best hypothesis.
     pub cost: f32,
+    pub kind: RivalKind,
+}
+
+/// How the members of a rival group relate, which decides where a segment opened after the rival is kept.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum RivalKind {
+    /// The members are rival readings of the same music, such as a triad and its seventh chord.
+    /// A segment opened after the rival competes for the beam like any other.
+    Reading,
+    /// The members hear the music at two levels of detail, such as a brief chord heard as a harmony
+    /// of its own or as part of a longer one.
+    /// A segment opened after the rival begins a hypothesis at the other level of detail,
+    /// kept beside the beam rather than in it (see `search::DetailConfig`).
+    Detail,
 }
 
 impl Rival {
