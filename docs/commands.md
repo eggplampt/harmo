@@ -60,6 +60,12 @@ Naming the parallel key leaves every chord, and so its fit, unchanged, so the li
 
 `bench` prints accuracy by set, the change against the previous run (`runs/latest.json`, or `--compare FILE`), and AugmentedNet's published numbers where they apply. Each run is saved to `runs/`. To try different weights, pass `--weights FILE` with a JSON object of rule ids and weights; a weight of 0 switches a rule off. To try different parameter values, pass `--params FILE` with a JSON object keyed by `<rule id>.<parameter name>`, such as `{"key.context_profile.half_life": 24}`; either file accepts either kind of key. A sweep's `grid` and `base` take parameter keys too, so `harmo sweep` varies parameters the same way it varies weights. `harmo rules` lists every parameter with its default and provenance.
 
+## Probes
+
+Two probes from round 11 study how later evidence revises key errors. Neither is part of the benchmark.
+- `harmo probe-evidence --set tune` prints one JSON line per sustained wrong-key run of the top reading: how it relates to the analyst's key area, the cadences labeled or detected after it, and the score gap to the best hypothesis holding the analyst's key, slice by slice until that hypothesis leaves the beam, with each rule's share of the gap.
+- `harmo bench --oracle cadence --weights FILE`, with `probe.oracle_cadence` weighted in `FILE`, rewards hypotheses that read the main analyst's key at labeled cadences and phrase endings. It reads the ground truth, so it only bounds what such evidence could do. `--oracle typed` uses typed cadences alone, and `--oracle position` rewards any reading whose own chord at a labeled cadence is its tonic, or its dominant at a half cadence or phrase ending. `harmo probe-oracle` tallies the frames it gains and loses by their distance from the nearest cadence.
+
 ## diagnose
 
 `diagnose` runs the same evaluation and assigns every frame the top reading gets wrong to exactly one kind, ranked by frames lost, for each set and its subsets:

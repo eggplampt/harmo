@@ -30,6 +30,24 @@ pub fn cadences_now(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cade
 pub fn cadences_top(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cadence> {
     let segments: Vec<KeySegment> =
         best_segments(analysis, slices).iter().map(|s| analysis.layers.segment(s.hypothesis)).collect();
+    cadences_in(&segments, slices, lag)
+}
+
+/// Returns the cadences in the reading of one hypothesis, judged as `cadences_top` judges the top reading.
+pub fn cadences_of(
+    analysis: &Analysis,
+    slices: &[Slice],
+    hypothesis: crate::engine::model::KeyHypothesisId,
+    lag: f64,
+) -> Vec<Cadence> {
+    let segments: Vec<KeySegment> = crate::engine::path::segments_of(analysis, slices, hypothesis)
+        .iter()
+        .map(|s| analysis.layers.segment(s.hypothesis))
+        .collect();
+    cadences_in(&segments, slices, lag)
+}
+
+fn cadences_in(segments: &[KeySegment], slices: &[Slice], lag: f64) -> Vec<Cadence> {
     let at_segment = |index: usize| {
         let at = segments[index].heard.start as usize;
         let horizon = lagged_slice(slices, at, lag);
