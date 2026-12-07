@@ -9,7 +9,7 @@ harmo analyses the harmony of a piece of music. For each chord in a score, it na
 To measure how well it does, its labels are compared with experts' analyses at every thirty-second note of each score, so each figure is a share of the music's duration. A label counts as right only when both its key and its Roman numeral match the expert's.
 
 - **Against one expert:** the engine's main reading is right for 55.9% of the music in the 60 test pieces. These are the pieces on which AugmentedNet, a neural network trained for the same task (Nápoles López, Gotham and Fujinaga 2021), reports its figures. AugmentedNet publishes this figure for 6 of the 7 collections in the test pieces, and the engine's is higher on 5 of them: all but HaydnSun. On the other 975 pieces, the `tune` set on which the engine is developed, it is right for 58.8%. Some of the remaining labels differ from the expert's only in how the same reading is written, and counting those as right too raises the two figures to 66.5% and 69.8%.
-- **Against two experts:** experts do not always agree with each other, which sets a practical ceiling on these figures. On the 150 pieces that two experts have analysed, the two give the same label for 82.1% of the music, about as often as a third expert would be expected to match either of them. Scored against one of the two, as in the other tables, the engine's main reading is right for 66.0% of the music in these pieces. On the music where the two experts agree, it matches them 73.6% of the time, where a third expert would be expected to match them 90.6% of the time.
+- **Against two experts:** experts do not always agree with each other, which sets a practical ceiling on these figures. On the 150 pieces that two experts have analysed, the two give the same label for 82.1% of the music. If each expert matched an ideal analysis at a rate *p*, two experts would agree at about *p*², so a third expert would match their shared reading about 90.6% of the time. Where the two agree, the engine's main reading matches their shared reading 73.6% of the time. Scored against one of the two, as in the other tables, it is right for 66.0% of the music in these pieces.
 - **Where it falls shortest:** on `tune`, the errors that lose the most are in the key (15.4% of the music), the chord's root (9.1%) and which note of the chord is in the bass (6.2%). On the music where two experts disagree, the engine offers both of their readings only 24.4% of the time. [Where the errors are](#where-the-errors-are) breaks the errors down further.
 
 ## How to read this
@@ -21,6 +21,24 @@ To measure how well it does, its labels are compared with experts' analyses at e
 - **Hypotheses and the beam.** The engine reads a piece once, from beginning to end. At each point it holds a number of competing interpretations of what it has heard so far, called **hypotheses**, and as the music goes on it keeps only the best-scoring ones, called the **beam**.
 - **Top reading and the reading held at the moment.** The engine's main reading, called the **top reading**, is the best hypothesis at the end of the piece, traced back through the piece, so it takes into account everything the engine has heard. The **reading held at the moment** is how the best hypothesis two quarter notes after a moment reads that moment: what a listener who has heard a little further might believe at the time. Columns marked **now** score it.
 - **Offered readings.** Besides the top reading, the engine offers up to four readings at each moment whose hypotheses score nearly as well as the best. Where two experts disagree, the aim is for both of their readings to be among those offered.
+
+## Figures that judge a change
+
+A change to the engine is kept or rejected mainly by these figures, as [Keeping a change](docs/measures.md#keeping-a-change) in docs/measures.md explains. Each appears again in the sections below.
+
+Accuracy on `tune`, the percentage of frames whose top reading is right; higher is better.
+
+| set | full | full eq |
+|---|---:|---:|
+| all of tune | 58.8 | 69.8 |
+
+On `agreement-tune`, the percentage of the frames where the two experts differ in a layer on which the engine offers both their readings; higher is better. Keys and chords are offered on their own, up to four of each (by layer), and full readings as a list of up to four whole readings (the joint list), as [Keys and chords offered on their own](#keys-and-chords-offered-on-their-own) explains. **Per frame** is the mean number offered in that list, since offering more makes the figure easier to raise.
+
+| layer | list | both offered | per frame |
+|---|---|---:|---:|
+| key | by layer | 68.6 | 1.97 |
+| chord | by layer | 27.2 | 2.86 |
+| full | joint list | 23.6 | 2.73 |
 
 ## Accuracy against one expert
 
@@ -276,7 +294,7 @@ Other sets include some pieces with two analyses, and these tables cover only th
 ## Where the errors are
 
 To show what to improve, `harmo diagnose` sorts every frame that the top reading gets wrong on `tune` and `agreement-tune` into exactly one kind of error:
-- **Where the experts agree, or there is only one,** a wrong key is classed by how the two keys relate, and as sustained or brief. With the key right, the error is in the root (a third, fifth or step away), the function (whether the chord is applied to the chord after it, as V/V is), the quality (a seventh added or missing) or the inversion.
+- **Where the experts agree, or there is only one,** a wrong key is classed by how the two keys relate, and as sustained or brief. With the key right, the error is in the root (a third, fifth or step away), the function (whether the chord is read as applied to another chord of the key, acting as its dominant or leading-tone chord as V/V does, or as a chord of the key itself), the quality (a seventh added or missing) or the inversion.
 - **Unproducible** labels are ones the engine cannot produce at all, whatever it hears, either as written or as a label that full eq counts as the same wherever it stands, such as I in G for TAVERN's I/V in C. **Timing** means the label is right but its change falls up to a quarter note away from the expert's.
 - **Disagreement** frames are those where a piece's experts differ. They are set apart, since neither reading is wrong, and broken down at the end of this section.
 
@@ -907,11 +925,11 @@ The CPU seconds that the search took, summed over a set's pieces, with each part
 
 | set | pieces | search | chord layer | key layer | shared |
 |---|---:|---:|---:|---:|---:|
-| all of test | 60 | 12.0 | 2.0 (17.0%) | 9.6 (79.7%) | 0.4 (3.4%) |
-| all of tune | 975 | 81.0 | 13.8 (17.0%) | 64.6 (79.7%) | 2.6 (3.3%) |
-| agreement | 150 | 14.2 | 2.3 (16.1%) | 11.5 (80.6%) | 0.5 (3.3%) |
-| agreement-tune | 139 | 12.3 | 2.0 (16.2%) | 9.9 (80.6%) | 0.4 (3.3%) |
-| all | 1035 | 93.0 | 15.8 (17.0%) | 74.1 (79.7%) | 3.1 (3.3%) |
+| all of test | 60 | 13.0 | 2.2 (16.6%) | 10.4 (80.3%) | 0.4 (3.2%) |
+| all of tune | 975 | 94.4 | 15.2 (16.1%) | 76.3 (80.9%) | 2.9 (3.0%) |
+| agreement | 150 | 17.4 | 2.7 (15.3%) | 14.1 (81.4%) | 0.6 (3.3%) |
+| agreement-tune | 139 | 15.2 | 2.3 (15.3%) | 12.4 (81.4%) | 0.5 (3.3%) |
+| all | 1035 | 107.4 | 17.3 (16.1%) | 86.8 (80.8%) | 3.3 (3.1%) |
 
 </details>
 
@@ -926,12 +944,12 @@ After each slice the beam keeps at most the number of chord hypotheses given und
 
 | set | limit | full | full eq | key | chord | key offered | chord offered | full offered | chord hypotheses | search |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all of test | 40 | 55.9 | 66.5 | 83.3 | 66.9 | 69.4 (1.97) | 32.7 (2.94) | 28.2 (2.83) | 38.1 | 12.0 |
-| all of test | none | 56.0 | 66.6 | 83.1 | 67.0 | 69.9 (1.85) | 32.9 (3.10) | 28.3 (2.88) | 52.4 | 15.5 |
-| all of tune | 40 | 58.8 | 69.8 | 83.2 | 70.3 | 68.5 (1.91) | 27.9 (2.87) | 22.2 (2.72) | 37.7 | 81.0 |
-| all of tune | none | 58.8 | 69.7 | 83.2 | 70.3 | 67.4 (1.79) | 28.6 (3.04) | 22.3 (2.78) | 51.0 | 107.3 |
-| agreement-tune | 40 | 66.2 | 77.5 | 90.0 | 73.1 | 68.6 (1.97) | 27.2 (2.86) | 23.6 (2.73) | 38.3 | 12.3 |
-| agreement-tune | none | 66.3 | 77.5 | 90.1 | 73.2 | 67.6 (1.88) | 27.8 (3.00) | 23.7 (2.77) | 51.9 | 14.8 |
+| all of test | 40 | 55.9 | 66.5 | 83.3 | 66.9 | 69.4 (1.97) | 32.7 (2.94) | 28.2 (2.83) | 38.1 | 13.0 |
+| all of test | none | 56.0 | 66.6 | 83.1 | 67.0 | 69.9 (1.85) | 32.9 (3.10) | 28.3 (2.88) | 52.4 | 13.7 |
+| all of tune | 40 | 58.8 | 69.8 | 83.2 | 70.3 | 68.5 (1.91) | 27.9 (2.87) | 22.2 (2.72) | 37.7 | 94.4 |
+| all of tune | none | 58.8 | 69.7 | 83.2 | 70.3 | 67.4 (1.79) | 28.6 (3.04) | 22.3 (2.78) | 51.0 | 90.7 |
+| agreement-tune | 40 | 66.2 | 77.5 | 90.0 | 73.1 | 68.6 (1.97) | 27.2 (2.86) | 23.6 (2.73) | 38.3 | 15.2 |
+| agreement-tune | none | 66.3 | 77.5 | 90.1 | 73.2 | 67.6 (1.88) | 27.8 (3.00) | 23.7 (2.77) | 51.9 | 13.5 |
 
 </details>
 
@@ -1055,10 +1073,10 @@ The longest spans of each of the largest error kinds and disagreement classes. F
 
 The search settings are explained in [docs/search.md](docs/search.md#settings).
 
-- **Engine:** commit `a3a315d`, with weights from the defaults
-- **Generated:** 2026-12-07 23:09 UTC
+- **Engine:** commit `14b9c89`, with weights from the defaults
+- **Generated:** 2026-12-07 23:11 UTC
 - **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2.5, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5
-- **Runtime:** 19.8 s in all on 18 threads: 5.8 s for the benchmark, 6.6 s for the diagnosis and 7.3 s for the evaluations set beside the benchmark
+- **Runtime:** 19.8 s in all on 18 threads: 6.6 s for the benchmark, 6.5 s for the diagnosis and 6.5 s for the evaluations set beside the benchmark
 - **Pieces:** 1035 evaluated; left out because they could not be loaded: `piano-sonatas-mozart-wolfgang-amadeus-k311-2` (no main analysis)
 
 ## What this document leaves out
