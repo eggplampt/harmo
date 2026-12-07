@@ -25,6 +25,8 @@ pub mod metrics;
 pub mod offer_delay;
 pub mod offer_layer;
 pub mod oracle;
+pub mod oracle_boundary;
+pub mod oracle_boundary_tally;
 pub mod oracle_retrospection;
 pub mod oracle_role;
 pub mod probe_evidence;

@@ -38,7 +38,15 @@ pub const RULES: &[Rule] = &[Rule {
 ///   as a tonic six-four followed by V or as V over a six-four.
 /// - `sixfour-numeral`: at the same slices, the analyst's Roman numeral,
 ///   read in whatever key the hypothesis reads.
+///
+/// The `boundary` modes belong to a probe of their own, in the chord layer.
 pub static MODE: OnceLock<String> = OnceLock::new();
+
+/// Sets the oracle's mode and returns the probe's rules for it.
+pub fn rules_for(mode: &str) -> &'static [Rule] {
+    let _ = MODE.set(mode.to_string());
+    if super::oracle_boundary::is_boundary_mode(mode) { super::oracle_boundary::RULES } else { RULES }
+}
 
 /// How far before and after a labeled cadence `cadence-full` rewards, in quarter notes.
 const CADENCE_WINDOW: (f64, f64) = (4.0, 1.0);
@@ -68,6 +76,9 @@ fn rewards_whole_reading() -> bool {
 pub fn install(piece: &BenchPiece) {
     if MODE.get().is_none() {
         return;
+    }
+    if super::oracle_boundary::is_boundary_mode(mode()) {
+        return super::oracle_boundary::install(piece);
     }
     let marks = match mode() {
         "role" => every_slice(piece),
