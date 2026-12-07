@@ -2,6 +2,7 @@
 
 use super::key_dependence::ChordLayerCounts;
 use super::report_text_detail::print_detail;
+use super::report_text_missed::print_missed_overview;
 use super::summary::SetDiagnosis;
 use crate::bench::equivalence::EQUIVALENCES;
 
@@ -49,6 +50,7 @@ fn print_overview(sets: &[SetDiagnosis]) {
     }
     print_key_dependence(sets);
     print_monophony(sets);
+    print_missed_overview(sets);
 }
 
 fn print_credits(sets: &[SetDiagnosis]) {

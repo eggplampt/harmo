@@ -170,6 +170,7 @@ fn diagnosis() -> SetDiagnosis {
         monophony: Default::default(),
         key_survival: Default::default(),
         key_onsets: Default::default(),
+        missed_chords: Default::default(),
     }
 }
 

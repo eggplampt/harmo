@@ -25,22 +25,35 @@ pub fn rank_in_beam(
     at: usize,
     (layer, label): (OfferLayer, &Label),
 ) -> Option<LayerRank> {
+    rank_among(&held_readings(analysis, beam, at), layer, label)
+}
+
+/// Returns the score of each hypothesis of `beam`, best first, with the reading it gives slice `at`.
+pub fn held_readings(analysis: &Analysis, beam: Ranking<Function>, at: usize) -> Vec<(f32, Label)> {
     let scored = |h| Some((analysis.layers.score(h), reading_at(analysis, h, at)?));
-    let held: Vec<(f32, Label)> = beam.iter().filter_map(scored).collect();
-    rank_among(&held, layer, label)
+    beam.iter().filter_map(scored).collect()
 }
 
 /// Ranks `label` among the distinct readings of `layer` in `held`,
 /// a list of scores with the reading of their hypotheses, best first,
 /// so that each reading is ranked by the best score that holds it.
 pub fn rank_among(held: &[(f32, Label)], layer: OfferLayer, label: &Label) -> Option<LayerRank> {
+    rank_by(held, layer.same_reading(), label)
+}
+
+/// Ranks `label` as `rank_among` does, among the readings that `is_same` tells apart.
+pub fn rank_by(
+    held: &[(f32, Label)],
+    is_same: impl Fn(&Label, &Label) -> bool,
+    label: &Label,
+) -> Option<LayerRank> {
     let best = held.first()?.0;
     let mut distinct: Vec<&Label> = Vec::new();
     for (score, reading) in held {
-        if layer.is_same(reading, label) {
+        if is_same(reading, label) {
             return Some(LayerRank { rank: distinct.len() + 1, shortfall: best - score });
         }
-        if !distinct.iter().any(|seen| layer.is_same(seen, reading)) {
+        if !distinct.iter().any(|seen| is_same(seen, reading)) {
             distinct.push(reading);
         }
     }
@@ -83,6 +96,12 @@ mod tests {
     #[test]
     fn a_whole_reading_is_ranked_among_distinct_whole_readings() {
         assert_eq!(rank_among(&held(), OfferLayer::Joint, &label("C", "F")).map(|r| r.rank), Some(3));
+    }
+
+    #[test]
+    fn a_root_is_ranked_among_distinct_roots() {
+        let rank = rank_by(&held(), |a, b| a.root == b.root, &label("G", "F"));
+        assert_eq!(rank.map(|r| r.rank), Some(3));
     }
 
     #[test]
