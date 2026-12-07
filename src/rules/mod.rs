@@ -3,6 +3,7 @@
 pub mod chord_augmented_sixth;
 pub mod chord_bass;
 pub mod chord_bass_note;
+pub mod chord_bass_rivals;
 pub mod chord_cadential_dominant;
 pub mod chord_completeness;
 pub mod chord_fit;
@@ -49,6 +50,7 @@ pub fn default_rules() -> Vec<Rule> {
         chord_completeness::RULES,
         chord_bass::RULES,
         chord_bass_note::RULES,
+        chord_bass_rivals::RULES,
         chord_seventh_sonority::RULES,
         key_proposal::RULES,
         chord_seventh_delay::RULES,
