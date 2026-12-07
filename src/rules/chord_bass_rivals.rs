@@ -9,11 +9,11 @@ use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.bass_rivals",
     topic: Topic::Chord,
-    summary: "Hear two rivals to a segment's bass, each opened as its own chord hypothesis once it \
-              differs from the bass: the lowest chord tone struck in the segment's opening slice, which stays \
-              the bass however the bass line moves later, and the lowest chord tone of the whole \
-              segment, with no exception for an offbeat fifth. Runs after `chord.bass_note`, whose \
-              lowest chord tone it reads.",
+    summary: "Hear the lowest chord tone struck in a segment's opening slice as a rival to its bass, \
+              opened as its own chord hypothesis, a little less likely, once a lower chord tone takes \
+              the bass: the struck note then stays the bass however the bass line moves later. The \
+              segment's lowest chord tone, with no exception for an offbeat fifth, can be heard as a \
+              second rival. Runs after `chord.bass_note`, whose lowest chord tone it reads.",
     citations: &[
         Citation { source: KOSTKA_PAYNE_ALMEN_2023, locator: "p. 21 (the bass is the lowest voice)" },
         Citation {
@@ -27,9 +27,9 @@ pub const RULES: &[Rule] = &[Rule {
                       so analysts may hear it differently)",
         },
     ],
-    default_weight: 0.0,
+    default_weight: 1.0,
     params: &[OPENING_RIVAL, LOWEST_RIVAL],
-    hook: Hook::Chord(ChordHook::Bass(hear_rivals)),
+    hooks: &[Hook::Chord(ChordHook::BassRival(hear_rivals))],
 }];
 
 /// Whether the lowest chord tone of the opening slice is heard as a rival: 1 to hear it, 0 not to.
@@ -44,9 +44,11 @@ const OPENING_RIVAL: Param = Param {
 const LOWEST_RIVAL: Param = Param {
     index: 1,
     name: "lowest_rival",
-    default: 1.0,
+    default: 0.0,
     unit: "switch",
-    provenance: "chosen: Kostka, Payne and Almen 2023, p. 21 (the bass is the lowest voice)",
+    provenance: "measured: round 9, see the commit weighting this rule (with the opening rival, at weight 1: \
+                 tune offered +0.00, agreement-tune chords offered by layer where analysts differ +0.08; \
+                 the opening rival alone gives the rest of the gain; off)",
 };
 
 /// The index of each rival in the bass evidence.
@@ -81,14 +83,15 @@ mod tests {
         BassNote { midi, tpc, member, is_slice_bass: true, metric_level: 1, opens_segment }
     }
 
-    /// Hears the notes with both bass rules, following the given bass (0 = the bass itself).
+    /// Hears the notes with both bass rules and both rivals, following the given bass (0 = the bass itself).
     fn heard(notes: &[BassNote], follows: u8) -> Bass {
         let params = crate::rules::chord_bass_note::RULES[0].default_params();
-        let &Hook::Chord(ChordHook::Bass(bass_note)) = &crate::rules::chord_bass_note::RULES[0].hook else {
+        let &Hook::Chord(ChordHook::Bass(bass_note)) = &crate::rules::chord_bass_note::RULES[0].hooks[0]
+        else {
             unreachable!()
         };
         let start = Bass { follows, ..Bass::default() };
-        let own = RULES[0].default_params();
+        let own = [1.0, 1.0];
         notes.iter().fold(start, |bass, n| hear_rivals(bass_note(bass, n, &params), n, &own))
     }
 
@@ -106,13 +109,21 @@ mod tests {
 
     #[test]
     fn a_rival_switched_off_is_not_heard() {
-        let &Hook::Chord(ChordHook::Bass(bass_note)) = &crate::rules::chord_bass_note::RULES[0].hook else {
+        let &Hook::Chord(ChordHook::Bass(bass_note)) = &crate::rules::chord_bass_note::RULES[0].hooks[0]
+        else {
             unreachable!()
         };
         let start = note(52, "E", true);
         let bass =
             bass_note(Bass::default(), &start, &crate::rules::chord_bass_note::RULES[0].default_params());
         assert_eq!(hear_rivals(bass, &start, &[0.0, 1.0]).rivals[OPENING], None);
+    }
+
+    #[test]
+    fn the_lowest_rival_is_off_by_default() {
+        let start = Bass { lowest: Some((43, tpc_from_name("G").unwrap())), ..Bass::default() };
+        let bass = hear_rivals(start, &note(48, "C", true), &RULES[0].default_params());
+        assert_eq!(bass.rivals[LOWEST], None);
     }
 
     #[test]
