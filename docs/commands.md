@@ -64,7 +64,7 @@ Last, under `cadences`, the document gives the cadences that the cadence detecto
 
 - **`top`:** the cadences of the top reading, in time order. Each has:
   - its `kind` (`PAC`, `IAC`, `HC` or `DC`), `key`, and the arrival's `slice`, `time` and `measure`;
-  - `chords`: the segments the detector read, earliest first, each with its `role` (`preceding`, `cadential_six_four`, `dominant` or `arrival`), `time`, `chord`, `figure` and `key`;
+  - `chords`: the segments the detector read, earliest first, each with its `role` (`preceding`, `cadential_six_four`, `dominant`, `arrival` or `resolution`, the tonic triad on which suspensions over an arrival's tonic bass resolve), `time`, `chord`, `figure` and `key`;
   - `trace`: each `cadence.*` rule that decided the cadence, in the order the detector applies them, with what it `found`, such as `{"rule": "cadence.melodic_closure", "found": "soprano C, the tonic: perfect"}`. The rules' summaries and citations are in `rules`;
   - `alternatives`: the other cadence readings of the same arrival, best first, each a `cadence` (its `kind` and `key`, or `null` for no cadence) with its `score_gap`;
   - `score_gap`: the gap of the top reading's own cadence among the same readings, or `null` when no hypothesis within the margin implies it;

@@ -27,23 +27,60 @@ pub fn detect(moment: &Moment) -> Option<Judgment> {
     authentic_or_deceptive(moment, arrival, before).or_else(|| half(moment, arrival, before))
 }
 
-/// `cadence.cadential_dominant`, `cadence.prolonged_tonic`, `cadence.authentic_arrival`,
-/// `cadence.melodic_closure`, `cadence.deceptive_arrival` and `cadence.arrival_meter`.
+/// `cadence.cadential_dominant`, `cadence.prolonged_tonic`, `cadence.approach_in_key`,
+/// `cadence.authentic_arrival`, `cadence.suspended_arrival`, `cadence.melodic_closure`,
+/// `cadence.deceptive_arrival` and `cadence.arrival_meter`.
 fn authentic_or_deceptive(moment: &Moment, arrival: &KeySegment, before: &[KeySegment]) -> Option<Judgment> {
     let (dominant, earlier) = before.split_last()?;
     let key = cadential_dominant_key(dominant)?;
     let prolongs_tonic = earlier.last().is_some_and(|s| s.function.key == key && is_root_triad(s, key.tonic));
-    let is_strong = is_strong_arrival(moment.slices, arrival, dominant);
+    let is_strong = is_authentic_meter(moment.slices, arrival, dominant);
     if prolongs_tonic || !is_strong || arrival.function.key != key || arrival.function.tonicized.is_some() {
         return None;
     }
-    let read =
-        [(Role::Preceding, earlier.last()), (Role::Dominant, Some(dominant)), (Role::Arrival, Some(arrival))];
-    if is_root_triad(arrival, key.tonic) {
-        let kind = if is_perfect(moment.slices, arrival, key) { CadenceKind::Pac } else { CadenceKind::Iac };
+    let (preceding, six_four) = match earlier {
+        [.., preceding, six_four] if is_cadential_six_four(six_four, key) => {
+            (Some(preceding), Some(six_four))
+        }
+        [six_four] if is_cadential_six_four(six_four, key) => (None, Some(six_four)),
+        _ => (earlier.last(), None),
+    };
+    if preceding.is_some_and(|s| s.function.key != key) {
+        return None;
+    }
+    let resolution = suspended_resolution(moment, arrival, key);
+    let read = [
+        (Role::Preceding, preceding),
+        (Role::CadentialSixFour, six_four),
+        (Role::Dominant, Some(dominant)),
+        (Role::Arrival, Some(arrival)),
+        (Role::Resolution, resolution),
+    ];
+    if is_root_triad(arrival, key.tonic) || resolution.is_some() {
+        let closing = resolution.unwrap_or(arrival);
+        let kind = if is_perfect(moment.slices, closing, key) { CadenceKind::Pac } else { CadenceKind::Iac };
         return Some(Judgment::new(kind, key, &read));
     }
     is_root_triad(arrival, submediant(key)).then(|| Judgment::new(CadenceKind::Deceptive, key, &read))
+}
+
+/// Returns the root-position tonic triad that follows the arrival within what is heard, when the arrival
+/// brings the tonic in the bass under other tones that resolve to it there.
+fn suspended_resolution<'a>(moment: &Moment<'a>, arrival: &KeySegment, key: Key) -> Option<&'a KeySegment> {
+    let resolution = moment.segments.get(moment.index + 1)?;
+    let is_suspended = arrival.heard.bass_tpc() == key.tonic && !is_root_triad(arrival, key.tonic);
+    (is_suspended && resolution.function.key == key && is_root_triad(resolution, key.tonic))
+        .then_some(resolution)
+}
+
+/// Returns whether an authentic or deceptive arrival begins on a strong beat, or on a beat at least as
+/// strong as its dominant's.
+fn is_authentic_meter(slices: &[Slice], arrival: &KeySegment, dominant: &KeySegment) -> bool {
+    level(slices, arrival) >= STRONG_BEAT || level(slices, arrival) >= level(slices, dominant)
+}
+
+pub(super) fn level(slices: &[Slice], segment: &KeySegment) -> u8 {
+    slices[segment.heard.start as usize].metric_level
 }
 
 /// `cadence.half_arrival` and `cadence.arrival_meter`.
@@ -72,7 +109,7 @@ fn half(moment: &Moment, arrival: &KeySegment, before: &[KeySegment]) -> Option<
     is_strong_arrival(moment.slices, onset, preceding).then(|| Judgment::new(CadenceKind::Half, key, &read))
 }
 
-/// Returns whether the highest note sounding as the arrival begins is the key's tonic.
+/// Returns whether the highest note sounding as the segment begins is the key's tonic.
 pub(super) fn is_perfect(slices: &[Slice], arrival: &KeySegment, key: Key) -> bool {
     soprano(&slices[arrival.heard.start as usize]) == Some(key.tonic)
 }
@@ -116,8 +153,7 @@ fn is_cadential_six_four(segment: &KeySegment, key: Key) -> bool {
 
 /// Returns whether `last` begins on a strong beat, or on a stronger beat than `before`.
 fn is_strong_arrival(slices: &[Slice], last: &KeySegment, before: &KeySegment) -> bool {
-    let level = |segment: &KeySegment| slices[segment.heard.start as usize].metric_level;
-    level(last) >= STRONG_BEAT || level(last) > level(before)
+    level(slices, last) >= STRONG_BEAT || level(slices, last) > level(slices, before)
 }
 
 fn dominant(key: Key) -> Tpc {

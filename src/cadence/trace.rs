@@ -1,11 +1,11 @@
 //! The trace of a cadence: the `cadence.*` rules that decided it, each with what it found.
 
 use super::CadenceKind;
-use super::detector::{STRONG_BEAT, is_perfect, soprano};
+use super::detector::{STRONG_BEAT, is_perfect, level, soprano};
 use super::judgment::{Judgment, Role};
 use super::rules::{
-    ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, DECEPTIVE_ARRIVAL, GOAL_OF_PASSAGE, HALF_ARRIVAL,
-    MELODIC_CLOSURE, PROLONGED_TONIC,
+    APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, DECEPTIVE_ARRIVAL,
+    GOAL_OF_PASSAGE, HALF_ARRIVAL, MELODIC_CLOSURE, PROLONGED_TONIC, SUSPENDED_ARRIVAL,
 };
 use crate::engine::model::KeySegment;
 use crate::pitch::tpc_name;
@@ -39,16 +39,23 @@ pub fn trace(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
         return half(judgment, slices);
     };
     let key = judgment.key.name();
-    let before = judgment.chord(Role::Preceding).map_or("no chord heard".into(), describe);
+    let six_four = judgment.chord(Role::CadentialSixFour);
+    let before = six_four.or(judgment.chord(Role::Preceding)).map_or("no chord heard".into(), describe);
     let mut findings = vec![
         finding(CADENTIAL_DOMINANT.id, describe(dominant)),
         finding(
             PROLONGED_TONIC.id,
             format!("before the dominant, {before}, not the root-position tonic of {key}"),
         ),
+        finding(APPROACH_IN_KEY.id, approach(judgment)),
     ];
     if judgment.kind == CadenceKind::Deceptive {
         findings.push(finding(DECEPTIVE_ARRIVAL.id, format!("{}, in place of the tonic", describe(arrival))));
+    } else if let Some(resolution) = judgment.chord(Role::Resolution) {
+        let found =
+            format!("{}, the tonic in the bass, resolving to {}", describe(arrival), describe(resolution));
+        findings.push(finding(SUSPENDED_ARRIVAL.id, found));
+        findings.push(finding(MELODIC_CLOSURE.id, melodic_closure(judgment, slices)));
     } else {
         findings.push(finding(AUTHENTIC_ARRIVAL.id, describe(arrival)));
         findings.push(finding(MELODIC_CLOSURE.id, melodic_closure(judgment, slices)));
@@ -56,6 +63,18 @@ pub fn trace(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
     findings
         .push(finding(ARRIVAL_METER.id, meter(slices, (arrival, "the arrival"), (dominant, "the dominant"))));
     findings
+}
+
+/// Describes the chord from which the dominant (or its six-four) is approached.
+fn approach(judgment: &Judgment) -> String {
+    let onset =
+        if judgment.chord(Role::CadentialSixFour).is_some() { "its six-four" } else { "the dominant" };
+    match judgment.chord(Role::Preceding) {
+        Some(preceding) => {
+            format!("{onset} approached from {}, in {}", describe(preceding), judgment.key.name())
+        }
+        None => format!("no chord heard before {onset}"),
+    }
 }
 
 fn half(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
@@ -71,9 +90,9 @@ fn half(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
 }
 
 fn melodic_closure(judgment: &Judgment, slices: &[Slice]) -> String {
-    let arrival = judgment.arrival();
-    let top = soprano(&slices[arrival.heard.start as usize]).map_or("none".into(), tpc_name);
-    if is_perfect(slices, arrival, judgment.key) {
+    let closing = judgment.chord(Role::Resolution).unwrap_or(judgment.arrival());
+    let top = soprano(&slices[closing.heard.start as usize]).map_or("none".into(), tpc_name);
+    if is_perfect(slices, closing, judgment.key) {
         format!("soprano {top}, the tonic: perfect")
     } else {
         format!("soprano {top}, not the tonic: imperfect")
@@ -82,11 +101,13 @@ fn melodic_closure(judgment: &Judgment, slices: &[Slice]) -> String {
 
 /// Describes where the cadence's final chord (or its six-four) begins in the meter.
 fn meter(slices: &[Slice], onset: (&KeySegment, &str), before: (&KeySegment, &str)) -> String {
-    let level = |segment: &KeySegment| slices[segment.heard.start as usize].metric_level;
-    if level(onset.0) >= STRONG_BEAT {
+    let (onset_level, before_level) = (level(slices, onset.0), level(slices, before.0));
+    if onset_level >= STRONG_BEAT {
         format!("{} begins on a strong beat", onset.1)
-    } else {
+    } else if onset_level > before_level {
         format!("{} begins on a stronger beat than {}", onset.1, before.1)
+    } else {
+        format!("{} begins on a beat as strong as {}'s", onset.1, before.1)
     }
 }
 

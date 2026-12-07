@@ -113,3 +113,60 @@ fn a_half_cadence_after_a_cadential_six_four_is_timed_from_the_six_four() {
     let segments = [ii6(), segment(1, "C", Quality::Major, "G"), segment(2, "G", Quality::Major, "G")];
     assert_eq!(detect_at(&segments, 2, &[2, 4, 1], "D"), Some(CadenceKind::Half));
 }
+
+#[test]
+fn a_tonic_on_a_beat_as_strong_as_its_dominant_makes_a_cadence() {
+    let segments =
+        [ii6(), segment(1, "G", Quality::DominantSeventh, "G"), segment(2, "C", Quality::Major, "C")];
+    assert_eq!(detect_at(&segments, 2, &[2, 2, 2], "C"), Some(CadenceKind::Pac));
+}
+
+#[test]
+fn a_dominant_reached_from_another_key_makes_no_cadence() {
+    let mut before = ii6();
+    before.function = Function::diatonic(Key::new(tpc("F"), Mode::Major));
+    let segments =
+        [before, segment(1, "G", Quality::DominantSeventh, "G"), segment(2, "C", Quality::Major, "C")];
+    assert_eq!(detect_at(&segments, 2, &[2, 2, 4], "C"), None);
+}
+
+#[test]
+fn a_six_four_in_the_key_does_not_hide_an_approach_from_another_key() {
+    let mut before = ii6();
+    before.function = Function::diatonic(Key::new(tpc("F"), Mode::Major));
+    let segments = [
+        before,
+        segment(1, "C", Quality::Major, "G"),
+        segment(2, "G", Quality::DominantSeventh, "G"),
+        segment(3, "C", Quality::Major, "C"),
+    ];
+    assert_eq!(detect_at(&segments, 3, &[2, 4, 2, 4], "C"), None);
+}
+
+/// V7, then ii7 over the tonic bass (suspensions), resolving to I.
+fn suspended() -> [KeySegment; 4] {
+    [
+        ii6(),
+        segment(1, "G", Quality::DominantSeventh, "G"),
+        segment(2, "D", Quality::MinorSeventh, "C"),
+        segment(3, "C", Quality::Major, "C"),
+    ]
+}
+
+#[test]
+fn suspensions_over_the_tonic_bass_arrive_with_the_bass() {
+    assert_eq!(detect_at(&suspended(), 2, &[2, 2, 4, 2], "C"), Some(CadenceKind::Pac));
+}
+
+#[test]
+fn suspensions_that_have_not_resolved_within_the_lag_make_no_cadence() {
+    assert_eq!(detect_at(&suspended()[..3], 2, &[2, 2, 4], "C"), None);
+}
+
+#[test]
+fn a_suspended_arrival_is_perfect_by_the_pitch_its_suspensions_resolve_to() {
+    let mut levels = slices(&[2, 2, 4, 2], "D");
+    levels[3].notes[0].tpc = tpc("E");
+    let judgment = detect(&Moment { segments: &suspended(), index: 2, slices: &levels }).unwrap();
+    assert_eq!(judgment.kind, CadenceKind::Iac);
+}
