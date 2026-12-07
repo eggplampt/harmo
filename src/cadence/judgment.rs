@@ -11,7 +11,7 @@ use serde::Serialize;
 pub struct Judgment {
     pub kind: CadenceKind,
     pub key: Key,
-    /// The segments that the judgment read, earliest first, ending with the arrival.
+    /// The segments that the judgment read, earliest first.
     pub chords: Vec<CadenceChord>,
 }
 
@@ -35,6 +35,8 @@ pub enum Role {
     Dominant,
     /// The final chord, on which the cadence arrives.
     Arrival,
+    /// The root-position tonic triad to which tones held over the arrival's tonic bass resolve.
+    Resolution,
 }
 
 impl Judgment {
@@ -48,7 +50,7 @@ impl Judgment {
 
     /// Returns the segment on which the cadence arrives.
     pub fn arrival(&self) -> &KeySegment {
-        &self.chords.last().expect("a judgment reads its arrival").segment
+        self.chord(Role::Arrival).expect("a judgment reads its arrival")
     }
 
     /// Returns the segment that plays `role`, if the judgment read one.

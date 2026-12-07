@@ -72,7 +72,7 @@ fn judgments_in(segments: &[KeySegment], slices: &[Slice], lag: f64) -> Vec<Judg
     goals_of_passages((0..segments.len()).filter_map(at_segment), slices)
 }
 
-/// Returns the segments of the hypothesis ending at `last` in time order, from the second segment before
+/// Returns the segments of the hypothesis ending at `last` in time order, from the third segment before
 /// slice `at` to the latest.
 fn recent_segments(analysis: &Analysis, last: KeyHypothesisId, at: usize) -> Vec<KeySegment> {
     let mut segments = Vec::new();
@@ -81,7 +81,7 @@ fn recent_segments(analysis: &Analysis, last: KeyHypothesisId, at: usize) -> Vec
         let segment = analysis.layers.segment(hypothesis);
         earlier += usize::from((segment.heard.start as usize) < at);
         segments.push(segment);
-        if earlier == 2 {
+        if earlier == 3 {
             break;
         }
     }

@@ -59,6 +59,7 @@ fn an_authentic_cadence_is_traced_by_the_rules_that_decided_it_in_order() {
         vec![
             "cadence.cadential_dominant",
             "cadence.prolonged_tonic",
+            "cadence.approach_in_key",
             "cadence.authentic_arrival",
             "cadence.melodic_closure",
             "cadence.arrival_meter"
@@ -73,22 +74,51 @@ fn the_dominant_is_described_by_chord_position_and_numeral() {
 
 #[test]
 fn melodic_closure_names_the_soprano_of_an_imperfect_cadence() {
-    assert_eq!(traced(&ii6_v7_i(), &[2, 2, 4], "E")[3].found, "soprano E, not the tonic: imperfect");
+    assert_eq!(traced(&ii6_v7_i(), &[2, 2, 4], "E")[4].found, "soprano E, not the tonic: imperfect");
 }
 
 #[test]
 fn a_weak_arrival_on_a_stronger_beat_says_so() {
     assert_eq!(
-        traced(&ii6_v7_i(), &[2, 1, 2], "C")[4].found,
+        traced(&ii6_v7_i(), &[2, 1, 2], "C")[5].found,
         "the arrival begins on a stronger beat than the dominant"
     );
+}
+
+#[test]
+fn an_arrival_as_strong_as_the_dominant_says_so() {
+    assert_eq!(
+        traced(&ii6_v7_i(), &[2, 2, 2], "C")[5].found,
+        "the arrival begins on a beat as strong as the dominant's"
+    );
+}
+
+#[test]
+fn the_approach_names_the_chord_before_the_dominant() {
+    assert_eq!(
+        traced(&ii6_v7_i(), &[2, 2, 4], "C")[2].found,
+        "the dominant approached from Dm over F (ii6 in C), in C"
+    );
+}
+
+#[test]
+fn a_suspended_arrival_is_traced_with_its_resolution() {
+    let segments = [
+        segment(0, "D", Quality::Minor, "F"),
+        segment(1, "G", Quality::DominantSeventh, "G"),
+        segment(2, "D", Quality::MinorSeventh, "C"),
+        segment(3, "C", Quality::Major, "C"),
+    ];
+    let slices = slices(&[2, 2, 4, 2], "C");
+    let judgment = detect(&Moment { segments: &segments, index: 2, slices: &slices }).unwrap();
+    assert_eq!(trace(&judgment, &slices)[3].rule, "cadence.suspended_arrival");
 }
 
 #[test]
 fn a_deceptive_cadence_is_traced_by_the_deceptive_arrival() {
     let mut segments = ii6_v7_i();
     segments[2] = segment(2, "A", Quality::Minor, "A");
-    assert_eq!(rules(&traced(&segments, &[2, 2, 4], "C"))[2], "cadence.deceptive_arrival");
+    assert_eq!(rules(&traced(&segments, &[2, 2, 4], "C"))[3], "cadence.deceptive_arrival");
 }
 
 #[test]
