@@ -9,11 +9,11 @@ use std::collections::HashMap;
 const SEED: u64 = 2;
 
 /// The coverage columns that get an interval, as indices into the agreement features: key, rn,
-/// chord and rn eq.
-const COLUMNS: [(usize, &str); 4] = [(0, "key"), (5, "rn"), (6, "chord"), (7, "rn eq")];
+/// chord and full eq.
+const COLUMNS: [(usize, &str); 4] = [(0, "key"), (5, "full"), (6, "chord"), (7, "full eq")];
 
 /// Prints, for each set with two analyses, the change in "both readings offered" in the key, rn,
-/// chord and rn eq columns, with a 95% interval from resampling the set's pieces, paired by id,
+/// chord and full eq columns, with a 95% interval from resampling the set's pieces, paired by id,
 /// and the mean number of readings offered in both runs.
 pub fn print_coverage_intervals(sets: &[SetRecord], results: &[PieceResult], previous: &RunRecord) {
     let old: HashMap<&str, &PieceCoverage> =

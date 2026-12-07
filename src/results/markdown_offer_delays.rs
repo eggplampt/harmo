@@ -28,7 +28,7 @@ pub fn render_offer_delays(sets: &[&SetRecord]) -> String {
 
 fn title(layer: &str) -> &'static str {
     match layer {
-        "rn" => "RN, on the joint list",
+        "full" => "full, on the joint list",
         "key" => "Key, by layer",
         _ => "Chord (root, quality and inversion, whatever the key), by layer",
     }

@@ -6,13 +6,13 @@ use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
 /// The reported features. The first six are AugmentedNet's, in its order,
-/// and "rn" requires the five before it.
+/// and "full" requires the five before it.
 /// "chord" requires quality, inversion and root, whatever the key.
-/// "rn|key" is the rn accuracy over only the frames whose key is correct.
+/// "numeral|key" is the rn accuracy over only the frames whose key is correct.
 /// "offered" is the share of frames whose full Roman numeral is among the readings the engine offers.
-/// "key now" and "rn now" score the reading held at the moment rather than the one traced back
+/// "key now" and "full now" score the reading held at the moment rather than the one traced back
 /// from the end of the piece.
-/// "rn eq" and "rn eq now" are rn and rn now with notational equivalents counted
+/// "full eq" and "full eq now" are rn and full now with notational equivalents counted
 /// as matches (see `equivalence`).
 pub const FEATURES: [&str; 13] = [
     "key",
@@ -20,29 +20,29 @@ pub const FEATURES: [&str; 13] = [
     "quality",
     "inversion",
     "root",
-    "rn",
+    "full",
     "chord",
-    "rn|key",
+    "numeral|key",
     "offered",
     "key now",
-    "rn now",
-    "rn eq",
-    "rn eq now",
+    "full now",
+    "full eq",
+    "full eq now",
 ];
 
 /// The number of leading features that AugmentedNet reports.
 pub const AUGMENTEDNET_FEATURES: usize = 6;
 
 /// The number of leading features that are compared frame by frame.
-/// Of the remaining features, "rn|key" is derived from the counts for "rn" and "key",
+/// Of the remaining features, "numeral|key" is derived from the counts for "full" and "key",
 /// "offered" is counted against the offered readings,
-/// and "key now" and "rn now" against the in-the-moment reading.
+/// and "key now" and "full now" against the in-the-moment reading.
 pub const MATCHED_FEATURES: usize = 7;
 
 const KEY: usize = 0;
-const RN: usize = 5;
+const FULL: usize = 5;
 
-/// The features compared between a pair of analysts: the matched features, then "rn eq".
+/// The features compared between a pair of analysts: the matched features, then "full eq".
 pub const AGREEMENT_FEATURES: usize = MATCHED_FEATURES + 1;
 
 pub type FeatureCounts = [u64; MATCHED_FEATURES];
@@ -63,9 +63,9 @@ pub fn feature_matches(a: &Label, b: &Label) -> FeatureFlags {
     [key, degree, quality, inversion, root, key && degree && chord, chord]
 }
 
-/// Reports whether two labels agree on the full Roman numeral, the benchmark's "rn" feature.
+/// Reports whether two labels agree on the full Roman numeral, the benchmark's "full" feature.
 pub fn is_rn_match(a: &Label, b: &Label) -> bool {
-    feature_matches(a, b)[RN]
+    feature_matches(a, b)[FULL]
 }
 
 fn add_where<const N: usize>(counts: &mut [u64; N], flags: [bool; N]) {
@@ -109,7 +109,7 @@ impl Accuracy {
         self.offered_readings += offered.len() as u64;
         let now_matches = now.map_or([false; MATCHED_FEATURES], |n| feature_matches(n, truth));
         self.now_key += now_matches[KEY] as u64;
-        self.now_rn += now_matches[RN] as u64;
+        self.now_rn += now_matches[FULL] as u64;
     }
 
     /// Adds how the top reading and the in-the-moment reading
@@ -137,7 +137,7 @@ impl Accuracy {
     /// Returns the rate for each of `FEATURES`.
     pub fn rates(&self) -> Vec<f64> {
         let mut rates: Vec<f64> = self.correct.iter().map(|&c| ratio(c, self.frames)).collect();
-        rates.push(ratio(self.correct[RN], self.correct[KEY]));
+        rates.push(ratio(self.correct[FULL], self.correct[KEY]));
         rates.push(ratio(self.offered, self.frames));
         rates.push(ratio(self.now_key, self.frames));
         rates.push(ratio(self.now_rn, self.frames));
@@ -260,8 +260,8 @@ impl Agreement {
     }
 }
 
-/// Agreement rates for each of the first `MATCHED_FEATURES` features and then "rn eq".
-/// Runs saved before "rn eq" was added lack its rate.
+/// Agreement rates for each of the first `MATCHED_FEATURES` features and then "full eq".
+/// Runs saved before "full eq" was added lack its rate.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct AgreementSummary {
     pub analyst_agreement: Vec<f64>,
@@ -365,12 +365,12 @@ mod tests {
 
     #[test]
     fn rn_given_key_counts_only_frames_with_the_right_key() {
-        assert_eq!(rate(&accuracy(), "rn|key"), 0.5);
+        assert_eq!(rate(&accuracy(), "numeral|key"), 0.5);
     }
 
     #[test]
     fn rn_given_key_is_zero_without_a_right_key() {
-        assert_eq!(rate(&Accuracy::default(), "rn|key"), 0.0);
+        assert_eq!(rate(&Accuracy::default(), "numeral|key"), 0.0);
     }
 
     #[test]
@@ -421,12 +421,12 @@ mod tests {
 
     #[test]
     fn rn_now_counts_the_in_the_moment_reading() {
-        assert_eq!(rate(&revised(), "rn now"), 1.0);
+        assert_eq!(rate(&revised(), "full now"), 1.0);
     }
 
     #[test]
     fn rn_ignores_the_in_the_moment_reading() {
-        assert_eq!(rate(&revised(), "rn"), 0.0);
+        assert_eq!(rate(&revised(), "full"), 0.0);
     }
 
     #[test]
@@ -443,14 +443,14 @@ mod tests {
     fn rn_now_requires_the_inversion() {
         let mut accuracy = Accuracy::default();
         accuracy.add_frame(None, &[], Some(&label("C", "G", "B")), &label("C", "G", "G"));
-        assert_eq!(rate(&accuracy, "rn now"), 0.0);
+        assert_eq!(rate(&accuracy, "full now"), 0.0);
     }
 
     #[test]
     fn merge_adds_in_the_moment_counts() {
         let mut merged = revised();
         merged.merge(&accuracy());
-        assert_eq!(rate(&merged, "rn now"), 0.25);
+        assert_eq!(rate(&merged, "full now"), 0.25);
     }
 
     /// One frame where the analysts agree, whose top reading is in another key
@@ -465,12 +465,12 @@ mod tests {
 
     #[test]
     fn the_in_the_moment_reading_is_scored_against_the_consensus() {
-        assert_eq!(consensus().summary().now_consensus_rate.unwrap()[index("rn")], 1.0);
+        assert_eq!(consensus().summary().now_consensus_rate.unwrap()[index("full")], 1.0);
     }
 
     #[test]
     fn the_top_reading_is_scored_apart_from_the_in_the_moment_reading() {
-        assert_eq!(consensus().summary().consensus_rate[index("rn")], 0.0);
+        assert_eq!(consensus().summary().consensus_rate[index("full")], 0.0);
     }
 
     #[test]

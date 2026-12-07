@@ -49,4 +49,4 @@ Each hypothesis holds a reading made of a key, a chord and a function together. 
 
 - **The listener model:** no rule may use music more than two quarter notes ahead.
 - **Rules:** every judgment is made by a cited rule, and every reading keeps its trace.
-- **Measurement:** a change of this kind is judged on the full benchmark suite and on runtime. A Roman numeral is right only when its chord and its key are both right, and the joint search judges the two together, so separating the layers could cost accuracy on full Roman numerals. RN and RN eq are therefore watched closely, and any fall is measured and weighed against what the change gains.
+- **Measurement:** a change of this kind is judged on the full benchmark suite and on runtime. A Roman numeral is right only when its chord and its key are both right, and the joint search judges the two together, so separating the layers could cost accuracy on full Roman numerals. Full and full eq are therefore watched closely, and any fall is measured and weighed against what the change gains.

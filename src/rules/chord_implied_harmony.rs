@@ -44,7 +44,7 @@ const SPAN: Param = Param {
     name: "span",
     default: 2.0,
     unit: "quarter notes",
-    provenance: "measured: r7-monody, round 7, as a look-ahead, on a first form of the rule at weight 0.5 (1 / 1.5 / 2 quarter notes: tune RN +0.12 / +0.14 / +0.16 against round7-base2; 2 was the most the listener could then look ahead)",
+    provenance: "measured: r7-monody, round 7, as a look-ahead, on a first form of the rule at weight 0.5 (1 / 1.5 / 2 quarter notes: tune full +0.12 / +0.14 / +0.16 against round7-base2; 2 was the most the listener could then look ahead)",
 };
 
 const EPSILON: f64 = 1e-6;

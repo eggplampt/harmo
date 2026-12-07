@@ -41,7 +41,7 @@ const WAIVER_TIME: Param = Param {
     name: "waiver_time",
     default: 2.0,
     unit: "quarter notes",
-    provenance: "chosen: 7e35101, round 6, as a look-ahead within the two quarter notes the listener could then hear ahead; measured: 7e35101, round 6 (no waiver: tune RN +0.09 against +0.11 at weight 0.5); measured: sweeps/round7-constants.json, round 7 (0 / 1: tune RN -0.01 / -0.00; kept)",
+    provenance: "chosen: 7e35101, round 6, as a look-ahead within the two quarter notes the listener could then hear ahead; measured: 7e35101, round 6 (no waiver: tune full +0.09 against +0.11 at weight 0.5); measured: sweeps/round7-constants.json, round 7 (0 / 1: tune full -0.01 / -0.00; kept)",
 };
 
 const EPSILON: f64 = 1e-6;

@@ -47,7 +47,7 @@ impl OfferLayer {
     /// The name of what the list compares, as run records store it.
     pub fn feature(self) -> &'static str {
         match self {
-            OfferLayer::Joint => "rn",
+            OfferLayer::Joint => "full",
             layer => layer.name(),
         }
     }

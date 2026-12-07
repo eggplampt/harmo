@@ -64,9 +64,9 @@ pub struct SetRecord {
     pub key_status: Option<KeyStatusCounts>,
 }
 
-/// The column names of the expert-agreement figures: the matched features, then "rn eq".
+/// The column names of the expert-agreement figures: the matched features, then "full eq".
 pub fn agreement_features() -> Vec<&'static str> {
-    FEATURES[..MATCHED_FEATURES].iter().copied().chain(["rn eq"]).collect()
+    FEATURES[..MATCHED_FEATURES].iter().copied().chain(["full eq"]).collect()
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -308,7 +308,7 @@ pub fn print_timing(results: &[PieceResult]) {
 /// but the exact measure does not.
 pub fn print_equivalence_credits(sets: &[SetRecord]) {
     let names: Vec<&str> = EQUIVALENCES.iter().map(|e| e.name()).collect();
-    println!("\n{:<28} {}{:>9}", "rn eq credits (% of frames)", header(&names), "total");
+    println!("\n{:<28} {}{:>9}", "full eq credits (% of frames)", header(&names), "total");
     for set in sets {
         let Some(credits) = &set.equivalence_credits else {
             continue;

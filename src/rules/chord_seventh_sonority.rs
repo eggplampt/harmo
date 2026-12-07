@@ -34,7 +34,7 @@ const SHARE_TARGET: Param = Param {
     name: "share_target",
     default: 0.625,
     unit: "share of the segment",
-    provenance: "measured: sweeps/round7-constants.json and round7-constants-refine.json, round 7 (0.25 / 0.375 / 0.5 / 0.5625 / 0.625 / 0.6875 / 0.75 / 0.875 / 1: tune RN -0.16 / -0.04 / 0 / +0.06 / +0.15 / +0.15 / +0.14 / +0.13 / +0.13; 0.625: +0.15 [+0.09, +0.22], agreement-tune both offered +0.03 [-0.05, +0.11]; taken); 34a3f45, round 2, had found 0.75 and 1.0 costing WTC and keyboard_other up to 2 points",
+    provenance: "measured: sweeps/round7-constants.json and round7-constants-refine.json, round 7 (0.25 / 0.375 / 0.5 / 0.5625 / 0.625 / 0.6875 / 0.75 / 0.875 / 1: tune full -0.16 / -0.04 / 0 / +0.06 / +0.15 / +0.15 / +0.14 / +0.13 / +0.13; 0.625: +0.15 [+0.09, +0.22], agreement-tune both offered +0.03 [-0.05, +0.11]; taken); 34a3f45, round 2, had found 0.75 and 1.0 costing WTC and keyboard_other up to 2 points",
 };
 
 fn seventh_sonority(context: &ChordCloseContext, params: &[f64]) -> f32 {

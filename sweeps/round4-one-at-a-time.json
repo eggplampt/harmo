@@ -4,7 +4,7 @@
   "agreement-tune"
  ],
  "objective_set": "tune",
- "objective_feature": "rn",
+ "objective_feature": "full",
  "one_at_a_time": true,
  "base": {},
  "grid": {

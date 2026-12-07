@@ -1,4 +1,4 @@
-//! The equivalents RN measure: a full Roman numeral match that also accepts the engine's label
+//! The full eq measure: a full Roman numeral match that also accepts the engine's label
 //! when it differs from the expert's only by a notational convention.
 //!
 //! Each equivalence is applied against the expert's label as given,

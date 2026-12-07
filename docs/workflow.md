@@ -38,11 +38,11 @@ Keep a change only if it passes all six checks:
 
 | check | passes when |
 |---|---|
-| **Accuracy** | RN on `tune` improves and its 95% interval excludes zero, or the interval of the layer measure the change targets does. A change aimed at coverage passes instead when coverage at an equal number offered improves with an interval that excludes zero, and neither RN nor RN eq falls |
-| **No corpus harmed** | no corpus loses more than about 1 RN point |
-| **Coverage** | how often both readings are offered where analysts disagree does not fall: keys and chords as offered by layer, and RN as offered in the joint list |
+| **Accuracy** | Full on `tune` improves and its 95% interval excludes zero, or the interval of the layer measure the change targets does. A change aimed at coverage passes instead when coverage at an equal number offered improves with an interval that excludes zero, and neither full nor full eq falls |
+| **No corpus harmed** | no corpus loses more than about 1 full point |
+| **Coverage** | how often both readings are offered where analysts disagree does not fall: keys and chords as offered by layer, and full as offered in the joint list |
 | **Mechanism** | `diagnose` shows most of the gain coming from the targeted error kind |
-| **Not a convention** | where a change is kept for its RN gain, RN eq improves too and its 95% interval excludes zero |
+| **Not a convention** | where a change is kept for its full gain, full eq improves too and its 95% interval excludes zero |
 | **Stability** | settled key changes per bar on `tune` move toward the analysts' rate, or do not move away from it, while the share of frames marked open does not rise by more than its gain in key now |
 
 Record rejected and masked ideas in the commit message or the round report.
@@ -50,16 +50,16 @@ Record rejected and masked ideas in the commit message or the round report.
 **Intervals.** `bench --compare` resamples the pieces of each set with replacement, 1000 times and paired by piece, and prints a 95% interval for every change. This includes the change in coverage for each set with two analyses.
 
 **Coverage.**
-- Judge keys and chords by layer, and RN on the joint list. Keys and chords are offered on their own in coverage by layer (see [Measures](measures.md)), so a rival reading in one layer takes no offered place from the other, and the key and chord lines of `by layer` decide the check. RN coverage is read from the joint list of offered readings. The key and chord columns of the joint list are still reported, but a fall in them alone does not fail a change.
-- Compare each coverage at an equal mean number offered: RN at an equal mean of the joint list, and keys and chords at an equal mean offered in their own layer. On `agreement-tune`, coverage rises several points for each extra reading offered, so otherwise a change could win or lose coverage only by offering more or fewer readings. When the means differ, rerun the side that offers more with a smaller margin (`--offer-margin` for the joint list, `--key-offer-margin` or `--chord-offer-margin` for a layer) until they agree within about 0.02, or interpolate between two such reruns.
+- Judge keys and chords by layer, and full on the joint list. Keys and chords are offered on their own in coverage by layer (see [Measures](measures.md)), so a rival reading in one layer takes no offered place from the other, and the key and chord lines of `by layer` decide the check. Full coverage is read from the joint list of offered readings. The key and chord columns of the joint list are still reported, but a fall in them alone does not fail a change.
+- Compare each coverage at an equal mean number offered: full at an equal mean of the joint list, and keys and chords at an equal mean offered in their own layer. On `agreement-tune`, coverage rises several points for each extra reading offered, so otherwise a change could win or lose coverage only by offering more or fewer readings. When the means differ, rerun the side that offers more with a smaller margin (`--offer-margin` for the joint list, `--key-offer-margin` or `--chord-offer-margin` for a layer) until they agree within about 0.02, or interpolate between two such reruns.
 - The default margins have changed twice: commit dd0b638 lowered them from 4.0 to 1.0, 1.5, 1.0 and 1.0, and commit 0f3e9e0 raised them to 1.75, 2.5, 2.5 and 1.75 (offer, key, chord and numeral). Each change moved every coverage figure and the mean number offered, while the top reading's figures stayed the same. Coverage measured under other margins is comparable only when the new side is rerun at the margins of the time, such as `--offer-margin 4 --key-offer-margin 4 --chord-offer-margin 4 --numeral-offer-margin 4` for runs before dd0b638, or `--offer-margin 1 --key-offer-margin 1.5 --chord-offer-margin 1 --numeral-offer-margin 1` for runs between the two commits.
-- Check keys and chords on their own, because a change can keep RN coverage by offering more keys for the same chord while offering fewer chords, or by offering more chords in one key while offering fewer keys.
+- Check keys and chords on their own, because a change can keep full coverage by offering more keys for the same chord while offering fewer chords, or by offering more chords in one key while offering fewer keys.
 - Coverage counts as fallen only when the 95% interval of its change lies entirely below zero.
-- A change that raises `offered` without raising the mean number offered also counts in its favor, as long as it passes the RN checks.
+- A change that raises `offered` without raising the mean number offered also counts in its favor, as long as it passes the full checks.
 
-**Masked changes.** RN needs the key and the chord both right, so a chord-layer change shows only where the key is right, and a key-layer change only where the chord is right. Judge each change on its own layer's measure as well. A chord-layer change that clearly improves `chord` and `RN|key` but leaves RN flat is recorded as **masked** rather than rejected, and tried again once key accuracy improves.
+**Masked changes.** full needs the key and the chord both right, so a chord-layer change shows only where the key is right, and a key-layer change only where the chord is right. Judge each change on its own layer's measure as well. A chord-layer change that clearly improves `chord` and `numeral|key` but leaves full flat is recorded as **masked** rather than rejected, and tried again once key accuracy improves.
 
-**Conventions.** A change whose RN gain disappears under the equivalents measure was teaching the engine to match a notational convention, such as where a seventh starts or how a pedal's chords are inverted, rather than to hear the music better. Reject it, however large its RN gain. A change that raises RN eq without raising RN fixes readings the experts would accept, and counts in its favor.
+**Conventions.** A change whose full gain disappears under the equivalents measure was teaching the engine to match a notational convention, such as where a seventh starts or how a pedal's chords are inverted, rather than to hear the music better. Reject it, however large its full gain. A change that raises full eq without raising full fixes readings the experts would accept, and counts in its favor.
 
 **Side effects.** A gain that shows up mostly outside the targeted error kind is a side effect. Report it, but do not accept the change as a fix for that kind.
 

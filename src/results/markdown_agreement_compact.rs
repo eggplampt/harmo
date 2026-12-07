@@ -1,4 +1,4 @@
-//! Renders the compact agreement table of a set: key, chord, RN and RN eq,
+//! Renders the compact agreement table of a set: key, chord, full and full eq,
 //! with the keys and chords offered by layer and the numerals offered on the joint list.
 
 use super::markdown_agreement::set_title;
@@ -7,9 +7,9 @@ use crate::bench::layer_coverage::LayerSummary;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::report::SetRecord;
 
-/// The positions in the agreement features of key, chord, RN and RN eq.
+/// The positions in the agreement features of key, chord, full and full eq.
 const COLUMNS: [usize; 4] = [0, 6, 5, 7];
-const HEADER: [&str; 5] = ["", "key", "chord", "RN", "RN eq"];
+const HEADER: [&str; 5] = ["", "key", "chord", "full", "full eq"];
 
 /// Renders the set's compact table under its name, or nothing if it has no pieces with two analyses.
 pub fn render_compact(set: &SetRecord) -> Option<String> {
@@ -36,7 +36,7 @@ fn labelled(label: &str, cells: [String; 4]) -> Vec<String> {
     std::iter::once(label.to_string()).chain(cells).collect()
 }
 
-/// Gives the keys and chords offered by layer, and RN and RN eq offered on the joint list.
+/// Gives the keys and chords offered by layer, and full and full eq offered on the joint list.
 fn both_offered(summary: &AgreementSummary) -> [String; 4] {
     let layer = |i: usize| summary.layers.as_ref().map_or(String::new(), |l| percent(l.coverage[i]));
     let joint = |i: usize| percent(summary.disagreement_coverage[i]);

@@ -92,7 +92,7 @@ fn delays_count_toward_every_threshold_they_meet() {
     delays.add(Some(0.0), 1.0, 4.0);
     delays.add(Some(3.0), 1.0, 4.0);
     delays.add(None, 1.0, 4.0);
-    let summary = delays.summary("rn");
+    let summary = delays.summary("full");
     assert_eq!((summary.within_beat, summary.within_bar), (1.0 / 3.0, 2.0 / 3.0));
 }
 
@@ -102,5 +102,5 @@ fn median_is_taken_over_offered_labels_only() {
     delays.add(Some(0.0), 1.0, 4.0);
     delays.add(Some(2.0), 1.0, 4.0);
     delays.add(None, 1.0, 4.0);
-    assert_eq!(delays.summary("rn").median, Some(1.0));
+    assert_eq!(delays.summary("full").median, Some(1.0));
 }

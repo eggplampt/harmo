@@ -54,7 +54,7 @@ const STRONG_BEAT: Param = Param {
     name: "strong_beat",
     default: 3.0,
     unit: "metric level",
-    provenance: "chosen: 1a69a17, round 4 (as in key.cadential_confirmation); measured: sweeps/round7-constants.json, round 7 (2 / 4: tune RN +0.01 / -0.05; kept)",
+    provenance: "chosen: 1a69a17, round 4 (as in key.cadential_confirmation); measured: sweeps/round7-constants.json, round 7 (2 / 4: tune full +0.01 / -0.05; kept)",
 };
 
 /// The share of the cost charged as a key area opens rather than when it is left.
@@ -63,7 +63,7 @@ const PROVISIONAL_SHARE: Param = Param {
     name: "provisional_share",
     default: 0.5,
     unit: "fraction of the weight",
-    provenance: "measured: 4f824a9, branch key-areas-provisional (no source says when an unconfirmed area should cost; 0 / 0.25 / 0.5 / 0.75 / 1: tune key now +0 / +0.31 / +0.47 / +0.55 / +0.56, RN +0 / -0.01 / -0.01 / -0.08 / -0.14)",
+    provenance: "measured: 4f824a9, branch key-areas-provisional (no source says when an unconfirmed area should cost; 0 / 0.25 / 0.5 / 0.75 / 1: tune key now +0 / +0.31 / +0.47 / +0.55 / +0.56, full +0 / -0.01 / -0.01 / -0.08 / -0.14)",
 };
 
 fn unconfirmed_departure(context: &KeyDepartureContext, params: &[f64]) -> f32 {

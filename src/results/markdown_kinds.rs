@@ -16,8 +16,8 @@ pub fn render_kinds(set: &SetDiagnosis) -> String {
     };
     let rows: Vec<Vec<String>> = set.kinds.iter().map(row).collect();
     format!(
-        "The share is of all the set's frames. **RN eq** is the percentage of the kind's frames that the equivalents measure counts as right. The most common pairs are written expert first, then engine, with the number of frames each; a key is written as M (major) or m (minor) before the numeral.\n\n{}",
-        table(&["kind", "% of frames", "frames", "RN eq", "most common (expert vs engine)"], &rows)
+        "The share is of all the set's frames. **Full eq** is the percentage of the kind's frames that the equivalents measure counts as right. The most common pairs are written expert first, then engine, with the number of frames each; a key is written as M (major) or m (minor) before the numeral.\n\n{}",
+        table(&["kind", "% of frames", "frames", "full eq", "most common (expert vs engine)"], &rows)
     )
 }
 

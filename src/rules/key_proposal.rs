@@ -12,7 +12,7 @@ pub const RULES: &[Rule] = &[Rule {
     summary: "Consider every key on every slice, from B𝄫 to B♯ in both modes, so that the keys \
               available never depend on music not yet heard. Enharmonically equivalent keys are \
               distinct keys, told apart by spelling. Against admitting only the keys a piece spells, \
-              this cost 0.02 RN on tune (commit f8acf4e).",
+              this cost 0.02 full on tune (commit f8acf4e).",
     citations: &[
         Citation {
             source: TEMPERLEY_2001,

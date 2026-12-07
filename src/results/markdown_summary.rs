@@ -6,23 +6,23 @@ use super::markdown_table::{percent, table};
 use super::set_names::{family, row_name};
 use crate::bench::report::{AUGMENTEDNET_REFERENCE, SetRecord};
 
-/// The positions in `FEATURES` of RN and RN eq.
-const RN: usize = 5;
-const RN_EQ: usize = 11;
+/// The positions in `FEATURES` of full and full eq.
+const FULL: usize = 5;
+const FULL_EQ: usize = 11;
 
 const INTRODUCTION: &str = "## Summary
 
 These are the figures by which docs/workflow.md judges a change. Changes against an earlier run, with the largest fall in any corpus, come from `harmo bench --compare RUN.json`, since they need a second run.
 ";
 
-const TUNE_INTRODUCTION: &str = "**RN** is the share of frames on which the top reading's full Roman numeral is the expert's. **RN eq** also counts notational equivalents of the expert's label as right.
+const TUNE_INTRODUCTION: &str = "**Full** is the share of frames on which the top reading, key and Roman numeral together, is the expert's. **Full eq** also counts notational equivalents of the expert's label as right.
 ";
 
-const COVERAGE_INTRODUCTION: &str = "On `agreement-tune`, the share of the frames where the two analysts differ in a layer on which the engine offers both their readings. Keys and chords are offered one layer at a time (by layer); RN is offered as whole readings (the joint list). **Per frame** is the mean number offered in that list.
+const COVERAGE_INTRODUCTION: &str = "On `agreement-tune`, the share of the frames where the two analysts differ in a layer on which the engine offers both their readings. Keys and chords are offered one layer at a time (by layer); full is offered as whole readings (the joint list). **Per frame** is the mean number offered in that list.
 ";
 
 const TEST_INTRODUCTION: &str =
-    "AugmentedNet publishes no RN for MPS or for the test split as a whole, and nothing comparable to RN eq.
+    "AugmentedNet publishes no full-reading figure for MPS or for the test split as a whole, and nothing comparable to full eq.
 ";
 
 pub fn render_summary(sets: &[SetRecord]) -> String {
@@ -36,8 +36,11 @@ pub fn render_summary(sets: &[SetRecord]) -> String {
 }
 
 fn tune_table(sets: &[SetRecord]) -> String {
-    let row = |set: &&SetRecord| vec![row_name(&set.name), rate(set, RN), rate(set, RN_EQ)];
-    table(&["set", "RN", "RN eq"], &named(sets, &["tune"], |s| &s.name).iter().map(row).collect::<Vec<_>>())
+    let row = |set: &&SetRecord| vec![row_name(&set.name), rate(set, FULL), rate(set, FULL_EQ)];
+    table(
+        &["set", "full", "full eq"],
+        &named(sets, &["tune"], |s| &s.name).iter().map(row).collect::<Vec<_>>(),
+    )
 }
 
 fn coverage_body(sets: &[SetRecord]) -> String {
@@ -56,16 +59,16 @@ fn coverage_rows(set: &SetRecord) -> Vec<Vec<String>> {
         let layer = |i: usize, name: &str| row(name, "by layer", layers.coverage[i], layers.mean_offered[i]);
         vec![layer(0, "key"), layer(1, "chord")]
     });
-    rows.push(row("RN", "joint list", agreement.disagreement_coverage[RN], agreement.mean_offered));
+    rows.push(row("full", "joint list", agreement.disagreement_coverage[FULL], agreement.mean_offered));
     rows
 }
 
 fn test_body(sets: &[SetRecord]) -> String {
     let row = |set: &&SetRecord| {
         let reference = AUGMENTEDNET_REFERENCE.iter().find(|(name, _)| *name == set.name);
-        let published = reference.map_or(String::new(), |(_, r)| percent(r[RN]));
-        vec![row_name(&set.name), rate(set, RN), published, rate(set, RN_EQ)]
+        let published = reference.map_or(String::new(), |(_, r)| percent(r[FULL]));
+        vec![row_name(&set.name), rate(set, FULL), published, rate(set, FULL_EQ)]
     };
     let rows: Vec<Vec<String>> = family(sets, "anet-test", |s| &s.name).iter().map(row).collect();
-    format!("{TEST_INTRODUCTION}\n{}", table(&["corpus", "RN", "AugmentedNet's RN", "RN eq"], &rows))
+    format!("{TEST_INTRODUCTION}\n{}", table(&["corpus", "full", "AugmentedNet's full", "full eq"], &rows))
 }

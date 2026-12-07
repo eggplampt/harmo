@@ -21,7 +21,7 @@ const SETTING_NAMES: [(&str, &str); 11] = [
     ("chord_offer_margin", "chord offer margin"),
     ("numeral_offer_margin", "numeral offer margin"),
     ("interpretive_margin", "interpretive margin"),
-    ("timing_tolerance", "RN eq timing tolerance in quarter notes"),
+    ("timing_tolerance", "full eq timing tolerance in quarter notes"),
 ];
 
 pub fn render_header(header: &RunHeader) -> String {

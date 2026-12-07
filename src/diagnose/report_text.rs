@@ -29,7 +29,7 @@ pub fn print_report(sets: &[SetDiagnosis]) {
 fn print_overview(sets: &[SetDiagnosis]) {
     println!("\nframes lost, by group (% of frames)");
     let columns: String = GROUPS.iter().map(|(_, short)| format!("{short:>7}")).collect();
-    println!("{:<28} {:>8} {:>6} {:>6}{columns}", "set", "frames", "rn", "rn eq");
+    println!("{:<28} {:>8} {:>6} {:>6}{columns}", "set", "frames", "full", "full eq");
     for set in sets {
         let shares: String =
             GROUPS.iter().map(|(group, _)| format!("{:>7.1}", group_share(set, group))).collect();
@@ -52,7 +52,7 @@ fn print_overview(sets: &[SetDiagnosis]) {
 }
 
 fn print_credits(sets: &[SetDiagnosis]) {
-    println!("\nframes that rn eq credits and rn does not, by equivalence (% of frames)");
+    println!("\nframes that full eq credits and rn does not, by equivalence (% of frames)");
     let columns: String = EQUIVALENCES.iter().map(|e| format!("{:>9}", e.name())).collect();
     println!("{:<28}{columns}", "set");
     for set in sets {
@@ -82,7 +82,7 @@ fn print_key_dependence(sets: &[SetDiagnosis]) {
 
 fn print_monophony(sets: &[SetDiagnosis]) {
     println!("\nframes where one pitch class sounds alone (% of those frames; kinds: % of all frames)");
-    println!("{:<28} {:>8} {:>6} {:>6} {:>6}  largest kinds", "set", "frames", "share", "rn", "rn eq");
+    println!("{:<28} {:>8} {:>6} {:>6} {:>6}  largest kinds", "set", "frames", "share", "full", "full eq");
     for set in sets {
         let mono = &set.monophony;
         let mut kinds: Vec<(&String, &u64)> = mono.kinds.iter().collect();

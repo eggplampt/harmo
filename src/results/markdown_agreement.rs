@@ -18,12 +18,12 @@ These sets include pieces with two expert analyses. `agreement` holds the 150 Wh
 
 Each row is a percentage of frames.
 - **Where the analysts agree,** the target is for the top reading to match them as often as a third expert would. If each expert matched an ideal analysis at rate *p*, two experts would agree at about *p*², and a third would match their consensus at about *p*, so the target is the square root of the analysts' agreement rate.
-- **The reading held at the moment** is the one behind **key now** and **RN now**: the reading that the best hypothesis of the beam two quarter notes later gives the moment. The top reading is traced back from the end of the piece, so it may have been revised since; the target applies to it.
+- **The reading held at the moment** is the one behind **key now** and **full now**: the reading that the best hypothesis of the beam two quarter notes later gives the moment. The top reading is traced back from the end of the piece, so it may have been revised since; the target applies to it.
 - **Where they disagree,** the measure is how often both readings are among those the engine offers. How often the top reading matches either analyst is given beside it.
-- **Offered by layer** lists keys and chords offered on their own rather than as parts of whole readings. A key's or chord's **shortfall** is the best score in the beam two quarter notes later minus the best score of a hypothesis holding it. Up to four keys and, separately, up to four chords are offered, those whose shortfall is within the key or chord offer margin, smallest first. A chord here is its root, quality and inversion, as in the chord column. The RN row pairs each offered key with each offered chord and offers up to four of these numerals, ranked by the sum of the two shortfalls, each with the tonicization of the best hypothesis holding that key and chord. Both offered is a share of the frames where the analysts differ in that layer, and **per frame** is how many keys, chords or numerals are offered on average.
-- **RN eq** counts two labels that are notational equivalents of each other as the same, for the analysts as for the engine. Its rows for where the analysts agree and disagree therefore cover different frames from the RN column's: analysts whose labels are equivalents count as agreeing.
+- **Offered by layer** lists keys and chords offered on their own rather than as parts of whole readings. A key's or chord's **shortfall** is the best score in the beam two quarter notes later minus the best score of a hypothesis holding it. Up to four keys and, separately, up to four chords are offered, those whose shortfall is within the key or chord offer margin, smallest first. A chord here is its root, quality and inversion, as in the chord column. The full row pairs each offered key with each offered chord and offers up to four of these numerals, ranked by the sum of the two shortfalls, each with the tonicization of the best hypothesis holding that key and chord. Both offered is a share of the frames where the analysts differ in that layer, and **per frame** is how many keys, chords or numerals are offered on average.
+- **Full eq** counts two labels that are notational equivalents of each other as the same, for the analysts as for the engine. Its rows for where the analysts agree and disagree therefore cover different frames from the full column's: analysts whose labels are equivalents count as agreeing.
 
-`agreement` and `agreement-tune` have the full tables, in which **both readings are among those offered** uses the joint list of whole readings in every column. Every other set has one compact table, whose **both offered** row takes keys and chords from the lists offered by layer, and RN and RN eq from the joint list; its **per frame** row gives the mean number offered in those same lists.
+`agreement` and `agreement-tune` have the full tables, in which **both readings are among those offered** uses the joint list of whole readings in every column. Every other set has one compact table, whose **both offered** row takes keys and chords from the lists offered by layer, and full and full eq from the joint list; its **per frame** row gives the mean number offered in those same lists.
 ";
 
 pub fn render_agreement(sets: &[SetRecord]) -> String {
@@ -61,7 +61,7 @@ fn layer_table(summary: &AgreementSummary) -> Option<String> {
         .enumerate()
         .map(|(layer, name)| {
             vec![
-                if *name == "rn" { "RN".to_string() } else { name.to_string() },
+                if *name == "full" { "full".to_string() } else { name.to_string() },
                 percent(now.coverage[layer]),
                 count(now.mean_offered[layer]),
             ]
@@ -87,8 +87,8 @@ fn agreement_table(summary: &AgreementSummary) -> String {
         std::iter::once(name.to_string()).chain(values.iter().map(|v| percent(*v))).collect()
     };
     let capitalized = |h: &'static str| match h {
-        "rn" => "RN",
-        "rn eq" => "RN eq",
+        "full" => "full",
+        "full eq" => "full eq",
         _ => h,
     };
     let header: Vec<&str> =

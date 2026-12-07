@@ -34,7 +34,7 @@ const BEAT_LEVEL: Param = Param {
     name: "beat_level",
     default: 2.0,
     unit: "metric level",
-    provenance: "measured: 9d7b407, round 2 (beat: tune RN +0.67; beat subdivision: -0.0, TAVERN -1.9; half bar: +0.2); measured: sweeps/round7-constants.json, round 7 (1 / 3: tune RN -0.48 / -0.13; kept)",
+    provenance: "measured: 9d7b407, round 2 (beat: tune full +0.67; beat subdivision: -0.0, TAVERN -1.9; half bar: +0.2); measured: sweeps/round7-constants.json, round 7 (1 / 3: tune full -0.48 / -0.13; kept)",
 };
 /// The largest upward leap that still counts as the same bass voice.
 const BASS_REGISTER: Param = Param {
@@ -42,7 +42,7 @@ const BASS_REGISTER: Param = Param {
     name: "bass_register",
     default: 12.0,
     unit: "semitones",
-    provenance: "chosen: 9d7b407, round 2 (an octave, after Kostka, Payne and Almen 2023, p. 134: the real bass depends on register); measured: sweeps/round7-constants.json, round 7 (7 / 9 / 19 / 24: tune RN -0.02 / -0.01 / -0.10 / -0.12; kept)",
+    provenance: "chosen: 9d7b407, round 2 (an octave, after Kostka, Payne and Almen 2023, p. 134: the real bass depends on register); measured: sweeps/round7-constants.json, round 7 (7 / 9 / 19 / 24: tune full -0.02 / -0.01 / -0.10 / -0.12; kept)",
 };
 
 /// Returns minus the number of bass changes inside the segment.

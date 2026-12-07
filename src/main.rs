@@ -34,7 +34,7 @@ common options: --data DIR (default: data) --beam N --chord-hypotheses N --candi
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)
-  --timing-tolerance QUARTERS (how far the equivalents RN measure looks for a shifted label)
+  --timing-tolerance QUARTERS (how far the full eq measure looks for a shifted label)
   --weights FILE, --params FILE: JSON objects of rule weights by rule id and of rule
     parameters by <rule id>.<parameter name> (listed by harmo rules)
 set aliases: test (AugmentedNet test split), dev (AugmentedNet validation split),

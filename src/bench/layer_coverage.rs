@@ -7,7 +7,7 @@ use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
 /// The layers, in the order of every array below: key, chord, and Roman numeral.
-pub const LAYERS: [&str; 3] = ["key", "chord", "rn"];
+pub const LAYERS: [&str; 3] = ["key", "chord", "full"];
 
 /// For each of `LAYERS`, the index of the matching agreement feature.
 pub const LAYER_FEATURES: [usize; 3] = [0, 6, 5];

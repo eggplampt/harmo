@@ -1,5 +1,5 @@
 //! Renders the further measures of the test split and of `tune`:
-//! the chord, RN given key, the offered readings and the readings held at the moment.
+//! the chord, numeral given key, the offered readings and the readings held at the moment.
 
 use super::markdown_accuracy::rate;
 use super::markdown_blocks::subsection;
@@ -10,21 +10,21 @@ use crate::bench::report::SetRecord;
 const HEADER: [&str; 10] = [
     "corpus",
     "chord",
-    "RN given key",
+    "numeral given key",
     "offered",
     "per frame",
     "key now",
-    "RN now",
-    "RN eq now",
+    "full now",
+    "full eq now",
     "pieces",
     "frames",
 ];
 
 const INTRODUCTION: &str = "AugmentedNet publishes nothing comparable to these.
 - **Chord:** the expert's root, quality and inversion, whatever the key.
-- **RN given key:** RN, counting only the frames where the key is right.
-- **Offered:** the expert's RN is among the readings the engine offers. **Per frame** is how many it offers on average.
-- **Key now, RN now:** key and RN for the reading the engine holds two quarter notes after each moment, rather than after hearing the whole piece. The gap between RN and RN now shows how much the engine relies on later music to revise earlier labels. **RN eq now** is RN now with notational equivalents counted as right.
+- **Numeral given key:** full, counting only the frames where the key is right, so it measures the Roman numeral alone.
+- **Offered:** the expert's full is among the readings the engine offers. **Per frame** is how many it offers on average.
+- **Key now, full now:** key and full for the reading the engine holds two quarter notes after each moment, rather than after hearing the whole piece. The gap between full and full now shows how much the engine relies on later music to revise earlier labels. **Full eq now** is full now with notational equivalents counted as right.
 ";
 
 pub fn render_further(test: &[&SetRecord], tune: &[&SetRecord]) -> String {

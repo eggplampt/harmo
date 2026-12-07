@@ -1,7 +1,7 @@
 {
   "sets": ["dev"],
   "objective_set": "anet-validation",
-  "objective_feature": "rn",
+  "objective_feature": "full",
   "base": {},
   "grid": {
     "key.modulation": [1, 2, 4, 8, 16],

@@ -105,7 +105,7 @@ mod tests {
         SweepSpec {
             sets: vec![],
             objective_set: "all".into(),
-            objective_feature: "rn".into(),
+            objective_feature: "full".into(),
             base: BTreeMap::new(),
             grid,
             one_at_a_time,

@@ -102,7 +102,7 @@ fn calibration() -> Calibration {
 
 fn delays() -> DelaySummary {
     DelaySummary {
-        layer: "rn".into(),
+        layer: "full".into(),
         labels: 10,
         median: Some(0.5),
         within_beat: 0.6,
@@ -231,7 +231,8 @@ fn notes_the_corrected_labels_under_the_test_table() {
 
 #[test]
 fn gives_the_figures_on_uncorrected_labels() {
-    let table = "--no-corrections`.\n\n| corpus | key | degree | quality | inversion | root | RN | RN eq |";
+    let table =
+        "--no-corrections`.\n\n| corpus | key | degree | quality | inversion | root | full | full eq |";
     assert!(document_with_comparisons().contains(table));
 }
 
@@ -278,7 +279,7 @@ fn gives_the_share_of_frames_each_equivalence_credits() {
 
 #[test]
 fn heads_the_agreement_table_with_the_equivalents_column() {
-    assert!(document().contains("| inversion | root | RN | chord | RN eq |"));
+    assert!(document().contains("| inversion | root | full | chord | full eq |"));
 }
 
 #[test]
@@ -380,7 +381,7 @@ fn section(header: &str) -> String {
 fn summarizes_rn_and_rn_eq_on_tune() {
     assert!(
         section("## Summary")
-            .contains("| set | RN | RN eq |\n|---|---:|---:|\n| all of tune | 50.0 | 50.0 |")
+            .contains("| set | full | full eq |\n|---|---:|---:|\n| all of tune | 50.0 | 50.0 |")
     );
 }
 
@@ -391,7 +392,7 @@ fn summarizes_the_keys_offered_by_layer() {
 
 #[test]
 fn summarizes_the_numerals_offered_on_the_joint_list() {
-    assert!(section("## Summary").contains("| RN | joint list | 90.0 | 3.00 |"));
+    assert!(section("## Summary").contains("| full | joint list | 90.0 | 3.00 |"));
 }
 
 #[test]

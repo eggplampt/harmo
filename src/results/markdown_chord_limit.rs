@@ -13,23 +13,23 @@ const SETS: [&str; 3] = ["anet-test", "tune", "agreement-tune"];
 const HEADER: [&str; 11] = [
     "set",
     "limit",
-    "RN",
-    "RN eq",
+    "full",
+    "full eq",
     "key",
     "chord",
     "key offered",
     "chord offered",
-    "RN offered",
+    "full offered",
     "chord hypotheses",
     "search",
 ];
 
-/// The positions in `FEATURES` of RN, RN eq, key and chord.
+/// The positions in `FEATURES` of full, full eq, key and chord.
 const TOP_READING_FEATURES: [usize; 4] = [5, 11, 0, 6];
 
 const INTRODUCTION: &str = "After each slice the beam keeps at most the number of chord hypotheses given with the search settings, ranked by the best hypothesis that reads each one. A chord hypothesis below that rank is dropped with every hypothesis that reads it, even when the beam has room for them. `harmo results` always evaluates the sets a second time with no such limit (`--chord-hypotheses 0`) to write this table. In each pair of rows, the row with no limit shows the readings that the limit costs, and the search column shows the time that it saves. The limit also leaves the beam's room to readings of the chord hypotheses it keeps, often the same chords in other keys, so removing it can lower the key figures.
-- **RN, RN eq, key, chord:** the engine's top reading, as in the accuracy tables.
-- **Key offered, chord offered:** keys and chords offered one layer at a time, as in the agreement section: the share of frames where the two analysts disagree on which both their readings are offered, with the mean number offered per frame in brackets. **RN offered** is the same for whole readings offered from the beam.
+- **Full, full eq, key, chord:** the engine's top reading, as in the accuracy tables.
+- **Key offered, chord offered:** keys and chords offered one layer at a time, as in the agreement section: the share of frames where the two analysts disagree on which both their readings are offered, with the mean number offered per frame in brackets. **Full offered** is the same for whole readings offered from the beam.
 - **Chord hypotheses:** the mean number of chord hypotheses kept after each slice.
 - **Search:** the search's CPU seconds, summed over the set's pieces.
 ";
@@ -56,7 +56,7 @@ fn row((accuracy, runtimes): (&[SetRecord], &[SetRuntime]), set: &str, limit: &s
     Some(cells)
 }
 
-/// Formats the key, chord and RN coverage where the analysts disagree, each with the mean offered.
+/// Formats the key, chord and full coverage where the analysts disagree, each with the mean offered.
 fn coverage(record: &SetRecord) -> [String; 3] {
     let Some(agreement) = &record.agreement else {
         return Default::default();

@@ -17,7 +17,7 @@ The sources agree that the distinction is not always clear:
 
 **The changes happen between near-tied keys.**
 - **The rival is close.** At a change of best hypothesis, the old key's best hypothesis lies at most 0.25 below the new leader in half the changes, and at most 0.5 in 72%. 93% of all changes of the key held fall on a frame where the best hypothesis holding another key lies within 1.0 of the best.
-- **The changes are informative on balance.** A change of best hypothesis moves to the analyst's key 51% of the time and away from it 28%. Charging a new key area more while it is unconfirmed (`key.unconfirmed_departure`'s provisional share at 1, 2 and 3) cut the changes to 0.21, 0.18 and 0.17 per bar but lost RN (-0.23, -0.43, -0.88) and, beyond 1, key now. Changing `key.modulation` to 1.25 or 0.75, or scoring an applied chord's measure fully against the key it tonicizes, lost RN or key too (see the table in the report of this round).
+- **The changes are informative on balance.** A change of best hypothesis moves to the analyst's key 51% of the time and away from it 28%. Charging a new key area more while it is unconfirmed (`key.unconfirmed_departure`'s provisional share at 1, 2 and 3) cut the changes to 0.21, 0.18 and 0.17 per bar but lost full (-0.23, -0.43, -0.88) and, beyond 1, key now. Changing `key.modulation` to 1.25 or 0.75, or scoring an applied chord's measure fully against the key it tonicizes, lost full or key too (see the table in the report of this round).
 
 **The gap to the rival key is calibrated.** By the gap between the best hypothesis and the best one holding another key, the key held at the moment is the analyst's:
 
@@ -60,7 +60,7 @@ In the last kind, the fixed per-chord terms cancel: `function.diatonic_preferenc
 - **where the open frames fall** on sets with two analyses: the share open where the analysts' keys differ, by class, and where they agree;
 - **settled key changes per bar,** counted between settled frames only, beside the analyst's, the key held at every moment and the top reading.
 
-Step 4 of [workflow.md](../workflow.md) now judges a change by settled key changes, the key changes counted between moments not marked open, against the analysts' rate, alongside RN.
+Step 4 of [workflow.md](../workflow.md) now judges a change by settled key changes, the key changes counted between moments not marked open, against the analysts' rate, alongside full.
 
 ## Open questions
 

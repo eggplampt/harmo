@@ -28,7 +28,7 @@ These figures come from `diagnose` on `tune` and `agreement-tune`. Every frame t
 - **Disagreement** frames are those where a piece's analysts differ. They are set apart here and broken down further below.
 ";
 
-const GROUPS_INTRODUCTION: &str = "Each figure is the percentage of the set's frames lost to that group of errors. RN is the share right, so a row adds up to 100 without the RN eq column, which is the share right under the equivalents measure.
+const GROUPS_INTRODUCTION: &str = "Each figure is the percentage of the set's frames lost to that group of errors. Full is the share right, so a row adds up to 100 without the full eq column, which is the share right under the equivalents measure.
 ";
 
 pub fn render_errors(sets: &[SetDiagnosis]) -> String {
@@ -54,7 +54,7 @@ pub(super) fn ordered(sets: &[SetDiagnosis]) -> Vec<&SetDiagnosis> {
 }
 
 fn groups_table(sets: &[&SetDiagnosis]) -> String {
-    let mut header = vec!["set", "frames", "RN", "RN eq"];
+    let mut header = vec!["set", "frames", "full", "full eq"];
     header.extend(GROUPS);
     let row = |set: &&SetDiagnosis| {
         let frames = |group: &str| set.groups.iter().find(|(g, _)| g == group).map_or(0, |(_, f)| *f);

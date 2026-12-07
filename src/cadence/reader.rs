@@ -14,7 +14,7 @@ use crate::theory::key::Key;
 const GOAL_BARS: usize = 2;
 
 /// Returns the cadences in the readings held at each moment: at each slice, the reading of the best
-/// hypothesis of the beam `lag` quarter notes later, as the benchmark reads key now and RN now.
+/// hypothesis of the beam `lag` quarter notes later, as the benchmark reads key now and full now.
 pub fn cadences_now(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cadence> {
     let at_slice = |at: usize| {
         let best = analysis.layers.key.ranking(lagged_slice(slices, at, lag))?.first()?;

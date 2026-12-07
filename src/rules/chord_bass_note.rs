@@ -42,7 +42,7 @@ const ACCENT_LEVEL: Param = Param {
     unit: "metric level",
     provenance: "measured: 4840b86, round 3 (downbeats against downbeats and mid-measure beats: keyboard \
                  other -3.2); measured: round 7 against round7-base2, see the commit adding this rule (3 / 2 / 1 / segment openings only: \
-                 tune RN +0.01 / +0.01 / -0.26 / -0.03, inversion +0.02 / -0.04 / -0.42 / -0.04; kept)",
+                 tune full +0.01 / +0.01 / -0.26 / -0.03, inversion +0.02 / -0.04 / -0.42 / -0.04; kept)",
 };
 /// The largest distance, in semitones, at which an accented root above the lowest fifth holds the bass.
 const ROOT_REGISTER: Param = Param {
@@ -51,8 +51,8 @@ const ROOT_REGISTER: Param = Param {
     default: 12.0,
     unit: "semitones",
     provenance: "chosen: 4840b86, round 3 (an octave, after Kostka, Payne and Almen 2023, p. 134: the real \
-                 bass depends on register); measured: round 7 against round7-base2, see the commit adding this rule (7 / 24: tune RN +0.00 \
-                 / +0.05 [-0.00, +0.12], inversion +0.00 / +0.10; no exception: RN -0.44, inversion -0.77; kept)",
+                 bass depends on register); measured: round 7 against round7-base2, see the commit adding this rule (7 / 24: tune full +0.00 \
+                 / +0.05 [-0.00, +0.12], inversion +0.00 / +0.10; no exception: full -0.44, inversion -0.77; kept)",
 };
 /// The chord member index of the root and of the fifth.
 const ROOT: usize = 0;

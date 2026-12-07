@@ -21,7 +21,7 @@ pub fn print_detail(set: &SetDiagnosis) {
         percent(set.correct, set.frames)
     );
     println!(
-        "\nerror kinds, ranked by frames lost ({:>5} = % of all frames, {:>5} = % of the kind that rn eq credits)",
+        "\nerror kinds, ranked by frames lost ({:>5} = % of all frames, {:>5} = % of the kind that full eq credits)",
         "%", "eq"
     );
     for (name, kind) in &set.kinds {
