@@ -82,12 +82,7 @@ fn main() {
 
 fn bench(args: &Args) -> Result<(), String> {
     let sets = expand_sets(&args.values("set"), &["test"]);
-    let mut catalog = default_rules();
-    if let Some(mode) = args.value("oracle") {
-        let _ = harmo::bench::oracle::MODE.set(mode.to_string());
-        catalog.extend_from_slice(harmo::bench::oracle::RULES);
-    }
-    let rules = RuleSet::new(catalog, &load_overrides(args)?)?;
+    let rules = RuleSet::new(catalog_with_oracle(args), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
     let started = Instant::now();
@@ -133,6 +128,16 @@ fn bench(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
+/// Returns the default rules, with the oracle probe added when `--oracle MODE` is given.
+fn catalog_with_oracle(args: &Args) -> Vec<harmo::engine::rule::Rule> {
+    let mut catalog = default_rules();
+    if let Some(mode) = args.value("oracle") {
+        let _ = harmo::bench::oracle::MODE.set(mode.to_string());
+        catalog.extend_from_slice(harmo::bench::oracle::RULES);
+    }
+    catalog
+}
+
 fn probe_oracle(args: &Args) -> Result<(), String> {
     let sets = expand_sets(&args.values("set"), &["tune"]);
     let base = RuleSet::new(default_rules(), &Default::default())?;
@@ -142,7 +147,7 @@ fn probe_oracle(args: &Args) -> Result<(), String> {
     let probe = RuleSet::new(catalog, &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
-    let tally = harmo::bench::oracle::retrospection(&pieces, (&base, &probe), &config);
+    let tally = harmo::bench::oracle_retrospection::retrospection(&pieces, (&base, &probe), &config);
     println!("{}", serde_json::to_string_pretty(&tally).map_err(|e| e.to_string())?);
     Ok(())
 }
@@ -160,7 +165,7 @@ fn probe_evidence(args: &Args) -> Result<(), String> {
 
 fn diagnose(args: &Args) -> Result<(), String> {
     let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let rules = RuleSet::new(catalog_with_oracle(args), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
     let diagnoses = diagnosis::diagnose_pieces(&pieces, &rules, &config);
