@@ -3,7 +3,7 @@
 
 use super::sources::KOSTKA_PAYNE_ALMEN_2023;
 use crate::engine::bass::{Bass, BassNote};
-use crate::engine::chord_hooks::ChordHook;
+use crate::engine::chord_hooks::{ChordHook, RivalKind};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 
 pub const RULES: &[Rule] = &[Rule {
@@ -28,7 +28,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     default_weight: 1.0,
-    params: &[OPENING_RIVAL, LOWEST_RIVAL],
+    params: &[OPENING_RIVAL, LOWEST_RIVAL, KIND],
     hooks: &[Hook::Chord(ChordHook::BassRival(hear_rivals))],
 }];
 
@@ -51,6 +51,18 @@ const LOWEST_RIVAL: Param = Param {
                  the opening rival alone gives the rest of the gain; off)",
 };
 
+/// Where the hypotheses that read a segment following a rival are held: 0 in the beam,
+/// as rival readings, or 1 beside it, at another level of detail.
+const KIND: Param = Param {
+    index: 2,
+    name: "kind",
+    default: 0.0,
+    unit: "switch",
+    provenance: "measured: round 16, held beside the beam the top reading stays the same (tune full +0.01 \
+                 [-0.02,+0.05]), and with 16 hypotheses held there agreement-tune chords offered by layer \
+                 fall 0.73 [-1.72,+0.18] at about an equal number offered; in the beam",
+};
+
 /// The index of each rival in the bass evidence.
 const OPENING: usize = 0;
 const LOWEST: usize = 1;
@@ -64,6 +76,7 @@ fn hear_rivals(mut bass: Bass, note: &BassNote, params: &[f64]) -> Bass {
     }
     bass.rivals[OPENING] = bass.opening.filter(|_| OPENING_RIVAL.read(params) != 0.0);
     bass.rivals[LOWEST] = bass.lowest.filter(|_| LOWEST_RIVAL.read(params) != 0.0);
+    bass.rival_kind = RivalKind::from_param(KIND.read(params));
     if bass.follows > 0 {
         bass.note = bass.rivals[bass.follows as usize - 1];
     }
@@ -91,7 +104,7 @@ mod tests {
             unreachable!()
         };
         let start = Bass { follows, ..Bass::default() };
-        let own = [1.0, 1.0];
+        let own = [1.0, 1.0, 0.0];
         notes.iter().fold(start, |bass, n| hear_rivals(bass_note(bass, n, &params), n, &own))
     }
 
@@ -116,7 +129,7 @@ mod tests {
         let start = note(52, "E", true);
         let bass =
             bass_note(Bass::default(), &start, &crate::rules::chord_bass_note::RULES[0].default_params());
-        assert_eq!(hear_rivals(bass, &start, &[0.0, 1.0]).rivals[OPENING], None);
+        assert_eq!(hear_rivals(bass, &start, &[0.0, 1.0, 0.0]).rivals[OPENING], None);
     }
 
     #[test]
@@ -124,6 +137,18 @@ mod tests {
         let start = Bass { lowest: Some((43, tpc_from_name("G").unwrap())), ..Bass::default() };
         let bass = hear_rivals(start, &note(48, "C", true), &RULES[0].default_params());
         assert_eq!(bass.rivals[LOWEST], None);
+    }
+
+    #[test]
+    fn the_rivals_are_readings_by_default() {
+        let bass = hear_rivals(Bass::default(), &note(48, "C", true), &RULES[0].default_params());
+        assert_eq!(bass.rival_kind, RivalKind::Reading);
+    }
+
+    #[test]
+    fn the_kind_parameter_holds_the_rivals_at_another_level_of_detail() {
+        let bass = hear_rivals(Bass::default(), &note(48, "C", true), &[1.0, 0.0, 1.0]);
+        assert_eq!(bass.rival_kind, RivalKind::Detail);
     }
 
     #[test]

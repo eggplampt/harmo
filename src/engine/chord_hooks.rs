@@ -33,6 +33,7 @@ pub enum ChordHook {
     /// Hears rival bass notes for a segment, after the bass hooks have heard the same chord tone.
     /// The engine opens a rival as its own chord hypothesis once it differs from the bass,
     /// scored below the one that follows the bass by the hook's weight.
+    /// The hypotheses that read the rival are held at the level its kind gives (`Bass::rival_kind`).
     BassRival(BassFn),
     /// Names rival chords for the same music.
     /// When the hook puts the last segment of the hypothesis that a new segment opens after in a group,
@@ -98,16 +99,24 @@ pub struct Rival {
 }
 
 /// How the members of a rival group relate, which decides where a segment opened after the rival is kept.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum RivalKind {
     /// The members are rival readings of the same music, such as a triad and its seventh chord.
     /// A segment opened after the rival competes for the beam like any other.
+    #[default]
     Reading,
     /// The members hear the music at two levels of detail, such as a brief chord heard as a harmony
     /// of its own or as part of a longer one.
     /// A segment opened after the rival begins a hypothesis at the other level of detail,
     /// kept beside the beam rather than in it (see `search::DetailConfig`).
     Detail,
+}
+
+impl RivalKind {
+    /// Reads the kind from a rule parameter: 0 for `Reading`, any other value for `Detail`.
+    pub fn from_param(value: f64) -> RivalKind {
+        if value == 0.0 { RivalKind::Reading } else { RivalKind::Detail }
+    }
 }
 
 impl Rival {

@@ -5,7 +5,7 @@ use super::exits::{Exits, Predecessor, best_of};
 use super::moment::Moment;
 use super::proposals::{LayerScores, Opening};
 use super::ruleset::RuleSet;
-use super::search::Config;
+use super::search::{Config, DetailConfig};
 use std::ops::Range;
 
 /// Where a hypothesis is held: in the beam, or beside it at another level of detail
@@ -76,7 +76,7 @@ impl Exits {
             let Some(best_rival) = *best_rival else {
                 continue;
             };
-            let Some(rival_level) = rival_level(best_rival.kind, level, config) else {
+            let Some(rival_level) = rival_level(best_rival.kind, level, &config.detail) else {
                 continue;
             };
             let rival = |i: usize| self.rivals_of(scored[i].exit)[rule];
@@ -119,14 +119,15 @@ impl Exits {
     }
 }
 
-/// Returns the level at which a segment opened after a rival of the given kind is held,
-/// when the best parent is held at `level`, or `None` if no segment opens after the rival.
-fn rival_level(kind: RivalKind, level: Level, config: &Config) -> Option<Level> {
-    let holds_detail = config.detail.width > 0;
+/// Returns the level at which a hypothesis that follows a rival of the given kind is held,
+/// when the hypothesis it opens after or extends is held at `level`,
+/// or `None` if no hypothesis follows the rival.
+pub fn rival_level(kind: RivalKind, level: Level, detail: &DetailConfig) -> Option<Level> {
+    let holds_detail = detail.width > 0;
     match (kind, level) {
         (RivalKind::Reading, _) => Some(level),
         (RivalKind::Detail, _) if !holds_detail => Some(level),
         (RivalKind::Detail, Level::Beam) => Some(Level::Detail),
-        (RivalKind::Detail, Level::Detail) => config.detail.nested.then_some(Level::Detail),
+        (RivalKind::Detail, Level::Detail) => detail.nested.then_some(Level::Detail),
     }
 }

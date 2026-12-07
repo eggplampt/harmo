@@ -6,6 +6,7 @@
 //! engine opens each rival as a separate hearing of the chords once it differs from the bass,
 //! scored below the hearing that follows the bass by the weight of the rule that hears the rival.
 
+use super::chord_hooks::RivalKind;
 use crate::pitch::Tpc;
 
 /// The most rival bass notes the rules may hear for one segment.
@@ -33,6 +34,9 @@ pub struct Bass {
     /// How much a hypothesis loses by following a rival rather than the bass:
     /// the weight of the rule that hears the rivals.
     pub rival_cost: f32,
+    /// How the rivals relate to the bass, which decides where the hypotheses that read a segment
+    /// following a rival are held: in the beam, or beside it at another level of detail.
+    pub rival_kind: RivalKind,
 }
 
 /// A chord tone sounding in a slice, with where it falls.
