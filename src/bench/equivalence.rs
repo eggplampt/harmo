@@ -21,9 +21,11 @@ use serde::Serialize;
 pub enum Credit {
     Exact,
     /// The expert labels a triad and then its seventh chord, or the reverse,
-    /// and the engine gives either label anywhere in the pair.
-    /// Whether a seventh that enters partway through a chord makes a new chord is a matter
-    /// of analytical judgment (Kostka, Payne and Almén 2023, ch. 15).
+    /// and the engine gives either label anywhere in the pair;
+    /// or the chord's seventh sounds in only part of one expert label,
+    /// and the engine gives the triad or the seventh chord anywhere in it.
+    /// A seventh that occupies only part of a chord may be labeled as a seventh
+    /// or as a nonchord tone (Kostka, Payne and Almén 2023, pp. 219, 247).
     Seventh,
     /// The expert relabels one chord with another inversion as its bass moves, such as I6 then I,
     /// and the engine gives either label anywhere over the pair. The two labels name the same chord.
@@ -34,8 +36,9 @@ pub enum Credit {
     /// A dominant seventh without its root against the leading-tone chord (Burstein
     /// and Straus 2016, ch. 13; Kostka, Payne and Almén 2023, ch. 7).
     Rootless,
-    /// Over a held bass, the chord above it regardless of inversion,
-    /// or the chord the bass belongs to (Kostka, Payne and Almén 2023, ch. 13).
+    /// Over a pedal, the chord above it regardless of inversion,
+    /// or the chord the bass belongs to; over any held bass,
+    /// the expert's root-position chord named over that bass (Kostka, Payne and Almén 2023, ch. 13).
     Pedal,
     /// The expert's label, or an equivalent of it, a little earlier or later.
     /// No source gives the tolerance; it is a measurement convention.
@@ -92,6 +95,8 @@ pub struct ExpertEquivalents {
     partners: Vec<[Option<Label>; 2]>,
     /// For each run, the labels of the neighboring runs that name the same chord in another inversion.
     inversions: Vec<[Option<Label>; 2]>,
+    /// For each run, the pitch classes that sound somewhere in it and those that sound throughout.
+    run_sounds: Vec<RunSounds>,
     /// For each frame, the index into `pedals` of the pedal it lies over, if any.
     pedal_of: Vec<u32>,
     pedals: Vec<Pedal>,
@@ -109,6 +114,10 @@ impl ExpertEquivalents {
             run_of,
             partners: neighbor_partners(labels, &runs, is_triad_and_its_seventh),
             inversions: neighbor_partners(labels, &runs, is_same_but_inversion),
+            run_sounds: runs
+                .iter()
+                .map(|&(start, end)| RunSounds::new(&sounds.sounding[start..end]))
+                .collect(),
             pedal_of,
             pedals,
         }
@@ -151,7 +160,12 @@ impl ExpertView<'_> {
         let run = equivalents.run_of[expert] as usize;
         let is_partner =
             |partners: &[Option<Label>; 2]| partners.iter().flatten().any(|p| is_rn_match(label, p));
-        if is_partner(&equivalents.partners[run]) {
+        let has_partial_seventh = || {
+            let sounds = &equivalents.run_sounds[run];
+            is_triad_and_its_seventh(label, &truth)
+                && seventh_of(label, &truth).is_some_and(|pc| sounds.is_partial(pc))
+        };
+        if is_partner(&equivalents.partners[run]) || has_partial_seventh() {
             return Some(Credit::Seventh);
         }
         if is_partner(&equivalents.inversions[run]) {
@@ -166,6 +180,35 @@ impl ExpertView<'_> {
         let pedal = equivalents.pedals.get(equivalents.pedal_of[expert] as usize);
         pedal.is_some_and(|p| p.credits(label, &truth)).then_some(Credit::Pedal)
     }
+}
+
+/// The pitch classes sounding over a run of frames, one bit each.
+struct RunSounds {
+    anywhere: u16,
+    throughout: u16,
+}
+
+impl RunSounds {
+    /// Reads the run's sounds, passing over silent frames.
+    fn new(sounding: &[u16]) -> RunSounds {
+        let heard = sounding.iter().filter(|&&mask| mask != 0);
+        RunSounds {
+            anywhere: heard.clone().fold(0, |mask, &frame| mask | frame),
+            throughout: heard.fold(u16::MAX, |mask, &frame| mask & frame),
+        }
+    }
+
+    /// Reports whether the pitch class sounds in some of the run's frames but not all of them.
+    fn is_partial(&self, pitch_class: u8) -> bool {
+        let bit = 1 << pitch_class;
+        self.anywhere & bit != 0 && self.throughout & bit == 0
+    }
+}
+
+/// Returns the pitch class of the seventh of whichever label is a seventh chord.
+fn seventh_of(a: &Label, b: &Label) -> Option<u8> {
+    let seventh_chord = if a.quality.triad().is_some() { a } else { b };
+    seventh_chord.chord().members().nth(3).map(pitch_class)
 }
 
 /// Returns, for each run of equal labels, the neighboring runs' labels that pair with it by `pairs`.

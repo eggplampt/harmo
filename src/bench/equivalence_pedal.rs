@@ -3,7 +3,9 @@
 //! Kostka, Payne and Almén (2023, ch. 13,
 //! "The Pedal Point") describe a pedal point as a tone that begins as a chord tone,
 //! becomes a nonchord tone as the harmonies around it change, and ends as a chord tone again,
-//! and advise leaving the inversions of the chords above it unmarked.
+//! and advise leaving the inversions of the chords above it unmarked (p. 210).
+//! Their example writes IV, without a figure, over a held tonic (Example 13-9),
+//! which ch. 9 writes as the pedal six-four IV64 (pp. 139–140).
 
 use super::equivalence_rules::is_same_but_inversion;
 use super::frames::label_runs;
@@ -19,22 +21,32 @@ pub const NO_PEDAL: u32 = u32::MAX;
 pub struct Pedal {
     pub bass: u8,
     /// The expert's labels at the pedal's start and end, where the pedal note is their bass.
+    /// Both are `None` over a held bass that every label contains, which is not a pedal point.
     pub chords: [Option<Label>; 2],
+    /// Whether some label leaves the held bass out, or the labels are a pedal six-four,
+    /// so that the bass is a pedal point and the inversions above it go unmarked.
+    pub is_pedal_point: bool,
 }
 
 impl Pedal {
-    /// Reports whether, over this pedal, the label counts as the expert's:
-    /// it is one of the pedal's own chords, or it differs from the expert's label only
-    /// in inversion where the expert names the chord above the pedal as if the pedal were absent.
+    /// Reports whether, over this held bass, the label counts as the expert's:
+    /// it is one of the pedal's own chords;
+    /// or, over a pedal point, where the expert names the chord above the pedal
+    /// as if the pedal were absent, the label names the same chord in any inversion;
+    /// or, over any held bass, where the expert writes a chord that contains the bass
+    /// in root position without marking the bass, the label names that chord over the held bass.
     pub fn credits(&self, label: &Label, truth: &Label) -> bool {
         let is_above_pedal = pitch_class(truth.bass()) != self.bass;
+        let is_unmarked_over_bass = truth.inversion == 0 && pitch_class(label.bass()) == self.bass;
+        let is_over_pedal = self.is_pedal_point || is_unmarked_over_bass;
         let is_pedal_chord = self.chords.iter().flatten().any(|c| is_rn_match(label, c));
-        is_pedal_chord || is_above_pedal && is_same_but_inversion(label, truth)
+        is_pedal_chord || is_above_pedal && is_over_pedal && is_same_but_inversion(label, truth)
     }
 }
 
-/// Finds the pedals: spans over which the lowest pitch class stays the same through two
-/// or more of the expert's labels, where at least one of them leaves it out,
+/// Finds the held basses: spans over which the lowest pitch class stays the same through two
+/// or more of the expert's labels.
+/// A held bass is a pedal point where at least one of the labels leaves it out,
 /// so that the bass becomes a nonchord tone,
 /// or where one chord over the bass returns after six-four chords over it, as in I–IV64–I.
 /// Returns each frame's index into the pedals, and the pedals.
@@ -55,13 +67,16 @@ pub fn find_pedals(labels: &[Option<Label>], lowest: &[Option<u8>]) -> (Vec<u32>
     (pedal_of, pedals)
 }
 
-/// Returns the pedal over a span with a single lowest pitch class, if the span is one.
+/// Returns the held bass over a span with a single lowest pitch class,
+/// if the span has two or more labels.
 fn pedal(labels: &[Option<Label>], bass: u8) -> Option<Pedal> {
     let chords: Vec<Label> = label_runs(labels).iter().filter_map(|&(start, _)| labels[start]).collect();
     let has_bass = |label: &Label| label.chord().members().any(|m| pitch_class(m) == bass);
-    let is_pedal = chords.len() >= 2 && !chords.iter().all(has_bass) || is_six_four_split(&chords, bass);
-    let over_bass = |label: Option<&Label>| label.copied().filter(|l| pitch_class(l.bass()) == bass);
-    is_pedal.then(|| Pedal { bass, chords: [over_bass(chords.first()), over_bass(chords.last())] })
+    let is_pedal_point = !chords.iter().all(has_bass) || is_six_four_split(&chords, bass);
+    let over_bass =
+        |label: Option<&Label>| label.copied().filter(|l| is_pedal_point && pitch_class(l.bass()) == bass);
+    let pedal_chords = [over_bass(chords.first()), over_bass(chords.last())];
+    (chords.len() >= 2).then_some(Pedal { bass, chords: pedal_chords, is_pedal_point })
 }
 
 /// Reports whether the labels over a held bass are a root-position chord,
