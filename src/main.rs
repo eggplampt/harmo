@@ -133,8 +133,7 @@ fn bench(args: &Args) -> Result<(), String> {
 fn catalog_with_oracle(args: &Args) -> Vec<harmo::engine::rule::Rule> {
     let mut catalog = default_rules();
     if let Some(mode) = args.value("oracle") {
-        let _ = harmo::bench::oracle::MODE.set(mode.to_string());
-        catalog.extend_from_slice(harmo::bench::oracle::RULES);
+        catalog.extend_from_slice(harmo::bench::oracle::rules_for(mode));
     }
     catalog
 }
@@ -142,13 +141,17 @@ fn catalog_with_oracle(args: &Args) -> Vec<harmo::engine::rule::Rule> {
 fn probe_oracle(args: &Args) -> Result<(), String> {
     let sets = expand_sets(&args.values("set"), &["tune"]);
     let base = RuleSet::new(default_rules(), &Default::default())?;
-    let _ = harmo::bench::oracle::MODE.set(args.value("oracle").unwrap_or("cadence").to_string());
+    let mode = args.value("oracle").unwrap_or("cadence");
     let mut catalog = default_rules();
-    catalog.extend_from_slice(harmo::bench::oracle::RULES);
+    catalog.extend_from_slice(harmo::bench::oracle::rules_for(mode));
     let probe = RuleSet::new(catalog, &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
-    let tally = harmo::bench::oracle_retrospection::retrospection(&pieces, (&base, &probe), &config);
+    let tally = if harmo::bench::oracle_boundary::is_boundary_mode(mode) {
+        harmo::bench::oracle_boundary_tally::tally(&pieces, (&base, &probe), &config)
+    } else {
+        harmo::bench::oracle_retrospection::retrospection(&pieces, (&base, &probe), &config)
+    };
     println!("{}", serde_json::to_string_pretty(&tally).map_err(|e| e.to_string())?);
     Ok(())
 }
