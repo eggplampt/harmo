@@ -1,133 +1,193 @@
-//! An upper-bound probe, not a rule of the analysis: it rewards hypotheses that read the main analyst's key
-//! at the moments the analysts mark as cadences, to measure how many frames such evidence could revise
+//! An upper-bound probe, not a rule of the analysis: it rewards hypotheses that read what the main analyst
+//! reads at chosen slices, to measure how many frames such evidence could revise
 //! if a rule scored it when it is heard. It reads the ground truth, so it is only switched on by
 //! `bench --oracle MODE` and is never part of the rule catalog.
 
 use super::frames::FRAME;
-use super::runner::{BenchPiece, EvalConfig, top_frames};
-use crate::engine::key_contexts::KeySliceContext;
+use super::oracle_role::{chord_role, label_role};
+use super::runner::BenchPiece;
+use crate::engine::key_contexts::{KeyCloseContext, KeySliceContext};
 use crate::engine::key_hooks::KeyHook;
+use crate::engine::model::Reading;
 use crate::engine::rule::{Hook, Rule, Topic};
-use crate::engine::ruleset::RuleSet;
-use crate::engine::search::analyze;
-use crate::theory::key::Key;
+use crate::rules::chord_cadential_dominant::six_four_bass;
+use crate::score::slicing::Slice;
 use crate::theory::label::Label;
-use rayon::prelude::*;
 use std::cell::RefCell;
-use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "probe.oracle_cadence",
     topic: Topic::Key,
-    summary: "Probe only: rewards reading the main analyst's key at a slice the analysts mark as a cadence.",
+    summary: "Probe only: rewards reading what the main analyst reads \
+              at the slices the oracle's mode selects.",
     citations: &[],
     default_weight: 1.0,
     params: &[],
-    hooks: &[Hook::Key(KeyHook::Slice(oracle))],
+    hooks: &[Hook::Key(KeyHook::Slice(oracle)), Hook::Key(KeyHook::Close(inversion_correction))],
 }];
 
-/// Which moments the oracle rewards: `cadence` (labeled cadences and phrase endings),
-/// `typed` (labeled cadences of a type only), or `position` (any reading whose own chord there is
-/// its tonic, or its dominant at a half cadence or phrase ending: where the cadences are, not their key).
+/// What the oracle rewards, and where:
+/// - `cadence`: the analyst's key at labeled cadences and phrase endings; `typed`: at typed cadences only.
+/// - `position`: any reading whose own chord at a labeled cadence is its tonic, or its dominant
+///   at a half cadence or phrase ending (where the cadences are, not their key).
+/// - `role`: at every slice, a chord whose role (tonic, pre-dominant, dominant) is the analyst's.
+/// - `cadence-full`: the analyst's whole reading, from four quarter notes before each labeled cadence
+///   or phrase ending to one quarter note after it.
+/// - `sixfour`: the analyst's whole reading where the analyst labels a cadential six-four,
+///   as a tonic six-four followed by V or as V over a six-four.
+/// - `sixfour-numeral`: at the same slices, the analyst's Roman numeral,
+///   read in whatever key the hypothesis reads.
 pub static MODE: OnceLock<String> = OnceLock::new();
 
-/// What the oracle knows of a labeled cadence at a slice.
+/// How far before and after a labeled cadence `cadence-full` rewards, in quarter notes.
+const CADENCE_WINDOW: (f64, f64) = (4.0, 1.0);
+
+/// What the oracle knows of the analyst's reading at a slice it rewards.
 #[derive(Clone, Copy)]
-struct Mark {
-    key: Key,
+pub(super) struct Mark {
+    truth: Label,
     /// A half cadence, or a phrase ending without a type.
     may_be_half: bool,
 }
 
 thread_local! {
-    /// The marks of each slice of the piece being analyzed on this thread.
-    static KEYS: RefCell<(usize, Vec<Option<Mark>>)> = const { RefCell::new((0, Vec::new())) };
+    /// The address and length of the slices of the piece being analyzed on this thread, and their marks.
+    static MARKS: RefCell<(usize, usize, Vec<Option<Mark>>)> = const { RefCell::new((0, 0, Vec::new())) };
+}
+
+pub(super) fn mode() -> &'static str {
+    MODE.get().map_or("", String::as_str)
+}
+
+fn rewards_whole_reading() -> bool {
+    matches!(mode(), "cadence-full" | "sixfour")
 }
 
 /// Prepares the oracle for a piece about to be analyzed on this thread, if the oracle is on.
 pub fn install(piece: &BenchPiece) {
-    let Some(mode) = MODE.get() else { return };
-    let mut keys = vec![None; piece.slices.len()];
-    if let Some(labels) = &piece.cadence_labels {
-        for label in labels.labels.iter().filter(|l| mode != "typed" || l.kind.is_some()) {
-            let frame = ((label.time + 1e-6) / FRAME) as usize;
-            let Some(Some(truth)) = piece.analyses[0].1.get(frame) else { continue };
-            let at = piece.slices.partition_point(|s| s.start <= label.time + 1e-6).saturating_sub(1);
-            let may_be_half = label.kind.is_none_or(|k| k == crate::cadence::CadenceKind::Half);
-            keys[at] = Some(Mark { key: truth.key, may_be_half });
-        }
+    if MODE.get().is_none() {
+        return;
     }
-    KEYS.with(|k| *k.borrow_mut() = (piece.slices.as_ptr() as usize, keys));
+    let marks = match mode() {
+        "role" => every_slice(piece),
+        "sixfour" | "sixfour-numeral" => cadential_six_fours(piece),
+        _ => at_cadences(piece),
+    };
+    let slices = &piece.slices;
+    MARKS.with(|m| *m.borrow_mut() = (slices.as_ptr() as usize, slices.len(), marks));
 }
 
-fn oracle(context: &KeySliceContext, _: &[f64]) -> f32 {
-    KEYS.with(|k| {
-        let (piece, keys) = &*k.borrow();
-        if *piece != context.slices.as_ptr() as usize {
-            return 0.0;
+fn truth_at(piece: &BenchPiece, time: f64) -> Option<Label> {
+    let frame = ((time + 1e-6) / FRAME) as usize;
+    piece.analyses[0].1.get(frame).copied().flatten()
+}
+
+fn every_slice(piece: &BenchPiece) -> Vec<Option<Mark>> {
+    let mark = |s: &Slice| truth_at(piece, s.start).map(|truth| Mark { truth, may_be_half: false });
+    piece.slices.iter().map(mark).collect()
+}
+
+fn at_cadences(piece: &BenchPiece) -> Vec<Option<Mark>> {
+    let mut marks = vec![None; piece.slices.len()];
+    let Some(labels) = &piece.cadence_labels else { return marks };
+    for label in labels.labels.iter().filter(|l| mode() != "typed" || l.kind.is_some()) {
+        let may_be_half = label.kind.is_none_or(|k| k == crate::cadence::CadenceKind::Half);
+        if mode() == "cadence-full" {
+            let (before, after) = (label.time - CADENCE_WINDOW.0, label.time + CADENCE_WINDOW.1);
+            for (at, slice) in piece.slices.iter().enumerate() {
+                if slice.start + 1e-6 >= before && slice.start + 1e-6 < after {
+                    marks[at] = truth_at(piece, slice.start).map(|truth| Mark { truth, may_be_half });
+                }
+            }
+            continue;
         }
-        let Some(mark) = keys.get(context.index).copied().flatten() else { return 0.0 };
-        let (chord, function) = (context.reading.chord, context.reading.function);
-        if MODE.get().is_some_and(|m| m == "position") {
-            let is_tonic = function.tonicized.is_none() && chord.root == function.key.tonic;
-            let is_dominant = function.tonicized.is_none() && chord.root == function.key.tonic + 1;
-            return if is_tonic || (mark.may_be_half && is_dominant) { 1.0 } else { 0.0 };
-        }
-        if function.key == mark.key { 1.0 } else { 0.0 }
+        let Some(truth) = truth_at(piece, label.time) else { continue };
+        let at = piece.slices.partition_point(|s| s.start <= label.time + 1e-6).saturating_sub(1);
+        marks[at] = Some(Mark { truth, may_be_half });
+    }
+    marks
+}
+
+/// Marks the slices where the analyst labels a cadential six-four: a tonic six-four whose next label
+/// is the dominant in the same key, or a dominant over a slice that sounds only a six-four on its bass.
+fn cadential_six_fours(piece: &BenchPiece) -> Vec<Option<Mark>> {
+    let labels = &piece.analyses[0].1;
+    let is_dominant = |label: &Label, of: &Label| {
+        label.key == of.key && label.secondary.is_none() && label.root == label.key.tonic + 1
+    };
+    let next_label = |frame: usize, current: &Label| {
+        labels[frame..].iter().find(|l| l.as_ref() != Some(current)).copied().flatten()
+    };
+    let mark = |slice: &Slice| {
+        let frame = ((slice.start + 1e-6) / FRAME) as usize;
+        let truth = labels.get(frame).copied().flatten()?;
+        let is_tonic_six_four = truth.secondary.is_none()
+            && truth.root == truth.key.tonic
+            && truth.inversion == 2
+            && !truth.quality.is_seventh();
+        let is_cadential = if is_tonic_six_four {
+            next_label(frame, &truth).is_some_and(|next| is_dominant(&next, &truth))
+        } else {
+            is_dominant(&truth, &truth) && six_four_bass(slice) == Some(truth.key.tonic + 1)
+        };
+        is_cadential.then_some(Mark { truth, may_be_half: false })
+    };
+    piece.slices.iter().map(mark).collect()
+}
+
+/// Returns the mark of slice `index` of `slices`, a span of the piece installed on this thread.
+pub(super) fn mark_at(slices: &[Slice], index: usize) -> Option<Mark> {
+    MARKS.with(|m| {
+        let (base, len, marks) = &*m.borrow();
+        let offset = (slices.as_ptr() as usize).checked_sub(*base)? / size_of::<Slice>();
+        (offset + index < *len).then(|| marks.get(offset + index).copied().flatten())?
     })
 }
 
-/// Compares the top reading's key under two rule sets, frame by frame, on the pieces with cadence labels,
-/// and tallies the frames gained and lost by how far before the next labeled cadence they lie.
-pub fn retrospection(
-    pieces: &[BenchPiece],
-    rules: (&RuleSet, &RuleSet),
-    config: &EvalConfig,
-) -> BTreeMap<String, i64> {
-    let tallies: Vec<BTreeMap<String, i64>> = pieces
-        .par_iter()
-        .filter(|p| p.cadence_labels.is_some())
-        .map(|p| compare_piece(p, rules, config))
-        .collect();
-    let mut total = BTreeMap::new();
-    for (name, count) in tallies.into_iter().flatten() {
-        *total.entry(name).or_insert(0) += count;
-    }
-    total
+fn oracle(context: &KeySliceContext, _: &[f64]) -> f32 {
+    let Some(mark) = mark_at(context.slices, context.index) else { return 0.0 };
+    let reading = context.reading;
+    let (chord, function) = (reading.chord, reading.function);
+    let is_right = match mode() {
+        "position" => {
+            let is_tonic = function.tonicized.is_none() && chord.root == function.key.tonic;
+            let is_dominant = function.tonicized.is_none() && chord.root == function.key.tonic + 1;
+            is_tonic || (mark.may_be_half && is_dominant)
+        }
+        "role" => {
+            let reference = function.tonicized.unwrap_or(function.key);
+            let fifth_in_bass = context.slice.bass().is_some_and(|b| b.tpc == reference.tonic + 1);
+            chord_role(function.key, function.tonicized, chord, fifth_in_bass) == label_role(&mark.truth)
+        }
+        "cadence-full" | "sixfour" => matches_but_inversion(reading, &mark.truth),
+        "sixfour-numeral" => {
+            let label = Label::new(function.key, function.tonicized, chord, chord.root);
+            (label.degree, label.secondary, label.quality)
+                == (mark.truth.degree, mark.truth.secondary, mark.truth.quality)
+        }
+        _ => function.key == mark.truth.key,
+    };
+    if is_right { 1.0 } else { 0.0 }
 }
 
-fn compare_piece(
-    piece: &BenchPiece,
-    rules: (&RuleSet, &RuleSet),
-    config: &EvalConfig,
-) -> BTreeMap<String, i64> {
-    let base = analyze(&piece.slices, rules.0, &config.engine);
-    install(piece);
-    let probe = analyze(&piece.slices, rules.1, &config.engine);
-    let (before, after) = (top_frames(&base, piece), top_frames(&probe, piece));
-    let mut times: Vec<f64> = piece.cadence_labels.as_ref().unwrap().labels.iter().map(|l| l.time).collect();
-    times.sort_by(f64::total_cmp);
-    let mut tally = BTreeMap::new();
-    for (frame, truth) in piece.analyses[0].1.iter().enumerate() {
-        let Some(truth) = truth else { continue };
-        let right = |l: &Option<Label>| l.is_some_and(|l| l.key == truth.key);
-        let change = i64::from(right(&after[frame])) - i64::from(right(&before[frame]));
-        if change == 0 {
-            continue;
-        }
-        let time = frame as f64 * FRAME;
-        let since = times.iter().rev().find(|&&c| c <= time + 1e-6).map(|c| time - c);
-        let bucket = match times.iter().find(|&&c| c + 1e-6 >= time).map(|c| c - time) {
-            _ if since.is_some_and(|d| d < 4.0) => "0-4 after",
-            None => "after the last cadence",
-            Some(d) if d <= 2.0 => "0-2 before",
-            Some(d) if d <= 8.0 => "2-8 before",
-            Some(d) if d <= 16.0 => "8-16 before",
-            Some(_) => "16+ before",
-        };
-        let name = if change > 0 { "gained" } else { "lost" };
-        *tally.entry(format!("{name} {bucket}")).or_insert(0) += 1;
+/// Reports whether a reading names the analyst's key and Roman numeral, whatever its inversion,
+/// which a slice cannot tell: the segment's bass decides it.
+fn matches_but_inversion(reading: &Reading, truth: &Label) -> bool {
+    let label = Label::new(reading.function.key, reading.function.tonicized, reading.chord, truth.bass());
+    Label { inversion: truth.inversion, ..label } == *truth
+}
+
+/// Takes back, once a segment's bass is known, the reward of each marked slice of the segment
+/// whose inversion is not the analyst's, so that `cadence-full` and `sixfour` reward full readings.
+fn inversion_correction(context: &KeyCloseContext, _: &[f64]) -> f32 {
+    if !rewards_whole_reading() {
+        return 0.0;
     }
-    tally
+    let label = context.segment.label();
+    let reading = context.segment.reading();
+    let is_wrong_inversion =
+        |mark: Mark| matches_but_inversion(&reading, &mark.truth) && label.inversion != mark.truth.inversion;
+    let marks = (0..context.slices.len()).filter_map(|i| mark_at(context.slices, i));
+    -(marks.filter(|&m| is_wrong_inversion(m)).count() as f32)
 }
