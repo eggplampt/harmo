@@ -1,37 +1,53 @@
-//! Renders the expert-agreement section: full tables for the sets that hold two analyses
-//! for every piece, and a compact table for every other set with such pieces.
+//! Renders the expert-agreement section: the full tables of `agreement`, then those of `agreement-tune`
+//! and a compact table for every other set with pieces that have two analyses, each collapsed.
 
 use super::markdown_agreement_compact::render_compact;
-use super::markdown_blocks::{named, subsection};
+use super::markdown_blocks::{details, named, subsection};
 use super::markdown_table::{percent, table};
 use super::set_names::row_name;
 use crate::bench::layer_coverage::LAYERS;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::report::{SetRecord, agreement_features};
 
-/// Sets given the full tables, because they are the ones that hold two analyses for every piece.
-const LEADING_SETS: [&str; 2] = ["agreement", "agreement-tune"];
+/// The set whose tables lead the section, and the set whose tables follow it collapsed.
+const LEADING_SET: &str = "agreement";
+const COLLAPSED_SET: &str = "agreement-tune";
 
 const INTRODUCTION: &str = "## Agreement with two experts
 
-These sets include pieces with two expert analyses. `agreement` holds the 150 When in Rome pieces with two or more: 100 Bach chorales and the Mozart piano sonatas. `agreement-tune` leaves out those in the test split. TAVERN's two analyses per piece count under `tune-tavern` and `anet-test-tavern`, but not under `agreement`. Every other set listed here mixes such pieces with others, and its figures cover only the pieces with two analyses.
+Experts do not always agree, so a single expert's analysis is not the only right answer. Some pieces have been analysed by two experts, and on those the engine is scored in two ways:
+- **Where the experts agree,** by how often its top reading matches them. The target comes from how often the experts agree with each other. If each expert matched an ideal analysis at a rate *p*, two experts would agree at about *p*², and a third expert would match their shared label at about *p*. The target is therefore the square root of the experts' rate of agreement: how often a third expert would be expected to match them.
+- **Where the experts disagree,** by how often both of their readings are among those the engine offers, since either may be right. Higher is better, though offering more readings makes it easier, so the number offered is given beside it.
 
-Each row is a percentage of frames.
-- **Where the analysts agree,** the target is for the top reading to match them as often as a third expert would. If each expert matched an ideal analysis at rate *p*, two experts would agree at about *p*², and a third would match their consensus at about *p*, so the target is the square root of the analysts' agreement rate.
-- **The reading held at the moment** is the one behind **key now** and **full now**: the reading that the best hypothesis of the beam two quarter notes later gives the moment. The top reading is traced back from the end of the piece, so it may have been revised since; the target applies to it.
-- **Where they disagree,** the measure is how often both readings are among those the engine offers. How often the top reading matches either analyst is given beside it.
-- **Offered by layer** lists keys and chords offered on their own rather than as parts of whole readings. A key's or chord's **shortfall** is the best score in the beam two quarter notes later minus the best score of a hypothesis holding it. Up to four keys and, separately, up to four chords are offered, those whose shortfall is within the key or chord offer margin, smallest first. A chord here is its root, quality and inversion, as in the chord column. The full row pairs each offered key with each offered chord and offers up to four of these numerals, ranked by the sum of the two shortfalls, each with the tonicization of the best hypothesis holding that key and chord. Both offered is a share of the frames where the analysts differ in that layer, and **per frame** is how many keys, chords or numerals are offered on average.
-- **Full eq** counts two labels that are notational equivalents of each other as the same, for the analysts as for the engine. Its rows for where the analysts agree and disagree therefore cover different frames from the full column's: analysts whose labels are equivalents count as agreeing.
+[Expert agreement](docs/measures.md#expert-agreement) in docs/measures.md defines these measures.
+";
 
-`agreement` and `agreement-tune` have the full tables, in which **both readings are among those offered** uses the joint list of whole readings in every column. Every other set has one compact table, whose **both offered** row takes keys and chords from the lists offered by layer, and full and full eq from the joint list; its **per frame** row gives the mean number offered in those same lists.
+const LEADING_INTRODUCTION: &str = "`agreement` holds the 150 When in Rome pieces with two or more analyses: 100 Bach chorales and the Mozart piano sonatas. Each figure is a percentage of frames. The engine's figures where the experts agree are best read against the target row below them.
+- **The reading held at the moment** is compared with the same experts. The target is meant for the top reading, which has heard the whole piece.
+- **Full eq** counts two labels that differ only in how they are written as the same, for the experts as for the engine. Its column therefore covers different frames from the full column: experts whose labels are equivalent count as agreeing.
+- **Both readings are among those offered** uses the list of up to four whole readings that the engine offers, in every column.
+";
+
+const LAYERS_INTRODUCTION: &str = "Offering whole readings has a drawback: two readings that differ only in key can take two of the four offered places, leaving no room for a reading with a different chord. So the engine also offers keys and chords on their own, up to four of each, which is called offering **by layer**; the list of whole readings is then called the **joint list**. Two quarter notes after a moment, a key or chord is offered when its **shortfall**, how far the best hypothesis holding it scores below the best hypothesis of all, is within a margin. Full numerals are offered by pairing each offered key with each offered chord. [Coverage by layer](docs/measures.md#coverage-by-layer) gives the details.
+
+This table gives, for each layer, the percentage of the frames where the two experts differ in that layer on which both of their readings are offered (higher is better), and the mean number offered per frame.
+";
+
+const COLLAPSED_INTRODUCTION: &str = "`agreement-tune` is `agreement` without the pieces in the test split. It is the set by which a change to the engine is judged.
+";
+
+const COMPACT_INTRODUCTION: &str = "Other sets include some pieces with two analyses, and these tables cover only those pieces. TAVERN's pieces each have two analyses, and count under `tune-tavern` and `anet-test-tavern` but not under `agreement`. The target is in brackets after the engine's figure. In the **both offered** row, keys and chords are offered by layer, and full and full eq on the joint list; the **per frame** row gives the mean number offered in those same lists.
 ";
 
 pub fn render_agreement(sets: &[SetRecord]) -> String {
-    let leading = named(sets, &LEADING_SETS, |s| &s.name).into_iter().filter_map(render_set);
-    let rest = sets.iter().filter(|s| !LEADING_SETS.contains(&s.name.as_str()));
+    let find = |name: &str| named(sets, &[name], |s| &s.name).into_iter().next();
+    let mut sections = vec![INTRODUCTION.to_string()];
+    sections.extend(find(LEADING_SET).and_then(render_leading));
+    sections.extend(find(COLLAPSED_SET).and_then(render_collapsed));
+    let rest = sets.iter().filter(|s| s.name != LEADING_SET && s.name != COLLAPSED_SET);
     let compact: Vec<String> = rest.filter_map(render_compact).collect();
-    let mut sections: Vec<String> = std::iter::once(INTRODUCTION.to_string()).chain(leading).collect();
-    sections.push(subsection("Other sets with two analyses", &compact.join("\n")));
+    let compact_body = format!("{COMPACT_INTRODUCTION}\n{}", compact.join("\n"));
+    sections.push(details("The same figures for the other sets with two analyses", &compact_body));
     sections.join("\n")
 }
 
@@ -41,15 +57,36 @@ pub(super) fn set_title(set: &str) -> String {
     if name == set { format!("`{name}`") } else { format!("`{set}` ({name})") }
 }
 
-fn render_set(set: &SetRecord) -> Option<String> {
+fn render_leading(set: &SetRecord) -> Option<String> {
     let summary = set.agreement.as_ref()?;
-    Some(format!(
-        "### {}\n\n{}\nThe engine offers {:.2} readings per frame on average here, on the joint list.\n{}",
-        set_title(&set.name),
+    let body = format!("{LEADING_INTRODUCTION}\n{}", tables(summary, ""));
+    Some(subsection("`agreement`, every piece with two analyses", &body))
+}
+
+fn render_collapsed(set: &SetRecord) -> Option<String> {
+    let summary = set.agreement.as_ref()?;
+    let body = format!("{COLLAPSED_INTRODUCTION}\n{}", tables(summary, "\n"));
+    Some(details("The same figures for <code>agreement-tune</code>", &body))
+}
+
+/// Renders the agreement table, the mean number offered on the joint list, and the table by layer,
+/// which follows a subsection header when `layers_header` is empty.
+fn tables(summary: &AgreementSummary, layers_header: &str) -> String {
+    let layers = layer_table(summary).map_or(String::new(), |t| {
+        if layers_header.is_empty() {
+            format!(
+                "\n{}",
+                subsection("Keys and chords offered on their own", &format!("{LAYERS_INTRODUCTION}\n{t}"))
+            )
+        } else {
+            format!("\nOffered by layer:\n\n{t}")
+        }
+    });
+    format!(
+        "{}\nThe engine offers {:.2} whole readings per frame on average here.\n{layers}",
         agreement_table(summary),
         summary.mean_offered,
-        layer_table(summary).map_or(String::new(), |t| format!("\nOffered by layer:\n\n{t}"))
-    ))
+    )
 }
 
 fn layer_table(summary: &AgreementSummary) -> Option<String> {
@@ -60,11 +97,7 @@ fn layer_table(summary: &AgreementSummary) -> Option<String> {
         .iter()
         .enumerate()
         .map(|(layer, name)| {
-            vec![
-                if *name == "full" { "full".to_string() } else { name.to_string() },
-                percent(now.coverage[layer]),
-                count(now.mean_offered[layer]),
-            ]
+            vec![name.to_string(), percent(now.coverage[layer]), count(now.mean_offered[layer])]
         })
         .collect();
     Some(table(&header, &rows))
@@ -86,12 +119,6 @@ fn agreement_table(summary: &AgreementSummary) -> String {
     let row = |(name, values): &(&str, &[f64])| {
         std::iter::once(name.to_string()).chain(values.iter().map(|v| percent(*v))).collect()
     };
-    let capitalized = |h: &'static str| match h {
-        "full" => "full",
-        "full eq" => "full eq",
-        _ => h,
-    };
-    let header: Vec<&str> =
-        std::iter::once("").chain(agreement_features().into_iter().map(capitalized)).collect();
+    let header: Vec<&str> = std::iter::once("").chain(agreement_features()).collect();
     table(&header, &rows.iter().map(row).collect::<Vec<_>>())
 }

@@ -16,7 +16,7 @@ use crate::diagnose::summary::SetDiagnosis;
 
 const INTRODUCTION: &str = "## Details
 
-The remaining tables, each collapsed under its title and introduced by a short note.
+Further tables for diagnosing the engine in detail, each collapsed under its title and introduced by a short note.
 ";
 
 pub fn render_details(record: &ResultsRecord) -> String {

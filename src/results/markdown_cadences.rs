@@ -1,7 +1,7 @@
 //! Renders the measurement of cadence detection: how the cadences named in the key layer's readings
 //! compare with the cadences and phrase endings that analysts label.
 
-use super::markdown_blocks::subsection;
+use super::markdown_blocks::{details, subsection};
 use super::markdown_table::{share, table};
 use crate::bench::cadence_labels::CadenceSource;
 use crate::bench::cadence_match::{CADENCE_TOLERANCE, CadenceCounts};
@@ -10,7 +10,10 @@ use crate::cadence::CadenceKind;
 
 const INTRODUCTION: &str = "## Cadences
 
-The engine does not yet use cadences. A **cadence detector** reads the key layer's readings after the search and names the cadences they imply, by the `cadence.*` rules that `harmo rules` lists with their sources. A root-position dominant that resolves to a root-position tonic makes an authentic cadence, perfect when the tonic degree is the highest note and imperfect otherwise, unless the dominant came straight from a root-position tonic, which it then only prolongs. A dominant that moves to the submediant instead makes a deceptive cadence, and a root-position dominant triad that, in what has been heard, neither resolves nor gains a seventh makes a half cadence. The final chord must fall on a strong beat or on a stronger beat than the chord before it, and no cadence is heard in the first two bars of a piece or within two bars of the last one. The detector names no evaded or plagal cadences, and it changes no reading or figure elsewhere in this document.
+A cadence is the chord progression that closes a phrase, such as a dominant chord resolving to the tonic. The engine does not yet use cadences, but a **cadence detector** names the cadences that the engine's readings imply, and this section measures how well they match the cadences and phrase endings that experts label. The detector changes no reading or figure elsewhere in this document. [Cadence detection](docs/measures.md#cadence-detection) in docs/measures.md gives the details.
+";
+
+const DEFINITIONS: &str = "The detector reads the key layer's readings after the search and names the cadences they imply, by the `cadence.*` rules that `harmo rules` lists with their sources. A root-position dominant that resolves to a root-position tonic makes an authentic cadence, perfect when the tonic degree is the highest note and imperfect otherwise, unless the dominant came straight from a root-position tonic, which it then only prolongs. A dominant that moves to the submediant instead makes a deceptive cadence, and a root-position dominant triad that, in what has been heard, neither resolves nor gains a seventh makes a half cadence. The final chord must fall on a strong beat or on a stronger beat than the chord before it, and no cadence is heard in the first two bars of a piece or within two bars of the last one. The detector names no evaded or plagal cadences.
 
 It reads the readings held at each moment, as **key now** does: at each slice, the best hypothesis of the beam two quarter notes later. Each detected cadence has the moment its final chord arrives, a type and the key it confirms.
 
@@ -24,12 +27,15 @@ The labels come from three kinds of source:
 pub fn render_cadences(groups: &[CadenceGroup]) -> String {
     let dcml = combined(groups, CadenceSource::Dcml);
     let match_note = format!(
-        "A detected cadence matches a label when its final chord arrives within {CADENCE_TOLERANCE} quarter note of the labeled chord's onset. Detections and labels are paired one to one, the closest first. **Precision** is the share of detected cadences of a type that match a label of that type, and **recall** the share of labels of a type that a detection of that type matches. On DCML's labels (MPS and BPS together):\n"
+        "A detected cadence matches a label when its final chord arrives within {CADENCE_TOLERANCE} quarter note of the labeled chord's onset. Detections and labels are paired one to one, the closest first. **Precision** is the share of detected cadences of a type that match a label of that type, and **recall** the share of labels of a type that a detection of that type matches; higher is better for both. On DCML's labels (MPS and BPS together):\n"
     );
-    let corpus_note = "By corpus. Against phrase endings, precision is the share of detected cadences at a phrase ending and recall the share of phrase endings with a detected cadence, of any type. **False** counts the detected cadences that match no label. **Key agrees** is the share of matched cadences whose key is the analyst's key at the label: the key that the chord tonicizes, if any, or else its key.\n";
-    let reading_note = "The top reading, traced back from the end of the piece, against the readings held at the moment, on DCML's labels:\n";
+    let corpus_note = "This table gives the same measures for each corpus, against DCML's cadence labels where there are some and against phrase endings otherwise. Against phrase endings, precision is the share of detected cadences at a phrase ending and recall the share of phrase endings with a detected cadence, of any type. **False** counts the detected cadences that match no label. **Key agrees** is the share of matched cadences whose key is the analyst's key at the label: the key that the chord tonicizes, if any, or else its key.\n";
+    let reading_note = "This table compares the cadences detected in the readings held at the moment with those detected in the top reading, traced back from the end of the piece, on DCML's labels:\n";
     [
-        INTRODUCTION.to_string(),
+        format!(
+            "{INTRODUCTION}\n{}",
+            details("How the detector works and where the labels come from", DEFINITIONS)
+        ),
         subsection("Precision and recall by type", &format!("{match_note}\n{}", type_table(&dcml.now))),
         subsection("Which type is detected for each labeled type", &confusion_body(&dcml.now)),
         subsection("By corpus and texture", &format!("{corpus_note}\n{}", corpus_table(groups))),
@@ -78,7 +84,7 @@ fn type_table(counts: &CadenceCounts) -> String {
 }
 
 fn confusion_body(counts: &CadenceCounts) -> String {
-    let note = "Rows are the labeled types and columns the detected types, on DCML's labels; **none** counts the labels that no detection matches, and the last row the detections that match no label.\n";
+    let note = "This table shows which type the detector names for each type of labeled cadence. Rows are the labeled types and columns the detected types, on DCML's labels; **none** counts the labels that no detection matches, and the last row the detections that match no label.\n";
     let detected = [CadenceKind::Pac, CadenceKind::Iac, CadenceKind::Half, CadenceKind::Deceptive];
     let mut header = vec!["labeled"];
     header.extend(detected.map(|k| k.abbreviation()));

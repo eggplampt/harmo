@@ -2,7 +2,7 @@
 //! how often its readings change, how often the key it holds is open between rival keys, how well its scores predict the analyst's reading,
 //! how far back the search could still change its mind, and which spans it marks as open.
 
-use super::markdown_blocks::{named, subsection};
+use super::markdown_blocks::{details, named, subsection};
 use super::markdown_calibration::{render_calibration, render_spans};
 use super::markdown_key_status::render_key_status;
 use super::markdown_offer_delays::render_offer_delays;
@@ -15,18 +15,27 @@ use crate::bench::stability::Stability;
 /// The sets given rows in this section; their corpora are given under Details.
 const TOP_SETS: [&str; 4] = ["anet-test", "tune", "agreement", "agreement-tune"];
 
-const INTRODUCTION: &str = "## The listener
+const INTRODUCTION: &str = "## The engine as a listener
 
-The engine reads a piece from left to right, as a listener hears it. After each slice it keeps a beam of hypotheses: what a listener might believe at that point. Offered readings, and the readings held at the moment behind **key now** and **full now**, are read from the beam two quarter notes after each moment. The top reading is traced back from the best hypothesis at the end of the piece, so it can differ from what the engine believed at the time.
+The engine is meant to model a listener who hears a piece once, from beginning to end. These figures describe it in that role: how soon it offers the expert's reading, how often it changes its mind, how sure it is of the key, how well its scores predict the expert's reading, and how long its reading stays open to revision. [Listener measures](docs/measures.md#listener-measures) in docs/measures.md defines them.
 ";
 
-const STABILITY_INTRODUCTION: &str = "Changes per bar of the key and of the chord (root, quality and inversion, whatever the key) in three sequences of readings: the main analyst's; the readings held at the moment (the key of the best hypothesis and the chord of the best chord hypothesis); and the top reading. Only frames that the main analyst labels count, and a change is counted between two consecutive such frames that both have a reading and differ. A bar is a measure of the score. **Key: settled** counts the changes of the key held at the moment only between the frames where that key is settled, as defined in the next subsection, and passes over the frames where it is open: a key held that moves from C through frames open between C and G to a settled G changes once, and one that returns to a settled C does not change.
+const STABILITY_SUMMARY: &str = "This table gives how often the key and the chord change, per bar, in the main expert's labels, in the readings held at the moment and in the top reading. The engine's rates are best when close to the expert's. A rate in the readings held at the moment well above the expert's means that the engine changes its mind as it listens.
 ";
 
-const NOW_KEY_INTRODUCTION: &str = "The changes of the key held at the moment, per bar, by how they arise. In a change **within one hypothesis**, the best hypothesis behind the later moment reads the moment before in the old key, so it changes key there itself. In a **change of best hypothesis**, it already reads the moment before in the new key: a different hypothesis has taken the lead, and the key held changes because the engine has revised what it heard. A change is **undone** when the key held returns to the key it left within four quarter notes, with no frame between them left without a key; the change away, any changes before the return and the return itself all count.
+const STABILITY_DEFINITIONS: &str = "The chord is the root, quality and inversion, whatever the key. The readings held at the moment take the key of the best hypothesis and the chord of the best chord hypothesis. Only frames that the main analyst labels count, and a change is counted between two consecutive such frames that both have a reading and differ. A bar is a measure of the score. **Key: settled** counts the changes of the key held at the moment only between the frames where that key is settled, as defined in the next subsection, and passes over the frames where it is open: a key held that moves from C through frames open between C and G to a settled G changes once, and one that returns to a settled C does not change.
 ";
 
-const WINDOW_INTRODUCTION: &str = "Each hypothesis extends one hypothesis of the slice before. Following every hypothesis left at the end of the piece back slice by slice until they meet in one hypothesis gives their latest common ancestor. Every slice after it is still held by two or more of those hypotheses, which may read it differently: for that stretch the engine has not settled on one account of what it heard. The **revision window** is the time from the start of the first such slice to the end of the piece, in quarter notes. It is 0 when one hypothesis is left at the end, and the length of the piece when the hypotheses have no common ancestor. The quantiles are taken over the pieces of each set.
+const NOW_KEY_SUMMARY: &str = "This table divides the changes of the key held at the moment, per bar, by how they arise: whether the engine's best hypothesis moves to a new key itself as the music goes on, or another hypothesis takes the lead, which revises what the engine heard. Changes that are soon undone are counted separately; fewer of them are better.
+";
+
+const NOW_KEY_DEFINITIONS: &str = "In a change **within one hypothesis**, the best hypothesis behind the later moment reads the moment before in the old key, so it changes key there itself. In a **change of best hypothesis**, it already reads the moment before in the new key: a different hypothesis has taken the lead, and the key held changes because the engine has revised what it heard. A change is **undone** when the key held returns to the key it left within four quarter notes, with no frame between them left without a key; the change away, any changes before the return and the return itself all count.
+";
+
+const WINDOW_SUMMARY: &str = "This table gives how far before the end of each piece the engine still holds competing accounts of what it heard, in quarter notes. Over that stretch, the end of the piece decides between them, so it shows how far back music heard later can still revise the engine's reading. The figures are quantiles over the pieces of each set.
+";
+
+const WINDOW_DEFINITIONS: &str = "Each hypothesis extends one hypothesis of the slice before. Following every hypothesis left at the end of the piece back slice by slice until they meet in one hypothesis gives their latest common ancestor. Every slice after it is still held by two or more of those hypotheses, which may read it differently: for that stretch the engine has not settled on one account of what it heard. The **revision window** is the time from the start of the first such slice to the end of the piece, in quarter notes. It is 0 when one hypothesis is left at the end, and the length of the piece when the hypotheses have no common ancestor. The quantiles are taken over the pieces of each set.
 ";
 
 /// Renders the section; `margins` are the offer margins of the joint list, the keys and the chords.
@@ -45,11 +54,12 @@ pub fn render_listener(sets: &[SetRecord], margins: [f64; 3]) -> String {
 }
 
 fn stability_body(sets: &[&SetRecord]) -> String {
-    format!(
-        "{STABILITY_INTRODUCTION}\n{}\n{NOW_KEY_INTRODUCTION}\n{}",
-        stability_table(sets),
-        now_key_table(sets)
-    )
+    let (stability, now_key) = (stability_table(sets), now_key_table(sets));
+    let defined = |summary: &str, definitions: &str, table: &str| {
+        format!("{summary}\n{}\n{table}", details("How these changes are counted", definitions))
+    };
+    let first = defined(STABILITY_SUMMARY, STABILITY_DEFINITIONS, &stability);
+    format!("{first}\n{}", defined(NOW_KEY_SUMMARY, NOW_KEY_DEFINITIONS, &now_key))
 }
 
 fn now_key_table(sets: &[&SetRecord]) -> String {
@@ -69,18 +79,20 @@ fn now_key_cells(stability: &Stability) -> Vec<String> {
 }
 
 fn window_body(sets: &[&SetRecord]) -> String {
-    format!("{WINDOW_INTRODUCTION}\n{}", window_table(sets))
+    let definitions = details("How the revision window is measured", WINDOW_DEFINITIONS);
+    format!("{WINDOW_SUMMARY}\n{definitions}\n{}", window_table(sets))
 }
 
 /// Renders the changes per bar of each corpus of `tune`.
 pub fn render_stability_by_corpus(sets: &[SetRecord]) -> String {
-    let note = "Changes per bar in each corpus of `tune`, as defined under **The listener**.\n";
+    let note = "Changes per bar in each corpus of `tune`, as defined under **The engine as a listener**.\n";
     format!("{note}\n{}", stability_table(&family(sets, "tune", |s| &s.name)))
 }
 
 /// Renders the revision window of each corpus of `tune`.
 pub fn render_window_by_corpus(sets: &[SetRecord]) -> String {
-    let note = "The revision window in each corpus of `tune`, as defined under **The listener**.\n";
+    let note =
+        "The revision window in each corpus of `tune`, as defined under **The engine as a listener**.\n";
     format!("{note}\n{}", window_table(&family(sets, "tune", |s| &s.name)))
 }
 

@@ -22,13 +22,16 @@ const GROUPS: [&str; 9] = [
 
 const INTRODUCTION: &str = "## Where the errors are
 
-These figures come from `diagnose` on `tune` and `agreement-tune`. Every frame that the top reading gets wrong is assigned exactly one error kind:
-- **Where the analysts agree, or there is only one,** a wrong key is classed by how the two keys relate, and as sustained or brief. With the key right, the error is in the root (a third, fifth or step away), the function (applied or not), the quality (a seventh added or missing) or the inversion.
+To show what to improve, `harmo diagnose` sorts every frame that the top reading gets wrong on `tune` and `agreement-tune` into exactly one kind of error:
+- **Where the experts agree, or there is only one,** a wrong key is classed by how the two keys relate, and as sustained or brief. With the key right, the error is in the root (a third, fifth or step away), the function (whether the chord is applied to the chord after it, as V/V is), the quality (a seventh added or missing) or the inversion.
 - **Unproducible** labels are ones the engine cannot produce at all, whatever it hears, either as written or as a label that full eq counts as the same wherever it stands, such as I in G for TAVERN's I/V in C. **Timing** means the label is right but its change falls up to a quarter note away from the expert's.
-- **Disagreement** frames are those where a piece's analysts differ. They are set apart here and broken down further below.
+- **Disagreement** frames are those where a piece's experts differ. They are set apart, since neither reading is wrong, and broken down at the end of this section.
 ";
 
-const GROUPS_INTRODUCTION: &str = "Each figure is the percentage of the set's frames lost to that group of errors. Full is the share right, so a row adds up to 100 without the full eq column, which is the share right under the equivalents measure.
+const GROUPS_INTRODUCTION: &str = "This table gives the percentage of each set's frames lost to each group of errors, so lower is better. With full, the share right, each row adds up to 100. Full eq, the share right when equivalent labels count, is given for comparison and is not part of that sum.
+";
+
+const KINDS_INTRODUCTION: &str = "The same errors on `tune`, divided into finer kinds and ranked by the frames they lose, with the most common pairs of the expert's and the engine's labels for each.
 ";
 
 pub fn render_errors(sets: &[SetDiagnosis]) -> String {
@@ -36,11 +39,12 @@ pub fn render_errors(sets: &[SetDiagnosis]) -> String {
     let groups = format!("{GROUPS_INTRODUCTION}\n{}", groups_table(&ordered(sets)));
     let mut sections = vec![INTRODUCTION.to_string(), subsection("Frames lost, by group", &groups)];
     if let Some(tune) = find("tune") {
-        sections.push(subsection("Error kinds on `tune`, by frames lost", &render_kinds(tune)));
+        let kinds = format!("{KINDS_INTRODUCTION}\n{}", render_kinds(tune));
+        sections.push(subsection("Error kinds on `tune`, by frames lost", &kinds));
         sections.push(subsection("Labels the engine cannot produce, on `tune`", &render_unproducible(tune)));
     }
     if let Some(agreement) = find("agreement-tune").filter(|s| !s.disagreements.is_empty()) {
-        let title = "Where the analysts of `agreement-tune` disagree, by class";
+        let title = "Where the experts of `agreement-tune` disagree, by class";
         sections.push(subsection(title, &render_disagreements(agreement)));
     }
     sections.join("\n")
