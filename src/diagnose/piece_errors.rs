@@ -59,6 +59,16 @@ pub fn tally_errors(context: &PieceContext) -> ErrorTally {
     tally
 }
 
+/// Returns the error kind of every frame the top reading gets wrong against the main analyst.
+pub fn frame_kinds(context: &PieceContext) -> Vec<Option<ErrorKind>> {
+    let kind = |(frame, expert): (usize, &Option<Label>)| {
+        let (expert, engine) = (expert.as_ref()?, context.top[frame]);
+        let is_right = engine.is_some_and(|e| is_rn_match(&e, expert));
+        (!is_right).then(|| classify_frame(context, frame, expert, engine.as_ref()))
+    };
+    context.main_frames().iter().enumerate().map(kind).collect()
+}
+
 fn classify_frame(context: &PieceContext, frame: usize, expert: &Label, engine: Option<&Label>) -> ErrorKind {
     let reach = (TIMING_REACH / FRAME).round() as usize;
     if context.is_disagreement(frame) {

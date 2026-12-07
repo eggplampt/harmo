@@ -2,10 +2,12 @@
 
 use super::beam_diversity::{BeamTally, tally_beam};
 use super::key_dependence::{KeyDependence, tally_key_dependence};
+use super::key_onset::{OnsetTally, tally_key_onsets};
+use super::key_survival::{SurvivalTally, tally_key_survival};
 use super::monophony::MonophonyTally;
 use super::piece_context::PieceContext;
 use super::piece_disagreements::tally_disagreements;
-use super::piece_errors::tally_errors;
+use super::piece_errors::{frame_kinds, tally_errors};
 use super::tally::{ErrorTally, KindTally};
 use super::tally_class::ClassTally;
 use crate::bench::runner::{BenchPiece, EvalConfig};
@@ -20,6 +22,8 @@ pub struct PieceDiagnosis {
     pub disagreements: BTreeMap<String, ClassTally>,
     pub beam: BeamTally,
     pub key_dependence: KeyDependence,
+    pub key_survival: SurvivalTally,
+    pub key_onsets: OnsetTally,
 }
 
 /// A set's merged diagnosis. Kinds, groups and classes are listed by frames, most first.
@@ -42,6 +46,10 @@ pub struct SetDiagnosis {
     pub beam: BeamTally,
     pub key_dependence: KeyDependence,
     pub monophony: MonophonyTally,
+    /// Whether a hypothesis holding the analyst's key survived, on frames with the key wrong.
+    pub key_survival: SurvivalTally,
+    /// How soon the analyst's new key is heard where the analyst changes key.
+    pub key_onsets: OnsetTally,
 }
 
 pub fn diagnose_pieces(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec<PieceDiagnosis> {
@@ -53,6 +61,8 @@ pub fn diagnose_pieces(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConf
             disagreements: tally_disagreements(&context, config),
             beam: tally_beam(&context.analysis),
             key_dependence: tally_key_dependence(context.main_frames(), &context.top),
+            key_survival: tally_key_survival(&context, &frame_kinds(&context), config.offer_lag),
+            key_onsets: tally_key_onsets(&context, config.offer_lag),
         }
     };
     pieces.par_iter().map(diagnose).collect()
@@ -70,6 +80,8 @@ fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
     let mut disagreements = BTreeMap::new();
     let mut beam = BeamTally::default();
     let mut key_dependence = KeyDependence::default();
+    let mut key_survival = SurvivalTally::default();
+    let mut key_onsets = OnsetTally::default();
     for member in &members {
         errors.merge(&member.errors);
         for (class, tally) in &member.disagreements {
@@ -77,7 +89,11 @@ fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
         }
         beam.merge(&member.beam);
         key_dependence.merge(&member.key_dependence);
+        key_survival.merge(&member.key_survival);
+        key_onsets.merge(&member.key_onsets);
     }
+    key_survival.finish();
+    key_onsets.finish();
     let mut groups: BTreeMap<String, u64> = BTreeMap::new();
     for kind in errors.kinds.values() {
         *groups.entry(kind.group.clone()).or_default() += kind.frames;
@@ -98,6 +114,8 @@ fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
         beam,
         key_dependence,
         monophony: errors.monophony.clone(),
+        key_survival,
+        key_onsets,
     }
 }
 
