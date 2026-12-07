@@ -3,6 +3,7 @@
 use crate::bench::runner::EvalConfig;
 use crate::cli_analyze_cadences::cadence_lines;
 use crate::cli_analyze_key_status::key_status_line;
+use crate::cli_analyze_phrases::phrase_lines;
 use crate::cli_args::Args;
 use crate::cli_overrides::load_overrides;
 use crate::engine::ruleset::RuleSet;
@@ -36,6 +37,10 @@ pub fn run(args: &Args) -> Result<(), String> {
     }
     println!();
     for line in cadence_lines(&output.cadences) {
+        println!("{line}");
+    }
+    println!();
+    for line in phrase_lines(&output.phrases) {
         println!("{line}");
     }
     Ok(())
@@ -96,6 +101,14 @@ pub fn print_rules() {
     }
     println!("\ncadence detector (reads the key layer's readings after the search and scores nothing):");
     for rule in crate::cadence::rules::CADENCE_RULES {
+        println!("{}", rule.id);
+        println!("    {}", rule.summary);
+        for citation in rule.citations {
+            println!("    - {} {}", citation.source, citation.locator);
+        }
+    }
+    println!("\nphrase reader (reads the score and the cadences after the search and scores nothing):");
+    for rule in crate::phrase::rules::PHRASE_RULES {
         println!("{}", rule.id);
         println!("    {}", rule.summary);
         for citation in rule.citations {

@@ -166,6 +166,7 @@ mod tests {
                 pitches: chord.members().collect(),
                 cadence: None,
                 is_phrase_end: false,
+                is_dcml_phrase_end: false,
             }
         };
         let measure = |bar: usize| Measure {

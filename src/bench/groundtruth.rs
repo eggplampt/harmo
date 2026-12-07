@@ -33,6 +33,9 @@ struct Harmony {
     /// Whether the analysis ends a phrase on the harmony.
     #[serde(default)]
     phrase_end: bool,
+    /// Whether the DCML table that the analysis comes from ends a phrase on the harmony.
+    #[serde(default)]
+    dcml_phrase_end: bool,
 }
 
 #[derive(Deserialize)]
@@ -62,6 +65,9 @@ pub struct PlacedHarmony {
     pub cadence: Option<String>,
     /// Whether the analysis ends a phrase on the harmony.
     pub is_phrase_end: bool,
+    /// Whether the DCML table that the analysis comes from ends a phrase on the harmony.
+    /// Cadence detection does not count these, since the same analysis labels its cadences.
+    pub is_dcml_phrase_end: bool,
 }
 
 /// Loads a ground-truth file and returns its labels in time order.
@@ -92,6 +98,7 @@ pub fn load_harmonies(path: &Path, score: &Score) -> Result<Vec<PlacedHarmony>, 
             pitches: harmony.pitches.iter().filter_map(|p| tpc_from_name(p)).collect(),
             cadence: harmony.cadence.clone(),
             is_phrase_end: harmony.phrase_end,
+            is_dcml_phrase_end: harmony.dcml_phrase_end,
         })
     };
     let mut harmonies: Vec<PlacedHarmony> = file.harmonies.iter().zip(located).filter_map(place).collect();

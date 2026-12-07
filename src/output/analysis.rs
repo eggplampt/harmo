@@ -4,6 +4,7 @@
 use super::cadences::{CadenceContext, CadencesOutput, cadences_output};
 use super::key_status::{KeyStatusOutput, key_status_output};
 use super::offers::{OfferContext, OfferSettings, OffersOutput, offers_output};
+use super::phrases::{PhrasesOutput, phrases_output};
 use super::rank_history::{
     HistoryContext, PrunedAlternativeOutput, RankChangeOutput, RankHistoriesByLayerOutput,
     pruned_alternatives, rank_histories_by_layer, rank_history_output,
@@ -18,6 +19,7 @@ use crate::engine::rule::{Citation, Rule, Topic};
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::{Contribution, trace_segment};
+use crate::phrase::rules::{PHRASE_RULES, PhraseRule};
 use crate::pitch::tpc_name;
 use crate::rules::sources::{SOURCES, Source};
 use crate::score::model::Score;
@@ -32,18 +34,19 @@ pub struct AnalysisOutput {
     pub rules: Vec<RuleInfo>,
     pub segments: Vec<SegmentOutput>,
     pub cadences: CadencesOutput,
+    pub phrases: PhrasesOutput,
 }
 
-/// A rule of the catalog: the search's rules, then the cadence detector's.
+/// A rule of the catalog: the search's rules, then the cadence detector's and the phrase reader's.
 #[derive(Serialize)]
 pub struct RuleInfo {
     pub id: &'static str,
-    /// Chord, Key or Function for the search's rules; Cadence for the cadence detector's.
+    /// Chord, Key or Function for the search's rules; Cadence or Phrase for the readers'.
     pub topic: &'static str,
     pub hooks: Vec<&'static str>,
     pub summary: &'static str,
     pub citations: &'static [Citation],
-    /// The rule's weight in the search. The cadence detector's rules score nothing and have none.
+    /// The rule's weight in the search. The readers' rules score nothing in the search and have none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weight: Option<f32>,
 }
@@ -119,6 +122,7 @@ pub fn build_output(
         rules: rule_infos(rules),
         segments,
         cadences: cadences_output(&CadenceContext { score, slices, analysis, config }),
+        phrases: phrases_output(score, slices, analysis, config),
     }
 }
 
@@ -192,8 +196,17 @@ fn rule_infos(rules: &RuleSet) -> Vec<RuleInfo> {
         citations: rule.citations,
         weight: None,
     };
+    let phrase_info = |rule: &PhraseRule| RuleInfo {
+        id: rule.id,
+        topic: "Phrase",
+        hooks: vec![],
+        summary: rule.summary,
+        citations: rule.citations,
+        weight: None,
+    };
     let search = rules.rules.iter().zip(&rules.weights).map(info);
-    search.chain(CADENCE_RULES.iter().map(cadence_info)).collect()
+    let readers = CADENCE_RULES.iter().map(cadence_info).chain(PHRASE_RULES.iter().map(phrase_info));
+    search.chain(readers).collect()
 }
 
 fn topic_name(topic: Topic) -> &'static str {

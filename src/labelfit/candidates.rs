@@ -237,6 +237,7 @@ mod tests {
             pitches: triad(root).to_vec(),
             cadence: None,
             is_phrase_end: false,
+            is_dcml_phrase_end: false,
         };
         let harmonies: Vec<PlacedHarmony> = PROGRESSION.iter().enumerate().map(harmony).collect();
         PieceFit::new(("piece".into(), "main".into(), vec![]), &score, &harmonies)

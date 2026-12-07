@@ -10,7 +10,7 @@ cargo build --release
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
 ./target/release/harmo bench --set tune --label my-change
 ./target/release/harmo bench --set test --set agreement --label my-change
-./target/release/harmo bench --set tune --cadences   # also detect cadences and compare them with the labels
+./target/release/harmo bench --set tune --cadences   # also detect cadences and phrase endings and compare them with the labels
 ./target/release/harmo diagnose --set tune --set agreement-tune   # wrong frames by kind, ranked
 ./target/release/harmo sweep sweeps/key-area.json
 ./target/release/harmo results                    # regenerate RESULTS.md
@@ -41,7 +41,22 @@ m46     182.00   IAC in g: not held at the moment, revised in
 
 Each cadence line gives the arrival's measure and time, a `?` when the cadence is interpretive, its type and key, and the chords the detector read, as Roman numerals in the cadence's key (a chord in another key is followed by `in` and its key). The first chord is the one before the dominant (or before a half cadence's arrival or six-four), which the detector reads but does not require to be a pre-dominant. After `or` come the other cadence readings of the same arrival, each with its score gap. The last lines list the cadences that the reading held at the moment heard but the top reading does not (revised away), and those of the top reading that it did not hear (revised in). Here later music revised the cadences heard in A minor at m45 and in F major at m47 into one in G minor at m46.
 
-The `--json` document records the offer settings once at the top, under `offer_settings`, and the rule catalog under `rules`: the search's rules, each with its `weight`, then the cadence detector's rules (topic `Cadence`), which score nothing and have no weight. Then it gives for each span:
+Then come the top reading's phrase endings, one line each, then those that later music revised:
+
+```
+phrase endings:
+m12      46.00   PAC in C
+m15      56.00 ? IAC in C; or m16 60.50 (-1.0)
+m69     274.00 ? gap; or m70 278.00 (-0.6), no ending (-0.6), m62 246.00 (-0.8)
+m78     310.00 ? length and parallelism; or no ending (-0.0), m81 320.00 (-0.5), m80 318.75 (-0.5)
+m100    398.00   gap, end of piece
+m23      88.00   held at the moment, revised away
+m78     310.00   not held at the moment, revised in
+```
+
+Each line gives the measure and time of the note or chord that ends the phrase, a `?` when the ending is interpretive, and what favors an ending there: the cadence that arrives on it, a fermata, a gap after the melody note, or the end of the piece; an ending favored by none of these is placed by the lengths and metrical placement of the phrases around it. After `or` come other placements of the same ending, or none, each with how far the division with it falls below the best.
+
+The `--json` document records the offer settings once at the top, under `offer_settings`, and the rule catalog under `rules`: the search's rules, each with its `weight`, then the cadence detector's rules (topic `Cadence`) and the phrase reader's (topic `Phrase`), which score nothing in the search and have no weight. Then it gives for each span:
 
 - **`offered`:** what the bench offers for the span's first slice.
   - `beam_slice`: the slice whose beam is read.
@@ -72,6 +87,16 @@ Last, under `cadences`, the document gives the cadences that the cadence detecto
 - **`only_held_at_moment`** and **`only_in_top`:** the cadences that later music revised, each with its kind, key and arrival. The first lists those that the reading held at the moment heard and the top reading does not; the second, those of the top reading that the reading held at the moment did not hear.
 
 **How alternatives are found.** Cadences are read from the same beams as offered readings. Each hypothesis of the beam `--offer-lag` quarter notes after the arrival (with those held beside it at another level of detail) implies its own cadence reading there: the detector judges that hypothesis's reading exactly as it judges the top reading, and the reading is no cadence when it finds none arriving on that slice. Each reading is listed once, at the gap of its best hypothesis below the best of the beam, smallest gap first, and at most `--offer-count` readings are listed counting the top reading's own. Only hypotheses within the key margin (`--key-offer-margin`) are read. Cadence readings differ mainly by how a hypothesis reads the key and the chords around the arrival: a half cadence in the home key against an authentic cadence in the dominant key, or a cadence against none when the dominant is read in another key. Key readings are offered within the key margin, so it is the margin that fits; the margin of the joint list is meant for whole readings of a single slice and is narrower.
+
+Under `phrases`, the document gives the phrase endings that the phrase reader places (see [Phrase endings](measures.md#phrase-endings)):
+
+- **`top`:** the endings of the top reading, in time order. Each has:
+  - the `slice`, `time` and `measure` of the note or chord that ends the phrase;
+  - `cadence`: the cadence of the top reading that arrives there (its `kind` and `key`, as under `cadences`), or `null`;
+  - `trace`: each `phrase.*` rule that weighed the ending and the phrase it closes, with what it `found` and its `score`, such as `{"rule": "phrase.length", "found": "phrase of 10.00 quarter notes", "score": -0.34}`;
+  - `alternatives`: other placements whose division scores within the interpretive margin, closest first, each a `place` (or `null` for no ending between the neighboring ones) with its `score_gap`;
+  - `status`: `Interpretive` when there are alternatives, otherwise `Determined`.
+- **`only_held_at_moment`** and **`only_in_top`:** the endings that later music revised, as for cadences.
 
 The cadences take little room in the document: about 15 KB of 9 MB for K. 279/i.
 
