@@ -5,6 +5,6 @@ The engine is improved by repeating four steps. Both the engine and the ways of 
 1. **Find where the analysis falls short.** Use the measures to find where the engine differs most from the experts, or behaves least like a listener.
 2. **Compare with the experts.** Read those passages beside the expert analyses and work out what causes the difference. The cause can lie anywhere: in a rule or a weight, in the search, in what the model can represent, in how readings are offered, or in the expert labels themselves. Errors in the labels are corrected in the corpus, not in the engine.
 3. **Change the engine.** Address the cause one change at a time, so that each change's effect can be measured. Before building a large change, test cheaply whether it could pay off.
-4. **Evaluate the change.** Judge it by the measures it aims to improve, using the [current checks](measures.md#keeping-a-change) as the standard unless a check no longer fits the change. Record what was rejected and why, since a negative result is also a finding about the model.
+4. **Evaluate the change.** Judge it by the measures it aims to improve, and by the [current checks](measures.md#keeping-a-change), which can be revised when they stop suiting the kind of change being made. Record what was rejected and why, since a negative result is also a finding about the model.
 
 Find faults and tune on `tune`. Use `test` only to report results, by regenerating RESULTS.md with `harmo results`.
