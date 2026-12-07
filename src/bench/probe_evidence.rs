@@ -19,7 +19,7 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 
 /// Wrong-key runs this many bars or longer count as sustained, as in `diagnose`.
-const SUSTAINED_BARS: f64 = 2.0;
+pub(crate) const SUSTAINED_BARS: f64 = 2.0;
 /// A hypothesis holds the analyst's key over a region when it reads it on this share of its frames.
 const HOLDS: f64 = 0.5;
 
@@ -106,13 +106,13 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
         .collect()
 }
 
-fn mean_bar(piece: &BenchPiece) -> f64 {
+pub(crate) fn mean_bar(piece: &BenchPiece) -> f64 {
     let total: f64 = piece.measures.iter().map(|m| m.duration).sum();
     if piece.measures.is_empty() { 4.0 } else { total / piece.measures.len() as f64 }
 }
 
 /// Maximal runs of frames where both keys are labeled, differ, and stay the same pair.
-fn wrong_runs(expert: &[Option<Label>], top: &[Option<Label>]) -> Vec<(usize, usize)> {
+pub(crate) fn wrong_runs(expert: &[Option<Label>], top: &[Option<Label>]) -> Vec<(usize, usize)> {
     let pair = |f: usize| match (expert[f], top.get(f).copied().flatten()) {
         (Some(e), Some(t)) if e.key != t.key => Some((e.key, t.key)),
         _ => None,

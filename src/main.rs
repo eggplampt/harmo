@@ -64,6 +64,7 @@ fn main() {
         Some("diagnose") => diagnose(&args),
         Some("probe-evidence") => probe_evidence(&args),
         Some("probe-oracle") => probe_oracle(&args),
+        Some("probe-syntax") => probe_syntax(&args),
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
         Some("inspect") => load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w)),
@@ -154,6 +155,17 @@ fn probe_evidence(args: &Args) -> Result<(), String> {
     let pieces = load(args, &sets)?;
     for region in harmo::bench::probe_evidence::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&region).map_err(|e| e.to_string())?);
+    }
+    Ok(())
+}
+
+fn probe_syntax(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    for piece in harmo::bench::probe_syntax::probe(&pieces, &rules, &config) {
+        println!("{}", serde_json::to_string(&piece).map_err(|e| e.to_string())?);
     }
     Ok(())
 }
