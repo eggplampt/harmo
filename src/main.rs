@@ -10,6 +10,7 @@ use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
 use harmo::diagnose::report_text::print_report;
 use harmo::diagnose::summary as diagnosis;
+use harmo::engine::chord_hooks::RivalKind;
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::Config;
 use harmo::results::comparison_runs::{RUNTIME_SETS, evaluate_data, evaluate_sets, without_chord_limit};
@@ -32,6 +33,7 @@ const USAGE: &str = "usage:
   harmo rules
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
   --key-parents N (new segments also open after the best hypothesis in up to N - 1 other keys)
+  --key-parent-detail 0|1 (whether those segments are held beside the beam at another level of detail)
   --detail N --detail-chords N --detail-nested 0|1 (hypotheses held beside the beam at another level
     of detail, the chord hypotheses they may read, and whether they open after their own rivals)
   --offer-count N --offer-margin X --offer-lag QUARTERS
@@ -369,6 +371,10 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
             candidate_limit: number("candidates", defaults.engine.candidate_limit as f64)? as usize,
             record_pruning: false,
             key_parents: number("key-parents", defaults.engine.key_parents as f64)? as usize,
+            key_parent_kind: match number("key-parent-detail", is_detail(defaults.engine.key_parent_kind))? {
+                0.0 => RivalKind::Reading,
+                _ => RivalKind::Detail,
+            },
             deferred_charge: harmo::engine::deferred_charge::DeferredCharge {
                 horizon: number("defer-change", 0.0)?,
                 departures: args.has("defer-departures"),
@@ -393,12 +399,18 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
     })
 }
 
+/// Returns 1 for the `Detail` kind and 0 for the `Reading` kind, as the command line and runs give it.
+fn is_detail(kind: RivalKind) -> f64 {
+    (kind == RivalKind::Detail) as u8 as f64
+}
+
 fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
     [
         ("beam", config.engine.beam_width as f64),
         ("chord_hypotheses", config.engine.chord_hypothesis_width as f64),
         ("candidates", config.engine.candidate_limit as f64),
         ("key_parents", config.engine.key_parents as f64),
+        ("key_parent_detail", is_detail(config.engine.key_parent_kind)),
         ("detail", config.engine.detail.width as f64),
         ("detail_chords", config.engine.detail.chord_width as f64),
         ("offer_count", config.offer_count as f64),

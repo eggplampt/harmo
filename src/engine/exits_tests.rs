@@ -151,6 +151,24 @@ fn a_new_segment_also_opens_after_the_best_hypothesis_in_another_key() {
     assert_eq!(parents_in_keys(false, [reading("G"), in_g("D")], [0.0, -1.0], 2), [0, 1]);
 }
 
+/// Returns the parents found after a beam of G in C major then D in G major,
+/// with a second key parent of the `Detail` kind and `detail_width` hypotheses held at another level of detail.
+fn detail_key_parents(detail_width: usize) -> Vec<(u32, Level)> {
+    let detail = DetailConfig { width: detail_width, ..DetailConfig::OFF };
+    let config = Config { key_parents: 2, key_parent_kind: RivalKind::Detail, detail, ..Config::default() };
+    found_parents(&rules(false), [reading("G"), in_g("D")], [0.0, -1.0], &config)
+}
+
+#[test]
+fn a_new_segment_after_a_detail_parent_in_another_key_is_held_at_another_level_of_detail() {
+    assert_eq!(detail_key_parents(8), [(0, Level::Beam), (1, Level::Detail)]);
+}
+
+#[test]
+fn without_room_for_another_level_of_detail_a_new_segment_after_a_parent_in_another_key_joins_the_beam() {
+    assert_eq!(detail_key_parents(0), [(0, Level::Beam), (1, Level::Beam)]);
+}
+
 #[test]
 fn a_parent_in_another_key_needs_another_key() {
     assert_eq!(parents_in_keys(false, [reading("G"), reading("F")], [0.0, -1.0], 2), [0]);
