@@ -51,6 +51,7 @@ Design records explain past decisions and the measurements behind them:
 - [layered-listener.md](docs/design/layered-listener.md), [layered-search.md](docs/design/layered-search.md), [layers.md](docs/design/layers.md) and [layers-in-the-engine.md](docs/design/layers-in-the-engine.md): the layered model of the listener and how the engine builds it.
 - [tonicization.md](docs/design/tonicization.md): whether a passage briefly leans toward another key (tonicization) or really changes key (modulation), an ambiguity the engine reports rather than resolves.
 - [cadence-layer.md](docs/design/cadence-layer.md): a layer for cadences (the chord progressions that close a phrase) that was designed and not built.
+- [missed-chords.md](docs/design/missed-chords.md): why the engine misses brief chords that analysts hear, and what was tested about it.
 
 ## Development
 

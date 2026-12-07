@@ -1,0 +1,36 @@
+# Missed chords: what holds them back
+
+This record describes why the engine misses chords that analysts hear, and the changes that were tested in round 14. Figures are on `tune` with the round 13 rules (commit f3e6bee) unless stated.
+
+## The errors
+
+- **The engine misses chords rather than mishearing them.** A missed chord is a change of root in the main analysis where the top reading has no change of root within a sixteenth note. `harmo diagnose` reports them: 8,561 missed chords over 72,118 frames, 5.4% of `tune`, where the analysts agree. 78% of those frames have the right key.
+- **Most are brief.** 34% last an eighth note or less, 29% up to a quarter, 21% up to a half note.
+- **The existing error kinds hide them.** Their frames fall under a root a fifth away (25%), a third away (24%), timing (11%) and a step away (11%), so no earlier round targeted them.
+
+## Where they are in the search
+
+- **The finer segmentation is proposed.** At the slice where the analyst's chord begins, a chord hypothesis opens a segment there on 95% of these frames, and 65% hold the analyst's chord itself.
+- **It falls behind and is pruned.** Two quarter notes later, in the beam that offered readings come from, the analyst's chord is held on only 41% of the frames, with a mean shortfall of 1.26 where it is held. Where it is gone, it was pruned on 33 points of 59, by the limit on chord hypotheses (19) and the beam width (14).
+- **Chord rules hold it back.** Two thirds of the score gap come from the chord layer, led by `chord.ornamental_dissonance` (a third of the gap): the engine hears the brief chord's notes as non-chord tones over the chord before.
+
+## What perfect segmentation would buy
+
+`bench --oracle boundary` rewards opening a segment wherever the main analyst changes root, without naming the chord. The bound is +2.1 full and about +2.8 chord, with offered readings falling as the oracle pushes rival segmentations below the margin. Even with the boundary given, the new segment holds the analyst's chord on only 57–60% of its frames. Charging every change the analyst does not make (`boundary-both`) gains no more: the engine's extra changes are mostly not chord errors.
+
+## Expectation of chord succession does not tell them apart
+
+Analysts may hear brief chords because they expect idiomatic successions (Caplin 2024, pp. 21–22; Temperley 2001, p. 164). `harmo probe-succession` tested this both ways, with the top reading against the main analyst, on frames with the key right:
+- **On Kostka, Payne and Almén's chart of normal progressions** (2023, ch. 7, p. 105), the analyst's sequence scores higher at 59% of missed chords, and the engine's at 66% of the engine's own extra chords. 84% of missed chords and 87% of extra chords are entered by a normal move. The chart rewards having a change, not having the right one.
+- **Counting retrogressions alone, or root motion without a key,** gives the same balance.
+- **A profile of embellishing chords** (`--embellish`: bass entering and leaving by step, a weak onset, the same chord or function on both sides; Kostka, Payne and Almén 2023, pp. 106, 118–119, 137) fits the engine's extra chords more often than the missed ones (all four together: 4.6% of missed, 8.6% of extra). It marks where the analyst and the engine disagree, not which is right.
+- **Metric position does separate them.** 27% of missed chords begin on a downbeat, against 13% of extra chords.
+
+## What was changed
+
+- **Kept: a struck bass outside the chord on a strong beat.** In 73% of missed chords on a downbeat the bass moves, and the engine holds the chord from before the barline, hearing the upper voices' suspensions and appoggiaturas as the old chord. `chord.ornamental_dissonance` now charges a non-chord tone in the bass, attacked at the half bar or downbeat, 1.5 times more (Kostka, Payne and Almén 2023, pp. 195–196, 211). Chord +0.11 [+0.05, +0.17], full +0.07 [−0.00, +0.15], coverage unchanged at an equal number offered. Where the bass is common to both chords, which covers most downbeat misses, no rule of the bass can help.
+- **Not kept: a segmentation rival.** `chord.segmentation_rival` (branch `r14-seg-rival`, switched off) lets a new chord open after the best hypothesis whose last chord is recent and after the best whose last chord is older, so that the finer and the coarser segmentation both continue, as `chord.seventh_rival` does for a triad and its seventh chord. It offers more of the analysts' chords where they disagree (chords by layer on `agreement-tune` +2.7 [+1.4, +4.0] at an equal number offered, full on the joint list +1.4 [+0.6, +2.1]), and the analyst's chord is offered on 33.5% of missed-chord frames against 29.7%. But full on `tune` falls −0.09 [−0.18, −0.01] at a cost of 0.5, and more without a cost. A wider beam does not remove the loss, so it comes from the final reading choosing the newly reachable fine segmentations, which the rules score higher but which are often wrong.
+
+## Conclusion
+
+A single segmentation is close to what the chord rules can decide. The evidence that would favour the analyst's brief chords, other than a moving bass on a strong beat, is shared equally by the engine's extra chords. The finer and coarser segmentations are better treated as two levels of detail, both offered, which the segmentation rival does at a small cost in full.
