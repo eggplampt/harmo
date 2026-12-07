@@ -1,0 +1,124 @@
+//! Renders the overview: what the engine does, how it is scored, and the headline figures of the run.
+
+use super::markdown_accuracy::rate;
+use super::markdown_table::{percent, share};
+use super::record::ResultsRecord;
+use super::set_names::{family, row_name};
+use crate::bench::report::{AUGMENTEDNET_REFERENCE, SetRecord};
+use crate::diagnose::summary::SetDiagnosis;
+
+/// The positions in `FEATURES` of full and full eq; full has the same position among the agreement features.
+const FULL: usize = 5;
+const FULL_EQ: usize = 11;
+
+/// Error groups named in the overview, with how they read in plain words.
+const GROUP_NAMES: [(&str, &str); 7] = [
+    ("key", "the key"),
+    ("root", "the chord's root"),
+    ("quality", "the kind of chord, such as major, minor or a seventh chord"),
+    ("inversion", "which note of the chord is in the bass"),
+    (
+        "function",
+        "whether a chord is read as applied to another chord of the key, as V/V is, or as a chord of the key itself",
+    ),
+    ("unproducible", "labels the engine cannot produce"),
+    ("timing", "where a chord change falls"),
+];
+
+const INTRODUCTION: &str = "## Overview
+
+harmo analyses the harmony of a piece of music. For each chord in a score, it names the key the music is in and the chord's Roman numeral in that key, as a music theorist does in a written analysis. It reads the score once from beginning to end, as a listener hears it, and where more than one reading fits, it offers the others beside its main one.
+
+To measure how well it does, its labels are compared with experts' analyses at every thirty-second note of each score, so each figure is a share of the music's duration. A label counts as right only when both its key and its Roman numeral match the expert's.
+";
+
+pub fn render_overview(record: &ResultsRecord) -> String {
+    let find = |name: &str| record.accuracy.iter().find(|s| s.name == name);
+    let mut points = Vec::new();
+    points.extend(
+        find("anet-test").zip(find("tune")).map(|(test, tune)| one_expert(&record.accuracy, test, tune)),
+    );
+    points.extend(find("agreement").and_then(two_experts));
+    let tune = record.diagnoses.iter().find(|s| s.name == "tune");
+    points.extend(shortfalls(tune, find("agreement")));
+    format!("{INTRODUCTION}\n{}\n", points.join("\n"))
+}
+
+fn one_expert(sets: &[SetRecord], test: &SetRecord, tune: &SetRecord) -> String {
+    format!(
+        "- **Against one expert:** the engine's main reading is right for {}% of the music in the {} test pieces. These are the pieces on which AugmentedNet, a neural network trained for the same task (Nápoles López, Gotham and Fujinaga 2021), reports its figures. {} On the other {} pieces, the `tune` set on which the engine is developed, it is right for {}%. Some of the remaining labels differ from the expert's only in how the same reading is written, and counting those as right too raises the two figures to {}% and {}%.",
+        rate(test, FULL),
+        test.pieces,
+        beside_augmentednet(sets),
+        tune.pieces,
+        rate(tune, FULL),
+        rate(test, FULL_EQ),
+        rate(tune, FULL_EQ),
+    )
+}
+
+/// Says on how many of the collections with a published AugmentedNet figure the engine's full is higher.
+fn beside_augmentednet(sets: &[SetRecord]) -> String {
+    let compared: Vec<(&SetRecord, bool)> = family(sets, "anet-test", |s| &s.name)
+        .into_iter()
+        .filter_map(|set| {
+            let (_, published) = AUGMENTEDNET_REFERENCE.iter().find(|(name, _)| *name == set.name)?;
+            Some((set, *set.rates.get(FULL)? > published[FULL]))
+        })
+        .collect();
+    let higher = compared.iter().filter(|(_, is_higher)| *is_higher).count();
+    let lower: Vec<String> = compared.iter().filter(|(_, h)| !h).map(|(s, _)| row_name(&s.name)).collect();
+    let except = if lower.is_empty() { String::new() } else { format!(": all but {}", listed(&lower)) };
+    format!(
+        "AugmentedNet publishes this figure for {} of the {} collections in the test pieces, and the engine's is higher on {higher} of them{except}.",
+        compared.len(),
+        family(sets, "anet-test", |s| &s.name).len() - 1
+    )
+}
+
+fn two_experts(agreement: &SetRecord) -> Option<String> {
+    let summary = agreement.agreement.as_ref()?;
+    Some(format!(
+        "- **Against two experts:** experts do not always agree with each other, which sets a practical ceiling on these figures. On the {} pieces that two experts have analysed, the two give the same label for {}% of the music. If each expert matched an ideal analysis at a rate *p*, two experts would agree at about *p*², so a third expert would match their shared reading about {}% of the time. Where the two agree, the engine's main reading matches their shared reading {}% of the time. Scored against one of the two, as in the other tables, it is right for {}% of the music in these pieces.",
+        agreement.pieces,
+        percent(summary.analyst_agreement[FULL]),
+        percent(summary.target_consensus_rate[FULL]),
+        percent(summary.consensus_rate[FULL]),
+        rate(agreement, FULL),
+    ))
+}
+
+fn shortfalls(tune: Option<&SetDiagnosis>, agreement: Option<&SetRecord>) -> Option<String> {
+    let tune = tune?;
+    let named = tune.groups.iter().filter_map(|(group, frames)| {
+        let (_, name) = GROUP_NAMES.iter().find(|(g, _)| g == group)?;
+        Some((*name, share(*frames, tune.frames)))
+    });
+    let largest: Vec<String> = named
+        .take(3)
+        .enumerate()
+        .map(|(i, (name, share))| match i {
+            0 => format!("{name} ({share}% of the music)"),
+            _ => format!("{name} ({share}%)"),
+        })
+        .collect();
+    let coverage = agreement.and_then(|a| a.agreement.as_ref()).map_or(String::new(), |summary| {
+        format!(
+            " On the music where two experts disagree, the engine offers both of their readings only {}% of the time.",
+            percent(summary.disagreement_coverage[FULL])
+        )
+    });
+    Some(format!(
+        "- **Where it falls shortest:** on `tune`, the errors that lose the most are in {}.{coverage} [Where the errors are](#where-the-errors-are) breaks the errors down further.",
+        listed(&largest)
+    ))
+}
+
+/// Joins items as in prose: "a, b and c".
+fn listed(items: &[String]) -> String {
+    match items {
+        [] => String::new(),
+        [only] => only.clone(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    }
+}

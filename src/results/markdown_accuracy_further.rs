@@ -20,20 +20,21 @@ const HEADER: [&str; 10] = [
     "frames",
 ];
 
-const INTRODUCTION: &str = "AugmentedNet publishes nothing comparable to these.
+const INTRODUCTION: &str = "These figures separate the chord from the key, and score the readings the engine offers and the readings it holds while it listens. AugmentedNet reports nothing comparable. Each column is a percentage of frames, where higher is better, except **per frame**, **pieces** and **frames**, which are counts.
 - **Chord:** the expert's root, quality and inversion, whatever the key.
 - **Numeral given key:** full, counting only the frames where the key is right, so it measures the Roman numeral alone.
-- **Offered:** the expert's full is among the readings the engine offers. **Per frame** is how many it offers on average.
-- **Key now, full now:** key and full for the reading the engine holds two quarter notes after each moment, rather than after hearing the whole piece. The gap between full and full now shows how much the engine relies on later music to revise earlier labels. **Full eq now** is full now with notational equivalents counted as right.
+- **Offered:** the expert's full label is among the readings the engine offers. **Per frame** is how many it offers on average.
+- **Key now, full now:** key and full for the reading held at the moment, rather than the top reading. The gap between full and full now shows how much the engine relies on later music to revise earlier labels. **Full eq now** is full now with equivalent labels counted as right.
+- **Pieces** and **frames** give the size of each collection.
 ";
 
 pub fn render_further(test: &[&SetRecord], tune: &[&SetRecord]) -> String {
     let body = format!(
-        "{INTRODUCTION}\n**The test split**\n\n{}\n**`tune`**\n\n{}",
+        "{INTRODUCTION}\n**The test pieces**\n\n{}\n**`tune`**\n\n{}",
         further_table(test),
         further_table(tune)
     );
-    subsection("Chord, offered readings and the readings held at the moment", &body)
+    subsection("Chords, offered readings and the readings held at the moment", &body)
 }
 
 fn further_table(sets: &[&SetRecord]) -> String {

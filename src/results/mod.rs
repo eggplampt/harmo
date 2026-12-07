@@ -22,6 +22,7 @@ mod markdown_key_status;
 mod markdown_kinds;
 mod markdown_listener;
 mod markdown_offer_delays;
+mod markdown_overview;
 mod markdown_runtime;
 mod markdown_set_figures;
 mod markdown_summary;

@@ -224,7 +224,9 @@ fn document_with_comparisons() -> String {
 #[test]
 fn renders_the_cadence_section_after_the_listener() {
     let text = document();
-    assert!(text.find("## Cadences").is_some_and(|at| at > text.find("## The listener").unwrap()));
+    assert!(
+        text.find("## Cadences").is_some_and(|at| at > text.find("## The engine as a listener").unwrap())
+    );
 }
 
 #[test]
@@ -372,6 +374,8 @@ fn divides_the_search_time_by_layer() {
     assert!(document().contains("| all of tune | 2 | 4.0 | 1.0 (25.0%) | 2.5 (62.5%) | 0.5 (12.5%) |"));
 }
 
+const COMPACT_TABLES: &str = "<summary>The same figures for the other sets with two analyses</summary>";
+
 /// Returns the part of the document from the given header up to the next second-level header.
 fn section(header: &str) -> String {
     let document = document();
@@ -381,49 +385,62 @@ fn section(header: &str) -> String {
 }
 
 #[test]
-fn summarizes_rn_and_rn_eq_on_tune() {
-    assert!(
-        section("## Summary")
-            .contains("| set | full | full eq |\n|---|---:|---:|\n| all of tune | 50.0 | 50.0 |")
-    );
+fn gathers_tune_accuracy_among_the_figures_that_judge_a_change() {
+    assert!(section("## Figures that judge a change").contains("| all of tune | 50.0 | 50.0 |"));
 }
 
 #[test]
-fn summarizes_the_keys_offered_by_layer() {
-    assert!(section("## Summary").contains("| key | by layer | 50.0 | 2.00 |"));
+fn gathers_the_full_coverage_on_the_joint_list_among_the_figures_that_judge_a_change() {
+    assert!(section("## Figures that judge a change").contains("| full | joint list | 90.0 | 3.00 |"));
 }
 
 #[test]
-fn summarizes_the_numerals_offered_on_the_joint_list() {
-    assert!(section("## Summary").contains("| full | joint list | 90.0 | 3.00 |"));
+fn compares_the_test_split_with_augmentednet_in_the_overview() {
+    assert!(section("## Overview").contains("the engine's is higher on 0 of them: all but WiR."));
 }
 
 #[test]
-fn summarizes_the_test_split_beside_augmentednets_rn() {
-    assert!(section("## Summary").contains("| WiR | 50.0 | 56.4 | 50.0 |"));
+fn gives_how_often_the_experts_agree_in_the_overview() {
+    assert!(section("## Overview").contains("the two give the same label for 90.0% of the music"));
+}
+
+#[test]
+fn names_the_largest_error_groups_in_the_overview() {
+    assert!(section("## Overview").contains("which note of the chord is in the bass (25.0% of the music)"));
+}
+
+#[test]
+fn gives_the_run_after_the_details() {
+    let text = document();
+    assert!(text.find("## About this run").is_some_and(|at| at > text.find("## Details").unwrap()));
+}
+
+#[test]
+fn collapses_the_figures_of_agreement_tune() {
+    assert!(document().contains("<summary>The same figures for <code>agreement-tune</code></summary>"));
 }
 
 #[test]
 fn gives_the_target_beside_the_top_reading_in_the_compact_agreement_table() {
     let row = "| Top reading matches them (target) | 90.0 (90.0) | 90.0 (90.0) |";
-    assert!(section("### Other sets with two analyses").contains(row));
+    assert!(section(COMPACT_TABLES).contains(row));
 }
 
 #[test]
 fn takes_keys_and_chords_by_layer_and_numerals_from_the_joint_list_in_the_compact_table() {
     let row = "| Both offered where they differ | 50.0 | 25.0 | 90.0 | 90.0 |";
-    assert!(section("### Other sets with two analyses").contains(row));
+    assert!(section(COMPACT_TABLES).contains(row));
 }
 
 #[test]
 fn gives_the_mean_offered_in_each_list_in_the_compact_table() {
     let row = "| Readings offered per frame | 2.00 | 3.00 | 3.00 |  |";
-    assert!(section("### Other sets with two analyses").contains(row));
+    assert!(section(COMPACT_TABLES).contains(row));
 }
 
 #[test]
 fn gives_the_full_agreement_tables_only_to_the_sets_with_two_analyses_throughout() {
-    assert!(!section("### Other sets with two analyses").contains("The two analysts give the same label"));
+    assert!(!section(COMPACT_TABLES).contains("The two analysts give the same label"));
 }
 
 #[test]

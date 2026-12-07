@@ -1,7 +1,7 @@
 //! Renders how often the readings held at each score gap below the best are an analyst's,
 //! and how many spans `analyze` would mark as open to interpretation at several margins.
 
-use super::markdown_blocks::{named, subsection};
+use super::markdown_blocks::{details, named, subsection};
 use super::markdown_table::{percent, share, table};
 use super::set_names::row_name;
 use crate::bench::calibration::{CALIBRATION_LISTS, Calibration, GAP_BANDS};
@@ -22,10 +22,13 @@ const HEADER: [&str; 8] = [
     "match",
 ];
 
-const INTRODUCTION: &str = "For every frame that the main analyst labels, these tables take the distinct readings of its slice held in the beam two quarter notes later, out to a score gap of 8 below the best, with no limit on their number. A whole reading's **gap** is the best score of the beam minus the best score of a hypothesis holding it; a key's or a chord's is its shortfall, as in the offered-by-layer figures. Each row is a band of gap: 0 alone, then each band from just above the previous one up to and including its own upper end. **Per frame** is the mean number of readings in the band at a frame, and **match** the share of them that are an analyst's reading (the whole Roman numeral, the key, or the chord's root, quality and inversion): on a piece with two analyses, either analyst's. **Offered** marks the bands within the current offer margin; the joint list also offers at most four whole readings, so it may leave out readings of those bands, which the by-layer lists offer up to four of each.
+const SUMMARY: &str = "Besides its best reading, the engine holds other readings that score lower. These tables give, for each band of score below the best, how many readings fall in it at a frame and how often they turn out to be an expert's reading. The share that match should fall as the gap grows; it shows how far below the best a reading is still worth offering, and the offer margins were chosen from it.
 ";
 
-const SPANS_INTRODUCTION: &str = "`harmo analyze` marks a span of the top reading with `?` when the joint list of readings for its first slice, taken within the interpretive margin rather than the offer margin, includes one other than its own. This table gives the share of the top reading's spans that would be marked at several interpretive margins, with the offer count unchanged. The current interpretive margin is given with the search settings above.
+const DEFINITIONS: &str = "For every frame that the main analyst labels, these tables take the distinct readings of its slice held in the beam two quarter notes later, out to a score gap of 8 below the best, with no limit on their number. A whole reading's **gap** is the best score of the beam minus the best score of a hypothesis holding it; a key's or a chord's is its shortfall, as in the figures offered by layer. Each row is a band of gap: 0 alone, then each band from just above the previous one up to and including its own upper end. **Per frame** is the mean number of readings in the band at a frame, and **match** the share of them that are an analyst's reading (the whole Roman numeral, the key, or the chord's root, quality and inversion): on a piece with two analyses, either analyst's. **Offered** marks the bands within the current offer margin; the joint list also offers at most four whole readings, so it may leave out readings of those bands, which the by-layer lists offer up to four of each.
+";
+
+const SPANS_INTRODUCTION: &str = "`harmo analyze` marks a span of the top reading with `?` when the joint list of readings for its first slice, taken within the interpretive margin rather than the offer margin, includes one other than its own. This table gives the share of the top reading's spans that would be marked at several interpretive margins, with the offer count unchanged, to show how the share grows with the margin. The current interpretive margin is given under **About this run**.
 ";
 
 /// Renders one table for each calibrated set; `margins` are the offer margins of the joint list,
@@ -33,7 +36,8 @@ const SPANS_INTRODUCTION: &str = "`harmo analyze` marks a span of the top readin
 pub fn render_calibration(sets: &[SetRecord], margins: [f64; 3]) -> String {
     let calibrated = named(sets, &CALIBRATED_SETS, |s| &s.name);
     let tables = calibrated.iter().map(|s| format!("**{}**\n\n{}", title(s), set_table(s, margins)));
-    let body = format!("{INTRODUCTION}\n{}", tables.collect::<Vec<_>>().join("\n"));
+    let definitions = details("How the bands are measured", DEFINITIONS);
+    let body = format!("{SUMMARY}\n{definitions}\n{}", tables.collect::<Vec<_>>().join("\n"));
     subsection("How far the score gap predicts the analyst's reading", &body)
 }
 
