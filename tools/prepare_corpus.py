@@ -194,6 +194,26 @@ KEY_CORRECTIONS = {
     ("early-choral-bach-johann-sebastian-chorales-083", "BCMH"): [
         ("m1 A: i b2 V6 b3 i b4 A: V6", "m1 f#: i b2 V6 b3 i b4 A: V6")
     ],
+    # The analyses below name the wrong chord rather than the wrong key.
+    # mm. 79-80 and 259-260 sound F#-A-C-E-flat and B-D-F-A-flat, the vii°7/V of C and of F that lead to the
+    # cadential I64 after them; vii°7/vi would be G#-B-D-F and C#-E-G-B-flat (0.05 -> 1.00).
+    ("piano-sonatas-beethoven-ludwig-van-op007-1", "main"): [
+        ("m79 C: viio7/vi", "m79 C: viio7/V"),
+        ("m259 F: viio7/vi", "m259 F: viio7/V"),
+    ],
+    # In minor, music21 reads "ii" and "ii7" with the raised sixth degree (D-F-A-C in C minor), but these
+    # supertonics sound the lowered one (A-flat in C minor, D-flat in F minor): ii°, iiø65 and iiø7.
+    ("openscore-liedercorpus-schumann-robert-frauenliebe-und-leben-op-42-3-ich-kanns-nicht-fassen", "main"): [
+        ("m13 ii65", "m13 iiø65"),
+        ("m71 ii7", "m71 iiø7"),
+        ("m75 ii7", "m75 iiø7"),
+        ("m79 ii7", "m79 iiø7"),
+    ],
+    ("quartets-haydn-franz-joseph-op20-no5-1", "main"): [
+        ("m107 i b3 ii7", "m107 i b3 iiø7"),
+        ("m110 ii b2 V7 b3 i", "m110 iio b2 V7 b3 i"),
+        ("m111 ii7", "m111 iiø7"),
+    ],
 }
 ANET_SPLIT_MODULES = ["wir", "abc_dcml", "mps", "wirwtc"]
 ANET_SPLITS = ["training", "validation", "test"]

@@ -3,7 +3,7 @@
 //! A chord with no entry for a key cannot be read in that key at all,
 //! so this table acts as a hard constraint on readings.
 
-use super::sources::KOSTKA_PAYNE_ALMEN_2023;
+use super::sources::{BURSTEIN_STRAUS_2016, KOSTKA_PAYNE_ALMEN_2023};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::{Category, Function};
 use crate::engine::rule::{Citation, Hook, Rule, Topic};
@@ -14,8 +14,9 @@ pub const RULES: &[Rule] = &[Rule {
     id: "function.vocabulary",
     topic: Topic::Function,
     summary: "Read chords as diatonic triads and seventh chords, mixture chords, the Neapolitan, \
-              augmented sixths, or applied dominants and leading-tone chords of diatonic triads. In minor, \
-              the dominant seventh on the subtonic is read as V7/III, not as VII7.",
+              augmented sixths, augmented triads on I, IV and V in major, or applied dominants and \
+              leading-tone chords of diatonic triads. In minor, the dominant seventh on the subtonic is \
+              read as V7/III, not as VII7.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -34,6 +35,14 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "pp. 357–364 (mode mixture and the Neapolitan)",
         },
         Citation { source: KOSTKA_PAYNE_ALMEN_2023, locator: "pp. 382–389 (augmented sixth chords)" },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "pp. 422–424 (the raised fifth of V+ leads up by step; secondary dominants such as V+/IV)",
+        },
+        Citation {
+            source: BURSTEIN_STRAUS_2016,
+            locator: "p. 427 (an augmented chord raises the fifth of a major triad, often I, IV or V)",
+        },
     ],
     default_weight: 1.0,
     params: &[],
@@ -75,6 +84,8 @@ const MAJOR: &[Entry] = &[
     (5, DiminishedSeventh, Mixture),
     (-5, Major, Chromatic),
     (1, Augmented, Chromatic),
+    (0, Augmented, Chromatic),
+    (-1, Augmented, Chromatic),
     (6, ItalianSixth, Chromatic),
     (6, GermanSixth, Chromatic),
     (2, FrenchSixth, Chromatic),
@@ -190,6 +201,15 @@ mod tests {
     fn subtonic_triad_in_minor_stays_diatonic() {
         let c = Key::parse("C", "minor").unwrap();
         assert_eq!(interpret(c, chord("Bb", Major)), vec![Function::diatonic(c)]);
+    }
+
+    #[test]
+    fn augmented_tonic_is_chromatic_in_major() {
+        let c = Key::parse("C", "major").unwrap();
+        assert_eq!(
+            interpret(c, chord("C", Augmented)),
+            vec![Function { key: c, tonicized: None, category: Chromatic }]
+        );
     }
 
     #[test]
