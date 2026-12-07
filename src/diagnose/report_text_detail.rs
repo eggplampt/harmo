@@ -2,6 +2,7 @@
 
 use super::report_text::percent;
 use super::report_text_disagreements::print_disagreements;
+use super::report_text_missed::print_missed_detail;
 use super::summary::SetDiagnosis;
 use super::tally::{Example, KindTally};
 
@@ -39,6 +40,7 @@ pub fn print_detail(set: &SetDiagnosis) {
         set.expert_changes as f64 / bars,
         set.engine_changes as f64 / bars
     );
+    print_missed_detail(set);
     print_disagreements(&set.disagreements);
     let beam = &set.beam;
     let per_slice = |sum: u64| sum as f64 / beam.slices.max(1) as f64;
