@@ -213,6 +213,7 @@ pub fn evaluate(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> 
 
 pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> PieceResult {
     let started = Instant::now();
+    super::oracle::install(piece);
     let analysis = analyze(&piece.slices, rules, &config.engine);
     let search = started.elapsed().as_secs_f64();
     let top = top_frames(&analysis, piece);

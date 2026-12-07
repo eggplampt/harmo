@@ -1,7 +1,7 @@
 //! Rules about changes of key.
 
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
-use crate::engine::key_contexts::{KeyDepartureContext, KeyHistory, KeyTransitionContext};
+use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 use crate::theory::key::Key;
@@ -33,7 +33,77 @@ pub const RULES: &[Rule] = &[
         params: &[ESTABLISHED_AREA],
         hooks: &[Hook::Key(KeyHook::Departure(area_duration))],
     },
+    Rule {
+        id: "key.brief_return",
+        topic: Topic::Key,
+        summary: "Prefer not to hear a brief key area that returns at once to the key before it as a \
+                  modulation. Returning to the key heard before an area that lasted less than four \
+                  quarter-note measures costs in proportion to the shortfall: such an area is better \
+                  heard as a tonicization within the surrounding key. Off by default (round 11 trial).",
+        citations: &[
+            Citation {
+                source: KOSTKA_PAYNE_ALMEN_2023,
+                locator: "p. 316 (short modulations that return at once to the first key are better called tonicizations)",
+            },
+            Citation {
+                source: KOSTKA_PAYNE_ALMEN_2023,
+                locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
+            },
+        ],
+        default_weight: 0.0,
+        params: &[ESTABLISHED_AREA],
+        hooks: &[Hook::Key(KeyHook::Transition(brief_return))],
+    },
+    ESTABLISHED,
 ];
+
+/// A round 11 trial, off by default: rewards a key area reached by a change of key once it has lasted
+/// `established_area` quarter notes, when the segment that closes takes it past that length.
+pub const ESTABLISHED: Rule = Rule {
+    id: "key.established_area",
+    topic: Topic::Key,
+    summary: "Prefer a change of key after which the music stays in the new key. A key area entered \
+              from another key earns this once it has lasted four quarter-note measures, as the \
+              segment that takes it past that length closes. Off by default (round 11 trial).",
+    citations: &[Citation {
+        source: KOSTKA_PAYNE_ALMEN_2023,
+        locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
+    }],
+    default_weight: 0.0,
+    params: &[ESTABLISHED_AREA],
+    hooks: &[Hook::Key(KeyHook::Close(established_area))],
+};
+
+fn established_area(context: &KeyCloseContext, params: &[f64]) -> f32 {
+    let (key, established) = (context.segment.function.key, ESTABLISHED_AREA.read(params));
+    let mut before = 0.0;
+    for segment in context.history.earlier().segments() {
+        if segment.function.key != key {
+            let reaches = before < established && before + context.segment.heard.duration >= established;
+            return if reaches { 1.0 } else { 0.0 };
+        }
+        before += segment.heard.duration;
+        if before >= established {
+            return 0.0;
+        }
+    }
+    0.0
+}
+
+/// Charges a return to the key heard before the area just left, by how brief that area was.
+fn brief_return(context: &KeyTransitionContext, params: &[f64]) -> f32 {
+    let Some(previous) = context.previous else { return 0.0 };
+    let (area_key, next_key) = (previous.function.key, context.next.function.key);
+    if area_key == next_key {
+        return 0.0;
+    }
+    let mut segments = context.history.segments().skip_while(|s| s.function.key == area_key);
+    if segments.next().is_none_or(|before| before.function.key != next_key) {
+        return 0.0;
+    }
+    let established = ESTABLISHED_AREA.read(params);
+    -((1.0 - area_heard(context.history, area_key, established) / established).max(0.0) as f32)
+}
 
 /// The duration at which a key area is long enough to cost nothing when it ends.
 const ESTABLISHED_AREA: Param = Param {
@@ -135,5 +205,60 @@ mod tests {
     #[test]
     fn leaving_an_established_area_costs_nothing() {
         assert_eq!(leaving(&[("C", 10.0), ("C", 10.0)]), 0.0);
+    }
+
+    fn empty_slice() -> Slice {
+        Slice {
+            start: 0.0,
+            duration: 1.0,
+            notes: vec![],
+            measure: 0,
+            metric_level: 0,
+            phrase: 0,
+            key_signature: None,
+        }
+    }
+
+    /// Scores moving from the last of the given segments to a tonic triad in `next`.
+    fn moving_to(segments: &[(&str, f64)], next: &str) -> f32 {
+        let (path, slice, next) = (path(segments), empty_slice(), reading(next));
+        let history = history_after(&path, &[]);
+        let previous = path.segment(history.last);
+        let context = KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history };
+        brief_return(&context, &RULES[2].default_params())
+    }
+
+    /// Scores closing the last of the given segments.
+    fn closing(segments: &[(&str, f64)]) -> f32 {
+        let path = path(segments);
+        let history = history_after(&path, &[]);
+        let segment = path.segment(history.last);
+        let context = KeyCloseContext { segment: &segment, slices: &[], next_slice: None, history };
+        established_area(&context, &ESTABLISHED.default_params())
+    }
+
+    #[test]
+    fn returning_at_once_from_a_brief_area_costs_its_shortfall() {
+        assert_eq!(moving_to(&[("C", 8.0), ("G", 4.0)], "C"), -0.75);
+    }
+
+    #[test]
+    fn moving_on_from_a_brief_area_to_a_third_key_is_not_a_return() {
+        assert_eq!(moving_to(&[("C", 8.0), ("G", 4.0)], "D"), 0.0);
+    }
+
+    #[test]
+    fn an_entered_area_is_established_by_the_segment_that_reaches_the_length() {
+        assert_eq!(closing(&[("C", 8.0), ("G", 10.0), ("G", 8.0)]), 1.0);
+    }
+
+    #[test]
+    fn an_area_already_established_earns_nothing_more() {
+        assert_eq!(closing(&[("C", 8.0), ("G", 16.0), ("G", 8.0)]), 0.0);
+    }
+
+    #[test]
+    fn the_opening_area_earns_nothing() {
+        assert_eq!(closing(&[("G", 10.0), ("G", 8.0)]), 0.0);
     }
 }

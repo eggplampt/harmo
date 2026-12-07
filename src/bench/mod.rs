@@ -24,6 +24,8 @@ pub mod manifest;
 pub mod metrics;
 pub mod offer_delay;
 pub mod offer_layer;
+pub mod oracle;
+pub mod probe_evidence;
 pub mod quantiles;
 pub mod report;
 pub mod report_key_status;
