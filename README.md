@@ -2,39 +2,49 @@
 
 Rules-based harmonic analysis of MusicXML scores that offers **several competing readings** instead of a single answer. Every reading comes with a trace of the rules behind it, each citing its source. The analysis also records how a reading's rank changed while the piece unfolded.
 
+## What it does
+
+Harmonic analysis names the chords of a piece and the role each plays in its key. The usual notation is the Roman numeral: in C major, a G major chord is `V`, the chord on the fifth degree of the scale, called the dominant. The same G major chord is `I`, the tonic or home chord, in G major. A full label also says which chord note is in the bass (the inversion, as in `V6`) and whether the chord borrows its role from another key: `V/V` in C major is a D major chord acting as the dominant of G.
+
+Analysts often disagree. A passage can be heard as a brief excursion toward another key or as a real change of key, and a chord can be heard as a chord in its own right or as part of the one around it. harmo is built around that: rather than give one answer, it offers the readings that fit nearly as well, marks the places open to interpretation, and shows for every reading the rules that support it, each citing a music theory textbook or study.
+
 ## How it works
 
-The engine reads the score left to right, one **slice** at a time (a span in which no note starts or stops), and keeps a beam of **hypotheses**: the interpretations a listener might hold at that moment. A hypothesis divides the music into segments, each with a **reading**: a chord, the key it is heard in, and its function there (diatonic, mixture, chromatic or applied). No rule may use music more than two quarter notes past the slice it scores, or statistics of the whole score. The reading reported for each moment is the best final hypothesis traced back, so later music can still revise an earlier chord, as it does for a listener.
+The engine models a listener hearing the piece once, from beginning to end. At each moment it holds several competing interpretations of what it has heard so far, and as the music goes on, some gain ground and others drop away. Each interpretation is called a **hypothesis**. It divides the music heard so far into **segments**, one per chord, and gives each segment a **reading**: a chord, the key it is heard in, and its role there.
 
-The engine makes no musical judgments of its own. Every judgment, from which readings to propose to how well a reading fits, is made by a **rule**, so that it shows in the traces and carries a citation. The search keeps two **layers**, following Temperley (2001, pp. 188–189): the **chord layer** decides where segments begin and which chord and bass each has, without seeing a key, and the **key layer** reads each chord in a key, with its function there.
+The engine steps through the score one **slice** at a time. A slice is a stretch of music in which no note starts or stops. At each slice, the engine extends every hypothesis it holds: either the current chord goes on, or a new chord begins. **Rules** give each choice a score, for example how well the notes fit the chord, or how natural it is to move from one chord to the next. A hypothesis's score is the sum of its rules' scores. Since every hypothesis can branch at every slice, there are soon far too many to follow them all. So rather than compare every possible analysis to find the best-scoring one, the engine searches for it step by step: after each slice, it keeps only a fixed number of the best-scoring hypotheses, called the **beam**, and drops the rest. Like a listener, a rule can't look far ahead: two quarter notes at most.
 
-Besides its top reading, the engine **offers** the other readings that score close to the best, and marks a span as interpretive (`?`) when a strong alternative exists.
+At the end of the piece, the best hypothesis gives the engine's main reading. Because the engine keeps several hypotheses at once, music heard later can still overturn an earlier interpretation, just as a listener may rehear a chord once they know where it led. The engine also reports what was best at each moment, and which other readings came close.
+
+The engine itself makes no musical judgments. Every judgment is made by a rule, so that it shows in the reading's **trace** (the list of rules that scored it) and carries a citation. Rules work in two **layers**, following Temperley's model (2001, pp. 188–189): the **chord layer** decides where chords change and what each chord is, without knowing the key, and the **key layer** decides which key each chord is heard in and its role there.
+
+[docs/search.md](docs/search.md) describes this search in detail.
 
 ## Quick start
 
 ```sh
-uv run tools/prepare_corpus.py            # once: fetch corpora into data/ (about 5 minutes on a fresh checkout)
+uv run tools/prepare_corpus.py            # once: fetch the scores and expert analyses into data/ (about 5 minutes)
 cargo build --release
 
-./target/release/harmo analyze score.mxl          # readings, with "?" marking interpretive spans
+./target/release/harmo analyze score.mxl          # readings, with "?" marking spans open to interpretation
 ./target/release/harmo analyze score.mxl --json   # full document: offered readings, traces, rank histories
-./target/release/harmo bench --set tune --label my-change
+./target/release/harmo bench --set tune --label my-change   # score the engine against expert analyses
 ./target/release/harmo rules                      # the rule catalog, with parameters and citations
 ```
 
 ## Documentation
 
-- [docs/engine.md](docs/engine.md): the engine's hooks, what it represents, how rules are written, and the source layout.
+- [docs/engine.md](docs/engine.md): how rules plug into the engine, what the engine represents, how rules are written, and where the code lives.
 - [docs/search.md](docs/search.md): the search step by step, the readings it reports, and its settings with where each value came from.
 - [docs/commands.md](docs/commands.md): every command, the `analyze --json` document, and what `bench` and `diagnose` print.
-- [docs/measures.md](docs/measures.md): the benchmark sets, ground truth, and every measure the bench reports.
+- [docs/measures.md](docs/measures.md): the collections of analysed pieces the engine is tested on, and every measure of how well it does.
 - [docs/workflow.md](docs/workflow.md): how the engine is improved, round by round, and the checks a change must pass.
 - **[RESULTS.md](RESULTS.md)**: every current figure, generated by `harmo results`. Regenerate it rather than editing it by hand.
 
-Design records explain decisions and what was measured behind them:
+Design records explain past decisions and the measurements behind them:
 - [layered-listener.md](docs/design/layered-listener.md), [layered-search.md](docs/design/layered-search.md), [layers.md](docs/design/layers.md) and [layers-in-the-engine.md](docs/design/layers-in-the-engine.md): the layered model of the listener and how the engine builds it.
-- [tonicization.md](docs/design/tonicization.md): tonicization against modulation, an ambiguity the engine reports rather than resolves.
-- [cadence-layer.md](docs/design/cadence-layer.md): a cadence layer that was designed and not built.
+- [tonicization.md](docs/design/tonicization.md): whether a passage briefly leans toward another key (tonicization) or really changes key (modulation), an ambiguity the engine reports rather than resolves.
+- [cadence-layer.md](docs/design/cadence-layer.md): a layer for cadences (the chord progressions that close a phrase) that was designed and not built.
 
 ## Development
 
