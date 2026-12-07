@@ -209,12 +209,171 @@ KEY_CORRECTIONS = {
         ("m75 ii7", "m75 iiø7"),
         ("m79 ii7", "m79 iiø7"),
     ],
+    # The same holds for the vi of m132 (D-flat-F-A-flat, VI) and for the iii after it, whose C-E-flat sounds
+    # with A-flat (III). mm. 145-146 sound E-G#-B-D and E-A-C#, the V7/bIII and bIII of G-flat (F-flat major
+    # is the lowered third degree); "III" would be B-flat major (0.00 -> 1.00).
     ("quartets-haydn-franz-joseph-op20-no5-1", "main"): [
+        ("m89 ii6", "m89 iio6"),
         ("m107 i b3 ii7", "m107 i b3 iiø7"),
         ("m110 ii b2 V7 b3 i", "m110 iio b2 V7 b3 i"),
         ("m111 ii7", "m111 iiø7"),
+        ("m130 ii", "m130 iio"),
+        ("m132 vi b3 iii", "m132 VI b3 III"),
+        ("m133 ii b3 i6", "m133 iio b3 i6"),
+        ("m134 V43 b2 i b3 ii", "m134 V43 b2 i b3 iio"),
+        ("m145 V7/III b3 III", "m145 V7/bIII b3 bIII"),
+        ("m156 V7 b2 i b3 ii", "m156 V7 b2 i b3 iio"),
+        ("m159 V7 b2 i b3 ii", "m159 V7 b2 i b3 iio"),
+    ],
+    ("quartets-beethoven-ludwig-van-op095-4", "main"): [("m92 ii65", "m92 iiø65")],
+    ("quartets-beethoven-ludwig-van-op130-2", "main"): [
+        ("m100 VI b2 ii6", "m100 VI b2 iio6"),
+        ("m102 VI b2 ii6", "m102 VI b2 iio6"),
+        ("m104 VI b2 ii6", "m104 VI b2 iio6"),
+        ("m106 VI b2 ii6", "m106 VI b2 iio6"),
+    ],
+    ("quartets-beethoven-ludwig-van-op132-5", "main"): [("m230 b3 ii7", "m230 b3 iiø7")],
+    ("quartets-beethoven-ludwig-van-op018-no3-1", "main"): [("m44 iv b1.5 ii65", "m44 iv b1.5 iiø65")],
+    ("quartets-beethoven-ludwig-van-op018-no4-1", "main"): [
+        ("m7 ii6[no1][add2] b1.5 ii6", "m7 iio6[no1][add2] b1.5 iio6"),
+        ("m142 ii6[no1][add2] b1.5 ii6", "m142 iio6[no1][add2] b1.5 iio6"),
+    ],
+    ("quartets-haydn-franz-joseph-op20-no2-1", "main"): [("b4.5 ii6", "b4.5 iio6")],
+    ("quartets-haydn-franz-joseph-op20-no3-1", "main"): [("m6 ii65", "m6 iiø65")],
+    ("quartets-haydn-franz-joseph-op20-no6-1", "main"): [("m88 ii", "m88 iio")],
+    ("openscore-liedercorpus-schumann-clara-6-lieder-op-13-6-die-stille-lotosblume", "main"): [
+        ("m41 f: ii7", "m41 f: iiø7")
+    ],
+    ("openscore-liedercorpus-schumann-robert-dichterliebe-op-48-06-im-rhein-im-heiligen-strome", "main"): [
+        ("m37 VI6 b2 ii", "m37 VI6 b2 iio"),
+        ("m38 b2.75 ii7", "m38 b2.75 iiø7"),
+    ],
+    ("openscore-liedercorpus-schubert-franz-winterreise-d-911-21-das-wirthshaus", "main"): [
+        ("m25 c: i b2 VI b2.5 ii6", "m25 c: i b2 VI b2.5 iio6"),
+        ("m27 i b2 VI b2.5 ii6", "m27 i b2 VI b2.5 iio6"),
+    ],
+    ("textbooks-reger-max-modulation-35", "main"): [("b3 ii6 b4 V", "b3 iio6 b4 V")],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k613", "B"): [("m321 ii6", "m321 iio6")],
+    # The same reading of "vi" in minor gives B-D-F# in D minor, where the passage sounds B-flat-D (VI).
+    ("textbooks-kostka-stefan-tonal-harmony-ex18-6", "main"): [("m5 vi b3", "m5 VI b3")],
+    # Lowercase numerals that contradict the notes: the opening tonic of this B-flat-major example is
+    # B-flat-D-F (I, not i); in A-flat major the supertonic sounds B-flat-D-flat-F (ii6, not ii°6 with F-flat).
+    ("textbooks-kostka-stefan-tonal-harmony-ex18-2", "main"): [("m1 Bb: i b3", "m1 Bb: I b3")],
+    ("textbooks-aldwell-edward-harmony-and-voice-leading-4a", "main"): [("Ab: iio6", "Ab: ii6")],
+    # "vii" without a diminished sign is read as a minor triad on the natural seventh degree, but the Chaconne
+    # sounds C#-E-G-B-flat over B-flat (m18) and E (m115): vii°2 and vii°65 of D minor.
+    ("variations-and-grounds-bach-johann-sebastian-partita-no2-bwv1004-5-chaconne", "main"): [
+        ("m18 IV65 b2 vii2", "m18 IV65 b2 viio2"),
+        ("m115 vii65", "m115 viio65"),
+    ],
+    # In WoO 73, mm. 215-218 arpeggiate D-F#-A over F# in the bass, the dominant of the G minor (vi) that frames
+    # them, as in m212; the figures V6/V (C-E-G) and V65/V/vi (A-C#-E-G) contradict the notes (0.05 and
+    # 0.32 -> 0.95). In the B analysis, "vii43" reads as A-C-E-G over E, but m139 sounds E-flat-G-A over
+    # E-flat, the viiø43.
+    ("variations-and-grounds-beethoven-ludwig-van-woo-73", "B"): [
+        ("m139 vii43", "m139 viiø43"),
+        ("m215 V6/V", "m215 V6/vi"),
+        ("m216 V6/V", "m216 V6/vi"),
+        ("m217 V6/V", "m217 V6/vi"),
+        ("m218 V65/V", "m218 V65/vi"),
+    ],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-73", "main"): [
+        ("m215 V65/V/vi", "m215 V65/vi"),
+        ("m216 V65/V/vi", "m216 V65/vi"),
+        ("m217 V65/V/vi", "m217 V65/vi"),
+        ("m218 V65/V/vi", "m218 V65/vi"),
+    ],
+    # mm. 48-49 tonicize C, as in the main analysis (vi/V, ii6/V, V7/V); written in F, the figures sound
+    # D-F-A, B-flat-D-G and C-E-G-B-flat over C-E-G, A-C-F and D-G-B-F (0.34 -> 0.90).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-64", "B"): [
+        ("m48 vi\nm49 ii6 b3 V7 ||", "m48 vi/V\nm49 ii6/V b3 V7/V ||")
+    ],
+    # The analysis leaves out score mm. 81-92, which repeat mm. 69-80 note for note, so from m81 on its labels sit
+    # twelve bars early: its m89 "I" with the note "final six measures ... echo the preceding music a fifth lower"
+    # is the A-major chord of score m101 (chord-tone fit of mm. 81-108 0.39 as placed, 0.95 with the repeat).
+    ("early-choral-monteverdi-claudio-madrigals-book-4-01", "main"): [
+        (
+            "m81 V b3 VI\nm82 V6/iv b3 iv\nm82var1 I6 b3 iv",
+            "m81-92 = m69-80\nm93 V b3 VI\nm94 V6/iv b3 iv\nm94var1 I6 b3 iv",
+        ),
+        (
+            "m83 v \nm84 i64 b3 V\nm85 = m84\nm86 = m84\nm87 b3 i64\nm88 V",
+            "m95 v \nm96 i64 b3 V\nm97 = m96\nm98 = m96\nm99 b3 i64\nm100 V",
+        ),
+        ("m89 I\nm90 b3 iv64\nm91 I b3 iv64\nm92 = m91", "m101 I\nm102 b3 iv64\nm103 I b3 iv64\nm104 = m103"),
+        ("m93 = m91\nm94 I\nm95 iv\nm96 I", "m105 = m103\nm106 I\nm107 iv\nm108 I"),
+    ],
+    # TAVERN analyses converted to RomanText lose some labels, leaving a blank line or no line for the measure,
+    # so the previous chord runs on over a chord that contradicts it; the lost labels are often cadential
+    # six-fours, augmented sixths and Neapolitans. Those added here are read from the notes. In WoO 68, m260
+    # sounds G-C-E over G, the I64 that the other analysis writes. In K. 455, mm. 298-299 sound A-flat-C-E-flat
+    # over C and then A-flat, the Neapolitan of G, and mm. 315 (both) and 270 (B, as in the main analysis) sound
+    # D-G-B over D, the I64 before V7.
+    ("variations-and-grounds-beethoven-ludwig-van-woo-68", "main"): [
+        ("m258 ii65\n", "m258 ii65\nm260 I64\n")
+    ],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k455", "main"): [
+        ("m297 iv6\n", "m297 iv6\nm298 bII6\nm299 bII\n"),
+        ("m314 IV b1.67 V65/V\n", "m314 IV b1.67 V65/V\nm315 I64\n"),
+    ],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k455", "B"): [
+        ("m269 V7\n", "m269 V7\nm270 I64\n"),
+        ("m297 iv6\n", "m297 iv6\nm298 bII6\nm299 bII\n"),
+        ("m314 IV b1.67 V65/V\n", "m314 IV b1.67 V65/V\nm315 I64\n"),
     ],
 }
+# Labels lost in the conversion of both TAVERN analyses of a piece (see above), read from the notes:
+# - six-fours over the dominant (I64) after vii°7/V, V7 and V65/V, and a tonic D-F#-A (WoO 65 m374);
+# - augmented sixths: A-flat-C-E-flat-F# over A-flat (Ger65) and A-flat-C-F# (It6) in the bar before each
+#   variation's six-four of C minor (WoO 80), G-flat-B-flat-D-flat-E (Ger65) before I64 of B-flat (WoO 73 m326);
+# - Neapolitans: E-flat-G-B-flat over G in D minor (bII6, K. 573), A-flat-C-E-flat in G (K. 455 mm. 298-299);
+# - vii°7/iii in C (D#-F#-A-C over D#, WoO 80 m101).
+TAVERN_LOST_LABELS = {
+    "variations-and-grounds-beethoven-ludwig-van-woo-65": [
+        ("\nm13 V7\n", "\nm13 V7\nm14 I64\n"),
+        ("\nm29 V7\n", "\nm29 V7\nm30 I64\n"),
+        ("\nm197 V7\n", "\nm197 V7\nm198 I64\n"),
+        ("\nm373 V7\n", "\nm373 V7\nm374 I\n"),
+    ],
+    "variations-and-grounds-beethoven-ludwig-van-woo-71": [
+        ("m304 Ab: viio7/V\n", "m304 Ab: viio7/V\nm305 I64\n"),
+        ("m320 viio65/V\n", "m320 viio65/V\nm321 I64\n"),
+    ],
+    "variations-and-grounds-beethoven-ludwig-van-woo-72": [
+        ("Form: Variation 5 d\n", "Form: Variation 5 d\nm183 I64\n"),
+    ],
+    "variations-and-grounds-beethoven-ludwig-van-woo-73": [
+        ("\nm325 i\n", "\nm325 i\nm326 Ger65\nm327 I64\n"),
+        ("m365 V65/V\n", "m365 V65/V\nm366 I64\n"),
+    ],
+    "variations-and-grounds-beethoven-ludwig-van-woo-76": [("m312 ii6\n", "m312 ii6\nm313 I64\n")],
+    "variations-and-grounds-beethoven-ludwig-van-woo-80": [
+        ("m4 IV6\nm6 iv", "m4 IV6\nm5 Ger65\nm6 iv"),
+        ("m12 IV6\nm14 iv", "m12 IV6\nm13 Ger65\nm14 iv"),
+        ("m20 IV6\nm22 V", "m20 IV6\nm21 Ger65\nm22 V"),
+        ("m36 IV6\nm38 iiø65", "m36 IV6\nm37 Ger65\nm38 iiø65"),
+        ("m52 IV6\nm54 V", "m52 IV6\nm53 Ger65\nm54 V"),
+        ("m102 I6 b2 ii65", "m101 viio7/iii\nm102 I6 b2 ii65"),
+        ("m190 V b2 V42", "m189 It6\nm190 V b2 V42"),
+        ("m238 iiø65", "m237 Ger65\nm238 iiø65"),
+        ("m246 V b2 viio43", "m245 Ger65\nm246 V b2 viio43"),
+        ("m280 iiø65", "m279 Ger65\nm280 iiø65"),
+    ],
+    "variations-and-grounds-mozart-wolfgang-amadeus-k354": [("m306 viio7/V\n", "m306 viio7/V\nm307 I64\n")],
+    "variations-and-grounds-mozart-wolfgang-amadeus-k573": [("\nm165 i\n", "\nm165 i\nm166 bII6\n")],
+}
+for _piece, _corrections in TAVERN_LOST_LABELS.items():
+    for _analyst in ("main", "B"):
+        KEY_CORRECTIONS.setdefault((_piece, _analyst), []).extend(_corrections)
+# WoO 71 writes ii6 in A minor (B-D-F# by music21's reading) where the notes sound B-D-F: m69 in the main
+# analysis and m146 in both.
+KEY_CORRECTIONS[("variations-and-grounds-beethoven-ludwig-van-woo-71", "main")].append(
+    ("m69 ii6", "m69 iio6")
+)
+for _analyst in ("main", "B"):
+    KEY_CORRECTIONS[("variations-and-grounds-beethoven-ludwig-van-woo-71", _analyst)].append(
+        ("m146 V65 b1.5 i b2 ii6", "m146 V65 b1.5 i b2 iio6")
+    )
 ANET_SPLIT_MODULES = ["wir", "abc_dcml", "mps", "wirwtc"]
 ANET_SPLITS = ["training", "validation", "test"]
 # A minor triad or seventh chord on the seventh degree: "vii" without a diminished sign or an accidental.
