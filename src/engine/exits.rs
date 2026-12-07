@@ -131,7 +131,7 @@ impl Exits {
 
     /// Finds the hypotheses that a new reading opens after: the one that leads into it best;
     /// for each rival hook that puts that hypothesis's last segment in a group,
-    /// the best one whose last segment is another member of the group;
+    /// the best one whose last segment is another member of the group, its lead-in lowered by that member's cost;
     /// and, until `key_parents` keys are represented, the best one whose last segment
     /// is in a key that none of the others found this way is in. Returns them best first.
     pub fn predecessors(
@@ -152,15 +152,17 @@ impl Exits {
         };
         let rival = |i: usize, rule: usize| self.rivals_of(scored[i].exit)[rule];
         let mut found = vec![best];
+        let mut costs = Vec::new();
         for (rule, best_rival) in self.rivals_of(scored[best].exit).iter().enumerate() {
             let Some(best_rival) = *best_rival else {
                 continue;
             };
             let is_rival = |&i: &usize| rival(i, rule).is_some_and(|r| r.is_rival_of(best_rival));
-            if let Some(rival) =
+            if let Some(found_rival) =
                 best_of(&scored, &mut (0..scored.len()).filter(is_rival)).filter(|r| !found.contains(r))
             {
-                found.push(rival);
+                found.push(found_rival);
+                costs.push((found_rival, rival(found_rival, rule).map_or(0.0, |r| r.cost)));
             }
         }
         let key_of = |i: usize| self.keys[scored[i].exit].segment.as_ref().map(|s| s.function.key);
@@ -175,7 +177,12 @@ impl Exits {
                 found.push(parent);
             }
         }
-        found.into_iter().map(|i| scored[i]).collect()
+        let charged = |i: usize| {
+            let cost = costs.iter().find(|(at, _)| *at == i).map_or(0.0, |(_, cost)| *cost);
+            let score = LayerScores { chord: scored[i].score.chord - cost, ..scored[i].score };
+            Predecessor { score, ..scored[i] }
+        };
+        found.into_iter().map(charged).collect()
     }
 
     /// Returns the rival groups of the last segment of the chord hypothesis that a hypothesis reads.

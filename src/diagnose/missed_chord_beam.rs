@@ -33,6 +33,9 @@ pub struct BeamFinding {
     pub offer: BeamHold,
     /// In the beam at the frame's own slice.
     pub own: BeamHold,
+    /// Whether the analyst's chord is among the chords offered by layer: no more than the offer count
+    /// of the offer beam's distinct chords, within the chord margin.
+    pub offered: bool,
     /// Why the analyst's chord is missing from the offer beam, if it is.
     pub absence: Option<MissingReason>,
     /// Each rule's share of the gap between the offer beam's best hypothesis and its best one
@@ -59,7 +62,10 @@ pub fn examine_frame(
     };
     let is_behind = offer.chord.is_some_and(|rank| rank.rank > 1);
     let evidence = if is_behind { chord_evidence(context, (offer_slice, at), &label, rules) } else { vec![] };
-    BeamFinding { offer, own, absence, evidence }
+    let offered = offer.chord.is_some_and(|place| {
+        place.rank <= config.offer_count && place.shortfall <= config.chord_offer_margin
+    });
+    BeamFinding { offer, own, offered, absence, evidence }
 }
 
 /// Reads what the beam after slice `beam_at` holds for slice `at`.

@@ -21,7 +21,7 @@ Rules hook into the engine at fourteen points, seven in the chord layer and seve
 | `Chord(Close)` | scores a chord segment once its extent is known, with the segments up to it | `chord.seventh_evidence`, `chord.implied_harmony` |
 | `Chord(Bass)` | decides a segment's bass note, and so its inversion, as the segment hears each chord tone (with no bass rule, every chord is in root position) | `chord.bass_note` |
 | `Chord(BassRival)` | hears another note as a rival to the bass; once it differs from the bass, the segment also becomes a chord hypothesis of its own that follows the rival, scored below by the rule's weight | `chord.bass_rivals` |
-| `Chord(Rival)` | puts a chord segment in a group of rival chords for the same music, so that a new segment also opens after the best hypothesis whose chord hypothesis ends in the rival chord (see [search.md](search.md)) | `chord.seventh_rival` |
+| `Chord(Rival)` | puts a chord segment in a group of rival chords for the same music, so that a new segment also opens after the best hypothesis whose chord hypothesis ends in the rival chord, scored below by the member's cost if it has one (see [search.md](search.md)) | `chord.seventh_rival` |
 | **key layer** | | |
 | `Key(Propose)` | proposes keys for a segment opening on a slice | `key.propose_all` |
 | `Key(Interpret)` | lists how a chord can function in a key (a hard constraint: no entry, no reading) | `function.vocabulary` |

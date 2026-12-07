@@ -85,12 +85,15 @@ pub struct ChordTransitionContext<'a> {
 }
 
 /// A segment's place among rival chords for the same music.
-/// The engine only compares the values for equality:
+/// The engine only compares the group and member for equality:
 /// two segments are rivals when they have the same group and different members.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Rival {
     pub group: u64,
     pub member: u64,
+    /// How far below its lead-in a new segment scores when it opens after this segment as the best rival,
+    /// rather than after the best hypothesis.
+    pub cost: f32,
 }
 
 impl Rival {

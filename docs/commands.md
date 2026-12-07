@@ -93,6 +93,7 @@ Probes from rounds 11 to 14 study how later evidence revises key errors, what a 
   - the number of missed chords and their frames, the share of the set's frames, and the chords' lengths (up to an eighth, a quarter or a half note, or longer);
   - how their frames spread over the existing kinds;
   - whether the analyst's chord (root, quality and inversion, as the chord column compares it) and the analyst's root alone are held in the beam two quarter notes later (the beam from which readings are offered) and in the beam at the frame's own slice. "Leads" means the best hypothesis holds it; "behind" gives its mean rank among the beam's distinct chords or roots and its mean shortfall, as coverage by layer defines it. Where the chord is not in the later beam, it gives why, as for disagreements: unproducible, cut by the beam width, pruned by the limit on chord hypotheses, cut at proposal, or never held;
+  - how often the analyst's chord is among the chords offered by layer (at most the offer count of the later beam's distinct chords, within the chord margin);
   - whether any chord hypothesis kept in each beam begins a segment within a sixteenth of the analyst's onset, whatever its chord: whether the beam holds the finer segmentation at all;
   - where the chord is held but behind in the later beam, each rule's mean share of the gap between the best hypothesis and the best one holding the chord, positive where the rule favours the best hypothesis, by layer, as `probe-evidence` splits the gap for keys.
 

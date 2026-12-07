@@ -57,6 +57,7 @@ fn print_side(side: &MissedSide) {
     let kinds = side.kinds.iter().map(|(name, n)| (name, percent(*n, frames)));
     println!("    error kinds kept: {}", largest(kinds, |share| format!("{share:.1}"), KINDS_SHOWN));
     println!("    offer beam: {}", format_hold(&side.offer, frames));
+    println!("      chord offered by layer {:.1}", percent(side.offered, frames));
     println!("      chord missing: {}", format_absence(&side.absent, frames));
     println!("    own slice's beam: {}", format_hold(&side.own, frames));
     print_evidence(&side.evidence);

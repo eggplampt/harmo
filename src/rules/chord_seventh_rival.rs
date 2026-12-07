@@ -45,7 +45,7 @@ fn seventh_rival(context: &ChordRivalContext, _: &[f64]) -> Option<Rival> {
     }
     let mut hasher = DefaultHasher::new();
     chord.root.hash(&mut hasher);
-    Some(Rival { group: hasher.finish(), member: chord.quality as u64 })
+    Some(Rival { group: hasher.finish(), member: chord.quality as u64, cost: 0.0 })
 }
 
 #[cfg(test)]

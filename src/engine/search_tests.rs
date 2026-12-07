@@ -89,7 +89,7 @@ fn the_chord_path_of_a_final_hypothesis_holds_the_chords_of_its_key_path() {
 /// Puts every segment in one rival group, as a member named by its chord.
 fn same_group(context: &ChordRivalContext, _: &[f64]) -> Option<Rival> {
     let chord = context.segment.chord;
-    Some(Rival { group: 0, member: (chord.root as u64) << 8 | chord.quality as u64 })
+    Some(Rival { group: 0, member: (chord.root as u64) << 8 | chord.quality as u64, cost: 0.0 })
 }
 
 /// The default rules, with a rival hook that puts every segment in the same group if `rival_hook`.

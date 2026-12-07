@@ -22,7 +22,7 @@ fn reading(root: &str) -> Reading {
 /// Puts every segment in one rival group, as a member named by its chord.
 fn same_group(context: &ChordRivalContext, _: &[f64]) -> Option<Rival> {
     let chord = context.segment.chord;
-    Some(Rival { group: 0, member: (chord.root as u64) << 8 | chord.quality as u64 })
+    Some(Rival { group: 0, member: (chord.root as u64) << 8 | chord.quality as u64, cost: 0.0 })
 }
 
 fn rules(rival_hook: bool) -> RuleSet {
