@@ -15,7 +15,7 @@
 //! keeping the best history.
 
 use super::candidate_cut::CandidateCut;
-use super::chord_hooks::ChordHistory;
+use super::chord_hooks::{ChordHistory, RivalKind};
 use super::deferred_charge::{DeferredCharge, deferred_charges};
 use super::exits::{chord_close, key_close};
 use super::key_contexts::KeyHistory;
@@ -47,6 +47,9 @@ pub struct Config {
     /// besides the hypothesis that leads into it best, the best one in each of up to
     /// `key_parents - 1` other keys. One opens each reading after the best alone.
     pub key_parents: usize,
+    /// Where a segment opened after a parent in another key is held: with `Reading`, at the level of the
+    /// hypothesis it competes with; with `Detail`, beside the beam at another level of detail.
+    pub key_parent_kind: RivalKind,
     /// A round 12 probe, off by default: charges for a change of key that pruning leaves out for a while.
     pub deferred_charge: DeferredCharge,
     /// How many hypotheses are held at another level of detail than the beam's.
@@ -94,9 +97,10 @@ impl Default for Config {
             chord_hypothesis_width: 40,
             candidate_limit: 48,
             record_pruning: false,
-            key_parents: 1,
+            key_parents: 2,
+            key_parent_kind: RivalKind::Detail,
             deferred_charge: DeferredCharge::default(),
-            detail: DetailConfig { width: 8, chord_width: 4, nested: false },
+            detail: DetailConfig { width: 32, chord_width: 16, nested: false },
         }
     }
 }
