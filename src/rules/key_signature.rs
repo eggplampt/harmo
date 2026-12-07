@@ -6,7 +6,7 @@ use super::sources::{
 use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Rule, Topic};
-use crate::pitch::pitch_class;
+use crate::pitch::{Tpc, pitch_class};
 use crate::score::model::KeySignature;
 use crate::score::slicing::Slice;
 use crate::theory::key::{Key, Mode};
@@ -15,20 +15,36 @@ pub const RULES: &[Rule] = &[Rule {
     id: "key.signature",
     topic: Topic::Key,
     summary: "Prefer the keys of the key signature in force: its major key and its relative \
-              minor. Each slice in either key earns its duration. The signature names the main key \
+              minor. Each slice in a named key earns its duration. The signature names the main key \
               of a piece and is usually kept through its modulations, so other keys must be \
-              supported by the music itself. A piece whose lowest opening note is the second \
-              degree of the signature's major scale, such as D under a signature without sharps or \
-              flats, is read as having a Dorian signature, one flat short of its minor key, which \
-              older music often uses. The signature then names that minor key alone.",
+              supported by the music itself. A tonal piece usually opens on the tonic of its main \
+              key, so the lowest note of the opening narrows which of the signature's keys it names. \
+              On the tonic of the major key, the signature names that key alone, since a major-mode \
+              piece seldom turns to its relative minor. On the tonic of the relative minor, or on any \
+              other note, it names both keys, since minor-mode music tends toward its relative major. \
+              On the second degree of the major scale, such as D under a signature without sharps or \
+              flats, the piece is read as having a Dorian signature, one flat short of its minor key, \
+              which older music often uses, and the signature names that minor key alone.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 6 (a key signature indicates the key); p. 11 (a major key and its relative minor share a signature); p. 306 (the signature of the main key is usually kept through modulations)",
         },
         Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 105 (minor-mode music tends to drift toward the relative major); p. 300 (modulations between relative keys are common, especially from minor to relative major); p. 339 (the secondary key of a major-mode sonata is V, of a minor-mode one III)",
+        },
+        Citation {
             source: TEMPERLEY_2001,
             locator: "p. 362, n. 6 (the key signature shows the main key of a piece)",
+        },
+        Citation {
+            source: TEMPERLEY_2001,
+            locator: "p. 169 (Vos and Van Geenen's key-finder gives the first pitch extra weight for the key of which it is the tonic); p. 192 (a primacy factor plausibly operates in key-finding at the beginnings of pieces)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 7 (with few exceptions a tonal work starts with the tonic of the home key)",
         },
         Citation {
             source: BURSTEIN_STRAUS_2016,
@@ -51,34 +67,55 @@ pub const RULES: &[Rule] = &[Rule {
 /// The Dorian tonic's distance above the tonic of the signature's major key, in fifths.
 const DORIAN_TONIC: i32 = 2;
 
+/// The keys that a signature names.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum NamedKeys {
+    MajorAndRelativeMinor,
+    Major,
+    DorianMinor,
+}
+
 fn signature_key(context: &KeySliceContext, _: &[f64]) -> f32 {
     let Some(signature) = context.slice.key_signature else { return 0.0 };
-    let key = context.reading.function.key;
-    let is_named = if opens_on_dorian_tonic(context.slices, signature) {
-        key.mode == Mode::Minor && pitch_class(key.tonic) == pitch_class(signature.fifths + DORIAN_TONIC)
+    let named = named_keys(context.slices, context.index, signature);
+    if names_key(named, signature, context.reading.function.key) {
+        context.slice.duration as f32
     } else {
-        is_key_of(signature, key)
-    };
-    if is_named { context.slice.duration as f32 } else { 0.0 }
+        0.0
+    }
 }
 
-/// Reports whether a key is the signature's major key or its relative minor, in its own mode.
-fn is_key_of(signature: KeySignature, key: Key) -> bool {
-    let tonic = match key.mode {
-        Mode::Major => signature.fifths,
-        Mode::Minor => signature.fifths + 3,
+/// Returns the keys that the signature names, as the lowest note of the piece's first sounding slice decides,
+/// once that slice has been heard by slice `index` and the piece opened under the same signature.
+fn named_keys(slices: &[Slice], index: usize, signature: KeySignature) -> NamedKeys {
+    let Some(opening) = opening_bass(&slices[..=index]) else { return NamedKeys::MajorAndRelativeMinor };
+    let is_under_signature = opening.0.key_signature.is_some_and(|s| s.fifths == signature.fifths);
+    let is_degree =
+        |fifths: i32| is_under_signature && pitch_class(opening.1) == pitch_class(signature.fifths + fifths);
+    if is_degree(0) {
+        NamedKeys::Major
+    } else if is_degree(DORIAN_TONIC) {
+        NamedKeys::DorianMinor
+    } else {
+        NamedKeys::MajorAndRelativeMinor
+    }
+}
+
+/// Returns the first sounding slice among the given slices and the spelling of its lowest note.
+fn opening_bass(slices: &[Slice]) -> Option<(&Slice, Tpc)> {
+    let first = slices.iter().find(|s| !s.notes.is_empty())?;
+    first.notes.iter().min_by_key(|note| note.midi).map(|note| (first, note.tpc))
+}
+
+/// Reports whether a key is among those named, in its own mode.
+fn names_key(named: NamedKeys, signature: KeySignature, key: Key) -> bool {
+    let tonic = match (named, key.mode) {
+        (NamedKeys::MajorAndRelativeMinor | NamedKeys::Major, Mode::Major) => signature.fifths,
+        (NamedKeys::MajorAndRelativeMinor, Mode::Minor) => signature.fifths + 3,
+        (NamedKeys::DorianMinor, Mode::Minor) => signature.fifths + DORIAN_TONIC,
+        _ => return false,
     };
     pitch_class(tonic) == pitch_class(key.tonic)
-}
-
-/// Reports whether the piece opens under the given signature
-/// and the lowest note of its first sounding slice is the signature's Dorian tonic.
-fn opens_on_dorian_tonic(slices: &[Slice], signature: KeySignature) -> bool {
-    let Some(first) = slices.iter().find(|s| !s.notes.is_empty()) else { return false };
-    let is_opening_signature = first.key_signature.is_some_and(|s| s.fifths == signature.fifths);
-    let lowest = first.notes.iter().min_by_key(|note| note.midi);
-    is_opening_signature
-        && lowest.is_some_and(|note| pitch_class(note.tpc) == pitch_class(signature.fifths + DORIAN_TONIC))
 }
 
 #[cfg(test)]
@@ -97,36 +134,42 @@ mod tests {
     /// Scores a two-beat slice under the signature `fifths`, read in the given key,
     /// after a piece opens over `bass`, if any, under the signature `opening`.
     fn score_after(opening: Option<i32>, bass: Option<&str>, fifths: Option<i32>, key: (&str, Mode)) -> f32 {
+        let slices = [slice(bass, opening), slice(None, fifths)];
+        score_slice(&slices, 1, key)
+    }
+
+    /// Scores a two-beat rest under the signature `fifths`, read in the given key,
+    /// before the piece's first note, `bass`, sounds.
+    fn score_before_opening(fifths: Option<i32>, bass: &str, key: (&str, Mode)) -> f32 {
+        let slices = [slice(None, fifths), slice(Some(bass), fifths)];
+        score_slice(&slices, 0, key)
+    }
+
+    /// Returns a two-beat slice sounding `bass` alone, if any, under the signature `fifths`.
+    fn slice(bass: Option<&str>, fifths: Option<i32>) -> Slice {
         let note = |name: &str| SliceNote {
             tpc: tpc_from_name(name).unwrap(),
             midi: 50,
             attacked: true,
             onset_level: 4,
         };
-        let slice = |start: f64, notes: Vec<SliceNote>, fifths: Option<i32>| Slice {
-            start,
+        Slice {
+            start: 0.0,
             duration: 2.0,
-            notes,
+            notes: bass.map(note).into_iter().collect(),
             measure: 0,
             metric_level: 0,
             phrase: 0,
             key_signature: fifths.map(|fifths| KeySignature { start: 0.0, fifths }),
-        };
-        let slices = [slice(0.0, bass.map(note).into_iter().collect(), opening), slice(2.0, vec![], fifths)];
+        }
+    }
+
+    /// Scores slice `index` read in the given key.
+    fn score_slice(slices: &[Slice], index: usize, key: (&str, Mode)) -> f32 {
         let key = Key::new(tpc_from_name(key.0).unwrap(), key.1);
         let chord = Chord::new(tpc_from_name("G").unwrap(), Quality::Major);
         let reading = Reading { chord, function: Function::diatonic(key) };
-        signature_key(
-            &KeySliceContext {
-                slice: &slices[1],
-                next_slice: None,
-                slices: &slices,
-                index: 1,
-                reading: &reading,
-                is_opening: false,
-            },
-            &[],
-        )
+        signature_key(&KeySliceContext::at(slices, index, &reading, false), &[])
     }
 
     #[test]
@@ -172,6 +215,31 @@ mod tests {
     #[test]
     fn a_later_signature_is_not_read_as_dorian() {
         assert_eq!(score_after(Some(1), Some("E"), Some(2), ("E", Mode::Minor)), 0.0);
+    }
+
+    #[test]
+    fn major_key_earns_when_the_piece_opens_on_its_tonic() {
+        assert_eq!(score_after(Some(-3), Some("Eb"), Some(-3), ("Eb", Mode::Major)), 2.0);
+    }
+
+    #[test]
+    fn relative_minor_earns_nothing_when_the_piece_opens_on_the_major_tonic() {
+        assert_eq!(score_after(Some(-3), Some("Eb"), Some(-3), ("C", Mode::Minor)), 0.0);
+    }
+
+    #[test]
+    fn relative_major_earns_when_the_piece_opens_on_the_minor_tonic() {
+        assert_eq!(score_after(Some(-3), Some("C"), Some(-3), ("Eb", Mode::Major)), 2.0);
+    }
+
+    #[test]
+    fn a_later_signature_names_both_keys() {
+        assert_eq!(score_after(Some(-3), Some("Eb"), Some(-2), ("G", Mode::Minor)), 2.0);
+    }
+
+    #[test]
+    fn an_opening_not_yet_heard_leaves_both_keys_named() {
+        assert_eq!(score_before_opening(Some(-3), "Eb", ("C", Mode::Minor)), 2.0);
     }
 
     #[test]
