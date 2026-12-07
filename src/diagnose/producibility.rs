@@ -1,10 +1,11 @@
 //! Decides whether the engine could produce a label at all,
 //! by asking the rule set's own chord proposers and vocabulary.
 
+use crate::bench::equivalence_rules::{is_applied_in_other_key, is_leading_tone_chord_of_either_mode};
 use crate::engine::ruleset::RuleSet;
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
-use crate::theory::key::{Key, all_keys};
+use crate::theory::key::{Key, Mode, all_keys};
 use crate::theory::label::Label;
 use serde::Serialize;
 
@@ -57,6 +58,34 @@ pub fn find_gap(rules: &RuleSet, label: &Label, slices: &[Slice]) -> Option<Gap>
     }
     let chord = Chord::new(label.root, label.quality);
     vocabulary_gap(rules, label, chord).or_else(|| proposal_gap(rules, label, chord, slices))
+}
+
+/// Returns why the engine cannot produce `label` on any of `slices`,
+/// nor any label that the full eq measure counts as the same wherever it stands,
+/// or `None` if it can produce one of them.
+/// Those are, for an applied chord X/Y, X in the key that Y stands for,
+/// and a leading-tone chord applied to the same root in the other mode.
+pub fn find_equivalent_gap(rules: &RuleSet, label: &Label, slices: &[Slice]) -> Option<Gap> {
+    let gap = find_gap(rules, label, slices)?;
+    let is_producible = |other: &Label| find_gap(rules, other, slices).is_none();
+    (!equivalent_labels(label).iter().any(is_producible)).then_some(gap)
+}
+
+fn equivalent_labels(label: &Label) -> Vec<Label> {
+    let Some(target) = label.tonicized else {
+        return Vec::new();
+    };
+    let other_mode = match target.mode {
+        Mode::Major => Mode::Minor,
+        Mode::Minor => Mode::Major,
+    };
+    let (chord, bass) = (label.chord(), label.bass());
+    let in_target_key = Label::new(target, None, chord, bass);
+    let to_other_mode = Label::new(label.key, Some(Key::new(target.tonic, other_mode)), chord, bass);
+    let is_equivalent = |other: &Label| {
+        is_applied_in_other_key(label, other) || is_leading_tone_chord_of_either_mode(label, other)
+    };
+    [in_target_key, to_other_mode].into_iter().filter(is_equivalent).collect()
 }
 
 fn vocabulary_gap(rules: &RuleSet, label: &Label, chord: Chord) -> Option<Gap> {
@@ -151,6 +180,31 @@ mod tests {
         let label = label_with_mode(Some("F"), "minor", "E", Quality::DiminishedSeventh);
         let gap = find_gap(&rules(), &label, &[slice(&["E", "G", "Bb", "Db"])]);
         assert_eq!(gap, Some(Gap::AppliedTargetMissing));
+    }
+
+    #[test]
+    fn a_key_area_label_is_not_producible_as_written() {
+        let gap = find_gap(&rules(), &label(Some("G"), "G", Quality::Major), &[slice(&["G", "B", "D"])]);
+        assert_eq!(gap, Some(Gap::AppliedReadInKey));
+    }
+
+    #[test]
+    fn a_key_area_label_is_producible_as_the_chord_in_its_key() {
+        let label = label(Some("G"), "G", Quality::Major);
+        assert_eq!(find_equivalent_gap(&rules(), &label, &[slice(&["G", "B", "D"])]), None);
+    }
+
+    #[test]
+    fn mixture_written_as_applied_to_the_tonic_has_no_equivalent() {
+        let label = label_with_mode(Some("C"), "minor", "A-", Quality::Major);
+        let slices = [slice(&["A-", "C", "E-"])];
+        assert_eq!(find_equivalent_gap(&rules(), &label, &slices), find_gap(&rules(), &label, &slices));
+    }
+
+    #[test]
+    fn a_leading_tone_chord_of_a_minor_target_is_producible_applied_to_the_major_target() {
+        let label = label_with_mode(Some("F"), "minor", "E", Quality::DiminishedSeventh);
+        assert_eq!(find_equivalent_gap(&rules(), &label, &[slice(&["E", "G", "Bb", "Db"])]), None);
     }
 
     #[test]

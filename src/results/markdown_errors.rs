@@ -24,7 +24,7 @@ const INTRODUCTION: &str = "## Where the errors are
 
 These figures come from `diagnose` on `tune` and `agreement-tune`. Every frame that the top reading gets wrong is assigned exactly one error kind:
 - **Where the analysts agree, or there is only one,** a wrong key is classed by how the two keys relate, and as sustained or brief. With the key right, the error is in the root (a third, fifth or step away), the function (applied or not), the quality (a seventh added or missing) or the inversion.
-- **Unproducible** labels are ones the engine cannot produce at all, whatever it hears. **Timing** means the label is right but its change falls up to a quarter note away from the expert's.
+- **Unproducible** labels are ones the engine cannot produce at all, whatever it hears, either as written or as a label that full eq counts as the same wherever it stands, such as I in G for TAVERN's I/V in C. **Timing** means the label is right but its change falls up to a quarter note away from the expert's.
 - **Disagreement** frames are those where a piece's analysts differ. They are set apart here and broken down further below.
 ";
 

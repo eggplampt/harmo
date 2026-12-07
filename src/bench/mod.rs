@@ -8,7 +8,7 @@ pub mod cadence_summary;
 pub mod calibration;
 pub mod equivalence;
 mod equivalence_pedal;
-mod equivalence_rules;
+pub mod equivalence_rules;
 pub mod frames;
 pub mod groundtruth;
 mod groundtruth_fragments;
