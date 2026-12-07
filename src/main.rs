@@ -36,6 +36,8 @@ common options: --data DIR (default: data) --beam N --chord-hypotheses N --candi
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)
   --timing-tolerance QUARTERS (how far the full eq measure looks for a shifted label)
+  --defer-change QUARTERS [--defer-departures] (round 12 probe: pruning leaves out the charges
+    for a change of key until it has lasted that long)
   --weights FILE, --params FILE: JSON objects of rule weights by rule id and of rule
     parameters by <rule id>.<parameter name> (listed by harmo rules)
 set aliases: test (AugmentedNet test split), dev (AugmentedNet validation split),
@@ -327,6 +329,10 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
             candidate_limit: number("candidates", defaults.engine.candidate_limit as f64)? as usize,
             record_pruning: false,
             key_parents: number("key-parents", defaults.engine.key_parents as f64)? as usize,
+            deferred_charge: harmo::engine::deferred_charge::DeferredCharge {
+                horizon: number("defer-change", 0.0)?,
+                departures: args.has("defer-departures"),
+            },
         },
         offer_count: number("offer-count", defaults.offer_count as f64)? as usize,
         offer_margin: offer_margin as f32,
@@ -356,6 +362,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("numeral_offer_margin", config.numeral_offer_margin as f64),
         ("interpretive_margin", config.interpretive_margin as f64),
         ("timing_tolerance", config.timing_tolerance),
+        ("defer_change", config.engine.deferred_charge.horizon),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))

@@ -6,6 +6,7 @@ pub mod chord_hooks;
 pub mod chord_rules;
 pub mod chord_trace;
 pub mod continuations;
+pub mod deferred_charge;
 pub mod exits;
 pub mod history;
 pub mod hypothesis;
