@@ -7,6 +7,8 @@ use super::layer_rank::{LayerRank, held_readings, rank_among, rank_by};
 use super::missed_chord::ONSET_REACH;
 use super::missing_reading::{MissingReason, missing_reason};
 use super::piece_context::PieceContext;
+use crate::bench::layer_frames::layer_offers_at;
+use crate::bench::layer_offers::ChordName;
 use crate::bench::offer_layer::OfferLayer;
 use crate::bench::runner::{EvalConfig, lagged_slice, reading_at};
 use crate::engine::model::KeyHypothesisId;
@@ -33,6 +35,8 @@ pub struct BeamFinding {
     pub offer: BeamHold,
     /// In the beam at the frame's own slice.
     pub own: BeamHold,
+    /// Whether the analyst's chord is among the chords offered by layer.
+    pub offered: bool,
     /// Why the analyst's chord is missing from the offer beam, if it is.
     pub absence: Option<MissingReason>,
     /// Each rule's share of the gap between the offer beam's best hypothesis and its best one
@@ -59,7 +63,9 @@ pub fn examine_frame(
     };
     let is_behind = offer.chord.is_some_and(|rank| rank.rank > 1);
     let evidence = if is_behind { chord_evidence(context, (offer_slice, at), &label, rules) } else { vec![] };
-    BeamFinding { offer, own, absence, evidence }
+    let offered_chords = layer_offers_at(&context.analysis, slices, at, config).chords;
+    let offered = offered_chords.contains(&ChordName::of(&label));
+    BeamFinding { offer, own, offered, absence, evidence }
 }
 
 /// Reads what the beam after slice `beam_at` holds for slice `at`.

@@ -5,6 +5,7 @@
 //! taken within the interpretive margin, holds a reading other than its own.
 //! A reading here is the label with the category of the chord in its key.
 
+use super::offer_pool::OfferPool;
 use super::runner::{EvalConfig, lagged_beam, offered_holders};
 use crate::engine::history::segment_at;
 use crate::engine::model::{Category, KeyHypothesisId};
@@ -53,13 +54,15 @@ pub fn is_interpretive(
     config: &EvalConfig,
 ) -> bool {
     let at = segment.slices.0;
-    let Some(beam) = lagged_beam(analysis, slices, at, config.offer_lag) else {
+    let Some(pool) =
+        lagged_beam(analysis, slices, at, config.offer_lag).and_then(|b| OfferPool::of_beam(analysis, b))
+    else {
         return false;
     };
     let own = (segment.label, segment.reading.function.category);
     let reading = |(holder, label): (KeyHypothesisId, Label)| (label, category_at(analysis, holder, at));
     let config = EvalConfig { offer_margin: config.interpretive_margin, ..config.clone() };
-    offered_holders(analysis, beam, at, &config).into_iter().map(reading).any(|offer| offer != own)
+    offered_holders(analysis, &pool, at, &config).into_iter().map(reading).any(|offer| offer != own)
 }
 
 fn category_at(analysis: &Analysis, hypothesis: KeyHypothesisId, at: usize) -> Category {

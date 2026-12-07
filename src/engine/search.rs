@@ -23,7 +23,7 @@ use super::layers::Layers;
 use super::model::KeyHypothesisId;
 use super::moment::Moment;
 use super::pending::commit;
-use super::pruning::{Pruned, prune_deferring};
+use super::pruning::{Pruned, prune_deferring, prune_detail};
 use super::rule::Layer;
 use super::ruleset::RuleSet;
 use super::search_step::Search;
@@ -49,6 +49,31 @@ pub struct Config {
     pub key_parents: usize,
     /// A round 12 probe, off by default: charges for a change of key that pruning leaves out for a while.
     pub deferred_charge: DeferredCharge,
+    /// How many hypotheses are held at another level of detail than the beam's.
+    pub detail: DetailConfig,
+}
+
+/// The hypotheses held beside the beam at another level of detail:
+/// those descending from a new segment opened after a rival of the `Detail` kind
+/// (see `chord_hooks::RivalKind`), such as a brief chord that the beam hears as part of a longer one.
+/// They never enter the beam, never lead a hypothesis of the beam, and take no part in the final ranking
+/// or in the reading at the moment, so the beam is the same with or without them.
+/// Readings are offered from them beside the beam's.
+#[derive(Clone, Copy, Debug)]
+pub struct DetailConfig {
+    /// The most hypotheses held at another level of detail after each slice.
+    /// Zero holds none, and a segment opened after a rival of the `Detail` kind then joins the beam.
+    pub width: usize,
+    /// The most chord hypotheses that they may read (zero: no limit).
+    pub chord_width: usize,
+    /// Whether a hypothesis at another level of detail may itself open a segment after its rival
+    /// of the `Detail` kind, or only after the best hypothesis held at that level.
+    pub nested: bool,
+}
+
+impl DetailConfig {
+    /// Holds no hypotheses at another level of detail.
+    pub const OFF: DetailConfig = DetailConfig { width: 0, chord_width: 0, nested: false };
 }
 
 impl Config {
@@ -71,6 +96,7 @@ impl Default for Config {
             record_pruning: false,
             key_parents: 1,
             deferred_charge: DeferredCharge::default(),
+            detail: DetailConfig { width: 8, chord_width: 4, nested: false },
         }
     }
 }
@@ -94,10 +120,10 @@ pub struct Analysis {
 pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     let mut search = Search { rules, config, stopwatch: Stopwatch::start() };
     let mut layers = Layers::default();
-    let mut beam: Vec<KeyHypothesisId> = Vec::new();
+    let (mut beam, mut detail): (Vec<KeyHypothesisId>, Vec<KeyHypothesisId>) = (Vec::new(), Vec::new());
     let (mut pruned, mut candidate_cuts) = (Vec::new(), Vec::new());
     for index in 0..slices.len() {
-        let (pending, cut) = search.step(&Moment { slices, index, layers: &layers }, &beam);
+        let (pending, cut) = search.step(&Moment { slices, index, layers: &layers }, &beam, &detail);
         let moment = Moment { slices, index, layers: &layers };
         let deferred = if config.deferred_charge.horizon > 0.0 {
             deferred_charges(&pending, &moment, rules, config.deferred_charge)
@@ -105,7 +131,8 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
             Vec::new()
         };
         let (kept, dropped) = prune_deferring(&pending, config, &deferred);
-        beam = commit(&mut layers, &pending.chord, kept);
+        let kept_detail = prune_detail(&pending, config);
+        (beam, detail) = commit(&mut layers, &pending.chord, kept, kept_detail);
         if config.record_pruning {
             pruned.push(dropped);
             candidate_cuts.push(cut.unwrap_or_default());

@@ -61,7 +61,10 @@ fn segment_line(segment: &SegmentOutput) -> String {
     let others = segment.offered.joint.iter().filter(|offer| offer.reading != segment.reading);
     let rivals: Vec<String> = others
         .take(3)
-        .map(|o| format!("{}: {} (-{:.1})", o.reading.key, o.reading.figure, o.score_gap))
+        .map(|o| {
+            let level = o.detail.as_ref().map_or(String::new(), |d| format!(", {}", d.segmentation));
+            format!("{}: {} (-{:.1}{level})", o.reading.key, o.reading.figure, o.score_gap)
+        })
         .collect();
     format!(
         "m{:<5} {:>7.2}  {:<4} {:<10}{marker} {}",

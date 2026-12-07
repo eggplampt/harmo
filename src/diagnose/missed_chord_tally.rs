@@ -42,6 +42,8 @@ pub struct MissedSide {
     pub offer: HoldTally,
     /// The beam at the frame's own slice.
     pub own: HoldTally,
+    /// Frames whose analyst chord is among the chords offered by layer.
+    pub offered: u64,
     /// Why the analyst's chord is missing from the offer beam.
     pub absent: AbsenceTally,
     /// Which rules hold the analyst's chord behind the best hypothesis of the offer beam.
@@ -126,6 +128,7 @@ impl MissedSide {
         *self.kinds.entry(kind).or_default() += 1;
         self.offer.add(&finding.offer);
         self.own.add(&finding.own);
+        self.offered += finding.offered as u64;
         if let Some(reason) = finding.absence {
             self.absent.add(reason);
         }
@@ -141,6 +144,7 @@ impl MissedSide {
         merge_sums(&mut self.kinds, &other.kinds);
         self.offer.merge(&other.offer);
         self.own.merge(&other.own);
+        self.offered += other.offered;
         self.absent.merge(&other.absent);
         self.evidence.merge(&other.evidence);
         self.onset.merge(&other.onset);

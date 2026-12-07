@@ -1,0 +1,132 @@
+//! Which hypotheses a new reading opens after, and at which level of detail the new segment is held.
+
+use super::chord_hooks::RivalKind;
+use super::exits::{Exits, Predecessor, best_of};
+use super::moment::Moment;
+use super::proposals::{LayerScores, Opening};
+use super::ruleset::RuleSet;
+use super::search::Config;
+use std::ops::Range;
+
+/// Where a hypothesis is held: in the beam, or beside it at another level of detail
+/// (see `search::DetailConfig`).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Level {
+    Beam,
+    Detail,
+}
+
+/// A hypothesis that a new reading opens after, by its position among the exits,
+/// with what opening after it costs beyond its lead-in and the level at which the new segment is held.
+#[derive(Clone, Copy)]
+struct Parent {
+    position: usize,
+    cost: f32,
+    level: Level,
+}
+
+impl Exits {
+    /// Finds the hypotheses that a new reading opens after, best first within each level:
+    /// - among the beam's hypotheses, the one that leads into it best;
+    ///   for each rival hook that puts that hypothesis's last segment in a group,
+    ///   the best one whose last segment is another member of the group, its lead-in lowered by that member's cost;
+    ///   and, until `key_parents` keys are represented, the best one whose last segment
+    ///   is in a key that none of the others found this way is in;
+    /// - among the hypotheses held at another level of detail, the one that leads into it best,
+    ///   and its rivals of the `Detail` kind when `DetailConfig::nested` is set.
+    ///
+    /// A new segment opened after a rival of the `Detail` kind is held at another level of detail,
+    /// unless no hypotheses are held there (`DetailConfig::width` of zero), when it joins the beam.
+    pub fn predecessors(
+        &self,
+        opening: &Opening,
+        moment: &Moment,
+        rules: &RuleSet,
+        config: &Config,
+    ) -> Vec<Predecessor> {
+        let lead_in = |position: usize| self.lead_in(position, opening, moment, rules);
+        let scored: Vec<Predecessor> = (0..self.keys.len()).map(lead_in).collect();
+        let mut found = self.parents_among(&scored, 0..self.detail_start, Level::Beam, config);
+        found.extend(self.parents_among(&scored, self.detail_start..self.keys.len(), Level::Detail, config));
+        let charged = |parent: Parent| {
+            let score = scored[parent.position].score;
+            let score = LayerScores { chord: score.chord - parent.cost, ..score };
+            Predecessor { score, level: parent.level, ..scored[parent.position] }
+        };
+        found.into_iter().map(charged).collect()
+    }
+
+    /// Finds the parents among the exits at `positions`, which are held at `level`.
+    fn parents_among(
+        &self,
+        scored: &[Predecessor],
+        positions: Range<usize>,
+        level: Level,
+        config: &Config,
+    ) -> Vec<Parent> {
+        let follows = |p: &Predecessor| self.chords[self.keys[p.exit].chord_exit].follows_bass;
+        let best_in = |filter: &dyn Fn(&usize) -> bool| {
+            best_of(scored, &mut positions.clone().filter(filter), &follows)
+        };
+        let Some(best) = best_in(&|_| true) else {
+            return vec![];
+        };
+        let mut found = vec![Parent { position: best, cost: 0.0, level }];
+        for (rule, best_rival) in self.rivals_of(scored[best].exit).iter().enumerate() {
+            let Some(best_rival) = *best_rival else {
+                continue;
+            };
+            let Some(rival_level) = rival_level(best_rival.kind, level, config) else {
+                continue;
+            };
+            let rival = |i: usize| self.rivals_of(scored[i].exit)[rule];
+            let is_rival = |i: &usize| rival(*i).is_some_and(|r| r.is_rival_of(best_rival));
+            let is_new = |i: &usize| !found.iter().any(|p| p.position == *i);
+            if let Some(position) = best_in(&is_rival).filter(is_new) {
+                let cost = rival(position).map_or(0.0, |r| r.cost);
+                found.push(Parent { position, cost, level: rival_level });
+            }
+        }
+        if level == Level::Beam {
+            self.add_key_parents(scored, positions, &mut found, config.key_parents);
+        }
+        found
+    }
+
+    /// Adds to the parents in the beam, until `key_parents` keys are represented,
+    /// the best hypothesis whose last segment is in a key that none of them is in.
+    fn add_key_parents(
+        &self,
+        scored: &[Predecessor],
+        positions: Range<usize>,
+        found: &mut Vec<Parent>,
+        key_parents: usize,
+    ) {
+        let follows = |p: &Predecessor| self.chords[self.keys[p.exit].chord_exit].follows_bass;
+        let key_of = |i: usize| self.keys[scored[i].exit].segment.as_ref().map(|s| s.function.key);
+        let mut keys = vec![key_of(found[0].position)];
+        while keys.len() < key_parents {
+            let in_new_key = |i: &usize| !keys.contains(&key_of(*i));
+            let Some(parent) = best_of(scored, &mut positions.clone().filter(in_new_key), &follows) else {
+                break;
+            };
+            keys.push(key_of(parent));
+            let is_found = |p: &Parent| p.position == parent && p.level == Level::Beam;
+            if !found.iter().any(is_found) {
+                found.push(Parent { position: parent, cost: 0.0, level: Level::Beam });
+            }
+        }
+    }
+}
+
+/// Returns the level at which a segment opened after a rival of the given kind is held,
+/// when the best parent is held at `level`, or `None` if no segment opens after the rival.
+fn rival_level(kind: RivalKind, level: Level, config: &Config) -> Option<Level> {
+    let holds_detail = config.detail.width > 0;
+    match (kind, level) {
+        (RivalKind::Reading, _) => Some(level),
+        (RivalKind::Detail, _) if !holds_detail => Some(level),
+        (RivalKind::Detail, Level::Beam) => Some(Level::Detail),
+        (RivalKind::Detail, Level::Detail) => config.detail.nested.then_some(Level::Detail),
+    }
+}

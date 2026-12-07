@@ -18,6 +18,7 @@ pub mod layer_history;
 pub mod layers;
 pub mod model;
 pub mod moment;
+pub mod parents;
 pub mod path;
 pub mod pending;
 pub mod proposals;

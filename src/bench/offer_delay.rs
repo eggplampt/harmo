@@ -12,6 +12,7 @@ use super::frames::{FRAME, frame_slices, label_runs_by};
 use super::layer_frames::layer_offers_from;
 use super::layer_offers::LayerOffers;
 use super::offer_layer::{OFFER_LAYERS, OfferLayer};
+use super::offer_pool::OfferPool;
 use super::runner::{BenchPiece, EvalConfig, offered_from};
 use crate::engine::search::Analysis;
 use crate::score::meter::beat_length;
@@ -164,18 +165,15 @@ impl DelaySearch<'_> {
     fn joint(&mut self, heard: usize, at: usize) -> &[Label] {
         let (analysis, config) = (self.analysis, self.config);
         self.joint.entry((heard, at)).or_insert_with(|| {
-            analysis.layers.key.ranking(heard).map_or(vec![], |beam| offered_from(analysis, beam, at, config))
+            OfferPool::after(analysis, heard).map_or(vec![], |pool| offered_from(analysis, &pool, at, config))
         })
     }
 
     fn by_layer(&mut self, heard: usize, at: usize) -> &LayerOffers {
         let (analysis, config) = (self.analysis, self.config);
         self.by_layer.entry((heard, at)).or_insert_with(|| {
-            analysis
-                .layers
-                .key
-                .ranking(heard)
-                .map_or_else(LayerOffers::default, |beam| layer_offers_from(analysis, beam, at, config))
+            OfferPool::after(analysis, heard)
+                .map_or_else(LayerOffers::default, |pool| layer_offers_from(analysis, &pool, at, config))
         })
     }
 }

@@ -38,7 +38,7 @@ fn fixture() -> Pending {
     };
     let chord = Proposed { hypotheses: vec![chord_hypothesis(0, 1), chord_hypothesis(1, 2)] };
     let key = Proposed { hypotheses: vec![to_g(0, 0, -2.0), to_g(1, 1, -1.0)] };
-    Pending { chord, key }
+    Pending { chord, key, detail: Proposed { hypotheses: Vec::new() } }
 }
 
 /// Returns the scores of the hypotheses that pruning keeps, and the causes of those it drops.

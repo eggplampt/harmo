@@ -59,7 +59,7 @@ pub fn continuations(
             key.add(Hypothesis { parent, previous, reads, unit, score });
         }
     }
-    Pending { chord: chords.pending, key }
+    Pending { chord: chords.pending, key, detail: Proposed::with_capacity(0) }
 }
 
 /// The chord hypotheses extended so far, with the chord slice rules' scores already computed.
