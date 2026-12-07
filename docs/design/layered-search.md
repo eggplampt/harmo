@@ -40,7 +40,7 @@ Several key hypotheses can interpret the same chord hypothesis, so a chord hypot
 
 **Complete interpretations are ranked by the sum of the layers' scores.** Each layer's alternatives are ranked by the best complete interpretation that holds them, the same shortfall that the bench uses for coverage by layer.
 
-**Keys and chords are judged by layer, and full on the joint list.** The bench reports both whole readings and readings offered by layer. Offering by layer follows the model: keys are offered from the key layer and chords from the chord layer, so a second reading of the same chord takes no place from a key. The user chose this as the yardstick for key and chord coverage ([workflow.md](../workflow.md), step 4), each compared at an equal mean offered in its own layer. Full coverage is still judged on the joint list, and the joint key and chord columns are still reported.
+**Keys and chords are judged by layer, and full on the joint list.** The bench reports both whole readings and readings offered by layer. Offering by layer follows the model: keys are offered from the key layer and chords from the chord layer, so a second reading of the same chord takes no place from a key. The user chose this as the yardstick for key and chord coverage ([Keeping a change](../measures.md#keeping-a-change)), each compared at an equal mean offered in its own layer. Full coverage is still judged on the joint list, and the joint key and chord columns are still reported.
 
 ## What was measured
 

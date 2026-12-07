@@ -60,7 +60,7 @@ In the last kind, the fixed per-chord terms cancel: `function.diatonic_preferenc
 - **where the open frames fall** on sets with two analyses: the share open where the analysts' keys differ, by class, and where they agree;
 - **settled key changes per bar,** counted between settled frames only, beside the analyst's, the key held at every moment and the top reading.
 
-Step 4 of [workflow.md](../workflow.md) now judges a change by settled key changes, the key changes counted between moments not marked open, against the analysts' rate, alongside full.
+The [checks for keeping a change](../measures.md#keeping-a-change) now judge a change by settled key changes, the key changes counted between moments not marked open, against the analysts' rate, alongside full.
 
 ## Open questions
 

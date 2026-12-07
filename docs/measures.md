@@ -69,6 +69,34 @@ Cadence detection measures how well the cadences implied by the key layer's read
 - **Labels:** DCML's annotators label cadences by Caplin's definitions (PAC, IAC, HC, DC, EC and PC), but When in Rome's RomanText conversions drop them, so `tools/prepare_corpus_cadences.py` reads them from DCML's tables at pinned commits: for the main analyses of Mozart's piano sonatas (53 movements with 1,081 cadences; K. 311/ii does not load), and for 15 BPS first movements whose DCML analysis When in Rome converts and music21 reads (374 cadences), as a separate `DCML.json` that no other measure scores. DCML's ABC tables of the Beethoven quartets mark phrase endings but no cadences. As a weaker source, the phrase endings marked `||` in the main analyses of the 371 Bach chorales (1,955, one per fermata) and of TAVERN's 27 pieces (1,066 by the first analyst) count without a type. The manifest lists each piece's files under `cadences`.
 - **Matching:** a detected cadence matches a label when its final chord arrives within a quarter note of the labeled chord's onset, paired one to one, the closest first. Precision and recall are given by type, with the confusion between types, the detections that match no label per 100 bars by corpus, and the share of matched cadences whose key is the analyst's.
 
+## Keeping a change
+
+Before benching a change, write down which `diagnose` error kind it targets and about how many frames are at stake. These are the checks currently used to decide whether to keep a change. They have changed as the engine and its measures have, and they can change again when one no longer fits the kind of change being judged:
+
+| check | passes when |
+|---|---|
+| **Accuracy** | Full on `tune` improves and its 95% interval excludes zero, or the interval of the layer measure the change targets does. A change aimed at coverage passes instead when coverage at an equal number offered improves with an interval that excludes zero, and neither full nor full eq falls |
+| **No corpus harmed** | no corpus loses more than about 1 full point |
+| **Coverage** | how often both readings are offered where analysts disagree does not fall: keys and chords as offered by layer, and full as offered in the joint list |
+| **Mechanism** | `diagnose` shows most of the gain coming from the targeted error kind |
+| **Not a convention** | where a change is kept for its full gain, full eq improves too and its 95% interval excludes zero |
+| **Stability** | settled key changes per bar on `tune` move toward the analysts' rate, or do not move away from it, while the share of frames marked open does not rise by more than its gain in key now |
+
+**Intervals.** `bench --compare` resamples the pieces of each set with replacement, 1000 times and paired by piece, and prints a 95% interval for every change. This includes the change in coverage for each set with two analyses.
+
+**Coverage.**
+- Judge keys and chords by layer, and full on the joint list. Keys and chords are offered on their own in coverage by layer (see [Coverage by layer](#coverage-by-layer)), so a rival reading in one layer takes no offered place from the other, and the key and chord lines of `by layer` decide the check. Full coverage is read from the joint list of offered readings. The key and chord columns of the joint list are still reported, but a fall in them alone does not fail a change.
+- Compare each coverage at an equal mean number offered: full at an equal mean of the joint list, and keys and chords at an equal mean offered in their own layer. On `agreement-tune`, coverage rises several points for each extra reading offered, so otherwise a change could win or lose coverage only by offering more or fewer readings. When the means differ, rerun the side that offers more with a smaller margin (`--offer-margin` for the joint list, `--key-offer-margin` or `--chord-offer-margin` for a layer) until they agree within about 0.02, or interpolate between two such reruns.
+- Check keys and chords on their own, because a change can keep full coverage by offering more keys for the same chord while offering fewer chords, or by offering more chords in one key while offering fewer keys.
+- Coverage counts as fallen only when the 95% interval of its change lies entirely below zero.
+- A change that raises `offered` without raising the mean number offered also counts in its favor, as long as it passes the full checks.
+
+**Masked changes.** full needs the key and the chord both right, so a chord-layer change shows only where the key is right, and a key-layer change only where the chord is right. Judge each change on its own layer's measure as well. A chord-layer change that clearly improves `chord` and `numeral|key` but leaves full flat is recorded as **masked** rather than rejected, and tried again once key accuracy improves.
+
+**Conventions.** A change whose full gain disappears under the equivalents measure was teaching the engine to match a notational convention, such as where a seventh starts or how a pedal's chords are inverted, rather than to hear the music better. Reject it, however large its full gain. A change that raises full eq without raising full fixes readings the experts would accept, and counts in its favor.
+
+**Side effects.** A gain that shows up mostly outside the targeted error kind is a side effect. Report it, but do not accept the change as a fix for that kind.
+
 ## Runtime
 
 Runtime splits the search's CPU time between the chord layer (proposing chords and the chord rules), the key layer (proposing readings in keys and the key rules) and the work they share (pruning, storing and the final ranking). `bench` prints it after each run. `harmo results` also runs the sets a second time with no limit on chord hypotheses (`--chord-hypotheses 0`), to show what the limit costs in accuracy and coverage and what it saves in time.

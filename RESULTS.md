@@ -11,7 +11,7 @@
 
 ## Summary
 
-These are the figures by which docs/workflow.md judges a change. Changes against an earlier run, with the largest fall in any corpus, come from `harmo bench --compare RUN.json`, since they need a second run.
+These are the figures by which a change is judged (docs/measures.md, Keeping a change). Changes against an earlier run, with the largest fall in any corpus, come from `harmo bench --compare RUN.json`, since they need a second run.
 
 ### Accuracy on `tune`
 
