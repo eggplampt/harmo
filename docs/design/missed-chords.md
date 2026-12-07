@@ -55,6 +55,15 @@ Round 15 asked whether `chord.ornamental_dissonance` charges the brief chord's n
 
 The rule correctly charges a segmentation that runs past the analyst's change, so no change was made to it. The fault lies in which segmentations the search keeps, which is why the hypotheses at the other level of detail open new segments after the best of themselves.
 
+## Round 16: the full attack as a level of detail
+
+`chord.full_attack` favoured a chord change where every sounding note, three or more, starts together (Kostka, Payne and Almén 2023, p. 200). In the beam it matches a convention: at a weight of 0.25 on `tune`, full +0.48 [+0.31, +0.65] but full eq +0.01 [−0.16, +0.17], and keys by layer −1.4 [−2.4, −0.6] at an equal number offered, because the gain is the same chord relabelled at a full attack (I6 then I, V then V7) while timing errors grow. Round 16 tried it as a level of detail instead (branch `r16-full-attack`, off by default): a chord held over a full attack and a chord opened on one became two levels of detail, as a brief and a held chord are for `chord.segmentation_rival`.
+- **The top reading is unchanged,** as for any level of detail.
+- **Coverage rises a little:** on `agreement-tune` at an equal number offered, full on the joint list +0.30 [+0.12, +0.53], chords by layer +0.29 [−0.02, +0.62], keys +0.22 [−0.02, +0.66]. Larger quotas give about the same, and search time does not change.
+- **The gain is not where it was aimed.** Where analysts disagree on the inversion or the seventh of the same chord, both readings are offered no more often than before (`diagnose`: 21.2% to 21.0% and 56.2% to 56.2% on `agreement-tune`). Where the other reading is missing, it was most often never held (for the inversion, 2,142 of 6,085 frames), which is a question of the bass rather than of where the chord changes, or it is held about 2.4 to 2.9 below the best, a gap that a hypothesis held beside the beam cannot close.
+
+It was therefore not kept. The convention gain in the beam came from reordering readings the beam already holds, not from holding new ones.
+
 ## Conclusion
 
 A single segmentation is close to what the chord rules can decide. The evidence that would favour the analyst's brief chords, other than a moving bass on a strong beat, is shared equally by the engine's extra chords. The finer and coarser segmentations are better treated as two levels of detail, both offered. Held in the beam, as in round 14, the segmentation rival cost full; held beside it, as since round 15, it offers both at no cost to the top reading.
