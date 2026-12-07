@@ -28,6 +28,7 @@ pub mod key_modal_minor;
 pub mod key_modulation;
 pub mod key_opening_tonic;
 pub mod key_phrase_close;
+pub mod key_pivot;
 pub mod key_profile;
 pub mod key_proposal;
 pub mod key_raised_fourth;
@@ -60,6 +61,7 @@ pub fn default_rules() -> Vec<Rule> {
         key_segment_profile::RULES,
         key_signature::RULES,
         key_modulation::RULES,
+        key_pivot::RULES,
         key_cadence::RULES,
         key_six_four_tonicization::RULES,
         key_raised_fourth::RULES,
