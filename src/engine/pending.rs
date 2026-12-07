@@ -5,6 +5,8 @@ use super::bass::Bass;
 use super::hypothesis::{Hypothesis, HypothesisId};
 use super::layers::{Layers, Store};
 use super::model::{ChordSegment, Function, KeyHypothesisId, KeySegment};
+use super::parents::{Level, rival_level};
+use super::search::DetailConfig;
 use std::marker::PhantomData;
 
 /// The index of a hypothesis of the layer whose unit is `U`
@@ -92,6 +94,24 @@ impl Proposed<ChordSegment, u32> {
         self.hypotheses.extend(rivals.into_iter().map(follow));
         first..self.hypotheses.len() as u32
     }
+
+    /// Returns the chord hypotheses that `add_with_rivals` added, each with the level at which
+    /// a hypothesis that reads it is held, when the one it extends or opens after is held at `level`.
+    /// A copy that follows a rival bass is held at the level its rival's kind gives,
+    /// and left out when none may follow it from `level`.
+    pub fn levels_of(
+        &self,
+        added: std::ops::Range<u32>,
+        level: Level,
+        detail: &DetailConfig,
+    ) -> Vec<(PendingChordHypothesisId, Level)> {
+        let rival = |index: u32| {
+            let kind = self.hypotheses[index as usize].unit.bass.rival_kind;
+            rival_level(kind, level, detail).map(|level| (PendingId::new(index), level))
+        };
+        let first = (PendingId::new(added.start), level);
+        std::iter::once(first).chain((added.start + 1..added.end).filter_map(rival)).collect()
+    }
 }
 
 /// What the search proposes at one slice, before pruning, in every layer:
@@ -105,6 +125,14 @@ pub struct Pending {
 }
 
 impl Pending {
+    /// Returns the proposed hypotheses held at `level`.
+    pub fn at(&mut self, level: Level) -> &mut Proposed<Function, PendingChordHypothesisId> {
+        match level {
+            Level::Beam => &mut self.key,
+            Level::Detail => &mut self.detail,
+        }
+    }
+
     /// Returns the score of the complete interpretation that a proposed hypothesis ends:
     /// its chord hypothesis's score plus its own.
     pub fn score(&self, hypothesis: &PendingKeyHypothesis) -> f32 {
@@ -176,6 +204,7 @@ fn store_once<U: Copy, R: Copy, S>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::engine::chord_hooks::RivalKind;
     use crate::engine::model::{ChordHypothesis, Function};
     use crate::engine::test_layers::chord_segment;
     use crate::pitch::tpc_from_name;
@@ -248,5 +277,30 @@ mod tests {
             committed(&[0, 1, 2]),
             (vec!["C".into(), "C".into(), "F".into(), "G".into()], vec![1, 2, 3])
         );
+    }
+
+    /// Returns the levels of a chord hypothesis and a copy following a rival bass of the given kind,
+    /// read from a hypothesis held at `level`, with hypotheses held beside the beam but not nested.
+    fn levels(kind: RivalKind, level: Level) -> Vec<Level> {
+        let mut hypotheses = chord_hypotheses();
+        hypotheses[1].unit.bass = Bass { follows: 1, rival_kind: kind, ..Bass::default() };
+        let proposed = Proposed { hypotheses };
+        let detail = DetailConfig { width: 8, chord_width: 4, nested: false };
+        proposed.levels_of(0..2, level, &detail).into_iter().map(|(_, level)| level).collect()
+    }
+
+    #[test]
+    fn a_copy_following_a_rival_reading_stays_in_the_beam() {
+        assert_eq!(levels(RivalKind::Reading, Level::Beam), [Level::Beam, Level::Beam]);
+    }
+
+    #[test]
+    fn a_copy_following_a_rival_of_detail_is_held_beside_the_beam() {
+        assert_eq!(levels(RivalKind::Detail, Level::Beam), [Level::Beam, Level::Detail]);
+    }
+
+    #[test]
+    fn a_copy_following_a_rival_of_detail_from_beside_the_beam_is_left_out_unless_nested() {
+        assert_eq!(levels(RivalKind::Detail, Level::Detail), [Level::Detail]);
     }
 }

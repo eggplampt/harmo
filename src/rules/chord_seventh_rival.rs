@@ -2,7 +2,7 @@
 
 use super::sources::KOSTKA_PAYNE_ALMEN_2023;
 use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
-use crate::engine::rule::{Citation, Hook, Rule, Topic};
+use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -26,13 +26,25 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     default_weight: 1.0,
-    params: &[],
+    params: &[KIND],
     hooks: &[Hook::Chord(ChordHook::Rival(seventh_rival))],
 }];
 
+/// Where a segment opened after the rival chord is held: 0 in the beam, as a rival reading,
+/// or 1 beside it, at another level of detail.
+const KIND: Param = Param {
+    index: 0,
+    name: "kind",
+    default: 0.0,
+    unit: "switch",
+    provenance: "measured: round 16, held beside the beam the top reading stays the same (tune full +0.01 \
+                 [-0.04,+0.06]) while agreement-tune chords offered by layer fall 1.22 [-1.77,-0.71] \
+                 at an equal number offered; in the beam",
+};
+
 /// Groups a segment heard as a major triad or dominant seventh chord, by its root,
 /// when its seventh sounds for part of the segment.
-fn seventh_rival(context: &ChordRivalContext, _: &[f64]) -> Option<Rival> {
+fn seventh_rival(context: &ChordRivalContext, params: &[f64]) -> Option<Rival> {
     let chord = context.segment.chord;
     if !matches!(chord.quality, Quality::Major | Quality::DominantSeventh) {
         return None;
@@ -45,7 +57,12 @@ fn seventh_rival(context: &ChordRivalContext, _: &[f64]) -> Option<Rival> {
     }
     let mut hasher = DefaultHasher::new();
     chord.root.hash(&mut hasher);
-    Some(Rival { group: hasher.finish(), member: chord.quality as u64, cost: 0.0, kind: RivalKind::Reading })
+    Some(Rival {
+        group: hasher.finish(),
+        member: chord.quality as u64,
+        cost: 0.0,
+        kind: RivalKind::from_param(KIND.read(params)),
+    })
 }
 
 #[cfg(test)]
@@ -88,7 +105,7 @@ mod tests {
         let chord = Chord::new(tpc_from_name(root).unwrap(), quality);
         let segment = ChordSegment { start: 1, duration: 2.0, ..chord_segment(chord) };
         let context = ChordRivalContext { segment: &segment, slices, previous_slice: Some(before) };
-        seventh_rival(&context, &[])
+        seventh_rival(&context, &RULES[0].default_params())
     }
 
     /// G major, then G with a passing F reached from G above it.
@@ -124,6 +141,21 @@ mod tests {
         let rival = |quality: Quality| rival("G", quality, &opening(), &passing_seventh());
         let (triad, seventh) = (rival(Quality::Major), rival(Quality::DominantSeventh));
         assert!(triad.zip(seventh).is_some_and(|(t, s)| t.is_rival_of(s)));
+    }
+
+    #[test]
+    fn the_rivals_are_readings_by_default() {
+        let rival = rival("G", Quality::Major, &opening(), &passing_seventh());
+        assert_eq!(rival.map(|r| r.kind), Some(RivalKind::Reading));
+    }
+
+    #[test]
+    fn the_kind_parameter_holds_the_rivals_at_another_level_of_detail() {
+        let chord = Chord::new(tpc_from_name("G").unwrap(), Quality::Major);
+        let segment = ChordSegment { start: 1, duration: 2.0, ..chord_segment(chord) };
+        let (slices, before) = (passing_seventh(), opening());
+        let context = ChordRivalContext { segment: &segment, slices: &slices, previous_slice: Some(&before) };
+        assert_eq!(seventh_rival(&context, &[1.0]).map(|r| r.kind), Some(RivalKind::Detail));
     }
 
     #[test]

@@ -8,7 +8,7 @@ use super::hypothesis::Hypothesis;
 use super::model::{ChordHypothesisId, KeyHypothesisId};
 use super::moment::Moment;
 use super::parents::Level;
-use super::pending::{Pending, PendingChordHypothesisId};
+use super::pending::Pending;
 use super::proposals::{Opening, Proposals, propose, propose_chords};
 use super::ruleset::RuleSet;
 use super::search::Config;
@@ -38,7 +38,10 @@ impl Search<'_> {
         let held: Vec<KeyHypothesisId> = beam.iter().chain(detail).copied().collect();
         let mut exits = self.exits(moment, &held, &proposals);
         exits.detail_start = exits.keys.len() - detail.len();
-        let mut pending = self.extend(moment, &held, beam.len());
+        let at = |level: Level| move |&hypothesis: &KeyHypothesisId| (hypothesis, level);
+        let levels: Vec<(KeyHypothesisId, Level)> =
+            beam.iter().map(at(Level::Beam)).chain(detail.iter().map(at(Level::Detail))).collect();
+        let mut pending = self.extend(moment, &levels);
         self.open(&mut pending, moment, &proposals, &exits);
         (pending, proposals.cut.take())
     }
@@ -59,14 +62,11 @@ impl Search<'_> {
         exits
     }
 
-    /// Extends the held hypotheses, of which the first `beam_len` are the beam and the rest
-    /// are at another level of detail.
-    fn extend(&mut self, moment: &Moment, held: &[KeyHypothesisId], beam_len: usize) -> Pending {
-        let chords = extend_chord_hypotheses(moment, held, self.rules);
+    /// Extends the held hypotheses, each held at the level given with it.
+    fn extend(&mut self, moment: &Moment, held: &[(KeyHypothesisId, Level)]) -> Pending {
+        let chords = extend_chord_hypotheses(moment, held, self.rules, &self.config.detail);
         self.stopwatch.lap(SearchPart::Chord);
-        let beam_count = chords.reads[..beam_len].iter().map(|reads| reads.len()).sum();
-        let mut pending = continuations(moment, held, chords, self.rules);
-        pending.detail.hypotheses = pending.key.hypotheses.split_off(beam_count);
+        let pending = continuations(moment, held, chords, self.rules);
         self.stopwatch.lap(SearchPart::Key);
         pending
     }
@@ -87,12 +87,8 @@ impl Search<'_> {
         for ((opening, predecessor), all_reads) in leads.into_iter().zip(reads) {
             let parent = exits.keys[predecessor.exit].hypothesis;
             let (unit, score) = (opening.reading.function, predecessor.score.key + opening.fit.key);
-            let proposed = match predecessor.level {
-                Level::Beam => &mut pending.key,
-                Level::Detail => &mut pending.detail,
-            };
-            for reads in all_reads.map(PendingChordHypothesisId::new) {
-                proposed.add(Hypothesis { parent, previous: parent, reads, unit, score });
+            for (reads, level) in pending.chord.levels_of(all_reads, predecessor.level, &self.config.detail) {
+                pending.at(level).add(Hypothesis { parent, previous: parent, reads, unit, score });
             }
         }
         self.stopwatch.lap(SearchPart::Key);
