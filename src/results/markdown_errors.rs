@@ -23,7 +23,7 @@ const GROUPS: [&str; 9] = [
 const INTRODUCTION: &str = "## Where the errors are
 
 To show what to improve, `harmo diagnose` sorts every frame that the top reading gets wrong on `tune` and `agreement-tune` into exactly one kind of error:
-- **Where the experts agree, or there is only one,** a wrong key is classed by how the two keys relate, and as sustained or brief. With the key right, the error is in the root (a third, fifth or step away), the function (whether the chord is applied to the chord after it, as V/V is), the quality (a seventh added or missing) or the inversion.
+- **Where the experts agree, or there is only one,** a wrong key is classed by how the two keys relate, and as sustained or brief. With the key right, the error is in the root (a third, fifth or step away), the function (whether the chord is read as applied to another chord of the key, acting as its dominant or leading-tone chord as V/V does, or as a chord of the key itself), the quality (a seventh added or missing) or the inversion.
 - **Unproducible** labels are ones the engine cannot produce at all, whatever it hears, either as written or as a label that full eq counts as the same wherever it stands, such as I in G for TAVERN's I/V in C. **Timing** means the label is right but its change falls up to a quarter note away from the expert's.
 - **Disagreement** frames are those where a piece's experts differ. They are set apart, since neither reading is wrong, and broken down at the end of this section.
 ";

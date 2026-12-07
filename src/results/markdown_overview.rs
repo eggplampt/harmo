@@ -17,7 +17,10 @@ const GROUP_NAMES: [(&str, &str); 7] = [
     ("root", "the chord's root"),
     ("quality", "the kind of chord, such as major, minor or a seventh chord"),
     ("inversion", "which note of the chord is in the bass"),
-    ("function", "whether a chord is applied to the chord after it, as V/V is"),
+    (
+        "function",
+        "whether a chord is read as applied to another chord of the key, as V/V is, or as a chord of the key itself",
+    ),
     ("unproducible", "labels the engine cannot produce"),
     ("timing", "where a chord change falls"),
 ];
@@ -76,12 +79,12 @@ fn beside_augmentednet(sets: &[SetRecord]) -> String {
 fn two_experts(agreement: &SetRecord) -> Option<String> {
     let summary = agreement.agreement.as_ref()?;
     Some(format!(
-        "- **Against two experts:** experts do not always agree with each other, which sets a practical ceiling on these figures. On the {} pieces that two experts have analysed, the two give the same label for {}% of the music, about as often as a third expert would be expected to match either of them. Scored against one of the two, as in the other tables, the engine's main reading is right for {}% of the music in these pieces. On the music where the two experts agree, it matches them {}% of the time, where a third expert would be expected to match them {}% of the time.",
+        "- **Against two experts:** experts do not always agree with each other, which sets a practical ceiling on these figures. On the {} pieces that two experts have analysed, the two give the same label for {}% of the music. If each expert matched an ideal analysis at a rate *p*, two experts would agree at about *p*², so a third expert would match their shared reading about {}% of the time. Where the two agree, the engine's main reading matches their shared reading {}% of the time. Scored against one of the two, as in the other tables, it is right for {}% of the music in these pieces.",
         agreement.pieces,
         percent(summary.analyst_agreement[FULL]),
-        rate(agreement, FULL),
-        percent(summary.consensus_rate[FULL]),
         percent(summary.target_consensus_rate[FULL]),
+        percent(summary.consensus_rate[FULL]),
+        rate(agreement, FULL),
     ))
 }
 

@@ -8,6 +8,7 @@ use super::markdown_errors::render_errors;
 use super::markdown_header::{TITLE, render_reading_guide, render_run};
 use super::markdown_listener::render_listener;
 use super::markdown_overview::render_overview;
+use super::markdown_summary::render_summary;
 use super::record::ResultsRecord;
 
 const LEFT_OUT: &str = "## What this document leaves out
@@ -27,6 +28,7 @@ pub fn render(record: &ResultsRecord) -> String {
         TITLE.to_string(),
         render_overview(record),
         render_reading_guide(),
+        render_summary(&record.accuracy),
         render_accuracy(&record.accuracy, uncorrected),
         render_agreement(&record.accuracy),
         render_errors(&record.diagnoses),

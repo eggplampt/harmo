@@ -25,6 +25,7 @@ mod markdown_offer_delays;
 mod markdown_overview;
 mod markdown_runtime;
 mod markdown_set_figures;
+mod markdown_summary;
 mod markdown_table;
 #[cfg(test)]
 mod markdown_tests;

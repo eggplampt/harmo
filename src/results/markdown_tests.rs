@@ -385,6 +385,16 @@ fn section(header: &str) -> String {
 }
 
 #[test]
+fn gathers_tune_accuracy_among_the_figures_that_judge_a_change() {
+    assert!(section("## Figures that judge a change").contains("| all of tune | 50.0 | 50.0 |"));
+}
+
+#[test]
+fn gathers_the_full_coverage_on_the_joint_list_among_the_figures_that_judge_a_change() {
+    assert!(section("## Figures that judge a change").contains("| full | joint list | 90.0 | 3.00 |"));
+}
+
+#[test]
 fn compares_the_test_split_with_augmentednet_in_the_overview() {
     assert!(section("## Overview").contains("the engine's is higher on 0 of them: all but WiR."));
 }
