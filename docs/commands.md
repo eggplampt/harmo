@@ -16,9 +16,40 @@ cargo build --release
 ./target/release/harmo results                    # regenerate RESULTS.md
 ```
 
-`analyze` takes the offer settings of `bench` (`--offer-count`, `--offer-margin`, `--offer-lag` and the margins by layer) and uses the defaults for everything else. The `--json` document records them once at the top under `offer_settings`. Each span's `offered` gives what the bench offers for the span's first slice: `beam_slice`, the slice whose beam is read; `joint`, the offered readings in rank order, each with its `score_gap` below the best of that beam; and `keys` and `chords`, those offered by layer, smallest `shortfall` first, each with the whole reading (`held_by`) of the best hypothesis holding it. Every offer has the `trace` of that hypothesis's segment covering the slice. Each span's `key_status`, read from the same beam, says whether its key is `open`, and gives the key of the beam's best hypothesis (`leading_key`) and that hypothesis's reading of the slice (`leading_reading`), which can differ from the span's `reading`, since that comes from the best final hypothesis. Its `rival`, present when the best hypothesis in another key lies within the key margin, gives that `key`, its `reading`, its `score_gap` below the leader, its `rivalry` (`scope` for tonicization against modulation, `common_chord`, `same_chord` or `different_chord`), where the two hypotheses' readings part (`parted`, in quarter notes, and `parted_measure`), and its `evidence`: each rule's share of the score gap since then, largest first, positive where the rule favours the leader. When a span's key is open, the text output adds an indented line under it, such as `key open, tonicization or modulation: V7/IV in G, or V7 in C (0.1 apart since m14); for G: key.modulation 1.00, ...; for C: function.diatonic_preference 1.00, ...`, which names the key of the span's reading first and, for each key, up to three of the rules that favour it most. Each span's `rank_history` lists the rank (1 = best hypothesis) at which the beam held the span's reading after each slice where it changed, and each joint offer has its own. `pruned_alternatives` lists, best first, readings of the span that the beam held but later dropped. Each of their histories ends with `rank: null` and a `left_beam` record: when (`slice`, `time`, `measure`), the rank it last stood at (`last_rank`), the rank of its best hypothesis among all that competed for the beam (`competing_rank`), how far that hypothesis fell below the best (`score_gap`), and why: `beam_width` when the beam was full of better hypotheses, or `chord_hypothesis_width` when the beam already held as many chord hypotheses as it may, each read by a better hypothesis, and this hypothesis read another. A reading that leaves the beam never returns, because every hypothesis descends from one in the previous beam. `rank_histories_by_layer` gives the same kind of history for each layer's own part of the span's reading, in that layer's ranking: under `chord`, its chord and the bass the span ends with, which gives its inversion, and under `key`, its key and function. A chord's bass can change while its segment is open, so a chord reading may first be held some slices after the span begins, and may return after it left.
+## analyze
+
+`analyze` takes the offer settings of `bench` (`--offer-count`, `--offer-margin`, `--offer-lag` and the margins by layer) and uses the defaults for everything else. The text output lists the top reading's spans, marking interpretive ones with `?`. When a span's key is open, an indented line follows it, such as:
+
+```
+key open, tonicization or modulation: V7/IV in G, or V7 in C (0.1 apart since m14); for G: key.modulation 1.00, ...; for C: function.diatonic_preference 1.00, ...
+```
+
+It names the key of the span's reading first and, for each key, up to three of the rules that favour it most.
+
+The `--json` document records the offer settings once at the top, under `offer_settings`, then gives for each span:
+
+- **`offered`:** what the bench offers for the span's first slice.
+  - `beam_slice`: the slice whose beam is read.
+  - `joint`: the offered readings in rank order, each with its `score_gap` below the best of that beam.
+  - `keys` and `chords`: those offered by layer, smallest `shortfall` first, each with the whole reading (`held_by`) of the best hypothesis holding it.
+  - Every offer has the `trace` of that hypothesis's segment covering the slice.
+- **`key_status`:** whether the span's key is `open`, read from the same beam.
+  - `leading_key` and `leading_reading`: the key of the beam's best hypothesis and its reading of the slice. This can differ from the span's `reading`, which comes from the best final hypothesis.
+  - `rival`: present when the best hypothesis in another key lies within the key margin. It gives that `key`, its `reading`, its `score_gap` below the leader, and its `rivalry`: `scope` for tonicization against modulation, `common_chord`, `same_chord` or `different_chord`. `parted` (in quarter notes) and `parted_measure` say where the two hypotheses' readings part, and `evidence` gives each rule's share of the score gap since then, largest first, positive where the rule favours the leader.
+- **`rank_history`:** the rank (1 = best hypothesis) at which the beam held the span's reading after each slice where it changed. Each joint offer has its own.
+- **`pruned_alternatives`:** readings of the span that the beam held but later dropped, best first. Each history ends with `rank: null` and a `left_beam` record:
+  - when it left (`slice`, `time`, `measure`) and the rank it last stood at (`last_rank`);
+  - the rank of its best hypothesis among all that competed for the beam (`competing_rank`), and how far that hypothesis fell below the best (`score_gap`);
+  - why: `beam_width` when the beam was full of better hypotheses, or `chord_hypothesis_width` when the beam already held as many chord hypotheses as it may, each read by a better hypothesis, and this hypothesis read another.
+
+  A reading that leaves the beam never returns, because every hypothesis descends from one in the previous beam.
+- **`rank_histories_by_layer`:** the same kind of history for each layer's own part of the span's reading, in that layer's ranking. Under `chord` are its chord and the bass the span ends with, which gives its inversion; under `key`, its key and function. A chord's bass can change while its segment is open, so a chord reading may first be held some slices after the span begins, and may return after it left.
+
+## bench
 
 `bench` prints accuracy by set, the change against the previous run (`runs/latest.json`, or `--compare FILE`), and AugmentedNet's published numbers where they apply. Each run is saved to `runs/`. To try different weights, pass `--weights FILE` with a JSON object of rule ids and weights; a weight of 0 switches a rule off. To try different parameter values, pass `--params FILE` with a JSON object keyed by `<rule id>.<parameter name>`, such as `{"key.context_profile.half_life": 24}`; either file accepts either kind of key. A sweep's `grid` and `base` take parameter keys too, so `harmo sweep` varies parameters the same way it varies weights. `harmo rules` lists every parameter with its default and provenance.
+
+## diagnose
 
 `diagnose` runs the same evaluation and assigns every frame the top reading gets wrong to exactly one kind, ranked by frames lost, for each set and its subsets:
 - **Where the analysts agree, or there is only one:** key errors by relation (relative, dominant, subdominant, parallel, tonicization against modulation split by which side tonicizes, other), each sustained or brief; then, in the right key, a root a third, fifth or step away, a function (applied or not), a seventh added or missing, or an inversion. Labels the engine cannot produce at all are counted apart, by reason, using the rule set's own proposers and vocabulary. A label that is right but shifted by up to a quarter note counts as timing. Each kind also gives the share of its frames that the equivalents measure counts as right, and each set the frames that each equivalence credits.
