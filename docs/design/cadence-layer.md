@@ -56,7 +56,7 @@ Round 13 asked again whether a layer above the key layer should be built, now re
 - **The cadential six-four alone** (`sixfour`, weight 4): full +1.88 (+1.65 to +2.11), full eq +1.53. About half of it is the key that the six-four confirms, and the rest is matching whichever of I64 or V the analyst wrote.
 - **Every oracle cut coverage where the analysts disagree:** keys offered by layer on `agreement-tune` fell 20.6 points under `role` and 6.3 under `cadence-full`, since rewarding one analyst's reading pushes out the other's.
 
-**Phrase syntax favours the engine's wrong key more often than the analyst's.** On the 1,552 sustained wrong-key runs (166,229 frames), each reading's chords were read as roles in its own key and checked against Kostka, Payne and Almén's chart of progressions (2023, ch. 13):
+**Phrase syntax favours the engine's wrong key more often than the analyst's.** On the 1,552 sustained wrong-key runs (166,229 frames), each reading's chords were read as roles in its own key and checked against Kostka, Payne and Almén's chart of progressions (2023, ch. 7):
 - **Overall the two are equally syntactic:** moves against the chart make up 10.1% of the analyst's moves and 9.9% of the engine's, and the engine's reading has more cadential arrivals (441 against 275).
 - **Where the engine keeps a key the analyst leaves** (40,567 frames), the analyst's reading is the more syntactic: 6.0% against 15.0% of moves against the chart, and 118 cadential arrivals against 26.
 - **Where the engine leaves a key the analyst keeps** (93,613 frames), it is the reverse: 12.2% against 6.7%, and 94 arrivals against 359. A V–V7/V–V that the analyst hears as a tonicization makes a cleaner V7–I in the dominant key.
