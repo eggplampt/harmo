@@ -4,6 +4,7 @@ use crate::bench::groundtruth::load_harmonies;
 use crate::bench::manifest::{Manifest, ManifestPiece};
 use crate::cli_args::Args;
 use crate::labelfit::candidates::{MINIMUM_GAIN, find_candidates};
+use crate::labelfit::mode::find_mode_runs;
 use crate::labelfit::piece::PieceFit;
 use crate::labelfit::report::{
     LabelFitReport, print_labels, print_piece_detail, print_report, summarize_piece, summarize_sets,
@@ -34,11 +35,14 @@ pub fn run(args: &Args, sets: &[String]) -> Result<(), String> {
     let minimum_gain = args.number("min-gain")?.unwrap_or(MINIMUM_GAIN);
     let mut candidates: Vec<_> = pieces.par_iter().flat_map(|p| find_candidates(p, minimum_gain)).collect();
     candidates.sort_by(|a, b| b.gain.total_cmp(&a.gain));
+    let mut mode_runs: Vec<_> = pieces.par_iter().flat_map(|p| find_mode_runs(p, minimum_gain)).collect();
+    mode_runs.sort_by(|a, b| b.frames.total_cmp(&a.frames));
     let set_names = if sets.is_empty() { all_set_names(&manifest) } else { sets.to_vec() };
     let report = LabelFitReport {
         sets: summarize_sets(&pieces, &set_names),
         pieces: pieces.iter().map(summarize_piece).collect(),
         candidates,
+        mode_runs,
     };
     if args.has("json") {
         println!("{}", serde_json::to_string(&report).map_err(|e| e.to_string())?);

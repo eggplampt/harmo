@@ -126,9 +126,26 @@ KEY_CORRECTIONS = {
     ("quartets-beethoven-ludwig-van-op018-no2-3", "main"): [("m84 D: viio", "m84 G: viio")],
     # Ger6, Cad64, V7 and I in mm. 350-354 are B-flat-D-F-G#, A-D-F#, A-C#-E-G and D-F#-A, so they lead to D
     # (0.27 -> 0.95); G returns at m355, whose viio7/vi is D#-F#-A-C.
+    # mm. 299-321 bring back G major (I is G-B-D, IV C-E-G, vi7 E-G-B-D) after the G-minor passage, but the
+    # labels stay in G minor; m332's Cad64 is D-G-B too. See the mode check of `harmo labelfit`.
     ("quartets-beethoven-ludwig-van-op018-no2-4", "main"): [
+        ("m299 I6", "m299 G: I6"),
         ("m350 G: Ger6", "m350 D: Ger6"),
         ("m355 #viio7/vi", "m355 G: #viio7/vi"),
+    ],
+    # The Allegretto quasi Allegro at m45 is in B-flat major (I is B-flat-D-F, IV E-flat-G-B-flat), while the
+    # labels keep the B-flat minor of La Malinconia until F major at m62.
+    ("quartets-beethoven-ludwig-van-op018-no6-4", "main"): [("m45 I b1.33 I64", "m45 Bb: I b1.33 I64")],
+    # The pivot at m10 writes "d:" for D major: the chorale is in D, and mm. 11-16 use I, IV and vi of D
+    # (D-F#-A, G-B-D, B-D-F#).
+    ("early-choral-bach-johann-sebastian-chorales-135", "main"): [("b4 IV6 d: V6", "b4 IV6 D: V6")],
+    # The A-major episode over the A pedal, mm. 143-154 (I is A-C#-E, IV D-F#-A), stays labeled in A minor;
+    # the main analysis moves to A major there.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k310-3", "DT"): [("m143 I", "m143 A: I")],
+    # "m41-60 = m1-20" repeats the opening without its key, which the pickup m0 states, so the F-major repeat
+    # (I is F-A-C) is read in the F minor of m35-40; the main analysis moves to F major at m40.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k330-2", "DT"): [
+        ("m41-60 = m1-20", "m41 F: I b3 V7\nm42-60 = m2-20")
     ],
     # The passages that follow V2/iii are in G-sharp minor (i64 is D#-G#-B, V is D#-F##-A#), not E minor
     # (mm. 34-35 0.32 -> 0.89, mm. 41-43 0.44 -> 0.90).
