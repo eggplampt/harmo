@@ -1,5 +1,6 @@
 //! The rule catalog. Each file holds the rules of one topic, and its name is prefixed by the topic.
 
+pub mod chord_attack;
 pub mod chord_augmented_sixth;
 pub mod chord_bass;
 pub mod chord_bass_note;
@@ -49,6 +50,7 @@ pub fn default_rules() -> Vec<Rule> {
         chord_fit::RULES,
         chord_implied_harmony::RULES,
         chord_rhythm::RULES,
+        chord_attack::RULES,
         chord_completeness::RULES,
         chord_bass::RULES,
         chord_bass_note::RULES,
