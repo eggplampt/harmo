@@ -236,6 +236,7 @@ fn results(args: &Args) -> Result<(), String> {
     let accuracy = report::summarize(&results, &bench_sets).into_iter().filter(|s| s.name != "all").collect();
     let runtime = set_runtimes(&results, &RUNTIME_SETS);
     let cadences = cadence_summary::summarize_cadences(&results);
+    let phrases = phrase_summary::summarize_phrases(&results);
     let comparisons_started = Instant::now();
     let unlimited = evaluate_sets(&pieces, &rules, &without_chord_limit(&config), &bench_sets);
     let test_sets = expand_sets(&names(&["test"]), &[]);
@@ -266,7 +267,16 @@ fn results(args: &Args) -> Result<(), String> {
     let path = args.value("out").unwrap_or("RESULTS.md");
     std::fs::write(
         path,
-        render(&ResultsRecord { header, accuracy, runtime, diagnoses, unlimited, uncorrected, cadences }),
+        render(&ResultsRecord {
+            header,
+            accuracy,
+            runtime,
+            diagnoses,
+            unlimited,
+            uncorrected,
+            cadences,
+            phrases,
+        }),
     )
     .map_err(|e| format!("{path}: {e}"))?;
     println!("wrote {path} in {:.1}s", started.elapsed().as_secs_f64());

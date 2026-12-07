@@ -196,6 +196,7 @@ fn document() -> String {
         unlimited: Evaluation { accuracy: vec![], runtime: vec![] },
         uncorrected: None,
         cadences: vec![],
+        phrases: vec![],
     })
 }
 
@@ -218,6 +219,7 @@ fn document_with_comparisons() -> String {
         unlimited,
         uncorrected,
         cadences: vec![],
+        phrases: vec![],
     })
 }
 
@@ -227,6 +229,12 @@ fn renders_the_cadence_section_after_the_listener() {
     assert!(
         text.find("## Cadences").is_some_and(|at| at > text.find("## The engine as a listener").unwrap())
     );
+}
+
+#[test]
+fn renders_the_phrase_endings_after_the_cadences() {
+    let text = document();
+    assert!(text.find("### Phrase endings").is_some_and(|at| at > text.find("## Cadences").unwrap()));
 }
 
 #[test]
