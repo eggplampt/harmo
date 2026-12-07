@@ -129,10 +129,18 @@ impl Exits {
         ChordExits::of(moment, beam, proposed, rules).with_keys(moment, beam, rules)
     }
 
-    /// Finds the hypotheses that a new reading opens after: the one that leads into it best and,
+    /// Finds the hypotheses that a new reading opens after: the one that leads into it best;
     /// for each rival hook that puts that hypothesis's last segment in a group,
-    /// the best one whose last segment is another member of the group. Returns them best first.
-    pub fn predecessors(&self, opening: &Opening, moment: &Moment, rules: &RuleSet) -> Vec<Predecessor> {
+    /// the best one whose last segment is another member of the group;
+    /// and, until `key_parents` keys are represented, the best one whose last segment
+    /// is in a key that none of the others found this way is in. Returns them best first.
+    pub fn predecessors(
+        &self,
+        opening: &Opening,
+        moment: &Moment,
+        rules: &RuleSet,
+        key_parents: usize,
+    ) -> Vec<Predecessor> {
         let lead_in = |position: usize| self.lead_in(position, opening, moment, rules);
         let scored: Vec<Predecessor> = (0..self.keys.len()).map(lead_in).collect();
         let follows = |p: &Predecessor| self.chords[self.keys[p.exit].chord_exit].follows_bass;
@@ -153,6 +161,18 @@ impl Exits {
                 best_of(&scored, &mut (0..scored.len()).filter(is_rival)).filter(|r| !found.contains(r))
             {
                 found.push(rival);
+            }
+        }
+        let key_of = |i: usize| self.keys[scored[i].exit].segment.as_ref().map(|s| s.function.key);
+        let mut keys = vec![key_of(best)];
+        while keys.len() < key_parents {
+            let in_new_key = |&i: &usize| !keys.contains(&key_of(i));
+            let Some(parent) = best_of(&scored, &mut (0..scored.len()).filter(in_new_key)) else {
+                break;
+            };
+            keys.push(key_of(parent));
+            if !found.contains(&parent) {
+                found.push(parent);
             }
         }
         found.into_iter().map(|i| scored[i]).collect()

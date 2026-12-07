@@ -40,8 +40,18 @@ fn rules(rival_hook: bool) -> RuleSet {
 
 /// Returns the parents that a new reading of C on slice 3 opens after,
 /// from a beam of two hypotheses whose last segments end on slice 2 with the given readings
-/// and scores.
+/// and scores, when the search keeps one parent per key.
 fn parents(rival_hook: bool, readings: [Reading; 2], scores: [f32; 2]) -> Vec<u32> {
+    parents_in_keys(rival_hook, readings, scores, 1)
+}
+
+/// Returns the parents as `parents` does, with parents in up to `key_parents` keys.
+fn parents_in_keys(
+    rival_hook: bool,
+    readings: [Reading; 2],
+    scores: [f32; 2],
+    key_parents: usize,
+) -> Vec<u32> {
     let rules = rules(rival_hook);
     let mut layers = layers_of(&readings.map(key_segment), &[KeyHypothesisId::NONE; 2]);
     for (i, score) in scores.into_iter().enumerate() {
@@ -56,7 +66,7 @@ fn parents(rival_hook: bool, readings: [Reading; 2], scores: [f32; 2]) -> Vec<u3
         segment: chord_segment(opening.reading.chord),
     }];
     let exits = Exits::of(&moment, &[KeyHypothesisId::new(0), KeyHypothesisId::new(1)], &proposed, &rules);
-    let found = exits.predecessors(&opening, &moment, &rules);
+    let found = exits.predecessors(&opening, &moment, &rules, key_parents);
     found.iter().map(|p| exits.keys[p.exit].hypothesis.0).collect()
 }
 
@@ -82,6 +92,23 @@ fn the_same_chord_in_another_key_is_no_rival() {
         ..reading("G")
     };
     assert_eq!(parents(true, [reading("G"), in_g], [0.0, -1.0]), [0]);
+}
+
+fn in_g(root: &str) -> Reading {
+    Reading {
+        function: Function::diatonic(Key::new(tpc_from_name("G").unwrap(), Mode::Major)),
+        ..reading(root)
+    }
+}
+
+#[test]
+fn a_new_segment_also_opens_after_the_best_hypothesis_in_another_key() {
+    assert_eq!(parents_in_keys(false, [reading("G"), in_g("D")], [0.0, -1.0], 2), [0, 1]);
+}
+
+#[test]
+fn a_parent_in_another_key_needs_another_key() {
+    assert_eq!(parents_in_keys(false, [reading("G"), reading("F")], [0.0, -1.0], 2), [0]);
 }
 
 /// Returns the position of the chord exit of each key exit, from a beam of two key hypotheses,

@@ -42,6 +42,10 @@ pub struct Config {
     /// Keeps the hypotheses that pruning drops at every slice, with the reason,
     /// for explaining why readings leave the beam.
     pub record_pruning: bool,
+    /// Number of keys among the hypotheses that each new reading opens after:
+    /// besides the hypothesis that leads into it best, the best one in each of up to
+    /// `key_parents - 1` other keys. One opens each reading after the best alone.
+    pub key_parents: usize,
 }
 
 impl Config {
@@ -57,7 +61,13 @@ impl Config {
 
 impl Default for Config {
     fn default() -> Config {
-        Config { beam_width: 80, chord_hypothesis_width: 40, candidate_limit: 48, record_pruning: false }
+        Config {
+            beam_width: 80,
+            chord_hypothesis_width: 40,
+            candidate_limit: 48,
+            record_pruning: false,
+            key_parents: 1,
+        }
     }
 }
 

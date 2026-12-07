@@ -60,7 +60,8 @@ impl Search<'_> {
 
     /// Adds a hypothesis for each new reading after each hypothesis that it opens after.
     fn open(&mut self, pending: &mut Pending, moment: &Moment, proposals: &Proposals, exits: &Exits) {
-        let predecessors = |opening| exits.predecessors(opening, moment, self.rules).into_iter();
+        let predecessors =
+            |opening| exits.predecessors(opening, moment, self.rules, self.config.key_parents).into_iter();
         let leads: Vec<(&Opening, Predecessor)> =
             proposals.openings.iter().flat_map(|o| predecessors(o).map(move |p| (o, p))).collect();
         self.stopwatch.lap(SearchPart::Key);
