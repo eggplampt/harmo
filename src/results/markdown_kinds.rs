@@ -58,7 +58,7 @@ pub fn render_unproducible(set: &SetDiagnosis) -> String {
         ]
     };
     format!(
-        "These expert labels lie outside what the rule set's proposers and vocabulary can produce, so no weight can make the engine find them. They lose {}% of `tune`'s frames in all.\n\n{}",
+        "These expert labels lie outside what the rule set's proposers and vocabulary can produce, as written or as an equivalent that full eq counts as the same, so no weight can make the engine find them. They lose {}% of `tune`'s frames in all.\n\n{}",
         share(total, set.frames),
         table(
             &["reason", "% of frames", "frames", "% of unproducible", "most common labels"],

@@ -1,6 +1,6 @@
 //! Decides whether the engine could produce a label's key alone, its chord alone, and the whole label.
 
-use super::producibility::{Gap, find_gap};
+use super::producibility::{Gap, find_equivalent_gap, find_gap};
 use crate::bench::offer_layer::OfferLayer;
 use crate::engine::ruleset::RuleSet;
 use crate::score::slicing::Slice;
@@ -14,6 +14,8 @@ pub struct LayerGaps {
     pub key: Option<Gap>,
     pub chord: Option<Gap>,
     pub joint: Option<Gap>,
+    /// The whole label's gap, unless the engine can produce a label that full eq counts as the same.
+    pub joint_or_equivalent: Option<Gap>,
 }
 
 impl LayerGaps {
@@ -33,6 +35,7 @@ pub fn find_layer_gaps(rules: &RuleSet, label: &Label, slices: &[Slice]) -> Laye
         key: key_gap(rules, label, slices),
         chord: chord_gap(rules, label, slices),
         joint: find_gap(rules, label, slices),
+        joint_or_equivalent: find_equivalent_gap(rules, label, slices),
     }
 }
 

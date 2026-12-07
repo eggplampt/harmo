@@ -7,7 +7,8 @@
 
 use super::equivalence_pedal::{Pedal, find_pedals};
 use super::equivalence_rules::{
-    is_applied_in_other_key, is_rootless_dominant, is_same_but_inversion, is_triad_and_its_seventh,
+    is_applied_in_other_key, is_leading_tone_chord_of_either_mode, is_rootless_dominant,
+    is_same_but_inversion, is_triad_and_its_seventh,
 };
 use super::frames::label_runs;
 use super::metrics::is_rn_match;
@@ -31,7 +32,9 @@ pub enum Credit {
     /// and the engine gives either label anywhere over the pair. The two labels name the same chord.
     Inversion,
     /// An applied chord X/Y against X in the key that Y stands for (Kostka, Payne and Almén 2023,
-    /// ch. 16, on tonicization against modulation).
+    /// ch. 16, on tonicization against modulation),
+    /// or a leading-tone chord applied to the same root in the other mode, such as viio7/V against viio7/v
+    /// (p. 297).
     Applied,
     /// A dominant seventh without its root against the leading-tone chord (Burstein
     /// and Straus 2016, ch. 13; Kostka, Payne and Almén 2023, ch. 7).
@@ -171,7 +174,7 @@ impl ExpertView<'_> {
         if is_partner(&equivalents.inversions[run]) {
             return Some(Credit::Inversion);
         }
-        if is_applied_in_other_key(label, &truth) {
+        if is_applied_in_other_key(label, &truth) || is_leading_tone_chord_of_either_mode(label, &truth) {
             return Some(Credit::Applied);
         }
         if is_rootless_dominant(label, &truth, self.sounds.sounding[heard]) {

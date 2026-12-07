@@ -115,6 +115,17 @@ fn an_applied_chord_counts_against_the_same_chord_in_its_target_key() {
 }
 
 #[test]
+fn a_leading_tone_chord_applied_to_the_other_mode_counts_as_applied() {
+    let viio7 = Chord::new(tpc("F#"), Quality::DiminishedSeventh);
+    let applied_to = |mode: &str| {
+        let key = Key::parse("C", "major").unwrap();
+        Label::new(key, Key::parse("G", mode), viio7, tpc("F#"))
+    };
+    let fixture = Fixture::new(&[(applied_to("minor"), 4)], "F#", &["F#", "A", "C", "E-"]);
+    assert_eq!(fixture.credit(applied_to("major"), 1, 0), Some(Credit::Applied));
+}
+
+#[test]
 fn a_rootless_dominant_seventh_counts_against_the_leading_tone_chord() {
     let fixture = Fixture::new(&[(label(VIIO, "D"), 4)], "D", &["D", "F", "B"]);
     assert_eq!(fixture.credit(label(V7, "D"), 1, 0), Some(Credit::Rootless));

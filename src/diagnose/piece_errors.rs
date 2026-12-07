@@ -69,7 +69,7 @@ fn classify_frame(context: &PieceContext, frame: usize, expert: &Label, engine: 
     };
     if is_shifted(context.main_frames(), &context.top, frame, reach) {
         ErrorKind::Timing
-    } else if let Some(gap) = context.gaps[0][frame].joint {
+    } else if let Some(gap) = context.gaps[0][frame].joint_or_equivalent {
         ErrorKind::Unproducible(gap)
     } else {
         classify_difference(expert, engine, context.key_runs[frame] >= context.sustained_frames)

@@ -31,6 +31,26 @@ pub fn is_applied_in_other_key(a: &Label, b: &Label) -> bool {
     is_applied && same_chord && a.reference_key() == b.reference_key()
 }
 
+/// Reports whether two labels apply the same leading-tone chord to the same target root in one key,
+/// differing only in the target's mode, such as viio7/V and viio7/v.
+/// The two name the same pitches, and Kostka, Payne and Almén (2023, p. 297) use these chords
+/// to tonicize major or minor triads alike.
+pub fn is_leading_tone_chord_of_either_mode(a: &Label, b: &Label) -> bool {
+    let (Some(target), Some(other)) = (a.tonicized, b.tonicized) else {
+        return false;
+    };
+    let same_chord = a.root == b.root && a.quality == b.quality && a.inversion == b.inversion;
+    let is_leading_tone = matches!(
+        a.quality,
+        Quality::Diminished | Quality::DiminishedSeventh | Quality::HalfDiminishedSeventh
+    ) && a.root == target.tonic + 5;
+    a.key == b.key
+        && target.tonic == other.tonic
+        && target.mode != other.mode
+        && same_chord
+        && is_leading_tone
+}
+
 /// Reports whether one label is a dominant seventh
 /// on the fifth degree and the other the leading-tone triad of the same key and tonicization,
 /// while the dominant's root is not sounding (`sounding` holds one bit per pitch class).
@@ -171,6 +191,51 @@ mod tests {
     fn an_applied_chord_needs_the_same_inversion() {
         let d = ("D", Quality::Major);
         assert!(!is_applied_in_other_key(&label("C", Some("G"), d, "F#"), &label("G", None, d, "D")));
+    }
+
+    #[test]
+    fn a_leading_tone_seventh_matches_the_same_chord_applied_to_the_other_mode() {
+        let viio7 = ("F#", Quality::DiminishedSeventh);
+        assert!(is_leading_tone_chord_of_either_mode(
+            &label("C", Some("G"), viio7, "F#"),
+            &label("C", Some("g"), viio7, "F#")
+        ));
+    }
+
+    #[test]
+    fn a_leading_tone_triad_matches_the_same_chord_applied_to_the_other_mode() {
+        let viio = ("C#", Quality::Diminished);
+        assert!(is_leading_tone_chord_of_either_mode(
+            &label("C", Some("d"), viio, "E"),
+            &label("C", Some("D"), viio, "E")
+        ));
+    }
+
+    #[test]
+    fn a_leading_tone_chord_needs_the_same_inversion_in_both_modes() {
+        let viio7 = ("F#", Quality::DiminishedSeventh);
+        assert!(!is_leading_tone_chord_of_either_mode(
+            &label("C", Some("G"), viio7, "F#"),
+            &label("C", Some("g"), viio7, "A")
+        ));
+    }
+
+    #[test]
+    fn a_dominant_applied_to_either_mode_is_not_a_leading_tone_chord() {
+        let d7 = ("D", Quality::DominantSeventh);
+        assert!(!is_leading_tone_chord_of_either_mode(
+            &label("C", Some("G"), d7, "D"),
+            &label("C", Some("g"), d7, "D")
+        ));
+    }
+
+    #[test]
+    fn a_leading_tone_chord_of_either_mode_needs_the_same_key() {
+        let viio7 = ("F#", Quality::DiminishedSeventh);
+        assert!(!is_leading_tone_chord_of_either_mode(
+            &label("C", Some("G"), viio7, "F#"),
+            &label("D", Some("g"), viio7, "F#")
+        ));
     }
 
     #[test]
