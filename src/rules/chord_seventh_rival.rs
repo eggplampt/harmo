@@ -3,7 +3,7 @@
 use super::sources::KOSTKA_PAYNE_ALMEN_2023;
 use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival};
 use crate::engine::rule::{Citation, Hook, Rule, Topic};
-use crate::score::slicing::{Slice, SliceNote};
+use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -11,10 +11,8 @@ pub const RULES: &[Rule] = &[Rule {
     id: "chord.seventh_rival",
     topic: Topic::Chord,
     summary: "Keep a major triad and the dominant seventh chord on its root as rival chords of a span in which \
-              the seventh sounds for only part of the span and is approached like a nonchord tone: from \
-              the same pitch (a suspension figure) or from a step above or below (a passing or neighbor \
-              figure). Either chord is then correct, so when the next chord opens, it opens after the \
-              best hypothesis with each chord.",
+              the seventh sounds for only part of the span, however it is approached. Either chord is then \
+              correct, so when the next chord opens, it opens after the best hypothesis with each chord.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -33,32 +31,21 @@ pub const RULES: &[Rule] = &[Rule {
 }];
 
 /// Groups a segment heard as a major triad or dominant seventh chord, by its root,
-/// when its seventh sounds for part of the segment and is approached like a nonchord tone.
+/// when its seventh sounds for part of the segment.
 fn seventh_rival(context: &ChordRivalContext, _: &[f64]) -> Option<Rival> {
     let chord = context.segment.chord;
     if !matches!(chord.quality, Quality::Major | Quality::DominantSeventh) {
         return None;
     }
     let seventh = Chord::new(chord.root, Quality::DominantSeventh).members().nth(3)?;
-    let note_in = |slice: &Slice| slice.notes.iter().find(|note| note.tpc == seventh).copied();
+    let sounds_seventh = |slice: &Slice| slice.notes.iter().any(|note| note.tpc == seventh);
     let slices = context.slices;
-    let entry = slices.iter().position(|slice| note_in(slice).is_some())?;
-    let is_partial = slices.iter().any(|slice| note_in(slice).is_none());
-    let before = if entry == 0 { context.previous_slice } else { Some(&slices[entry - 1]) };
-    let note = note_in(&slices[entry])?;
-    if !is_partial || !is_approached_by_step(&note, before) {
+    if !slices.iter().any(sounds_seventh) || slices.iter().all(sounds_seventh) {
         return None;
     }
     let mut hasher = DefaultHasher::new();
     chord.root.hash(&mut hasher);
     Some(Rival { group: hasher.finish(), member: chord.quality as u64 })
-}
-
-/// Reports whether the note is held over from the slice before,
-/// or that slice sounds the same pitch class or a pitch a step above or below it.
-fn is_approached_by_step(note: &SliceNote, before: Option<&Slice>) -> bool {
-    let is_step = |other: &SliceNote| other.tpc == note.tpc || (other.midi - note.midi).abs() <= 2;
-    !note.attacked || before.is_some_and(|slice| slice.notes.iter().any(is_step))
 }
 
 #[cfg(test)]
@@ -67,6 +54,7 @@ mod tests {
     use crate::engine::model::ChordSegment;
     use crate::engine::test_layers::chord_segment;
     use crate::pitch::tpc_from_name;
+    use crate::score::slicing::SliceNote;
 
     /// A one-beat slice sounding the named notes at the given MIDI numbers, all attacked.
     fn slice(notes: &[(&str, i32)]) -> Slice {
@@ -120,9 +108,9 @@ mod tests {
     }
 
     #[test]
-    fn a_seventh_reached_by_leap_has_no_rival() {
+    fn a_seventh_reached_by_leap_has_a_rival() {
         let slices = [slice(&[("G", 43), ("B", 59), ("D", 62)]), slice(&[("G", 43), ("B", 59), ("F", 65)])];
-        assert_eq!(group("G", Quality::Major, &opening(), &slices), None);
+        assert!(group("G", Quality::Major, &opening(), &slices).is_some());
     }
 
     #[test]

@@ -32,8 +32,8 @@ pub const RULES: &[Rule] = &[
         summary: "Read a seventh chord only when the seventh sounds for a substantial share of the span \
                   (half or more costs nothing; a passing seventh is better read as a nonchord tone), \
                   or when it is struck together with the root, as part of the sonority rather than \
-                  a melodic figure. A brief seventh left by leap, as in an arpeggiated chord, costs \
-                  half as much, since it fits neither the suspension nor the passing figure.",
+                  a melodic figure. A brief seventh approached or left by leap, as in an arpeggiated \
+                  chord, costs half as much, since it fits neither the suspension nor the passing figure.",
         citations: &[
             Citation {
                 source: KOSTKA_PAYNE_ALMEN_2023,
@@ -70,15 +70,15 @@ const SEVENTH_SHARE_TARGET: Param = Param {
     unit: "share of the segment",
     provenance: "chosen: 4e0fbe2, round 1 (Kostka, Payne and Almen 2023, p. 247, let relative duration decide but give no share); measured: sweeps/round7-constants.json and round7-constants-refine.json, round 7 (0.25 / 0.375 / 0.625 / 0.75 / 1: tune full -0.25 / +0.01 / +0.17 / +0.12 / +0.08; 0.625 and 0.75 lower agreement-tune both offered by 1.0; kept)",
 };
-/// The share of the cost charged for a brief seventh left by leap.
+/// The share of the cost charged for a brief seventh approached or left by leap.
 /// Such a seventh fits neither the suspension nor the passing figure it originated as,
-/// but may still be an escape tone.
+/// but may still be another nonchord tone, such as an escape tone.
 const LEAPING_SEVENTH_FACTOR: Param = Param {
     index: 1,
     name: "leaping_seventh_factor",
     default: 0.5,
     unit: "ratio",
-    provenance: "measured: a3b7bff, round 3 (0: tune full +0.10 but both offered -0.14; 0.5: +0.06, both offered +0.01); measured: sweeps/round7-constants.json, round 7 (0 / 0.25 / 0.375 / 0.75 / 1: tune full -0.03 / +0.01 / +0.01 / -0.03 / -0.07; kept)",
+    provenance: "measured: a3b7bff, round 3 (0: tune full +0.10 but both offered -0.14; 0.5: +0.06, both offered +0.01); measured: sweeps/round7-constants.json, round 7 (0 / 0.25 / 0.375 / 0.75 / 1: tune full -0.03 / +0.01 / +0.01 / -0.03 / -0.07; kept); measured: round 9, once sevenths approached by leap also counted, without the change to chord.seventh_rival (0.25 / 0.5 / 0.75: tune full -0.00 / +0.04 / -0.03 against the round 9 base; kept)",
 };
 
 fn seventh_evidence(context: &ChordCloseContext, params: &[f64]) -> f32 {
@@ -92,8 +92,8 @@ fn seventh_evidence(context: &ChordCloseContext, params: &[f64]) -> f32 {
     if context.slices.iter().any(|s| attacks(s, seventh) && attacks(s, chord.root)) {
         return 0.0;
     }
-    let factor =
-        if is_left_by_leap(context, seventh) { LEAPING_SEVENTH_FACTOR.read(params) as f32 } else { 1.0 };
+    let leaps = is_left_by_leap(context, seventh) || is_approached_by_leap(context, seventh);
+    let factor = if leaps { LEAPING_SEVENTH_FACTOR.read(params) as f32 } else { 1.0 };
     let sounds_seventh = |slice: &&Slice| slice.notes.iter().any(|n| n.tpc == seventh);
     let heard: f64 = context.slices.iter().filter(sounds_seventh).map(|s| s.duration).sum();
     let share = heard / context.segment.duration.max(1e-9);
@@ -109,6 +109,24 @@ fn is_left_by_leap(context: &ChordCloseContext, tpc: Tpc) -> bool {
         let is_left_by_step = |note: &&SliceNote| next.is_none_or(|n| continues_by_step(note, n));
         slices[i].notes.iter().filter(|n| n.attacked && n.tpc == tpc).any(|n| !is_left_by_step(&n))
     })
+}
+
+/// Reports whether a note of the given spelling is first heard within the segment by leap:
+/// attacked after a slice of the segment that sounds no note at or a step from it.
+fn is_approached_by_leap(context: &ChordCloseContext, tpc: Tpc) -> bool {
+    let slices = context.slices;
+    let Some(entry) = slices.iter().position(|s| s.notes.iter().any(|n| n.tpc == tpc)) else {
+        return false;
+    };
+    if entry == 0 {
+        return false;
+    }
+    let before = &slices[entry - 1];
+    slices[entry]
+        .notes
+        .iter()
+        .filter(|n| n.tpc == tpc)
+        .all(|n| n.attacked && before.notes.iter().all(|o| (o.midi - n.midi).abs() > 2))
 }
 
 /// Reports whether the next slice holds the note over or attacks a note a step away from it.
@@ -172,18 +190,17 @@ mod tests {
         )
     }
 
-    /// Scores a G7 segment with a held G and B, in which F5 (MIDI 77) is attacked
-    /// for one beat of four and followed by a slice attacking the given MIDI note.
-    fn g7_with_seventh_left_to(next_midi: i32) -> f32 {
-        let tpc = |name: &str| tpc_from_name(name).unwrap();
+    /// Scores a G7 segment over a held G3, in which F5 (MIDI 77) is attacked for one beat of four,
+    /// after the named note at the given MIDI number and before a slice attacking `next_midi`.
+    fn g7_with_seventh_between(before: (&str, i32), next_midi: i32) -> f32 {
         let pitch = |name: &str, midi: i32, attacked: bool| SliceNote {
-            tpc: tpc(name),
+            tpc: tpc_from_name(name).unwrap(),
             midi,
             attacked,
             onset_level: 0,
         };
         let slices = [
-            slice(vec![pitch("G", 55, true), pitch("B", 71, true)], 3.0),
+            slice(vec![pitch("G", 55, true), pitch(before.0, before.1, true)], 3.0),
             slice(vec![pitch("G", 55, false), pitch("F", 77, true)], 1.0),
         ];
         let next = slice(vec![pitch("C", next_midi, true)], 1.0);
@@ -200,13 +217,18 @@ mod tests {
     }
 
     #[test]
-    fn a_brief_seventh_left_by_step_costs_the_full_shortfall() {
-        assert_eq!(g7_with_seventh_left_to(76), -0.5);
+    fn a_brief_seventh_moving_by_step_costs_the_full_shortfall() {
+        assert_eq!(g7_with_seventh_between(("G", 79), 76), -0.5);
     }
 
     #[test]
     fn a_brief_seventh_left_by_leap_costs_half() {
-        assert_eq!(g7_with_seventh_left_to(72), -0.25);
+        assert_eq!(g7_with_seventh_between(("G", 79), 72), -0.25);
+    }
+
+    #[test]
+    fn a_brief_seventh_approached_by_leap_costs_half() {
+        assert_eq!(g7_with_seventh_between(("B", 71), 76), -0.25);
     }
 
     #[test]
