@@ -1,6 +1,7 @@
 //! Summarizes label fits by set, piece, key span and measure, and prints the candidates for correction.
 
 use super::candidates::{Alteration, Candidate, altered_fit};
+use super::mode::ModeRun;
 use super::piece::{GroupFit, PieceFit, group_fits};
 use super::sounding::Fit;
 use crate::pitch::tpc_name;
@@ -32,6 +33,7 @@ pub struct LabelFitReport {
     pub sets: Vec<SetSummary>,
     pub pieces: Vec<PieceSummary>,
     pub candidates: Vec<Candidate>,
+    pub mode_runs: Vec<ModeRun>,
 }
 
 pub fn summarize_piece(piece: &PieceFit) -> PieceSummary {
@@ -84,6 +86,28 @@ pub fn print_report(report: &LabelFitReport, top: usize) {
     for candidate in report.candidates.iter().take(top) {
         print_candidate(candidate);
     }
+    println!("\nruns whose chords belong to the parallel mode, ranked by frames");
+    println!(
+        "{:>6} {:>6} {:>13}  piece (analyst): key, chords of the other mode",
+        "frames", "labels", "measures"
+    );
+    for run in report.mode_runs.iter().take(top) {
+        print_mode_run(run);
+    }
+}
+
+fn print_mode_run(run: &ModeRun) {
+    let measures = format!("m{}-{}", run.first_measure, run.last_measure);
+    let labels = format!("{}/{}", run.other_mode_labels, run.labels);
+    println!(
+        "{:>6.0} {labels:>6} {measures:>13}  {} ({}): {} chords labeled in {}: {}",
+        run.frames,
+        run.piece,
+        run.analyst,
+        run.parallel,
+        run.key,
+        run.figures.join(" ")
+    );
 }
 
 fn print_candidate(candidate: &Candidate) {
