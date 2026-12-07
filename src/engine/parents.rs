@@ -1,6 +1,6 @@
 //! Which hypotheses a new reading opens after, and at which level of detail the new segment is held.
 
-use super::chord_hooks::RivalKind;
+use super::chord_hooks::{Rival, RivalKind};
 use super::exits::{Exits, Predecessor, best_of};
 use super::moment::Moment;
 use super::proposals::{LayerScores, Opening};
@@ -72,10 +72,13 @@ impl Exits {
             return vec![];
         };
         let mut found = vec![Parent { position: best, cost: 0.0, level }];
-        for (rule, best_rival) in self.rivals_of(scored[best].exit).iter().enumerate() {
-            let Some(best_rival) = *best_rival else {
-                continue;
-            };
+        // Rivals of the `Reading` kind come first, so that a hypothesis that is the best rival
+        // of both kinds stays a parent at the level of the best parent, and is not held only beside it.
+        let best_rivals = self.rivals_of(scored[best].exit).iter().enumerate();
+        let mut best_rivals: Vec<(usize, Rival)> =
+            best_rivals.filter_map(|(r, b)| b.map(|b| (r, b))).collect();
+        best_rivals.sort_by_key(|(_, b)| b.kind == RivalKind::Detail);
+        for (rule, best_rival) in best_rivals {
             let Some(rival_level) = rival_level(best_rival.kind, level, config) else {
                 continue;
             };

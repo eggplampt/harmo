@@ -115,6 +115,27 @@ fn without_room_for_another_level_of_detail_a_new_segment_after_its_rival_joins_
     assert_eq!(detail_parents(0), [(0, Level::Beam), (1, Level::Beam)]);
 }
 
+/// Returns the parents found after the beam of `parents`, G then F, under a rule whose rival hooks
+/// put every segment in a group of levels of detail, then in a group of readings.
+fn parents_of_both_kinds() -> Vec<(u32, Level)> {
+    let rule = Rule {
+        id: "test.rivals",
+        topic: Topic::Chord,
+        summary: "",
+        citations: &[],
+        default_weight: 1.0,
+        params: &[],
+        hooks: &[Hook::Chord(ChordHook::Rival(same_detail_group)), Hook::Chord(ChordHook::Rival(same_group))],
+    };
+    let rules = RuleSet::new(vec![rule], &Default::default()).unwrap();
+    found_parents(&rules, [reading("G"), reading("F")], [0.0, -1.0], &Config::default())
+}
+
+#[test]
+fn the_best_rival_of_both_kinds_stays_a_parent_in_the_beam() {
+    assert_eq!(parents_of_both_kinds(), [(0, Level::Beam), (1, Level::Beam)]);
+}
+
 #[test]
 fn a_new_segment_opens_after_the_best_hypothesis_alone() {
     assert_eq!(parents(false, [reading("G"), reading("F")], [0.0, -1.0]), [0]);
