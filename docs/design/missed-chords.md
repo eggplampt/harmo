@@ -46,6 +46,15 @@ Variants measured:
 - **Nesting**, letting the hypotheses at the other level of detail open segments after their own rivals of detail, changed nothing outside the noise. They always open segments after the best of themselves, which lets the finer segmentation leave its brief chord on time.
 - **Measuring gaps from the best of all the hypotheses** rather than the beam's best changed nothing: a hypothesis at the other level of detail never scored above the beam's best on these sets, since each opens after a parent that leads into its reading no better than the beam's.
 
+## Round 15: the brief chord's notes are not misjudged
+
+Round 15 asked whether `chord.ornamental_dissonance` charges the brief chord's notes as dissonances that the analyst's chord would not charge. A probe (branch `r15-ornamental`, not merged) recomputed the rule's charge note by note over each missed chord's first two quarter notes, under the analyst's chord and under the top reading's, on `tune`:
+- **Within the brief chord, the rule favours the analyst's chord.** Where the chord was held at its first slice and pruned within two quarter notes (2,319 chords), it favours the analyst's chord on 72% of them and the top reading's on 18%, by 0.17 on average. Of about 7.2 notes per chord, 4.6 belong to both chords, so these passages are ambiguous.
+- **It favours the finer chord more where the analyst has none.** Over the engine's extra chords it favours the finer chord by 0.97, so a rule friendlier to brief chords would mostly add extra chords.
+- **The gap arises after the brief chord ends.** Where the analyst's chord is held but behind, the rule's share of the gap is −0.22 within the chord and +0.51 after it, of which +0.46 comes from the holder keeping the brief chord over the next chord's notes. On 78% of the chords where the holder overstays, no hypothesis in the beam both holds the analyst's chord and leaves it on time.
+
+The rule correctly charges a segmentation that runs past the analyst's change, so no change was made to it. The fault lies in which segmentations the search keeps, which is why the hypotheses at the other level of detail open new segments after the best of themselves.
+
 ## Conclusion
 
 A single segmentation is close to what the chord rules can decide. The evidence that would favour the analyst's brief chords, other than a moving bass on a strong beat, is shared equally by the engine's extra chords. The finer and coarser segmentations are better treated as two levels of detail, both offered. Held in the beam, as in round 14, the segmentation rival cost full; held beside it, as since round 15, it offers both at no cost to the top reading.
