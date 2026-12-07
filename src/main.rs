@@ -27,6 +27,7 @@ const USAGE: &str = "usage:
   harmo results [--out FILE] [--limit N] [--uncorrected-data DIR]
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
+  harmo probe-succession [--set NAME]...
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
@@ -65,6 +66,7 @@ fn main() {
         Some("probe-evidence") => probe_evidence(&args),
         Some("probe-oracle") => probe_oracle(&args),
         Some("probe-syntax") => probe_syntax(&args),
+        Some("probe-succession") => probe_succession(&args),
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
         Some("inspect") => load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w)),
@@ -172,6 +174,17 @@ fn probe_syntax(args: &Args) -> Result<(), String> {
     for piece in harmo::bench::probe_syntax::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&piece).map_err(|e| e.to_string())?);
     }
+    Ok(())
+}
+
+fn probe_succession(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    let agreed = sets.iter().all(|s| s.starts_with("agreement"));
+    let sites = harmo::bench::probe_succession::probe(&pieces, &rules, &config, agreed);
+    print!("{}", harmo::bench::probe_succession_report::report(&sites));
     Ok(())
 }
 
