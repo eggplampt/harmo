@@ -1,0 +1,117 @@
+//! The trace of a cadence: the `cadence.*` rules that decided it, each with what it found.
+
+use super::CadenceKind;
+use super::detector::{STRONG_BEAT, is_perfect, soprano};
+use super::judgment::{Judgment, Role};
+use super::rules::{
+    ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, DECEPTIVE_ARRIVAL, GOAL_OF_PASSAGE, HALF_ARRIVAL,
+    MELODIC_CLOSURE, PROLONGED_TONIC,
+};
+use crate::engine::model::KeySegment;
+use crate::pitch::tpc_name;
+use crate::score::slicing::Slice;
+use serde::Serialize;
+
+/// What one rule found in deciding a cadence.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Finding {
+    pub rule: &'static str,
+    pub found: String,
+}
+
+/// Returns the trace of each cadence of a reading, given in time order as the reader keeps them,
+/// ending with what `cadence.goal_of_passage` found since the cadence before.
+pub fn trace_cadences(judgments: &[Judgment], slices: &[Slice]) -> Vec<Vec<Finding>> {
+    let measure = |judgment: &Judgment| slices[judgment.cadence().slice].measure;
+    let traced = |(index, judgment): (usize, &Judgment)| {
+        let since = index.checked_sub(1).map(|before| measure(judgment) - measure(&judgments[before]));
+        let mut findings = trace(judgment, slices);
+        findings.push(goal_of_passage(since, measure(judgment)));
+        findings
+    };
+    judgments.iter().enumerate().map(traced).collect()
+}
+
+/// Returns what each rule that decided the judgment found, in the order the detector applies them.
+pub fn trace(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
+    let arrival = judgment.arrival();
+    let Some(dominant) = judgment.chord(Role::Dominant) else {
+        return half(judgment, slices);
+    };
+    let key = judgment.key.name();
+    let before = judgment.chord(Role::Preceding).map_or("no chord heard".into(), describe);
+    let mut findings = vec![
+        finding(CADENTIAL_DOMINANT.id, describe(dominant)),
+        finding(
+            PROLONGED_TONIC.id,
+            format!("before the dominant, {before}, not the root-position tonic of {key}"),
+        ),
+    ];
+    if judgment.kind == CadenceKind::Deceptive {
+        findings.push(finding(DECEPTIVE_ARRIVAL.id, format!("{}, in place of the tonic", describe(arrival))));
+    } else {
+        findings.push(finding(AUTHENTIC_ARRIVAL.id, describe(arrival)));
+        findings.push(finding(MELODIC_CLOSURE.id, melodic_closure(judgment, slices)));
+    }
+    findings
+        .push(finding(ARRIVAL_METER.id, meter(slices, (arrival, "the arrival"), (dominant, "the dominant"))));
+    findings
+}
+
+fn half(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
+    let arrival = judgment.arrival();
+    let onset =
+        judgment.chord(Role::CadentialSixFour).map_or((arrival, "the arrival"), |s| (s, "the six-four"));
+    let before = judgment.chord(Role::Preceding).expect("a half cadence reads the chord before it");
+    let unresolved = "neither resolved nor given a seventh in what is heard";
+    vec![
+        finding(HALF_ARRIVAL.id, format!("{}, {unresolved}", describe(arrival))),
+        finding(ARRIVAL_METER.id, meter(slices, onset, (before, "the chord before it"))),
+    ]
+}
+
+fn melodic_closure(judgment: &Judgment, slices: &[Slice]) -> String {
+    let arrival = judgment.arrival();
+    let top = soprano(&slices[arrival.heard.start as usize]).map_or("none".into(), tpc_name);
+    if is_perfect(slices, arrival, judgment.key) {
+        format!("soprano {top}, the tonic: perfect")
+    } else {
+        format!("soprano {top}, not the tonic: imperfect")
+    }
+}
+
+/// Describes where the cadence's final chord (or its six-four) begins in the meter.
+fn meter(slices: &[Slice], onset: (&KeySegment, &str), before: (&KeySegment, &str)) -> String {
+    let level = |segment: &KeySegment| slices[segment.heard.start as usize].metric_level;
+    if level(onset.0) >= STRONG_BEAT {
+        format!("{} begins on a strong beat", onset.1)
+    } else {
+        format!("{} begins on a stronger beat than {}", onset.1, before.1)
+    }
+}
+
+fn goal_of_passage(bars_since_last: Option<usize>, measure: usize) -> Finding {
+    let found = match bars_since_last {
+        Some(bars) => format!("{bars} bars after the cadence before"),
+        None => format!("the first cadence, {measure} bars into the piece"),
+    };
+    finding(GOAL_OF_PASSAGE.id, found)
+}
+
+/// Describes a segment's chord, its position and its Roman numeral, such as "GMm7 in root position (V7 in C)".
+pub fn describe(segment: &KeySegment) -> String {
+    let (chord, label) = (segment.heard.chord, segment.label());
+    let bass = segment.heard.bass_tpc();
+    let position =
+        if bass == chord.root { "in root position".to_string() } else { format!("over {}", tpc_name(bass)) };
+    let name = format!("{}{}", tpc_name(chord.root), chord.quality.label());
+    format!("{name} {position} ({} in {})", label.figure(), label.key.name())
+}
+
+fn finding(rule: &'static str, found: String) -> Finding {
+    Finding { rule, found }
+}
+
+#[cfg(test)]
+#[path = "trace_tests.rs"]
+mod tests;
