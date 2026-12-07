@@ -12,7 +12,7 @@ const RN_EQ: usize = 11;
 
 const INTRODUCTION: &str = "## Summary
 
-These are the figures by which the README's \"Improving the engine\" judges a change. Changes against an earlier run, with the largest fall in any corpus, come from `harmo bench --compare RUN.json`, since they need a second run.
+These are the figures by which docs/workflow.md judges a change. Changes against an earlier run, with the largest fall in any corpus, come from `harmo bench --compare RUN.json`, since they need a second run.
 ";
 
 const TUNE_INTRODUCTION: &str = "**RN** is the share of frames on which the top reading's full Roman numeral is the expert's. **RN eq** also counts notational equivalents of the expert's label as right.

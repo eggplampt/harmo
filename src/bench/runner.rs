@@ -95,14 +95,14 @@ pub struct EvalConfig {
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
 /// No source gives a value; it was chosen from measurements on `tune` at a sixteenth,
-/// an eighth and a quarter note, recorded in the README's Benchmarks section.
+/// an eighth and a quarter note, recorded in docs/measures.md.
 pub const TIMING_TOLERANCE: f64 = 0.5;
 
 impl Default for EvalConfig {
     fn default() -> EvalConfig {
         EvalConfig {
             engine: Config::default(),
-            // The margins were chosen from the calibration on `tune`, as the README's Settings records:
+            // The margins were chosen from the calibration on `tune`, as docs/search.md's Settings records:
             // the offer margins at a match rate of 2%, the interpretive margin at 5%.
             offer_count: 4,
             offer_margin: 1.75,

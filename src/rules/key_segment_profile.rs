@@ -60,7 +60,7 @@ const LOOK_AHEAD: Param = Param {
     name: "look_ahead",
     default: 2.0,
     unit: "quarter notes",
-    provenance: "limit: the listener may hear at most two quarter notes ahead (README, How it works); chosen: db6832e, round 4 (not swept); measured: sweeps/round7-constants.json, round 7 (0 / 1: tune RN -0.19 / -0.10; kept)",
+    provenance: "limit: the listener may hear at most two quarter notes ahead (docs/engine.md); chosen: db6832e, round 4 (not swept); measured: sweeps/round7-constants.json, round 7 (0 / 1: tune RN -0.19 / -0.10; kept)",
 };
 /// How much of an applied chord's score comes from the key it tonicizes rather than the main key.
 const TONICIZED_SHARE: Param = Param {
