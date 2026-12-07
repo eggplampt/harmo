@@ -1,10 +1,12 @@
 //! Counts the frames under missed chords (see `missed_chord`) and what the beam holds of them,
 //! split by whether the top reading has the key right.
 
+use super::bass_change_sites::{BassSiteTally, tally_bass_sites};
 use super::error_kind::ErrorKind;
 use super::missed_chord::{MissedChord, find_missed_chords};
 use super::missed_chord_beam::{BeamFinding, examine_frame};
 use super::missed_chord_counts::{AbsenceTally, EvidenceTally, HoldTally, merge_sums};
+use super::missed_chord_onset::{OnsetTally, onset_features};
 use super::piece_context::PieceContext;
 use crate::bench::runner::EvalConfig;
 use crate::engine::ruleset::RuleSet;
@@ -20,6 +22,10 @@ pub const LENGTH_BANDS: [f64; 3] = [0.5, 1.0, 2.0];
 pub struct MissedTally {
     pub key_right: MissedSide,
     pub key_wrong: MissedSide,
+    /// Missed chords again, by the metric level of their onset.
+    pub levels: [MissedSide; 5],
+    /// Both sides of the bass's moves on a beat, by metric level (see `bass_change_sites`).
+    pub bass_sites: [BassSiteTally; 5],
 }
 
 /// Missed chords and their frames on one side of the key split.
@@ -40,6 +46,8 @@ pub struct MissedSide {
     pub absent: AbsenceTally,
     /// Which rules hold the analyst's chord behind the best hypothesis of the offer beam.
     pub evidence: EvidenceTally,
+    /// What sounds at the chords' onsets and what the top reading holds there.
+    pub onset: OnsetTally,
 }
 
 /// Finds the piece's missed chords and tallies what the beam holds at each of their frames.
@@ -51,9 +59,16 @@ pub fn tally_missed_chords(
 ) -> MissedTally {
     let main = context.main_frames();
     let missed = find_missed_chords(main, &context.top, |f| !context.is_disagreement(f));
-    let mut tally = MissedTally::default();
+    let mut tally = MissedTally { bass_sites: tally_bass_sites(context), ..Default::default() };
     for chord in &missed {
+        let features = onset_features(context, chord.onset);
+        let level = context.piece.slices[context.frame_slices[chord.onset]].metric_level as usize;
         tally.side(context, chord.frames[0]).add_chord(chord);
+        tally.levels[level].add_chord(chord);
+        if let Some(features) = &features {
+            tally.side(context, chord.frames[0]).onset.add(features);
+            tally.levels[level].onset.add(features);
+        }
         let mut last: Option<(usize, BeamFinding)> = None;
         for &frame in &chord.frames {
             let reuse = last.as_ref().is_some_and(|(f, _)| same_reading(context, *f, frame));
@@ -62,7 +77,8 @@ pub fn tally_missed_chords(
             }
             let finding = &last.as_ref().expect("examined").1;
             let kind = kinds[frame].map_or("right".to_string(), ErrorKind::name);
-            tally.side(context, frame).add_frame(kind, finding, rules);
+            tally.side(context, frame).add_frame(kind.clone(), finding, rules);
+            tally.levels[level].add_frame(kind, finding, rules);
         }
     }
     tally
@@ -86,6 +102,8 @@ impl MissedTally {
     pub fn merge(&mut self, other: &MissedTally) {
         self.key_right.merge(&other.key_right);
         self.key_wrong.merge(&other.key_wrong);
+        (0..5).for_each(|level| self.levels[level].merge(&other.levels[level]));
+        (0..5).for_each(|level| self.bass_sites[level].merge(&other.bass_sites[level]));
     }
 
     /// Both sides together.
@@ -125,5 +143,6 @@ impl MissedSide {
         self.own.merge(&other.own);
         self.absent.merge(&other.absent);
         self.evidence.merge(&other.evidence);
+        self.onset.merge(&other.onset);
     }
 }

@@ -4,6 +4,7 @@
 use super::missed_chord_counts::{AbsenceTally, EvidenceTally, HoldTally, RankTally};
 use super::missed_chord_tally::{MissedSide, MissedTally};
 use super::report_text::percent;
+use super::report_text_missed_meter::print_missed_by_level;
 use super::summary::SetDiagnosis;
 
 /// How many error kinds and rules each line names.
@@ -48,6 +49,7 @@ pub fn print_missed_detail(set: &SetDiagnosis) {
         println!("  {name}: {} chords, {} frames", side.chords, side.frames);
         print_side(side);
     }
+    print_missed_by_level(missed, print_side);
 }
 
 fn print_side(side: &MissedSide) {

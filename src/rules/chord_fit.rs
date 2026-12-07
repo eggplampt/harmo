@@ -24,7 +24,9 @@ pub const RULES: &[Rule] = &[
         topic: Topic::Chord,
         summary: "Notes outside the chord cost less when a note a step away is attacked in the next \
                   slice, and more when they are attacked on a beat or held into a stronger beat \
-                  (suspensions).",
+                  (suspensions). A bass note outside the chord attacked on a strong beat costs more \
+                  still: there the arriving bass is heard as the new harmony and the upper voices as \
+                  its suspensions and appoggiaturas.",
         citations: &[
             Citation { source: TEMPERLEY_2001, locator: "pp. 153–154 (HPR 4, Ornamental Dissonance Rule)" },
             Citation { source: KOSTKA_PAYNE_ALMEN_2023, locator: "pp. 185–216 (nonchord tones)" },
@@ -32,9 +34,16 @@ pub const RULES: &[Rule] = &[
                 source: KOSTKA_PAYNE_ALMEN_2023,
                 locator: "p. 195 (suspensions almost always fall on accented beats)",
             },
+            Citation {
+                source: KOSTKA_PAYNE_ALMEN_2023,
+                locator: "pp. 195–196 (a suspension is held after the other parts move to the next chord; \
+                          the only common bass suspension, 2–3, is held, not attacked); p. 211 (where the \
+                          notes of V recur over the tonic in the bass, the upper notes are suspensions \
+                          rather than the bass a pedal point or anticipation)",
+            },
         ],
         default_weight: 2.625,
-        params: &[STEP_RESOLUTION, ACCENT, MIN_NOTES],
+        params: &[STEP_RESOLUTION, ACCENT, MIN_NOTES, BASS_ACCENT, BASS_LEVEL],
         hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
 ];
@@ -135,10 +144,36 @@ const MIN_NOTES: Param = Param {
     provenance: "measured: r9-min-notes, round 9 (1 / 2 / 2.5 / 3: tune full +0.00 / +0.10 / +0.09 / +0.11 against runs/round9/base2.json; 2 kept, its gain lying in frames where one pitch class sounds alone)",
 };
 
+/// Cost factor for a nonchord tone in the bass attacked on a strong beat, on top of `ACCENT`.
+const BASS_ACCENT: Param = Param {
+    index: 3,
+    name: "bass_accent",
+    default: 1.5,
+    unit: "ratio",
+    provenance: "measured: r14-downbeat, round 14 (Kostka, Payne and Almén 2023, pp. 195–196, 211, treat an arriving bass as harmonic but give no value; 1.25 / 1.5 / 2 / 3 / 4: tune full +0.04 / +0.07 / +0.04 / +0.02 / +0.00 and chord +0.07 / +0.11 / +0.11 / +0.11 / +0.12 against runs/round14/base.json; 1.5 kept)",
+};
+/// The weakest metric level at which an attacked bass nonchord tone takes `BASS_ACCENT`.
+const BASS_LEVEL: Param = Param {
+    index: 4,
+    name: "bass_level",
+    default: 3.0,
+    unit: "metric level",
+    provenance: "chosen: r14-downbeat, round 14 (half bar and downbeat: on other beats most moves of the bass the engine holds through are held through by the analysts too); measured: r14-downbeat, round 14 (at bass_accent 1.5, 2 / 4: tune full +0.06 / +0.05, chord +0.14 / +0.08, offered -0.10 / -0.03 against +0.07, +0.11, -0.03 at 3; 3 kept)",
+};
+
 fn dissonance_cost(note: &SliceNote, slice: &Slice, next: Option<&Slice>, params: &[f64]) -> f32 {
     let resolution = if is_followed_by_step(note, next) { STEP_RESOLUTION.read(params) as f32 } else { 1.0 };
     let accent = if is_accented(note, slice) { ACCENT.read(params) as f32 } else { 1.0 };
-    resolution * accent
+    let bass = if is_strong_bass(note, slice, params) { BASS_ACCENT.read(params) as f32 } else { 1.0 };
+    resolution * accent * bass
+}
+
+/// Returns whether the note is the lowest of a slice of more than one pitch class
+/// and is attacked on a beat at least as strong as `BASS_LEVEL`.
+fn is_strong_bass(note: &SliceNote, slice: &Slice, params: &[f64]) -> bool {
+    let is_bass = slice.bass().is_some_and(|bass| std::ptr::eq(bass, note));
+    let is_strong = f64::from(slice.metric_level) >= BASS_LEVEL.read(params);
+    is_bass && note.attacked && is_strong && !slice.is_single_line()
 }
 
 /// Returns whether a note attacked in the next slice lies a step from this one.
@@ -181,6 +216,28 @@ mod tests {
         let cost =
             dissonance_cost(&note(62, true, 0), &slice(vec![], 0), Some(&next), &RULES[1].default_params());
         assert_eq!(cost, 1.0);
+    }
+
+    /// Scores the bass of a slice whose upper note is spelled differently, so that the texture is not a single line.
+    fn bass_cost(bass: SliceNote, metric_level: u8) -> f32 {
+        let upper = SliceNote { tpc: 4, ..note(64, true, metric_level) };
+        let slice = slice(vec![bass, upper], metric_level);
+        dissonance_cost(&slice.notes[0], &slice, None, &RULES[1].default_params())
+    }
+
+    #[test]
+    fn an_attacked_bass_on_a_downbeat_costs_the_bass_accent_too() {
+        assert_eq!(bass_cost(note(48, true, 4), 4), 2.25);
+    }
+
+    #[test]
+    fn a_held_bass_on_a_downbeat_costs_only_the_accent() {
+        assert_eq!(bass_cost(note(48, false, 2), 4), 1.5);
+    }
+
+    #[test]
+    fn an_attacked_bass_on_an_ordinary_beat_costs_only_the_accent() {
+        assert_eq!(bass_cost(note(48, true, 2), 2), 1.5);
     }
 
     #[test]
