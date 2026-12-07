@@ -34,7 +34,7 @@ pub const RULES: &[Rule] = &[
             },
         ],
         default_weight: 2.625,
-        params: &[STEP_RESOLUTION, ACCENT],
+        params: &[STEP_RESOLUTION, ACCENT, MIN_NOTES],
         hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
 ];
@@ -92,6 +92,7 @@ fn compatibility(context: &ChordSliceContext, params: &[f64]) -> f32 {
 }
 
 /// Returns minus the mean cost of the slice's non-chord tones, times the slice's duration.
+/// The mean is taken over at least `MIN_NOTES` notes.
 fn ornamental_dissonance(context: &ChordSliceContext, params: &[f64]) -> f32 {
     let notes = &context.slice.notes;
     if notes.is_empty() {
@@ -104,7 +105,8 @@ fn ornamental_dissonance(context: &ChordSliceContext, params: &[f64]) -> f32 {
         .filter(is_ornamental)
         .map(|n| dissonance_cost(n, context.slice, context.next_slice, params))
         .sum();
-    -cost / notes.len() as f32 * context.slice.duration as f32
+    let count = (notes.len() as f64).max(MIN_NOTES.read(params));
+    -cost / count as f32 * context.slice.duration as f32
 }
 
 /// Cost factor for a nonchord tone followed by a note a step away, as in passing and neighbor figures.
@@ -122,6 +124,15 @@ const ACCENT: Param = Param {
     default: 1.5,
     unit: "ratio",
     provenance: "chosen: 4e0fbe2, round 1 (Temperley 2001, p. 154, prefers metrically weak ornamental tones but gives no value); measured: sweeps/round7-constants.json, round 7 (1 / 1.25 / 2 / 3: tune full -0.31 / -0.13 / -0.06 / -0.27; kept)",
+};
+/// The fewest notes a slice's cost is shared among, so that a melody note outside the chord,
+/// sounding alone, costs no more than one of two notes.
+const MIN_NOTES: Param = Param {
+    index: 2,
+    name: "min_notes",
+    default: 2.0,
+    unit: "notes",
+    provenance: "measured: r9-min-notes, round 9 (1 / 2 / 2.5 / 3: tune full +0.00 / +0.10 / +0.09 / +0.11 against runs/round9/base2.json; 2 kept, its gain lying in frames where one pitch class sounds alone)",
 };
 
 fn dissonance_cost(note: &SliceNote, slice: &Slice, next: Option<&Slice>, params: &[f64]) -> f32 {
