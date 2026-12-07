@@ -34,6 +34,7 @@ pub mod probe_bass;
 pub mod probe_bass_disagreement;
 pub mod probe_bass_embellish;
 pub mod probe_bass_features;
+pub mod probe_bass_progressive;
 pub mod probe_bass_report;
 pub mod probe_bass_search;
 pub mod probe_bass_texture;

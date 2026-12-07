@@ -29,7 +29,7 @@ const USAGE: &str = "usage:
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
   harmo probe-succession [--set NAME]... [--embellish]
-  harmo probe-bass [--set NAME]... [--disagreements] [--json]
+  harmo probe-bass [--set NAME]... [--disagreements] [--progressive] [--json]
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
@@ -169,6 +169,13 @@ fn probe_bass(args: &Args) -> Result<(), String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
+    if args.has("progressive") {
+        let counts = harmo::bench::probe_bass_progressive::probe(&pieces, &rules, &config);
+        for ((corpus, class), frames) in counts {
+            println!("{corpus}\t{class}\t{frames}");
+        }
+        return Ok(());
+    }
     let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
     let records = if args.has("disagreements") {
         harmo::bench::probe_bass_disagreement::probe(&pieces, &rules, &config, &manifest)
