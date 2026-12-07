@@ -29,7 +29,7 @@ The rest is written once and used by every layer:
 The layers form a sequence in three places, always in the same order, lowest first:
 - **`Layer`** names the layers, each for its unit, and settings that differ by layer, such as widths and pruning causes, are looked up by it.
 - **`Layers`** holds one store per layer.
-- **The search's step** runs each layer's steps in turn, since each layer's new hypotheses read those of the layer below. The top layer's hypotheses are complete interpretations, and the beam holds them.
+- **Each step of the search** (see [search.md](../search.md)) runs each layer's steps in turn, since each layer's new hypotheses read those of the layer below. The top layer's hypotheses are complete interpretations, and the beam holds them.
 
 The units of different layers are different types, so the sequence is written out, one store and one step per layer, rather than held in a list. A list of layers would need trait objects, or an enum of units that every stage would match on, which would special-case each layer everywhere instead of in one place.
 

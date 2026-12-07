@@ -1,6 +1,6 @@
 # What a layer is
 
-The search has two layers: chord hypotheses, and key hypotheses that read them (see `layered-listener.md` and `layered-search.md`). This note states what every layer has in common, and records the decisions about what each layer's unit is and how layers relate. [`layers-in-the-engine.md`](layers-in-the-engine.md) describes how the engine builds them.
+The engine's search for the best interpretation of a piece (see [search.md](../search.md)) has two layers: chord hypotheses, and key hypotheses that read them (see `layered-listener.md` and `layered-search.md`). This note states what every layer has in common, and records the decisions about what each layer's unit is and how layers relate. [`layers-in-the-engine.md`](layers-in-the-engine.md) describes how the engine builds them.
 
 ## Where the two layers stand
 
