@@ -76,7 +76,7 @@ Before benching a change, write down which `diagnose` error kind it targets and 
 
 | check | passes when |
 |---|---|
-| **Accuracy** | Full on `tune` improves and its 95% interval excludes zero, or the interval of the layer measure the change targets does. A change aimed at coverage passes instead when coverage at an equal number offered improves with an interval that excludes zero, and neither full nor full eq falls |
+| **Accuracy** | Full on `tune` improves and its 95% interval excludes zero, or the interval of the layer measure the change targets does. A change aimed at coverage passes instead when coverage at an equal number offered improves with an interval that excludes zero, and neither full nor full eq falls significantly: as with the other checks, a measure falls only when the 95% interval of its change lies entirely below zero |
 | **No corpus harmed** | no corpus loses more than about 1 full point |
 | **Coverage** | how often both readings are offered where analysts disagree does not fall: keys and chords as offered by layer, and full as offered in the joint list |
 | **Mechanism** | `diagnose` shows most of the gain coming from the targeted error kind |
