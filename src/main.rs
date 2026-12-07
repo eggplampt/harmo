@@ -27,7 +27,7 @@ const USAGE: &str = "usage:
   harmo results [--out FILE] [--limit N] [--uncorrected-data DIR]
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
-  harmo probe-succession [--set NAME]...
+  harmo probe-succession [--set NAME]... [--embellish]
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
@@ -182,6 +182,11 @@ fn probe_succession(args: &Args) -> Result<(), String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
+    if args.has("embellish") {
+        let profiles = harmo::bench::probe_succession_embellish::probe(&pieces, &rules, &config);
+        print!("{}", harmo::bench::probe_succession_embellish_report::report(&profiles));
+        return Ok(());
+    }
     let agreed = sets.iter().all(|s| s.starts_with("agreement"));
     let sites = harmo::bench::probe_succession::probe(&pieces, &rules, &config, agreed);
     print!("{}", harmo::bench::probe_succession_report::report(&sites));

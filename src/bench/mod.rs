@@ -29,6 +29,8 @@ pub mod oracle_retrospection;
 pub mod oracle_role;
 pub mod probe_evidence;
 pub mod probe_succession;
+pub mod probe_succession_embellish;
+pub mod probe_succession_embellish_report;
 pub mod probe_succession_report;
 mod probe_succession_score;
 mod probe_succession_sites;

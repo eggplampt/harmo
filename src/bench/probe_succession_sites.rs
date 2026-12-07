@@ -61,6 +61,18 @@ pub fn find_sites(expert: &[Option<Label>], top: &[Option<Label>]) -> Vec<Site> 
     sites
 }
 
+/// Finds the analyst's changes of root that the top reading also makes within a sixteenth,
+/// to the same root in the same key, as (analyst's change, next change of the analyst's root).
+pub fn shared_changes(expert: &[Option<Label>], top: &[Option<Label>]) -> Vec<(usize, usize)> {
+    let (ours, theirs) = (root_changes(expert), root_changes(top));
+    let agrees = |f: usize| match (expert.get(f).copied().flatten(), top.get(f).copied().flatten()) {
+        (Some(a), Some(b)) => a.key == b.key && has_same_root(&a, &b),
+        _ => false,
+    };
+    let shared = ours.iter().filter(|&&s| nearest(&theirs, s).is_some_and(|t| agrees(s.max(t))));
+    shared.map(|&s| (s, next_after(&ours, s))).collect()
+}
+
 /// Reports whether `labels` changes root within a sixteenth of `frame`.
 pub fn changes_near(changes: &[usize], frame: usize) -> bool {
     nearest(changes, frame).is_some()
