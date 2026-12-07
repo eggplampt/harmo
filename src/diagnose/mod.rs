@@ -4,6 +4,7 @@
 //! Frames where a piece's analysts disagree are set apart
 //! and classified by what the analysts differ on.
 
+pub mod bass_change_sites;
 pub mod beam_absence;
 pub mod beam_diversity;
 pub mod chord_relation;
@@ -22,6 +23,7 @@ pub mod layer_rank;
 pub mod missed_chord;
 pub mod missed_chord_beam;
 pub mod missed_chord_counts;
+pub mod missed_chord_onset;
 pub mod missed_chord_tally;
 pub mod missing_reading;
 pub mod monophony;
@@ -33,6 +35,7 @@ pub mod report_text;
 pub mod report_text_detail;
 pub mod report_text_disagreements;
 pub mod report_text_missed;
+pub mod report_text_missed_meter;
 pub mod spans;
 pub mod summary;
 pub mod tally;

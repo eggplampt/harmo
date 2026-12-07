@@ -72,7 +72,7 @@ fn root_onsets(main: &[Option<Label>]) -> Vec<usize> {
 }
 
 /// Reports whether the top reading's root changes within `reach` frames of `frame`.
-fn has_root_change_near(top: &[Option<Label>], frame: usize, reach: usize) -> bool {
+pub fn has_root_change_near(top: &[Option<Label>], frame: usize, reach: usize) -> bool {
     let root = |f: usize| top.get(f).copied().flatten().map(|l| l.root);
     let first = frame.saturating_sub(reach).max(1);
     (first..=frame + reach).filter(|&f| f < top.len()).any(|f| root(f) != root(f - 1))
