@@ -3,6 +3,7 @@
 pub mod bench;
 pub mod cadence;
 pub mod cli_analyze;
+pub mod cli_analyze_cadences;
 pub mod cli_analyze_key_status;
 pub mod cli_args;
 pub mod cli_inspect;

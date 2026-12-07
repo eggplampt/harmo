@@ -1,6 +1,7 @@
 //! The `analyze` and `rules` commands.
 
 use crate::bench::runner::EvalConfig;
+use crate::cli_analyze_cadences::cadence_lines;
 use crate::cli_analyze_key_status::key_status_line;
 use crate::cli_args::Args;
 use crate::cli_overrides::load_overrides;
@@ -32,6 +33,10 @@ pub fn run(args: &Args) -> Result<(), String> {
         {
             println!("            {line}");
         }
+    }
+    println!();
+    for line in cadence_lines(&output.cadences) {
+        println!("{line}");
     }
     Ok(())
 }

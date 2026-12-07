@@ -38,7 +38,7 @@ fn slices(levels: &[u8], soprano: &str) -> Vec<Slice> {
 
 fn detect_at(segments: &[KeySegment], index: usize, levels: &[u8], soprano: &str) -> Option<CadenceKind> {
     let slices = slices(levels, soprano);
-    detect(&Moment { segments, index, slices: &slices }).map(|(kind, _)| kind)
+    detect(&Moment { segments, index, slices: &slices }).map(|judgment| judgment.kind)
 }
 
 fn ii6() -> KeySegment {

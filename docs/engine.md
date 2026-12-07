@@ -54,8 +54,8 @@ Rules are pure functions with a weight, a topic (`chord`, `key` or `function`, t
 - `src/rules/` is the rule catalog. Files are prefixed by topic (`chord_*`, `key_*`, `function_*`), and `sources.rs` holds the bibliography.
 - `src/theory/` holds keys, chord templates and Roman numeral labels.
 - `src/score/` holds the MusicXML reader, meter and slicing.
-- `src/output/` builds the analysis document: readings, the readings offered for each span, `Determined`/`Interpretive` status, traces and rank histories.
-- `src/cadence/` is the cadence detector, which reads the key layer's readings after the search and names the cadences they imply, by the cited rules in `rules.rs`. It takes no part in the search.
+- `src/output/` builds the analysis document: readings, the readings offered for each span, `Determined`/`Interpretive` status, traces and rank histories, and the cadences (`cadences.rs`, with their alternatives ranked in `cadence_alternatives.rs`).
+- `src/cadence/` is the cadence detector, which reads the key layer's readings after the search and names the cadences they imply, by the cited rules in `rules.rs`. `detector.rs` judges one arrival and returns a `Judgment` (`judgment.rs`) holding the segments it read, `reader.rs` applies it to a reading, and `trace.rs` states what each rule found. It takes no part in the search.
 - `src/bench/` loads the corpus, computes metrics, runs weight sweeps and writes reports.
 - `tools/prepare_corpus.py` is the only Python. It runs once, offline, to download the corpora and convert the RomanText analyses to JSON with music21. `tools/prepare_corpus_anet.py` adds the AugmentedNet corpora that When in Rome has no MusicXML for, converting Humdrum scores to MusicXML. `tools/prepare_corpus_cadences.py` brings in the cadence labels that RomanText drops, from DCML's tables, and the phrase endings that some analyses mark.
 

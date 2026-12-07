@@ -5,8 +5,10 @@
 //! sources. `reader` applies it to the readings held at each moment and to the top reading.
 
 pub mod detector;
+pub mod judgment;
 pub mod reader;
 pub mod rules;
+pub mod trace;
 
 use crate::theory::key::Key;
 use serde::Serialize;

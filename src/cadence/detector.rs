@@ -1,6 +1,7 @@
 //! Judges whether a key segment that opens completes a cadence, by the rules in `rules`.
 
 use super::CadenceKind;
+use super::judgment::{Judgment, Role};
 use crate::engine::model::KeySegment;
 use crate::pitch::Tpc;
 use crate::score::slicing::Slice;
@@ -8,7 +9,7 @@ use crate::theory::chord::Quality;
 use crate::theory::key::{Degree, Key};
 
 /// The weakest metric level that counts as a strong beat: a downbeat, or the middle of a bar in duple meter.
-const STRONG_BEAT: u8 = 3;
+pub(super) const STRONG_BEAT: u8 = 3;
 
 /// A moment at which a segment opens, in a reading's segments as heard by the time the reading is read.
 pub struct Moment<'a> {
@@ -19,8 +20,8 @@ pub struct Moment<'a> {
     pub slices: &'a [Slice],
 }
 
-/// Returns the type of the cadence that the segment opening at the moment completes, and the key it confirms.
-pub fn detect(moment: &Moment) -> Option<(CadenceKind, Key)> {
+/// Returns the judgment that the segment opening at the moment completes a cadence, if it does.
+pub fn detect(moment: &Moment) -> Option<Judgment> {
     let arrival = &moment.segments[moment.index];
     let before = &moment.segments[..moment.index];
     authentic_or_deceptive(moment, arrival, before).or_else(|| half(moment, arrival, before))
@@ -28,11 +29,7 @@ pub fn detect(moment: &Moment) -> Option<(CadenceKind, Key)> {
 
 /// `cadence.cadential_dominant`, `cadence.prolonged_tonic`, `cadence.authentic_arrival`,
 /// `cadence.melodic_closure`, `cadence.deceptive_arrival` and `cadence.arrival_meter`.
-fn authentic_or_deceptive(
-    moment: &Moment,
-    arrival: &KeySegment,
-    before: &[KeySegment],
-) -> Option<(CadenceKind, Key)> {
+fn authentic_or_deceptive(moment: &Moment, arrival: &KeySegment, before: &[KeySegment]) -> Option<Judgment> {
     let (dominant, earlier) = before.split_last()?;
     let key = cadential_dominant_key(dominant)?;
     let prolongs_tonic = earlier.last().is_some_and(|s| s.function.key == key && is_root_triad(s, key.tonic));
@@ -40,15 +37,17 @@ fn authentic_or_deceptive(
     if prolongs_tonic || !is_strong || arrival.function.key != key || arrival.function.tonicized.is_some() {
         return None;
     }
+    let read =
+        [(Role::Preceding, earlier.last()), (Role::Dominant, Some(dominant)), (Role::Arrival, Some(arrival))];
     if is_root_triad(arrival, key.tonic) {
-        let is_perfect = soprano(&moment.slices[arrival.heard.start as usize]) == Some(key.tonic);
-        return Some((if is_perfect { CadenceKind::Pac } else { CadenceKind::Iac }, key));
+        let kind = if is_perfect(moment.slices, arrival, key) { CadenceKind::Pac } else { CadenceKind::Iac };
+        return Some(Judgment::new(kind, key, &read));
     }
-    is_root_triad(arrival, submediant(key)).then_some((CadenceKind::Deceptive, key))
+    is_root_triad(arrival, submediant(key)).then(|| Judgment::new(CadenceKind::Deceptive, key, &read))
 }
 
 /// `cadence.half_arrival` and `cadence.arrival_meter`.
-fn half(moment: &Moment, arrival: &KeySegment, before: &[KeySegment]) -> Option<(CadenceKind, Key)> {
+fn half(moment: &Moment, arrival: &KeySegment, before: &[KeySegment]) -> Option<Judgment> {
     let key = arrival.function.key;
     let is_dominant_triad = arrival.function.tonicized.is_none()
         && arrival.heard.chord.root == dominant(key)
@@ -58,12 +57,24 @@ fn half(moment: &Moment, arrival: &KeySegment, before: &[KeySegment]) -> Option<
     if !is_dominant_triad || later.iter().any(|segment| continues_dominant(segment, key)) {
         return None;
     }
-    let (onset, preceding) = match before {
-        [.., preceding, six_four] if is_cadential_six_four(six_four, key) => (six_four, preceding),
-        [.., preceding] => (arrival, preceding),
+    let (onset, preceding, six_four) = match before {
+        [.., preceding, six_four] if is_cadential_six_four(six_four, key) => {
+            (six_four, preceding, Some(six_four))
+        }
+        [.., preceding] => (arrival, preceding, None),
         [] => return None,
     };
-    is_strong_arrival(moment.slices, onset, preceding).then_some((CadenceKind::Half, key))
+    let read = [
+        (Role::Preceding, Some(preceding)),
+        (Role::CadentialSixFour, six_four),
+        (Role::Arrival, Some(arrival)),
+    ];
+    is_strong_arrival(moment.slices, onset, preceding).then(|| Judgment::new(CadenceKind::Half, key, &read))
+}
+
+/// Returns whether the highest note sounding as the arrival begins is the key's tonic.
+pub(super) fn is_perfect(slices: &[Slice], arrival: &KeySegment, key: Key) -> bool {
+    soprano(&slices[arrival.heard.start as usize]) == Some(key.tonic)
 }
 
 /// Returns whether a segment that follows a dominant of `key` shows the dominant to be penultimate,
@@ -118,7 +129,7 @@ fn submediant(key: Key) -> Tpc {
 }
 
 /// Returns the spelling of the highest note sounding in the slice.
-fn soprano(slice: &Slice) -> Option<Tpc> {
+pub(super) fn soprano(slice: &Slice) -> Option<Tpc> {
     slice.notes.iter().max_by_key(|note| note.midi).map(|note| note.tpc)
 }
 
