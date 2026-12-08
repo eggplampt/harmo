@@ -15,6 +15,8 @@ pub struct SliceNote {
     pub attacked: bool,
     /// The metric level at the note's onset, which may precede the slice.
     pub onset_level: u8,
+    /// The index of the note's part in score order, counted from the top of the score.
+    pub part: u16,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -87,6 +89,7 @@ fn annotate_notes(score: &Score) -> Vec<SliceNote> {
         midi: n.midi,
         attacked: !n.tied_from_previous,
         onset_level: level_at(&score.measures, n.onset),
+        part: n.part,
     };
     score.notes.iter().map(annotate).collect()
 }
@@ -128,6 +131,7 @@ mod tests {
             midi: 60,
             attacked: true,
             onset_level: 0,
+            part: 0,
         };
         let notes = names.iter().map(note).collect();
         Slice {
