@@ -59,9 +59,10 @@ pub struct Config {
 /// The hypotheses held beside the beam at another level of detail:
 /// those descending from a new segment opened after a rival of the `Detail` kind
 /// (see `chord_hooks::RivalKind`), such as a brief chord that the beam hears as part of a longer one.
-/// They never enter the beam, never lead a hypothesis of the beam, and take no part in the final ranking
-/// or in the reading at the moment, so the beam is the same with or without them.
+/// They never enter the beam, never lead a hypothesis of the beam, and take no part in the reading
+/// at the moment, so the beam is the same with or without them.
 /// Readings are offered from them beside the beam's.
+/// They take part in the final ranking only when `ranked` is set.
 #[derive(Clone, Copy, Debug)]
 pub struct DetailConfig {
     /// The most hypotheses held at another level of detail after each slice.
@@ -72,11 +73,14 @@ pub struct DetailConfig {
     /// Whether a hypothesis at another level of detail may itself open a segment after its rival
     /// of the `Detail` kind, or only after the best hypothesis held at that level.
     pub nested: bool,
+    /// Whether the hypotheses held at another level of detail after the last slice
+    /// compete with the beam's in the final ranking, so that one of them can become the top reading.
+    pub ranked: bool,
 }
 
 impl DetailConfig {
     /// Holds no hypotheses at another level of detail.
-    pub const OFF: DetailConfig = DetailConfig { width: 0, chord_width: 0, nested: false };
+    pub const OFF: DetailConfig = DetailConfig { width: 0, chord_width: 0, nested: false, ranked: false };
 }
 
 impl Config {
@@ -100,7 +104,7 @@ impl Default for Config {
             key_parents: 2,
             key_parent_kind: RivalKind::Detail,
             deferred_charge: DeferredCharge::default(),
-            detail: DetailConfig { width: 32, chord_width: 16, nested: false },
+            detail: DetailConfig { width: 32, chord_width: 16, nested: false, ranked: false },
         }
     }
 }
@@ -143,7 +147,8 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
         }
         search.stopwatch.lap(SearchPart::Shared);
     }
-    let ranking = rank_final(slices, &layers, &beam, rules);
+    let finals = if config.detail.ranked { [beam, detail].concat() } else { beam };
+    let ranking = rank_final(slices, &layers, &finals, rules);
     search.stopwatch.lap(SearchPart::Shared);
     Analysis { layers, ranking, pruned, candidate_cuts, timing: search.stopwatch.timing() }
 }
