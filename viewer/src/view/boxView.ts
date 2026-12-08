@@ -23,10 +23,18 @@ export function newBox(row: HTMLElement, box: LaneBox, drawing: LaneDrawing): HT
   const flashes = drawing.flashBefore !== undefined && box.start < drawing.flashBefore;
   const element = el(tag, boxClass(box, flashes), [mark, el("span", "box-label", box.label)]);
   element.dataset.start = String(box.start);
+  if (flashes) endFlashWhenDone(element);
   if (box.selection) makeSelectable(element, box.selection, drawing.onSelect);
   row.append(element);
   if (needsTab(box)) tabs.set(element, openTab(row, element));
   return element;
+}
+
+/** Takes the flash off a box once it has run, so that a box that stays in the lanes is not taken for a new one. */
+function endFlashWhenDone(element: HTMLElement): void {
+  element.addEventListener("animationend", () => element.classList.remove("box-flash"), {
+    once: true,
+  });
 }
 
 /**

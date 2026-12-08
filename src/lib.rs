@@ -25,4 +25,5 @@ pub mod review;
 pub mod rules;
 pub mod score;
 pub mod theory;
+pub mod tonicization;
 pub mod view;

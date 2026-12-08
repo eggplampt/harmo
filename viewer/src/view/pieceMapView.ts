@@ -12,13 +12,14 @@ export interface MapWindow {
 }
 
 /**
- * Fills the map of the whole piece: key areas with open stretches hatched, cadences, phrase endings.
+ * Fills the map of the whole piece: key areas with the tonicizations inside them and open stretches hatched,
+ * cadences, phrase endings.
  * Positions are shares of the strip's width, so the window over the part in view keeps its size while scrolling.
  */
 export function fillPieceMap(map: HTMLElement, lanes: Lane[], axis: TimeAxis): void {
   const share = (time: number) => (xAtTime(axis, time) / axis.width) * 100;
   const rows = (id: string) => lanes.find((lane) => lane.id === id)?.rows ?? [];
-  const [areas = [], open = []] = rows("key");
+  const [areas = [], nested = [], open = []] = rows("key");
   const room = (box: LaneBox) => ((share(box.end) - share(box.start)) / 100) * map.clientWidth;
   const stretch = (box: LaneBox, className: string, labelled: boolean) =>
     el("div", className, labelled && room(box) > LABEL_ROOM ? box.label : "", {
@@ -50,6 +51,7 @@ export function fillPieceMap(map: HTMLElement, lanes: Lane[], axis: TimeAxis): v
     .replaceChildren(
       el("div", "map-keys", [
         ...areas.map((box) => stretch(box, "map-key", true)),
+        ...nested.map((box) => stretch(box, "map-nested", false)),
         ...open.map((box) => stretch(box, "map-open", false)),
       ]),
       el("div", "map-cadences", markers),

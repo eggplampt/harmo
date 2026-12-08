@@ -115,6 +115,59 @@ export function countExpert(page) {
   });
 }
 
+/** The most moments at which the tonicizations are looked at, so that a long piece is checked in good time. */
+const NESTED_MOMENTS = 300;
+
+/**
+ * Looks at the tonicizations in the final reading and at every moment where the listener's tonicizations change,
+ * and lists those that do not lie inside a band of the row above them, which is the key around them.
+ * It also counts the tonicizations of the final reading and of the expert analyses against those shown.
+ */
+export function checkNestedKeys(page) {
+  return page.evaluate((mostMoments) => {
+    const viewer = window.harmoViewer;
+    const analysis = JSON.parse(document.getElementById("harmo-analysis").textContent);
+    const expert = JSON.parse(document.getElementById("harmo-expert")?.textContent ?? "null");
+    const { top = [], held = [] } = analysis.tonicizations ?? {};
+    const edges = (box) => box.getBoundingClientRect();
+    const isInside = (box, band) =>
+      Number(band.dataset.start) <= Number(box.dataset.start) &&
+      Number(box.dataset.end) <= Number(band.dataset.end) &&
+      edges(band).left <= edges(box).left + 1 &&
+      edges(box).right <= edges(band).right + 1 &&
+      edges(band).top <= edges(box).top &&
+      edges(box).bottom <= edges(band).bottom;
+    const stray = (when) =>
+      [...document.querySelectorAll(".row-nested .box")]
+        .filter((box) => {
+          const bands = [...box.parentElement.previousElementSibling.querySelectorAll(".box")];
+          return !bands.some((band) => isInside(box, band));
+        })
+        .map((box) => `${box.textContent} at ${box.dataset.start} (${when})`);
+    const shown = (selector) => document.querySelectorAll(selector).length;
+    viewer.showFinalReading(true);
+    const strays = stray("final reading");
+    const counts = {
+      top: top.length,
+      topShown: shown(".lane-key .look-nested"),
+      expert: (expert?.analysts ?? []).reduce(
+        (sum, analyst) => sum + (analyst.tonicizations ?? []).length,
+        0,
+      ),
+      expertShown: shown(".lane-expert .look-expert-nested"),
+    };
+    viewer.showFinalReading(false);
+    const moments = [...new Set(held.flatMap((turn) => turn.moments.flat()))]
+      .sort((a, b) => a - b)
+      .slice(0, mostMoments);
+    for (const moment of moments) {
+      viewer.setPlayhead(analysis.slices[moment].start);
+      strays.push(...stray(`heard up to ${analysis.slices[moment].start}`));
+    }
+    return { strays, moments: moments.length, ...counts };
+  }, NESTED_MOMENTS);
+}
+
 /** Lists the boxes of the expert lanes, to tell whether they change. */
 export function readExpertLanes(page) {
   return page.evaluate(() =>

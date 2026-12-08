@@ -95,3 +95,12 @@ test("k moves the playhead on to the next key change, and back with Shift", () =
     { kind: "step", unit: "keyChange", direction: -1 },
   ]);
 });
+
+test("t moves the playhead on to the next tonicization, and back with Shift", () => {
+  expect(
+    [press("t"), press("T", { shiftKey: true })].map((key) => keyCommand(key, listening)),
+  ).toEqual([
+    { kind: "step", unit: "tonicization", direction: 1 },
+    { kind: "step", unit: "tonicization", direction: -1 },
+  ]);
+});

@@ -30,8 +30,11 @@ export interface LaneBox {
   selection?: Selection;
   /** The reading that a box of the Roman numerals shows. */
   reading?: Reading;
-  /** What a box of an expert lane shows, or that the box marks a pivot chord, which gives it a look of its own. */
-  look?: ExpertLook | "pivot";
+  /**
+   * What a box of an expert lane shows, or that the box marks a pivot chord or a tonicization
+   * nested in the band of its key, which gives it a look of its own.
+   */
+  look?: ExpertLook | "pivot" | "nested";
 }
 
 /** The kinds of box in an expert lane: the expert's labels, and the marks where the final reading differs. */
@@ -39,6 +42,7 @@ export type ExpertLook =
   | "expert-cadence"
   | "expert-cadence-missed"
   | "expert-key"
+  | "expert-nested"
   | "expert-numeral"
   | "equivalent"
   | "alternative"
@@ -53,6 +57,8 @@ export interface Lane {
   /** A few words under the name that say how the lane is ordered. */
   note?: string;
   rows: LaneBox[][];
+  /** The index of the row whose boxes are drawn inside the boxes of the row above, if the lane has one. */
+  nestedRow?: number;
 }
 
 /** Places boxes in as few rows as possible so that none overlap, keeping time order within a row. */

@@ -2,7 +2,15 @@ import type { Direction } from "../lanes/neighbourSelection";
 
 /** The distances the playhead can move by: a change in the notes, a beat, a chord, a bar, or to a landmark. */
 export type StepUnit =
-  "moment" | "beat" | "chord" | "bar" | "cadence" | "phrase" | "open" | "keyChange";
+  | "moment"
+  | "beat"
+  | "chord"
+  | "bar"
+  | "cadence"
+  | "phrase"
+  | "open"
+  | "keyChange"
+  | "tonicization";
 
 /** What a key asks of the viewer. */
 export type Command =
@@ -40,6 +48,7 @@ const LETTER_UNITS: Record<string, StepUnit> = {
   k: "keyChange",
   p: "phrase",
   o: "open",
+  t: "tonicization",
 };
 
 const SIMPLE_KEYS: Record<string, Command> = {

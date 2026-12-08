@@ -43,8 +43,8 @@ export function finalKeyChangeOf(
   return change ? { change, index } : undefined;
 }
 
-/** Returns the first and the last slice after which the listener held a key change. */
-export function keyChangeHeldBetween(change: HeldKeyChange): [number, number] {
+/** Returns the first and the last slice after which the listener held a key change or a tonicization. */
+export function keyChangeHeldBetween(change: Pick<HeldKeyChange, "moments">): [number, number] {
   const firsts = change.moments.map(([first]) => first);
   const lasts = change.moments.map(([, last]) => last);
   return [Math.min(...firsts), Math.max(...lasts)];

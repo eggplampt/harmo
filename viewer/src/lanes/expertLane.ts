@@ -1,28 +1,34 @@
 import type { AnalysisDocument } from "../analysisDocument";
-import type { Analyst, ExpertDocument, ExpertLabel } from "../expertDocument";
+import type { Analyst, ExpertDocument, ExpertLabel, ExpertTonicization } from "../expertDocument";
 import { expertCadenceBoxes } from "./expertCadenceBoxes";
 import { differenceBox } from "./expertDifferenceBox";
 import { keyWords } from "../wording/keyWords";
+import { expertTurnHint, turnLabel, turnLongLabel } from "../wording/tonicizationWords";
 import { type Lane, type LaneBox, mergeAdjacent } from "./lane";
 
 /**
- * Builds one lane per analyst: the expert's cadences, keys and Roman numerals, and under them
- * a mark wherever the final reading differs. The lanes are a fixed reference: they do not follow the playhead.
+ * Builds one lane per analyst: the expert's cadences, keys with the tonicizations inside them
+ * and Roman numerals, and under them a mark wherever the final reading differs.
+ * The lanes are a fixed reference: they do not follow the playhead.
  */
 export function expertLanes(expert: ExpertDocument, document: AnalysisDocument): Lane[] {
   return expert.analysts.map((analyst, index) => {
     const cadences = index === 0 ? expertCadenceBoxes(expert) : [];
     const source = sourceWords(analyst);
+    const turns = analyst.tonicizations ?? [];
+    const rowsAbove = cadences.length > 0 ? 1 : 0;
     return {
       id: "expert",
       name: "Expert",
       note: `${analystWords(analyst.name)} · ≠ where harmo's final reading differs`,
       rows: [
         ...(cadences.length > 0 ? [cadences] : []),
-        mergeAdjacent(analyst.labels.map((label) => keyBand(label, source))),
+        mergeAdjacent(analyst.labels.map((label) => keyBand(label, turns, source))),
+        ...(turns.length > 0 ? [turns.map((turn) => nestedBox(turn, source))] : []),
         analyst.labels.map((label) => numeralBox(label, source)),
         analyst.differences.map((difference) => differenceBox(difference, analyst, document)),
       ],
+      nestedRow: turns.length > 0 ? rowsAbove + 1 : undefined,
     };
   });
 }
@@ -51,17 +57,34 @@ function sourceWords(analyst: Analyst): string {
   return analyst.name === "main" ? "in the expert analysis" : `in ${analyst.name}'s analysis`;
 }
 
-function keyBand(label: ExpertLabel, source: string): LaneBox {
-  const words = keyWords(label.reading.key);
+/** Builds the band under a label, in the key around it where the label lies in a tonicization. */
+function keyBand(label: ExpertLabel, turns: ExpertTonicization[], source: string): LaneBox {
+  const around = turns.find((turn) => turn.start <= label.start && label.start < turn.end);
+  const key = around?.home ?? label.reading.key;
+  const words = keyWords(key);
   return {
     start: label.start,
     end: label.end,
-    label: label.reading.key,
+    label: key,
     longLabel: words,
     hint: `${words}, ${source}`,
     uncertain: false,
     texture: "plain",
     look: "expert-key",
+  };
+}
+
+function nestedBox(turn: ExpertTonicization, source: string): LaneBox {
+  return {
+    start: turn.start,
+    end: turn.end,
+    label: turnLabel(turn),
+    longLabel: turnLongLabel(turn),
+    keepsWidth: true,
+    hint: expertTurnHint(turn, turn.is_key_area, source),
+    uncertain: false,
+    texture: "plain",
+    look: "expert-nested",
   };
 }
 

@@ -122,3 +122,28 @@ test("without an expert the lanes are unchanged", () => {
   const lanes = laneContentsAt(document, undefined);
   expect(besideExpert(lanes, [])).toBe(lanes);
 });
+
+/** An analyst who reads G, two labels in D, and G again, with the labels in D as a tonicization of V. */
+function expertWithTurn(): ExpertDocument {
+  const labels = [label(0, 2, "G", "I"), label(2, 6, "D", "V7"), label(6, 8, "G", "I")];
+  const turn = { start: 2, end: 6, home: "G", key: "D", degree: "V", is_key_area: true };
+  const analyst = { name: "main", labels, tonicizations: [turn], differences: [] };
+  return expert({ analysts: [analyst] });
+}
+
+test("the band of the key around an expert's tonicization goes on across it", () => {
+  expect(expertLanes(expertWithTurn(), document)[0]!.rows[0]).toMatchObject([
+    { start: 0, end: 8, label: "G" },
+  ]);
+});
+
+test("an expert's tonicization is drawn inside the key band, labelled with its degree", () => {
+  const lane = expertLanes(expertWithTurn(), document)[0]!;
+  expect(lane.rows[lane.nestedRow!]).toMatchObject([
+    { start: 2, end: 6, label: "→ V", look: "expert-nested" },
+  ]);
+});
+
+test("an expert lane without tonicizations has no row for them", () => {
+  expect(expertLanes(expert(), document)[0]!.nestedRow).toBeUndefined();
+});

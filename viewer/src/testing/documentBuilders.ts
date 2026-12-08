@@ -6,6 +6,7 @@ import type {
   PhraseEnding,
   Reading,
   Segment,
+  Tonicization,
 } from "../analysisDocument";
 
 /** Builds a reading from a key and a Roman numeral, for tests. Its chord is a stand-in named after both. */
@@ -104,6 +105,31 @@ export function keyChange(
       : null,
     span: 0,
     pivot_span: pivot ? 0 : null,
+    trace: [],
+    heard: null,
+    ...extra,
+  };
+}
+
+/**
+ * Builds a tonicization of the final reading: a stretch that turns from the first key toward the second.
+ * It is written with applied chords unless told otherwise.
+ */
+export function tonicization(
+  [home, key, degree]: [string, string, string],
+  [start, end]: [number, number],
+  extra: Partial<Tonicization> = {},
+): Tonicization {
+  return {
+    start,
+    last: start,
+    end,
+    measure: String(Math.floor(start / 4) + 1),
+    home,
+    key,
+    degree,
+    notation: "applied_chords",
+    spans: [0, 0],
     trace: [],
     heard: null,
     ...extra,

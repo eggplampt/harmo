@@ -19,6 +19,10 @@ const PLAYHEAD: KeyHelpGroup = {
     { keys: ["C", "c"], does: "To the cadence before or after" },
     { keys: ["P", "p"], does: "To the phrase ending before or after" },
     { keys: ["K", "k"], does: "To the key change before or after" },
+    {
+      keys: ["T", "t"],
+      does: "To the tonicization before or after: a brief turn toward another key",
+    },
     { keys: ["O", "o"], does: "To the place open to interpretation before or after" },
     { keys: ["Home", "End"], does: "To the start or the end of the piece" },
     { keys: ["Space"], does: "Play or pause, at the score's tempo" },

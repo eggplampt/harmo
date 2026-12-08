@@ -1,5 +1,6 @@
 import type { StepUnit } from "../keys/keyCommand";
 import { type Landmark, landmarksOf } from "../lanes/landmarks";
+import { isWithinNestedKey, nestedKeysAt } from "../lanes/nestedKeys";
 import { firstHeldAfter } from "../listening/heldCadences";
 import { endingFirstHeldAfter } from "../listening/heldPhrases";
 import { barStep, nearestStop } from "../listening/playheadSteps";
@@ -8,7 +9,7 @@ import type { Selection } from "../selection";
 import type { Piece } from "./piece";
 import { positionAt } from "./viewer";
 
-/** A place for the playhead, with the label that belongs to it when it is a cadence, a phrase ending, a key change or an open stretch. */
+/** A place for the playhead, with the label that belongs to it when it is a cadence, a phrase ending, a key change, a tonicization or an open stretch. */
 export interface Stop {
   position: number;
   selection?: Selection;
@@ -40,6 +41,7 @@ function stopsOf(piece: Piece, unit: Exclude<StepUnit, "moment" | "bar">): Stop[
   if (unit === "beat")
     return [...beatsOf(piece), piece.end].map((time) => ({ position: at(time) }));
   if (unit === "keyChange") return keyChangeStops(piece);
+  if (unit === "tonicization") return tonicizationStops(piece);
   const landmarks = landmarksOf(piece.finalLanes, unit);
   const stops = landmarks.map((landmark) => ({
     position: firstHeardAt(piece, landmark) ?? at(landmark.time),
@@ -66,13 +68,23 @@ function firstHeardAt(piece: Piece, { selection }: Landmark): number | undefined
 /**
  * Lists the key changes of the final reading, each where the listener first held it,
  * with its pivot chord when it has one and otherwise the first chord in the new key.
+ * The way into or out of a tonicization is left out: the key around it stays, as the Key lane shows.
  */
 function keyChangeStops(piece: Piece): Stop[] {
-  return (piece.analysis.key_changes?.top ?? []).map((change, index) => ({
-    position: change.heard?.slice ?? positionAt(piece, change.time),
-    selection: change.pivot
-      ? { kind: "pivot", change: index }
-      : { kind: "reading", span: change.span, offer: null },
+  const nested = nestedKeysAt(piece.analysis, undefined);
+  return (piece.analysis.key_changes?.top ?? []).flatMap((change, index): Stop[] => {
+    if (isWithinNestedKey(change, nested)) return [];
+    const position = change.heard?.slice ?? positionAt(piece, change.time);
+    if (change.pivot) return [{ position, selection: { kind: "pivot", change: index } }];
+    return [{ position, selection: { kind: "reading", span: change.span, offer: null } }];
+  });
+}
+
+/** Lists the tonicizations of the final reading, each where the listener first held it. */
+function tonicizationStops(piece: Piece): Stop[] {
+  return (piece.analysis.tonicizations?.top ?? []).map((turn, index) => ({
+    position: turn.heard?.slice ?? positionAt(piece, turn.start),
+    selection: { kind: "tonicization", tonicization: index },
   }));
 }
 
