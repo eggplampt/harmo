@@ -49,7 +49,7 @@ pub const RULES: &[Rule] = &[Rule {
 }];
 
 /// The weakest metric level on which a cadential tonic may arrive (3 = mid-measure in duple meters).
-const STRONG_BEAT: Param = Param {
+pub(super) const STRONG_BEAT: Param = Param {
     index: 0,
     name: "strong_beat",
     default: 3.0,
@@ -101,6 +101,11 @@ fn is_confirming(context: &KeyCloseContext, opening: &Slice, strong_beat: u8) ->
                 || is_cadential_six_four(segment, earlier))
     };
     ends_phrase || context.history.segments().nth(1).as_ref().is_some_and(completes_cadence)
+}
+
+/// Reports whether the key area in `key` that the history ends with was confirmed by the given slice.
+pub(super) fn is_area_confirmed(history: KeyHistory, key: Key, slice: &Slice, strong_beat: u8) -> bool {
+    matches!(find_confirmation(history, key, slice, strong_beat), Confirmation::Confirmed)
 }
 
 enum Confirmation {

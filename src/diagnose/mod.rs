@@ -53,6 +53,8 @@ pub mod missed_chord_counts;
 pub mod missed_chord_onset;
 pub mod missed_chord_tally;
 pub mod missing_reading;
+pub mod nested_keys;
+pub mod nested_keys_probe;
 pub mod piece_context;
 pub mod piece_disagreements;
 pub mod piece_errors;

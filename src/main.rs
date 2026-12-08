@@ -10,7 +10,7 @@ use harmo::bench::{
     bootstrap, bootstrap_coverage, bootstrap_delay, bootstrap_peer, bootstrap_stability, bootstrap_surface,
     cadence_summary, closure_intervals, phrase_summary,
 };
-use harmo::bench::{report_key_status, report_offer_delay};
+use harmo::bench::{report_committed_key, report_key_status, report_offer_delay};
 use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
 use harmo::diagnose::report_text::print_report;
@@ -37,10 +37,13 @@ const USAGE: &str = "usage:
   harmo inspect <piece-id> [--analyst NAME]
   harmo probe-succession [--set NAME]... [--embellish]
   harmo probe-bass [--set NAME]... [--disagreements] [--progressive] [--json]
+  harmo probe-figures [--set NAME]... [--beat metric|quarter] [--seventh entry|beat]
   harmo probe-practice [--set NAME]... [--second]
   harmo probe-splice [--set NAME]... [--json]
   harmo probe-dominant [--set NAME]...
   harmo probe-runs [--set NAME]...
+  harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X]
+  harmo probe-nested-keys [--set NAME]...
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
@@ -49,7 +52,8 @@ const USAGE: &str = "usage:
   harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
-common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
+common options: --data DIR (default: data) --pieces FILE (only the pieces whose ids it lists, one to a line)
+  --beam N --chord-hypotheses N --candidates N
   --key-parents N (new segments also open after the best hypothesis in up to N - 1 other keys)
   --key-parent-detail 0|1 (whether those segments are held beside the beam at another level of detail)
   --detail N --detail-chords N --detail-nested 0|1 (hypotheses held beside the beam at another level
@@ -58,6 +62,9 @@ common options: --data DIR (default: data) --beam N --chord-hypotheses N --candi
     hypothesis in each key, within X of the best, or at any gap if X is 0; 2 also lets those compete in the final ranking)
   --detail-ranked 0|1 (whether those hypotheses also compete in the final ranking at the piece's end)
   --offer-count N --offer-margin X --offer-lag QUARTERS
+  --figure-offers 0|1|2|3 (round 30: add to the chords offered the figure heard at the beat inside
+    the leading harmony, the default 1; 0 none; 2 inside the two best harmonies; 3 the leader's within
+    the limit on chords)
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)
@@ -95,6 +102,7 @@ fn main() {
         Some("diagnose") => diagnose(&args),
         Some("probe-bass") => probe_bass(&args),
         Some("probe-evidence") => probe_evidence(&args),
+        Some("probe-figures") => probe_figures(&args),
         Some("probe-line-origins") => probe_line_origins(&args),
         Some("probe-practice") => probe_practice(&args),
         Some("review") => review(&args),
@@ -104,6 +112,8 @@ fn main() {
         Some("probe-splice") => probe_splice(&args),
         Some("probe-dominant") => probe_dominant(&args),
         Some("probe-runs") => probe_runs(&args),
+        Some("probe-fit") => probe_fit(&args),
+        Some("probe-nested-keys") => probe_nested_keys(&args),
         Some("probe-cadences") => probe_cadences(&args),
         Some("probe-key-timing") => probe_key_timing(&args),
         Some("probe-area-evidence") => probe_area_evidence(&args),
@@ -145,6 +155,7 @@ fn bench(args: &Args) -> Result<(), String> {
     report::print_listener(&sets_summary);
     report_offer_delay::print_offer_delays(&sets_summary);
     report_key_status::print_key_status(&sets_summary);
+    report_committed_key::print_committed_keys(&sets_summary, &results);
     print_surface(&sets_summary);
     if config.measure_cadences {
         cadence_summary::print_cadences(&cadence_summary::summarize_cadences(&results));
@@ -234,6 +245,31 @@ fn probe_bass(args: &Args) -> Result<(), String> {
         }
     } else {
         print!("{}", harmo::bench::probe_bass_report::report(&records));
+    }
+    Ok(())
+}
+
+fn probe_figures(args: &Args) -> Result<(), String> {
+    use harmo::bench::probe_figures_reading::{BeatUnit, FigureVariant, SeventhReading};
+    let beat = match args.value("beat").unwrap_or("metric") {
+        "metric" => BeatUnit::Metric,
+        "quarter" => BeatUnit::Quarter,
+        other => return Err(format!("unknown --beat {other}: use metric or quarter")),
+    };
+    let seventh = match args.value("seventh").unwrap_or("entry") {
+        "entry" => SeventhReading::FromEntry,
+        "beat" => SeventhReading::EachBeat,
+        other => return Err(format!("unknown --seventh {other}: use entry or beat")),
+    };
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let names = args.values("set");
+    let names = if names.is_empty() { vec!["tune".to_string(), "agreement-tune".to_string()] } else { names };
+    for name in names {
+        let pieces = load(args, &expand_sets(std::slice::from_ref(&name), &[]))?;
+        let counts =
+            harmo::bench::probe_figures::probe(&pieces, &rules, &config, FigureVariant { beat, seventh });
+        println!("{}", harmo::bench::probe_figures_report::report(&name, &counts));
     }
     Ok(())
 }
@@ -368,6 +404,44 @@ fn probe_runs(args: &Args) -> Result<(), String> {
     for record in harmo::diagnose::label_runs_probe::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
     }
+    Ok(())
+}
+
+/// How much the oracle adds for each slice read as the expert reads it, when `probe-fit` finds the expert's path.
+const FIT_ORACLE_WEIGHT: f64 = 100.0;
+
+fn probe_fit(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let overrides = load_overrides(args)?;
+    let base = RuleSet::new(default_rules(), &overrides)?;
+    let weight = args.number("oracle-weight")?.unwrap_or(FIT_ORACLE_WEIGHT) as f32;
+    let constrained = with_full_oracle(&overrides, weight)?;
+    let cost = args.number("cost")?.map(|cost| with_full_oracle(&overrides, -cost as f32)).transpose()?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    let top = cost.as_ref().unwrap_or(&base);
+    let rules = harmo::bench::fit_totals::FitRules { base: &base, top, constrained: &constrained };
+    for record in harmo::bench::fit_totals::probe(&pieces, rules, &config) {
+        println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
+    }
+    Ok(())
+}
+
+/// Returns the rules with the oracle's `full` mode added at `weight` for each slice read as the expert reads it.
+fn with_full_oracle(overrides: &harmo::engine::ruleset::Weights, weight: f32) -> Result<RuleSet, String> {
+    let mut catalog = default_rules();
+    catalog.extend_from_slice(harmo::bench::oracle::rules_for("full"));
+    let mut with_oracle = overrides.clone();
+    with_oracle.insert("probe.oracle_cadence".to_string(), weight);
+    RuleSet::new(catalog, &with_oracle)
+}
+
+fn probe_nested_keys(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["agreement-tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let pieces = load(args, &sets)?;
+    use harmo::diagnose::nested_keys_probe::{print, probe};
+    print(&probe(&pieces, &rules, &eval_config(args)?));
     Ok(())
 }
 
@@ -568,6 +642,10 @@ fn load(args: &Args, sets: &[String]) -> Result<Vec<BenchPiece>, String> {
 fn load_with_failures(args: &Args, sets: &[String]) -> Result<(Vec<BenchPiece>, Vec<LoadFailure>), String> {
     let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
     let mut selected = manifest.select(sets);
+    if let Some(path) = args.value("pieces") {
+        let ids = read_piece_ids(path)?;
+        selected.retain(|p| ids.contains(&p.id));
+    }
     if let Some(limit) = args.number("limit")? {
         selected.truncate(limit as usize);
     }
@@ -583,6 +661,12 @@ fn load_with_failures(args: &Args, sets: &[String]) -> Result<(Vec<BenchPiece>, 
         errors.len()
     );
     Ok((pieces, errors))
+}
+
+/// Reads a file of piece ids, one to a line.
+fn read_piece_ids(path: &str) -> Result<std::collections::HashSet<String>, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    Ok(text.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect())
 }
 
 /// Expands the aliases "test", "dev" and "tune" into a set and its per-corpus subsets.
@@ -641,6 +725,9 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
             },
         },
         offer_count: number("offer-count", defaults.offer_count as f64)? as usize,
+        figure_offers: args
+            .value("figure-offers")
+            .map_or(Ok(defaults.figure_offers), harmo::bench::figure_offers::FigureOffers::parse)?,
         offer_margin: offer_margin as f32,
         offer_lag: number("offer-lag", defaults.offer_lag)?,
         timing_tolerance: number("timing-tolerance", defaults.timing_tolerance)?,
@@ -706,6 +793,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("timing_tolerance", config.timing_tolerance),
         ("detail_limit", config.detail_limit),
         ("pivot_limit", config.pivot_limit),
+        ("figure_offers", config.figure_offers as u8 as f64),
         ("defer_change", config.engine.deferred_charge.horizon),
         ("key_reserve", reserve_mode_number(config.engine.key_reserve.mode)),
         ("key_reserve_margin", reserve_margin_number(config.engine.key_reserve.margin)),

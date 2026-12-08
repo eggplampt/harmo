@@ -71,8 +71,9 @@ pub fn tonicizations(chords: &[Label]) -> Vec<Tonicization> {
     found
 }
 
-/// Returns, for each chord that turns toward another key, the key around it, that key and the notation.
-fn turns(labels: &[Option<Label>]) -> Vec<Option<(Key, Key, Notation)>> {
+/// Returns, for each label that turns toward another key, the key around it, that key and the notation.
+/// The labels may be chords in order or frames.
+pub fn turns(labels: &[Option<Label>]) -> Vec<Option<(Key, Key, Notation)>> {
     let runs = LabelRuns::new(labels);
     let applied = tonicized_keys(labels, &runs);
     let homes = nested_area_homes(labels);

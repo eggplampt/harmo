@@ -4,12 +4,16 @@
 //! For real pieces from each corpus, the engine runs on the piece and again on the piece cut off at
 //! several barlines. Everything the analysis reports as heard at a moment (the reading held, the
 //! cadences, phrase endings and key changes held, the cadences and phrase endings heard at the moment,
-//! the readings offered and the key status, and the cadence readings the beam implies) is listed by the
+//! the readings offered, the chords offered with the figures heard at the beat, the key status and the committed key,
+//! and the cadence readings the beam implies) is listed by the
 //! slice whose beam it is read from. Wherever that slice ends at least the offer lag before the cut, the
 //! two runs must list the same. A difference means some post-pass used music that had not been heard.
 //!
 //! The pieces come from `data/`, which `tools/prepare_corpus.py` writes. Without it the test does nothing.
 
+use harmo::bench::committed_key::{KEY_BELIEFS, committed_keys};
+use harmo::bench::figure_offers::FigureOffers;
+use harmo::bench::layer_frames::layer_offers_at;
 use harmo::bench::manifest::Manifest;
 use harmo::bench::runner::{EvalConfig, lagged_slice};
 use harmo::cadence::reader::cadences_now;
@@ -170,6 +174,8 @@ fn heard(score: &Score) -> Run {
     let run = Context { score, slices: &slices, analysis: &analysis, rules: &rules, config: &config };
     held(&run, &mut heard);
     offered(&run, &mut heard);
+    figure_offers(&run, &mut heard);
+    committed(&run, &mut heard);
     heard_now(&run, &mut heard);
     Run { slices, heard }
 }
@@ -233,6 +239,29 @@ fn offered(run: &Context, heard: &mut Heard) {
         heard.insert((beam, slice_kind("key status", at)), status.to_string());
         let cadences = readings_in_beam(run.analysis, run.slices, run.config, at);
         heard.insert((beam, slice_kind("cadence readings in the beam", at)), format!("{cadences:?}"));
+    }
+}
+
+/// The chords offered by layer for each slice with the figures heard at its beat added,
+/// read from the beam the offer lag after the slice.
+fn figure_offers(run: &Context, heard: &mut Heard) {
+    let config = EvalConfig { figure_offers: FigureOffers::TwoHarmonies, ..run.config.clone() };
+    for at in 0..run.slices.len() {
+        let beam = lagged_slice(run.slices, at, config.offer_lag);
+        let chords = layer_offers_at(run.analysis, run.slices, at, &config).chords;
+        heard.insert((beam, slice_kind("chords offered with beat figures", at)), format!("{chords:?}"));
+    }
+}
+
+/// The committed key at the time of each slice under each belief, read from the beam the offer lag after it.
+fn committed(run: &Context, heard: &mut Heard) {
+    let margins = (run.config.offer_lag, run.config.interpretive_margin);
+    for belief in KEY_BELIEFS {
+        for (at, held) in committed_keys(run.analysis, run.slices, margins, belief).iter().enumerate() {
+            let beam = lagged_slice(run.slices, at, run.config.offer_lag);
+            let kind = slice_kind(&format!("committed key ({})", belief.name()), at);
+            heard.insert((beam, kind), format!("{:?}", held.map(|h| (h.key, h.belief))));
+        }
     }
 }
 

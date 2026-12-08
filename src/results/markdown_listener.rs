@@ -12,6 +12,9 @@ use crate::bench::quantiles::Quantiles;
 use crate::bench::report::SetRecord;
 use crate::bench::stability::Stability;
 
+/// The index of "key now", the key at the time, in `FEATURES`.
+const KEY_NOW: usize = 9;
+
 /// The sets given rows in this section; their corpora are given under Details.
 const TOP_SETS: [&str; 4] = ["anet-test", "tune", "agreement", "agreement-tune"];
 
@@ -30,6 +33,9 @@ const NOW_KEY_SUMMARY: &str = "This table divides the changes of the key at the 
 ";
 
 const NOW_KEY_DEFINITIONS: &str = "In a change **within one hypothesis**, the best hypothesis behind the later moment reads the moment before in the old key, so it changes key there itself. In a **change of best hypothesis**, it already reads the moment before in the new key: a different hypothesis has become the best, and the key at the time changes because the engine has revised what it heard. A change is **undone** when the key at the time returns to the key it left within four quarter notes, with no frame between them left without a key; the change away, any changes before the return and the return itself all count.
+";
+
+const COMMITTED_SUMMARY: &str = "A listener holds a key once heard and gives it up only when the music has clearly moved. The **committed key** at the time models this: it keeps the key it holds until another key's best hypothesis scores more than the interpretive margin above the committed key's best, or until no hypothesis holds the committed key, and then takes the leading key. It starts as the leading key at the first moment, and like the key at the time it uses only the music up to two quarter notes after each moment. This table gives its changes and undone changes per bar, counted as above, beside those of the key at the time, and how often each is the main expert's key, in percent. The committed key is steadier and less often right, so it shows what a steady listener would name and what that steadiness costs; [committed-key.md](docs/design/committed-key.md) records how it was chosen.
 ";
 
 const WINDOW_SUMMARY: &str = "This table gives how far before the end of each piece the engine still keeps competing accounts of what it heard, in quarter notes. Over that stretch, the end of the piece decides between them, so it shows how far back music heard later can still revise the engine's reading. The figures are quantiles over the pieces of each set.
@@ -59,7 +65,36 @@ fn stability_body(sets: &[&SetRecord]) -> String {
         format!("{summary}\n{}\n{table}", details("How these changes are counted", definitions))
     };
     let first = defined(STABILITY_SUMMARY, STABILITY_DEFINITIONS, &stability);
-    format!("{first}\n{}", defined(NOW_KEY_SUMMARY, NOW_KEY_DEFINITIONS, &now_key))
+    let second = defined(NOW_KEY_SUMMARY, NOW_KEY_DEFINITIONS, &now_key);
+    format!("{first}\n{second}\n{COMMITTED_SUMMARY}\n{}", committed_table(sets))
+}
+
+fn committed_table(sets: &[&SetRecord]) -> String {
+    let header = [
+        "set",
+        "key changes: expert",
+        "at the time",
+        "committed",
+        "undone: at the time",
+        "committed",
+        "key: at the time",
+        "committed",
+    ];
+    let row = |set: &&SetRecord| {
+        let cells = set.stability.as_ref().map_or(vec![], |s| committed_cells(s, set.rates.get(KEY_NOW)));
+        std::iter::once(row_name(&set.name)).chain(cells).collect()
+    };
+    table(&header, &sets.iter().map(row).collect::<Vec<_>>())
+}
+
+fn committed_cells(stability: &Stability, key_now: Option<&f64>) -> Vec<String> {
+    let rate = |changes: u64| format!("{:.2}", changes as f64 / stability.bars.max(1) as f64);
+    let committed = stability.committed_key;
+    let changes = [stability.expert.key, stability.now.key, committed.changes];
+    let undone = [stability.now_key.undone, committed.undone];
+    let right = 100.0 * committed.right as f64 / committed.frames.max(1) as f64;
+    let keys = [key_now.map_or(String::new(), |k| format!("{:.1}", 100.0 * k)), format!("{right:.1}")];
+    changes.into_iter().chain(undone).map(rate).chain(keys).collect()
 }
 
 fn now_key_table(sets: &[&SetRecord]) -> String {
@@ -136,4 +171,20 @@ fn stability_cells(stability: &Stability) -> Vec<String> {
     let rates = [expert.key, now.key, top.key, stability.settled_key, expert.chord, now.chord, top.chord];
     let rates = rates.map(rate);
     std::iter::once(stability.bars.to_string()).chain(rates).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::bench::committed_key_counts::KeyAtTime;
+
+    #[test]
+    fn gives_the_committed_keys_changes_beside_those_at_the_time() {
+        let committed_key = KeyAtTime { frames: 4, right: 3, credited: 3, changes: 1, undone: 0 };
+        let stability = Stability { bars: 2, committed_key, ..Stability::default() };
+        assert_eq!(
+            committed_cells(&stability, Some(&0.5)),
+            ["0.00", "0.00", "0.50", "0.00", "0.00", "50.0", "75.0"]
+        );
+    }
 }

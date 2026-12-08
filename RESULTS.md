@@ -37,7 +37,7 @@ On `agreement-tune`, the percentage of the frames where the two experts give dif
 | layer | list | both offered | per frame |
 |---|---|---:|---:|
 | key | by layer | 72.9 | 2.10 |
-| chord | by layer | 33.2 | 3.02 |
+| chord | by layer | 38.0 | 3.03 |
 | full | joint list | 28.1 | 2.92 |
 
 ## Accuracy against one expert
@@ -176,7 +176,7 @@ This table gives the percentage of the frames where the two experts give differe
 | layer | both offered | per frame |
 |---|---:|---:|
 | key | 73.2 | 2.12 |
-| chord | 33.5 | 3.04 |
+| chord | 37.8 | 3.06 |
 | full | 29.1 | 2.98 |
 
 <details>
@@ -201,7 +201,7 @@ Offered by layer:
 | layer | both offered | per frame |
 |---|---:|---:|
 | key | 72.9 | 2.10 |
-| chord | 33.2 | 3.02 |
+| chord | 38.0 | 3.03 |
 | full | 28.7 | 2.96 |
 
 </details>
@@ -219,8 +219,8 @@ Other sets include some pieces with two analyses, and these tables cover only th
 | Where they agree, the final reading gives the same label (target) | 91.9 (98.1) | 75.0 (94.4) | 69.0 (92.7) | 82.0 (96.2) |
 | Where they agree, the reading at the time gives the same label | 88.7 | 71.9 | 64.0 | 78.0 |
 | Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 6.3 | 18.5 | 22.3 | 13.8 |
-| Where they disagree, the engine offers both of their readings | 74.7 | 36.2 | 30.8 | 37.1 |
-| Readings offered per frame, on average | 2.05 | 3.06 | 2.97 |  |
+| Where they disagree, the engine offers both of their readings | 74.7 | 39.2 | 30.8 | 37.1 |
+| Readings offered per frame, on average | 2.05 | 3.14 | 2.97 |  |
 
 **`anet-test-wir` (WiR)**
 
@@ -230,8 +230,8 @@ Other sets include some pieces with two analyses, and these tables cover only th
 | Where they agree, the final reading gives the same label (target) | 90.8 (96.8) | 88.3 (98.2) | 79.6 (94.8) | 86.9 (97.6) |
 | Where they agree, the reading at the time gives the same label | 87.1 | 87.0 | 76.1 | 86.1 |
 | Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 5.5 | 9.6 | 13.9 | 10.2 |
-| Where they disagree, the engine offers both of their readings | 100.0 | 44.4 | 57.7 | 91.7 |
-| Readings offered per frame, on average | 2.67 | 2.79 | 2.79 |  |
+| Where they disagree, the engine offers both of their readings | 100.0 | 55.6 | 57.7 | 91.7 |
+| Readings offered per frame, on average | 2.67 | 2.45 | 2.79 |  |
 
 **`anet-test-mps` (MPS)**
 
@@ -241,8 +241,8 @@ Other sets include some pieces with two analyses, and these tables cover only th
 | Where they agree, the final reading gives the same label (target) | 94.0 (96.9) | 78.5 (91.9) | 74.3 (89.0) | 83.3 (93.9) |
 | Where they agree, the reading at the time gives the same label | 89.7 | 74.4 | 67.3 | 78.6 |
 | Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 3.1 | 12.8 | 14.1 | 10.2 |
-| Where they disagree, the engine offers both of their readings | 73.8 | 35.4 | 30.3 | 36.2 |
-| Readings offered per frame, on average | 2.18 | 3.17 | 3.11 |  |
+| Where they disagree, the engine offers both of their readings | 73.8 | 36.6 | 30.3 | 36.2 |
+| Readings offered per frame, on average | 2.18 | 3.24 | 3.11 |  |
 
 **`anet-test-tavern` (TAVERN)**
 
@@ -252,8 +252,8 @@ Other sets include some pieces with two analyses, and these tables cover only th
 | Where they agree, the final reading gives the same label (target) | 89.0 (100.0) | 69.8 (97.7) | 62.1 (97.7) | 80.0 (99.4) |
 | Where they agree, the reading at the time gives the same label | 87.6 | 68.0 | 59.3 | 76.8 |
 | Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 11.0 | 27.2 | 34.6 | 19.2 |
-| Where they disagree, the engine offers both of their readings | 0.0 | 39.8 | 30.6 | 38.9 |
-| Readings offered per frame, on average | 1.83 | 2.93 | 2.78 |  |
+| Where they disagree, the engine offers both of their readings | 0.0 | 51.7 | 30.6 | 38.9 |
+| Readings offered per frame, on average | 1.83 | 3.03 | 2.78 |  |
 
 **`tune` (all of tune)**
 
@@ -263,8 +263,8 @@ Other sets include some pieces with two analyses, and these tables cover only th
 | Where they agree, the final reading gives the same label (target) | 92.1 (98.3) | 78.2 (93.9) | 72.7 (92.0) | 83.2 (96.2) |
 | Where they agree, the reading at the time gives the same label | 89.3 | 75.4 | 68.0 | 80.2 |
 | Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 6.1 | 15.1 | 18.5 | 12.4 |
-| Where they disagree, the engine offers both of their readings | 72.8 | 33.8 | 26.4 | 41.9 |
-| Readings offered per frame, on average | 2.03 | 3.02 | 2.91 |  |
+| Where they disagree, the engine offers both of their readings | 72.8 | 38.1 | 26.4 | 41.9 |
+| Readings offered per frame, on average | 2.03 | 3.05 | 2.91 |  |
 
 **`tune-wir` (WiR)**
 
@@ -274,8 +274,8 @@ Other sets include some pieces with two analyses, and these tables cover only th
 | Where they agree, the final reading gives the same label (target) | 90.8 (99.2) | 86.1 (97.0) | 78.6 (96.3) | 87.5 (99.2) |
 | Where they agree, the reading at the time gives the same label | 87.4 | 86.1 | 75.6 | 86.7 |
 | Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 8.2 | 10.3 | 16.6 | 11.7 |
-| Where they disagree, the engine offers both of their readings | 89.7 | 59.9 | 46.7 | 46.4 |
-| Readings offered per frame, on average | 2.29 | 2.67 | 2.61 |  |
+| Where they disagree, the engine offers both of their readings | 89.7 | 73.9 | 46.7 | 46.4 |
+| Readings offered per frame, on average | 2.29 | 2.42 | 2.61 |  |
 
 **`tune-mps` (MPS)**
 
@@ -285,8 +285,8 @@ Other sets include some pieces with two analyses, and these tables cover only th
 | Where they agree, the final reading gives the same label (target) | 94.3 (96.3) | 79.5 (92.8) | 75.9 (89.5) | 84.5 (94.7) |
 | Where they agree, the reading at the time gives the same label | 90.7 | 75.7 | 70.1 | 80.1 |
 | Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 2.1 | 13.1 | 13.3 | 9.9 |
-| Where they disagree, the engine offers both of their readings | 72.6 | 30.5 | 26.6 | 42.1 |
-| Readings offered per frame, on average | 2.07 | 3.11 | 3.02 |  |
+| Where they disagree, the engine offers both of their readings | 72.6 | 33.7 | 26.6 | 42.1 |
+| Readings offered per frame, on average | 2.07 | 3.19 | 3.02 |  |
 
 **`tune-tavern` (TAVERN)**
 
@@ -296,8 +296,8 @@ Other sets include some pieces with two analyses, and these tables cover only th
 | Where they agree, the final reading gives the same label (target) | 91.3 (99.9) | 75.0 (94.3) | 68.8 (93.3) | 81.2 (96.8) |
 | Where they agree, the reading at the time gives the same label | 89.0 | 72.4 | 64.6 | 78.9 |
 | Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 8.6 | 18.2 | 23.5 | 14.7 |
-| Where they disagree, the engine offers both of their readings | 68.4 | 34.7 | 23.7 | 42.2 |
-| Readings offered per frame, on average | 1.94 | 3.02 | 2.90 |  |
+| Where they disagree, the engine offers both of their readings | 68.4 | 38.2 | 23.7 | 42.2 |
+| Readings offered per frame, on average | 1.94 | 3.08 | 2.90 |  |
 
 **`tune-early_choral` (Early choral)**
 
@@ -307,8 +307,8 @@ Other sets include some pieces with two analyses, and these tables cover only th
 | Where they agree, the final reading gives the same label (target) | 87.8 (99.2) | 84.6 (96.2) | 75.6 (95.6) | 85.7 (99.1) |
 | Where they agree, the reading at the time gives the same label | 85.7 | 84.2 | 72.5 | 84.4 |
 | Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 11.3 | 11.0 | 19.1 | 13.4 |
-| Where they disagree, the engine offers both of their readings | 74.8 | 48.9 | 38.3 | 31.4 |
-| Readings offered per frame, on average | 2.19 | 2.71 | 2.62 |  |
+| Where they disagree, the engine offers both of their readings | 74.8 | 64.7 | 38.3 | 31.4 |
+| Readings offered per frame, on average | 2.19 | 2.51 | 2.62 |  |
 
 </details>
 
@@ -677,15 +677,15 @@ Frames where two experts differ are classed by what they differ on, such as one 
 
 | class | layer | frames | final reading matches either expert | both offered | missing: cannot produce | missing: in the beam, not offered | their mean rank | their mean shortfall | missing: pruned because the beam was full | missing: pruned by the limit on chord hypotheses | mean quarter notes until pruned | missing: dropped when proposed | missing: never in a hypothesis |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| same chord, different inversion | chord | 5857 | 65.9 | 24.7 | 48 | 593 | 6.0 | 2.4 | 1047 | 1361 | 1.2 | 73 | 1992 |
+| same chord, different inversion | chord | 5857 | 65.9 | 38.2 | 48 | 513 | 5.8 | 2.1 | 653 | 1036 | 1.1 | 73 | 1960 |
 | different key, same chord | key | 5856 | 68.5 | 69.6 | 0 | 515 | 4.7 | 2.5 | 996 | 277 | 1.2 | 78 | 0 |
 | other | joint list | 5209 | 59.9 | 18.8 | 526 | 909 | 8.4 | 1.8 | 1027 | 1485 | 0.9 | 317 | 1028 |
-| seventh vs triad | chord | 4894 | 67.4 | 57.6 | 64 | 605 | 6.3 | 2.2 | 721 | 842 | 1.1 | 93 | 338 |
-| roots a third apart | chord | 4536 | 53.6 | 23.1 | 80 | 746 | 6.9 | 2.0 | 1106 | 1446 | 1.1 | 205 | 816 |
+| seventh vs triad | chord | 4894 | 67.4 | 62.5 | 64 | 599 | 6.0 | 2.3 | 557 | 726 | 1.1 | 91 | 335 |
+| roots a third apart | chord | 4536 | 53.6 | 23.8 | 80 | 747 | 6.6 | 2.1 | 1086 | 1390 | 1.1 | 205 | 808 |
 | tonicization vs modulation | key | 2728 | 55.1 | 80.5 | 0 | 188 | 4.6 | 2.3 | 235 | 95 | 1.2 | 54 | 0 |
 | applied vs diatonic | joint list | 512 | 25.8 | 0.0 | 512 | 40 | 12.3 | 2.3 | 134 | 90 | 1.2 | 4 | 12 |
 | I64 vs V (cadential six-four) | joint list | 501 | 80.4 | 38.3 | 8 | 133 | 6.1 | 2.1 | 58 | 108 | 1.0 | 10 | 14 |
-| all | each class's | 30093 | 62.3 | 42.4 | 1238 | 3729 | 6.6 | 2.1 | 5324 | 5704 | 1.1 | 834 | 4200 |
+| all | each class's | 30093 | 62.3 | 45.9 | 1238 | 3644 | 6.5 | 2.1 | 4746 | 5207 | 1.1 | 832 | 4157 |
 
 <details>
 <summary>How the classes and columns are defined</summary>
@@ -784,10 +784,10 @@ The beam after each slice is read for the label's first slice and for the latest
 
 | set | labels | median delay | within a beat | within a bar | within two bars | not offered |
 |---|---:|---:|---:|---:|---:|---:|
-| all of test | 14558 | 0.00 | 87.0 | 90.2 | 90.5 | 9.5 |
-| all of tune | 122055 | 0.00 | 90.5 | 92.5 | 92.7 | 7.3 |
-| agreement | 35263 | 0.00 | 92.5 | 94.1 | 94.2 | 5.8 |
-| agreement-tune | 31446 | 0.00 | 92.8 | 94.3 | 94.4 | 5.6 |
+| all of test | 14558 | 0.00 | 87.6 | 90.7 | 90.9 | 9.0 |
+| all of tune | 122055 | 0.00 | 91.0 | 92.9 | 93.1 | 6.9 |
+| agreement | 35263 | 0.00 | 92.9 | 94.4 | 94.5 | 5.5 |
+| agreement-tune | 31446 | 0.00 | 93.2 | 94.6 | 94.7 | 5.3 |
 
 ### How often the key and the chord change
 
@@ -822,6 +822,15 @@ In a change **within one hypothesis**, the best hypothesis behind the later mome
 | all of tune | 0.21 | 0.05 | 0.16 | 0.10 |
 | agreement | 0.19 | 0.05 | 0.14 | 0.10 |
 | agreement-tune | 0.19 | 0.05 | 0.14 | 0.10 |
+
+A listener holds a key once heard and gives it up only when the music has clearly moved. The **committed key** at the time models this: it keeps the key it holds until another key's best hypothesis scores more than the interpretive margin above the committed key's best, or until no hypothesis holds the committed key, and then takes the leading key. It starts as the leading key at the first moment, and like the key at the time it uses only the music up to two quarter notes after each moment. This table gives its changes and undone changes per bar, counted as above, beside those of the key at the time, and how often each is the main expert's key, in percent. The committed key is steadier and less often right, so it shows what a steady listener would name and what that steadiness costs; [committed-key.md](docs/design/committed-key.md) records how it was chosen.
+
+| set | key changes: expert | at the time | committed | undone: at the time | committed | key: at the time | committed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| all of test | 0.07 | 0.18 | 0.09 | 0.09 | 0.00 | 79.8 | 78.8 |
+| all of tune | 0.10 | 0.21 | 0.11 | 0.10 | 0.01 | 79.6 | 77.1 |
+| agreement | 0.09 | 0.19 | 0.09 | 0.10 | 0.01 | 86.6 | 83.4 |
+| agreement-tune | 0.10 | 0.19 | 0.09 | 0.10 | 0.01 | 86.7 | 83.3 |
 
 ### How often the key at the time is open to a rival key
 
@@ -883,7 +892,7 @@ For every frame that the main expert labels, these tables take the distinct read
 | 1.25–1.5 | yes | 0.74 | 2.4 | 0.14 | 8.2 | 0.49 | 2.3 |
 | 1.5–1.75 | yes | 0.66 | 2.1 | 0.17 | 5.4 | 0.34 | 2.4 |
 | 1.75–2 | keys, chords | 0.71 | 1.6 | 0.20 | 3.7 | 0.32 | 2.2 |
-| 2–2.5 | keys, chords | 1.55 | 1.1 | 0.50 | 2.2 | 0.56 | 1.8 |
+| 2–2.5 | keys | 1.55 | 1.1 | 0.50 | 2.2 | 0.56 | 1.8 |
 | 2.5–3 | no | 1.41 | 0.7 | 0.46 | 1.5 | 0.43 | 1.5 |
 | 3–4 | no | 1.89 | 0.5 | 0.55 | 1.1 | 0.53 | 1.1 |
 | 4–6 | no | 1.51 | 0.3 | 0.37 | 0.8 | 0.44 | 0.7 |
@@ -902,7 +911,7 @@ For every frame that the main expert labels, these tables take the distinct read
 | 1.25–1.5 | yes | 0.61 | 2.7 | 0.10 | 8.3 | 0.44 | 2.6 |
 | 1.5–1.75 | yes | 0.57 | 2.4 | 0.12 | 4.8 | 0.35 | 3.0 |
 | 1.75–2 | keys, chords | 0.60 | 1.7 | 0.15 | 3.0 | 0.32 | 2.6 |
-| 2–2.5 | keys, chords | 1.25 | 1.2 | 0.37 | 1.9 | 0.54 | 2.1 |
+| 2–2.5 | keys | 1.25 | 1.2 | 0.37 | 1.9 | 0.54 | 2.1 |
 | 2.5–3 | no | 1.11 | 0.8 | 0.35 | 1.1 | 0.39 | 1.9 |
 | 3–4 | no | 1.42 | 0.5 | 0.40 | 0.7 | 0.46 | 1.1 |
 | 4–6 | no | 1.14 | 0.3 | 0.30 | 0.4 | 0.35 | 0.7 |
@@ -1183,15 +1192,15 @@ The disagreement classes of the pieces in `tune` with two analyses, as defined u
 
 | class | layer | frames | final reading matches either expert | both offered | missing: cannot produce | missing: in the beam, not offered | their mean rank | their mean shortfall | missing: pruned because the beam was full | missing: pruned by the limit on chord hypotheses | mean quarter notes until pruned | missing: dropped when proposed | missing: never in a hypothesis |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| same chord, different inversion | chord | 10719 | 66.7 | 26.9 | 84 | 1247 | 5.7 | 2.2 | 2081 | 2366 | 1.2 | 109 | 3046 |
-| seventh vs triad | chord | 9937 | 64.9 | 54.6 | 104 | 1232 | 6.0 | 2.3 | 1501 | 1718 | 1.1 | 232 | 1066 |
+| same chord, different inversion | chord | 10719 | 66.7 | 39.4 | 84 | 1044 | 5.7 | 2.1 | 1443 | 1860 | 1.2 | 109 | 3005 |
+| seventh vs triad | chord | 9937 | 64.9 | 57.4 | 104 | 1274 | 5.6 | 2.3 | 1297 | 1556 | 1.1 | 228 | 1063 |
 | other | joint list | 8867 | 59.8 | 19.0 | 1150 | 1552 | 7.7 | 1.8 | 1758 | 2342 | 0.9 | 493 | 1854 |
-| roots a third apart | chord | 6102 | 50.9 | 21.9 | 204 | 961 | 6.7 | 2.1 | 1476 | 1842 | 1.1 | 288 | 1221 |
+| roots a third apart | chord | 6102 | 50.9 | 22.3 | 204 | 978 | 6.4 | 2.2 | 1438 | 1778 | 1.1 | 288 | 1207 |
 | different key, same chord | key | 6048 | 67.5 | 69.4 | 0 | 543 | 4.6 | 2.5 | 1056 | 277 | 1.2 | 78 | 0 |
 | applied vs diatonic | joint list | 2864 | 29.1 | 0.0 | 2868 | 409 | 7.7 | 2.5 | 646 | 163 | 1.2 | 58 | 70 |
 | tonicization vs modulation | key | 2736 | 55.3 | 80.6 | 0 | 188 | 4.6 | 2.3 | 235 | 95 | 1.2 | 54 | 0 |
 | I64 vs V (cadential six-four) | joint list | 941 | 72.2 | 34.2 | 20 | 265 | 5.9 | 1.9 | 122 | 193 | 1.0 | 32 | 77 |
-| all | each class's | 48214 | 60.4 | 37.4 | 4430 | 6397 | 6.4 | 2.1 | 8875 | 8996 | 1.1 | 1344 | 7334 |
+| all | each class's | 48214 | 60.4 | 40.8 | 4430 | 6253 | 6.3 | 2.1 | 7995 | 8264 | 1.1 | 1340 | 7276 |
 
 </details>
 
@@ -1506,11 +1515,11 @@ The CPU seconds that the search took, summed over a set's pieces, with each part
 
 | set | pieces | search CPU seconds | chord layer | key layer | shared |
 |---|---:|---:|---:|---:|---:|
-| all of test | 60 | 21.3 | 4.3 (20.1%) | 16.1 (75.6%) | 0.9 (4.3%) |
-| all of tune | 975 | 142.2 | 28.5 (20.1%) | 107.7 (75.7%) | 6.0 (4.2%) |
-| agreement | 150 | 24.6 | 4.7 (19.1%) | 18.9 (76.6%) | 1.0 (4.2%) |
-| agreement-tune | 139 | 21.1 | 4.0 (19.2%) | 16.2 (76.6%) | 0.9 (4.3%) |
-| all | 1035 | 163.4 | 32.8 (20.1%) | 123.7 (75.7%) | 6.9 (4.2%) |
+| all of test | 60 | 21.4 | 4.3 (20.2%) | 16.1 (75.4%) | 0.9 (4.4%) |
+| all of tune | 975 | 143.5 | 29.0 (20.2%) | 108.2 (75.4%) | 6.3 (4.4%) |
+| agreement | 150 | 25.0 | 4.8 (19.2%) | 19.0 (76.1%) | 1.2 (4.6%) |
+| agreement-tune | 139 | 21.4 | 4.1 (19.2%) | 16.3 (76.1%) | 1.0 (4.6%) |
+| all | 1035 | 165.0 | 33.4 (20.2%) | 124.4 (75.4%) | 7.3 (4.4%) |
 
 </details>
 
@@ -1525,12 +1534,12 @@ After each slice the beam keeps at most the number of chord hypotheses given und
 
 | set | limit on chord hypotheses | full | full eq | key | chord | key: both offered | chord: both offered | full: both offered | chord hypotheses kept | search CPU seconds |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all of test | 40 | 57.1 | 71.8 | 83.4 | 68.1 | 74.7 (2.05) | 36.2 (3.06) | 30.8 (2.97) | 69.6 | 21.3 |
-| all of test | none | 57.0 | 71.8 | 83.1 | 68.2 | 75.5 (2.01) | 36.4 (3.22) | 30.8 (3.03) | 84.5 | 22.0 |
-| all of tune | 40 | 59.9 | 73.7 | 83.2 | 71.8 | 72.8 (2.03) | 33.8 (3.02) | 26.4 (2.91) | 68.9 | 142.2 |
-| all of tune | none | 59.9 | 73.8 | 83.2 | 71.8 | 72.9 (1.98) | 34.5 (3.18) | 26.9 (2.97) | 82.8 | 146.8 |
-| agreement-tune | 40 | 68.1 | 81.4 | 90.3 | 75.0 | 72.9 (2.10) | 33.2 (3.02) | 28.1 (2.92) | 69.7 | 21.1 |
-| agreement-tune | none | 67.9 | 81.2 | 90.0 | 75.1 | 73.0 (2.07) | 33.6 (3.16) | 28.2 (2.97) | 84.2 | 22.0 |
+| all of test | 40 | 57.1 | 71.8 | 83.4 | 68.1 | 74.7 (2.05) | 39.2 (3.14) | 30.8 (2.97) | 69.6 | 21.4 |
+| all of test | none | 57.0 | 71.8 | 83.1 | 68.2 | 75.5 (2.01) | 39.4 (3.25) | 30.8 (3.03) | 84.5 | 21.9 |
+| all of tune | 40 | 59.9 | 73.7 | 83.2 | 71.8 | 72.8 (2.03) | 38.1 (3.05) | 26.4 (2.91) | 68.9 | 143.5 |
+| all of tune | none | 59.9 | 73.8 | 83.2 | 71.8 | 72.9 (1.98) | 38.6 (3.15) | 26.9 (2.97) | 82.8 | 146.9 |
+| agreement-tune | 40 | 68.1 | 81.4 | 90.3 | 75.0 | 72.9 (2.10) | 38.0 (3.03) | 28.1 (2.92) | 69.7 | 21.4 |
+| agreement-tune | none | 67.9 | 81.2 | 90.0 | 75.1 | 73.0 (2.07) | 38.1 (3.12) | 28.2 (2.97) | 84.2 | 21.7 |
 
 </details>
 
@@ -1654,10 +1663,10 @@ The longest spans of each of the largest error kinds and disagreement classes. F
 
 The search settings are explained in [docs/search.md](docs/search.md#settings).
 
-- **Engine:** commit `acc64ca`, with weights from the defaults
-- **Generated:** 2026-12-08 18:43 UTC
-- **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2.5, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5, full eq level-of-detail limit in quarter notes 1, full eq pivot limit in quarter notes 8
-- **Runtime:** 33.4 s in all on 18 threads: 13.9 s for the benchmark, 9.3 s for the diagnosis and 10.1 s for the evaluations set beside the benchmark
+- **Engine:** commit `46bf246`, with weights from the defaults
+- **Generated:** 2026-12-08 20:16 UTC
+- **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5, full eq level-of-detail limit in quarter notes 1, full eq pivot limit in quarter notes 8
+- **Runtime:** 33.8 s in all on 18 threads: 14.2 s for the benchmark, 9.1 s for the diagnosis and 10.3 s for the evaluations set beside the benchmark
 - **Pieces:** 1035 evaluated; left out because they could not be loaded: `piano-sonatas-mozart-wolfgang-amadeus-k311-2` (no main analysis)
 
 ## What this document leaves out

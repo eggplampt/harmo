@@ -5,8 +5,10 @@ use super::cadence_match::{PieceCadences, count_cadences};
 use super::cadence_offered::count_offered;
 use super::calibration::{Calibration, calibration};
 use super::closure_counts::PieceClosure;
+use super::committed_key_counts::{CommittedKeyCounts, committed_key_counts};
 use super::equivalence::{Equivalences, ExpertEquivalents, ExpertView, FrameSounds, Judging};
 use super::equivalence_detail::JudgedReading;
+use super::figure_offers::FigureOffers;
 use super::frames::{FRAME, frame_labels, frame_slices};
 use super::groundtruth::load_labels;
 use super::interpretive_spans::{InterpretiveSpans, interpretive_spans};
@@ -122,6 +124,8 @@ pub struct EvalConfig {
     /// Whether to detect cadences in the key layer's readings and compare them with the labels
     /// (see `cadence_match`), and likewise phrase endings (see `phrase_match`).
     pub measure_cadences: bool,
+    /// Which figures heard at the beat are added to the chords offered (see `figure_offers`).
+    pub figure_offers: FigureOffers,
 }
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -156,6 +160,8 @@ impl Default for EvalConfig {
             engine: Config::default(),
             // The margins were chosen from the calibration on `tune`, as docs/search.md's Settings records:
             // the offer margins at a match rate of 2%, the interpretive margin at 5%.
+            // The chord margin was then narrowed from 2.5 to 2.0 to hold the mean number of chords offered
+            // when the figure heard at the beat joined them (docs/design/figures.md).
             offer_count: 4,
             offer_margin: 1.75,
             offer_lag: 2.0,
@@ -165,11 +171,12 @@ impl Default for EvalConfig {
             equivalences: Equivalences::ALL,
             measure_offer_delays: false,
             key_offer_margin: 2.5,
-            chord_offer_margin: 2.5,
+            chord_offer_margin: 2.0,
             numeral_offer_margin: 1.75,
             interpretive_margin: 1.0,
             measure_calibration: false,
             measure_cadences: false,
+            figure_offers: FigureOffers::Leader,
         }
     }
 }
@@ -191,6 +198,9 @@ pub struct PieceResult {
     pub stability: Stability,
     /// How often the key held at the moment is open, and how often it is right when open and when settled.
     pub key_status: KeyStatusCounts,
+    /// The committed key at the time beside the key at the time of the best hypothesis.
+    #[serde(skip)]
+    pub committed_key: CommittedKeyCounts,
     /// How often readings at each score gap match the main analyst, when measured.
     #[serde(skip)]
     pub calibration: Option<Calibration>,
@@ -316,6 +326,11 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let key_status = key_status_frames(&analysis, piece, top.len(), config);
     let sources =
         StabilitySources { expert: &piece.analyses[0].1, now: &now, top: &top, key_status: &key_status };
+    let committed_key = committed_key_counts(&analysis, piece, &now, config);
+    let stability = Stability {
+        committed_key: committed_key.committed[0],
+        ..stability(&analysis, piece, &sources, config)
+    };
     let (cadences, phrases, closure) = match config.measure_cadences {
         true => piece_cadences(&analysis, piece, config),
         false => (None, None, None),
@@ -329,8 +344,9 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         agreement,
         offer_delays,
         revision_window: revision_window(&analysis, &piece.slices),
-        stability: stability(&analysis, piece, &sources, config),
+        stability,
         key_status: piece_key_status(piece, &now, &key_status, config.interpretive_margin),
+        committed_key,
         calibration: config.measure_calibration.then(|| calibration(&analysis, piece, config)),
         interpretive_spans: config
             .measure_calibration

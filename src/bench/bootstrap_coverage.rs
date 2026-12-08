@@ -144,6 +144,7 @@ pub(crate) mod tests {
             revision_window: None,
             stability: Default::default(),
             key_status: Default::default(),
+            committed_key: Default::default(),
             calibration: None,
             interpretive_spans: None,
             cadences: None,

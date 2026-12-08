@@ -2,6 +2,14 @@
 
 Each entry records a change to the acceptance checks of [measures.md](measures.md#keeping-a-change) or to the labels that a measure scores against: when, in which round, the wording or labels before and after, the reason, and the evidence. Figures before and after a label change are given apart from any engine change.
 
+## The chords offered by layer, and their margin (2026-12-08, round 30)
+
+The checks themselves are unchanged. What the coverage check counts as a chord offered changed, and so did the margin that decides how many chords are offered.
+- **Before:** the chords offered at a moment were those of the hypotheses within 2.5 of the best, at most four.
+- **After:** they also include the figure heard at the beat inside the leading hypothesis's harmony: the same root and quality, with the lowest chord tone at the beat's onset as its bass and a seventh if one sounds in the beat. The margin is 2.0.
+- **Reason:** where the experts hear the same harmony with another bass or seventh, the beam rarely holds the second figure, so both experts' chords were offered on only 24.7% of such frames. The margin was narrowed so that the mean number of chords offered stays where it was, as the coverage check compares at an equal mean offered. The 2.5 had been calibrated so that a chord beyond it is an expert's less than one time in fifty; at 2.0 the offers are tighter than that calibration asked.
+- **Evidence:** on `agreement-tune`, chords both offered 33.2% at 3.018 chords per frame before, 38.0% at 3.031 after: +4.86 (+3.82 to +6.30). Widening the margin with no figure added reaches 3.249 chords per frame for +1.22 (+0.81 to +1.68). The final reading, keys offered and the joint list are unchanged. [figures.md](design/figures.md#offering-the-figure-heard-at-the-beat) gives the rest.
+
 ## Cadences and phrase endings heard at the moment (2026-12-08, after round 28)
 
 Two readers that report what the listener hears at each moment used music not yet heard. The prefix-invariance test ([engine.md](engine.md#keeping-the-readers-after-the-search-causal)) found the second; the first was reported from round 28. Both are fixed on branch `causal-guard`, and only the "now" figures of cadence detection and phrase endings move.

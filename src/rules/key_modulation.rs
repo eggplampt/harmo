@@ -106,7 +106,7 @@ fn brief_return(context: &KeyTransitionContext, params: &[f64]) -> f32 {
 }
 
 /// The duration at which a key area is long enough to cost nothing when it ends.
-const ESTABLISHED_AREA: Param = Param {
+pub(super) const ESTABLISHED_AREA: Param = Param {
     index: 0,
     name: "established_area",
     default: 16.0,
@@ -129,7 +129,7 @@ fn area_duration(context: &KeyDepartureContext, params: &[f64]) -> f32 {
 
 /// Sums the durations of the latest segments in the given key,
 /// stopping once the area is established, since a longer area costs no more.
-fn area_heard(history: KeyHistory, key: Key, established: f64) -> f64 {
+pub(super) fn area_heard(history: KeyHistory, key: Key, established: f64) -> f64 {
     let mut area = 0.0;
     for segment in history.segments().take_while(|s| s.function.key == key) {
         area += segment.heard.duration;

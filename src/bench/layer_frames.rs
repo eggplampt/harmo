@@ -1,6 +1,7 @@
 //! The keys, chords and numerals offered at each frame one layer at a time,
 //! as the beam stood a short time later.
 
+use super::figure_offers::{Moment, add_figures};
 use super::layer_offers::{LayerLimits, LayerOffers, layer_offers};
 use super::offer_pool::OfferPool;
 use super::runner::{BenchPiece, EvalConfig, lagged_slice, reading_at, slice_values_by_frame};
@@ -27,8 +28,13 @@ pub fn layer_frames(
 /// Returns the keys, chords and numerals offered for slice `at` one layer at a time,
 /// from the beam a short time later (see `EvalConfig::offer_lag`).
 pub fn layer_offers_at(analysis: &Analysis, slices: &[Slice], at: usize, config: &EvalConfig) -> LayerOffers {
-    OfferPool::after(analysis, lagged_slice(slices, at, config.offer_lag))
-        .map_or_else(LayerOffers::default, |pool| layer_offers_from(analysis, &pool, at, config))
+    let heard = lagged_slice(slices, at, config.offer_lag);
+    let Some(pool) = OfferPool::after(analysis, heard) else {
+        return LayerOffers::default();
+    };
+    let mut offers = layer_offers_from(analysis, &pool, at, config);
+    add_figures(&mut offers, (analysis, &pool), &Moment { slices, at, heard }, config);
+    offers
 }
 
 /// Returns the keys, chords and numerals of slice `at` that `pool` offers one layer at a time.
