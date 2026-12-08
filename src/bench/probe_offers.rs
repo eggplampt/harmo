@@ -1,6 +1,7 @@
 //! Lists every reading offered after the first, with its practical verdict, where in the search it was held,
 //! how it relates to the first reading, and how well each fits the notes sounding at the moment.
 
+use super::offer_filter::{Candidate, is_held_across_arrival};
 use super::offer_pool::OfferPool;
 use super::practical::Kind;
 use super::practical_tally::PieceExperts;
@@ -47,6 +48,8 @@ pub struct OfferRecord {
     pub span: &'static str,
     /// Whether the first reading gives the alternative's label elsewhere in the alternative's span.
     pub neighbour: bool,
+    /// Whether offer filter 6 counts the alternative as held across a change that the first reading hears.
+    pub held_across_arrival: bool,
     pub fit: Fit,
     pub first_fit: Fit,
 }
@@ -150,6 +153,11 @@ impl Place<'_> {
             relation,
             span: span_relation(spans[0], spans[1]),
             neighbour: is_neighbour(analysis, first, &label, spans[0]),
+            held_across_arrival: is_held_across_arrival(
+                analysis,
+                &Candidate { hypothesis: holder, label: &label, at },
+                first,
+            ),
             fit: self.fit(holder, &label, at),
             first_fit: self.fit(first, &first_label, at),
         }

@@ -5,6 +5,7 @@
 use crate::engine::history::segment_at;
 use crate::engine::model::{ChordSegment, KeyHypothesisId};
 use crate::engine::search::Analysis;
+use crate::pitch::pitch_class;
 use crate::theory::label::Label;
 
 /// Which alternatives are left out of the readings offered after the first.
@@ -26,6 +27,12 @@ pub enum OfferFilter {
     /// As `UnheardMembers`, counting the root and seventh alone, which a seventh chord cannot lose
     /// (Kostka, Payne and Almén 2023, pp. 224, 237).
     UnheardRootOrSeventh,
+    /// `UnheardRootOrSeventh`, and also an alternative held across a change that the first reading hears:
+    /// its segment covering the moment began before the first reading's did, its root differs from the
+    /// first reading's, the first reading's segment has heard its own root, and the bass of the first
+    /// reading's segment differs from that of the segment before it on the same reading.
+    /// The change of harmony is heard where the bass arrives (Burstein and Straus 2016, p. 285).
+    HeldAcrossArrival,
 }
 
 impl OfferFilter {
@@ -37,7 +44,8 @@ impl OfferFilter {
             "3" => Ok(OfferFilter::KeyAndChord),
             "4" => Ok(OfferFilter::MembersOrKeyAndChord),
             "5" => Ok(OfferFilter::UnheardRootOrSeventh),
-            other => Err(format!("unknown --offer-filter {other}: use 0 to 5")),
+            "6" => Ok(OfferFilter::HeldAcrossArrival),
+            other => Err(format!("unknown --offer-filter {other}: use 0 to 6")),
         }
     }
 }
@@ -81,7 +89,29 @@ pub fn is_left_out(
         OfferFilter::KeyAndChord => differs_in_both(),
         OfferFilter::MembersOrKeyAndChord => lacks(ESSENTIAL_MEMBERS) || differs_in_both(),
         OfferFilter::UnheardRootOrSeventh => lacks(ROOT_AND_SEVENTH),
+        OfferFilter::HeldAcrossArrival => {
+            lacks(ROOT_AND_SEVENTH) || is_held_across_arrival(analysis, candidate, first)
+        }
     }
+}
+
+/// Reports whether the candidate holds, from before it, a chord on another root across a change of chord
+/// and of bass that the first reading hears, the first reading's new root having sounded.
+pub fn is_held_across_arrival(analysis: &Analysis, candidate: &Candidate, first: KeyHypothesisId) -> bool {
+    let segment =
+        |hypothesis: KeyHypothesisId, at: usize| segment_at(analysis, hypothesis, at).map(|s| s.heard);
+    let (Some(held), Some(arrival)) =
+        (segment(candidate.hypothesis, candidate.at), segment(first, candidate.at))
+    else {
+        return false;
+    };
+    let Some(before) = (arrival.start as usize).checked_sub(1).and_then(|at| segment(first, at)) else {
+        return false;
+    };
+    held.start < arrival.start
+        && pitch_class(held.chord.root) != pitch_class(arrival.chord.root)
+        && arrival.has_heard_member(0)
+        && pitch_class(arrival.bass_tpc()) != pitch_class(before.bass_tpc())
 }
 
 /// Returns the members of the segment's chord, one bit each from the root, that the segment has not heard.
