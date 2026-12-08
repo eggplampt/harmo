@@ -296,13 +296,14 @@ fn ranks_error_kinds_with_their_share_and_pairs() {
 #[test]
 fn gives_the_share_of_frames_each_equivalence_credits() {
     assert!(
-        document().contains("| WiR (test) | 50.0 | 50.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 25.0 |")
+        document()
+            .contains("| WiR (test) | 50.0 | 50.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 25.0 |")
     );
 }
 
 #[test]
-fn gives_the_share_of_the_analysts_disagreement_each_practice_equivalence_explains() {
-    assert!(document().contains("| 20 | 10.0 | 25.0 |"));
+fn gives_the_share_of_the_analysts_disagreement_each_reported_equivalence_explains() {
+    assert!(document().contains("| 20 | 10.0 | 25.0 | 0.0 |"));
 }
 
 #[test]

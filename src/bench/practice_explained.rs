@@ -1,8 +1,8 @@
-//! How much of two analysts' disagreement the practice equivalences explain:
+//! How much of two analysts' disagreement bass practice, level of detail and the cadential six-four explain:
 //! the frames where the analysts differ under the other equivalences of full eq,
-//! and agree once level of detail or bass practice is allowed.
+//! and agree once one of these is allowed.
 
-use super::equivalence::{Equivalences, PRACTICE_EQUIVALENCES};
+use super::equivalence::{EXPLAINED_EQUIVALENCES, Equivalences};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -10,11 +10,11 @@ use std::collections::BTreeMap;
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct PracticeExplained {
     pub frames: u64,
-    /// Frames where the analysts disagree with the practice equivalences left out.
+    /// Frames where the analysts disagree with these three equivalences left out.
     pub disagreements: u64,
-    /// Of those, the frames where the analysts agree once each practice equivalence is added,
-    /// in the order of `PRACTICE_EQUIVALENCES`, each frame counted for the first that explains it.
-    pub explained: [u64; PRACTICE_EQUIVALENCES.len()],
+    /// Of those, the frames where the analysts agree once each of these equivalences is added,
+    /// in the order of `EXPLAINED_EQUIVALENCES`, each frame counted for the first that explains it.
+    pub explained: [u64; EXPLAINED_EQUIVALENCES.len()],
 }
 
 impl PracticeExplained {
@@ -22,12 +22,12 @@ impl PracticeExplained {
     /// and the equivalences applied.
     pub fn add_frame(&mut self, agree: impl Fn(Equivalences) -> bool, applied: Equivalences) {
         self.frames += 1;
-        let mut equivalences = PRACTICE_EQUIVALENCES.iter().fold(applied, |set, &e| set.without(e));
+        let mut equivalences = EXPLAINED_EQUIVALENCES.iter().fold(applied, |set, &e| set.without(e));
         if agree(equivalences) {
             return;
         }
         self.disagreements += 1;
-        for (index, &practice) in PRACTICE_EQUIVALENCES.iter().enumerate() {
+        for (index, &practice) in EXPLAINED_EQUIVALENCES.iter().enumerate() {
             if !applied.contains(practice) {
                 continue;
             }
@@ -48,7 +48,7 @@ impl PracticeExplained {
     }
 
     pub fn summary(&self) -> PracticeSummary {
-        let named = PRACTICE_EQUIVALENCES.iter().zip(self.explained);
+        let named = EXPLAINED_EQUIVALENCES.iter().zip(self.explained);
         PracticeSummary {
             frames: self.frames,
             disagreements: self.disagreements,
@@ -57,7 +57,7 @@ impl PracticeExplained {
     }
 }
 
-/// The counts of `PracticeExplained`, with each practice equivalence named.
+/// The counts of `PracticeExplained`, with each equivalence named.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PracticeSummary {
     pub frames: u64,
@@ -82,7 +82,7 @@ mod tests {
     fn counts_a_disagreement_for_the_first_practice_equivalence_that_explains_it() {
         let mut counts = PracticeExplained::default();
         counts.add_frame(|set| set.contains(Credit::Bass), Equivalences::ALL);
-        assert_eq!(counts.explained, [1, 0]);
+        assert_eq!(counts.explained, [1, 0, 0]);
     }
 
     #[test]
@@ -96,6 +96,6 @@ mod tests {
     fn explains_nothing_with_an_equivalence_switched_off() {
         let mut counts = PracticeExplained::default();
         counts.add_frame(|set| set.contains(Credit::Bass), Equivalences::ALL.without(Credit::Bass));
-        assert_eq!(counts.explained, [0, 0]);
+        assert_eq!(counts.explained, [0, 0, 0]);
     }
 }

@@ -1,8 +1,8 @@
-//! Round 19 probe: lists the places where full eq's practice equivalences (bass practice and level
-//! of detail) credit the top reading against the main analyst, so that they can be checked by eye,
+//! Round 19 probe: lists the places where full eq's bass practice, level of detail and cadential six-four
+//! equivalences credit the top reading against the main analyst, so that they can be checked by eye,
 //! and tells whether each brief chord credited by level of detail lasts a whole beat or bar.
 
-use super::equivalence::Credit;
+use super::equivalence::{Credit, EXPLAINED_EQUIVALENCES};
 use super::equivalence_detail::JudgedReading;
 use super::frames::{FRAME, LabelRuns};
 use super::runner::{BenchPiece, EvalConfig, top_frames};
@@ -15,7 +15,7 @@ use crate::theory::label::Label;
 use rayon::prelude::*;
 use serde::Serialize;
 
-/// One run of frames credited by a practice equivalence.
+/// One run of frames credited by one of the equivalences probed.
 #[derive(Serialize)]
 pub struct Instance {
     pub piece: String,
@@ -48,8 +48,7 @@ fn piece_instances(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> 
     let (expert_runs, engine_runs) = (LabelRuns::new(view.labels), LabelRuns::new(&top));
     let mut instances: Vec<Instance> = Vec::new();
     for frame in 0..top.len() {
-        let Some(credit) =
-            view.credit_in(&reading, frame).filter(|c| [Credit::Bass, Credit::Detail].contains(c))
+        let Some(credit) = view.credit_in(&reading, frame).filter(|c| EXPLAINED_EQUIVALENCES.contains(c))
         else {
             continue;
         };
