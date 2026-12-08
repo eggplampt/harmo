@@ -1033,6 +1033,14 @@ INVERSION_CORRECTIONS = {
     ],
     # m8: C4-E-flat4-G-flat4 under A4-E-flat5-G-flat5. m39: D2-D3 on b3. m59: G-flat1-G-flat2 on b1, resolving
     # to IV6 over F1. m65: G1 on b3, as in m64, which the analysis writes V65.
+    # Op. 14/1, round 24 labelfit check. "m91-103 = m1-13" copies one bar too many: the recapitulation turns
+    # to C major at m103, where a C2-B2 scale runs under E3-G3 and then C-E-G. m104 sounds B-D#-F and then
+    # G-B-D-F over the same scale and C pedal, and m105 C-G under a C-major scale, before the German sixth over
+    # C at m106. The analysis reads E: I and V43 (F#-A-B-D#) there; C is bVI of E, prolonged by its
+    # own dominant over its root (mm. 103-105 0.09-0.37 -> 0.73-0.93).
+    ("piano-sonatas-beethoven-ludwig-van-op014-no1-1", "main"): [
+        ("m91-103 = m1-13\nm104 V43", "m91-102 = m1-12\nm103 bVI\nm104 V7/bVI\nm105 bVI"),
+    ],
     ("piano-sonatas-beethoven-ludwig-van-op111-1", "main"): [
         ("m8 Db: viio7/vi", "m8 Db: viio65/vi"),
         ("m39 I b3 V7", "m39 I b3 V65"),
@@ -1183,6 +1191,15 @@ INVERSION_CORRECTIONS = {
         ("b2.5 V/iv", "b2.5 V6/iv"),
         ("b1.67 iio/V", "b1.67 iio6/V"),
         ("m145 viio/V", "m145 viio6/V"),
+    ],
+    # Op. 127/i, round 24 labelfit check. From m147 b2 to m149 the parts arpeggiate D-flat-E-G-B-flat over
+    # D-flat3, the diminished seventh that the analysis calls viio7/ii at m154 and that leads to ii6 at m150;
+    # its "viio6" names F-A-flat-D, none of which sounds but a passing D (0.05-0.19 -> 0.81-0.96). Over the E-flat2
+    # of mm. 155-157 the parts sound E-flat-G-B-flat-D-flat with F-flat, the dominant of A-flat that resolves
+    # to IV at m158; "V7" names B-flat-D-F-A-flat, of which only B-flat sounds throughout (0.06-0.29 -> 0.72-0.96).
+    ("quartets-beethoven-ludwig-van-op127-1", "main"): [
+        ("m147 I b2 Eb: viio6", "m147 I b2 Eb: viio42/ii"),
+        ("m155 V7", "m155 V7/IV"),
     ],
     # Op. 127/iv m170: cello and viola D-flat under E-flat-G-B-flat-D-flat; m273: cello B-flat2 under E-flat-G-B-flat.
     ("quartets-beethoven-ludwig-van-op127-4", "main"): [
