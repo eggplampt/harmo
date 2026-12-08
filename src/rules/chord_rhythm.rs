@@ -3,8 +3,9 @@
 use super::sources::TEMPERLEY_2001;
 use crate::engine::chord_hooks::{ChordHook, ChordTransitionContext};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
-use crate::pitch::pitch_class;
+use crate::pitch::{Tpc, pitch_class};
 use crate::score::slicing::Slice;
+use crate::theory::chord::{Chord, Quality};
 
 pub const RULES: &[Rule] = &[
     Rule {
@@ -20,13 +21,21 @@ pub const RULES: &[Rule] = &[
     Rule {
         id: "chord.harmonic_variance",
         topic: Topic::Chord,
-        summary: "Prefer roots close to the previous root on the line of fifths.",
-        citations: &[Citation {
-            source: TEMPERLEY_2001,
-            locator: "pp. 152, 157–158 (HPR 3, Harmonic Variance Rule)",
-        }],
+        summary: "Prefer roots close to the previous root on the line of fifths. Optionally (off by \
+                  default), a diminished seventh chord is measured from the root of the dominant \
+                  whose ninth chord it is, a major third below its own root.",
+        citations: &[
+            Citation {
+                source: TEMPERLEY_2001, locator: "pp. 152, 157–158 (HPR 3, Harmonic Variance Rule)"
+            },
+            Citation {
+                source: TEMPERLEY_2001,
+                locator: "pp. 149, 163 (the diminished seventh as a dominant seventh with a flat ninth \
+                          and no root, \"a well-established\" interpretation)",
+            },
+        ],
         default_weight: 0.1875,
-        params: &[MAX_DISTANCE],
+        params: &[MAX_DISTANCE, ROOTLESS_DIMINISHED_SEVENTH],
         hooks: &[Hook::Chord(ChordHook::Transition(harmonic_variance))],
     },
     Rule {
@@ -54,6 +63,14 @@ const MAX_DISTANCE: Param = Param {
     default: 6.0,
     unit: "fifths",
     provenance: "chosen: 4e0fbe2, round 1 (a tritone; Temperley 2001, p. 152, gives no cap); measured: sweeps/round7-constants.json, round 7 (3 / 4 / 9 / 12: tune full -0.02 / +0.02 / -0.02 / -0.02; kept)",
+};
+/// Whether a diminished seventh chord is measured from its dominant root (1) or its own root (0).
+const ROOTLESS_DIMINISHED_SEVENTH: Param = Param {
+    index: 1,
+    name: "rootless_diminished_seventh",
+    default: 0.0,
+    unit: "switch",
+    provenance: "measured: round 21 trial 33bc6de and round 23 (1: tune chord +0.09 [+0.04, +0.14], full +0.06 [-0.01, +0.12], but more diminished sevenths read where analysts hear none than corrected; off), see docs/design/dominant-vii.md",
 };
 /// The most pitch classes a slice may sound for its texture to count as thin.
 const THIN_PITCH_CLASSES: Param = Param {
@@ -85,8 +102,20 @@ fn harmonic_variance(context: &ChordTransitionContext, params: &[f64]) -> f32 {
         return 0.0;
     };
     let cap = MAX_DISTANCE.read(params) as i32;
-    let distance = (previous.chord.root - context.next.root).abs();
+    let rootless = ROOTLESS_DIMINISHED_SEVENTH.read(params) != 0.0;
+    let distance = (variance_root(previous.chord, rootless) - variance_root(context.next, rootless)).abs();
     -(distance.min(cap) as f32) / cap as f32
+}
+
+/// Returns the root from which harmonic variance is measured.
+/// When `rootless` is set, a diminished seventh chord counts as a dominant ninth chord without its root,
+/// which lies a major third (four fifths) below the diminished seventh's own root
+/// (Temperley 2001, pp. 149 and 163, who calls this reading "a well-established one").
+fn variance_root(chord: Chord, rootless: bool) -> Tpc {
+    match chord.quality {
+        Quality::DiminishedSeventh if rootless => chord.root - 4,
+        _ => chord.root,
+    }
 }
 
 fn thin_texture_rhythm(context: &ChordTransitionContext, params: &[f64]) -> f32 {
@@ -114,7 +143,6 @@ mod tests {
     use crate::engine::test_layers::chord_segment;
     use crate::pitch::tpc_from_name;
     use crate::score::slicing::SliceNote;
-    use crate::theory::chord::{Chord, Quality};
 
     /// The major triad on a root.
     fn major(root: &str) -> Chord {
@@ -161,6 +189,12 @@ mod tests {
     #[test]
     fn a_change_on_a_beat_in_a_thin_texture_costs_nothing() {
         assert_eq!(change_on(&["D"], 2), 0.0);
+    }
+
+    #[test]
+    fn a_diminished_seventh_is_measured_from_its_dominant_root() {
+        let seventh = Chord::new(tpc_from_name("B").unwrap(), Quality::DiminishedSeventh);
+        assert_eq!(variance_root(seventh, true), tpc_from_name("G").unwrap());
     }
 
     #[test]
