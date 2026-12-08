@@ -1,6 +1,7 @@
 import type { AnalysisDocument } from "../analysisDocument";
 import type { Analyst, Difference } from "../expertDocument";
 import { segmentAt } from "../listening/listening";
+import { creditWords } from "../wording/creditWords";
 import { readingInKey } from "../wording/readingWords";
 import type { LaneBox } from "./lane";
 
@@ -45,25 +46,28 @@ function longLabel(difference: Difference, kind: DifferenceKind): string {
 
 /** Names the two readings that a difference lies between. */
 function readings(difference: Difference, analyst: Analyst, document: AnalysisDocument): string {
-  const who = analyst.name === "main" ? "The expert" : analyst.name;
+  const who = analyst.name === "main" ? "The expert" : `Analyst ${analyst.name}`;
   const expert = segmentAt(analyst.labels, difference.start);
   const engine = segmentAt(document.segments, difference.start);
-  const theirs = expert ? readingInKey(expert.reading) : "a label";
-  const ours = engine ? readingInKey(engine.reading) : "no reading";
-  return `${who}: ${theirs}. harmo's final reading: ${ours}.`;
+  const theirs = expert ? `reads ${readingInKey(expert.reading)}` : "gives a label";
+  const ours = engine ? `is ${readingInKey(engine.reading)}` : "gives no reading";
+  return `${who} ${theirs}; harmo's final reading ${ours}.`;
 }
 
-/** Says how the measures count a difference. */
+/** Says why a difference counts as it does: what differs, and how the two measures of accuracy count it. */
 function verdict(difference: Difference, kind: DifferenceKind): string {
-  const among = "the expert reading is among harmo's alternatives";
   if (kind === "equivalent")
-    return (
-      `The two are equivalent (${difference.credit}): the full measure counts harmo wrong, full eq counts it right.` +
-      (difference.offered ? ` Besides, ${among}.` : "")
-    );
+    return [
+      `The two count as equivalent: ${creditWords(difference.credit ?? "")}.`,
+      "The strict measure (full) counts harmo wrong here, and the measure that allows such equivalents (full eq) counts it right.",
+      ...(difference.offered
+        ? ["The expert's reading is also among harmo's close alternatives."]
+        : []),
+    ].join(" ");
   const what = difference.key_differs ? "The key differs" : "The Roman numeral differs";
-  const counted = "The full and full eq measures count harmo wrong.";
-  return kind === "alternative"
-    ? `${what}, but ${among}. ${counted}`
-    : `${what}, and the expert reading is not among harmo's alternatives. ${counted}`;
+  const among =
+    kind === "alternative"
+      ? "but the expert's reading is among harmo's close alternatives"
+      : "and the expert's reading is not among harmo's close alternatives";
+  return `${what}, ${among}. Both measures of accuracy (full and full eq) count harmo wrong here.`;
 }

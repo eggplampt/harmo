@@ -1,6 +1,6 @@
 import type { Cadence, CadenceAlternative, CadenceChord, Finding } from "../analysisDocument";
 import { el } from "../dom/element";
-import { cadenceKindWords, cadenceWords } from "../wording/readingWords";
+import { cadenceArrivalWords, cadenceWords } from "../wording/readingWords";
 import { cadenceStatusSentence } from "../wording/statusSentence";
 import type { InspectorContext } from "./inspectorContext";
 import { section } from "./parts";
@@ -17,10 +17,9 @@ const ROLE_WORDS: Record<string, string> = {
 /** Builds the inspector for a cadence: its chords, what each rule found, and how else it may be heard. */
 export function cadenceInspector(context: InspectorContext, index: number): Node[] {
   const cadence = context.document.cadences.top[index]!;
-  const kind = cadenceKindWords(cadence.kind);
   return [
     el("h2", "", cadenceWords(cadence)),
-    el("p", "insp-place", `${capitalize(kind)}, arriving at ${context.place(cadence)}`),
+    el("p", "insp-place", cadenceArrivalWords(cadence.kind, context.place(cadence))),
     el("p", "insp-status", cadenceStatusSentence(cadence)),
     section("Chords", [
       el(
@@ -71,22 +70,20 @@ function alternativesSection(context: InspectorContext, cadence: Cadence): HTMLE
 }
 
 function alternativeEntry(context: InspectorContext, alternative: CadenceAlternative): HTMLElement {
-  const name = alternative.cadence ? cadenceWords(alternative.cadence) : "No cadence";
   const at =
     alternative.time === undefined
       ? ""
       : `, arriving at ${context.place({ time: alternative.time, measure: "" })}`;
+  const name = alternative.cadence
+    ? `${cadenceWords(alternative.cadence)}${at}`
+    : "No cadence here";
   const origin = alternative.within_reading
     ? "The same chords allow this hearing; the rules rank it below."
     : "Another reading of the chords around the arrival implies this.";
   const gap = alternative.score_gap === null ? "" : `${alternative.score_gap.toFixed(1)} behind`;
   return el("div", "alternative", [
-    el("div", "offer static", [el("span", "name", `${name}${at}`), el("span", "value", gap)]),
+    el("div", "offer static", [el("span", "name", name), el("span", "value", gap)]),
     el("p", "insp-note", origin),
     ...alternative.trace.map((finding) => findingEntry(context, finding)),
   ]);
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }

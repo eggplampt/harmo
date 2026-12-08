@@ -2,6 +2,7 @@ import type { TraceEntry } from "../analysisDocument";
 import type { Catalog } from "../catalog";
 import { el } from "../dom/element";
 import { type RuleTotal, hasEffect, traceByRule } from "../traceByRule";
+import { moreRulesWords, silentRulesSentence } from "../wording/countSentences";
 import { divergingBar, section, signed } from "./parts";
 import { ruleDetails, ruleName } from "./ruleDetails";
 
@@ -21,9 +22,7 @@ export function rulesSection(catalog: Catalog, trace: TraceEntry[]): HTMLElement
     [
       ...entries.slice(0, SHOWN_AT_FIRST),
       entries.length > SHOWN_AT_FIRST ? moreRules(entries.slice(SHOWN_AT_FIRST)) : null,
-      silent > 0
-        ? el("p", "insp-note", `${silent} more rules were consulted and did not move the score.`)
-        : null,
+      silent > 0 ? el("p", "insp-note", silentRulesSentence(silent)) : null,
     ],
     note,
   );
@@ -39,8 +38,5 @@ function ruleEntry(catalog: Catalog, total: RuleTotal, largest: number): HTMLEle
 }
 
 function moreRules(entries: HTMLElement[]): HTMLElement {
-  return el("details", "more", [
-    el("summary", "", `${entries.length} more rules with a smaller share`),
-    ...entries,
-  ]);
+  return el("details", "more", [el("summary", "", moreRulesWords(entries.length)), ...entries]);
 }

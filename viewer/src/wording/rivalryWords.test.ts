@@ -1,0 +1,77 @@
+import { expect, test } from "vitest";
+import type { KeyRival, KeyStatus } from "../analysisDocument";
+import { reading } from "../testing/documentBuilders";
+import { sentenceFaults } from "../testing/sentenceFaults";
+import { keyEvidenceNote, keyOpenSentences, keyOpenTitle } from "./rivalryWords";
+
+type Rivalry = KeyRival["rivalry"];
+
+const OPENING =
+  "The music here can be heard as V/V in C or as V in G, which stands 0.3 behind. The two readings have gone separate ways since m. 5.";
+
+const SENTENCES: [Rivalry, string][] = [
+  [
+    "scope",
+    `${OPENING} Both readings hear the same chord and differ over how far the music has gone: one hears a brief turn toward the other key (a tonicization), the other a real change of key (a modulation).`,
+  ],
+  [
+    "common_chord",
+    `${OPENING} Both readings hear the same chord, and it belongs naturally to both keys (a common chord), so it can be heard in either key or as a pivot from one to the other.`,
+  ],
+  [
+    "same_chord",
+    `${OPENING} Both readings hear the same chord, but each relates it to its own key in a different way.`,
+  ],
+  [
+    "different_chord",
+    `${OPENING} The two readings hear different chords here, so they differ over the chord as well as the key.`,
+  ],
+];
+
+const TITLES: [Rivalry, string][] = [
+  ["scope", "Key open: tonicization or modulation"],
+  ["common_chord", "Key open: a chord common to both keys"],
+  ["same_chord", "Key open: the same chord in both keys"],
+  ["different_chord", "Key open: a different chord in each key"],
+];
+
+function rivalOf(rivalry: Rivalry, gap = 0.3): [KeyStatus, KeyRival] {
+  const rival: KeyRival = {
+    key: "G",
+    reading: reading("G", "V"),
+    score_gap: gap,
+    rivalry,
+    parted: 12,
+    parted_measure: "5",
+    evidence: [],
+  };
+  const status = { open: true, leading_key: "C", leading_reading: reading("C", "V/V"), rival };
+  return [status, rival];
+}
+
+test.each(SENTENCES)(
+  "an open key of the %s kind is explained in full sentences",
+  (rivalry, text) => {
+    expect(keyOpenSentences(...rivalOf(rivalry))).toBe(text);
+  },
+);
+
+test.each(SENTENCES)("the sentences on an open key of the %s kind are well formed", (rivalry) => {
+  expect(sentenceFaults(keyOpenSentences(...rivalOf(rivalry)))).toEqual([]);
+});
+
+test.each(TITLES)("an open key of the %s kind has a title that names it", (rivalry, title) => {
+  expect(keyOpenTitle(rivalry)).toBe(title);
+});
+
+test("a rival key level with the leading one is said to be level with it", () => {
+  expect(keyOpenSentences(...rivalOf("same_chord", 0))).toMatch(
+    /^The music here can be heard as V\/V in C or as V in G, which is level with it\. /,
+  );
+});
+
+test("the note on the rules' bars names the key that each direction favours", () => {
+  expect(keyEvidenceNote("C", "G")).toBe(
+    "Rules that favour the reading in C point right; those that favour the reading in G point left.",
+  );
+});

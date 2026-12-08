@@ -5,7 +5,7 @@ import { finalCadenceOf, givenUpAfter } from "../listening/heldCadences";
 import type { Listening } from "../listening/listening";
 import { revisionOf } from "../listening/revision";
 import {
-  cadenceKindWords,
+  cadenceArrivalWords,
   cadenceWords,
   isSameReading,
   readingInKey,
@@ -75,11 +75,7 @@ export function heldCadenceInspector(context: InspectorContext, index: number): 
   const heardFrom = context.place(sliceStart(listening, first));
   return [
     el("h2", "", cadenceWords(cadence)),
-    el(
-      "p",
-      "insp-place",
-      `${cadenceKindWords(cadence.kind)}, arriving at ${context.place(cadence)}`,
-    ),
+    el("p", "insp-place", cadenceArrivalWords(cadence.kind, context.place(cadence))),
     el(
       "p",
       "insp-status",

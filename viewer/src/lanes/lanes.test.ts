@@ -112,7 +112,7 @@ test("a reading that divides the music differently is outside the block and says
     block: undefined,
     strength: "far",
     texture: "dashed",
-    hint: "V in G, 0.5 behind the best reading, heard as one longer chord that takes in this one",
+    hint: "V in G, 0.5 behind the best reading, heard as one longer chord that takes in the best reading's chord",
   });
 });
 

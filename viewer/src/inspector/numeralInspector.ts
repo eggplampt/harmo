@@ -1,10 +1,11 @@
 import type { KeyStatus, PrunedAlternative } from "../analysisDocument";
 import type { Catalog } from "../catalog";
 import { el } from "../dom/element";
-import { detailWords } from "../wording/detailWords";
+import { detailSentence } from "../wording/detailWords";
 import { droppedWords } from "../wording/droppedWords";
 import { readingInKey } from "../wording/readingWords";
-import { rivalryTitle, rivalryWords } from "../wording/rivalryWords";
+import { givenUpSummary } from "../wording/countSentences";
+import { keyEvidenceNote, keyOpenSentences, keyOpenTitle } from "../wording/rivalryWords";
 import { otherReadingSentence, readingStatusSentence } from "../wording/statusSentence";
 import type { InspectorContext } from "./inspectorContext";
 import { chordLine, divergingBar, section } from "./parts";
@@ -31,13 +32,7 @@ export function numeralInspector(
       "insp-status",
       offer ? otherReadingSentence(segment) : readingStatusSentence(context.document, segment),
     ),
-    offer?.detail
-      ? el(
-          "p",
-          "insp-status",
-          `This reading is ${detailWords(offer.detail)}: ${offer.detail.role}.`,
-        )
-      : null,
+    offer?.detail ? el("p", "insp-status", detailSentence(offer.detail)) : null,
     offeredSection(context, span, offerIndex),
     segment.key_status?.open ? keySection(context.catalog, segment.key_status) : null,
     rulesSection(context.catalog, offer?.trace ?? segment.trace),
@@ -65,11 +60,9 @@ function keySection(catalog: Catalog, status: KeyStatus): HTMLElement | null {
         value,
       ]);
     });
-  const sentence = `${readingInKey(status.leading_reading)}, or ${readingInKey(rival.reading)}: ${rival.score_gap.toFixed(1)} apart since m. ${rival.parted_measure}. This is a ${rivalryWords(rival.rivalry)}.`;
-  const note = `Rules that favour the reading in ${status.leading_key} point right, those that favour the reading in ${rival.key} point left.`;
-  return section(`Key reading open: ${rivalryTitle(rival.rivalry)}`, [
-    el("p", "", sentence),
-    el("p", "insp-note", note),
+  return section(keyOpenTitle(rival.rivalry), [
+    el("p", "", keyOpenSentences(status, rival)),
+    el("p", "insp-note", keyEvidenceNote(status.leading_key, rival.key)),
     ...rows,
   ]);
 }
@@ -83,7 +76,7 @@ function droppedSection(alternatives: PrunedAlternative[]): HTMLElement | null {
       left ? ` ${droppedWords(left)}` : "",
     ]);
   });
-  const summary = el("summary", "", `${alternatives.length} readings considered here and given up`);
+  const summary = el("summary", "", givenUpSummary(alternatives.length));
   return section("Other Roman-numeral readings considered", [
     el("details", "more", [summary, el("ul", "dropped", items)]),
   ]);

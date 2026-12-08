@@ -67,7 +67,7 @@ test("a difference whose expert reading is among the alternatives is an alternat
 
 test("the hint of a difference names both readings", () => {
   const box = differenceBox(difference(), expert().analysts[0]!, document);
-  expect(box.hint).toContain("The expert: IV in G. harmo's final reading: V in G.");
+  expect(box.hint).toContain("The expert reads IV in G; harmo's final reading is V in G.");
 });
 
 test("a difference in key says so where there is room", () => {
