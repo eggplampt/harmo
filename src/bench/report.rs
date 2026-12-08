@@ -249,7 +249,7 @@ pub fn print_agreement(sets: &[SetRecord]) {
 }
 
 /// Prints how many of the frames where the analysts disagree under the other equivalences
-/// each practice equivalence explains.
+/// bass practice, level of detail and the cadential six-four each explain.
 fn print_practice(summary: Option<&PracticeSummary>) {
     let Some(summary) = summary else {
         return;

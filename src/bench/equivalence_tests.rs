@@ -441,3 +441,94 @@ fn the_tonic_does_not_count_over_a_chord_before_a_tonic_six_four() {
     let fixture = Fixture::new(&spans, "G", &["C", "E", "G"]);
     assert_eq!(fixture.credit(label(I, "C"), 9, 0), None);
 }
+
+#[test]
+fn the_dominant_does_not_count_against_a_six_four_after_its_chord_in_another_key() {
+    let in_g = |chord: (&str, Quality), bass: &str| in_key("G", None, chord, bass);
+    let d_major = ("D", Quality::Major);
+    let spans = [
+        (in_key("D", None, d_major, "D"), 4),
+        (in_g(("G", Quality::Major), "D"), 4),
+        (in_g(d_major, "D"), 4),
+    ];
+    let fixture = Fixture::new(&spans, "D", &["D", "G", "B"]);
+    assert_eq!(fixture.credit(in_g(d_major, "D"), 5, 0), None);
+}
+
+const II: (&str, Quality) = ("D", Quality::Minor);
+
+/// ii6, a cadential I64 and V over a held G, then I.
+fn cadential_six_four() -> Fixture {
+    let spans = [(label(II, "F"), 4), (label(I, "G"), 4), (label(V, "G"), 4), (label(I, "C"), 4)];
+    Fixture::new(&spans, "G", &["G", "C", "E"])
+}
+
+/// ii6, then V where the engine hears a cadential six-four, then I, over a held G.
+fn dominant_over_six_four() -> Fixture {
+    let spans = [(label(II, "F"), 4), (label(V, "G"), 8), (label(I, "C"), 4)];
+    Fixture::new(&spans, "G", &["G", "C", "E"])
+}
+
+/// The engine's reading: ii6, a cadential I64, V, then I.
+fn six_four_reading() -> [(Label, usize); 4] {
+    [(label(II, "F"), 4), (label(I, "G"), 4), (label(V, "G"), 4), (label(I, "C"), 4)]
+}
+
+#[test]
+fn the_dominant_counts_against_a_cadential_six_four() {
+    assert_eq!(cadential_six_four().credit(label(V, "G"), 5, 0), Some(Credit::SixFour));
+}
+
+#[test]
+fn the_dominant_seventh_counts_against_a_cadential_six_four() {
+    assert_eq!(cadential_six_four().credit(label(V7, "G"), 5, 0), Some(Credit::SixFour));
+}
+
+#[test]
+fn an_inverted_dominant_does_not_count_against_a_cadential_six_four() {
+    assert_eq!(cadential_six_four().credit(label(V, "B"), 5, 0), None);
+}
+
+#[test]
+fn the_tonic_does_not_count_against_a_cadential_six_four() {
+    assert_eq!(cadential_six_four().credit(label(I, "C"), 5, 0), None);
+}
+
+#[test]
+fn the_dominant_does_not_count_against_a_six_four_without_the_dominant_in_the_bass() {
+    let spans = [(label(II, "F"), 4), (label(I, "G"), 4), (label(V, "G"), 4)];
+    let fixture = Fixture::new(&spans, "C", &["G", "C", "E"]);
+    assert_eq!(fixture.credit(label(V, "G"), 5, 0), None);
+}
+
+#[test]
+fn the_dominant_does_not_count_against_a_pedal_six_four() {
+    let spans = [(label(V, "G"), 4), (label(I, "G"), 4), (label(V, "G"), 4)];
+    let fixture = Fixture::new(&spans, "G", &["G", "C", "E"]);
+    assert_eq!(fixture.credit(label(V, "G"), 5, 0), None);
+}
+
+#[test]
+fn the_dominant_does_not_count_against_a_six_four_that_does_not_resolve_to_it() {
+    let spans = [(label(IV, "F"), 4), (label(I, "G"), 4), (label(IV, "A"), 4)];
+    let fixture = Fixture::new(&spans, "G", &["G", "C", "E"]);
+    assert_eq!(fixture.credit(label(V, "G"), 5, 0), None);
+}
+
+#[test]
+fn a_cadential_six_four_counts_against_the_dominant() {
+    assert_eq!(dominant_over_six_four().credit_in(&six_four_reading(), 5), Some(Credit::SixFour));
+}
+
+#[test]
+fn a_cadential_six_four_does_not_count_where_the_expert_resolves_elsewhere() {
+    let spans = [(label(II, "F"), 4), (label(V, "G"), 4), (label(I, "C"), 8)];
+    let fixture = Fixture::new(&spans, "G", &["G", "C", "E"]);
+    assert_eq!(fixture.credit_in(&six_four_reading(), 5), None);
+}
+
+#[test]
+fn a_tonic_six_four_does_not_count_against_the_dominant_without_resolving() {
+    let reading = [(label(II, "F"), 4), (label(I, "G"), 8), (label(I, "C"), 4)];
+    assert_eq!(dominant_over_six_four().credit_in(&reading, 5), None);
+}

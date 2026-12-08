@@ -14,6 +14,7 @@ mod equivalence_bass;
 pub mod equivalence_detail;
 mod equivalence_pedal;
 pub mod equivalence_rules;
+mod equivalence_six_four;
 pub mod frames;
 pub mod groundtruth;
 mod groundtruth_fragments;

@@ -8,6 +8,7 @@
 //! differing in this way.
 
 use super::equivalence_rules::{is_same_but_inversion, is_tonic_six_four};
+use super::equivalence_six_four::cadential_resolutions;
 use super::frames::LabelRuns;
 use crate::theory::label::Label;
 
@@ -24,8 +25,9 @@ pub struct Embellishment {
 /// Reports whether `inner` embellishes the chord that `before` and `after` both state:
 /// they name the same chord in any inversion and `inner` names another.
 /// A tonic chord between two chords on the dominant is left out:
-/// a tonic six-four there may be a cadential six-four (Kostka, Payne and Almén 2023, p. 135),
-/// and reading it as the dominant is a different reading, as with the pedal six-four V–(I64)–V;
+/// a tonic six-four counts against the dominant only as a cadential six-four
+/// (Kostka, Payne and Almén 2023, p. 135), which a six-four after V is not,
+/// as with the pedal six-four V–(I64)–V;
 /// analysts also write that six-four as a root-position tonic over the held dominant.
 /// So is a chord followed by a tonic six-four, as in I–ii6–I64: there the six-four may be cadential
 /// and the chord before it a pre-dominant rather than an embellishment of the tonic.
@@ -56,18 +58,26 @@ fn embellishment(labels: &[Option<Label>], runs: &LabelRuns, index: usize) -> Op
 }
 
 /// A sequence of labels judged against an expert's, such as the engine's top reading
-/// or another analyst's labels, with its embellishing runs found once.
+/// or another analyst's labels, with its embellishing runs and cadential six-fours found once.
 pub struct JudgedReading<'a> {
     pub labels: &'a [Option<Label>],
     runs: LabelRuns,
     embellishments: Vec<Option<Embellishment>>,
+    resolutions: Vec<Option<usize>>,
 }
 
 impl JudgedReading<'_> {
     pub fn new(labels: &[Option<Label>]) -> JudgedReading<'_> {
         let runs = LabelRuns::new(labels);
         let embellishments = embellishments(labels, &runs);
-        JudgedReading { labels, runs, embellishments }
+        let resolutions = cadential_resolutions(labels, &runs);
+        JudgedReading { labels, runs, embellishments, resolutions }
+    }
+
+    /// Returns the frame where the cadential six-four that the frame lies in resolves to the dominant,
+    /// if the frame lies in one.
+    pub fn cadential_resolution_at(&self, frame: usize) -> Option<usize> {
+        self.resolutions[self.runs.of[frame] as usize]
     }
 
     /// Returns the embellishing run that the frame lies in, if it lasts at most `limit` frames.

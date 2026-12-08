@@ -84,8 +84,8 @@ fn pedal(labels: &[Option<Label>], bass: u8) -> Option<Pedal> {
 /// Kostka, Payne and Almén (2023, ch. 9, pp. 139–140) call such a chord a pedal six-four,
 /// which elaborates the chord around it and is written in parentheses. Their other pedal six-four,
 /// V–(I64)–V, is left out,
-/// because a tonic six-four over the dominant may also be a cadential six-four,
-/// and reading that as V is a different reading rather than a matter of notation.
+/// because a tonic six-four over the dominant counts against V only as a cadential six-four,
+/// which a six-four after V is not.
 fn is_six_four_split(chords: &[Label], bass: u8) -> bool {
     let [first, inner @ .., last] = chords else { return false };
     let is_pedal_six_four = |label: &Label| {

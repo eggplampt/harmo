@@ -12,6 +12,7 @@ use super::equivalence_rules::{
     is_applied_in_other_key, is_leading_tone_chord_of_either_mode, is_rootless_dominant,
     is_same_but_inversion, is_triad_and_its_seventh,
 };
+use super::equivalence_six_four::{cadential_resolutions, is_dominant_of, is_over_dominant};
 use super::frames::LabelRuns;
 use super::metrics::is_rn_match;
 use crate::pitch::pitch_class;
@@ -52,13 +53,17 @@ pub enum Credit {
     /// A brief chord between two statements of another, labelled by one reading
     /// and left inside the chord it embellishes by the other (Burstein and Straus 2016, p. 331).
     Detail,
+    /// A cadential six-four, over the dominant in the bass and resolving to the dominant over the same bass,
+    /// labelled as the tonic six-four by one reading and as the dominant by the other
+    /// (Kostka, Payne and Almén 2023, p. 135; Caplin, Cadence, pp. 23, 59).
+    SixFour,
     /// The expert's label, or an equivalent of it, a little earlier or later.
     /// No source gives the tolerance; it is a measurement convention.
     Timing,
 }
 
 /// The equivalences that credit a frame the exact measure does not, in the order they are tried.
-pub const EQUIVALENCES: [Credit; 8] = [
+pub const EQUIVALENCES: [Credit; 9] = [
     Credit::Seventh,
     Credit::Inversion,
     Credit::Applied,
@@ -66,12 +71,14 @@ pub const EQUIVALENCES: [Credit; 8] = [
     Credit::Pedal,
     Credit::Bass,
     Credit::Detail,
+    Credit::SixFour,
     Credit::Timing,
 ];
 
-/// The equivalences that record how analysts practise rather than how they write a label:
-/// how much detail they label and which note they take as the bass.
-pub const PRACTICE_EQUIVALENCES: [Credit; 2] = [Credit::Bass, Credit::Detail];
+/// The equivalences whose share of the analysts' own disagreement is reported:
+/// how much detail they label, which note they take as the bass,
+/// and whether they write a cadential six-four as the tonic six-four or as the dominant.
+pub const EXPLAINED_EQUIVALENCES: [Credit; 3] = [Credit::Bass, Credit::Detail, Credit::SixFour];
 
 impl Credit {
     pub fn name(self) -> &'static str {
@@ -84,6 +91,7 @@ impl Credit {
             Credit::Pedal => "pedal",
             Credit::Bass => "bass",
             Credit::Detail => "detail",
+            Credit::SixFour => "six-four",
             Credit::Timing => "timing",
         }
     }
@@ -182,6 +190,8 @@ pub struct ExpertEquivalents {
     basses: Vec<Option<TwoBasses>>,
     /// For each run, the chords around it, where it embellishes the chord they state.
     embellishments: Vec<Option<Embellishment>>,
+    /// For each run, the frame where it resolves to the dominant, where it is a cadential six-four.
+    resolutions: Vec<Option<usize>>,
 }
 
 impl ExpertEquivalents {
@@ -202,6 +212,7 @@ impl ExpertEquivalents {
             pedals,
             basses: runs.spans.iter().map(two_basses).collect(),
             embellishments: embellishments(labels, &runs),
+            resolutions: cadential_resolutions(labels, &runs),
             runs,
         }
     }
@@ -243,7 +254,25 @@ impl ExpertView<'_> {
     pub fn credit_in(&self, reading: &JudgedReading, frame: usize) -> Option<Credit> {
         let label = reading.labels.get(frame).copied().flatten()?;
         let credit = self.credit(&label, frame);
-        credit.or_else(|| self.is_finer_detail(reading, frame).then_some(Credit::Detail))
+        credit
+            .or_else(|| self.is_finer_detail(reading, frame).then_some(Credit::Detail))
+            .or_else(|| self.is_cadential_six_four(reading, frame).then_some(Credit::SixFour))
+    }
+
+    /// Reports whether the reading labels a cadential six-four at the frame
+    /// where the expert labels the dominant it resolves to, both at the frame and at the resolution.
+    fn is_cadential_six_four(&self, reading: &JudgedReading, frame: usize) -> bool {
+        let (Some(six_four), Some(resolution)) =
+            (reading.labels[frame], reading.cadential_resolution_at(frame))
+        else {
+            return false;
+        };
+        let is_dominant =
+            |at: usize| self.labels.get(at).copied().flatten().is_some_and(|l| is_dominant_of(&l, &six_four));
+        self.applies(Credit::SixFour)
+            && is_dominant(frame)
+            && is_dominant(resolution)
+            && is_over_dominant(&six_four, &self.sounds.lowest, frame, resolution)
     }
 
     /// Reports whether the reading labels a brief chord at the frame
@@ -283,7 +312,13 @@ impl ExpertView<'_> {
         let pedal = || equivalents.pedals.get(equivalents.pedal_of[expert] as usize);
         let embellishment =
             || equivalents.embellishments[run].filter(|e| e.end - e.start <= self.judging.detail_frames);
-        let tests: [(Credit, &dyn Fn() -> bool); 7] = [
+        let is_cadential = || {
+            let resolution = equivalents.resolutions[run];
+            resolution.is_some_and(|r| {
+                is_dominant_of(label, &truth) && is_over_dominant(&truth, &self.sounds.lowest, heard, r)
+            })
+        };
+        let tests: [(Credit, &dyn Fn() -> bool); 8] = [
             (Credit::Seventh, &|| is_partner(&equivalents.partners[run]) || has_partial_seventh()),
             (Credit::Inversion, &|| is_partner(&equivalents.inversions[run])),
             (Credit::Applied, &|| {
@@ -295,6 +330,7 @@ impl ExpertView<'_> {
             (Credit::Detail, &|| {
                 embellishment().is_some_and(|e| e.around.iter().any(|a| is_rn_match(label, a)))
             }),
+            (Credit::SixFour, &is_cadential),
         ];
         tests.into_iter().find(|&(credit, test)| self.applies(credit) && test()).map(|(credit, _)| credit)
     }

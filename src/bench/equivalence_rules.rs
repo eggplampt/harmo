@@ -1,7 +1,7 @@
 //! The tests that decide whether two Roman numeral labels are notational equivalents.
 //!
 //! Each test compares the engine's label with one expert label.
-//! None of them credits a genuinely different reading, such as a cadential six-four read as V,
+//! None of them credits a genuinely different reading, such as a pedal six-four read as V,
 //! or a relative or parallel key.
 
 use crate::pitch::pitch_class;
