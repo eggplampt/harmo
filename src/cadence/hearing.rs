@@ -3,7 +3,7 @@
 
 use super::detector::{Moment, judge};
 use super::judgment::Judgment;
-use super::reader::{GOAL_BARS, arrivals_in, judgments_in};
+use super::reader::{GOAL_BARS, arrivals_in, judgments_in, prolongs_own_dominant};
 use super::rules::{AUTHENTIC_ARRIVAL, GOAL_OF_PASSAGE};
 use super::trace::{Finding, describe};
 use crate::bench::runner::lagged_slice;
@@ -81,7 +81,7 @@ fn recent_segments(
         let segment = analysis.layers.segment(last);
         before_window += usize::from(slices[segment.heard.start as usize].measure < window);
         segments.push(segment);
-        if before_window == 3 {
+        if before_window >= 3 && !prolongs_own_dominant(&segment) {
             break;
         }
     }

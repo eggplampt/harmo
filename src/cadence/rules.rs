@@ -269,6 +269,28 @@ pub const RESTATED_BEGINNING: CadenceRule = CadenceRule {
     ],
 };
 
+pub const STANDING_ON_DOMINANT: CadenceRule = CadenceRule {
+    id: "cadence.standing_on_dominant",
+    summary: "After a half cadence, while the music only prolongs its dominant, with the dominant in any \
+              position or chords standing over it in the bass, the passage is a standing on the dominant, \
+              which follows the cadence and closes nothing: a return of the dominant there is no new half \
+              cadence, and the tonic or submediant that the dominant then goes to makes no authentic or \
+              deceptive cadence, since the dominant that ended the half cadence cannot become the \
+              penultimate chord of another. A chord that leaves the dominant ends the standing, so a \
+              cadential progression that follows may close a cadence. The half cadence must have been \
+              heard by the time the later chord arrives, and only the chords before that chord are read.",
+    citations: &[
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 38 (following a half cadence, a standing on the dominant prolongs dominant harmony and is postcadential, not cadential, in function)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 52 (a dominant that was the final harmony of a half cadence and prolonged in a standing on the dominant does not become the penultimate harmony of an authentic cadence when it resolves; a standing on the dominant normally progresses to a tonic that begins a new formal process)",
+        },
+    ],
+};
+
 pub const GOAL_OF_PASSAGE: CadenceRule = CadenceRule {
     id: "cadence.goal_of_passage",
     summary: "A cadence is the goal of a passage of some length, so none is heard in the first two bars \
@@ -306,5 +328,6 @@ pub const CADENCE_RULES: &[CadenceRule] = &[
     HALF_ARRIVAL,
     ARRIVAL_METER,
     RESTATED_BEGINNING,
+    STANDING_ON_DOMINANT,
     GOAL_OF_PASSAGE,
 ];
