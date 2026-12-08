@@ -326,6 +326,11 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let key_status = key_status_frames(&analysis, piece, top.len(), config);
     let sources =
         StabilitySources { expert: &piece.analyses[0].1, now: &now, top: &top, key_status: &key_status };
+    let committed_key = committed_key_counts(&analysis, piece, &now, config);
+    let stability = Stability {
+        committed_key: committed_key.committed[0],
+        ..stability(&analysis, piece, &sources, config)
+    };
     let (cadences, phrases, closure) = match config.measure_cadences {
         true => piece_cadences(&analysis, piece, config),
         false => (None, None, None),
@@ -339,9 +344,9 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         agreement,
         offer_delays,
         revision_window: revision_window(&analysis, &piece.slices),
-        stability: stability(&analysis, piece, &sources, config),
+        stability,
         key_status: piece_key_status(piece, &now, &key_status, config.interpretive_margin),
-        committed_key: committed_key_counts(&analysis, piece, &now, config),
+        committed_key,
         calibration: config.measure_calibration.then(|| calibration(&analysis, piece, config)),
         interpretive_spans: config
             .measure_calibration

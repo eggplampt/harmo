@@ -11,9 +11,10 @@ use super::stability_kinds::{is_change, undone_changes};
 use crate::engine::search::Analysis;
 use crate::theory::key::Key;
 use crate::theory::label::Label;
+use serde::{Deserialize, Serialize};
 
 /// The counts of one source of keys at the time over the frames the main expert labels.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct KeyAtTime {
     /// The frames with a key at the time.
     pub frames: u64,
@@ -27,7 +28,7 @@ pub struct KeyAtTime {
 }
 
 impl KeyAtTime {
-    fn merge(&mut self, other: &KeyAtTime) {
+    pub fn merge(&mut self, other: &KeyAtTime) {
         self.frames += other.frames;
         self.right += other.right;
         self.credited += other.credited;

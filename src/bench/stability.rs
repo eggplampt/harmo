@@ -5,6 +5,7 @@
 //! between two consecutive such frames that both have a value and differ.
 //! A chord is its root, quality and inversion, whatever the key.
 
+use super::committed_key_counts::KeyAtTime;
 use super::key_status::KeyStatus;
 use super::key_status_counts::settled_key_changes;
 use super::layer_offers::ChordName;
@@ -39,6 +40,10 @@ pub struct Stability {
     /// at the interpretive margin, passing over open frames (see `key_status`).
     #[serde(default)]
     pub settled_key: u64,
+    /// The committed key at the time, its key held by the best hypothesis and changed only on a lead
+    /// beyond the interpretive margin (see `committed_key`). Set by the runner.
+    #[serde(default)]
+    pub committed_key: KeyAtTime,
 }
 
 /// The frame labels of each source of one piece.
@@ -61,6 +66,7 @@ impl Stability {
         }
         self.now_key.merge(&other.now_key);
         self.settled_key += other.settled_key;
+        self.committed_key.merge(&other.committed_key);
     }
 }
 
@@ -86,6 +92,7 @@ pub fn stability(
             sources.key_status,
             config.interpretive_margin,
         ),
+        committed_key: KeyAtTime::default(),
     }
 }
 

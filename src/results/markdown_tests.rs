@@ -77,6 +77,7 @@ fn stability() -> Stability {
         top: Changes { key: 1, chord: 5 },
         now_key: NowKeyChanges { within_hypothesis: 1, undone: 2 },
         settled_key: 1,
+        committed_key: Default::default(),
     }
 }
 
