@@ -147,6 +147,21 @@ KEY_CORRECTIONS = {
     # The Allegretto quasi Allegro at m45 is in B-flat major (I is B-flat-D-F, IV E-flat-G-B-flat), while the
     # labels keep the B-flat minor of La Malinconia until F major at m62.
     ("quartets-beethoven-ludwig-van-op018-no6-4", "main"): [("m45 I b1.33 I64", "m45 Bb: I b1.33 I64")],
+    # Round 24, the lowest-fitting analysis of tune-abc_dcml. In both endings of mm. 116-121 each chord of the
+    # descending sixths enters on the upbeat (b2.33) and is held over the next downbeat: G3-B3-E4 sounds on the
+    # downbeats of m117 and F#3-A3-D4 on that of m118, so I6 and viio6 belong on the upbeats, as the analysis
+    # places ii6 in m116 (mm. 117-118 0.17 and 0.25 -> 0.67). The second ending leaves out m116's ii6 and the
+    # labels of mm. 120-121, which continue the sequence that the analysis labels from m122: A-C-F# over A
+    # (viio6/IV) and G-B-E over G (ii6). m149 b2 and m150 sound C-E-G over E, VI6 of E minor, not bIII6
+    # (G-flat-B-flat-D-flat; 0.00 -> 0.88).
+    ("quartets-beethoven-ludwig-van-op018-no3-4", "main"): [
+        ("m117a I6", "m117a b2.33 I6"),
+        ("m118a viio6", "m118a b2.33 viio6"),
+        ("m114b V65", "m114b V65\nm116b b2.33 ii6"),
+        ("m117b I6", "m117b b2.33 I6"),
+        ("m118b viio6", "m118b b2.33 viio6\nm120b viio6/IV\nm121b ii6"),
+        ("m149 i b2 bIII6", "m149 i b2 VI6"),
+    ],
     # The pivot at m10 writes "d:" for D major: the chorale is in D, and mm. 11-16 use I, IV and vi of D
     # (D-F#-A, G-B-D, B-D-F#).
     ("early-choral-bach-johann-sebastian-chorales-135", "main"): [("b4 IV6 d: V6", "b4 IV6 D: V6")],
@@ -172,6 +187,77 @@ KEY_CORRECTIONS = {
     ("early-choral-bach-johann-sebastian-chorales-344", "main"): [
         ("Time Signature: 12/8", "Time Signature: 4/4"),
         ("Time Signature: 9/8", "Time Signature: 3/4"),
+    ],
+    # The analysis notes an "unusual quarter-note-based rhythm": it counts the score's eighth notes as its beats,
+    # so each of its bars is half a bar of the score, and its 36 bars run past the score's 17. Matched against
+    # the notes chord by chord, its m(n) begins at score beat 2n - 1 for n up to 16 (I at m16 ends the repeated
+    # Stollen in score m8), and the pickup it writes at m17 b3 is score m8 b4, so from m17 on its m(n) begins at
+    # score beat 2n - 3. Its labels are rewritten in the score's bars, with the same figures and keys.
+    # The labelfit candidate, mm. 8-17 seven bars earlier, only shadows this. Chord-tone fit 0.53 -> 0.93.
+    ("early-choral-bach-johann-sebastian-chorales-179", "main"): [
+        (
+            "\n".join(
+                [
+                    "m1 Eb: I ",
+                    "m2 b2 I6 b3 V b4 V2",
+                    "m3 I6 b3 V6 Bb: I6 ",
+                    "m4 ii6/5 b2 ii7 b3 V",
+                    "m5 I || ",
+                    "m6 b3 Eb: V b4 V2",
+                    "m7 I6 ",
+                    "m8 I",
+                    "m9 V6 Bb: I6 b3 V6/5 ",
+                    "m10 I b3 V",
+                    "m11 I ||",
+                    "m12 b3 Eb: I b4 V2/IV",
+                    "m13 IV6 b3 I b4 V7/IV ",
+                    "m14 IV b3 vi",
+                    "m15 ii7 b3 V7 ",
+                    "m16 I :||",
+                    "m17 b3 V6",
+                    "m18 I b3 ii b4 viio6 ",
+                    "m19 I6 b3 V b4 V7",
+                    "m20 vi || ",
+                    "m21 b3 iii",
+                    "m22 V6 b3 V b4 V7 ",
+                    "m23 I b2 vi b3 ii6/5 b4 V",
+                    "m24 I ||",
+                    "m25 b3 V b4 V2",
+                    "m26 I6 b3 ii7 b4 viio6 ",
+                    "m27 I ||",
+                    "m28 b3 I",
+                    "m29 IV6/5/vi b3 viio/vi",
+                    "m30 vi || b3 vi",
+                    "m31 I6 b3 V b4 V7 ",
+                    "m32 vi || b3 I",
+                    "m33 I6 b4 I",
+                    "m34 IV b3 vi",
+                    "m35 ii7 b3 V7 ",
+                    "m36 I ||",
+                ]
+            ),
+            "\n".join(
+                [
+                    "m1 Eb: I b3.5 I6 b4 V b4.5 V2",
+                    "m2 I6 b2 V6 Bb: I6 b3 ii6/5 b3.5 ii7 b4 V",
+                    "m3 I || b4 Eb: V b4.5 V2",
+                    "m4 I6 b3 I",
+                    "m5 V6 Bb: I6 b2 V6/5 b3 I b4 V",
+                    "m6 I || b4 Eb: I b4.5 V2/IV",
+                    "m7 IV6 b2 I b2.5 V7/IV b3 IV b4 vi",
+                    "m8 ii7 b2 V7 b3 I b4 V6",
+                    "m9 I b2 ii b2.5 viio6 b3 I6 b4 V b4.5 V7",
+                    "m10 vi || b4 iii",
+                    "m11 V6 b2 V b2.5 V7 b3 I b3.5 vi b4 ii6/5 b4.5 V",
+                    "m12 I || b4 V b4.5 V2",
+                    "m13 I6 b2 ii7 b2.5 viio6 b3 I || b4 I",
+                    "m14 IV6/5/vi b2 viio/vi b3 vi || b4 vi",
+                    "m15 I6 b2 V b2.5 V7 b3 vi || b4 I",
+                    "m16 I6 b2.5 I b3 IV b4 vi",
+                    "m17 ii7 b2 V7 b3 I ||",
+                ]
+            ),
+        )
     ],
     # The BCMH analyses below leave out a change of key, or name the wrong one, where the main analysis and the
     # notes agree on the key that the figures are written in.
@@ -345,6 +431,27 @@ KEY_CORRECTIONS = {
         ),
         ("m89 I\nm90 b3 iv64\nm91 I b3 iv64\nm92 = m91", "m101 I\nm102 b3 iv64\nm103 I b3 iv64\nm104 = m103"),
         ("m93 = m91\nm94 I\nm95 iv\nm96 I", "m105 = m103\nm106 I\nm107 iv\nm108 I"),
+    ],
+    # The same slip in No. 2 (round 24, the lowest-fitting analysis of tune-early_choral): score mm. 39-49
+    # repeat mm. 28-38 note for note, the analysis leaves them out, and from m39 on its labels sit eleven bars
+    # early (its m39-49 are the chords of score mm. 50-60, ending on the held D-major chord of m60).
+    # The cadence of m28 is written out with its key, which a copied bar does not carry.
+    ("early-choral-monteverdi-claudio-madrigals-book-4-02", "main"): [
+        (
+            "m39 A: IV b2 I6 b3 V\nm40 I ||\nm41 d: V b3 i b4 V b4.5 i\nm42 VII b2.5 i b3 VII b3.5 III b4 ii\n"
+            "m43 b1.5 III b2 ii b2.5 v b3 IV\nm44 VII b3 viio6/IV b4 IV6\nm45 a: i6 b2 ii6 b3 V b4 i64\n"
+            "m46 V b3 i b4 d: III\nm47 I b2 VII6 b3 I6 b4 ii6\nm48 v b3 V\nm49 I",
+            "m39 C: V b3 I ||\nm40-49 = m29-38\nm50 A: IV b2 I6 b3 V\nm51 I ||\n"
+            "m52 d: V b3 i b4 V b4.5 i\nm53 VII b2.5 i b3 VII b3.5 III b4 ii\n"
+            "m54 b1.5 III b2 ii b2.5 v b3 IV\nm55 VII b3 viio6/IV b4 IV6\nm56 a: i6 b2 ii6 b3 V b4 i64\n"
+            "m57 V b3 i b4 d: III\nm58 I b2 VII6 b3 I6 b4 ii6\nm59 v b3 V\nm60 I",
+        ),
+    ],
+    # "m35-59=m6-30" copies m23 onto m52, but the second verse compresses that bar: A#-C#-F# sounds on beat 1,
+    # F#-A# on beat 1.5 and G#-B-E on beat 2, half a beat to a beat before m23's (chord-tone fit of m52 0.35 as
+    # copied). Round 24, the lowest-fitting analysis of tune-wir.
+    ("openscore-liedercorpus-wolf-hugo-eichendorff-lieder-08-nachtzauber", "main"): [
+        ("m35-59=m6-30", "m35-51=m6-22\nm52 B: V6 b1.5 V b2 iv\nm53-59=m24-30")
     ],
     # TAVERN analyses converted to RomanText lose some labels, leaving a blank line or no line for the measure,
     # so the previous chord runs on over a chord that contradicts it; the lost labels are often cadential
@@ -931,6 +1038,11 @@ INVERSION_CORRECTIONS = {
         ("m39 I b3 V7", "m39 I b3 V65"),
         ("m59 V65/IV b3 IV6", "m59 V42/IV b3 IV6"),
         ("m65 I6 b3 V7", "m65 I6 b3 V65"),
+        # Round 24, the lowest-fitting analysis of tune-bps. m85 b1.5 sounds F#1-F#2 under A4-C5-E-flat5, the
+        # viio7/V of the DCML table, not B-D-F-A-flat (0.00 -> 1.00). m133 arpeggiates B-D-F-A-flat after m132's
+        # F#-A-C-E-flat, but the analysis goes from m132 to m134, so viio7/V ran on over it (0.00 -> 1.00).
+        ("m85 b1.5 viio7", "m85 b1.5 viio7/V"),
+        ("m134 V", "m133 viio7\nm134 V"),
     ],
     # m49: A3-C#4-F#4, then G#3-D#4 (B# only in the right hand). m59: A2-E3-A3. mm. 99-100: the bass descends
     # D#3, D3, C#3, B2 under viiø7/V, V7, I6 and V7.
