@@ -55,3 +55,18 @@ Of the nine places of "other, chord differs", four are wrong, one defensible and
 - The rule charges a fixed amount when the area is left, whatever its length, so a long area without a tonic costs no more than a short one.
 
 The other cause, chords and keys read from a single line or a unison, is a fault of the chord layer and is better addressed there.
+
+## A tonic six-four gives no footing
+
+**The change.** `key.absent_tonic` counts a tonic chord as the area's footing only in root position or first inversion, not as a six-four, so that its test agrees with the split's.
+
+**Targeted before benching:** the error part of "key with no footing" on `tune`, 4,041 frames (0.30%) on the baseline of `round24` at 0820217. The areas whose only tonic is a six-four hold about 1.2% of the frames, with the key wrong in about 0.54 points and error in about 0.13, so about 1,700 error frames are at stake. The other key kinds serve as guards.
+
+**Rejected.** On `tune`, against the same baseline:
+- **The targeted kind falls, but the error only moves.** The error part of "key with no footing" falls from 4,041 to 3,356 frames and parallel mode's from 7,337 to 7,165, but "other, chord differs" rises from 40,391 to 41,469, so the error part of the key group grows by 221 frames. The areas without a tonic fall from 249 to 188, and the key is right in fewer of those that remain (41.6% against 45.1%). Charging the six-four areas drives the reading into other keys that are no better, often with another chord.
+- **Accuracy:** full +0.01 [−0.06, +0.12], full eq −0.02 [−0.07, +0.03], key eq −0.02 [−0.08, +0.04], chord −0.02 [−0.04, −0.00]; key now −0.05 [−0.10, −0.01] and full now −0.04 [−0.07, −0.01] fall. No gain.
+- **No corpus harmed:** fails. Full on the When in Rome pieces (`tune-wir`) falls by 0.08 [−0.17, −0.00].
+- **Coverage** at equal n, both offered: key −0.27 [−0.71, +0.00], full −0.06 [−0.18, +0.02], chord +0.01 [−0.05, +0.08].
+- **Stability:** the share of open frames falls by 0.18 points [−0.25, −0.10]; settled key changes per bar do not change.
+
+A tonic six-four in a new key is, more often than the split assumed, the start of a real arrival there, so the rule is better left counting it. The code was left as it was.
