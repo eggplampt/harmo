@@ -72,10 +72,15 @@ pub const MELODIC_CLOSURE: CadenceRule = CadenceRule {
     id: "cadence.melodic_closure",
     summary: "An authentic cadence is perfect when the highest note sounding as the tonic arrives is the \
               tonic degree, and imperfect otherwise. The first pitch of the upper voice over the final \
-              harmony decides, or, when the upper voices arrive as suspensions over the tonic bass, the \
-              pitch on which they resolve.",
+              harmony decides when it belongs to the tonic triad. When it does not, as with an appoggiatura \
+              or suspension in the melody, or when the upper voices arrive as suspensions over the tonic \
+              bass, the pitch on which they resolve within what the listener has heard ahead decides.",
     citations: &[
         Citation { source: CAPLIN_2024, locator: "p. 56 (the PAC is complete when the soprano reaches 1̂)" },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 31 (melodic closure frequently occurs somewhat after the final cadential harmony appears, usually as a result of suspension resolutions)",
+        },
         Citation {
             source: CAPLIN_2024,
             locator: "p. 82 (the IAC fails to conclude on the tonic degree in the soprano)",
@@ -148,7 +153,12 @@ pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
               tonic, and a seventh added after the dominant arrives does not undo a half cadence. So when \
               a root-position dominant triad, arriving as this rule asks, goes on to an authentic \
               cadence, with or without a seventh added on the way, the half cadence on that triad is held \
-              as an alternative of the same reading, ranked below the authentic cadence.",
+              as an alternative of the same reading, ranked below the authentic cadence. A tonic that \
+              arrives on a weaker beat than the dominant, and not on a strong beat, cannot be the last \
+              chord of a cadence, so it begins the next group and leaves the half cadence standing, unless \
+              the dominant came straight from the root-position tonic, which it then only prolongs as a \
+              neighbor. A half cadence arrives where the dominant first sounds, so a dominant that the \
+              chord before it already sounds, in any position, makes none.",
     citations: &[
         Citation {
             source: CAPLIN_2024,
@@ -165,6 +175,18 @@ pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 147 (the half cadence ends with a V chord)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 149 (the last chord of a cadence usually falls on a stronger beat than the chord before it)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 24 (in I–V–I the root-position dominant may be a neighboring harmony to the prolonged tonic)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 31 (the cadential arrival is where the final harmony of the cadential progression first appears)",
         },
     ],
 };
@@ -196,7 +218,10 @@ pub const GOAL_OF_PASSAGE: CadenceRule = CadenceRule {
     id: "cadence.goal_of_passage",
     summary: "A cadence is the goal of a passage of some length, so none is heard in the first two bars \
               of a piece or within two bars of the last cadence heard. Dominant–tonic progressions that \
-              follow a cadence at once prolong its tonic as codettas.",
+              follow a cadence at once prolong its tonic as codettas. But where an imperfect authentic or \
+              deceptive cadence is followed within those bars by one that closes more fully (a perfect \
+              authentic cadence, or an authentic cadence after a deceptive one), the passage reaches its \
+              goal only with the later cadence, which replaces the earlier one.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -205,6 +230,11 @@ pub const GOAL_OF_PASSAGE: CadenceRule = CadenceRule {
         Citation {
             source: CAPLIN_2024,
             locator: "p. 38 (after an authentic cadence, codettas prolong its tonic)",
+        },
+        Citation { source: CAPLIN_2024, locator: "p. 93 (an IAC is followed by a more conclusive PAC)" },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 36 (a close first denied by a deceptive cadence is then realized by a PAC)",
         },
     ],
 };

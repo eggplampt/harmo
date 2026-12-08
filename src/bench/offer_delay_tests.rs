@@ -28,6 +28,7 @@ fn piece(labels: impl Fn(&Analysis, &BenchPiece) -> Vec<Option<Label>>) -> (Anal
         equivalents: vec![],
         cadence_labels: None,
         phrase_ends: None,
+        second_phrase_ends: None,
         melody: vec![],
         surface: vec![None; frames],
     };

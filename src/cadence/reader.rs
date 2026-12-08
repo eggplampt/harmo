@@ -1,8 +1,8 @@
 //! Applies the cadence detector to the key layer's readings: those held at each moment, and the top reading.
 
-use super::Cadence;
 use super::detector::{Moment, detect};
 use super::judgment::Judgment;
+use super::{Cadence, CadenceKind};
 use crate::bench::runner::lagged_slice;
 use crate::engine::model::{KeyHypothesisId, KeySegment};
 use crate::engine::path::{best_segments, segments_of};
@@ -92,30 +92,41 @@ fn recent_segments(analysis: &Analysis, last: KeyHypothesisId, at: usize) -> Vec
 /// Keeps the cadences that are goals of passages (`cadence.goal_of_passage`): none within the first
 /// bars of the piece or within as many bars of the last cadence kept.
 fn goals_of_passages(judgments: impl Iterator<Item = Judgment>, slices: &[Slice]) -> Vec<Judgment> {
-    kept_goals(judgments, |judgment| judgment.cadence().slice, slices)
+    kept_goals(judgments, |judgment| (judgment.cadence().slice, judgment.kind), slices)
 }
 
-/// Keeps the cadences that `goals_of_passages` keeps, given the slice on which each arrives.
+/// Keeps the cadences that `goals_of_passages` keeps, given the slice on which each arrives and its type.
+/// A cadence within the bars of the last one kept replaces it when it closes more strongly, since the
+/// passage then reaches its goal only with the later cadence.
 fn kept_goals<T>(
     cadences: impl Iterator<Item = T>,
-    arrival: impl Fn(&T) -> usize,
+    arrival: impl Fn(&T) -> (usize, CadenceKind),
     slices: &[Slice],
 ) -> Vec<T> {
     let mut kept: Vec<T> = Vec::new();
     for cadence in cadences {
-        let measure = slices[arrival(&cadence)].measure;
-        let since = kept.last().map_or(measure, |last| measure - slices[arrival(last)].measure);
+        let (slice, kind) = arrival(&cadence);
+        let measure = slices[slice].measure;
+        let since = kept.last().map_or(measure, |last| measure - slices[arrival(last).0].measure);
         if since >= GOAL_BARS {
             kept.push(cadence);
+        } else if kept.last().is_some_and(|last| supersedes(kind, arrival(last).1)) {
+            *kept.last_mut().unwrap() = cadence;
         }
     }
     kept
 }
 
+/// How strongly a cadence closes: a perfect authentic cadence most, then an imperfect one, then a half
+/// or deceptive cadence, which leave the passage open.
+fn supersedes(later: CadenceKind, earlier: CadenceKind) -> bool {
+    use CadenceKind::*;
+    matches!((earlier, later), (Iac, Pac) | (Deceptive, Pac) | (Deceptive, Iac))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::cadence::CadenceKind;
     use crate::theory::key::{Key, Mode};
 
     fn slice_in(measure: usize) -> Slice {
@@ -130,12 +141,30 @@ mod tests {
         }
     }
 
-    /// Returns the measures of the cadences kept from cadences arriving in the given measures.
+    /// Returns the measures of the cadences kept from perfect authentic cadences arriving in the given measures.
     fn kept_in(measures: &[usize]) -> Vec<usize> {
+        let kinds: Vec<(usize, CadenceKind)> = measures.iter().map(|&m| (m, CadenceKind::Pac)).collect();
+        kept_kinds(&kinds).iter().map(|&(measure, _)| measure).collect()
+    }
+
+    /// Returns the cadences kept from cadences of the given types arriving in the given measures.
+    fn kept_kinds(cadences: &[(usize, CadenceKind)]) -> Vec<(usize, CadenceKind)> {
         let slices: Vec<Slice> = (0..8).map(slice_in).collect();
         let key = Key::new(0, Mode::Major);
-        let cadences = measures.iter().map(|&slice| Cadence { slice, kind: CadenceKind::Pac, key });
-        kept_goals(cadences, |c| c.slice, &slices).iter().map(|c| c.slice).collect()
+        let cadences = cadences.iter().map(|&(slice, kind)| Cadence { slice, kind, key });
+        kept_goals(cadences, |c| (c.slice, c.kind), &slices).iter().map(|c| (c.slice, c.kind)).collect()
+    }
+
+    #[test]
+    fn a_perfect_cadence_soon_after_an_imperfect_one_replaces_it() {
+        let kept = kept_kinds(&[(2, CadenceKind::Iac), (3, CadenceKind::Pac)]);
+        assert_eq!(kept, vec![(3, CadenceKind::Pac)]);
+    }
+
+    #[test]
+    fn a_perfect_cadence_soon_after_a_half_cadence_does_not_replace_it() {
+        let kept = kept_kinds(&[(2, CadenceKind::Half), (3, CadenceKind::Pac)]);
+        assert_eq!(kept, vec![(2, CadenceKind::Half)]);
     }
 
     #[test]

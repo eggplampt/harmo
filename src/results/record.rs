@@ -2,6 +2,7 @@
 
 use super::set_runtime::SetRuntime;
 use crate::bench::cadence_summary::CadenceGroup;
+use crate::bench::closure_intervals::ClosureTable;
 use crate::bench::phrase_summary::PhraseGroup;
 use crate::bench::report::SetRecord;
 use crate::diagnose::summary::SetDiagnosis;
@@ -23,6 +24,8 @@ pub struct ResultsRecord {
     pub cadences: Vec<CadenceGroup>,
     /// The phrase endings placed in the main evaluation, compared with the labels, by corpus.
     pub phrases: Vec<PhraseGroup>,
+    /// Precision, recall and F1 of cadences and phrase endings by split and corpus, with intervals.
+    pub closure: Vec<ClosureTable>,
 }
 
 /// The figures of an evaluation run beside the main one, with other settings or data.

@@ -1,7 +1,7 @@
 //! The trace of a cadence: the `cadence.*` rules that decided it, each with what it found.
 
 use super::CadenceKind;
-use super::chords::{STRONG_BEAT, is_perfect, level, soprano};
+use super::chords::{STRONG_BEAT, closing_soprano, is_perfect, level};
 use super::judgment::{Judgment, Role};
 use super::rules::{
     APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, DECEPTIVE_ARRIVAL,
@@ -102,7 +102,7 @@ fn half(judgment: &Judgment, slices: &[Slice], how: &str) -> Vec<Finding> {
 
 fn melodic_closure(judgment: &Judgment, slices: &[Slice]) -> String {
     let closing = judgment.chord(Role::Resolution).unwrap_or(judgment.arrival());
-    let top = soprano(&slices[closing.heard.start as usize]).map_or("none".into(), tpc_name);
+    let top = closing_soprano(slices, closing, judgment.key).map_or("none".into(), tpc_name);
     if is_perfect(slices, closing, judgment.key) {
         format!("soprano {top}, the tonic: perfect")
     } else {

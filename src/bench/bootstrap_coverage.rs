@@ -148,6 +148,7 @@ pub(crate) mod tests {
             interpretive_spans: None,
             cadences: None,
             phrases: None,
+            closure: None,
             surface: Default::default(),
             timing: Default::default(),
         }

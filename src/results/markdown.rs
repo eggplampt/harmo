@@ -36,7 +36,7 @@ pub fn render(record: &ResultsRecord) -> String {
         render_errors(&record.diagnoses),
         render_surface(&record.accuracy),
         render_listener(&record.accuracy, margins),
-        render_cadences(&record.cadences),
+        render_cadences(&record.cadences, &record.closure),
         render_phrases(&record.phrases),
         render_details(record),
         render_run(&record.header),

@@ -2,10 +2,12 @@
 //! compare with the cadences and phrase endings that analysts label.
 
 use super::markdown_blocks::{details, subsection};
+use super::markdown_closure::render_closure;
 use super::markdown_table::{share, table};
 use crate::bench::cadence_labels::CadenceSource;
 use crate::bench::cadence_match::{CADENCE_TOLERANCE, CadenceCounts};
 use crate::bench::cadence_summary::CadenceGroup;
+use crate::bench::closure_intervals::ClosureTable;
 use crate::cadence::CadenceKind;
 
 const INTRODUCTION: &str = "## Cadences
@@ -13,7 +15,7 @@ const INTRODUCTION: &str = "## Cadences
 A cadence is the chord progression that closes a phrase, such as a dominant chord resolving to the tonic. The engine does not yet use cadences, but a **cadence detector** names the cadences that the engine's readings imply, and this section measures how well they match the cadences and phrase endings that experts label. The detector changes no reading or figure elsewhere in this document. [Cadence detection](docs/measures.md#cadence-detection) in docs/measures.md gives the details.
 ";
 
-const DEFINITIONS: &str = "The detector reads the key layer's readings after the search and names the cadences they imply, by the `cadence.*` rules that `harmo rules` lists with their sources. A root-position dominant that resolves to a root-position tonic makes an authentic cadence, perfect when the tonic degree is the highest note and imperfect otherwise, unless the dominant came straight from a root-position tonic, which it then only prolongs, or from a chord of another key. The tonic may arrive in the bass under suspensions, which then decide the highest note when they resolve. A dominant that moves to the submediant instead makes a deceptive cadence, and a root-position dominant triad that, in what has been heard, neither resolves nor gains a seventh makes a half cadence. The final chord must fall on a strong beat or on a stronger beat than the chord before it (for an authentic or deceptive cadence, a beat as strong as the dominant's will do), and no cadence is heard in the first two bars of a piece or within two bars of the last one. The detector names no evaded or plagal cadences.
+const DEFINITIONS: &str = "The detector reads the key layer's readings after the search and names the cadences they imply, by the `cadence.*` rules that `harmo rules` lists with their sources. A root-position dominant that resolves to a root-position tonic makes an authentic cadence, perfect when the tonic degree is the highest note and imperfect otherwise, unless the dominant came straight from a root-position tonic, which it then only prolongs, or from a chord of another key. The tonic may arrive in the bass under suspensions, and the melody may reach the tonic triad through an appoggiatura or suspension; the note it resolves to then decides. A dominant that moves to the submediant instead makes a deceptive cadence. A root-position dominant triad makes a half cadence where it first sounds if, in what has been heard, it neither gains a seventh nor resolves to a tonic that could itself close a cadence; a tonic on a weaker beat than the dominant begins the next phrase instead, unless the dominant only decorates a tonic just before it. The final chord must fall on a strong beat or on a stronger beat than the chord before it (for an authentic or deceptive cadence, a beat as strong as the dominant's will do). No cadence is heard in the first two bars of a piece or within two bars of the last one, except that a perfect authentic cadence replaces an imperfect or deceptive one heard within those bars, and an authentic cadence a deceptive one. The detector names no evaded or plagal cadences.
 
 It reads the readings held at each moment, as **key now** does: at each slice, the best hypothesis of the beam two quarter notes later. Each detected cadence has the moment its final chord arrives, a type and the key it confirms.
 
@@ -24,7 +26,7 @@ The labels come from three kinds of source:
 ";
 
 /// Renders the section from the corpus groups of the cadence summary.
-pub fn render_cadences(groups: &[CadenceGroup]) -> String {
+pub fn render_cadences(groups: &[CadenceGroup], closure: &[ClosureTable]) -> String {
     let dcml = combined(groups, CadenceSource::Dcml);
     let match_note = format!(
         "A detected cadence matches a label when its final chord arrives within {CADENCE_TOLERANCE} quarter note of the labeled chord's onset. Detections and labels are paired one to one, the closest first. **Precision** is the share of detected cadences of a type that match a label of that type, and **recall** the share of labels of a type that a detection of that type matches; higher is better for both. On DCML's labels (MPS and BPS together):\n"
@@ -36,6 +38,7 @@ pub fn render_cadences(groups: &[CadenceGroup]) -> String {
             "{INTRODUCTION}\n{}",
             details("How the detector works and where the labels come from", DEFINITIONS)
         ),
+        render_closure(closure),
         subsection("Precision and recall by type", &format!("{match_note}\n{}", type_table(&dcml.now))),
         subsection("Which type is detected for each labeled type", &confusion_body(&dcml.now)),
         subsection("By corpus and texture", &format!("{corpus_note}\n{}", corpus_table(groups))),

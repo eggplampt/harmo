@@ -11,7 +11,8 @@ cargo build --release
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
 ./target/release/harmo bench --set tune --label my-change
 ./target/release/harmo bench --set test --set agreement --label my-change
-./target/release/harmo bench --set tune --cadences   # also detect cadences and phrase endings and compare them with the labels, with the labels the cadences and their alternatives offer
+./target/release/harmo bench --set tune --cadences   # also detect cadences and phrase endings and compare them with the labels, with the labels the cadences and their alternatives offer, and precision, recall and F1 by corpus with 95% intervals
+./target/release/harmo probe-cadences --set tune-mps  # one JSON line per labeled cadence and per detection that matches no label, with the chords around it and the rule that rejected a missed cadence
 ./target/release/harmo diagnose --set tune --set agreement-tune   # wrong frames by kind, ranked
 ./target/release/harmo sweep sweeps/key-area.json
 ./target/release/harmo results                    # regenerate RESULTS.md

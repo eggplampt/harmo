@@ -43,13 +43,38 @@ pub(super) fn is_strong_arrival(slices: &[Slice], last: &KeySegment, before: &Ke
     level(slices, last) >= STRONG_BEAT || level(slices, last) > level(slices, before)
 }
 
+/// Returns whether an authentic or deceptive arrival begins on a strong beat, or on a beat at least as
+/// strong as its dominant's.
+pub(super) fn is_authentic_meter(slices: &[Slice], arrival: &KeySegment, dominant: &KeySegment) -> bool {
+    level(slices, arrival) >= STRONG_BEAT || level(slices, arrival) >= level(slices, dominant)
+}
+
 pub(super) fn level(slices: &[Slice], segment: &KeySegment) -> u8 {
     slices[segment.heard.start as usize].metric_level
 }
 
-/// Returns whether the highest note sounding as the segment begins is the key's tonic.
+/// How far past the arrival, in quarter notes, the melody's resolution onto the tonic triad is heard: as far
+/// as the listener hears ahead of a moment.
+const RESOLUTION_WINDOW: f64 = 2.0;
+
+/// Returns whether the melody closes on the key's tonic over the segment (see `closing_soprano`).
 pub(super) fn is_perfect(slices: &[Slice], arrival: &KeySegment, key: Key) -> bool {
-    soprano(&slices[arrival.heard.start as usize]) == Some(key.tonic)
+    closing_soprano(slices, arrival, key) == Some(key.tonic)
+}
+
+/// Returns the melody's pitch over a tonic arrival: the highest note sounding as the segment begins when it
+/// belongs to the tonic triad, or else, as with an appoggiatura or suspension in the melody, the first
+/// tonic-triad member that the highest note reaches within the segment and the resolution window.
+pub(super) fn closing_soprano(slices: &[Slice], arrival: &KeySegment, key: Key) -> Option<Tpc> {
+    let onset = arrival.heard.start as usize;
+    let first = soprano(&slices[onset])?;
+    let triad = [1, 3, 5].map(|number| key.tpc_of(Degree { number, alteration: 0 }));
+    if triad.contains(&first) {
+        return Some(first);
+    }
+    let end = slices[onset].start + arrival.heard.duration.min(RESOLUTION_WINDOW);
+    let later = slices[onset + 1..].iter().take_while(|s| s.start < end - 1e-6);
+    later.filter_map(soprano).find(|tpc| triad.contains(tpc)).or(Some(first))
 }
 
 /// Returns the spelling of the highest note sounding in the slice.

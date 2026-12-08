@@ -2,7 +2,7 @@
 
 use super::CadenceKind;
 use super::chords::{
-    STRONG_BEAT, cadential_dominant_key, is_cadential_six_four, is_perfect, is_root_triad, level, submediant,
+    cadential_dominant_key, is_authentic_meter, is_cadential_six_four, is_perfect, is_root_triad, submediant,
 };
 use super::half::{closing_dominant, half};
 use super::judgment::{Judgment, Role};
@@ -110,12 +110,6 @@ fn suspended_resolution<'a>(moment: &Moment<'a>, arrival: &KeySegment, key: Key)
     let is_suspended = arrival.heard.bass_tpc() == key.tonic && !is_root_triad(arrival, key.tonic);
     (is_suspended && resolution.function.key == key && is_root_triad(resolution, key.tonic))
         .then_some(resolution)
-}
-
-/// Returns whether an authentic or deceptive arrival begins on a strong beat, or on a beat at least as
-/// strong as its dominant's.
-fn is_authentic_meter(slices: &[Slice], arrival: &KeySegment, dominant: &KeySegment) -> bool {
-    level(slices, arrival) >= STRONG_BEAT || level(slices, arrival) >= level(slices, dominant)
 }
 
 /// What `cadence.cadential_dominant` finds when neither branch has a candidate: no cadential dominant
