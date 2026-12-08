@@ -220,7 +220,8 @@ fn is_goal(
 ) -> Option<Goal> {
     let measure = slices[slice].measure;
     let since = last.map_or(measure, |(last, _)| measure - slices[last].measure);
-    if since >= GOAL_BARS {
+    let after_evasion = last.is_some_and(|(_, last_kind)| last_kind == CadenceKind::Evaded);
+    if since >= GOAL_BARS || after_evasion {
         Some(Goal::New)
     } else if last.is_some_and(|(_, last_kind)| supersedes(kind, last_kind)) {
         Some(Goal::Replacing)
@@ -284,6 +285,12 @@ mod tests {
     fn a_perfect_cadence_soon_after_a_half_cadence_does_not_replace_it() {
         let kept = kept_kinds(&[(2, CadenceKind::Half), (3, CadenceKind::Pac)]);
         assert_eq!(kept, vec![(2, CadenceKind::Half)]);
+    }
+
+    #[test]
+    fn a_cadence_soon_after_an_evaded_one_is_heard() {
+        let kept = kept_kinds(&[(2, CadenceKind::Evaded), (3, CadenceKind::Pac)]);
+        assert_eq!(kept, vec![(2, CadenceKind::Evaded), (3, CadenceKind::Pac)]);
     }
 
     #[test]

@@ -36,6 +36,9 @@ pub enum Role {
     CadentialSixFour,
     /// The penultimate dominant of an authentic or deceptive cadence.
     Dominant,
+    /// A chord over a passing bass between the dominant, or its six-four, and the arrival: a dominant of
+    /// the submediant before a deceptive cadence, or a dominant over the fourth degree before an evaded one.
+    Passing,
     /// The final chord, on which the cadence arrives.
     Arrival,
     /// The root-position tonic triad to which tones held over the arrival's tonic bass resolve.
