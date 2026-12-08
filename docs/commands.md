@@ -86,6 +86,7 @@ Last, under `cadences`, the document gives the cadences that the cadence detecto
   - `status` is `Interpretive` when the cadence has an alternative of its own reading or another hypothesis's reading within the interpretive margin;
   - `status`: `Interpretive` when an alternative lies within the interpretive margin, otherwise `Determined`.
 - **`only_held_at_moment`** and **`only_in_top`:** the cadences that later music revised, each with its kind, key and arrival. The first lists those that the reading held at the moment heard and the top reading does not; the second, those of the top reading that the reading held at the moment did not hear.
+- **`held`:** every cadence that the reading held after some slice has (see `moments` below), in order of arrival, each with its kind, key and arrival and its `moments`: the runs of slices after which the reading held has it, each run given by the indices of its first and last slice. For example, `"moments": [[315, 319]]` is a cadence that the reading has after slices 315 to 319 and no longer has from slice 320 on. A cadence of the top reading has a run that ends with the last slice. The cadences of each reading are found as those of the top reading are, and a cadence counts only from the last slice that begins within `--offer-lag` of its arrival, so that it is judged on as much music as the lists above judge it on. A cadence of `only_held_at_moment` therefore has, as a rule, a run that begins with that slice. The two can differ in one way: no cadence is heard within two bars of the one before (`cadence.goal_of_passage`), and here the one before is that of the same reading, where the lists above take the one last heard at its own moment.
 
 **How alternatives are found.** Cadences are read from the same beams as offered readings. Each hypothesis of the beam `--offer-lag` quarter notes after the arrival (with those held beside it at another level of detail) implies its own cadence reading there: the detector judges that hypothesis's reading exactly as it judges the top reading, and the reading is no cadence when it finds none arriving on that slice. Each reading is listed once, at the gap of its best hypothesis below the best of the beam, smallest gap first, and at most `--offer-count` readings are listed counting the top reading's own. Only hypotheses within the key margin (`--key-offer-margin`) are read. Cadence readings differ mainly by how a hypothesis reads the key and the chords around the arrival: a half cadence in the home key against an authentic cadence in the dominant key, or a cadence against none when the dominant is read in another key. Key readings are offered within the key margin, so it is the margin that fits; the margin of the joint list is meant for whole readings of a single slice and is narrower.
 
@@ -99,7 +100,27 @@ Under `phrases`, the document gives the phrase endings that the phrase reader pl
   - `status`: `Interpretive` when there are alternatives, otherwise `Determined`.
 - **`only_held_at_moment`** and **`only_in_top`:** the endings that later music revised, as for cadences.
 
-The cadences take little room in the document: about 15 KB of 9 MB for K. 279/i.
+Last come two lists that place the rest of the document in time and say what the listener held as the piece went on:
+
+- **`slices`:** each slice's `start` and `end`, in quarter notes from the start of the piece, and the `measure` it begins in. A slice index anywhere in the document (`beam_slice`, a rank history's `slice`, a cadence's or ending's `slice`) is a position in this list, counted from 0.
+- **`moments`:** one entry per slice, giving the reading held after that slice: the segments of the best hypothesis of the beam after it, which cover the music from the beginning of the piece to the end of the slice. After the last slice it is the top reading, from the best final hypothesis. Each segment has its `start`, its `end` and its `reading`, as a span has. To keep the document small, an entry lists under `segments` only the segments from the first one that differs, in start, end or reading, from the reading held after the slice before. The segments before it are unchanged. To rebuild the reading held after slice *i*, begin with no segments and go through the entries 0 to *i* in order: at each, drop the segments that start at or after the start of the first segment listed, then add the listed ones. The last entry rebuilds the spans of the top reading.
+
+  For example, in Bach's chorale no. 1 the entries of slices 12 and 13 list segments with these starts, ends and figures in G:
+
+  ```
+  12:  6.0–9.0 IV2
+  13:  6.0–7.0 vi,  7.0–8.5 IV,  8.5–9.0 viio6,  9.0–10.0 I
+  ```
+
+  After slice 12 the listener holds one chord from 6.0 to 9.0. The tonic that slice 13 brings makes the reading that divides the same music into three chords the best one, so the entry lists it from 6.0, and the segments before 6.0 stay as they were.
+
+  Most entries list one segment, the last one grown by a slice. An entry that lists several is a moment at which later music revised the reading of earlier music.
+
+  This is not delayed: the reading held after a slice has heard nothing beyond it. The **reading at the moment** of [Search](search.md#readings-reported), which the bench scores as `key now` and `full now`, is read from it `--offer-lag` quarter notes later. For a span, it is the reading that the entry of its `offered.beam_slice`, once rebuilt, gives the span's start, and it is the span's `key_status.leading_reading`. There is one exception. When `beam_slice` is the last slice, `leading_reading` comes from the best hypothesis of the last beam before the close rules score its last segment, and the last entry from the best final hypothesis, which can be another.
+
+The document holds no phrase endings by moment. The phrase reader hears each ending once, a fixed time after it, and divides the whole piece once for the top reading, so it has no division held after each slice.
+
+The cadences and these lists take little room in the document. For K. 279/i, of 19 MB, `slices` takes about 0.1 MB, `moments` about 0.6 MB and the cadences about 35 KB.
 
 ## labelfit
 
