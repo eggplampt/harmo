@@ -35,6 +35,9 @@ pub struct Slice {
     pub phrase: usize,
     /// The key signature in force at the slice's start.
     pub key_signature: Option<KeySignature>,
+    /// For the first slice of a second or later ending, the first slice of the repeat's first ending.
+    /// The music heard just before this slice is the music before that one, which the repeat plays again.
+    pub replaces_ending: Option<usize>,
 }
 
 impl Slice {
@@ -72,6 +75,7 @@ pub fn slice_score(score: &Score) -> Vec<Slice> {
         active.retain(|&i| score.notes[i].onset + score.notes[i].duration > start + EPSILON);
         slices.push(make_slice(score, &notes, &active, window));
     }
+    mark_later_endings(&mut slices, score);
     slices
 }
 
@@ -111,7 +115,31 @@ fn make_slice(score: &Score, annotated: &[SliceNote], active: &[usize], window: 
     let phrase = score.fermata_ends.partition_point(|&t| t <= start + EPSILON);
     let signatures_begun = score.key_signatures.partition_point(|k| k.start <= start + EPSILON);
     let key_signature = signatures_begun.checked_sub(1).map(|i| score.key_signatures[i]);
-    Slice { start, duration: end - start, notes, measure, metric_level, phrase, key_signature }
+    let replaces_ending = None;
+    Slice {
+        start,
+        duration: end - start,
+        notes,
+        measure,
+        metric_level,
+        phrase,
+        key_signature,
+        replaces_ending,
+    }
+}
+
+/// Marks the first slice of each later ending with the first slice of its first ending.
+fn mark_later_endings(slices: &mut [Slice], score: &Score) {
+    let slice_at = |time: Offset| slices.partition_point(|s| s.start < time - EPSILON);
+    let marks: Vec<(usize, usize)> = score
+        .later_endings
+        .iter()
+        .map(|ending| (slice_at(ending.start), slice_at(ending.first_start)))
+        .filter(|&(at, first)| first < at && at < slices.len())
+        .collect();
+    for (at, first) in marks {
+        slices[at].replaces_ending = Some(first);
+    }
 }
 
 fn level_at(measures: &[Measure], time: Offset) -> u8 {
@@ -127,7 +155,7 @@ pub fn measure_at(measures: &[Measure], time: Offset) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::score::model::Measure;
+    use crate::score::model::{LaterEnding, Measure};
 
     fn slice_of(names: &[&str]) -> Slice {
         let note = |name: &&str| SliceNote {
@@ -147,6 +175,7 @@ mod tests {
             metric_level: 0,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 
@@ -180,7 +209,7 @@ mod tests {
 
     fn score(notes: Vec<Note>) -> Score {
         let measure = Measure { number: "1".into(), start: 0.0, duration: 4.0, beats: 4, beat_type: 4 };
-        Score { notes, measures: vec![measure], fermata_ends: vec![], key_signatures: vec![] }
+        Score { notes, measures: vec![measure], ..Score::default() }
     }
 
     #[test]
@@ -205,6 +234,22 @@ mod tests {
     fn slices_after_a_fermata_begin_a_new_phrase() {
         let score = Score { fermata_ends: vec![2.0], ..score(vec![note(0.0, 2.0, 60), note(2.0, 2.0, 62)]) };
         assert_eq!(slice_score(&score)[1].phrase, 1);
+    }
+
+    #[test]
+    fn the_first_slice_of_a_second_ending_names_the_first_slice_of_its_first_ending() {
+        let notes = (0..3).map(|bar| note(4.0 * bar as f64, 4.0, 60)).collect();
+        let measure = |bar: usize| Measure {
+            number: bar.to_string(),
+            start: 4.0 * bar as f64,
+            duration: 4.0,
+            beats: 4,
+            beat_type: 4,
+        };
+        let later = LaterEnding { first_start: 4.0, start: 8.0 };
+        let score =
+            Score { measures: (0..3).map(measure).collect(), later_endings: vec![later], ..score(notes) };
+        assert_eq!(slice_score(&score)[2].replaces_ending, Some(1));
     }
 
     #[test]

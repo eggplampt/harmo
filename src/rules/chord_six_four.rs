@@ -80,6 +80,7 @@ mod tests {
             metric_level: 4,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

@@ -170,7 +170,16 @@ mod tests {
     }
 
     fn slice(notes: Vec<SliceNote>, duration: f64) -> Slice {
-        Slice { start: 0.0, duration, notes, measure: 0, metric_level: 0, phrase: 0, key_signature: None }
+        Slice {
+            start: 0.0,
+            duration,
+            notes,
+            measure: 0,
+            metric_level: 0,
+            phrase: 0,
+            key_signature: None,
+            replaces_ending: None,
+        }
     }
 
     /// A G7 segment four beats long that has heard its root, third and seventh.

@@ -125,6 +125,25 @@ pub const ALTERNATIVE_ENDING: PhraseRule = PhraseRule {
     ],
 };
 
+pub const LATER_ENDING: PhraseRule = PhraseRule {
+    id: "phrase.later_ending",
+    summary: "A second or later ending of a repeat closes the phrase that the first ending closed, since in \
+              performance it follows the repeated music in place of the first ending. The phrase it ends \
+              begins where that phrase began, and its length and its place in the bar are measured as heard, \
+              without the first ending. The first ending's own phrase endings are read as they were heard \
+              before the later ending began.",
+    citations: &[
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 331 (repetition does not usually change the formal analysis: a form is the same whether both, one or no repeats are taken)",
+        },
+        Citation {
+            source: TEMPERLEY_2001,
+            locator: "pp. 69–70 (PSPR 2 and 3, the phrase length and metrical parallelism rules, judged on the phrases as heard)",
+        },
+    ],
+};
+
 /// The reader's rules, in the order a phrase ending's trace lists them.
 pub const PHRASE_RULES: &[PhraseRule] =
-    &[CADENCE, FERMATA, GAP, PIECE_END, LENGTH, PARALLELISM, ALTERNATIVE_ENDING];
+    &[CADENCE, FERMATA, GAP, PIECE_END, LENGTH, PARALLELISM, LATER_ENDING, ALTERNATIVE_ENDING];

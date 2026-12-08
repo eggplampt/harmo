@@ -48,6 +48,7 @@ fn slices(levels: &[u8], soprano: &str) -> Vec<Slice> {
         metric_level: *level,
         phrase: 0,
         key_signature: None,
+        replaces_ending: None,
     };
     levels.iter().enumerate().map(slice).collect()
 }

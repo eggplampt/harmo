@@ -38,6 +38,7 @@ fn slices(accompaniment: &[(&str, i32)], melody: (&str, i32)) -> Vec<Slice> {
         metric_level: 4,
         phrase: 0,
         key_signature: None,
+        replaces_ending: None,
     };
     let with_melody = [chord(), vec![note(melody.0, melody.1, true)]].concat();
     vec![slice(0.0, chord()), slice(0.5, with_melody)]

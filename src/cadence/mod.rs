@@ -11,6 +11,7 @@ pub mod hearing;
 pub mod judgment;
 mod meter;
 pub mod reader;
+mod repeats;
 mod restatement;
 pub mod rules;
 mod standing;

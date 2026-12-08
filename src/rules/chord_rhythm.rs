@@ -167,6 +167,7 @@ mod tests {
             metric_level,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         let previous = ChordSegment { members_heard: 0b111, ..chord_segment(major("C")) };
         let context = ChordTransitionContext {

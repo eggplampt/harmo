@@ -142,6 +142,7 @@ mod tests {
             metric_level: 4,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         let bar = |(measure, bar): (usize, [i32; 4])| (0..4).map(move |i| beat(measure, i, bar[i]));
         pitches.iter().copied().enumerate().flat_map(bar).collect()

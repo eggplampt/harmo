@@ -6,6 +6,7 @@ use super::candidates::{Candidate, candidates};
 use super::division::{Division, Phrasing};
 use super::findings::findings;
 use super::melody::MelodyNote;
+use super::repeats::{FirstEnding, first_endings, heard_previous};
 use super::score::{WEIGHTS, ending_scores};
 use super::{Evidence, PhraseEnding};
 use crate::cadence::Cadence;
@@ -30,9 +31,10 @@ pub fn phrases_top(
     let division = phrasing.divide();
     let endings = phrasing.top_endings(&division);
     let others = alternatives(&phrasing, &endings, margin);
+    let previous = heard_previous(phrasing.first_endings, phrasing.candidates, &endings);
     let ending = |(k, (&to, alternatives)): (usize, (&usize, Vec<_>))| {
-        let from = k.checked_sub(1).map(|j| endings[j]);
-        let before = from.map(|_| k.checked_sub(2).map(|j| endings[j]));
+        let from = previous[k].map(|j| endings[j]);
+        let before = previous[k].map(|j| previous[j].map(|i| endings[i]));
         let slice = read.candidates[to].slice;
         PhraseEnding { slice, findings: findings(&phrasing, before, from, to), alternatives }
     };
@@ -79,6 +81,7 @@ pub fn ending_slices(music: &Music, cadences: &[Cadence], evidence: Evidence, is
 /// The candidates of a piece and the score of ending a phrase at each.
 pub(super) struct Reading {
     pub(super) candidates: Vec<Candidate>,
+    first_endings: Vec<FirstEnding>,
     endings: Vec<f32>,
     evidence: Evidence,
     end: f64,
@@ -87,9 +90,10 @@ pub(super) struct Reading {
 impl Reading {
     pub(super) fn new(music: &Music, cadences: &[Cadence], evidence: Evidence) -> Reading {
         let candidates = candidates(music.slices, music.melody, cadences);
+        let first_endings = first_endings(music.slices, &candidates);
         let endings = ending_scores(&candidates, evidence, &WEIGHTS);
         let end = music.slices.last().map_or(0.0, |slice| slice.start + slice.duration);
-        Reading { candidates, endings, evidence, end }
+        Reading { candidates, first_endings, endings, evidence, end }
     }
 
     pub(super) fn phrasing(&self) -> Phrasing<'_> {
@@ -99,6 +103,7 @@ impl Reading {
             evidence: self.evidence,
             weights: &WEIGHTS,
             end: self.end,
+            first_endings: &self.first_endings,
         }
     }
 }

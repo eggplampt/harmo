@@ -126,6 +126,7 @@ fn cut(score: &Score, time: Offset) -> Score {
         measures: score.measures.iter().filter(|m| m.start < time - EPSILON).cloned().collect(),
         fermata_ends: score.fermata_ends.iter().copied().filter(|&t| t <= time + EPSILON).collect(),
         key_signatures: score.key_signatures.iter().copied().filter(|k| k.start < time - EPSILON).collect(),
+        later_endings: score.later_endings.iter().copied().filter(|e| e.start < time - EPSILON).collect(),
     }
 }
 

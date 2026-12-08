@@ -1,5 +1,6 @@
 //! A minimal MusicXML (partwise) reader that extracts sounding notes and measures.
 
+use super::endings::later_endings;
 use super::model::{KeySignature, Measure, Note, Offset, Score};
 use crate::pitch::{Tpc, tpc_from_step};
 use roxmltree::{Document, Node, ParsingOptions};
@@ -85,7 +86,8 @@ pub fn parse_musicxml(text: &str) -> Result<Score, String> {
     let key_signatures = realign_key_signatures(&readings[0], &measures);
     let notes: Vec<Note> = readings.into_iter().flat_map(|r| realign_notes(r, &measures)).collect();
     let fermata_ends = fermata_ends(&notes);
-    Ok(Score { notes, measures, fermata_ends, key_signatures })
+    let later_endings = later_endings(parts[0], &measures);
+    Ok(Score { notes, measures, fermata_ends, key_signatures, later_endings })
 }
 
 /// Returns the distinct end times of notes marked with a fermata.

@@ -57,6 +57,7 @@ fn slices() -> Vec<Slice> {
         metric_level: level,
         phrase: 0,
         key_signature: None,
+        replaces_ending: None,
     };
     vec![
         slice(0, 2, vec![note("F", 41, 2), note("D", 74, 2)]),
