@@ -3,6 +3,7 @@
 use crate::bench::manifest::{Manifest, ManifestPiece};
 use crate::cli_analyze::search_score;
 use crate::cli_args::Args;
+use crate::score::model::Score;
 use crate::score::musicxml::{is_compressed, parse_musicxml, read_musicxml_text};
 use crate::view::corpus_title::corpus_title;
 use crate::view::expert::{EngineReading, ExpertOutput, load_expert, piece_of_score};
@@ -15,7 +16,7 @@ pub fn run(args: &Args) -> Result<(), String> {
     let path = Path::new(args.positional(0).ok_or("view needs a score path")?);
     let out = args.value("out").ok_or("view needs --out PAGE.html")?;
     let text = read_musicxml_text(path)?;
-    let score = parse_musicxml(&text)?;
+    let score = first_bars(args, parse_musicxml(&text)?)?;
     let search = search_score(args, &score)?;
     let analysis = search.output(&score);
     let phrase_ends: Vec<f64> = analysis.phrases.top.iter().map(|ending| ending.place.time).collect();
@@ -34,6 +35,14 @@ pub fn run(args: &Args) -> Result<(), String> {
     let analyses = PageAnalyses { engine: &analysis, expert: expert.as_ref() };
     let page = render_page(&analyses, &outline, &embedded, &verovio)?;
     std::fs::write(out, page).map_err(|e| format!("{out}: {e}"))
+}
+
+/// Returns the score cut off after the bars that `--bars N` asks for, or the whole score without it.
+fn first_bars(args: &Args, score: Score) -> Result<Score, String> {
+    Ok(match args.number("bars")? {
+        Some(bars) => score.first_bars(bars as usize),
+        None => score,
+    })
 }
 
 /// Loads the expert analyses of the corpus piece whose score is at `path`, found as `piece` in the manifest,

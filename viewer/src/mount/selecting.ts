@@ -1,14 +1,20 @@
-import { placeRankMarkers, showInspector } from "../inspector/inspectorView";
+import { placeRankMarkers, refreshInspector, showInspector } from "../inspector/inspectorView";
 import { type Selection, selectionKey } from "../selection";
 import { markSelection, showMapWindow, showPieceMap } from "./drawing";
-import { type Viewer, playheadTime, selectionAtPlayhead } from "./viewer";
+import { selectionFor } from "./selectionAcrossViews";
+import { type Viewer, boxOf, heardOf, playheadTime, selectionAtPlayhead } from "./viewer";
 
-/** Selects a label and opens the inspector on it, or lets go of the selection. */
+/**
+ * Selects a label and opens the inspector on it, or lets go of the selection.
+ * A label of another point of view than the lanes show is taken as the label that shows the same thing
+ * in the lanes, so that the listener's view never opens on the final reading.
+ */
 export function select(viewer: Viewer, target: Selection | null): void {
   const { parts, state } = viewer;
   const hadFocus = parts.root.contains(document.activeElement);
-  state.selection = target;
-  showInspector(parts.panel, viewer.context, target, () => select(viewer, null));
+  const shown = target && (selectionFor(viewer.piece.analysis, heardOf(viewer), target) ?? null);
+  state.selection = shown;
+  showInspector(parts.panel, viewer.context, shown, () => select(viewer, null));
   placeRankMarkers(parts.panel, playheadTime(viewer));
   showPieceMap(viewer);
   markSelection(viewer, true);
@@ -35,36 +41,39 @@ function isFollowing(viewer: Viewer): boolean {
 /**
  * Changes what the lanes show, and keeps the inspector and the focus with the reader:
  * an inspector that was following the playhead moves to the Roman numeral now at the playhead,
- * and a focus that was in the lanes goes to the selected label, or to the strip.
+ * any other stays on its label while the lanes still show it, and
+ * a focus that was in the lanes goes to the selected label, or to the strip.
  */
 export function changingLanes(viewer: Viewer, change: () => void): void {
   const { parts } = viewer;
   const follows = isFollowing(viewer);
   const hadFocus = parts.strip.lanesHost.contains(document.activeElement);
-  if (!follows) dropHeldSelection(viewer);
   change();
-  if (follows) followPlayhead(viewer);
+  if (follows) reselect(viewer, selectionAtPlayhead(viewer) ?? null);
+  else keepSelection(viewer);
   if (hadFocus) focusWithinLanes(viewer);
 }
 
-/** Moves the selection to the Roman numeral at the playhead, scrolling neither the strip nor the inspector. */
-function followPlayhead(viewer: Viewer): void {
-  const { parts, state } = viewer;
-  const target = selectionAtPlayhead(viewer) ?? null;
-  const isSame =
-    target && state.selection && selectionKey(target) === selectionKey(state.selection);
-  if (isSame) return;
-  if (!target) return select(viewer, null);
-  const scrolled = parts.panel.scrollTop;
-  state.selection = target;
-  showInspector(parts.panel, viewer.context, target, () => select(viewer, null));
-  parts.panel.scrollTop = scrolled;
-  markSelection(viewer, false);
+/**
+ * Keeps the selection on the same thing in the lanes as they are now, as the present point of view shows it,
+ * and lets go of it when the lanes no longer show it.
+ */
+function keepSelection(viewer: Viewer): void {
+  const { selection, lanes } = viewer.state;
+  if (!selection) return;
+  const shown = selectionFor(viewer.piece.analysis, heardOf(viewer), selection);
+  reselect(viewer, shown && boxOf(lanes, shown) ? shown : null);
 }
 
-/** Lets go of a selection that exists only at the moment the lanes are about to leave. */
-function dropHeldSelection(viewer: Viewer): void {
-  const kind = viewer.state.selection?.kind;
-  const kinds = ["held", "heldCadence", "heldPhrase", "heldPivot", "heldTonicization"];
-  if (kind && kinds.includes(kind)) select(viewer, null);
+/**
+ * Moves the selection to a label that the lanes show, scrolling neither the strip nor the inspector.
+ * The inspector is redrawn only when it would say something else than it does.
+ */
+function reselect(viewer: Viewer, target: Selection | null): void {
+  const { parts, state } = viewer;
+  if (!target) return select(viewer, null);
+  state.selection = target;
+  refreshInspector(parts.panel, viewer.context, target, () => select(viewer, null));
+  placeRankMarkers(parts.panel, playheadTime(viewer));
+  markSelection(viewer, false);
 }

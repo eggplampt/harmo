@@ -4,10 +4,10 @@ import type {
   KeyChangeReading,
   TonicizationReading,
 } from "../analysisDocument";
-import { finalTonicizationOf, tonicizationsHeldAt } from "../listening/heldTonicizations";
+import { tonicizationsHeldAt } from "../listening/heldTonicizations";
 import { segmentAt } from "../listening/listening";
 import type { Selection } from "../selection";
-import { turnHint, turnLabel, turnLongLabel, turnRevisedHint } from "../wording/tonicizationWords";
+import { turnHint, turnLabel, turnLongLabel } from "../wording/tonicizationWords";
 import type { Heard } from "./heard";
 import type { LaneBox } from "./lane";
 
@@ -16,8 +16,6 @@ export interface NestedKey {
   turn: TonicizationReading;
   end: number;
   selection: Selection;
-  /** True for one that the listener held at the time and the final reading does not keep. */
-  revised: boolean;
 }
 
 /**
@@ -28,17 +26,11 @@ export interface NestedKey {
 export function nestedKeysAt(document: AnalysisDocument, heard: Heard): NestedKey[] {
   if (!heard) return finalNestedKeys(document);
   const segments = heard.listening.held[heard.slice] ?? [];
-  return tonicizationsHeldAt(document, heard.slice).map(({ tonicization, index }) => {
-    const final = finalTonicizationOf(document, tonicization);
-    return {
-      turn: tonicization,
-      end: segmentAt(segments, tonicization.last)?.end ?? tonicization.last,
-      selection: final
-        ? { kind: "tonicization", tonicization: final.index }
-        : { kind: "heldTonicization", tonicization: index },
-      revised: !final,
-    };
-  });
+  return tonicizationsHeldAt(document, heard.slice).map(({ tonicization, index }) => ({
+    turn: tonicization,
+    end: segmentAt(segments, tonicization.last)?.end ?? tonicization.last,
+    selection: { kind: "heldTonicization", tonicization: index },
+  }));
 }
 
 function finalNestedKeys(document: AnalysisDocument): NestedKey[] {
@@ -46,23 +38,21 @@ function finalNestedKeys(document: AnalysisDocument): NestedKey[] {
     turn: tonicization,
     end: tonicization.end,
     selection: { kind: "tonicization", tonicization: index },
-    revised: false,
   }));
 }
 
 /** Builds the box of each tonicization, labelled with the degree it turns toward. */
 export function nestedKeyBoxes(nested: NestedKey[]): LaneBox[] {
-  return nested.map(({ turn, end, selection, revised }) => ({
+  return nested.map(({ turn, end, selection }) => ({
     start: turn.start,
     end,
     label: turnLabel(turn),
     longLabel: turnLongLabel(turn),
     keepsWidth: true,
-    hint: revised ? turnRevisedHint(turn) : turnHint(turn),
+    hint: turnHint(turn),
     uncertain: false,
     texture: "plain",
     look: "nested",
-    revised: revised || undefined,
     selection,
   }));
 }

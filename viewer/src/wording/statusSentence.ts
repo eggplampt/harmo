@@ -7,7 +7,9 @@ import { cadenceInKeyWords, readingInKey } from "./readingWords";
 export function readingStatusSentence(document: AnalysisDocument, segment: Segment): string {
   if (segment.status === "Determined")
     return "Settled: no other Roman-numeral reading comes close.";
-  const close = offersBeside(segment, segment).filter(({ offer }) => keepsOpen(document, offer));
+  const close = offersBeside(segment.offered, segment.reading).filter(({ offer }) =>
+    keepsOpen(document, offer),
+  );
   if (close.length === 0)
     return "Open to interpretation: another Roman-numeral reading comes close.";
   const names = [segment.reading, ...close.map(({ offer }) => offer.reading)].map(readingInKey);

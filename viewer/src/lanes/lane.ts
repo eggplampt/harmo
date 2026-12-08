@@ -19,8 +19,10 @@ export interface LaneBox {
   strength?: "level" | "close" | "far";
   /** The box's place in a block of readings that together keep a span open to interpretation. */
   block?: "first" | "middle" | "last" | "only";
-  /** True for something the listener held at the time and the final reading does not keep. */
+  /** True for something of the final reading that the listener heard otherwise at the time. */
   revised?: boolean;
+  /** The reading heard at the time, where the final reading differs from it. */
+  before?: Reading;
   /** True for something shown only as a trace: held at the time and given up, in the final view. */
   ghost?: boolean;
   /** True for a phrase that has not ended yet, whose box stays open on the right. */
@@ -31,10 +33,10 @@ export interface LaneBox {
   /** The reading that a box of the Roman numerals shows. */
   reading?: Reading;
   /**
-   * What a box of an expert lane shows, or that the box marks a pivot chord or a tonicization
-   * nested in the band of its key, which gives it a look of its own.
+   * What a box of an expert lane shows, or that the box marks a pivot chord, a tonicization
+   * nested in the band of its key, or the figure heard at the beat, which gives it a look of its own.
    */
-  look?: ExpertLook | "pivot" | "nested";
+  look?: ExpertLook | "pivot" | "nested" | "beat";
 }
 
 /** The kinds of box in an expert lane: the expert's labels, and the marks where the final reading differs. */

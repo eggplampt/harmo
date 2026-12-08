@@ -15,7 +15,8 @@ const WINDOW = { width: 1800, height: 1000 };
 function inspectArrivalAt(page, time) {
   return page.evaluate((at) => {
     const arrivesAt = (box) => Math.abs(Number(box.dataset.end) - at) < 0.26;
-    const marksAt = (box) => Math.abs(Number(box.querySelector(".box-mark")?.dataset.time) - at) < 0.26;
+    const marksAt = (box) =>
+      Math.abs(Number(box.querySelector(".box-mark")?.dataset.time) - at) < 0.26;
     for (const lane of [".lane-cadences", ".lane-phrases"]) {
       const boxes = [...document.querySelectorAll(`${lane}:not(.lane-expert) .box`)];
       const box = boxes.find(marksAt) ?? boxes.find(arrivesAt);

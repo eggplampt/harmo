@@ -9,18 +9,29 @@ const MARGIN = { left: 22, top: 12, bottom: 16 };
 
 const charts = new WeakMap<Element, RankChart>();
 
+/** The times of the slices, and for the listener at a moment the last slice heard. */
+export interface RankTimes {
+  slices?: Slice[];
+  /** The slice up to which the listener has heard. The history is shown up to it and no further. */
+  until?: number;
+}
+
 /** Builds the step chart of how a reading's rank moved, with what became of it in words. */
 export function rankSection(
-  history: RankStep[],
+  whole: RankStep[],
   startMeasure: string,
-  slices?: Slice[],
+  { slices, until }: RankTimes = {},
 ): HTMLElement | null {
+  const history = until === undefined ? whole : whole.filter((step) => step.slice <= until);
   if (history.length === 0) return null;
   const timeOf = slices && ((slice: number) => slices[slice]?.start ?? slices.at(-1)!.end);
-  const chart = rankChart(history, PLOT, timeOf);
-  const outcome = chart.dropped
-    ? droppedWords(chart.dropped)
-    : "Still kept in mind when the piece ends.";
+  const heardUntil = until === undefined ? undefined : slices?.[until]?.end;
+  const chart = rankChart(history, PLOT, timeOf, heardUntil);
+  const kept =
+    until === undefined
+      ? "Still kept in mind when the piece ends."
+      : "Still kept in mind at the playhead.";
+  const outcome = chart.dropped ? droppedWords(chart.dropped) : kept;
   const note = `Its place among the readings the listener kept in mind, from m. ${startMeasure} on; 1 is the strongest reading.${slices ? " The line marks the playhead." : ""}`;
   return section(
     "How its rank moved",
@@ -86,13 +97,16 @@ function drawChart(chart: RankChart, slices?: Slice[]): SVGElement {
 function timeLabels(chart: RankChart, slices: Slice[]): SVGElement[] {
   const measureAt = (time: number) =>
     slices.findLast((slice) => slice.start <= time + 1e-6)?.measure ?? "";
+  // The axis ends where the last slice of the history ends, so its last measure is the one that slice lies in.
+  const measureBefore = (time: number) =>
+    slices.findLast((slice) => slice.start < time - 1e-6)?.measure ?? "";
   const y = PLOT.height + 14;
   return [
     svgEl("text", { x: 0, y, class: "rank-time" }, `m. ${measureAt(chart.domain.from)}`),
     svgEl(
       "text",
       { x: PLOT.width, y, class: "rank-time rank-time-end" },
-      `m. ${measureAt(chart.domain.to)}`,
+      `m. ${measureBefore(chart.domain.to)}`,
     ),
   ];
 }

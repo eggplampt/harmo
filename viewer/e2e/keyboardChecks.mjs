@@ -13,11 +13,11 @@ function readState(page) {
     return {
       cadenceMarks: marksShown("cadences"),
       phraseMarks: marksShown("phrases"),
-      pivotsShown: [...document.querySelectorAll(".lane-key .look-pivot")].map(
-        (box) => box.dataset.key,
+      pivotsShown: [...document.querySelectorAll(".lane-key .look-pivot")].map((box) =>
+        Number(box.dataset.start),
       ),
-      nestedShown: [...document.querySelectorAll(".lane-key .look-nested")].map(
-        (box) => box.dataset.key,
+      nestedShown: [...document.querySelectorAll(".lane-key .look-nested")].map((box) =>
+        Number(box.dataset.start),
       ),
       position,
       time: analysis.slices[position]?.start ?? null,
@@ -57,14 +57,14 @@ function readLandmarks(page) {
           turn.start <= change.time &&
           change.time <= turn.end,
       );
-    const tonicizations = turns.map((turn, index) => ({
+    const tonicizations = turns.map((turn) => ({
       stop: turn.heard ? slices[turn.heard.slice].start : turn.start,
-      key: `tonicization-${index}`,
+      start: turn.start,
     }));
-    const allKeyChanges = (analysis.key_changes?.top ?? []).map((change, index) => ({
+    const allKeyChanges = (analysis.key_changes?.top ?? []).map((change) => ({
       isWithinTurn: isWithinTurn(change),
       stop: change.heard ? slices[change.heard.slice].start : change.time,
-      pivot: change.pivot ? `pivot-${index}` : null,
+      pivot: change.pivot ? segments[change.pivot_span].start : null,
       label: change.pivot?.label ?? null,
       agreesWithNumeral:
         !change.pivot ||
@@ -149,7 +149,7 @@ async function movePlayhead(page) {
   const lands = (state, times) => state.time === (first(times, start.time) ?? start.time);
   const reached = marks.cadences.find((mark) => mark.stop === cadence.time && mark.isHeard);
   const ending = marks.phrases.find((mark) => mark.stop === phrase.time);
-  const turn = marks.keyChanges.find((mark) => mark.stop === keyChange.time && mark.pivot);
+  const turn = marks.keyChanges.find((mark) => mark.stop === keyChange.time && mark.pivot !== null);
   const nested = marks.tonicizations.find((mark) => mark.stop === tonicization.time);
   return {
     opensAtStart: opening.position === 0 && opening.readout !== "the end",
@@ -181,7 +181,7 @@ async function movePlayhead(page) {
       tonicization,
       marks.tonicizations.map((mark) => mark.stop),
     ),
-    tonicizationShownWhereStopped: !nested || tonicization.nestedShown.includes(nested.key),
+    tonicizationShownWhereStopped: !nested || tonicization.nestedShown.includes(nested.start),
     atEnd: end.readout === "the end",
     rightArrowAtEndStays: pastEnd.position === end.position && pastEnd.readout === "the end",
   };
@@ -197,7 +197,7 @@ async function inspect(page) {
   const hasCadence = cadence.position > 0;
   const keyChange = await after(page, "Home", "Enter", "k");
   const pivot = (await readLandmarks(page)).keyChanges.find(
-    (mark) => mark.stop === keyChange.time && mark.pivot,
+    (mark) => mark.stop === keyChange.time && mark.pivot !== null,
   );
   const tonicization = await after(page, "Home", "Enter", "t");
   const hasTonicization = tonicization.position > 0;

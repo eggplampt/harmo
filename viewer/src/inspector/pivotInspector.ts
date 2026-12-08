@@ -1,13 +1,11 @@
 import type { KeyChange } from "../analysisDocument";
 import { el } from "../dom/element";
 import { isWithinNestedKey, nestedKeysAt } from "../lanes/nestedKeys";
-import { keyChangeHeldBetween } from "../listening/heldKeyChanges";
 import {
   PIVOT_MEANING,
   keyChangeSentence,
   pivotFinalSentence,
   pivotHeardSentence,
-  pivotHeldSentence,
   pivotStatusSentence,
 } from "../wording/pivotWords";
 import { findingEntry } from "./cadenceInspector";
@@ -44,32 +42,6 @@ export function pivotInspector(context: InspectorContext, index: number): Node[]
 
 function findingsOf(context: InspectorContext, change: KeyChange): HTMLElement[] {
   return change.trace.map((finding) => findingEntry(context, finding));
-}
-
-/** Builds the inspector for a pivot chord the listener heard for a while and the final reading does not keep. */
-export function heldPivotInspector(context: InspectorContext, index: number): Node[] {
-  const { listening } = context;
-  const change = context.document.key_changes?.held[index];
-  if (!listening || !change?.pivot) return [];
-  const [first, last] = keyChangeHeldBetween(change);
-  const placeOf = (slice: number) => {
-    const found = listening.slices[slice]!;
-    return context.place({ time: found.start, measure: found.measure });
-  };
-  const until = listening.slices[last + 1] ? placeOf(last + 1) : undefined;
-  return [
-    el("h2", "", change.pivot.label),
-    el("p", "insp-place", `Pivot chord at ${context.place(change.pivot)}`),
-    el("p", "insp-status", pivotHeldSentence(placeOf(first), until)),
-    section("What replaced it", [
-      el(
-        "p",
-        "",
-        "Later music changed the hearing of the keys around this chord: the final reading does not pass from one key to the other through it.",
-      ),
-    ]),
-    section("What a pivot chord is", [el("p", "", PIVOT_MEANING)]),
-  ];
 }
 
 /**

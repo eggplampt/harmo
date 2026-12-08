@@ -4,8 +4,8 @@
 // every key does what the list of keys says, stepping the playhead is quick, playing sounds the notes at the score's tempo,
 // no label of the chords and Roman numerals is cut short, and every label starts at the notes that begin at its time.
 // Every tonicization lies inside the band of the key around it, in the final reading and as the listener heard it.
-// A page written with --expert also shows every expert label and difference, aligned to the score,
-// and its expert lanes stay the same wherever the playhead stands.
+// A page written with --expert also shows every expert label and difference, aligned to the score.
+// The expert's labels stay the same wherever the playhead stands; the differences are marked beside the final reading only.
 import { statSync } from "node:fs";
 import { basename } from "node:path";
 import { launchBrowser, openPage } from "./browser.mjs";
@@ -75,8 +75,12 @@ async function checkAlignment(page, failures) {
   );
 }
 
-/** Checks that the expert lanes show the whole expert document, and the same at the start of the piece as at its end. */
+/**
+ * Checks that the expert lanes show the whole expert document: every label wherever the playhead stands,
+ * and the marks of where the final reading differs beside the final reading only.
+ */
 async function checkExpert(page, failures) {
+  await page.evaluate(() => window.harmoViewer.showFinalReading(true));
   const counts = await countExpert(page);
   if (!counts) return "no expert analyses";
   if (counts.lanes !== counts.analysts)
@@ -86,10 +90,16 @@ async function checkExpert(page, failures) {
   if (counts.differencesShown !== counts.differences)
     failures.push(`${counts.differencesShown} of ${counts.differences} differences marked`);
   const atEnd = await readExpertLanes(page);
-  await page.evaluate(() => window.harmoViewer.setPlayhead(0));
+  await page.evaluate(() => {
+    window.harmoViewer.showFinalReading(false);
+    window.harmoViewer.setPlayhead(0);
+  });
   const atStart = await readExpertLanes(page);
   if (JSON.stringify(atStart) !== JSON.stringify(atEnd))
-    failures.push("the expert lanes change with the playhead");
+    failures.push("the expert's labels change with the playhead");
+  const whileListening = (await countExpert(page)).differencesShown;
+  if (whileListening > 0)
+    failures.push(`${whileListening} differences from the final reading marked while listening`);
   return `${counts.analysts} expert analyses: ${counts.labels} labels, ${counts.differences} differences marked`;
 }
 

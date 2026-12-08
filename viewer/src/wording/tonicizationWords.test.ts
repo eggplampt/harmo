@@ -6,12 +6,10 @@ import {
   TONICIZATION_MEANING,
   expertTurnHint,
   turnHeardSentence,
-  turnHeldSentence,
   turnHint,
   turnLabel,
   turnLongLabel,
   turnMemberSentence,
-  turnRevisedHint,
   turnStatusSentence,
   turnTitle,
 } from "./tonicizationWords";
@@ -25,11 +23,6 @@ const SENTENCES: [string, string, string][] = [
     "the hover text of a tonicization",
     turnHint(applied),
     "Tonicization of V in C major: a brief turn toward G major, within C major.",
-  ],
-  [
-    "the hover text of a tonicization that was revised",
-    turnRevisedHint(towardMinor),
-    "Tonicization of vi in C major: a brief turn toward A minor, within C major. Heard so at the time, revised later.",
   ],
   [
     "the status of a tonicization written with applied chords",
@@ -55,16 +48,6 @@ const SENTENCES: [string, string, string][] = [
     "a tonicization whose first hearing the document does not give",
     turnHeardSentence(applied, undefined),
     "The analysis does not say when the listener first heard it so.",
-  ],
-  [
-    "how long a revised tonicization was heard",
-    turnHeldSentence("m. 3, beat 1", "m. 4, beat 2"),
-    "Heard as a tonicization at the time, revised later. The listener heard it so from m. 3, beat 1 until m. 4, beat 2.",
-  ],
-  [
-    "a tonicization heard to the end of the piece",
-    turnHeldSentence("m. 3, beat 1", undefined),
-    "Heard as a tonicization at the time, revised later. The listener heard it so from m. 3, beat 1.",
   ],
   [
     "the note on a chord of a tonicization",

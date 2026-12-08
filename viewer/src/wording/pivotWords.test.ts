@@ -7,9 +7,7 @@ import {
   keyChangeSentence,
   pivotFinalSentence,
   pivotHeardSentence,
-  pivotHeldSentence,
   pivotHint,
-  pivotRevisedHint,
   pivotStatusSentence,
 } from "./pivotWords";
 
@@ -30,11 +28,6 @@ const SENTENCES: [string, string, string][] = [
     "the hover text of a pivot chord into a minor key",
     pivotHint(majorToMinor),
     "Pivot chord: ii in C major and iv in A minor. The key changes through it.",
-  ],
-  [
-    "the hover text of a pivot chord that was revised",
-    pivotRevisedHint(minorToMajor),
-    "Pivot chord: i in A minor and iv in E major. The key changes through it. Heard as a pivot chord at the time, revised later.",
   ],
   [
     "the status of a pivot chord",
@@ -60,16 +53,6 @@ const SENTENCES: [string, string, string][] = [
     "a pivot chord whose moment is not known",
     pivotHeardSentence(majorToMajor, undefined),
     "The analysis does not say when the listener first heard it as the pivot.",
-  ],
-  [
-    "a pivot chord held for a while",
-    pivotHeldSentence("m. 5, beat 3", "m. 7, beat 1"),
-    "Heard as a pivot chord at the time, revised later. The listener heard it so from m. 5, beat 3 until m. 7, beat 1.",
-  ],
-  [
-    "a pivot chord held to the end",
-    pivotHeldSentence("m. 5, beat 3", undefined),
-    "Heard as a pivot chord at the time, revised later. The listener heard it so from m. 5, beat 3.",
   ],
   [
     "the note on a span that is the pivot chord",

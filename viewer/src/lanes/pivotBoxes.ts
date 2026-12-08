@@ -1,8 +1,8 @@
 import type { AnalysisDocument, HeldSegment, KeyChangeReading } from "../analysisDocument";
-import { finalKeyChangeOf, keyChangesHeldAt } from "../listening/heldKeyChanges";
+import { keyChangesHeldAt } from "../listening/heldKeyChanges";
 import { segmentAt } from "../listening/listening";
 import type { Selection } from "../selection";
-import { pivotHint, pivotRevisedHint } from "../wording/pivotWords";
+import { pivotHint } from "../wording/pivotWords";
 import type { Heard } from "./heard";
 import type { LaneBox } from "./lane";
 import { type NestedKey, isWithinNestedKey } from "./nestedKeys";
@@ -24,13 +24,11 @@ export function pivotBoxes(
 ): LaneBox[] {
   if (!heard) return finalBoxes(document, nested);
   const segments = heard.listening.held[heard.slice] ?? [];
-  return keyChangesHeldAt(document, heard.slice).flatMap(({ change, index }) => {
-    if (isWithinNestedKey(change, nested)) return [];
-    const final = finalKeyChangeOf(document, change);
-    if (final) return pivotBox(change, segments, { kind: "pivot", change: final.index });
-    const box = pivotBox(change, segments, { kind: "heldPivot", change: index });
-    return box.map((kept) => ({ ...kept, hint: pivotRevisedHint(change), revised: true }));
-  });
+  return keyChangesHeldAt(document, heard.slice).flatMap(({ change, index }) =>
+    isWithinNestedKey(change, nested)
+      ? []
+      : pivotBox(change, segments, { kind: "heldPivot", change: index }),
+  );
 }
 
 function finalBoxes(document: AnalysisDocument, nested: NestedKey[]): LaneBox[] {

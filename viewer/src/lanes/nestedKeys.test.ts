@@ -45,10 +45,18 @@ const heldChanges = [
   { ...outOf, moments: [[3, 3]] as [number, number][] },
 ];
 
+/** The listener stays committed to C; while the chords in G sound, G leads. Each stretch is known once it has sounded. */
+const committed = [
+  { slice: 0, time: 0, measure: "1", key: "C", leading_key: "C", beam_slice: 0 },
+  { slice: 1, time: 2, measure: "1", key: "C", leading_key: "G", beam_slice: 1 },
+  { slice: 3, time: 6, measure: "1", key: "C", leading_key: "C", beam_slice: 3 },
+];
+
 function documentWith(top: Tonicization[], heldTurns: HeldTonicization[]): AnalysisDocument {
   return analysis(spans, {
     slices,
     moments,
+    committed_keys: committed,
     key_changes: { top: [into, outOf], held: heldChanges },
     tonicizations: { top, held: heldTurns },
   });
@@ -84,27 +92,31 @@ test("selecting a tonicization selects it by its index in the final reading", ()
   expect(rowsAt(nested)[1]![0]!.selection).toEqual({ kind: "tonicization", tonicization: 0 });
 });
 
-test("until the old key comes back, the listener hears a key of its own and no tonicization", () => {
+test("until the old key comes back, the listener keeps the committed key and hears no tonicization", () => {
   expect(rowsAt(nested, 2).slice(0, 2)).toMatchObject([
-    [{ label: "C major" }, { start: 2, end: 6, label: "G major" }],
+    [{ start: 0, end: 6, label: "C major" }],
     [],
   ]);
+});
+
+test("until the old key comes back, the key of the chords is shown as the rival of the committed key", () => {
+  expect(rowsAt(nested, 2)[2]).toMatchObject([{ start: 2, end: 6, label: "or G major" }]);
 });
 
 test("once the old key comes back, the listener hears the turn inside it", () => {
   expect(rowsAt(nested, 3).slice(0, 2)).toMatchObject([
     [{ start: 0, end: 8, label: "C major" }],
-    [{ start: 2, end: 6, label: "→ V", revised: undefined }],
+    [{ start: 2, end: 6, label: "→ V" }],
   ]);
 });
 
-test("a tonicization that the final reading does not keep is marked as revised while it is heard", () => {
+test("a tonicization that later music gives up looks like any other while the listener hears it", () => {
   const givenUp: HeldTonicization = {
     ...tonicization(["C", "F", "IV"], [0, 2]),
     moments: [[0, 0]],
   };
   expect(rowsAt(documentWith([turn], [givenUp, heardAtReturn]), 0)[1]).toMatchObject([
-    { label: "→ IV", revised: true, selection: { kind: "heldTonicization", tonicization: 0 } },
+    { label: "→ IV", selection: { kind: "heldTonicization", tonicization: 0 } },
   ]);
 });
 

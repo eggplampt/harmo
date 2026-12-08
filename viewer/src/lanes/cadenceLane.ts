@@ -1,5 +1,5 @@
-import type { AnalysisDocument, Cadence, CadencePlace, HeldCadence } from "../analysisDocument";
-import { cadencesHeldAt, finalCadenceOf, givenUpAfter } from "../listening/heldCadences";
+import type { AnalysisDocument, Cadence, CadencePlace, HeldSegment } from "../analysisDocument";
+import { cadencesHeldAt } from "../listening/heldCadences";
 import { cadenceNameWords, cadenceWords } from "../wording/readingWords";
 import { chordEndAt } from "./chordEndAt";
 import type { Heard } from "./heard";
@@ -34,28 +34,25 @@ function finalBoxes(document: AnalysisDocument): LaneBox[] {
   return [...kept, ...givenUp];
 }
 
+/** Builds the box of each cadence held at a moment, over the chords of the reading held then. */
 function heardBoxes(document: AnalysisDocument, heard: NonNullable<Heard>): LaneBox[] {
-  const lastSlice = heard.listening.slices.length - 1;
-  return cadencesHeldAt(document, heard.slice).map(({ cadence, index }) => {
-    const final = finalCadenceOf(document, cadence);
-    if (final) return cadenceBox(document, final.cadence, final.index, false);
-    const hint = `${cadenceNameWords(cadence)} at ${placeLabel(cadence)}. ${givenUpWords(heard, cadence, lastSlice)}`;
-    const selection = { kind: "heldCadence", cadence: index } as const;
-    return { ...looseBox(document, cadence), hint, revised: true, selection };
-  });
+  const held = heard.listening.held[heard.slice] ?? [];
+  return cadencesHeldAt(document, heard.slice).map(({ cadence, index }) => ({
+    start: approachStart(held, cadence.time),
+    end: chordEndAt(held, cadence.time),
+    label: cadenceWords(cadence),
+    hint: `${cadenceNameWords(cadence)}, arriving at ${placeLabel(cadence)}.`,
+    uncertain: false,
+    texture: "plain",
+    mark: cadence.time,
+    selection: { kind: "heldCadence", cadence: index },
+  }));
 }
 
-/** Says when the listener gave a held cadence up. */
-export function givenUpWords(
-  heard: NonNullable<Heard>,
-  cadence: HeldCadence,
-  lastSlice: number,
-): string {
-  const last = givenUpAfter(cadence, lastSlice);
-  const after = last === undefined ? undefined : heard.listening.slices[last + 1];
-  return after
-    ? `Revised at m. ${after.measure}: the final reading has no cadence here.`
-    : "The final reading has no cadence here.";
+/** Returns where the chord before the one sounding at a time begins in a reading, or a little before the time. */
+function approachStart(segments: HeldSegment[], time: number): number {
+  const arrival = segments.findIndex((segment) => segment.start <= time && time < segment.end);
+  return segments[arrival - 1]?.start ?? Math.max(0, time - UNKNOWN_APPROACH);
 }
 
 function cadenceBox(
@@ -69,7 +66,7 @@ function cadenceBox(
   const later = foundLater ? " It was not heard as a cadence at the time, only later." : "";
   return {
     start: cadence.chords[0]?.time ?? cadence.time,
-    end: chordEndAt(document, cadence.time),
+    end: chordEndAt(document.segments, cadence.time),
     label: cadenceWords(cadence),
     hint: `${cadenceNameWords(cadence)}, arriving at ${placeLabel(cadence)}.${status}${later}`,
     uncertain,
@@ -83,7 +80,7 @@ function cadenceBox(
 function looseBox(document: AnalysisDocument, cadence: CadencePlace): LaneBox {
   return {
     start: Math.max(0, cadence.time - UNKNOWN_APPROACH),
-    end: chordEndAt(document, cadence.time),
+    end: chordEndAt(document.segments, cadence.time),
     label: cadenceWords(cadence),
     hint: "",
     uncertain: false,

@@ -60,13 +60,13 @@ test("before the listener hears the new key the chord has no double label", () =
 
 test("the double label appears at the moment the listener hears the chord as the pivot", () => {
   expect(pivotsAt(documentWith([heardLater]), 3)).toMatchObject([
-    { start: 2, label: "IV = I", selection: { kind: "pivot", change: 0 } },
+    { start: 2, label: "IV = I", selection: { kind: "heldPivot", change: 0 } },
   ]);
 });
 
-test("a pivot chord that the final reading does not keep is marked as revised while it is heard", () => {
+test("a pivot chord that later music gives up looks like any other while the listener hears it", () => {
   expect(pivotsAt(documentWith([givenUp, heardLater]), 1)).toMatchObject([
-    { start: 0, label: "I = V", revised: true, selection: { kind: "heldPivot", change: 0 } },
+    { start: 0, label: "I = V", selection: { kind: "heldPivot", change: 0 } },
   ]);
 });
 

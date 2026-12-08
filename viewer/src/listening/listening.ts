@@ -1,4 +1,4 @@
-import type { AnalysisDocument, HeldSegment, Slice } from "../analysisDocument";
+import type { AnalysisDocument, HeldSegment, KeyStatus, Offered, Slice } from "../analysisDocument";
 import { isSameReading } from "../wording/readingWords";
 
 /** What the listener held as the piece went on: for each slice, the whole reading held after it. */
@@ -6,6 +6,15 @@ export interface Listening {
   slices: Slice[];
   /** The segments held after each slice, in time order. Unchanged segments are shared between slices. */
   held: HeldSegment[][];
+  /** What was offered for the music at each time where some reading begins a chord. */
+  places: Map<number, OfferedPlace>;
+}
+
+/** The readings offered where a chord begins, and whether the key was open there. */
+export interface OfferedPlace {
+  measure: string;
+  offered: Offered;
+  keyStatus: KeyStatus | null;
 }
 
 /** Rebuilds the reading held after every slice, or returns undefined for a document without moments. */
@@ -19,7 +28,35 @@ export function listeningOf(document: AnalysisDocument): Listening | undefined {
     current = withChangedTail(current, moment.segments);
     held.push(current);
   }
-  return { slices, held };
+  return { slices, held, places: placesOf(document) };
+}
+
+/** Gathers what was offered at the start of each span of the final reading and at every other held start. */
+function placesOf(document: AnalysisDocument): Map<number, OfferedPlace> {
+  const places = new Map<number, OfferedPlace>();
+  for (const { start, measure, offered, key_status } of document.segments)
+    places.set(start, { measure, offered, keyStatus: key_status });
+  for (const { start, measure, offered, key_status } of document.held_starts ?? [])
+    places.set(start, { measure, offered, keyStatus: key_status });
+  return places;
+}
+
+/**
+ * Returns what was offered for the chord that begins at a time, once the listener
+ * who has heard up to a slice has heard the music it was offered from.
+ */
+export function offeredBy(
+  listening: Listening,
+  slice: number,
+  start: number,
+): OfferedPlace | undefined {
+  const place = listening.places.get(start);
+  return place && place.offered.beam_slice <= slice ? place : undefined;
+}
+
+/** Returns the measure in which the slice sounding at a time begins. */
+export function measureAtTime(listening: Listening, time: number): string {
+  return listening.slices[sliceAt(listening, time)]?.measure ?? "";
 }
 
 /** Replaces the segments from the first listed one on, and keeps those before it. */

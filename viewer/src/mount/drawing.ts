@@ -18,6 +18,7 @@ import { type Viewer, boxOf, heardOf, isAtEnd, playheadTime, selectionAtPlayhead
 export function redraw(viewer: Viewer): void {
   const { piece, parts, state } = viewer;
   if (!state.drawn) parts.strip.scoreHost.replaceChildren(measureRuler(piece.outline, state.axis));
+  parts.root.classList.toggle("final-view", !heardOf(viewer));
   fillLanes(parts.strip, state.lanes, { axis: state.axis, onSelect: viewer.select });
   showPieceMap(viewer);
   markSelection(viewer, false);
@@ -25,16 +26,20 @@ export function redraw(viewer: Viewer): void {
   showMapWindow(viewer);
 }
 
-export function showPieceMap({ piece, parts, state }: Viewer): void {
-  fillPieceMap(parts.map, piece.finalLanes, state.axis);
+/** Draws the map from the lanes as they are shown, so that it tells no more than they do. */
+export function showPieceMap({ parts, state }: Viewer): void {
+  fillPieceMap(parts.map, state.lanes, state.axis);
 }
 
 /** Redraws the lanes for the point of view, flashing what replaced an earlier hearing. */
 export function showLanes(viewer: Viewer, flashBefore?: number): void {
   const { piece, parts, state } = viewer;
   const heard = heardOf(viewer);
+  const before = state.lanes;
   state.lanes = lanesAt(piece, heard);
+  parts.root.classList.toggle("final-view", !heard);
   fillLanes(parts.strip, state.lanes, { axis: state.axis, onSelect: viewer.select, flashBefore });
+  if (state.lanes !== before) showPieceMap(viewer);
   markSelection(viewer, false);
 }
 
@@ -67,7 +72,10 @@ export function markSelection(viewer: Viewer, reveal: boolean): void {
   const selected = boxes.filter((box) => box.dataset.key === key).at(-1);
   const tabStop = selected ?? boxAtPlayhead(viewer, boxes) ?? boxes[0];
   for (const box of boxes) box.tabIndex = box === tabStop ? 0 : -1;
-  const found = state.selection && boxOf(state.lanes, state.selection);
+  // A band of the committed key can span much of the piece, so its outline alone marks it:
+  // a highlight over its whole stretch would cover the score, and revealing it would leave the playhead.
+  const isBand = state.selection?.kind === "heldKey";
+  const found = state.selection && !isBand && boxOf(state.lanes, state.selection);
   const range = found
     ? { left: xAtTime(state.axis, found.start), right: xAtTime(state.axis, found.end) }
     : null;

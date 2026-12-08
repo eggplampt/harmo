@@ -98,11 +98,11 @@ fn piece_differences(manifest: &Manifest, id: &str, bars: usize) -> Vec<String> 
     let entry = manifest.pieces.iter().find(|p| p.id == id).expect("the piece is in the manifest");
     let score = read_score(&manifest.root.join(&entry.score)).expect("the score reads");
     let bars = score.measures.len().min(bars);
-    let whole = cut(&score, barline(&score, bars));
+    let whole = score.heard_until(barline(&score, bars));
     let full = heard(&whole);
     let cuts = CUTS.iter().map(|share| barline(&score, (share * bars as f64) as usize));
     cuts.flat_map(|time| {
-        differences(&full, &heard(&cut(&whole, time)), time).into_iter().map(|d| format!("{id}: {d}"))
+        differences(&full, &heard(&whole.heard_until(time)), time).into_iter().map(|d| format!("{id}: {d}"))
     })
     .collect()
 }
@@ -110,27 +110,6 @@ fn piece_differences(manifest: &Manifest, id: &str, bars: usize) -> Vec<String> 
 /// When bar `index` begins, or the score ends.
 fn barline(score: &Score, index: usize) -> Offset {
     score.measures.get(index).map_or(score.end(), |measure| measure.start)
-}
-
-/// Returns the score as heard up to `time`: notes begun by then, cut off there, and the bars begun by then.
-fn cut(score: &Score, time: Offset) -> Score {
-    const EPSILON: f64 = 1e-6;
-    let notes = score
-        .notes
-        .iter()
-        .filter(|note| note.onset < time - EPSILON)
-        .map(|note| {
-            let mut note = note.clone();
-            note.duration = note.duration.min(time - note.onset);
-            note
-        })
-        .collect();
-    Score {
-        notes,
-        measures: score.measures.iter().filter(|m| m.start < time - EPSILON).cloned().collect(),
-        fermata_ends: score.fermata_ends.iter().copied().filter(|&t| t <= time + EPSILON).collect(),
-        key_signatures: score.key_signatures.iter().copied().filter(|k| k.start < time - EPSILON).collect(),
-    }
 }
 
 /// Describes, for the comparable moments, each report that differs between the full run and the cut run.

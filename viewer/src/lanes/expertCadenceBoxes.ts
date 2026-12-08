@@ -9,19 +9,21 @@ const UNKNOWN_LENGTH = 1;
 
 /**
  * Builds a box for each cadence or phrase ending that the expert labels, on the chord it arrives on.
- * A box is marked where the final reading has no such cadence, or no phrase ending, within a quarter note.
+ * When they are compared with the final reading, a box is marked where the final reading
+ * has no such cadence, or no phrase ending, within a quarter note.
  */
-export function expertCadenceBoxes(expert: ExpertDocument): LaneBox[] {
+export function expertCadenceBoxes(expert: ExpertDocument, compares = true): LaneBox[] {
   const labels = expert.analysts[0]?.labels ?? [];
   return (expert.cadences?.labels ?? []).map((cadence) => {
-    const agrees = isMatched(cadence);
+    const agrees = !compares || isMatched(cadence);
     const name = cadenceName(cadence);
+    const marks = `The expert marks ${expertWords(cadence)} here`;
     return {
       start: cadence.time,
       end: segmentAt(labels, cadence.time)?.end ?? cadence.time + UNKNOWN_LENGTH,
       label: agrees ? (cadence.kind ?? "ending") : `${cadence.kind ?? "ending"} ≠`,
       longLabel: agrees ? name : `${name} ≠ harmo: ${cadence.engine_kind ?? "none"}`,
-      hint: `The expert marks ${expertWords(cadence)} here; harmo's final reading ${engineWords(cadence)}.`,
+      hint: compares ? `${marks}; harmo's final reading ${engineWords(cadence)}.` : `${marks}.`,
       uncertain: false,
       texture: "plain",
       look: agrees ? "expert-cadence" : "expert-cadence-missed",
