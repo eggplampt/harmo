@@ -3,10 +3,11 @@
 use super::sources::KOSTKA_PAYNE_ALMEN_2023;
 use crate::engine::key_contexts::KeyTransitionContext;
 use crate::engine::key_hooks::KeyHook;
-use crate::engine::model::{Category, KeySegment, Reading};
+use crate::engine::model::{Category, Function, KeySegment, Reading};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 use crate::pitch::Tpc;
 use crate::theory::chord::Quality;
+use crate::theory::key::Key;
 
 pub const RULES: &[Rule] = &[
     Rule {
@@ -41,11 +42,18 @@ pub const RULES: &[Rule] = &[
     Rule {
         id: "function.applied_resolution",
         topic: Topic::Function,
-        summary: "An applied chord should be followed by the chord it tonicizes.",
-        citations: &[Citation {
-            source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "pp. 256–260, 273–276 (secondary functions in context)",
-        }],
+        summary: "An applied chord should be followed by the chord it tonicizes. A chord applied to V \
+                  may move first to a tonic six-four, since the cadential I64 delays V and stands for it.",
+        citations: &[
+            Citation {
+                source: KOSTKA_PAYNE_ALMEN_2023,
+                locator: "pp. 256–260, 273–276 (secondary functions in context)",
+            },
+            Citation {
+                source: KOSTKA_PAYNE_ALMEN_2023,
+                locator: "pp. 261, 276 (V7/V or viiø7/V moving to I64 is not an irregular resolution, since the I64 delays V)",
+            },
+        ],
         default_weight: 0.75,
         params: &[UNRESOLVED_COST],
         hooks: &[Hook::Key(KeyHook::Transition(applied_resolution))],
@@ -146,9 +154,23 @@ fn applied_resolution(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     };
     match previous.function.tonicized {
         Some(target) if target.tonic == context.next.chord.root => 1.0,
+        Some(target) if delays_dominant(target, previous.function.key, context) => 1.0,
         Some(_) => -UNRESOLVED_COST.read(params) as f32,
         None => 0.0,
     }
+}
+
+/// Reports whether a chord applied to `target` in `key` moves to a tonic six-four that delays it:
+/// `target` is the dominant of the key, and the next chord is that key's tonic over its fifth.
+fn delays_dominant(target: Key, key: Key, context: &KeyTransitionContext) -> bool {
+    let next = context.next;
+    let is_tonic = next.function == Function::diatonic(key) && next.chord.root == key.tonic;
+    is_tonic && target.tonic == key.tonic + 1 && is_tonic_six_four(context)
+}
+
+/// Reports whether the next chord sounds over its fifth on the slice where it opens.
+fn is_tonic_six_four(context: &KeyTransitionContext) -> bool {
+    context.slice.bass().is_some_and(|n| context.next.chord.member_index(n.tpc) == Some(2))
 }
 
 fn dominant_resolution(context: &KeyTransitionContext, _: &[f64]) -> f32 {
@@ -158,9 +180,8 @@ fn dominant_resolution(context: &KeyTransitionContext, _: &[f64]) -> f32 {
     let reading = previous.reading();
     let next = context.next;
     let resolves = next.function.key == reading.function.key && next.chord.root == reading.function.key.tonic;
-    let is_tonic_six_four = context.slice.bass().is_some_and(|n| next.chord.member_index(n.tpc) == Some(2));
     let rewarded = reading.function.tonicized.is_none() && has_dominant_function(reading) && resolves;
-    if rewarded && !is_tonic_six_four { 1.0 } else { 0.0 }
+    if rewarded && !is_tonic_six_four(context) { 1.0 } else { 0.0 }
 }
 
 /// Reports whether a chord is V, V7, or a leading-tone triad or seventh chord of its key.
@@ -238,6 +259,45 @@ mod tests {
     fn an_applied_chord_after_its_target_alone_costs_in_full() {
         let chords = [("C", Quality::Major, None), ("G", Quality::Major, None)];
         assert_eq!(secondary_dominant_after(&chords), -1.0);
+    }
+
+    /// Scores V7/V in C major moving to C major whose opening slice has the named bass.
+    fn applied_to_dominant_then_tonic_over(bass: &str) -> f32 {
+        let mut applied = reading("C", "D", Quality::DominantSeventh, Category::Applied);
+        applied.function.tonicized = Key::parse("G", "major");
+        let path = path_of(&[key_segment(applied)]);
+        let note = crate::score::slicing::SliceNote {
+            tpc: tpc_from_name(bass).unwrap(),
+            midi: 43,
+            attacked: true,
+            onset_level: 4,
+        };
+        let slice = Slice {
+            start: 0.0,
+            duration: 1.0,
+            notes: vec![note],
+            measure: 0,
+            metric_level: 4,
+            phrase: 0,
+            key_signature: None,
+        };
+        let next = reading("C", "C", Quality::Major, Category::Diatonic);
+        let history = history_after(&path, &[]);
+        let previous = path.segment(history.last);
+        applied_resolution(
+            &KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history },
+            &RULES[1].default_params(),
+        )
+    }
+
+    #[test]
+    fn a_chord_applied_to_v_moving_to_a_cadential_six_four_resolves() {
+        assert_eq!(applied_to_dominant_then_tonic_over("G"), 1.0);
+    }
+
+    #[test]
+    fn a_chord_applied_to_v_moving_to_a_root_position_tonic_is_unresolved() {
+        assert_eq!(applied_to_dominant_then_tonic_over("C"), -1.0);
     }
 
     #[test]
