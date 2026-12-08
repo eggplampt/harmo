@@ -174,6 +174,7 @@ fn bench(args: &Args) -> Result<(), String> {
         bootstrap_coverage::print_layer_coverage_intervals(&sets_summary, &results, previous);
         bootstrap_surface::print_surface_intervals(&sets_summary, &results, previous);
         harmo::bench::bootstrap_practical::print_practical_intervals(&sets_summary, &results, previous);
+        harmo::bench::bootstrap_offered::print_offered_intervals(&sets_summary, &results, previous);
         bootstrap_stability::print_stability_intervals(&sets_summary, &results, previous);
         bootstrap_peer::print_peer_intervals(&sets_summary, &results, previous);
         bootstrap_delay::print_delay_intervals(&sets_summary, &results, previous);

@@ -3,6 +3,7 @@
 pub mod bootstrap;
 pub mod bootstrap_coverage;
 pub mod bootstrap_delay;
+pub mod bootstrap_offered;
 pub mod bootstrap_peer;
 pub mod bootstrap_practical;
 pub mod bootstrap_stability;
