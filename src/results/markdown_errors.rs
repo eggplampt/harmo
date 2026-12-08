@@ -2,6 +2,7 @@
 
 use super::markdown_blocks::subsection;
 use super::markdown_disagreements::render_disagreements;
+use super::markdown_key_split::render_key_split;
 use super::markdown_kinds::{render_kinds, render_unproducible};
 use super::markdown_table::{share, table};
 use super::set_names::{family, row_name};
@@ -41,6 +42,7 @@ pub fn render_errors(sets: &[SetDiagnosis]) -> String {
     if let Some(tune) = find("tune") {
         let kinds = format!("{KINDS_INTRODUCTION}\n{}", render_kinds(tune));
         sections.push(subsection("Error kinds on `tune`, by frames lost", &kinds));
+        sections.push(subsection("Key errors by kind of key difference, on `tune`", &render_key_split(sets)));
         sections.push(subsection("Labels the engine cannot produce, on `tune`", &render_unproducible(tune)));
     }
     if let Some(agreement) = find("agreement-tune").filter(|s| !s.disagreements.is_empty()) {
