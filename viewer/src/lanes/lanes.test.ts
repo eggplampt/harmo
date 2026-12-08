@@ -9,7 +9,8 @@ import {
   segment,
 } from "../testing/documentBuilders";
 import { cadenceLane } from "./cadenceLane";
-import { keyLane, keyWords } from "./keyLane";
+import { keyWords } from "../wording/keyWords";
+import { keyLane } from "./keyLane";
 import { mergeAdjacent, packRows } from "./lane";
 import type { Heard } from "./heard";
 import { laneContentsAt } from "./laneContentsAt";

@@ -9,6 +9,7 @@ import { keyEvidenceNote, keyOpenSentences, keyOpenTitle } from "../wording/riva
 import { otherReadingSentence, readingStatusSentence } from "../wording/statusSentence";
 import type { InspectorContext } from "./inspectorContext";
 import { chordLine, divergingBar, section } from "./parts";
+import { keyChangeSection } from "./pivotInspector";
 import { rankSection } from "./rankSection";
 import { ruleDetails, ruleName } from "./ruleDetails";
 import { rulesSection } from "./rulesSection";
@@ -33,6 +34,7 @@ export function numeralInspector(
       offer ? otherReadingSentence(segment) : readingStatusSentence(context.document, segment),
     ),
     offer?.detail ? el("p", "insp-status", detailSentence(offer.detail)) : null,
+    offer ? null : keyChangeSection(context, span),
     offeredSection(context, span, offerIndex),
     segment.key_status?.open ? keySection(context.catalog, segment.key_status) : null,
     rulesSection(context.catalog, offer?.trace ?? segment.trace),

@@ -3,6 +3,7 @@
 
 use super::cadences::{CadenceContext, CadencesOutput, cadences_output};
 use super::cadences_held::cadences_held_by_slice;
+use super::key_changes::{KeyChangesOutput, key_changes_output};
 use super::key_status::{KeyStatusOutput, key_status_output};
 use super::moments::{MomentOutput, moments_output};
 use super::offers::{OfferContext, OfferSettings, OffersOutput, offers_output};
@@ -22,6 +23,7 @@ use crate::engine::rule::{Citation, Rule, Topic};
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::{Contribution, trace_segment};
+use crate::modulation::rules::{MODULATION_RULES, ModulationRule};
 use crate::phrase::rules::{PHRASE_RULES, PhraseRule};
 use crate::pitch::tpc_name;
 use crate::rules::sources::{SOURCES, Source};
@@ -38,17 +40,20 @@ pub struct AnalysisOutput {
     pub segments: Vec<SegmentOutput>,
     pub cadences: CadencesOutput,
     pub phrases: PhrasesOutput,
+    /// Where the top reading changes key, each change with its pivot chord or the reason it has none.
+    pub key_changes: KeyChangesOutput,
     /// When each slice sounds. Slice indices elsewhere in the document are positions in this list.
     pub slices: Vec<SliceOutput>,
     /// The reading held after each slice, one entry per slice.
     pub moments: Vec<MomentOutput>,
 }
 
-/// A rule of the catalog: the search's rules, then the cadence detector's and the phrase reader's.
+/// A rule of the catalog: the search's rules, then the cadence detector's, the phrase reader's
+/// and those that find pivot chords.
 #[derive(Serialize)]
 pub struct RuleInfo {
     pub id: &'static str,
-    /// Chord, Key or Function for the search's rules; Cadence or Phrase for the readers'.
+    /// Chord, Key or Function for the search's rules; Cadence, Phrase or Modulation for the readers'.
     pub topic: &'static str,
     pub hooks: Vec<&'static str>,
     pub summary: &'static str,
@@ -132,6 +137,7 @@ pub fn build_output(
         segments,
         cadences: cadences_output(&cadence_context, &cadences_held),
         phrases: phrases_output(&cadence_context, &cadences_held),
+        key_changes: key_changes_output(&cadence_context),
         slices: slices_output(score, slices),
         moments: moments_output(analysis, slices),
     }
@@ -215,9 +221,17 @@ fn rule_infos(rules: &RuleSet) -> Vec<RuleInfo> {
         citations: rule.citations,
         weight: None,
     };
+    let modulation_info = |rule: &&ModulationRule| RuleInfo {
+        id: rule.id,
+        topic: "Modulation",
+        hooks: vec![],
+        summary: rule.summary,
+        citations: rule.citations,
+        weight: None,
+    };
     let search = rules.rules.iter().zip(&rules.weights).map(info);
     let readers = CADENCE_RULES.iter().map(cadence_info).chain(PHRASE_RULES.iter().map(phrase_info));
-    search.chain(readers).collect()
+    search.chain(readers).chain(MODULATION_RULES.iter().map(modulation_info)).collect()
 }
 
 fn topic_name(topic: Topic) -> &'static str {

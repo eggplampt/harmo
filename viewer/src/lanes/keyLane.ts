@@ -1,14 +1,16 @@
 import type { AnalysisDocument, HeldSegment, Segment } from "../analysisDocument";
 import { segmentAt } from "../listening/listening";
 import { type Heard, heardUntil } from "./heard";
+import { keyWords } from "../wording/keyWords";
 import { type Lane, type LaneBox, mergeAdjacent } from "./lane";
+import { pivotBoxes } from "./pivotBoxes";
 
 /** The length in quarter notes from which a stretch has room for a key name in words. */
 const ROOM_FOR_WORDS = 2;
 
 /**
- * Builds the key lane: a band per stretch in one key and, in a second row,
- * the rival key wherever the key is open.
+ * Builds the key lane: a band per stretch in one key, in a second row the rival key
+ * wherever the key is open, and in a third row the pivot chords of the key changes.
  * For the listener at a moment, the bands follow the segments held then,
  * and the rival keys are those of the spans whose readings had been offered by then.
  */
@@ -23,14 +25,12 @@ export function keyLane(document: AnalysisDocument, heard: Heard): Lane {
   return {
     id: "key",
     name: "Key",
-    rows: [mergeAdjacent(segments.map(keyBand)), mergeAdjacent(rivals)],
+    rows: [
+      mergeAdjacent(segments.map(keyBand)),
+      mergeAdjacent(rivals),
+      pivotBoxes(document, heard),
+    ],
   };
-}
-
-/** Spells out a key name: "G major" for G, "E minor" for e. */
-export function keyWords(key: string): string {
-  const isMinor = key[0] === key[0]?.toLowerCase();
-  return `${key[0]?.toUpperCase()}${key.slice(1)} ${isMinor ? "minor" : "major"}`;
 }
 
 /** Returns the key that competes with the key shown for a span where the span's key is open. */

@@ -30,8 +30,8 @@ export interface LaneBox {
   selection?: Selection;
   /** The reading that a box of the Roman numerals shows. */
   reading?: Reading;
-  /** What a box of an expert lane shows, which gives it a look of its own. */
-  look?: ExpertLook;
+  /** What a box of an expert lane shows, or that the box marks a pivot chord, which gives it a look of its own. */
+  look?: ExpertLook | "pivot";
 }
 
 /** The kinds of box in an expert lane: the expert's labels, and the marks where the final reading differs. */

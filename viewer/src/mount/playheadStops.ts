@@ -8,7 +8,7 @@ import type { Selection } from "../selection";
 import type { Piece } from "./piece";
 import { positionAt } from "./viewer";
 
-/** A place for the playhead, with the label that belongs to it when it is a cadence, a phrase ending or an open stretch. */
+/** A place for the playhead, with the label that belongs to it when it is a cadence, a phrase ending, a key change or an open stretch. */
 export interface Stop {
   position: number;
   selection?: Selection;
@@ -32,13 +32,14 @@ export function stopAfterStep(
 
 /**
  * Lists the stops of a unit. Beats and chords also stop at the end of the piece.
- * A cadence or a phrase ending stops the playhead where the listener first held it,
+ * A cadence, a phrase ending or a key change stops the playhead where the listener first held it,
  * which is after it arrives, so that the lanes show it there.
  */
 function stopsOf(piece: Piece, unit: Exclude<StepUnit, "moment" | "bar">): Stop[] {
   const at = (time: number) => positionAt(piece, time);
   if (unit === "beat")
     return [...beatsOf(piece), piece.end].map((time) => ({ position: at(time) }));
+  if (unit === "keyChange") return keyChangeStops(piece);
   const landmarks = landmarksOf(piece.finalLanes, unit);
   const stops = landmarks.map((landmark) => ({
     position: firstHeardAt(piece, landmark) ?? at(landmark.time),
@@ -60,6 +61,19 @@ function firstHeardAt(piece: Piece, { selection }: Landmark): number | undefined
   if (selection?.kind !== "phrase") return undefined;
   const ending = phrases.top[selection.phrase];
   return ending && endingFirstHeldAfter(piece.analysis, ending);
+}
+
+/**
+ * Lists the key changes of the final reading, each where the listener first held it,
+ * with its pivot chord when it has one and otherwise the first chord in the new key.
+ */
+function keyChangeStops(piece: Piece): Stop[] {
+  return (piece.analysis.key_changes?.top ?? []).map((change, index) => ({
+    position: change.heard?.slice ?? positionAt(piece, change.time),
+    selection: change.pivot
+      ? { kind: "pivot", change: index }
+      : { kind: "reading", span: change.span, offer: null },
+  }));
 }
 
 /** Returns the times of the beats, or of every change in the notes when the measure layout is not known. */
