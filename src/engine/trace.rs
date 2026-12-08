@@ -4,6 +4,8 @@
 
 use super::chord_trace::ChordTrace;
 use super::key_trace::KeyTrace;
+use super::layers::Layers;
+use super::model::KeyHypothesisId;
 use super::path::SegmentReading;
 use super::rule::{Hook, Topic};
 use super::ruleset::RuleSet;
@@ -29,13 +31,25 @@ pub fn trace_segment(
     rules: &RuleSet,
     segment: &SegmentReading,
 ) -> Vec<Contribution> {
-    let layers = &analysis.layers;
-    let chord = ChordTrace::of(layers, slices, layers.key.get(segment.hypothesis).reads, segment.slices);
-    let key = KeyTrace::of(layers, slices, segment.hypothesis, segment.slices);
+    trace_hooks(&analysis.layers, (slices, segment.slices), rules, segment.hypothesis, true)
+}
+
+/// Returns each scoring rule's contribution to the segment that the key hypothesis `last` ends in,
+/// given the segment's span of slices, in rule order.
+/// Without `with_slice_hooks`, it leaves out the slice hooks, which read only the segment's own slices.
+pub fn trace_hooks(
+    layers: &Layers,
+    (slices, span): (&[Slice], (usize, usize)),
+    rules: &RuleSet,
+    last: KeyHypothesisId,
+    with_slice_hooks: bool,
+) -> Vec<Contribution> {
+    let chord = ChordTrace::of(layers, slices, layers.key.get(last).reads, span);
+    let key = KeyTrace::of(layers, slices, last, span);
     let mut contributions = Vec::new();
     let rules_with_params = rules.rules.iter().zip(&rules.weights).zip(&rules.params);
     for ((rule, &weight), params) in rules_with_params.filter(|((_, w), _)| **w != 0.0) {
-        for hook in rule.hooks {
+        for hook in rule.hooks.iter().filter(|hook| with_slice_hooks || !hook.kind().ends_with("_slice")) {
             let raw = match *hook {
                 Hook::Chord(hook) => chord.raw(hook, params),
                 Hook::Key(hook) => key.raw(hook, params),
