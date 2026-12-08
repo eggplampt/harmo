@@ -325,8 +325,33 @@ pub const GOAL_OF_PASSAGE: CadenceRule = CadenceRule {
     ],
 };
 
+pub const LATER_ENDING: CadenceRule = CadenceRule {
+    id: "cadence.later_ending",
+    summary: "A second or later ending of a repeat follows, in performance, the repeated music in place of \
+              the first ending, which led back to the repeat. At a later ending the detector reads the chords \
+              heard before the first ending as the chords before it, so that a chord the reading holds from \
+              the first ending into the later one arrives anew where the later ending begins, as the first \
+              ending's chord arrived after the same music. `cadence.goal_of_passage` then counts the bars and \
+              the cadences before the later ending without the first ending.",
+    citations: &[
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 331 (repetition does not usually change the formal analysis: a form is the same whether both, one or no repeats are taken)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 408 (the first ending of a repeated exposition leads back to the key of the repeat)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 31 (the cadential arrival is where the final harmony of the cadential progression first appears)",
+        },
+    ],
+};
+
 /// The detector's rules, in the order it applies them.
 pub const CADENCE_RULES: &[CadenceRule] = &[
+    LATER_ENDING,
     CADENTIAL_DOMINANT,
     PROLONGED_TONIC,
     APPROACH_IN_KEY,

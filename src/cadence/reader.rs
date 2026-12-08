@@ -332,6 +332,16 @@ mod tests {
     }
 
     #[test]
+    fn a_cadence_in_a_second_ending_a_bar_after_the_first_endings_is_heard() {
+        let mut slices: Vec<Slice> = (0..8).map(slice_in).collect();
+        slices[5].replaces_ending = Some(4);
+        let key = Key::new(0, Mode::Major);
+        let cadences = [2, 4, 5].map(|slice| Cadence { slice, kind: CadenceKind::Pac, key });
+        let kept = kept_goals(cadences.into_iter(), |c| (c.slice, c.kind), &slices);
+        assert_eq!(kept.iter().map(|c| c.slice).collect::<Vec<_>>(), vec![2, 4, 5]);
+    }
+
+    #[test]
     fn a_perfect_cadence_soon_after_an_imperfect_one_replaces_it() {
         let kept = kept_kinds(&[(2, CadenceKind::Iac), (3, CadenceKind::Pac)]);
         assert_eq!(kept, vec![(3, CadenceKind::Pac)]);

@@ -151,7 +151,7 @@ pub fn measure_at(measures: &[Measure], time: Offset) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::score::model::Measure;
+    use crate::score::model::{LaterEnding, Measure};
 
     fn slice_of(names: &[&str]) -> Slice {
         let note = |name: &&str| SliceNote {
@@ -229,6 +229,22 @@ mod tests {
     fn slices_after_a_fermata_begin_a_new_phrase() {
         let score = Score { fermata_ends: vec![2.0], ..score(vec![note(0.0, 2.0, 60), note(2.0, 2.0, 62)]) };
         assert_eq!(slice_score(&score)[1].phrase, 1);
+    }
+
+    #[test]
+    fn the_first_slice_of_a_second_ending_names_the_first_slice_of_its_first_ending() {
+        let notes = (0..3).map(|bar| note(4.0 * bar as f64, 4.0, 60)).collect();
+        let measure = |bar: usize| Measure {
+            number: bar.to_string(),
+            start: 4.0 * bar as f64,
+            duration: 4.0,
+            beats: 4,
+            beat_type: 4,
+        };
+        let later = LaterEnding { first_start: 4.0, start: 8.0 };
+        let score =
+            Score { measures: (0..3).map(measure).collect(), later_endings: vec![later], ..score(notes) };
+        assert_eq!(slice_score(&score)[2].replaces_ending, Some(1));
     }
 
     #[test]

@@ -14,6 +14,7 @@ pub mod findings;
 pub mod held;
 pub mod melody;
 pub mod reader;
+pub mod repeats;
 pub mod rules;
 pub mod score;
 

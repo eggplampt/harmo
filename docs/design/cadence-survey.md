@@ -245,6 +245,76 @@ With the fermata form, the F1 of the chorales' cadences of any type goes from 57
 
 **Status.** The fermata form is recommended for merging in round 28. sub, b4 and b4c are rejected.
 
+## Phrase endings at second endings
+
+Round 28 began to read DCML's labels in first and second endings ([check-changes.md](../check-changes.md)). That added labels on the second endings of eight MPS movements, and the detector and the phrase reader missed every one of them. This round 29 change was built on the branch `r29-second-endings`. The detector's part lives in `src/cadence/repeats.rs` and the reader's in `src/phrase/repeats.rs`, with the rule texts and citations in `src/cadence/rules.rs` and `src/phrase/rules.rs`.
+
+**How the score is read.** The engine reads a repeat as written and does not play it out: the second ending follows the first ending directly, and the repeated music is heard once. The scores mark their endings (MusicXML's `<ending>`), and the reader now records where each later ending begins and where its first ending began. Nothing else in the engine reads this.
+
+**What was at stake.** The error kinds are missed PACs and missed phrase endings at a later ending, counted with `harmo probe-cadences --set tune` on round29's head (`runs/round29/base.json`).
+- **MPS:** 8 movements write 11 later endings, which carry 11 PAC labels and 10 phrase-ending labels. The final reading matched none of them.
+- **BPS:** the BPS scores write no endings, so the labels of both endings fall on one bar and count once. Nothing is at stake there.
+- **Unlabeled corpora:** 15 Beethoven quartet movements (25 later endings) and 15 songs write endings. Their cadences and phrases are not measured.
+- **First endings:** they carry the same 11 PAC and 10 phrase-ending labels. The final reading matched 8 PACs and 7 phrase endings there. It misses the other three places for reasons that have nothing to do with the repeat, and the second endings of those places fail the same way:
+  - In K. 310/iii, m. 173, and K. 570/ii, m. 24, harmo reads the dominant with its seventh in the bass (V2), where the expert reads V.
+  - In K. 533/iii, m. 116, the arrival is labeled on the downbeat, where the tonic bass enters under a 9–8 and 4–3 suspension. harmo reads that chord as ii and hears the arrival two quarter notes later, outside the tolerance.
+
+**What the viewer showed.** Screenshots of 13 places, before and after, are in `runs/round29/second-endings/before/` and `after/`. Verovio could not be loaded, so they show the lanes on a plain time axis. They and the probe show three reasons why the second endings were missed:
+- **No chord begins at the later ending.** In K. 283/ii, X1 and X2, K. 331/ii, X1 and K. 331/iii, X9, the first ending opens on the tonic and the second ending opens on the same tonic. The reading holds one chord across both, so nothing arrives where the second ending begins (`cadence.authentic_arrival`: no segment begins there).
+- **The first ending's cadence counts as the one before.** In K. 331/i, X1 and X2, each ending repeats I64–V7–I. The second ending's cadence was heard at the time, then dropped by `cadence.goal_of_passage` because it came one bar after the first ending's.
+- **The chord before is the first ending's last chord.** In K. 333/ii, X1, the first ending leads back through V2–I6–vii°6, so the second ending's suspended tonic (ii2 over E♭, resolving to I) follows a vii°6 rather than the V7 of m. 80. In K. 331/i, X3, the second ending's V7–I follows the first ending's tonic and is rejected as a prolonged tonic (`cadence.prolonged_tonic`).
+
+The phrase reader then added its own reason. A phrase ending at the second ending would close a phrase one bar long, or one quarter note long in K. 331/iii, which `phrase.length` penalizes. Where the detector did hear the second ending's cadence, the reader dropped either it or the first ending's.
+
+**The cause is the order in which the music is heard, not the labels.** Every label sits on the chord that the score has there, with suspensions over the tonic bass where DCML writes them (K. 331/i, K. 333/ii, K. 533/iii), so no label was corrected. In performance a second ending follows the repeated music in place of the first ending, which leads back to the repeat (Kostka, Payne and Almén 2023, p. 408). A listener at the second ending has just heard the music that led into the first ending, and the second ending closes the phrase that the first ending closed. Repetition does not change the formal analysis (p. 331).
+
+**The rules.**
+- **`cadence.later_ending`.** At a later ending the detector reads the chords heard before the first ending as the chords before it. A chord that the reading holds from the first ending into the later one therefore arrives anew where the later ending begins, as the first ending's chord arrived after the same music (Caplin 2024, p. 31: the arrival is where the final harmony first appears). `cadence.goal_of_passage` counts the bars and the cadences before a later ending without its first ending. A cadence that a later ending's cadence replaces stays when a cadence of the first ending came after it, since it was heard as a goal before the repeat. The trace of a cadence that reads across a first ending names the rule.
+- **`phrase.later_ending`.** A phrase that ends in or after a later ending begins after the last ending heard before it, which is never one inside the first ending. Its length and its place in the bar are measured as heard, without the first ending (Temperley 2001, pp. 69–70). The first ending's own endings are read as they were heard just before the later ending began, and the final reading keeps them beside the later ending's.
+
+**Causality.** Both rules read only what has been heard by the moment they judge. At a later ending, the first ending and the music before it have already sounded, and the later ending is known to replace the first only once it has begun. Until then the first ending is read as before. The prefix test cuts the score's list of later endings with its notes.
+
+**Forms.** Two forms were fixed before any bench, and each was measured once.
+- **A:** `cadence.later_ending` alone.
+- **B:** form A with `phrase.later_ending`.
+
+The first run of B judged an ending inside a first ending at the moment the later ending began, when the first ending is already replaced. That let an ending two quarter notes after the first ending's cadence win at the time in K. 283/ii. Such an ending is now judged just before the later ending begins, as the rule intends, and B was measured again. The table gives that run.
+
+**Results.** Changes in F1 on `tune` against `runs/round29/base.json`, with 95% intervals, for the final reading and the reading at the time. The runs are `runs/round29/second-endings/1796756652-se-A.json` and `1796757601-se-B2.json`.
+
+| Corpus | Figure | A, final | A, at the time | B, final | B, at the time |
+| --- | --- | --- | --- | --- | --- |
+| MPS | PAC | **+1.021 [+0.276, +2.100]** | +0.440 [+0.000, +0.967] | **+1.021 [+0.276, +2.100]** | +0.440 [+0.000, +0.967] |
+| MPS | any type | **+0.501 [+0.133, +1.031]** | +0.221 [+0.000, +0.503] | **+0.501 [+0.133, +1.031]** | +0.221 [+0.000, +0.503] |
+| MPS | phrase endings | +0.212 [+0.000, +0.564] | +0.144 [+0.000, +0.369] | **+0.479 [+0.106, +0.964]** | **+0.241 [+0.026, +0.524]** |
+| BPS, chorales, TAVERN | any type and phrase endings | +0.000 | +0.000 | +0.000 | +0.000 |
+
+With form B, the F1 of MPS phrase endings in the final reading goes from 55.9 to 56.4 [53.3, 59.5], and the F1 of MPS PACs from 72.3 to 73.3 [68.7, 77.9]. Every harmonic figure of every set is identical to the base's.
+
+**Mechanism.** The probe, before and after form B, on `tune`:
+- **Gained in MPS, all on later endings:** 7 PAC labels in the final reading (K. 283/ii twice, K. 331/i X1 and X2, K. 331/ii, K. 331/iii, K. 333/ii), and 6 phrase-ending labels (all of these but K. 331/ii, which has no phrase label there). At the time, 3 PACs and 3 phrase endings are gained. K. 331/i's second-ending cadences were heard at the time already, before `cadence.goal_of_passage` dropped them.
+- **Lost in MPS:** no label, and no false detection is added in the final reading.
+- **At the time:** 3 false phrase endings are added just after later endings (K. 283/ii at 58; K. 331/iii at 206 and 208). 4 are removed (K. 283/ii at 62, K. 331/i at 415, K. 331/iii at 220 and 222).
+- **Final reading:** 2 false phrase endings in K. 533/iii (at 430 and 482) are removed, because the division before the second ending no longer runs through the first ending.
+- **Unlabeled corpora:** every new cadence lies at the start of a later ending, most of them where the first ending also has one.
+
+Form A alone gains the cadences, but the reader then keeps only one ending of each pair. In K. 331/i it loses the first ending's matched ending at m. 108, and in K. 331/iii it trades the first ending's for the second's. So the phrase-ending gain of A does not show.
+
+**Form B passes the cadence checks** of [measures.md](../measures.md#keeping-a-change).
+- **Accuracy:** the targeted figure, MPS phrase endings, rises in both readings with intervals that exclude zero. MPS PACs rise in the final reading.
+- **No corpus harmed:** no figure of any corpus falls. Every change outside MPS is zero.
+- **Mechanism:** the whole gain comes from the targeted places, the labels on later endings.
+
+**Form A is rejected** in favor of B. It is B without the reader's part, and its phrase-ending interval reaches zero.
+
+**What is left.** Three of the eleven second-ending PACs and four of the ten phrase endings are still missed:
+- K. 310/iii, K. 533/iii and K. 570/ii are missed at both endings, for the reasons given above.
+- K. 331/i, X3: the search reads the I64 at the start of the second ending as the tonic held over from the first ending. It hears no six-four, and the V7–I that follows is then rejected as a prolonged tonic.
+
+The harmonic search reads the repeat as written, so a chord that it holds across the two endings can be read wrongly as well as heard late. Letting the search hear a later ending after the music before its first ending would apply the same model there. It would change the harmonic figures and would need the full checks.
+
+**Status.** Form B is recommended for merging in round 29.
+
 ## Reproducing the survey
 
 ```

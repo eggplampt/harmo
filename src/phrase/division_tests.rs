@@ -17,8 +17,14 @@ fn quarters(count: usize) -> Vec<Candidate> {
 /// The endings of the top division and those heard at the moment, given the score of ending at each candidate.
 fn endings_of(endings: &[f32], evidence: Evidence) -> (Vec<usize>, Vec<usize>) {
     let candidates = quarters(endings.len());
-    let phrasing =
-        Phrasing { candidates: &candidates, endings, evidence, weights: &WEIGHTS, end: endings.len() as f64 };
+    let phrasing = Phrasing {
+        candidates: &candidates,
+        endings,
+        evidence,
+        weights: &WEIGHTS,
+        end: endings.len() as f64,
+        first_endings: &[],
+    };
     let division = phrasing.divide();
     (phrasing.top_endings(&division), phrasing.endings_now(&division).into_iter().map(|(to, _)| to).collect())
 }
@@ -50,8 +56,14 @@ fn the_length_rule_drops_an_ending_that_leaves_a_very_short_phrase() {
 /// The endings held at `time`, given the score of ending at each candidate.
 fn endings_held_at(endings: &[f32], evidence: Evidence, time: f64) -> Vec<usize> {
     let candidates = quarters(endings.len());
-    let phrasing =
-        Phrasing { candidates: &candidates, endings, evidence, weights: &WEIGHTS, end: endings.len() as f64 };
+    let phrasing = Phrasing {
+        candidates: &candidates,
+        endings,
+        evidence,
+        weights: &WEIGHTS,
+        end: endings.len() as f64,
+        first_endings: &[],
+    };
     phrasing.endings_held(&phrasing.divide(), time)
 }
 
@@ -130,6 +142,7 @@ fn an_ending_is_not_held_on_a_fermata_that_has_not_ended() {
         evidence: WITHOUT_SHAPE,
         weights: &WEIGHTS,
         end: 11.0,
+        first_endings: &[],
     };
     assert_eq!(phrasing.endings_held(&phrasing.divide(), 6.0), Vec::<usize>::new());
 }
@@ -143,6 +156,7 @@ fn an_ending_is_held_once_its_fermata_has_ended() {
         evidence: WITHOUT_SHAPE,
         weights: &WEIGHTS,
         end: 11.0,
+        first_endings: &[],
     };
     assert_eq!(phrasing.endings_held(&phrasing.divide(), 9.0), vec![4]);
 }
@@ -156,6 +170,7 @@ fn an_ending_that_needs_its_fermata_is_heard_when_the_fermata_ends() {
         evidence: WITHOUT_SHAPE,
         weights: &WEIGHTS,
         end: 11.0,
+        first_endings: &[],
     };
     assert_eq!(phrasing.endings_now(&phrasing.divide()), vec![(4, 9.0)]);
 }

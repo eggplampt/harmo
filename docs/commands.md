@@ -196,7 +196,7 @@ When Verovio cannot be loaded, the page says so and shows the analysis on a plai
 The page has five parts:
 
 - **The map of the whole piece** shows the key areas, with the tonicizations as small boxes inside them and hatched where the key is open, the cadences and the phrase endings. A cadence label in brackets is one heard at the time and revised later. A window marks the part in view; drag it or click the map to move.
-- **The strip** shows the score as one unbroken system that scrolls sideways. Repeats are drawn as written and not played out, as the analysis reads them. Chord symbols and analysis labels that the score file carries are left out, so that they are not mistaken for harmo's reading.
+- **The strip** shows the score as one unbroken system that scrolls sideways. Repeats are drawn as written and not played out, as the analysis reads them. The cadence detector and the phrase reader hear a second ending after the music before the first ending, so a cadence in a second ending may be drawn from chords before the first ending. Chord symbols and analysis labels that the score file carries are left out, so that they are not mistaken for harmo's reading.
 - **The lanes** under the score are aligned to its notes, one for each layer of the analysis:
   - **Phrases:** a bracket for each phrase, saying what favours its ending. The phrase that has not ended yet is drawn with a dashed line up to the playhead.
   - **Cadences:** a box from the first chord the detector read to the arrival, which a line marks.

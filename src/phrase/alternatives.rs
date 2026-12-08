@@ -3,6 +3,7 @@
 
 use super::Alternative;
 use super::division::Phrasing;
+use super::repeats::heard_previous;
 
 /// The most alternatives listed for one ending.
 const MOST: usize = 3;
@@ -39,9 +40,11 @@ fn placements(endings: &[usize], k: usize) -> impl Iterator<Item = Option<usize>
     (first..endings[k + 1]).filter(move |&index| index != endings[k]).map(Some).chain([None])
 }
 
-/// The score of a division of the whole piece, given its endings in order.
+/// The score of a division of the whole piece, given its endings in order. Each phrase begins after the
+/// ending heard last before its own (see `heard_previous`).
 pub fn division_score(phrasing: &Phrasing, endings: &[usize]) -> f32 {
-    let ending = |k: usize| if k == 0 { None } else { Some(endings[k - 1]) };
-    let before = |k: usize| if k == 0 { None } else { Some(ending(k - 1)) };
+    let previous = heard_previous(phrasing.first_endings, phrasing.candidates, endings);
+    let ending = |k: usize| previous[k].map(|j| endings[j]);
+    let before = |k: usize| previous[k].map(&ending);
     (0..endings.len()).map(|k| phrasing.phrase_score(before(k), ending(k), endings[k])).sum()
 }

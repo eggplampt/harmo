@@ -4,6 +4,7 @@
 use super::detector::{Moment, judge};
 use super::judgment::Judgment;
 use super::reader::{GOAL_BARS, arrivals_in, judgments_in, prolongs_own_dominant};
+use super::repeats::{bars_between, first_endings, heard_segments, replaced_by};
 use super::rules::{AUTHENTIC_ARRIVAL, GOAL_OF_PASSAGE};
 use super::trace::{Finding, describe};
 use crate::bench::runner::lagged_slice;
@@ -22,7 +23,10 @@ pub fn hearing_at(
     lag: f64,
 ) -> Result<Judgment, Finding> {
     let horizon = lagged_slice(slices, at, lag);
+    let first_endings = first_endings(slices);
+    let replaced = replaced_by(&first_endings, at);
     let recent = recent_segments(analysis, slices, hypothesis, at);
+    let recent = if replaced.is_empty() { recent } else { heard_segments(&recent, slices, replaced) };
     let heard = recent.partition_point(|s| s.heard.start as usize <= horizon);
     let Some(index) = recent.iter().position(|s| s.heard.start as usize == at) else {
         return Err(no_onset(&recent, slices, at));
@@ -43,7 +47,7 @@ pub fn hearing_at(
     let earlier_in_window = |i: usize| {
         let start = recent[i].heard.start as usize;
         let heard = recent.partition_point(|s| s.heard.start as usize <= lagged_slice(slices, start, lag));
-        slices[at].measure - slices[start].measure < GOAL_BARS
+        bars_between(slices, replaced, start, at) < GOAL_BARS
             && judge(&Moment {
                 segments: &recent[..heard],
                 index: i,

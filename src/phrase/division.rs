@@ -3,6 +3,7 @@
 
 use super::Evidence;
 use super::candidates::Candidate;
+use super::repeats::{FirstEnding, heard_length, heard_start, is_replaced};
 use super::score::{PIECE_END, Weights, length_score, open_length_score, parallelism_score};
 
 /// The longest phrase, in quarter notes, compared directly with the others. Endings further back are
@@ -17,6 +18,8 @@ pub struct Phrasing<'a> {
     pub weights: &'a Weights,
     /// When the music ends, which is when the listener knows that the last candidate ends the piece.
     pub end: f64,
+    /// The first endings that later endings replace (`phrase.later_ending`).
+    pub first_endings: &'a [FirstEnding],
 }
 
 /// For each candidate, the score of the best division whose last phrase ends there,
@@ -27,13 +30,24 @@ pub struct Division {
 }
 
 impl Phrasing<'_> {
-    fn time(&self, ending: Option<usize>) -> f64 {
+    pub fn time(&self, ending: Option<usize>) -> f64 {
         ending.map_or(0.0, |index| self.candidates[index].time)
     }
 
-    /// The candidate on which the phrase after `ending` begins.
-    fn start(&self, ending: Option<usize>) -> Option<&Candidate> {
-        self.candidates.get(ending.map_or(0, |index| index + 1))
+    /// The candidate on which the phrase after `ending` begins, as heard at `time`.
+    pub fn start(&self, ending: Option<usize>, time: f64) -> Option<&Candidate> {
+        self.candidates.get(heard_start(self.first_endings, ending, time))
+    }
+
+    /// The length of the phrase from just after `from` to `time`, as heard then.
+    pub fn length(&self, from: Option<usize>, time: f64) -> f64 {
+        heard_length(self.first_endings, self.time(from), time)
+    }
+
+    /// Returns whether a phrase heard at `time` may begin after the ending at `from`: no later ending has
+    /// replaced it by then.
+    fn may_follow(&self, from: Option<usize>, time: f64) -> bool {
+        from.is_none_or(|index| !is_replaced(self.first_endings, index, time))
     }
 
     /// The score of the phrase from just after `from` to `to`, given the ending before `from`.
@@ -46,9 +60,10 @@ impl Phrasing<'_> {
         if !self.evidence.shape {
             return 0.0;
         }
-        let length = length_score(self.candidates[to].time - self.time(from), self.weights);
-        let previous_start = before.and_then(|before| self.start(before));
-        let parallel = match (self.start(from), previous_start) {
+        let time = self.candidates[to].time;
+        let length = length_score(self.length(from, time), self.weights);
+        let previous_start = before.and_then(|before| self.start(before, self.time(from)));
+        let parallel = match (self.start(from, time), previous_start) {
             (Some(start), Some(previous)) => parallelism_score(start, previous, self.weights),
             _ => 0.0,
         };
@@ -59,7 +74,7 @@ impl Phrasing<'_> {
     /// A fermata over the ending that has not ended by `time` is not yet heard, and does not count.
     fn open_score(&self, division: &Division, from: Option<usize>, time: f64) -> f32 {
         let best = from.map_or(0.0, |index| division.best[index] - self.unheard_fermata(index, time));
-        let length = time - self.time(from);
+        let length = self.length(from, time);
         let open = if self.evidence.shape { open_length_score(length, self.weights) } else { 0.0 };
         best + open
     }
@@ -72,7 +87,8 @@ impl Phrasing<'_> {
 
     /// The times at which an ending at candidate `index` is judged, in order: `LOOK_AHEAD` quarter notes
     /// after it, then once a fermata over it has ended, and for the last candidate, which ends the piece,
-    /// once the music has ended.
+    /// once the music has ended. An ending in a first ending is judged at the latest just before the later
+    /// ending begins, while the listener still hears the first ending as what follows the music before it.
     fn judging_times(&self, index: usize) -> Vec<f64> {
         let candidate = &self.candidates[index];
         let first = candidate.time + super::LOOK_AHEAD;
@@ -81,6 +97,11 @@ impl Phrasing<'_> {
         let mut times = vec![first];
         times.extend(later.filter(|&time| time > first + 1e-6));
         times.sort_by(f64::total_cmp);
+        let first_ending = self.first_endings.iter().find(|ending| ending.candidates.contains(&index));
+        if let Some(ending) = first_ending {
+            times = times.into_iter().map(|time| time.min(ending.last_moment())).collect();
+            times.dedup();
+        }
         times
     }
 
@@ -103,7 +124,9 @@ impl Phrasing<'_> {
                 far = better(&division, far, Some(nearest));
                 nearest += 1;
             }
+            let time = self.candidates[to].time;
             let froms = [None].into_iter().chain(far.map(Some)).chain((nearest..to).map(Some));
+            let froms = froms.filter(|&from| self.may_follow(from, time));
             let score = |from: Option<usize>| {
                 let before = from.map(|index| division.previous[index]);
                 from.map_or(0.0, |index| division.best[index]) + self.phrase_score(before, from, to)
@@ -116,9 +139,22 @@ impl Phrasing<'_> {
         division
     }
 
-    /// Returns the endings of the best division of the whole piece, which ends with its last candidate.
+    /// Returns the endings of the best division of the whole piece, which ends with its last candidate,
+    /// with the endings in each first ending of the best division heard as the first ending gives way.
     pub fn top_endings(&self, division: &Division) -> Vec<usize> {
-        endings_back_from(division, self.candidates.len().checked_sub(1))
+        let mut endings = endings_back_from(division, self.candidates.len().checked_sub(1));
+        for ending in self.first_endings {
+            let froms = [None].into_iter().chain((0..ending.candidates.end).map(Some));
+            let time = ending.last_moment();
+            let froms = froms.filter(|&from| self.may_follow(from, time));
+            let scored = froms.map(|from| (from, self.open_score(division, from, time)));
+            let (last, _) = scored.fold((None, f32::NEG_INFINITY), keep_first_best);
+            let branch = endings_back_from(division, last);
+            endings.extend(branch.into_iter().filter(|index| ending.candidates.contains(index)));
+        }
+        endings.sort_unstable();
+        endings.dedup();
+        endings
     }
 
     /// Returns the endings of the division held at `time`, before the piece is over. Its last ending is
@@ -127,6 +163,7 @@ impl Phrasing<'_> {
     pub fn endings_held(&self, division: &Division, time: f64) -> Vec<usize> {
         let heard = self.candidates.partition_point(|c| c.time + super::LOOK_AHEAD <= time + 1e-6);
         let froms = [None].into_iter().chain((0..heard).map(Some));
+        let froms = froms.filter(|&from| self.may_follow(from, time));
         let scored = froms.map(|from| (from, self.open_score(division, from, time)));
         let (last, _) = scored.fold((None, f32::NEG_INFINITY), keep_first_best);
         endings_back_from(division, last)
@@ -147,7 +184,8 @@ impl Phrasing<'_> {
             let froms: Vec<Option<usize>> =
                 [None].into_iter().chain(far.map(Some)).chain((nearest..to).map(Some)).collect();
             let is_heard = |time: f64| {
-                let open = froms.iter().map(|&from| self.open_score(division, from, time));
+                let froms = froms.iter().filter(|&&from| self.may_follow(from, time));
+                let open = froms.map(|&from| self.open_score(division, from, time));
                 division.best[to] - self.unheard(to, time) > open.fold(f32::NEG_INFINITY, f32::max)
             };
             if let Some(time) = self.judging_times(to).into_iter().find(|&time| is_heard(time)) {

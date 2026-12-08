@@ -1,4 +1,4 @@
-//! The music a listener has heard before a second ending (`cadence.second_ending`).
+//! The music a listener has heard before a second ending (`cadence.later_ending`).
 //!
 //! The score writes a repeat's endings one after the other, but in performance a second ending follows the
 //! repeated music, in place of the first ending. A listener at the second ending has just heard the music
