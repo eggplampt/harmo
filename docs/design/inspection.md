@@ -206,6 +206,8 @@ In order of what each could gain. Each says how it differs from what rounds 8 to
 
 **How this differs.** Round 10 narrowed the opening key by the opening bass and found no gain from modal finals in Monteverdi. This is about the tonic chord at the two ends of a tonal piece. The music at stake is small, about 0.2%, but T09 is the kind of error a reader notices first.
 
+**Tested in round 25 and rejected** ([home-key.md](home-key.md)): neither waiting for the first full chord nor preferring a reading that ends on its home tonic gains, and in T09 the right reading does not survive to the end.
+
 ### 5. Correct the analyses that do not fit
 
 Chorale 179 costs as much as a small rule gains, and `labelfit` already finds it. Looking through the lowest-fitting analysis of each collection, as round 18 did for slips of inversion, is a day's work. The odd labels of T05 and T11 are judgement and should stay.
@@ -234,6 +236,7 @@ uv run tools/inspection/sample.py WORK                  # the 20 random places
 uv run tools/inspection/place.py WORK PIECE_ID TIME     # one place as text: labels, notes, offers, rules
 uv run tools/inspection/key_split.py WORK               # the kinds of key difference, key areas, last chords
 uv run tools/inspection/flows.py WORK                   # what later listening corrects and spoils
+uv run tools/inspection/key_ends.py WORK                # the key wrong at the start and the end of each piece
 uv run tools/inspection/pages.py WORK runs/inspect/pages
 cd viewer && HARMO_BROWSER=/path/to/chromium node e2e/expertShots.mjs ../tools/inspection/places.json ../runs/inspect/pages ../runs/inspect/shots
 ```
