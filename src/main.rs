@@ -42,6 +42,7 @@ const USAGE: &str = "usage:
   harmo probe-dominant [--set NAME]...
   harmo probe-runs [--set NAME]...
   harmo probe-key-timing [--set NAME]... [--json]
+  harmo probe-area-evidence [--set NAME]... [--json]
   harmo review [--set NAME]... --out DIR [--seed N] [--items N]
   harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
@@ -100,6 +101,7 @@ fn main() {
         Some("probe-dominant") => probe_dominant(&args),
         Some("probe-runs") => probe_runs(&args),
         Some("probe-key-timing") => probe_key_timing(&args),
+        Some("probe-area-evidence") => probe_area_evidence(&args),
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
         Some("inspect") => load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w)),
@@ -349,6 +351,22 @@ fn probe_key_timing(args: &Args) -> Result<(), String> {
         print_set(&timings.iter().filter(|t| t.sets.contains(name)).collect::<Vec<_>>(), name);
     }
     print_by_set(&timings, &sets);
+    Ok(())
+}
+
+fn probe_area_evidence(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let pieces = load(args, &sets)?;
+    let passages = harmo::diagnose::area_evidence::probe(&pieces, &rules, &eval_config(args)?);
+    if args.has("json") {
+        for passage in &passages {
+            println!("{}", serde_json::to_string(passage).map_err(|e| e.to_string())?);
+        }
+        return Ok(());
+    }
+    let labeled = pieces.iter().map(|p| p.analyses[0].1.iter().flatten().count() as u64).sum();
+    harmo::diagnose::area_evidence_report::print(&passages, labeled);
     Ok(())
 }
 

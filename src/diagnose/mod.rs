@@ -4,6 +4,11 @@
 //! Frames where a piece's analysts disagree are set apart
 //! and classified by what the analysts differ on.
 
+pub mod area_evidence;
+pub mod area_evidence_checks;
+pub mod area_evidence_report;
+pub mod area_features;
+pub mod area_passages;
 pub mod bass_change_sites;
 pub mod beam_absence;
 pub mod beam_diversity;
