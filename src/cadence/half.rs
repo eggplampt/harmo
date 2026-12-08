@@ -6,7 +6,8 @@ use super::chords::{
     is_single_voice, is_strong_arrival, submediant,
 };
 use super::detector::Moment;
-use super::judgment::{Judgment, Role};
+use super::judgment::{CadenceChord, Judgment, Role};
+use super::restatement::begins_restatement;
 use super::rules::{ARRIVAL_METER, HALF_ARRIVAL};
 use super::trace::{Finding, describe};
 use crate::engine::model::KeySegment;
@@ -44,16 +45,16 @@ pub(super) fn half(
     }
     let is_neighbor = before.last().is_some_and(|s| s.function.key == key && is_root_triad(s, key.tonic));
     let later = &moment.segments[moment.index + 1..];
-    if let Some(found) = continuation(moment.slices, (arrival, is_neighbor), later) {
-        return Err(rejected(&found));
-    }
+    let beginning = continuation(moment, (arrival, is_neighbor), later).map_err(|found| rejected(&found))?;
     let (onset, preceding, six_four) = onset(before, arrival, key).ok_or(None)?;
     if !is_strong_arrival(moment.slices, onset, preceding) {
         let name = if six_four.is_some() { "the six-four" } else { "the arrival" };
         let found = format!("{name} begins on a beat no stronger than the chord before it");
         return Err(Some(Finding::new(ARRIVAL_METER.id, found)));
     }
-    Ok(half_judgment(key, preceding, six_four, arrival))
+    let mut judgment = half_judgment(key, preceding, six_four, arrival);
+    judgment.chords.extend(beginning.map(|&segment| CadenceChord { role: Role::Beginning, segment }));
+    Ok(judgment)
 }
 
 /// Returns the half cadence that the dominant of an authentic cadence may instead have made, given the
@@ -114,22 +115,35 @@ fn is_dominant_harmony(segment: &KeySegment, key: Key) -> bool {
 /// Describes how the segments heard after a dominant show it to continue: resolving to the tonic or the
 /// submediant on a beat where an authentic or deceptive cadence could arrive, so that it is penultimate, or
 /// gaining a seventh, a dominant arrival. A tonic on a weaker beat than the dominant, and not on a strong
-/// beat, cannot be a cadential arrival, so it begins the next group rather than closing this one.
-fn continuation(
-    slices: &[Slice],
+/// beat, cannot be a cadential arrival, so it begins the next group rather than closing this one. So does
+/// a tonic on which earlier music returns (`cadence.restated_beginning`): when the dominant does not
+/// otherwise continue, the first such tonic is returned.
+fn continuation<'a>(
+    moment: &Moment,
     (dominant_segment, is_neighbor): (&KeySegment, bool),
-    later: &[KeySegment],
-) -> Option<String> {
+    later: &'a [KeySegment],
+) -> Result<Option<&'a KeySegment>, String> {
+    let slices = moment.slices;
     let key = dominant_segment.function.key;
-    later.iter().filter(|s| s.function.key == key).find_map(|segment| {
+    let mut beginning = None;
+    for segment in later.iter().filter(|s| s.function.key == key) {
         let chord = segment.heard.chord;
-        let resolves = is_root_triad(segment, key.tonic) || is_root_triad(segment, submediant(key));
+        let is_tonic = is_root_triad(segment, key.tonic);
+        let resolves = is_tonic || is_root_triad(segment, submediant(key));
         if resolves && (is_neighbor || is_authentic_meter(slices, segment, dominant_segment)) {
-            Some(format!("resolves to {} within what is heard, so it is penultimate", describe(segment)))
+            if !(is_tonic && begins_restatement(moment, segment.heard.start as usize)) {
+                return Err(format!(
+                    "resolves to {} within what is heard, so it is penultimate",
+                    describe(segment)
+                ));
+            }
+            beginning = beginning.or(Some(segment));
         } else if chord.root == dominant(key) && chord.quality == Quality::DominantSeventh {
-            Some(format!("gains a seventh in {} within what is heard, a dominant arrival", describe(segment)))
-        } else {
-            None
+            return Err(format!(
+                "gains a seventh in {} within what is heard, a dominant arrival",
+                describe(segment)
+            ));
         }
-    })
+    }
+    Ok(beginning)
 }
