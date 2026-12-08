@@ -146,7 +146,7 @@ fn peer() -> PeerSummary {
         engine: 0.2,
         analysts: 0.05,
         engine_shared: 0.02,
-        ratio_interval: Some([3.0, 5.0]),
+        ratio_interval: Some([Some(3.0), Some(5.0)]),
     };
     PeerSummary { frames: 100, rates: vec![rates, rates], departures: vec![thirds] }
 }

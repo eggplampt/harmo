@@ -190,9 +190,10 @@ pub struct DepartureRates {
     /// The engine departs from an analyst in this way and matches the other analyst.
     pub engine_shared: f64,
     /// A 95% interval for `engine` divided by `analysts`, from resampling the set's pieces.
+    /// A bound is none where it is infinite, as when the analysts never depart in this way.
     /// Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ratio_interval: Option<[f64; 2]>,
+    pub ratio_interval: Option<[Option<f64>; 2]>,
 }
 
 impl PeerSummary {
@@ -200,7 +201,8 @@ impl PeerSummary {
     /// given in the order of the kinds.
     pub fn set_ratio_intervals(&mut self, intervals: &[Interval]) {
         for (departure, interval) in self.departures.iter_mut().zip(intervals) {
-            departure.ratio_interval = Some([interval.low, interval.high]);
+            let bound = |v: f64| v.is_finite().then_some(v);
+            departure.ratio_interval = Some([bound(interval.low), bound(interval.high)]);
         }
     }
 

@@ -122,8 +122,8 @@ fn departures_table(peer: &PeerSummary) -> String {
     table(&header, &rows)
 }
 
-fn interval([low, high]: [f64; 2]) -> String {
-    let bound = |v: f64| if v.is_finite() { format!("{v:.1}") } else { "∞".to_string() };
+fn interval([low, high]: [Option<f64>; 2]) -> String {
+    let bound = |v: Option<f64>| v.map_or("∞".to_string(), |v| format!("{v:.1}"));
     format!("{} to {}", bound(low), bound(high))
 }
 
