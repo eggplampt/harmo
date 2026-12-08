@@ -11,6 +11,7 @@ pub mod chord_relation;
 pub mod class_layer;
 pub mod descent;
 pub mod disagreement_class;
+pub mod dominant_probe;
 pub mod error_kind;
 pub mod frame_runs;
 pub mod gap_trajectory;
