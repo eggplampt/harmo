@@ -60,6 +60,7 @@ mod tests {
             phrases: None,
             closure: None,
             surface: Default::default(),
+            practical: Default::default(),
             timing: Timing { search_parts, chord_hypotheses: 6, ..Timing::default() },
         }
     }

@@ -1,0 +1,79 @@
+//! Prints the practical verdicts: how much of the music each reading has right,
+//! right but written differently, as a defensible alternative, and unexplained.
+
+use super::practical::{CATEGORIES, Category, KINDS};
+use super::practical_counts::{DELAYS, KindCounts, PracticalCounts, by_category};
+use super::report::SetRecord;
+
+/// The index into `DELAYS` of the delay that the other figures at the time use.
+pub const STANDARD_DELAY: usize = 2;
+
+/// Prints, for each set, the share of labelled frames in each category for the final reading
+/// and for the reading at the time, and how much of the unexplained music has an expert's reading offered.
+pub fn print_practical(sets: &[SetRecord]) {
+    let columns: String = CATEGORIES.iter().map(|c| format!("{:>21}", c.name())).collect();
+    println!(
+        "\n{:<28} {:<34}{columns} {:>30}",
+        "practical verdict (%)", "reading", "unexplained, expert's offered"
+    );
+    for set in sets {
+        let Some(counts) = &set.practical else {
+            continue;
+        };
+        for (reading, kinds) in rows(counts) {
+            let offered = if reading == FINAL { unexplained_offered(counts) } else { String::new() };
+            println!("{:<28} {reading:<34}{} {offered:>30}", set.name, shares(kinds, counts.frames));
+        }
+        println!("{:<28} {:<34}{}", "", "  unexplained by kind", unexplained_kinds(counts));
+        if let Some(row) = peer_row(counts) {
+            println!("{:<28} {:<34}{row}", "", "  second expert against the main");
+        }
+    }
+}
+
+const FINAL: &str = "final";
+
+/// The rows of a set: the final reading, the same against the main expert alone where that differs,
+/// and the reading at the time at each delay.
+fn rows(counts: &PracticalCounts) -> Vec<(String, &KindCounts)> {
+    let mut rows = vec![(FINAL.to_string(), &counts.any)];
+    if counts.main != counts.any {
+        rows.push(("final, main expert alone".to_string(), &counts.main));
+    }
+    for (delay, kinds) in DELAYS.iter().zip(&counts.at_time) {
+        rows.push((format!("at the time, {delay} quarter notes on"), kinds));
+    }
+    rows
+}
+
+fn shares(kinds: &KindCounts, frames: u64) -> String {
+    by_category(kinds).iter().map(|&count| format!("{:>21.1}", percent(count, frames))).collect()
+}
+
+/// Returns the row of the second expert's labels judged against the main expert's, where the set has them.
+fn peer_row(counts: &PracticalCounts) -> Option<String> {
+    (counts.peer_frames > 0).then(|| shares(&counts.peer, counts.peer_frames))
+}
+
+/// Returns the share of the unexplained frames of the final reading where an expert's reading is offered.
+fn unexplained_offered(counts: &PracticalCounts) -> String {
+    let unexplained = Category::Unexplained as usize;
+    format!(
+        "{:.1}",
+        percent(by_category(&counts.offered)[unexplained], by_category(&counts.any)[unexplained])
+    )
+}
+
+fn unexplained_kinds(counts: &PracticalCounts) -> String {
+    let unexplained = KINDS.iter().filter(|kind| kind.category() == Category::Unexplained);
+    let cell = |kind| format!("{} {:.1}", kind_name(kind), percent(counts.any[kind as usize], counts.frames));
+    unexplained.map(|&kind| cell(kind)).collect::<Vec<_>>().join(", ")
+}
+
+fn kind_name(kind: super::practical::Kind) -> &'static str {
+    kind.name()
+}
+
+pub fn percent(part: u64, whole: u64) -> f64 {
+    if whole == 0 { 0.0 } else { 100.0 * part as f64 / whole as f64 }
+}

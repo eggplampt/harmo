@@ -84,13 +84,13 @@ pub fn is_dominant_and_leading_tone_chord(a: &Label, b: &Label) -> bool {
     a.key == b.key && a.tonicized == b.tonicized && (is_pair(a, b) || is_pair(b, a))
 }
 
-fn is_dominant(label: &Label) -> bool {
+pub(super) fn is_dominant(label: &Label) -> bool {
     matches!(label.quality, Quality::Major | Quality::DominantSeventh)
         && label.root == label.reference_key().tonic + 1
 }
 
 /// Reports whether the label is viio, viio7 or viiø7.
-fn is_leading_tone_family(label: &Label) -> bool {
+pub(super) fn is_leading_tone_family(label: &Label) -> bool {
     matches!(label.quality, Quality::Diminished | Quality::DiminishedSeventh | Quality::HalfDiminishedSeventh)
         && label.root == label.reference_key().tonic + 5
 }

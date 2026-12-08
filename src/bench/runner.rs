@@ -21,6 +21,8 @@ use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_pool::OfferPool;
 use super::phrase_labels::{load_phrase_ends, load_second_phrase_ends};
 use super::phrase_match::{HeardCadences, PiecePhrases, piece_phrases, second_analyst};
+use super::practical_counts::PracticalCounts;
+use super::practical_tally::practical_counts;
 use super::revision_window::revision_window;
 use super::stability::{Stability, StabilitySources, stability};
 use super::surface_counts::{AnalysisFrames, SurfaceCounts, count_surface};
@@ -218,6 +220,8 @@ pub struct PieceResult {
     pub closure: Option<PieceClosure>,
     /// The top reading's accuracy in each class of the surface split.
     pub surface: SurfaceCounts,
+    /// The practical verdicts on the final reading and on the reading at the time.
+    pub practical: PracticalCounts,
     pub timing: Timing,
 }
 
@@ -355,6 +359,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         phrases,
         closure,
         surface: count_surface(&piece.surface, &top, piece.analysis_frames()),
+        practical: practical_counts(&analysis, piece, (&top, &offered), config),
         timing,
     }
 }

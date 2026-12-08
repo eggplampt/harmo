@@ -2,6 +2,7 @@
 
 use super::bootstrap_delay::PieceDelays;
 use super::bootstrap_peer::{PiecePeer, ratio_intervals};
+use super::bootstrap_practical::share_intervals;
 use super::bootstrap_stability::PieceStability;
 use super::calibration::Calibration;
 use super::closure_counts::PieceClosure;
@@ -12,6 +13,7 @@ use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
 use super::metrics::{Accuracy, Agreement, AgreementSummary, FEATURES, MATCHED_FEATURES};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
 use super::peer_agreement::{PEER_MEASURES, PeerCounts, PeerSummary};
+use super::practical_counts::PracticalCounts;
 use super::practice_explained::PracticeSummary;
 use super::quantiles::{Quantiles, quantiles};
 use super::runner::PieceResult;
@@ -72,6 +74,13 @@ pub struct SetRecord {
     /// The top reading's accuracy in each class of the surface split. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface: Option<SurfaceCounts>,
+    /// The practical verdicts on the final reading and on the reading at the time. Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub practical: Option<PracticalCounts>,
+    /// The low and high ends of the 95% interval of each practical category's share of the final reading,
+    /// in percent, from resampling the set's pieces. Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub practical_intervals: Option<Vec<(f64, f64)>>,
 }
 
 /// The column names of the expert-agreement figures: the matched features, then "full eq".
@@ -106,6 +115,9 @@ pub struct PieceRecord {
     /// The counts behind the piece's cadence and phrase figures, when measured. Older runs lack them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub closure: Option<PieceClosure>,
+    /// The piece's practical verdicts. Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub practical: Option<PracticalCounts>,
 }
 
 /// Counts behind the "both readings offered" rates of one piece,
@@ -154,8 +166,10 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
     let mut interpretive: Option<InterpretiveSpans> = None;
     let mut key_status = KeyStatusCounts::default();
     let mut surface = SurfaceCounts::default();
+    let mut practical = PracticalCounts::default();
     for result in &members {
         surface.merge(&result.surface);
+        practical.merge(&result.practical);
         stability.merge(&result.stability);
         key_status.merge(&result.key_status);
         if let Some(piece) = &result.calibration {
@@ -189,6 +203,8 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
         interpretive_spans: interpretive,
         key_status: Some(key_status),
         surface: Some(surface),
+        practical: Some(practical),
+        practical_intervals: share_intervals(&members.iter().map(|r| &r.practical).collect::<Vec<_>>()),
     }
 }
 
@@ -223,6 +239,7 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
         peer: r.agreement.as_ref().and_then(|a| PiecePeer::of(&a.peer)),
         offer_delays: r.offer_delays.as_ref().map(|d| d.iter().map(PieceDelays::of).collect()),
         closure: r.closure,
+        practical: Some(r.practical.clone()),
     };
     results.iter().map(record).collect()
 }

@@ -151,6 +151,7 @@ pub(crate) mod tests {
             phrases: None,
             closure: None,
             surface: Default::default(),
+            practical: Default::default(),
             timing: Default::default(),
         }
     }

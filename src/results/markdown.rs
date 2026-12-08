@@ -9,6 +9,7 @@ use super::markdown_header::{TITLE, render_reading_guide, render_run};
 use super::markdown_listener::render_listener;
 use super::markdown_overview::render_overview;
 use super::markdown_phrases::render_phrases;
+use super::markdown_practical::render_practical;
 use super::markdown_summary::render_summary;
 use super::markdown_surface::render_surface;
 use super::record::ResultsRecord;
@@ -31,6 +32,7 @@ pub fn render(record: &ResultsRecord) -> String {
         render_overview(record),
         render_reading_guide(),
         render_summary(&record.accuracy),
+        render_practical(&record.accuracy),
         render_accuracy(&record.accuracy, uncorrected),
         render_agreement(&record.accuracy),
         render_errors(&record.diagnoses),

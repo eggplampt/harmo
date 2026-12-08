@@ -28,6 +28,7 @@ mod markdown_offer_delays;
 mod markdown_overview;
 mod markdown_peer;
 mod markdown_phrases;
+mod markdown_practical;
 mod markdown_practice;
 mod markdown_runtime;
 mod markdown_set_figures;

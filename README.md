@@ -53,6 +53,7 @@ Design records explain past decisions and the measurements behind them:
 - [tonicization.md](docs/design/tonicization.md): whether a passage is heard briefly in another key without leaving the main key (tonicization) or really changes key (modulation), an ambiguity the engine reports rather than resolves.
 - [cadence-layer.md](docs/design/cadence-layer.md): a layer for cadences (the chord progressions that close a phrase) that was designed and not built.
 - [missed-chords.md](docs/design/missed-chords.md): why the engine misses brief chords that experts hear, and what was tested about it.
+- [practical-measures.md](docs/design/practical-measures.md): a proposed headline that sorts the music into right, written differently, defensible and unexplained by cited rules, with a judged sample that checks the categories.
 - [defensible-readings.md](docs/design/defensible-readings.md): how to tell a reading that a competent teacher would accept from an error where the engine differs from the expert, what the second analyses and a blind review show, and what was tested about the two-expert target.
 - [cognitive-review.md](docs/design/cognitive-review.md): how the engine's architecture compares with what is known about how listeners hear harmony, and which changes of architecture that comparison suggests.
 
