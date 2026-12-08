@@ -1313,11 +1313,11 @@ The CPU seconds that the search took, summed over a set's pieces, with each part
 
 | set | pieces | search | chord layer | key layer | shared |
 |---|---:|---:|---:|---:|---:|
-| all of test | 60 | 17.2 | 3.1 (18.2%) | 13.3 (77.7%) | 0.7 (4.1%) |
-| all of tune | 975 | 114.2 | 20.8 (18.2%) | 88.7 (77.7%) | 4.7 (4.1%) |
-| agreement | 150 | 19.9 | 3.5 (17.4%) | 15.6 (78.4%) | 0.8 (4.2%) |
-| agreement-tune | 139 | 17.0 | 3.0 (17.4%) | 13.3 (78.4%) | 0.7 (4.2%) |
-| all | 1035 | 131.3 | 23.9 (18.2%) | 102.0 (77.7%) | 5.4 (4.1%) |
+| all of test | 60 | 32.7 | 6.0 (18.3%) | 25.4 (77.6%) | 1.4 (4.1%) |
+| all of tune | 975 | 207.5 | 37.4 (18.0%) | 161.4 (77.8%) | 8.6 (4.2%) |
+| agreement | 150 | 35.1 | 6.0 (17.1%) | 27.6 (78.5%) | 1.5 (4.3%) |
+| agreement-tune | 139 | 29.6 | 5.0 (17.0%) | 23.3 (78.7%) | 1.3 (4.3%) |
+| all | 1035 | 240.3 | 43.4 (18.1%) | 186.8 (77.8%) | 10.0 (4.2%) |
 
 </details>
 
@@ -1332,12 +1332,12 @@ After each slice the beam keeps at most the number of chord hypotheses given und
 
 | set | limit | full | full eq | key | chord | key offered | chord offered | full offered | chord hypotheses | search |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all of test | 40 | 56.5 | 69.9 | 83.6 | 67.4 | 70.4 (2.02) | 36.3 (3.03) | 30.8 (2.94) | 54.0 | 17.2 |
-| all of test | none | 56.5 | 70.0 | 83.3 | 67.5 | 72.7 (1.94) | 36.4 (3.18) | 30.8 (3.00) | 68.1 | 17.5 |
-| all of tune | 40 | 59.4 | 72.3 | 83.2 | 71.1 | 71.3 (1.98) | 32.3 (2.96) | 25.8 (2.85) | 53.4 | 114.2 |
-| all of tune | none | 59.4 | 72.3 | 83.2 | 71.1 | 71.3 (1.89) | 33.0 (3.11) | 25.9 (2.91) | 66.6 | 117.3 |
-| agreement-tune | 40 | 66.6 | 79.0 | 90.1 | 73.5 | 71.4 (2.05) | 31.3 (2.95) | 27.1 (2.87) | 54.1 | 17.0 |
-| agreement-tune | none | 66.7 | 79.1 | 90.2 | 73.5 | 71.5 (1.99) | 31.8 (3.09) | 27.2 (2.91) | 67.6 | 17.5 |
+| all of test | 40 | 56.5 | 69.9 | 83.6 | 67.4 | 70.4 (2.02) | 36.3 (3.03) | 30.8 (2.94) | 54.0 | 32.7 |
+| all of test | none | 56.5 | 70.0 | 83.3 | 67.5 | 72.7 (1.94) | 36.4 (3.18) | 30.8 (3.00) | 68.1 | 17.7 |
+| all of tune | 40 | 59.4 | 72.3 | 83.2 | 71.1 | 71.3 (1.98) | 32.3 (2.96) | 25.8 (2.85) | 53.4 | 207.5 |
+| all of tune | none | 59.4 | 72.3 | 83.2 | 71.1 | 71.3 (1.89) | 33.0 (3.11) | 25.9 (2.91) | 66.6 | 119.6 |
+| agreement-tune | 40 | 66.6 | 79.0 | 90.1 | 73.5 | 71.4 (2.05) | 31.3 (2.95) | 27.1 (2.87) | 54.1 | 29.6 |
+| agreement-tune | none | 66.7 | 79.1 | 90.2 | 73.5 | 71.5 (1.99) | 31.8 (3.09) | 27.2 (2.91) | 67.6 | 18.2 |
 
 </details>
 
@@ -1461,10 +1461,10 @@ The longest spans of each of the largest error kinds and disagreement classes. F
 
 The search settings are explained in [docs/search.md](docs/search.md#settings).
 
-- **Engine:** commit `1d3dd2a`, with weights from the defaults
-- **Generated:** 2026-12-08 12:35 UTC
+- **Engine:** commit `aa9488f`, with weights from the defaults
+- **Generated:** 2026-12-08 12:37 UTC
 - **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2.5, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5, full eq level-of-detail limit in quarter notes 1
-- **Runtime:** 24.3 s in all on 18 threads: 8.8 s for the benchmark, 7.0 s for the diagnosis and 8.3 s for the evaluations set beside the benchmark
+- **Runtime:** 30.9 s in all on 18 threads: 15.1 s for the benchmark, 7.3 s for the diagnosis and 8.3 s for the evaluations set beside the benchmark
 - **Pieces:** 1035 evaluated; left out because they could not be loaded: `piano-sonatas-mozart-wolfgang-amadeus-k311-2` (no main analysis)
 
 ## What this document leaves out
