@@ -184,6 +184,41 @@ Spoiled stretches to inspect with `harmo view <score> --expert`, with the playhe
 - **Hindsight in the sense measured here is negligible.** Music read differently more than 2 quarter notes after a stretch decides 0.2% of the spoiled frames. But the merge itself is more than 2 quarter notes after the stretch for 54.5% of the spoiled frames (23,405) and 37.1% of the corrected ones (37,485), so requiring the revising music to fall within 2 quarter notes would put more corrected frames at stake than spoiled ones.
 - **In the chord shapes, near evidence corrects more than it spoils.** The close charges of the stretch's segment, heard within 2 quarter notes, are evidence a listener would also use, and they are the main reason the corrected "another chord" music is fixed.
 
+### What the places show
+
+Twenty spoiled places and four corrected ones were read in the viewer (`harmo view --expert`), with the playhead in the stretch, just after the merge and at the end. Eight are the first eight examples above; twelve spoiled and four corrected stretches were drawn from the probe's output with a chance proportional to their frames (seed 27). The screenshots, the viewer pages and each place's verdict are in `runs/round27/inspect/` (`places.json`), which is not part of the repository. The verdicts are those of [inspection.md](inspection.md#how-the-places-were-chosen-and-judged), with "justified" for a revision a listener would also make on the music heard.
+
+| sample | practice | justified | wrong |
+|---|---:|---:|---:|
+| spoiled, 20 places | 11 | 3 | 6 |
+| spoiled, 12 drawn at random | 6 | 3 | 3 |
+| corrected, 4 drawn at random | 0 | 4 | 0 |
+
+- **Most spoiled key places are the same hearing written another way.** Nine of the twelve key places set a tonicization against a short modulation or place a pivot elsewhere, which Kostka, Payne and Almén leave to the analyst (2023, pp. 298–299, 304). The moment's reading matched the expert partly because the expert's modulation is heard first.
+- **A cadence test sorts the key places, but the experts do not follow it consistently.** Counting an area as a key only if a cadence (a root-position V–I, a cadential six-four or a half cadence) confirms it before it is left (Burstein and Straus 2014, p. 374), the top reading goes against the test in seven places, dropping a confirmed area or adding an unconfirmed one, and follows it in four where the expert does not. Over all of `tune`, the moment's key is favoured at the merge by `key.cadential_confirmation` or `function.dominant_resolution` in about 9,600 spoiled frames and 15,000 corrected ones, so the test alone does not separate the two flows.
+- **The wrong in-key places are all the bass:** a struck pedal ignored for a lower note between its strikes (Op. 18 no. 3/iv, m. 214; Op. 106/i, m. 394), and a bass that arrives later renaming the music before it (Op. 131/vii, m. 22; Op. 22 no. 1, m. 22). These are the practices that [bass.md](bass.md) found analysts follow both ways.
+- **The evidence behind the justified revisions comes 1 to 6 quarter notes after the stretch:** a root or seventh entering within the same harmony, or a cadence in the new key. It is music a listener would use.
+
+### Probes of the trade-off (rejected)
+
+Seven settings were tried with `diagnose` on `tune`, each touching a charge that the merge weighs, to see whether any moves the spoiled share more than the corrected one. None was built into a variant or benched with intervals. Changes are in points of `tune`, against round 27's base (full 59.91, spoiled 3.20, corrected 7.52):
+
+| setting | full | spoiled | corrected |
+|---|---:|---:|---:|
+| `key.area_duration` off | +0.03 | −0.06 | −0.11 |
+| `key.modulation` 0.75 (from 1) | −0.05 | −0.16 | −0.29 |
+| `key.unconfirmed_departure.provisional_share` 1 (from 0.5) | −0.15 | +0.13 | +0.12 |
+| `key.unconfirmed_departure.provisional_share` 0 | +0.02 | −0.06 | −0.03 |
+| `key.cadential_confirmation` 0.75 (from 0.375) | −0.06 | −0.08 | −0.09 |
+| `key.cadential_confirmation` 0.5625 | +0.02 | −0.05 | −0.05 |
+| `chord.bass_restruck` 1 (off by default) | +0.05 | −0.02 | +0.02 |
+
+Each moves spoiling and correcting together, as the probe predicts: the charges that decide the merge are the same in both flows. Charging an unconfirmed area's whole cost as it opens raises spoiling, so the share of the cost deferred to the departure does not cause it. The only setting that lowers spoiling more than correcting, a provisional share of 0, gains 0.02 points and gives up the reading held at the moment that the share was set to raise (`key now`, +0.47 at 0.5 when it was measured). `chord.bass_restruck` was rejected in round 24 ([bass.md](bass.md#a-bass-restruck-on-each-strong-beat-round-24)).
+
+### Conclusion
+
+Later listening spoils right readings by the same comparison that corrects twice as much wrong music: a reading that needs one key change fewer for the music that follows, set against the stretch's own evidence. The charges that decide it are known when they are scored, so this is the revision Temperley's model describes (2001, pp. 18–19, 206–207), not hindsight. Most of the spoiled key music differs from the expert only in practice, and the wrong places are the bass practices of [bass.md](bass.md). No change of where a charge lands, or of how much a confirmed area counts, separates the two flows.
+
 ### What was not measured
 
 - The rule split of the step at which the moment's path was pruned: pruned hypotheses are not kept for tracing, so the gap is split at the last slice the path was held. Likewise, why the hybrid's continuation was never proposed (it won no lead-in, and was neither a parent in a second key nor a rival) is inferred from how the search opens segments, not traced.
