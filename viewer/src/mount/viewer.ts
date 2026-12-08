@@ -6,7 +6,7 @@ import { endPosition, timeOfPosition } from "../listening/playheadSteps";
 import type { DrawnScore } from "../score/drawScore";
 import { type Selection, selectionKey } from "../selection";
 import type { TimeAxis } from "../timeAxis";
-import type { Playback } from "../view/playback";
+import type { Playback } from "../audio/playback";
 import type { Piece } from "./piece";
 import type { ViewerParts } from "./viewerParts";
 
@@ -21,6 +21,8 @@ export interface ViewerState {
   position: number;
   /** True while the final reading is shown wherever the playhead stands. */
   showsFinal: boolean;
+  /** True while playing sounds the notes. */
+  hasSound: boolean;
 }
 
 /** A mounted viewer: the piece, the elements that show it, and its present state. */

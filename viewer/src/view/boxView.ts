@@ -5,7 +5,7 @@ import { type TimeAxis, xAtTime } from "../timeAxis";
 import type { LaneDrawing } from "./laneView";
 
 /** The gap left between neighbouring boxes, in pixels. */
-const BOX_GAP = 2;
+export const BOX_GAP = 2;
 
 /** The tab on the corner of each box that is open to interpretation. */
 const tabs = new WeakMap<HTMLElement, HTMLElement>();
@@ -20,7 +20,8 @@ export function newBox(row: HTMLElement, box: LaneBox, drawing: LaneDrawing): HT
   const mark =
     box.mark === undefined ? null : el("i", "box-mark", [], { "data-time": String(box.mark) });
   const tag = box.selection ? "button" : "div";
-  const element = el(tag, boxClass(box, drawing), [mark, el("span", "box-label", box.label)]);
+  const flashes = drawing.flashBefore !== undefined && box.start < drawing.flashBefore;
+  const element = el(tag, boxClass(box, flashes), [mark, el("span", "box-label", box.label)]);
   element.dataset.start = String(box.start);
   if (box.selection) makeSelectable(element, box.selection, drawing.onSelect);
   row.append(element);
@@ -91,8 +92,8 @@ export function removeBox(element: HTMLElement): void {
   element.remove();
 }
 
-function boxClass(box: LaneBox, drawing: LaneDrawing): string {
-  const flashes = drawing.flashBefore !== undefined && box.start < drawing.flashBefore;
+/** Returns the classes that give a box its look. A box that flashes replaces an earlier hearing. */
+export function boxClass(box: LaneBox, flashes: boolean): string {
   return [
     "box",
     `box-${box.texture}`,
@@ -101,6 +102,7 @@ function boxClass(box: LaneBox, drawing: LaneDrawing): string {
     box.block && `block block-${box.block}`,
     box.revised && "box-revised",
     box.ghost && "box-ghost",
+    box.open && "box-open",
     flashes && "box-flash",
   ]
     .filter(Boolean)

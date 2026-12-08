@@ -25,6 +25,7 @@ function readState(page) {
       inspectorOpen: !document.querySelector(".inspector").hidden,
       inspectorTitle: document.querySelector(".inspector h2")?.textContent ?? null,
       final: document.querySelector(".transport-final input").checked,
+      sound: document.querySelector(".transport-sound input").checked,
       playing: document.querySelector(".transport-play").textContent === "Pause",
       helpOpen: document.querySelector(".keys-help").open,
     };
@@ -33,7 +34,7 @@ function readState(page) {
 
 /**
  * Lists the times of the final reading that the keys jump to.
- * A cadence is listed with the time at which the playhead stops for it:
+ * A cadence or a phrase ending is listed with the time at which the playhead stops for it:
  * the start of the moment at which the listener first held it, or its arrival when it was only found later.
  */
 function readLandmarks(page) {
@@ -53,6 +54,16 @@ function readLandmarks(page) {
         )
         .flatMap((held) => held.moments.map(([first]) => first))
         .sort((a, b) => a - b)[0];
+    const firstHeldEnding = (ending) =>
+      (phrases.held ?? [])
+        .filter((held) => held.slice === ending.slice)
+        .flatMap((held) => held.moments.map(([first]) => first))
+        .sort((a, b) => a - b)[0];
+    const phraseStops = phrases.top.map((ending) => {
+      const moment = firstHeldEnding(ending);
+      const stop = moment === undefined ? ending.time : slices[moment].start;
+      return { time: ending.time, stop, isOpen: isOpen(ending) };
+    });
     const cadenceStops = cadences.top.map((cadence) => {
       const moment = firstHeld(cadence);
       const stop = moment === undefined ? cadence.time : slices[moment].start;
@@ -61,10 +72,10 @@ function readLandmarks(page) {
     return {
       chords: segments.map((span) => span.start),
       cadences: cadenceStops,
-      phrases: phrases.top.map((ending) => ending.time),
+      phrases: phraseStops,
       open: [
         ...openChords.map((span) => span.start),
-        ...phrases.top.filter(isOpen).map((ending) => ending.time),
+        ...phraseStops.filter((ending) => ending.isOpen).map((ending) => ending.stop),
         ...cadenceStops.filter((cadence) => cadence.isOpen).map((cadence) => cadence.stop),
       ],
       bars: slices
@@ -99,6 +110,7 @@ async function movePlayhead(page) {
   const pastEnd = await after(page, "ArrowRight");
   const lands = (state, times) => state.time === (first(times, start.time) ?? start.time);
   const reached = marks.cadences.find((mark) => mark.stop === cadence.time && mark.isHeard);
+  const ending = marks.phrases.find((mark) => mark.stop === phrase.time);
   return {
     opensAtStart: opening.position === 0 && opening.readout !== "the end",
     keysWorkUnfocused: start.position === 0 && stepped.position === 1,
@@ -112,8 +124,11 @@ async function movePlayhead(page) {
       marks.cadences.map((mark) => mark.stop),
     ),
     cadenceShownWhereStopped: !reached || cadence.cadenceMarks.includes(reached.time),
-    phraseStep: lands(phrase, marks.phrases),
-    phraseShownWhereStopped: phrase.position === 0 || phrase.phraseMarks.includes(phrase.time),
+    phraseStep: lands(
+      phrase,
+      marks.phrases.map((mark) => mark.stop),
+    ),
+    phraseShownWhereStopped: !ending || phrase.phraseMarks.includes(ending.time),
     openStep: lands(open, marks.open),
     atEnd: end.readout === "the end",
     rightArrowAtEndStays: pastEnd.position === end.position && pastEnd.readout === "the end",
@@ -143,6 +158,8 @@ async function inspect(page) {
 async function useSwitches(page) {
   const final = await after(page, "Home", "f");
   const heard = await after(page, "f");
+  const muted = await after(page, "m");
+  const sounding = await after(page, "m");
   const help = await after(page, "?");
   const whileHelp = await after(page, "ArrowRight");
   const helpClosed = await after(page, "Escape");
@@ -151,6 +168,7 @@ async function useSwitches(page) {
   const paused = await after(page, "Space");
   return {
     finalToggles: final.final && !heard.final,
+    soundToggles: !muted.sound && sounding.sound,
     helpOpens: help.helpOpen && !helpClosed.helpOpen,
     helpKeepsKeys: whileHelp.position === help.position,
     spaceOnPlayButton: playing.playing && !paused.playing,

@@ -75,8 +75,9 @@ pub struct CadenceContext<'a> {
     pub config: &'a EvalConfig,
 }
 
-/// Describes the cadences of the top reading and those that later music revised.
-pub fn cadences_output(context: &CadenceContext) -> CadencesOutput {
+/// Describes the cadences of the top reading, those that later music revised,
+/// and those held after each slice, given as `held_by_slice`.
+pub fn cadences_output(context: &CadenceContext, held_by_slice: &[Vec<Cadence>]) -> CadencesOutput {
     let (analysis, slices, lag) = (context.analysis, context.slices, context.config.offer_lag);
     let judgments = judgments_top(analysis, slices, lag);
     let traces = trace_cadences(&judgments, slices);
@@ -89,7 +90,7 @@ pub fn cadences_output(context: &CadenceContext) -> CadencesOutput {
         top: judgments.iter().zip(traces).map(|(j, trace)| cadence_output(context, j, trace)).collect(),
         only_held_at_moment: missing_from(&now, &top),
         only_in_top: missing_from(&top, &now),
-        held: held_cadences(context),
+        held: held_cadences(context, held_by_slice),
     }
 }
 

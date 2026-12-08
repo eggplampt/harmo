@@ -1,7 +1,14 @@
-/** The measure layout of the score, which `harmo view` writes beside the analysis document. */
+import type { ScoreNote } from "./audio/playback";
+import type { Tempo } from "./audio/tempoMap";
+
+/** The measure layout of the score, its notes and its tempos, which `harmo view` writes beside the analysis document. */
 export interface ScoreOutline {
   title: string;
   measures: OutlineMeasure[];
+  /** The sounding notes in order of onset, for playing the score. */
+  notes?: ScoreNote[];
+  /** The tempos the score gives, in time order. */
+  tempos?: Tempo[];
 }
 
 export interface OutlineMeasure {

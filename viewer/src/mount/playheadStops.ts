@@ -1,6 +1,7 @@
 import type { StepUnit } from "../keys/keyCommand";
 import { type Landmark, landmarksOf } from "../lanes/landmarks";
 import { firstHeldAfter } from "../listening/heldCadences";
+import { endingFirstHeldAfter } from "../listening/heldPhrases";
 import { barStep, nearestStop } from "../listening/playheadSteps";
 import { beatTimes } from "../scoreOutline";
 import type { Selection } from "../selection";
@@ -31,8 +32,8 @@ export function stopAfterStep(
 
 /**
  * Lists the stops of a unit. Beats and chords also stop at the end of the piece.
- * A cadence stops the playhead where the listener first heard it as one, which is after its arrival,
- * so that the lanes show it there.
+ * A cadence or a phrase ending stops the playhead where the listener first held it,
+ * which is after it arrives, so that the lanes show it there.
  */
 function stopsOf(piece: Piece, unit: Exclude<StepUnit, "moment" | "bar">): Stop[] {
   const at = (time: number) => positionAt(piece, time);
@@ -46,11 +47,19 @@ function stopsOf(piece: Piece, unit: Exclude<StepUnit, "moment" | "bar">): Stop[
   return unit === "chord" ? [...stops, { position: at(piece.end) }] : stops;
 }
 
-/** Returns the position at which the listener first held a cadence, for a landmark that is one and was heard. */
+/**
+ * Returns the position at which the listener first held a cadence or a phrase ending,
+ * for a landmark that is one and was heard.
+ */
 function firstHeardAt(piece: Piece, { selection }: Landmark): number | undefined {
-  if (selection?.kind !== "cadence") return undefined;
-  const cadence = piece.analysis.cadences.top[selection.cadence];
-  return cadence && firstHeldAfter(piece.analysis, cadence);
+  const { cadences, phrases } = piece.analysis;
+  if (selection?.kind === "cadence") {
+    const cadence = cadences.top[selection.cadence];
+    return cadence && firstHeldAfter(piece.analysis, cadence);
+  }
+  if (selection?.kind !== "phrase") return undefined;
+  const ending = phrases.top[selection.phrase];
+  return ending && endingFirstHeldAfter(piece.analysis, ending);
 }
 
 /** Returns the times of the beats, or of every change in the notes when the measure layout is not known. */

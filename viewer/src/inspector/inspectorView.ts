@@ -3,7 +3,7 @@ import type { Selection } from "../selection";
 import { cadenceInspector } from "./cadenceInspector";
 import { heldCadenceInspector, heldInspector } from "./heldInspector";
 import type { InspectorContext } from "./inspectorContext";
-import { phraseInspector } from "./phraseInspector";
+import { heldPhraseInspector, phraseInspector } from "./phraseInspector";
 import { numeralInspector } from "./numeralInspector";
 
 /** Fills the inspector panel for a selection, or hides it when nothing is selected. */
@@ -30,6 +30,7 @@ function sectionsFor(context: InspectorContext, selection: Selection): Node[] {
   if (selection.kind === "cadence") return cadenceInspector(context, selection.cadence);
   if (selection.kind === "phrase") return phraseInspector(context, selection.phrase);
   if (selection.kind === "held") return heldInspector(context, selection.moment, selection.index);
+  if (selection.kind === "heldPhrase") return heldPhraseInspector(context, selection.phrase);
   return heldCadenceInspector(context, selection.cadence);
 }
 

@@ -30,16 +30,20 @@ export function measureAlignment(page) {
     const drawn = window.harmoViewer.drawnScore();
     const analysis = JSON.parse(document.getElementById("harmo-analysis").textContent);
     const host = document.querySelector(".score-host");
+    // Times are compared to the nearest 4096th of a quarter note: the engine's sums of tuplets are not exact.
+    const rounded = (time) => Math.round(time * 4096);
     const noteLefts = new Map();
     for (const entry of drawn.engraved.timemap) {
       const lefts = (entry.on ?? []).map((id) => {
         const note = host.querySelector(`#${CSS.escape(id)}`);
         return (note.querySelector(".notehead") ?? note).getBoundingClientRect().left;
       });
-      if (lefts.length > 0) noteLefts.set(entry.qstamp, lefts);
+      if (lefts.length > 0) noteLefts.set(rounded(entry.qstamp), lefts);
     }
     const measures = [...host.querySelectorAll(".measure")].map((measure) => {
-      const staff = measure.querySelector(".staff").getBoundingClientRect();
+      // The staff lines give the measure's extent: words sung under the staff can reach past its barline.
+      const lines = measure.querySelector(".staff > path") ?? measure.querySelector(".staff");
+      const staff = lines.getBoundingClientRect();
       return {
         left: staff.left,
         right: staff.right,
@@ -47,7 +51,7 @@ export function measureAlignment(page) {
       };
     });
     const deviation = (left, time) => {
-      const lefts = noteLefts.get(time);
+      const lefts = noteLefts.get(rounded(time));
       return lefts ? Math.min(...lefts.map((noteLeft) => Math.abs(noteLeft - left))) : null;
     };
     const measureUnder = (left) =>
@@ -150,4 +154,47 @@ export function flashOnStep(page) {
       position = next;
     }
   });
+}
+
+/**
+ * Plays the piece from its start for a while and reports how far the playhead came,
+ * how far the score's tempo would bring it in that time, and how many notes sounded.
+ */
+export async function playFromStart(page, milliseconds) {
+  await page.evaluate(() => window.harmoViewer.setPlayhead(0));
+  const soundedBefore = await page.evaluate(() => window.harmoViewer.soundedNotes());
+  await page.click(".transport-play");
+  await page.waitForTimeout(milliseconds);
+  const reached = await page.evaluate(() => {
+    const { slices } = JSON.parse(document.getElementById("harmo-analysis").textContent);
+    const outline = JSON.parse(document.getElementById("harmo-outline").textContent);
+    const tempo = Number(
+      document.querySelector(".transport-tempo").textContent.replace(/\D+/g, ""),
+    );
+    return {
+      time: slices[window.harmoViewer.stepPlayhead(0)]?.start ?? null,
+      tempo,
+      notes: outline.notes.length,
+      sounded: window.harmoViewer.soundedNotes(),
+      isPlaying: document.querySelector(".transport-play").textContent === "Pause",
+    };
+  });
+  await page.click(".transport-play");
+  const isPaused = await page.evaluate(
+    () => document.querySelector(".transport-play").textContent === "Play",
+  );
+  const expected = (milliseconds / 1000) * (reached.tempo / 60);
+  return { ...reached, sounded: reached.sounded - soundedBefore, expected, isPaused };
+}
+
+/** Lists the labels of the chords and Roman numerals of the final reading that are cut short. */
+export async function cutLabels(page) {
+  await page.evaluate(() => window.harmoViewer.showFinalReading(true));
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll(":is(.lane-chords, .lane-numerals) .box .box-label")]
+      .filter((label) => label.scrollWidth > label.clientWidth + 0.5)
+      .map((label) => `${label.textContent} at ${label.parentElement.dataset.start}`),
+  );
+  await page.evaluate(() => window.harmoViewer.showFinalReading(false));
+  return cut;
 }

@@ -1,9 +1,8 @@
 import type { AnalysisDocument } from "../analysisDocument";
-import { blockLabelNeeds } from "../lanes/labelNeeds";
+import { type TempoMap, tempoMapOf } from "../audio/tempoMap";
 import type { Lane } from "../lanes/lane";
 import { laneContentsAt } from "../lanes/laneContentsAt";
 import { type Listening, listeningOf } from "../listening/listening";
-import type { LabelNeed } from "../score/scoreAnchors";
 import { type ScoreOutline, outlineEnd } from "../scoreOutline";
 import type { ViewerInput } from "../viewerInput";
 import { placeWords } from "../wording/placeWords";
@@ -19,7 +18,8 @@ export interface Piece {
   /** The lanes of the final reading. */
   finalLanes: Lane[];
   spanDurations: number[];
-  labelNeeds: LabelNeed[];
+  /** The tempos at which the score is played. */
+  tempo: TempoMap;
 }
 
 export function pieceOf({ analysis, outline }: ViewerInput): Piece {
@@ -31,7 +31,7 @@ export function pieceOf({ analysis, outline }: ViewerInput): Piece {
     listening: listeningOf(analysis),
     finalLanes,
     spanDurations: analysis.segments.map((segment) => segment.end - segment.start),
-    labelNeeds: blockLabelNeeds(finalLanes),
+    tempo: tempoMapOf(outline?.tempos ?? []),
   };
 }
 

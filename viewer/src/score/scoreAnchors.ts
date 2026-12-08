@@ -52,11 +52,10 @@ function middle(values: number[]): number | undefined {
 }
 
 /** Returns the width of a quarter note at which a typical span is wide enough for its label, within limits. */
-export function plainPixelsPerQuarter(spanDurations: number[], needs: LabelNeed[] = []): number {
+export function plainPixelsPerQuarter(spanDurations: number[]): number {
   const typical = middle(spanDurations) ?? 1;
   const wanted = TYPICAL_LABEL_WIDTH / Math.max(typical, EPSILON);
-  const base = Math.min(160, Math.max(40, wanted));
-  return base * wideningForLabels(needs, (start, end) => (end - start) * base);
+  return Math.min(160, Math.max(40, wanted));
 }
 
 /** Returns the spacing at which a typical span of the reading is wide enough for its label. */
@@ -75,26 +74,5 @@ export function limitedSpacing(spacing: number, original: number): number {
   return Math.min(spacing, original * MAX_WIDENING);
 }
 
-/** A label that should be readable in full, with the music it lies under and the width it needs in pixels. */
-export interface LabelNeed {
-  start: number;
-  end: number;
-  width: number;
-}
-
-/** Returns by how much the music must widen for every label to fit, given the width each stretch has now. */
-export function wideningForLabels(
-  needs: LabelNeed[],
-  widthOf: (start: number, end: number) => number,
-): number {
-  const factors = needs.map(
-    (need) => need.width / Math.max(widthOf(need.start, need.end), EPSILON),
-  );
-  return Math.min(MAX_WIDENING_FOR_NEEDS, Math.max(1, ...factors));
-}
-
 const TYPICAL_LABEL_WIDTH = 76;
 const MAX_WIDENING = 3;
-
-/** The most by which single labels may widen the music; past it their type shrinks and then they are cut short. */
-const MAX_WIDENING_FOR_NEEDS = 1.5;

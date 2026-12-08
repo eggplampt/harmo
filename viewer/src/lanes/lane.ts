@@ -1,3 +1,4 @@
+import type { Reading } from "../analysisDocument";
 import type { Selection } from "../selection";
 
 /** A labelled stretch of music in a lane. Times are in quarter notes from the start of the piece. */
@@ -20,12 +21,16 @@ export interface LaneBox {
   revised?: boolean;
   /** True for something shown only as a trace: held at the time and given up, in the final view. */
   ghost?: boolean;
+  /** True for a phrase that has not ended yet, whose box stays open on the right. */
+  open?: boolean;
   /** The time inside the box that the label is about, such as a cadence's arrival. */
   mark?: number;
   selection?: Selection;
+  /** The reading that a box of the Roman numerals shows. */
+  reading?: Reading;
 }
 
-export type LaneId = "phrases" | "cadences" | "key" | "numerals";
+export type LaneId = "phrases" | "cadences" | "key" | "chords" | "numerals";
 
 /** A named layer of the analysis, drawn as one or more rows of boxes under the score. */
 export interface Lane {
@@ -45,6 +50,14 @@ export function packRows(boxes: LaneBox[]): LaneBox[][] {
     else rows.push([box]);
   }
   return rows.length > 0 ? rows : [[]];
+}
+
+/** Lays stacks of boxes out in rows: the first box of every stack in the first row, and so on down. */
+export function rowsOfStacks(stacks: LaneBox[][]): LaneBox[][] {
+  const depth = Math.max(1, ...stacks.map((stack) => stack.length));
+  return Array.from({ length: depth }, (_, row) =>
+    stacks.flatMap((stack) => stack[row] ?? []).filter((box) => box.label !== ""),
+  );
 }
 
 /** Joins neighbouring boxes that carry the same label into one. */

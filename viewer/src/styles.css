@@ -225,7 +225,7 @@ body:has(> #harmo-viewer) {
 
 /* The strip: the score with the lanes under it. */
 .harmo-viewer .strip {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   overflow: auto;
   background: var(--panel);
@@ -368,14 +368,14 @@ body:has(> #harmo-viewer) {
   text-transform: none;
   letter-spacing: 0;
 }
-.harmo-viewer .lane-numerals .lane-rows {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .lane-rows {
   padding: 6px 0 5px;
 }
-.harmo-viewer .lane-numerals .lane-row {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .lane-row {
   height: 25px;
   margin: 0;
 }
-.harmo-viewer .lane-numerals .box {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .box {
   font:
     15.5px Georgia,
     "Times New Roman",
@@ -384,10 +384,10 @@ body:has(> #harmo-viewer) {
   background: var(--panel);
   border-color: var(--faint);
 }
-.harmo-viewer .lane-numerals .box-level {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .box-level {
   font-weight: 700;
 }
-.harmo-viewer .lane-numerals .box-far {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .box-far {
   top: 3px;
   bottom: 3px;
   font-size: 12px;
@@ -395,29 +395,29 @@ body:has(> #harmo-viewer) {
   border-color: var(--line);
   background: transparent;
 }
-.harmo-viewer .lane-numerals .box-far.box-dashed {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .box-far.box-dashed {
   border-style: dashed;
   border-color: var(--faint);
 }
-.harmo-viewer .lane-numerals .block {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .block {
   background: var(--q-bg);
   border: 0 solid var(--q);
   border-width: 0 2px;
   border-radius: 0;
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--q) 30%, transparent);
 }
-.harmo-viewer .lane-numerals .block-first,
-.harmo-viewer .lane-numerals .block-only {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .block-first,
+.harmo-viewer :is(.lane-numerals, .lane-chords) .block-only {
   border-top-width: 2px;
   border-radius: 3px 3px 0 0;
   box-shadow: none;
 }
-.harmo-viewer .lane-numerals .block-last,
-.harmo-viewer .lane-numerals .block-only {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .block-last,
+.harmo-viewer :is(.lane-numerals, .lane-chords) .block-only {
   border-bottom-width: 2px;
   border-radius: 0 0 3px 3px;
 }
-.harmo-viewer .lane-numerals .block-only {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .block-only {
   border-radius: 3px;
 }
 .harmo-viewer .q-tab {
@@ -436,7 +436,7 @@ body:has(> #harmo-viewer) {
   text-align: center;
   cursor: default;
 }
-.harmo-viewer .lane-numerals .box.selected {
+.harmo-viewer :is(.lane-numerals, .lane-chords) .box.selected {
   background: var(--sel-bg);
   box-shadow: inset 0 0 0 1.5px var(--sel);
   color: var(--ink);
@@ -713,6 +713,8 @@ body:has(> #harmo-viewer) {
   margin: 0;
   padding: 6px 16px;
   border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
   color: var(--mut);
   font-size: 12px;
 }
@@ -980,4 +982,63 @@ body:has(> #harmo-viewer) {
 .harmo-viewer .swatch-block {
   border: 2px solid var(--q);
   background: var(--q-bg);
+}
+.harmo-viewer .label-probes {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+.harmo-viewer .label-probes .box {
+  position: static;
+  display: inline-flex;
+  width: max-content;
+}
+.harmo-viewer .score-host svg .harm {
+  visibility: hidden;
+}
+.harmo-viewer .lane-chords .box {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  font-size: 13.5px;
+}
+.harmo-viewer .lane-chords .box-far {
+  font-size: 11.5px;
+}
+.harmo-viewer .lane-phrases .box-open {
+  border-right-width: 0;
+  border-top-style: dashed;
+  border-top-right-radius: 0;
+}
+.harmo-viewer .transport-sound {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.harmo-viewer .transport-tempo {
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.harmo-viewer .transport-speed {
+  padding: 2px 4px;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+}
+.harmo-viewer .insp-chord b {
+  font-weight: 600;
+}
+.harmo-viewer .offer-chord {
+  margin-left: 8px;
+  color: var(--mut);
+  font:
+    12px system-ui,
+    sans-serif;
 }

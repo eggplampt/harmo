@@ -1,3 +1,4 @@
+import { type RoomMark, withRoomMarks, withoutHarmonyMarks } from "./roomMarks";
 import type { TimemapEntry, VerovioToolkit } from "./verovio";
 
 /** A score file as the page carries it: base64 of a compressed MusicXML file, or of MusicXML text in UTF-8. */
@@ -29,15 +30,19 @@ export function loadScore(toolkit: VerovioToolkit, file: ScoreFile): void {
     ? toolkit.loadZipDataBase64(file.base64)
     : toolkit.loadData(decodeText(file.base64));
   if (!loaded) throw new Error("Verovio could not read the score");
-  const mei = toolkit.getMEI();
-  if (mei.includes("<harm "))
-    toolkit.loadData(mei.replace(/<harm [^>]*?(\/>|>[\s\S]*?<\/harm>)/g, ""));
 }
 
-/** Engraves the loaded score with a given spacing. Repeats are drawn as written, not played out. */
-export function engraveScore(toolkit: VerovioToolkit, spacing: number): EngravedScore {
+/**
+ * Engraves the loaded score with a given spacing, leaving the room that the marks ask for.
+ * Repeats are drawn as written, not played out.
+ */
+export function engraveScore(
+  toolkit: VerovioToolkit,
+  spacing: number,
+  marks: RoomMark[] = [],
+): EngravedScore {
   toolkit.setOptions(engravingOptions(spacing));
-  toolkit.loadData(toolkit.getMEI());
+  toolkit.loadData(withRoomMarks(withoutHarmonyMarks(toolkit.getMEI()), marks));
   const svg = toolkit.renderToSVG(1);
   const timemap = toolkit.renderToTimemap({ includeMeasures: true, includeRests: true });
   const measureIds = timemap.flatMap((entry) => entry.measureOn ?? []);

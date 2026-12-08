@@ -87,14 +87,18 @@ impl Phrasing<'_> {
 
     /// Returns the endings of the best division of the whole piece, which ends with its last candidate.
     pub fn top_endings(&self, division: &Division) -> Vec<usize> {
-        let mut endings = Vec::new();
-        let mut at = self.candidates.len().checked_sub(1);
-        while let Some(index) = at {
-            endings.push(index);
-            at = division.previous[index];
-        }
-        endings.reverse();
-        endings
+        endings_back_from(division, self.candidates.len().checked_sub(1))
+    }
+
+    /// Returns the endings of the division held at `time`, before the piece is over. Its last ending is
+    /// the best of the candidates heard for `LOOK_AHEAD` quarter notes by then, or none of them,
+    /// each scored with the phrase left open since.
+    pub fn endings_held(&self, division: &Division, time: f64) -> Vec<usize> {
+        let heard = self.candidates.partition_point(|c| c.time + super::LOOK_AHEAD <= time + 1e-6);
+        let froms = [None].into_iter().chain((0..heard).map(Some));
+        let scored = froms.map(|from| (from, self.open_score(division, from, time)));
+        let (last, _) = scored.fold((None, f32::NEG_INFINITY), keep_first_best);
+        endings_back_from(division, last)
     }
 
     /// Returns the endings heard at the moment: each candidate that ends the last phrase of the best
@@ -122,6 +126,18 @@ impl Phrasing<'_> {
 /// Keeps the earlier of two equally good choices, so that a tie favors fewer phrase endings.
 fn keep_first_best(kept: (Option<usize>, f32), next: (Option<usize>, f32)) -> (Option<usize>, f32) {
     if next.1 > kept.1 { next } else { kept }
+}
+
+/// Returns the endings of the best division whose last phrase ends at `last`, in time order.
+fn endings_back_from(division: &Division, last: Option<usize>) -> Vec<usize> {
+    let mut endings = Vec::new();
+    let mut at = last;
+    while let Some(index) = at {
+        endings.push(index);
+        at = division.previous[index];
+    }
+    endings.reverse();
+    endings
 }
 
 fn better(division: &Division, kept: Option<usize>, next: Option<usize>) -> Option<usize> {

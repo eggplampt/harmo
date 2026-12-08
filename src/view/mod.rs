@@ -3,3 +3,4 @@
 pub mod base64;
 pub mod outline;
 pub mod page;
+pub mod tempo;

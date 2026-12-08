@@ -5,6 +5,7 @@ use crate::cli_args::Args;
 use crate::score::musicxml::{is_compressed, parse_musicxml, read_musicxml_text};
 use crate::view::outline::{outline, title_of};
 use crate::view::page::{EmbeddedScore, default_verovio_url, render_page};
+use crate::view::tempo::tempos_of;
 use std::path::Path;
 
 pub fn run(args: &Args) -> Result<(), String> {
@@ -15,11 +16,12 @@ pub fn run(args: &Args) -> Result<(), String> {
     let analysis = analyze_score(args, &score)?;
     let title =
         args.value("title").map(String::from).or_else(|| title_of(&text)).unwrap_or_else(|| file_stem(path));
+    let outline = outline(&score, title, tempos_of(&text, &score.measures));
     let compressed = is_compressed(path);
     let bytes = if compressed { read_bytes(path)? } else { text.into_bytes() };
     let embedded = EmbeddedScore { bytes: &bytes, is_compressed: compressed };
     let verovio = args.value("verovio").map(String::from).unwrap_or_else(default_verovio_url);
-    let page = render_page(&analysis, &outline(&score, title), &embedded, &verovio)?;
+    let page = render_page(&analysis, &outline, &embedded, &verovio)?;
     std::fs::write(out, page).map_err(|e| format!("{out}: {e}"))
 }
 

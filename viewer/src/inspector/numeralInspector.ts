@@ -7,7 +7,7 @@ import { readingInKey } from "../wording/readingWords";
 import { rivalryTitle, rivalryWords } from "../wording/rivalryWords";
 import { otherReadingSentence, readingStatusSentence } from "../wording/statusSentence";
 import type { InspectorContext } from "./inspectorContext";
-import { divergingBar, section } from "./parts";
+import { chordLine, divergingBar, section } from "./parts";
 import { rankSection } from "./rankSection";
 import { ruleDetails, ruleName } from "./ruleDetails";
 import { rulesSection } from "./rulesSection";
@@ -25,6 +25,7 @@ export function numeralInspector(
   return [
     el("h2", "", readingInKey(reading)),
     el("p", "insp-place", context.place({ time: segment.start, measure: segment.measure })),
+    chordLine(reading),
     el(
       "p",
       "insp-status",
