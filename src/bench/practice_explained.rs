@@ -1,4 +1,4 @@
-//! How much of two analysts' disagreement bass practice, level of detail, the cadential six-four, the two spellings of a dominant and tonicization explain:
+//! How much of two analysts' disagreement bass practice, level of detail, the cadential six-four, the two spellings of a dominant, tonicization and pivot placement explain:
 //! the frames where the analysts differ under the other equivalences of full eq,
 //! and agree once one of these is allowed.
 
@@ -82,7 +82,7 @@ mod tests {
     fn counts_a_disagreement_for_the_first_practice_equivalence_that_explains_it() {
         let mut counts = PracticeExplained::default();
         counts.add_frame(|set| set.contains(Credit::Bass), Equivalences::ALL);
-        assert_eq!(counts.explained, [1, 0, 0, 0, 0]);
+        assert_eq!(counts.explained, [1, 0, 0, 0, 0, 0]);
     }
 
     #[test]
@@ -96,6 +96,6 @@ mod tests {
     fn explains_nothing_with_an_equivalence_switched_off() {
         let mut counts = PracticeExplained::default();
         counts.add_frame(|set| set.contains(Credit::Bass), Equivalences::ALL.without(Credit::Bass));
-        assert_eq!(counts.explained, [0, 0, 0, 0, 0]);
+        assert_eq!(counts.explained, [0, 0, 0, 0, 0, 0]);
     }
 }

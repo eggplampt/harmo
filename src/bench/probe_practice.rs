@@ -1,5 +1,5 @@
 //! Round 19 probe: lists the places where full eq's bass practice, level of detail, cadential six-four,
-//! dominant and tonicization equivalences credit the top reading against the main analyst, so that they can be checked by eye,
+//! dominant, tonicization and pivot equivalences credit the top reading against the main analyst, so that they can be checked by eye,
 //! and tells whether each brief chord credited by level of detail lasts a whole beat or bar.
 
 use super::equivalence::{Credit, EXPLAINED_EQUIVALENCES};

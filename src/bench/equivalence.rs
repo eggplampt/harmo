@@ -8,6 +8,7 @@
 use super::equivalence_bass::{SILENT, TwoBasses};
 use super::equivalence_detail::{Embellishment, JudgedReading, embellishments, is_supported};
 use super::equivalence_pedal::{Pedal, find_pedals};
+use super::equivalence_pivot::{KeyChanges, shared_change};
 use super::equivalence_rules::{
     is_applied_in_other_key, is_dominant_and_leading_tone_chord, is_leading_tone_chord_of_either_mode,
     is_rootless_dominant, is_same_but_inversion, is_triad_and_its_seventh,
@@ -16,6 +17,7 @@ use super::equivalence_six_four::{cadential_resolutions, is_dominant_of, is_over
 use super::equivalence_tonicization::{brief_area_homes, is_same_chord_in, tonicized_keys};
 use super::frames::LabelRuns;
 use super::metrics::is_rn_match;
+use crate::diagnose::key_split::is_identical_chord;
 use crate::pitch::pitch_class;
 use crate::score::slicing::Slice;
 use crate::theory::key::Key;
@@ -48,6 +50,11 @@ pub enum Credit {
     /// The line between tonicization and modulation is not clearly drawn
     /// (Kostka, Payne and Almén 2023, pp. 298–299; Caplin, *Cadence*, pp. 121–122, 588, 591).
     Tonicization,
+    /// The same change of key written at different chords: one reading names a chord in the new key
+    /// where the other still names it in the old one, and every chord between the two changes
+    /// is diatonic to both keys, so that either could be the pivot
+    /// (Kostka, Payne and Almén 2023, pp. 302–304; Burstein and Straus 2016, pp. 371, 384).
+    Pivot,
     /// A dominant seventh without its root against the leading-tone chord (Burstein
     /// and Straus 2016, ch. 13; Kostka, Payne and Almén 2023, ch. 7).
     Rootless,
@@ -77,11 +84,12 @@ pub enum Credit {
 }
 
 /// The equivalences that credit a frame the exact measure does not, in the order they are tried.
-pub const EQUIVALENCES: [Credit; 11] = [
+pub const EQUIVALENCES: [Credit; 12] = [
     Credit::Seventh,
     Credit::Inversion,
     Credit::Applied,
     Credit::Tonicization,
+    Credit::Pivot,
     Credit::Rootless,
     Credit::Pedal,
     Credit::Bass,
@@ -95,9 +103,10 @@ pub const EQUIVALENCES: [Credit; 11] = [
 /// how much detail they label, which note they take as the bass,
 /// whether they write a cadential six-four as the tonic six-four or as the dominant,
 /// whether they write one dominant in succession as V and as a leading-tone chord,
-/// and whether they hear a passage as a tonicization or as a short modulation.
-pub const EXPLAINED_EQUIVALENCES: [Credit; 5] =
-    [Credit::Bass, Credit::Detail, Credit::SixFour, Credit::Dominant, Credit::Tonicization];
+/// whether they hear a passage as a tonicization or as a short modulation,
+/// and at which common chord they write a change of key.
+pub const EXPLAINED_EQUIVALENCES: [Credit; 6] =
+    [Credit::Bass, Credit::Detail, Credit::SixFour, Credit::Dominant, Credit::Tonicization, Credit::Pivot];
 
 impl Credit {
     pub fn name(self) -> &'static str {
@@ -107,6 +116,7 @@ impl Credit {
             Credit::Inversion => "inversion",
             Credit::Applied => "applied",
             Credit::Tonicization => "tonicization",
+            Credit::Pivot => "pivot",
             Credit::Rootless => "rootless",
             Credit::Pedal => "pedal",
             Credit::Bass => "bass",
@@ -154,6 +164,8 @@ pub struct Judging {
     pub reach: usize,
     /// The most frames that a brief chord may last under the level-of-detail equivalence.
     pub detail_frames: usize,
+    /// The most frames that may lie between two readings' changes of key under the pivot equivalence.
+    pub pivot_frames: usize,
     /// The equivalences applied.
     pub equivalences: Equivalences,
 }
@@ -219,6 +231,7 @@ pub struct ExpertEquivalents {
     tonicized: Vec<Option<Key>>,
     /// For each frame, the key around it where it lies in a brief, unconfirmed key area.
     brief_homes: Vec<Option<Key>>,
+    key_changes: KeyChanges,
 }
 
 impl ExpertEquivalents {
@@ -243,6 +256,7 @@ impl ExpertEquivalents {
             resolutions: cadential_resolutions(labels, &runs),
             tonicized: tonicized_keys(labels, &runs),
             brief_homes: brief_area_homes(labels),
+            key_changes: KeyChanges::new(labels),
             runs,
         }
     }
@@ -288,6 +302,25 @@ impl ExpertView<'_> {
             .or_else(|| self.is_finer_detail(reading, frame).then_some(Credit::Detail))
             .or_else(|| self.is_cadential_six_four(reading, frame).then_some(Credit::SixFour))
             .or_else(|| self.is_tonicized_brief_area(reading, frame, true).then_some(Credit::Tonicization))
+            .or_else(|| self.is_pivot_placement(reading, frame).then_some(Credit::Pivot))
+    }
+
+    /// Reports whether the reading names the expert's chord at the frame in the other key of a change of key
+    /// that both make nearby, with only chords common to both keys between the two changes.
+    fn is_pivot_placement(&self, reading: &JudgedReading, frame: usize) -> bool {
+        let (Some(label), Some(truth)) = (reading.labels[frame], self.labels[frame]) else {
+            return false;
+        };
+        let is_near_common_run = || {
+            let gap = shared_change(&self.equivalents.key_changes, reading.key_changes(), frame);
+            gap.is_some_and(|g| {
+                g.frames() <= self.judging.pivot_frames && g.is_common_run([self.labels, reading.labels])
+            })
+        };
+        self.applies(Credit::Pivot)
+            && label.key != truth.key
+            && is_identical_chord(&label, &truth)
+            && is_near_common_run()
     }
 
     /// Reports whether the reading's key at the frame counts as the expert's under full eq:

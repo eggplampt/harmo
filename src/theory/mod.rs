@@ -3,3 +3,4 @@
 pub mod chord;
 pub mod key;
 pub mod label;
+pub mod pivot;
