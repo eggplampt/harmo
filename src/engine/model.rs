@@ -75,6 +75,18 @@ pub struct ChordSegment {
     /// Bit i is set once chord member i (root, third, fifth, seventh) has sounded.
     pub members_heard: u8,
     pub bass: Bass,
+    /// The lowest note that sounded on from the previous segment of the hypothesis while the chord
+    /// above it changed, if any.
+    pub held_bass: Option<HeldBass>,
+}
+
+/// A lowest note held or struck again across a change of chord above it.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub struct HeldBass {
+    pub midi: i32,
+    pub tpc: Tpc,
+    /// Whether the note was a member of the chord over which it was first held.
+    pub began_as_chord_tone: bool,
 }
 
 impl ChordSegment {

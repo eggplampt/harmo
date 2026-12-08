@@ -61,13 +61,19 @@ impl<'a> ChordTrace<'a> {
     pub fn raw_by_slice(&self, hook: ChordHook, params: &[f64]) -> Option<Vec<f32>> {
         let ChordHook::Slice(f) = hook else { return None };
         let (first, end) = self.span;
-        let context = |i: usize| ChordSliceContext::at(self.slices, i, self.segment.chord, i == first);
+        let context = |i: usize| self.slice_context(i, first);
         Some((first..end).map(|i| f(&context(i), params)).collect())
+    }
+
+    /// Returns what a slice hook received at slice `i`: the held bass counts from the slice after the opening.
+    fn slice_context(&self, i: usize, first: usize) -> ChordSliceContext<'a> {
+        let held_bass = if i == first { None } else { self.segment.held_bass };
+        ChordSliceContext::at(self.slices, i, self.segment.chord, i == first).over(held_bass)
     }
 
     fn slice_sum(&self, f: ChordSliceFn, params: &[f64]) -> f32 {
         let (first, end) = self.span;
-        let context = |i: usize| ChordSliceContext::at(self.slices, i, self.segment.chord, i == first);
+        let context = |i: usize| self.slice_context(i, first);
         (first..end).map(|i| f(&context(i), params)).sum()
     }
 }

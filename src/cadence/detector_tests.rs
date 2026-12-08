@@ -19,8 +19,14 @@ fn c_major() -> Key {
 /// A segment of C major that opens on slice `start` with the chord on `root` over `bass`.
 fn segment(start: u32, root: &str, quality: Quality, bass: &str) -> KeySegment {
     let bass = Bass { note: Some((36, tpc(bass))), ..Bass::default() };
-    let heard =
-        ChordSegment { chord: Chord::new(tpc(root), quality), start, duration: 1.0, members_heard: 0, bass };
+    let heard = ChordSegment {
+        chord: Chord::new(tpc(root), quality),
+        start,
+        duration: 1.0,
+        members_heard: 0,
+        bass,
+        held_bass: None,
+    };
     KeySegment { heard, function: Function::diatonic(c_major()) }
 }
 
