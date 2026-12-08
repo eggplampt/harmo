@@ -3,7 +3,7 @@
 
 use super::detector::{Moment, judge};
 use super::judgment::Judgment;
-use super::reader::{GOAL_BARS, judgments_in};
+use super::reader::{GOAL_BARS, arrivals_in, judgments_in};
 use super::rules::{AUTHENTIC_ARRIVAL, GOAL_OF_PASSAGE};
 use super::trace::{Finding, describe};
 use crate::bench::runner::lagged_slice;
@@ -27,12 +27,18 @@ pub fn hearing_at(
     let Some(index) = recent.iter().position(|s| s.heard.start as usize == at) else {
         return Err(no_onset(&recent, slices, at));
     };
+    let path: Vec<KeySegment> = segments_of(analysis, slices, hypothesis)
+        .iter()
+        .map(|s| analysis.layers.segment(s.hypothesis))
+        .take_while(|s| s.heard.start as usize <= horizon)
+        .collect();
+    let endings = arrivals_in(&path, slices, lag);
     let judgment = judge(&Moment {
         segments: &recent[..heard],
         index,
         slices,
         heard_until: f64::INFINITY,
-        endings: &[],
+        endings: &endings,
     })?;
     let earlier_in_window = |i: usize| {
         let start = recent[i].heard.start as usize;
@@ -43,7 +49,7 @@ pub fn hearing_at(
                 index: i,
                 slices,
                 heard_until: f64::INFINITY,
-                endings: &[],
+                endings: &endings,
             })
             .is_ok()
     };
@@ -51,12 +57,7 @@ pub fn hearing_at(
         let is_late_enough = slices[at].measure >= GOAL_BARS;
         return if is_late_enough { Ok(judgment) } else { Err(too_soon(&[], slices, at)) };
     }
-    let segments: Vec<KeySegment> = segments_of(analysis, slices, hypothesis)
-        .iter()
-        .map(|s| analysis.layers.segment(s.hypothesis))
-        .take_while(|s| s.heard.start as usize <= horizon)
-        .collect();
-    let kept = judgments_in(&segments, slices, lag);
+    let kept = judgments_in(&path, slices, lag);
     if kept.iter().any(|j| j.cadence().slice == at) {
         return Ok(judgment);
     }

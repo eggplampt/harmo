@@ -6,6 +6,7 @@ use super::chords::{
 };
 use super::half::{closing_dominant, half};
 use super::judgment::{Judgment, Role};
+use super::reader::Arrival;
 use super::restatement::begins_restatement;
 use super::rules::{
     APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, PROLONGED_TONIC,
@@ -27,9 +28,9 @@ pub struct Moment<'a> {
     /// The time up to which the listener has heard the music when the moment is judged. The segments end
     /// with what is heard ahead of the moment; a reading that later music may revise hears further.
     pub heard_until: f64,
-    /// The times at which the reading's cadences arrive, as heard before `cadence.restated_beginning`
-    /// is applied, in order. Music that returns from one of them restates an ending, not a beginning.
-    pub endings: &'a [f64],
+    /// The reading's cadences as first heard, before `cadence.restated_beginning` applies, in order.
+    /// Music that returns from one of them restates an ending, not a beginning.
+    pub endings: &'a [Arrival],
 }
 
 /// Returns the judgment that the segment opening at the moment completes a cadence, if it does.
@@ -99,7 +100,9 @@ fn authentic_or_deceptive(
     ];
     if is_root_triad(arrival, key.tonic) || resolution.is_some() {
         if begins_after_triad(moment, dominant, arrival) {
-            return reject(RESTATED_BEGINNING.id, "the tonic begins a restatement of earlier music".into());
+            let found =
+                format!("{}, after a dominant triad, restates music that began a phrase", describe(arrival));
+            return reject(RESTATED_BEGINNING.id, found);
         }
         let closing = resolution.unwrap_or(arrival);
         let kind = if is_perfect(moment.slices, closing, key) { CadenceKind::Pac } else { CadenceKind::Iac };
@@ -146,3 +149,7 @@ fn begins_after_triad(moment: &Moment, dominant: &KeySegment, arrival: &KeySegme
 #[cfg(test)]
 #[path = "detector_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "detector_restatement_tests.rs"]
+mod restatement_tests;

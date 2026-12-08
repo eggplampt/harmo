@@ -7,7 +7,7 @@ use super::frames::FRAME;
 use super::runner::{BenchPiece, EvalConfig, lagged_slice};
 use crate::cadence::detector::{Moment, judge};
 use crate::cadence::judgment::Judgment;
-use crate::cadence::reader::judgments_top;
+use crate::cadence::reader::{Arrival, arrivals_in, judgments_top};
 use crate::cadence::trace::describe;
 use crate::engine::model::KeySegment;
 use crate::engine::path::best_segments;
@@ -62,12 +62,14 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
     let times: Vec<f64> = judgments.iter().map(|j| piece.slices[j.cadence().slice].start).collect();
     let pairs = match_pairs(labels, &times);
     let segments = top_segments(&analysis, piece);
+    let endings = arrivals_in(&segments, &piece.slices, config.offer_lag);
     let mut sites = Vec::new();
     for (index, label) in labels.iter().enumerate() {
         let matched = pairs.iter().find(|(l, _)| *l == index).map(|&(_, d)| &judgments[d]);
         let nearest = nearest(label.time, &times)
             .map(|d| (times[d] - label.time, judgments[d].kind.abbreviation().into()));
-        let rejected = matched.is_none().then(|| rejection(piece, &segments, label.time, config)).flatten();
+        let rejected =
+            matched.is_none().then(|| rejection(piece, (&segments, &endings), label.time, config)).flatten();
         sites.push(CadenceSite {
             site: "label",
             label: Some(label.kind.map_or("phrase end", |k| k.abbreviation()).into()),
@@ -179,7 +181,7 @@ fn expert_labels(piece: &BenchPiece, time: f64) -> Vec<String> {
 /// What the detector finds on the top reading's segment that begins nearest `time`, within the tolerance.
 fn rejection(
     piece: &BenchPiece,
-    segments: &[KeySegment],
+    (segments, endings): (&[KeySegment], &[Arrival]),
     time: f64,
     config: &EvalConfig,
 ) -> Option<(String, String)> {
@@ -197,7 +199,7 @@ fn rejection(
         index,
         slices: &piece.slices,
         heard_until: f64::INFINITY,
-        endings: &[],
+        endings,
     };
     match judge(&moment) {
         Ok(judgment) => Some((

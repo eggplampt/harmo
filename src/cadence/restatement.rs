@@ -2,6 +2,7 @@
 //! restates the beginning of its antecedent (`cadence.restated_beginning`).
 
 use super::detector::Moment;
+use super::reader::endings_heard_by;
 use crate::score::slicing::Slice;
 
 /// How long a stretch is compared, in quarter notes: as far as the listener hears ahead of a moment.
@@ -43,11 +44,15 @@ pub(super) fn begins_restatement(moment: &Moment, at: usize) -> bool {
     let start = slices[at].start;
     let length = COMPARED.min(moment.heard_until - start);
     let heard = onsets(slices, start, length);
+    if !is_recognizable(&heard) || ends_under_fermata(slices, at, length) {
+        return false;
+    }
     let before = onsets(slices, start - COMPARED, COMPARED);
-    let is_ending = |time: f64| moment.endings.iter().any(|ending| (ending - time).abs() <= NEAR_ENDING);
+    let endings = endings_heard_by(moment.endings, slices, start + length);
+    let is_ending = |time: f64| endings.iter().any(|ending| (ending - time).abs() <= NEAR_ENDING);
     let follows_ending = |time: f64| {
         time <= slices[0].start + AFTER_ENDING
-            || moment.endings.iter().any(|ending| time > *ending && time - ending <= AFTER_ENDING)
+            || endings.iter().any(|ending| time > *ending && time - ending <= AFTER_ENDING)
     };
     let begins_at = |earlier: f64| {
         !is_ending(earlier)
@@ -55,7 +60,7 @@ pub(super) fn begins_restatement(moment: &Moment, at: usize) -> bool {
             && shared(&heard, &onsets(slices, earlier, length)) >= SHARED
             && shared(&before, &onsets(slices, earlier - COMPARED, COMPARED)) < SHARED
     };
-    is_recognizable(&heard) && !ends_under_fermata(slices, at) && earlier_starts(slices, at).any(begins_at)
+    earlier_starts(slices, at).any(begins_at)
 }
 
 /// Returns whether a stretch has enough notes, of enough different pitches, to be recognized when it
@@ -67,10 +72,10 @@ fn is_recognizable(heard: &[Onset]) -> bool {
     heard.len() >= FEWEST_ONSETS && pitches.len() >= FEWEST_PITCHES
 }
 
-/// Returns whether a fermata ends within the stretch compared from slice `at`: the music there is marked
-/// as the end of a phrase, so it begins none.
-fn ends_under_fermata(slices: &[Slice], at: usize) -> bool {
-    let end = slices[at].start + COMPARED + 1e-6;
+/// Returns whether a fermata ends within the `length` quarter notes heard from slice `at`: the music there
+/// is marked as the end of a phrase, so it begins none.
+fn ends_under_fermata(slices: &[Slice], at: usize, length: f64) -> bool {
+    let end = slices[at].start + length + 1e-6;
     slices[at..].iter().take_while(|s| s.start <= end).any(|s| s.phrase > slices[at].phrase)
 }
 
@@ -114,6 +119,8 @@ fn shared(a: &[Onset], b: &[Onset]) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cadence::CadenceKind;
+    use crate::cadence::reader::Arrival;
     use crate::score::slicing::SliceNote;
 
     /// Returns one-bar slices, a quarter note each, whose bars sound the given pitches on each beat.
@@ -133,8 +140,17 @@ mod tests {
         pitches.iter().copied().enumerate().flat_map(bar).collect()
     }
 
-    fn begins(slices: &[Slice], at: usize, heard_until: f64, endings: &[f64]) -> bool {
-        begins_restatement(&Moment { segments: &[], index: 0, slices, heard_until, endings }, at)
+    /// Returns whether a restatement begins at slice `at`, after perfect authentic cadences arriving on the
+    /// given slices, each heard `lag` quarter notes after it arrives.
+    fn begins_after(slices: &[Slice], at: usize, heard_until: f64, (endings, lag): (&[usize], f64)) -> bool {
+        let arrival =
+            |&slice: &usize| Arrival { slice, kind: CadenceKind::Pac, heard_at: slices[slice].start + lag };
+        let endings: Vec<Arrival> = endings.iter().map(arrival).collect();
+        begins_restatement(&Moment { segments: &[], index: 0, slices, heard_until, endings: &endings }, at)
+    }
+
+    fn begins(slices: &[Slice], at: usize, heard_until: f64, endings: &[usize]) -> bool {
+        begins_after(slices, at, heard_until, (endings, 2.0))
     }
 
     const IDEA: [i32; 4] = [60, 64, 67, 72];
@@ -158,10 +174,19 @@ mod tests {
         assert!(!begins(&slices, 12, f64::INFINITY, &[]));
     }
 
+    const FIRST: [i32; 4] = [61, 63, 66, 70];
+    const SECOND: [i32; 4] = [59, 62, 65, 67];
+
     #[test]
-    fn the_return_of_an_ending_begins_no_restatement() {
-        let slices = bars(&[IDEA, OTHER, OTHER, OTHER, IDEA]);
-        assert!(!begins(&slices, 16, f64::INFINITY, &[0.0]));
+    fn the_return_of_music_that_followed_an_ending_is_a_restatement() {
+        let slices = bars(&[OTHER, OTHER, FIRST, IDEA, SECOND, IDEA]);
+        assert!(begins(&slices, 20, f64::INFINITY, &[10]));
+    }
+
+    #[test]
+    fn an_ending_not_yet_heard_marks_no_beginning() {
+        let slices = bars(&[OTHER, OTHER, FIRST, IDEA, SECOND, IDEA]);
+        assert!(!begins_after(&slices, 20, f64::INFINITY, (&[10], 20.0)));
     }
 
     #[test]

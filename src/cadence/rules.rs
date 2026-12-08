@@ -231,17 +231,20 @@ pub const RESTATED_BEGINNING: CadenceRule = CadenceRule {
     summary: "A tonic on which the beginning of a phrase returns, after a root-position dominant triad, \
               begins a phrase and does not end one: the triad ends the phrase before with a half cadence \
               and is not penultimate, and no authentic cadence arrives on the tonic. A beginning returns \
-              where the music from the tonic's arrival restates, for as far as the listener hears ahead, \
-              music that began 2, 4, 8 or 16 bars earlier or that opened the piece: the same pitches at \
-              the same times in most of the notes of both, and at least three notes of three pitches. \
-              The earlier music must itself have begun a phrase, at the start of the piece or within a \
-              bar after a cadence and not on a cadence's arrival, and the music before the tonic must not \
-              restate what came before it, as it does when a whole passage is repeated with its cadence. \
-              A tonic under a fermata begins nothing. A dominant seventh before the returning tonic \
-              still resolves into it, as where a cadence ends one phrase and begins the next at once, so \
-              the authentic cadence stands. The restatement is heard only after the tonic, later than \
-              the dominant's own moment, so the half cadence is heard by revision: the reading held at \
-              the moment has it only as far as the restatement has sounded by then.",
+              where the music from the tonic's arrival restates, for as far as the listener has heard it \
+              (at most two quarter notes), music that began 2, 4, 8 or 16 bars earlier at the same point \
+              in the bar, or that opened the piece: the same pitches at the same times in most of the \
+              notes of both, and at least three notes of three pitches. The earlier music must itself \
+              have begun a phrase, at the start of the piece or within four quarter notes after a \
+              cadence's arrival, and not within a quarter note of one, counting the cadences heard by \
+              then; and the music before the tonic must not restate what came before it, as it does when \
+              a whole passage is repeated with its cadence. A tonic under a fermata begins nothing. A \
+              dominant seventh before the returning tonic still resolves into it, as where a cadence ends \
+              one phrase and the next begins at once, so the authentic cadence stands. The restatement \
+              is heard after the tonic, later than the dominant's own moment, so the half cadence is \
+              heard by revision: the reading held at the moment has it only where the restatement has \
+              sounded two quarter notes after the dominant, and the top reading once two quarter notes \
+              of the restatement have sounded.",
     citations: &[
         Citation {
             source: CAPLIN_2024,
@@ -249,19 +252,19 @@ pub const RESTATED_BEGINNING: CadenceRule = CadenceRule {
         },
         Citation {
             source: CAPLIN_2024,
-            locator: "p. 119 (the main theme concluded with the half cadence, and the return of the basic idea marks the start of the next unit)",
+            locator: "p. 119 (the main theme concluded with the half cadence, and the return of the basic idea marks the start of the transition; a final dominant triad is characteristic of a half cadence rather than an imperfect authentic cadence)",
         },
         Citation {
             source: CAPLIN_2024,
-            locator: "p. 102 (the dominant of a half cadence is a root-position consonant triad; the penultimate dominant of an authentic cadence typically has a seventh)",
+            locator: "p. 102 (a half cadence needs a root-position dominant and traditionally a triad; an authentic cadence's dominant can be a consonant triad, though not typically)",
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "p. 155 (in a parallel period both phrases begin with similar or identical material)",
+            locator: "p. 155 (a parallel period's two phrases begin with similar or identical material)",
         },
         Citation {
             source: TEMPERLEY_2001,
-            locator: "p. 70 (PSPR 3: prefer to begin successive groups at parallel points, with parallel material)",
+            locator: "p. 70 (PSPR 3, metrical parallelism: prefer to begin successive groups at parallel points in the metrical structure)",
         },
     ],
 };
