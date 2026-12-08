@@ -2,6 +2,7 @@
 
 pub mod bootstrap;
 pub mod bootstrap_coverage;
+pub mod bootstrap_peer;
 pub mod bootstrap_stability;
 pub mod bootstrap_surface;
 pub mod cadence_labels;

@@ -8,7 +8,8 @@ use harmo::bench::report_surface::print_surface;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
 use harmo::bench::{
-    bootstrap, bootstrap_coverage, bootstrap_stability, bootstrap_surface, cadence_summary, phrase_summary,
+    bootstrap, bootstrap_coverage, bootstrap_peer, bootstrap_stability, bootstrap_surface, cadence_summary,
+    phrase_summary,
 };
 use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
@@ -135,6 +136,7 @@ fn bench(args: &Args) -> Result<(), String> {
         bootstrap_coverage::print_layer_coverage_intervals(&sets_summary, &results, previous);
         bootstrap_surface::print_surface_intervals(&sets_summary, &results, previous);
         bootstrap_stability::print_stability_intervals(&sets_summary, &results, previous);
+        bootstrap_peer::print_peer_intervals(&sets_summary, &results, previous);
     }
     let slices: usize = results.iter().map(|r| r.slices).sum();
     println!("\nanalyzed {} pieces ({slices} slices) in {seconds:.2}s", results.len());
