@@ -6,7 +6,8 @@ use super::cadence_alternatives::CadenceReading;
 use crate::bench::runner::EvalConfig;
 use crate::cadence::reader::{cadences_now, cadences_top};
 use crate::engine::search::Analysis;
-use crate::phrase::reader::{phrases_now, phrases_top};
+use crate::phrase::melody::melody_of;
+use crate::phrase::reader::{Music, phrases_now, phrases_top};
 use crate::phrase::{Evidence, Finding, PhraseEnding};
 use crate::score::model::Score;
 use crate::score::slicing::{Slice, measure_at};
@@ -60,8 +61,10 @@ pub fn phrases_output(
 ) -> PhrasesOutput {
     let place = |slice: usize| place(score, slices, slice);
     let cadences = cadences_top(analysis, slices, config.offer_lag);
-    let top = phrases_top(slices, &cadences, Evidence::ALL, config.interpretive_margin);
-    let now = phrases_now(slices, &cadences_now(analysis, slices, config.offer_lag), Evidence::ALL);
+    let melody = melody_of(score);
+    let music = Music { slices, melody: &melody };
+    let top = phrases_top(&music, &cadences, Evidence::ALL, config.interpretive_margin);
+    let now = phrases_now(&music, &cadences_now(analysis, slices, config.offer_lag), Evidence::ALL);
     let missing_from = |endings: &[PhraseEnding], from: &[PhraseEnding]| -> Vec<PlaceOutput> {
         let is_in = |slice: usize| from.iter().any(|ending| ending.slice == slice);
         endings.iter().filter(|e| !is_in(e.slice)).map(|e| place(e.slice)).collect()

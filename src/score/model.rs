@@ -13,6 +13,9 @@ pub struct Note {
     pub tpc: Tpc,
     pub midi: i32,
     pub part: u16,
+    /// The voice within the part, as MusicXML numbers it (1 when the score gives none).
+    /// Voices are numbered across the part's staves, so a piano's left hand usually starts at 5.
+    pub voice: u16,
     /// True when the note continues a tied note, so it is not a new attack.
     pub tied_from_previous: bool,
     pub has_fermata: bool,

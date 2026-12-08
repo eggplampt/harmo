@@ -29,7 +29,7 @@ pub const WEIGHTS: Weights = Weights {
     fermata: 3.0,
     gap: 0.25,
     gap_threshold: 4.0,
-    length: 0.5,
+    length: 0.75,
     typical_length: 16.0,
     parallelism: 0.5,
 };

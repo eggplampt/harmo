@@ -28,6 +28,7 @@ fn piece(labels: impl Fn(&Analysis, &BenchPiece) -> Vec<Option<Label>>) -> (Anal
         equivalents: vec![],
         cadence_labels: None,
         phrase_ends: None,
+        melody: vec![],
     };
     let labels = labels(&analysis, &piece);
     piece.equivalents = vec![ExpertEquivalents::new(&labels, &piece.sounds)];

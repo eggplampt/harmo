@@ -212,6 +212,7 @@ mod tests {
             part: 0,
             tied_from_previous: false,
             has_fermata: false,
+            voice: 1,
         };
         let notes = PROGRESSION.iter().enumerate().flat_map(|(bar, root)| triad(root).map(|t| (bar, t)));
         let measure = |bar: usize| Measure {

@@ -262,8 +262,10 @@ fn read_note(note: Node, state: &mut PartState) {
     if let Some((tpc, midi)) = child(note, "pitch").and_then(|p| sounding_pitch(p, state.transposition)) {
         let ties_back = note.children().any(|n| n.has_tag_name("tie") && n.attribute("type") == Some("stop"));
         let has_fermata = note.descendants().any(|n| n.has_tag_name("fermata"));
+        let voice = child_number(note, "voice").map_or(1, |v| v as u16);
+        let part = state.part;
         let note =
-            Note { onset, duration, tpc, midi, part: state.part, tied_from_previous: ties_back, has_fermata };
+            Note { onset, duration, tpc, midi, part, voice, tied_from_previous: ties_back, has_fermata };
         add_note(state, note);
     }
 }

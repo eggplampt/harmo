@@ -1,7 +1,8 @@
 //! Finds the moments at which a phrase may end, with what the score and the cadences say about each:
-//! every onset of a melody note, taken as the highest sounding note, and every cadence's arrival.
+//! every onset of a melody note, every cadence's arrival, and the last onset of the piece.
 
 use super::LOOK_AHEAD;
+use super::melody::MelodyNote;
 use crate::cadence::Cadence;
 use crate::score::slicing::Slice;
 
@@ -38,12 +39,14 @@ impl Gap {
     }
 }
 
-/// Returns the candidates of a piece in time order.
-pub fn candidates(slices: &[Slice], cadences: &[Cadence]) -> Vec<Candidate> {
-    let notes = melody_notes(slices);
+/// Returns the candidates of a piece in time order, given its melody.
+pub fn candidates(slices: &[Slice], melody: &[MelodyNote], cadences: &[Cadence]) -> Vec<Candidate> {
+    let notes = melody_gaps(slices, melody);
     let barlines = next_barlines(slices);
+    let last_attack = slices.iter().rposition(|slice| slice.notes.iter().any(|note| note.attacked));
     let mut at: Vec<usize> =
         notes.iter().map(|&(slice, _)| slice).chain(cadences.iter().map(|c| c.slice)).collect();
+    at.extend(last_attack);
     at.sort_unstable();
     at.dedup();
     let candidate = |index: usize| {
@@ -62,41 +65,29 @@ pub fn candidates(slices: &[Slice], cadences: &[Cadence]) -> Vec<Candidate> {
     found
 }
 
-/// Returns whether the highest sounding note of the slice begins with it.
-fn is_onset(slice: &Slice) -> bool {
-    slice.notes.last().is_some_and(|note| note.attacked)
-}
-
-/// Returns each slice where a melody note begins, with the gap after the note. The first note has none,
+/// Returns the slice where each melody note begins, with the gap after the note. The first note has none,
 /// since no interval precedes it to compare with.
-fn melody_notes(slices: &[Slice]) -> Vec<(usize, Option<Gap>)> {
-    let onsets: Vec<usize> = (0..slices.len()).filter(|&i| is_onset(&slices[i])).collect();
+fn melody_gaps(slices: &[Slice], melody: &[MelodyNote]) -> Vec<(usize, Option<Gap>)> {
     let end = slices.last().map_or(0.0, |s| s.start + s.duration);
-    let mut gaps = Vec::with_capacity(onsets.len());
+    let mut gaps = Vec::with_capacity(melody.len());
     let mut interval_sum = 0.0;
-    for (n, &at) in onsets.iter().enumerate() {
-        let onset = slices[at].start;
-        let horizon = onset + LOOK_AHEAD;
-        let next = onsets.get(n + 1).map_or(end, |&i| slices[i].start).min(horizon);
-        let release = release_time(slices, at, end).min(horizon);
-        let rest = (next - release).max(0.0);
+    for (n, note) in melody.iter().enumerate() {
+        let next = melody.get(n + 1).map_or(end, |next| next.onset);
+        let heard_next = next.min(note.onset + LOOK_AHEAD);
+        let release = (note.onset + note.duration).min(heard_next);
         let gap = (n > 0).then(|| Gap {
-            onset_interval: next - onset,
-            rest,
+            onset_interval: heard_next - note.onset,
+            rest: heard_next - release,
             mean_interval: interval_sum / n as f64,
         });
-        gaps.push((at, gap));
-        interval_sum += onsets.get(n + 1).map_or(end, |&i| slices[i].start) - onset;
+        let slice = slices.partition_point(|s| s.start < note.onset - 1e-6);
+        if slice < slices.len() {
+            gaps.push((slice, gap));
+        }
+        interval_sum += next - note.onset;
     }
+    gaps.dedup_by_key(|(slice, _)| *slice);
     gaps
-}
-
-/// Returns when the highest note attacked at slice `at` stops sounding.
-fn release_time(slices: &[Slice], at: usize, end: f64) -> f64 {
-    let Some(midi) = slices[at].notes.last().map(|note| note.midi) else { return slices[at].start };
-    let held = |slice: &Slice| slice.notes.iter().any(|note| note.midi == midi && !note.attacked);
-    let later = slices[at + 1..].iter().position(|slice| !held(slice));
-    later.map_or(end, |offset| slices[at + 1 + offset].start)
 }
 
 /// Returns, for each slice, the time of the first barline after its start.
@@ -111,14 +102,13 @@ fn next_barlines(slices: &[Slice]) -> Vec<f64> {
     barlines
 }
 
-/// Marks the last melody note before each fermata ends. `Slice::phrase` counts the fermatas ended by
+/// Marks the last candidate before each fermata ends. `Slice::phrase` counts the fermatas ended by
 /// each slice's start.
 fn mark_fermatas(found: &mut [Candidate], slices: &[Slice]) {
     for index in 1..slices.len() {
         if slices[index].phrase > slices[index - 1].phrase {
             let before = found.partition_point(|c| c.slice < index);
-            let last_note = found[..before].iter_mut().rev().find(|c| is_onset(&slices[c.slice]));
-            if let Some(candidate) = last_note {
+            if let Some(candidate) = before.checked_sub(1).map(|last| &mut found[last]) {
                 candidate.has_fermata = true;
             }
         }

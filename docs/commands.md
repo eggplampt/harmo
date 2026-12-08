@@ -43,12 +43,14 @@ Then come the top reading's phrase endings, one line each, then those that later
 
 ```
 phrase endings:
+m5       19.00 ? gap; or no ending (-0.5), m4 12.00 (-0.5), m4 15.75 (-0.7)
 m12      46.00   PAC in C
-m15      56.00 ? IAC in C; or m16 60.50 (-1.0)
-m69     274.00 ? gap; or m70 278.00 (-0.6), no ending (-0.6), m62 246.00 (-0.8)
-m78     310.00 ? length and parallelism; or no ending (-0.0), m81 320.00 (-0.5), m80 318.75 (-0.5)
+...
+m58     228.00   PAC in C, gap
+m78     310.00 ? length and parallelism; or m79 314.00 (-0.3), no ending (-0.3), m77 306.75 (-0.9)
 m100    398.00   gap, end of piece
-m23      88.00   held at the moment, revised away
+...
+m10      39.00   held at the moment, revised away
 m78     310.00   not held at the moment, revised in
 ```
 

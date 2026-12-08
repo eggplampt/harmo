@@ -27,6 +27,8 @@ use crate::engine::ranking::Ranking;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, Config, analyze};
 use crate::engine::search_timing::SearchTiming;
+use crate::phrase::melody::{MelodyNote, melody_of};
+use crate::phrase::reader::Music;
 use crate::score::model::Measure;
 use crate::score::musicxml::read_score;
 use crate::score::slicing::{Slice, slice_score};
@@ -50,6 +52,8 @@ pub struct BenchPiece {
     pub cadence_labels: Option<CadenceLabels>,
     /// The times of the piece's labeled phrase endings, if it has any.
     pub phrase_ends: Option<Vec<f64>>,
+    /// The melody whose gaps the phrase reader reads.
+    pub melody: Vec<MelodyNote>,
 }
 
 impl BenchPiece {
@@ -203,6 +207,7 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
     let cadence_labels = load_cadence_labels(&manifest.root, entry, &score)?;
     let phrase_ends = load_phrase_ends(&manifest.root, entry, &score)?;
     let slices = slice_score(&score);
+    let melody = melody_of(&score);
     let sounds = FrameSounds::new(&slices, &frame_slices(&slices, analyses[0].1.len()));
     let equivalents = analyses.iter().map(|(_, labels)| ExpertEquivalents::new(labels, &sounds)).collect();
     Ok(BenchPiece {
@@ -215,6 +220,7 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
         equivalents,
         cadence_labels,
         phrase_ends,
+        melody,
     })
 }
 
@@ -295,7 +301,9 @@ fn piece_cadences(
     let cadences =
         PieceCadences { bars, source: labels.map(|l| l.source), now: count(&now), top: count(&top), offered };
     let heard = HeardCadences { now: &now, top: &top };
-    let phrases = piece.phrase_ends.as_ref().map(|ends| piece_phrases(&piece.slices, ends, &heard, bars));
+    let phrases = piece.phrase_ends.as_ref().map(|ends| {
+        piece_phrases(&Music { slices: &piece.slices, melody: &piece.melody }, ends, &heard, bars)
+    });
     (Some(cadences), phrases)
 }
 
