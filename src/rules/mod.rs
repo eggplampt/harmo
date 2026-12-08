@@ -6,6 +6,7 @@ pub mod chord_bass;
 pub mod chord_bass_arrival;
 pub mod chord_bass_note;
 pub mod chord_bass_rivals;
+pub mod chord_cadential_bass;
 pub mod chord_cadential_dominant;
 pub mod chord_completeness;
 pub mod chord_fit;
@@ -84,6 +85,7 @@ pub fn default_rules() -> Vec<Rule> {
         function_seventh_style::RULES,
         function_rare_mediant::RULES,
         chord_six_four::RULES,
+        chord_cadential_bass::RULES,
     ]
     .concat()
 }
