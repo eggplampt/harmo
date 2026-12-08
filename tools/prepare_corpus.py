@@ -224,6 +224,10 @@ KEY_CORRECTIONS = {
         ("m145 V7/III b3 III", "m145 V7/bIII b3 bIII"),
         ("m156 V7 b2 i b3 ii", "m156 V7 b2 i b3 iio"),
         ("m159 V7 b2 i b3 ii", "m159 V7 b2 i b3 iio"),
+        # m47 beat 4 sounds G-B-flat-D-flat-F-flat, the vii°7 of m46 beat 4, not V (no E-flat sounds).
+        # m52 sounds D-flat-F-A-flat-C-flat over the cello's C-flat: V42/IV, not I7 (whose seventh is C).
+        ("m47 I b3 iv b4 V", "m47 I b3 iv b4 viio7"),
+        ("m52 I7", "m52 V42/IV"),
     ],
     ("quartets-beethoven-ludwig-van-op095-4", "main"): [("m92 ii65", "m92 iiø65")],
     ("quartets-beethoven-ludwig-van-op130-2", "main"): [
@@ -238,9 +242,25 @@ KEY_CORRECTIONS = {
         ("m7 ii6[no1][add2] b1.5 ii6", "m7 iio6[no1][add2] b1.5 iio6"),
         ("m142 ii6[no1][add2] b1.5 ii6", "m142 iio6[no1][add2] b1.5 iio6"),
     ],
-    ("quartets-haydn-franz-joseph-op20-no2-1", "main"): [("b4.5 ii6", "b4.5 iio6")],
-    ("quartets-haydn-franz-joseph-op20-no3-1", "main"): [("m6 ii65", "m6 iiø65")],
-    ("quartets-haydn-franz-joseph-op20-no6-1", "main"): [("m88 ii", "m88 iio")],
+    ("quartets-haydn-franz-joseph-op20-no2-1", "main"): [
+        ("b4.5 ii6", "b4.5 iio6"),
+        # m28 transposes m87 up a fifth: beats 3-4 sound D-F#-A-C over D, then E-G-B over E (V7/V and vi/V,
+        # as m30 writes them), not G-B-D-F and A-C-E.
+        ("m28 viio7/V/V b2 V6/V b3 V7 b4 vi", "m28 viio7/V/V b2 V6/V b3 V7/V b4 vi/V"),
+    ],
+    ("quartets-haydn-franz-joseph-op20-no3-1", "main"): [
+        ("m6 ii65", "m6 iiø65"),
+        # m189 sounds F#-A-C-E-flat over the cello's A (A natural, not A-flat): vii°65/V, not a German sixth.
+        ("m189 Ger7 b2 V", "m189 viio65/V b2 V"),
+    ],
+    ("quartets-haydn-franz-joseph-op20-no6-1", "main"): [
+        ("m88 ii", "m88 iio"),
+        # m32 beat 1 sounds D-F#-A-C (C natural in the second violin), V7/IV rather than I7, and beat 2 has F#
+        # in the cello. mm. 35-36 sound E-G#-B-D and then A-C#-E: V7/V and V in D, not V7/IV and IV.
+        ("m32 D: I7 b2 I", "m32 D: V7/IV b2 I6"),
+        ("m35 I b2 V7/IV", "m35 I b2 V7/V"),
+        ("m36 IV", "m36 V"),
+    ],
     ("openscore-liedercorpus-schumann-clara-6-lieder-op-13-6-die-stille-lotosblume", "main"): [
         ("m41 f: ii7", "m41 f: iiø7")
     ],
@@ -321,6 +341,18 @@ KEY_CORRECTIONS = {
         ("m297 iv6\n", "m297 iv6\nm298 bII6\nm299 bII\n"),
         ("m314 IV b1.67 V65/V\n", "m314 IV b1.67 V65/V\nm315 I64\n"),
     ],
+    # Haydn Op. 20, chords read from the score (round 18).
+    # m99 sounds B-flat-D-G over the cello's B-flat: ii6 of F before V7, not V6/V (no B natural sounds).
+    ("quartets-haydn-franz-joseph-op20-no5-2", "main"): [("m99 V6/V b3 V7", "m99 ii6 b3 V7")],
+    # mm. 24-27 descend by fifths: F7, B-flat7 and E-flat7 over the cello's F, B-flat and E-flat, then
+    # A-flat-C-E-flat over A-flat. In F minor mm. 26-27 are V7/III and III, not V7/VI and VI (D-flat major).
+    ("quartets-haydn-franz-joseph-op20-no5-4", "main"): [("m26 V7/VI", "m26 V7/III"), ("m27 VI", "m27 III")],
+    # Beat 4 of mm. 28-29 sounds F-A-B-D# over the cello's F, with B resolving to A: a French sixth, not German
+    # (no C sounds; m26 beat 4, F-A-C-D#, is the German sixth).
+    ("quartets-haydn-franz-joseph-op20-no4-4", "main"): [
+        ("m28 V b4 Ger7", "m28 V b4 Fr43"),
+        ("m29 V b4 Ger7", "m29 V b4 Fr43"),
+    ],
 }
 # Labels lost in the conversion of both TAVERN analyses of a piece (see above), read from the notes:
 # - six-fours over the dominant (I64) after vii°7/V, V7 and V65/V, and a tonic D-F#-A (WoO 65 m374);
@@ -386,11 +418,159 @@ INVERSION_CORRECTIONS = {
         ("m22 IV b3 iii", "m22 IV6 b3 iii6"),
         ("m23 ii b3 I", "m23 ii6 b3 I6"),
         ("m24 V b2 I b3 ii b4 V7/V", "m24 V64 b2 I b3 ii6 b4 V65/V"),
+        # Round 18: the cello plays the third under these triads and seventh chords, and the fifth under the
+        # B-flat seventh of m78 and the C seventh of m80 (E-flat-G-B-flat-D-flat over B-flat, C-E-G-B-flat over G).
+        # m16 rises B-flat-C-D-flat-D under ii, F7, ii and B-flat7; m141 has C-flat under D-flat-F-A-flat-C-flat.
+        ("m4 iio b3.75 V7", "m4 iio6 b3.75 V7"),
+        ("\nm8 iv\n", "\nm8 iv6\n"),
+        ("m10 V b3 i b4 V/V", "m10 V b3 i b4 V6/V"),
+        ("m16 ii b2 V7/ii b3 ii b4 V7/V", "m16 ii b2 V43/ii b3 ii6 b4 V65/V"),
+        ("m31 ii b2 V7 b3 I", "m31 ii6 b2 V7 b3 I"),
+        ("m45 V7 b2 I b3 ii b4 I64", "m45 V7 b2 I b3 ii6 b4 I64"),
+        ("m48 I b3 viio7/vi", "m48 I b3 viio65/vi"),
+        ("m49 I b2 IV b3", "m49 I b2 IV6 b3"),
+        ("m59 I b3 V7", "m59 I b3 V65"),
+        ("m60 I b3 V7", "m60 I b3 V65"),
+        ("m63 V/IV/iii", "m63 V6/IV/iii"),
+        ("m66 V/V/iii", "m66 V6/V/iii"),
+        ("m73 c: i b3 V65", "m73 c: i6 b3 V65"),
+        ("m78 V7/VI", "m78 V43/VI"),
+        ("m80 V7/iv", "m80 V43/iv"),
+        ("m110 iio b2 V7", "m110 iio6 b2 V7"),
+        ("m130 iio", "m130 iio6"),
+        ("m134 V43 b2 i b3 iio b4", "m134 V43 b2 i b3 iio6 b4"),
+        ("m138 i b3 V7/VI", "m138 i b3 V43/VI"),
+        ("m141 V7/IV", "m141 V42/IV"),
+        ("m143 V\n", "m143 V6\n"),
+        ("m146 b3 V7", "m146 b3 V65"),
+        ("m156 V7 b2 i", "m156 V65 b2 i"),
+        ("m159 V7 b2 i", "m159 V65 b2 i"),
+    ],
+    # Haydn Op. 20, inversions read from every part of the score (round 18). Unless noted, the cello holds the
+    # named bass of the corrected figure under the other parts.
+    # Op. 20/1/iii: m14 A-flat under C-E-flat; m18 C under A-C-E-flat; m19 E-flat under C-E-flat-G-B-flat;
+    # m72 D-flat under B-flat-D-flat-F; m77 B-flat under B-flat-D-flat-F; m84 G under E-flat-G-B-flat.
+    ("quartets-haydn-franz-joseph-op20-no1-3", "main"): [
+        ("m14 V65 b2 I64 b3 viio6/vi", "m14 V65 b2 I b3 viio6/vi"),
+        ("m18 V/V b2 viio/V/V b3 V6/V", "m18 V/V b2 viio6/V/V b3 V6/V"),
+        ("m19 iii7 b2 vi b3 vi2", "m19 iii65 b2 vi b3 vi2"),
+        ("m72 i b2 V64/III b3 iv7", "m72 i6 b2 V64/III b3 iv7"),
+        ("m77 Ab: vi65 b2 ii6 b3 ii2", "m77 Ab: vi65 b2 ii b3 ii2"),
+        ("m84 viio b2 i b3 V64", "m84 viio b2 i b3 V6"),
+    ],
+    # Op. 20/1/iv m145: A under C-E-flat-F, as m146 beat 2 has it.
+    ("quartets-haydn-franz-joseph-op20-no1-4", "main"): [("m145 V43/V b2 V", "m145 V65/V b2 V")],
+    # Op. 20/2/i: m36 G under E-G-B; m79 F under D-F-A; m84 F# under D-F#-A; m87 A under A-C-E (m87 is m28 a fifth
+    # lower); m94 E under C-E-G in a scale rising from the cello's G.
+    ("quartets-haydn-franz-joseph-op20-no2-1", "main"): [
+        ("m36 vi b4 V6", "m36 vi6 b4 V6"),
+        ("m79 iv b1.5 V65/iv", "m79 iv6 b1.5 V65/iv"),
+        ("m84 I b2 V65/IV b3 IV b4.5 V/V", "m84 I b2 V65/IV b3 IV b4.5 V6/V"),
+        ("m87 viio43/V b2 V6 b3 V7 b4 vi6", "m87 viio43/V b2 V6 b3 V7 b4 vi"),
+        ("m94 V b2.5 I64 b4 viio7", "m94 V b2.5 I6 b4 viio7"),
+    ],
+    # Op. 20/2/iii m40: D under B-D-F.
+    ("quartets-haydn-franz-joseph-op20-no2-3", "main"): [("m40 IV b3 viio", "m40 IV b3 viio6")],
+    # Op. 20/2/iv: m27 F under F-A-C-E; m41 E under A-C#-E-G; m42 B under G#-B-D; m61 G# under E-G#-D; m64 C#
+    # under A#-C#-E; m68 C under A-C-E in a chromatic descent; m79 C under A-C-E with suspended G and B.
+    ("quartets-haydn-franz-joseph-op20-no2-4", "main"): [
+        ("m27 IV2 b1.67 viio7", "m27 IV7 b1.67 viio7"),
+        ("m41 v7 b1.67 ii6 b2 V7/ii b2.67 V7/ii", "m41 v7 b1.67 ii6 b2 V43/ii b2.67 V43/ii"),
+        ("m42 d: i b2 V b2.33 viio/V b2.67 V65", "m42 d: i b2 V b2.33 viio6/V b2.67 V65"),
+        ("m61 IV6 b1.33 viio b1.67 ii64 b2 V/vi", "m61 IV6 b1.33 viio b1.67 ii64 b2 V65/vi"),
+        ("m64 viio6/vi b1.67 iii64 b2 V/iii b2.33 viio/vii", "m64 viio6/vi b1.67 iii64 b2 V/iii b2.33 viio6/vii"),
+        ("m68 i b1.33 viio b1.67 viio64/III b2 iv b2.33", "m68 i b1.33 viio b1.67 viio64/III b2 iv6 b2.33"),
+        ("m79 ii b1.67 viio", "m79 ii6 b1.67 viio"),
+    ],
+    # Op. 20/3/i: m8 G under E-flat-G-B-flat (VI6, as in m1); m87 D under B-flat-D-A-flat; m135 G under
+    # E-flat-G-D-flat (no B-flat sounds).
+    ("quartets-haydn-franz-joseph-op20-no3-1", "main"): [
+        ("m8 b2.5 VI", "m8 b2.5 VI6"),
+        ("m87 I b2 V7/IV", "m87 I b2 V65/IV"),
+        ("m135 vi b2 V64/IV", "m135 vi b2 V65/IV"),
+    ],
+    # Op. 20/3/ii: m8 A under D-F-A in a chromatic descent (a passing six-four); m39 G under E-flat-G-B-flat;
+    # m79 C under A-flat-C-E-flat-G.
+    ("quartets-haydn-franz-joseph-op20-no3-2", "main"): [
+        ("m8 III b2 v b3 viio7/ii", "m8 III b2 v64 b3 viio7/ii"),
+        ("m39 VII b3 VI", "m39 VII b3 VI6"),
+        ("m79 III7", "m79 III65"),
+    ],
+    # Op. 20/4/i: m195 D# under D#-F#-A-C; mm. 281-282 F# under D-F#-A.
+    ("quartets-haydn-franz-joseph-op20-no4-1", "main"): [
+        ("m195 viio43/iv b3 iv", "m195 viio7/iv b3 iv"),
+        ("m281 I", "m281 I6"),
+    ],
+    # Op. 20/4/ii: mm. 5 and 77 E under C#-E-G; mm. 12 and 84 F# under D-F#-A; m75 A under A-C#-E with a passing
+    # G; m100 E-flat under E-flat-G, the Neapolitan in root position (the analysis writes "N", read as N6).
+    ("quartets-haydn-franz-joseph-op20-no4-2", "main"): [
+        ("m5 i b1.5 i6 b2 viio b2.5 i", "m5 i b1.5 i6 b2 viio6 b2.5 i"),
+        ("m77 i b1.5 i6 b2 viio b2.5 i", "m77 i b1.5 i6 b2 viio6 b2.5 i"),
+        ("m12 V b2.5 V/iv", "m12 V b2.5 V6/iv"),
+        ("m84 V b2.5 V/iv", "m84 V b2.5 V6/iv"),
+        ("m75 i6 b1.5 VI b2 iio65 b2.5 V65", "m75 i6 b1.5 VI b2 iio65 b2.5 V7"),
+        ("m100 N b2 V65/III", "m100 -II b2 V65/III"),
+    ],
+    # Op. 20/4/iii: m19 G under E-G-B; m35 A under D-F#-A between ii and V, a cadential six-four.
+    ("quartets-haydn-franz-joseph-op20-no4-3", "main"): [
+        ("m19 I b2 ii b3 V7", "m19 I b2 ii6 b3 V7"),
+        ("m35 ii b2 I6 b3 V", "m35 ii b2 I64 b3 V"),
+    ],
+    # Op. 20/4/iv: mm. 2, 13 and 82 G under E-G-B; m65 B under G-B-D, between V7/VI and V2/VI.
+    ("quartets-haydn-franz-joseph-op20-no4-4", "main"): [
+        ("m2 I6 b2 viio7/ii b3 ii", "m2 I6 b2 viio7/ii b3 ii6"),
+        ("m13 I6 b2 viio7/ii b3 ii", "m13 I6 b2 viio7/ii b3 ii6"),
+        ("m82 I6 b2 viio7/ii b3 ii", "m82 I6 b2 viio7/ii b3 ii6"),
+        ("m65 VI b2 V2/VI", "m65 VI6 b2 V2/VI"),
+    ],
+    # Op. 20/5/iv m149: E-flat under F-A-flat-C-E-flat.
+    ("quartets-haydn-franz-joseph-op20-no5-4", "main"): [("m149 i b4 i7", "m149 i b4 i42")],
+    # Op. 20/6/i: the cello plays the third under the dominant sevenths of mm. 8-10, 15, 66-67, 71, 73, 80, 82,
+    # 112 and 121, F# under B-D#-F#-A in mm. 43 and 53, the third under i in mm. 45 and 145, B under G#-B-D in
+    # mm. 100 and 102 and E# under C#-E#-G# in m104. In mm. 26-28 and 126 it alternates the third of I with the
+    # seventh of V7 (I6 and V42). In mm. 127-128 the viola's A and B lie below the cello, so I stands in root
+    # position and V7 over B (V43).
+    ("quartets-haydn-franz-joseph-op20-no6-1", "main"): [
+        ("m8 V7 b2 I", "m8 V65 b2 I"),
+        ("m9 V7 b2 I", "m9 V65 b2 I"),
+        ("m10 V7 b2 I", "m10 V65 b2 I"),
+        ("m15 V7/vi", "m15 V65/vi"),
+        ("m26 I b1.67 V7 b2 I b2.67 V7", "m26 I6 b1.67 V42 b2 I6 b2.67 V42"),
+        ("m27 I b1.67 V7 b2 I b2.33 V b2.67 I", "m27 I6 b1.67 V42 b2 I6 b2.33 V42 b2.67 I6"),
+        ("m28 V7 b1.33 I b1.67 V7 b2 I b2.33 V7 b2.67 I", "m28 V42 b1.33 I6 b1.67 V42 b2 I6 b2.33 V42 b2.67 I6"),
+        ("m43 I b1.33 V7 b1.67 I b2 IV", "m43 I b1.33 V43 b1.67 I6 b2 IV"),
+        ("m45 i b2 V7", "m45 i6 b2 V7"),
+        ("m53 V b2 I b2.33 V7 b2.67 I", "m53 V b2 I b2.33 V43 b2.67 I6"),
+        ("m66 b: V7 b2 i", "m66 b: V65 b2 i"),
+        ("m67 V7 b2 i", "m67 V65 b2 i"),
+        ("m71 V7/VII", "m71 V65/VII"),
+        ("m73 V7", "m73 V65"),
+        ("m80 V7/vii", "m80 V65/vii"),
+        ("m82 V7", "m82 V65"),
+        ("m100 i b2 iio", "m100 i b2 iio6"),
+        ("m102 i b2 iio", "m102 i b2 iio6"),
+        ("m104 b2 V", "m104 b2 V6"),
+        ("m112 V7 b2 I", "m112 V65 b2 I"),
+        ("m121 V7", "m121 V65"),
+        ("m126 I b1.67 V7 b2 I b2.67 V7", "m126 I6 b1.67 V42 b2 I6 b2.67 V42"),
+        ("m127 I b1.67 V7 b2 I b2.33 V7 b2.67 I", "m127 I6 b1.67 V43 b2 I b2.33 V43 b2.67 I"),
+        ("m128 V7 b1.33 I b1.67 V7 b2 I b2.33 V7 b2.67 I", "m128 V43 b1.33 I b1.67 V43 b2 I b2.33 V43 b2.67 I"),
+        ("m145 i b2 V", "m145 i6 b2 V"),
+    ],
+    # Op. 20/6/ii: mm. 28-29 F# under D#-F#-A; mm. 36-37 F# under B-D#-F#-A.
+    ("quartets-haydn-franz-joseph-op20-no6-2", "main"): [
+        ("m28 I b3 viio b4 V7", "m28 I b3 viio6 b4 V7"),
+        ("m29 I b3 viio b4 V7", "m29 I b3 viio6 b4 V7"),
+        ("m36 I b2 I6 b3 V65 b4 V7", "m36 I b2 I6 b3 V43 b4 V7"),
+        ("m37 I b2 I6 b3 V65 b4 V7", "m37 I b2 I6 b3 V43 b4 V7"),
     ],
 }
 # The Op. 20 analyses write German sixths as "Ger7", whose figures put the raised fourth degree in the bass.
 # In each label below, the lowered sixth degree is the cello's lowest note throughout and no part sounds the
-# raised fourth below it, so the chord is Ger65.
+# raised fourth below it, so the chord is Ger65. Each was checked in every part of the score in round 18: all
+# sound the lowered sixth, tonic, lowered third and raised fourth of the key or of the tonicized key. In
+# Op. 20/6/i m68 the lower three parts rest for an eighth note under the first violin's figure. Op. 20/4/iv
+# mm. 28-29 sound a French sixth and are corrected in KEY_CORRECTIONS.
 GER65_CORRECTIONS = {
     ("quartets-haydn-franz-joseph-op20-no1-3", "main"): [
         ("m27 Ger7/V", "m27 Ger65/V"),
@@ -419,8 +599,6 @@ GER65_CORRECTIONS = {
     ],
     ("quartets-haydn-franz-joseph-op20-no4-4", "main"): [
         ("m26 b4 Ger7", "m26 b4 Ger65"),
-        ("m28 V b4 Ger7", "m28 V b4 Ger65"),
-        ("m29 V b4 Ger7", "m29 V b4 Ger65"),
         ("m103 b4 Ger7", "m103 b4 Ger65"),
     ],
     ("quartets-haydn-franz-joseph-op20-no5-1", "main"): [
