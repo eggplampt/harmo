@@ -158,7 +158,11 @@ pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
               chord of a cadence, so it begins the next group and leaves the half cadence standing, unless \
               the dominant came straight from the root-position tonic, which it then only prolongs as a \
               neighbor. A half cadence arrives where the dominant first sounds, so a dominant that the \
-              chord before it already sounds, in any position, makes none.",
+              chord before it already sounds, in any position, makes none. A dominant heard only as a \
+              single voice, one note at a time from its arrival for as far as the listener hears ahead, \
+              makes none either: a lone voice states no harmony, and it cannot show itself to be a bass \
+              rather than a melody, so a cadence cannot be told from a prolongation. A half cadence in \
+              unison or octaves, where the voices double one line, remains possible.",
     citations: &[
         Citation {
             source: CAPLIN_2024,
@@ -187,6 +191,14 @@ pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
         Citation {
             source: CAPLIN_2024,
             locator: "p. 31 (the cadential arrival is where the final harmony of the cadential progression first appears)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "pp. 114–115 (a cadence in a single voice needs that voice to be a bass, or a prolongation cannot be told from a cadence; the unison, or doubled monophony, can make a half cadence)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 139 (a cadence on a lone pitch needs its harmonic and melodic content present or clearly implied)",
         },
     ],
 };

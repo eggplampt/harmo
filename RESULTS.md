@@ -961,26 +961,26 @@ On `tune`, the pieces the engine is developed on:
 
 | corpus | labels and figure | labels | top: precision | top: recall | top: F1 | held at the moment: F1 |
 |---|---|---:|---:|---:|---:|---:|
-| MPS (45 pieces) | PAC cadences | 453 | 74.1 [67.6, 80.9] | 68.2 [62.9, 73.7] | 71.0 [66.2, 76.2] | 71.7 [66.3, 77.2] |
+| MPS (45 pieces) | PAC cadences | 453 | 74.2 [67.6, 80.9] | 68.4 [63.0, 73.9] | 71.2 [66.2, 76.2] | 71.9 [66.4, 77.3] |
 | MPS (45 pieces) | IAC cadences | 62 | 15.4 [9.1, 21.1] | 58.1 [41.5, 75.0] | 24.3 [15.0, 32.2] | 21.9 [12.8, 29.2] |
-| MPS (45 pieces) | HC cadences | 346 | 49.5 [41.4, 56.8] | 42.2 [31.4, 51.2] | 45.6 [36.7, 52.3] | 44.7 [34.6, 52.1] |
+| MPS (45 pieces) | HC cadences | 346 | 51.4 [43.0, 59.4] | 41.9 [31.4, 50.6] | 46.2 [36.9, 52.9] | 44.9 [34.8, 52.4] |
 | MPS (45 pieces) | DC cadences | 34 | 24.1 [5.3, 47.2] | 20.6 [4.3, 40.6] | 22.2 [4.8, 41.3] | 19.6 [0.0, 39.4] |
 | MPS (45 pieces) | EC cadences | 66 |  | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
-| MPS (45 pieces) | cadences of any type | 961 | 59.2 [55.7, 62.8] | 60.0 [55.6, 64.0] | 59.6 [56.4, 62.6] | 58.9 [55.3, 62.2] |
-| MPS (45 pieces) | phrase endings | 911 | 48.3 [45.2, 51.6] | 60.6 [57.0, 64.5] | 53.8 [51.0, 56.6] | 51.9 [49.2, 54.6] |
+| MPS (45 pieces) | cadences of any type | 961 | 59.9 [56.7, 63.5] | 60.0 [55.6, 64.0] | 60.0 [56.8, 63.0] | 59.1 [55.3, 62.5] |
+| MPS (45 pieces) | phrase endings | 911 | 48.9 [45.9, 52.1] | 60.7 [57.1, 64.6] | 54.2 [51.4, 56.8] | 52.1 [49.4, 54.8] |
 | BPS (11 pieces) | PAC cadences | 109 | 73.2 [58.8, 87.1] | 55.0 [44.9, 62.7] | 62.8 [52.4, 70.8] | 61.2 [50.3, 70.5] |
 | BPS (11 pieces) | IAC cadences | 65 | 36.2 [17.9, 46.8] | 32.3 [11.9, 48.5] | 34.1 [15.1, 45.8] | 35.0 [14.1, 50.0] |
-| BPS (11 pieces) | HC cadences | 69 | 33.3 [18.4, 49.0] | 43.5 [25.0, 60.8] | 37.7 [21.1, 52.6] | 30.1 [15.6, 44.1] |
+| BPS (11 pieces) | HC cadences | 69 | 34.5 [18.7, 51.2] | 43.5 [25.0, 60.8] | 38.5 [21.5, 53.8] | 30.3 [15.7, 44.4] |
 | BPS (11 pieces) | DC cadences | 3 | 33.3 [0.0, 100.0] | 33.3 [0.0, 50.0] | 33.3 [0.0, 66.7] | 28.6 [0.0, 60.0] |
 | BPS (11 pieces) | EC cadences | 9 |  | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
-| BPS (11 pieces) | cadences of any type | 255 | 53.6 [40.7, 65.0] | 49.0 [38.6, 56.7] | 51.2 [39.9, 58.7] | 47.8 [36.1, 56.3] |
-| BPS (11 pieces) | phrase endings | 272 | 41.6 [33.9, 49.1] | 50.0 [43.2, 55.0] | 45.4 [38.7, 50.6] | 45.5 [35.5, 52.5] |
-| Bach chorales (368 pieces) | cadences of any type | 1947 | 69.1 [66.5, 71.8] | 47.1 [44.8, 49.7] | 56.0 [53.8, 58.4] | 56.3 [53.9, 58.8] |
-| Bach chorales (368 pieces) | phrase endings | 1947 | 82.0 [80.2, 83.8] | 96.2 [95.2, 97.1] | 88.5 [87.3, 89.7] | 85.4 [84.1, 86.6] |
-| Bach chorales (368 pieces) | phrase endings, fermatas not weighed | 1947 | 70.2 [67.8, 72.8] | 53.0 [50.9, 55.3] | 60.4 [58.3, 62.4] | 60.4 [58.4, 62.7] |
-| TAVERN (23 pieces) | cadences of any type | 937 | 44.4 [37.2, 51.7] | 48.7 [41.6, 56.1] | 46.4 [39.9, 53.1] | 45.9 [39.2, 52.5] |
-| TAVERN (23 pieces) | phrase endings | 937 | 42.7 [35.5, 49.8] | 55.2 [47.4, 63.1] | 48.1 [41.2, 55.3] | 45.3 [38.7, 51.9] |
-| TAVERN (23 pieces) | phrase endings against analyst B | 897 | 41.5 [34.5, 48.9] | 54.1 [46.2, 62.1] | 46.9 [40.1, 54.2] | 44.6 [38.3, 51.2] |
+| BPS (11 pieces) | cadences of any type | 255 | 54.3 [41.4, 65.9] | 49.0 [38.6, 56.7] | 51.5 [40.0, 59.1] | 47.9 [36.5, 56.3] |
+| BPS (11 pieces) | phrase endings | 272 | 41.7 [33.9, 49.3] | 50.0 [43.2, 55.0] | 45.5 [38.9, 50.7] | 45.5 [35.5, 52.5] |
+| Bach chorales (368 pieces) | cadences of any type | 1947 | 69.2 [66.6, 71.8] | 47.1 [44.8, 49.7] | 56.0 [53.8, 58.4] | 56.3 [53.9, 58.8] |
+| Bach chorales (368 pieces) | phrase endings | 1947 | 82.0 [80.3, 83.8] | 96.3 [95.3, 97.2] | 88.6 [87.4, 89.8] | 85.4 [84.1, 86.6] |
+| Bach chorales (368 pieces) | phrase endings, fermatas not weighed | 1947 | 70.2 [67.9, 72.8] | 53.0 [50.9, 55.3] | 60.4 [58.4, 62.4] | 60.4 [58.4, 62.7] |
+| TAVERN (23 pieces) | cadences of any type | 937 | 44.8 [37.7, 52.4] | 48.7 [41.6, 56.1] | 46.7 [40.1, 53.3] | 46.2 [39.5, 52.8] |
+| TAVERN (23 pieces) | phrase endings | 937 | 42.9 [35.7, 50.0] | 55.2 [47.4, 63.1] | 48.3 [41.2, 55.5] | 45.5 [39.0, 52.2] |
+| TAVERN (23 pieces) | phrase endings against analyst B | 897 | 41.7 [34.7, 49.1] | 54.1 [46.2, 62.1] | 47.1 [40.2, 54.3] | 44.8 [38.4, 51.4] |
 | TAVERN (23 pieces) | analyst B against analyst A | 898 | 99.7 [99.2, 100.0] | 99.6 [98.7, 100.0] | 99.6 [98.9, 100.0] |  |
 
 On `test`, the pieces held out:
@@ -989,23 +989,23 @@ On `test`, the pieces held out:
 |---|---|---:|---:|---:|---:|---:|
 | MPS (8 pieces) | PAC cadences | 55 | 79.6 [61.1, 92.1] | 78.2 [64.4, 87.5] | 78.9 [63.6, 89.1] | 78.3 [64.9, 87.4] |
 | MPS (8 pieces) | IAC cadences | 5 | 4.3 [0.0, 8.3] | 20.0 [0.0, 33.3] | 7.1 [0.0, 13.0] | 20.0 [0.0, 33.3] |
-| MPS (8 pieces) | HC cadences | 45 | 46.8 [31.1, 63.8] | 48.9 [32.6, 65.4] | 47.8 [33.3, 62.7] | 43.7 [24.7, 61.0] |
+| MPS (8 pieces) | HC cadences | 45 | 46.7 [30.6, 63.6] | 46.7 [27.9, 64.4] | 46.7 [30.3, 62.1] | 44.7 [25.0, 62.9] |
 | MPS (8 pieces) | DC cadences | 4 | 30.0 [0.0, 37.5] | 75.0 [0.0, 100.0] | 42.9 [0.0, 54.5] | 46.2 [0.0, 54.5] |
 | MPS (8 pieces) | EC cadences | 11 |  | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
-| MPS (8 pieces) | cadences of any type | 120 | 60.4 [51.0, 69.9] | 67.5 [59.4, 76.4] | 63.8 [55.8, 71.6] | 62.5 [53.5, 70.8] |
-| MPS (8 pieces) | phrase endings | 132 | 49.7 [42.6, 60.4] | 62.9 [57.7, 67.9] | 55.5 [50.0, 62.1] | 55.0 [45.2, 65.0] |
-| BPS (4 pieces) | PAC cadences | 50 | 90.0 [70.0, 100.0] | 36.0 [19.4, 71.4] | 51.4 [30.8, 82.0] | 50.0 [31.2, 67.9] |
+| MPS (8 pieces) | cadences of any type | 120 | 60.6 [51.0, 69.9] | 66.7 [58.0, 76.0] | 63.5 [54.9, 71.6] | 63.0 [53.7, 71.5] |
+| MPS (8 pieces) | phrase endings | 132 | 49.7 [42.2, 60.3] | 62.1 [55.4, 67.8] | 55.2 [48.8, 62.2] | 55.3 [45.4, 65.8] |
+| BPS (4 pieces) | PAC cadences | 50 | 90.0 [70.0, 100.0] | 36.0 [19.4, 71.4] | 51.4 [30.8, 82.0] | 52.1 [32.7, 71.0] |
 | BPS (4 pieces) | IAC cadences | 19 | 27.6 [0.0, 39.1] | 42.1 [0.0, 58.1] | 33.3 [0.0, 46.8] | 32.0 [0.0, 43.4] |
-| BPS (4 pieces) | HC cadences | 45 | 30.4 [9.4, 63.8] | 37.8 [9.3, 71.4] | 33.7 [10.3, 67.4] | 29.2 [13.0, 40.9] |
+| BPS (4 pieces) | HC cadences | 45 | 29.1 [8.8, 63.8] | 35.6 [8.3, 71.4] | 32.0 [7.8, 67.3] | 27.7 [10.7, 40.9] |
 | BPS (4 pieces) | EC cadences | 4 |  | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
-| BPS (4 pieces) | cadences of any type | 119 | 47.7 [38.5, 64.4] | 42.9 [36.2, 55.4] | 45.1 [38.7, 60.1] | 39.6 [34.1, 43.1] |
-| BPS (4 pieces) | phrase endings | 114 | 41.2 [34.2, 51.9] | 47.4 [40.7, 62.5] | 44.1 [39.4, 55.1] | 44.4 [37.2, 50.0] |
+| BPS (4 pieces) | cadences of any type | 119 | 47.2 [38.5, 64.4] | 42.0 [34.5, 55.4] | 44.4 [38.5, 59.3] | 39.8 [34.1, 43.6] |
+| BPS (4 pieces) | phrase endings | 114 | 40.8 [34.2, 51.0] | 46.5 [38.6, 62.5] | 43.4 [39.3, 54.2] | 44.5 [37.2, 50.5] |
 | Bach chorales (3 pieces) | cadences of any type | 8 | 40.0 [33.3, 50.0] | 50.0 [25.0, 100.0] | 44.4 [33.3, 50.0] | 35.3 [0.0, 57.1] |
 | Bach chorales (3 pieces) | phrase endings | 8 | 43.8 [16.7, 80.0] | 87.5 [66.7, 100.0] | 58.3 [28.6, 88.9] | 57.1 [22.2, 80.0] |
 | Bach chorales (3 pieces) | phrase endings, fermatas not weighed | 8 | 36.4 [33.3, 40.0] | 50.0 [25.0, 100.0] | 42.1 [28.6, 50.0] | 31.6 [0.0, 50.0] |
-| TAVERN (4 pieces) | cadences of any type | 130 | 40.4 [31.9, 55.4] | 60.0 [50.8, 72.2] | 48.3 [40.4, 62.6] | 48.9 [38.8, 66.1] |
-| TAVERN (4 pieces) | phrase endings | 130 | 39.6 [33.2, 52.4] | 58.5 [39.7, 72.2] | 47.2 [40.2, 58.5] | 48.8 [41.2, 61.9] |
-| TAVERN (4 pieces) | phrase endings against analyst B | 130 | 39.6 [33.2, 52.4] | 58.5 [39.7, 72.2] | 47.2 [40.2, 58.5] | 48.8 [41.2, 61.9] |
+| TAVERN (4 pieces) | cadences of any type | 130 | 40.6 [32.2, 55.4] | 60.0 [50.8, 72.2] | 48.4 [40.6, 62.6] | 49.1 [39.0, 66.1] |
+| TAVERN (4 pieces) | phrase endings | 130 | 39.8 [33.5, 52.4] | 58.5 [39.7, 72.2] | 47.4 [40.4, 58.5] | 49.0 [41.4, 61.9] |
+| TAVERN (4 pieces) | phrase endings against analyst B | 130 | 39.8 [33.5, 52.4] | 58.5 [39.7, 72.2] | 47.4 [40.4, 58.5] | 49.0 [41.4, 61.9] |
 | TAVERN (4 pieces) | analyst B against analyst A | 130 | 100.0 [100.0, 100.0] | 100.0 [100.0, 100.0] | 100.0 [100.0, 100.0] |  |
 
 **Where two analysts mark phrase endings.** No corpus here has two independent analyses of cadences or phrases: DCML's cadence labels come from one annotator per piece, the chorales' labels are their fermatas, and When in Rome's second analyses of the Mozart sonatas and the chorales mark neither. TAVERN's two encoders both mark phrase endings, and the rows against analyst B and of analyst B against analyst A give them; but their marks coincide almost everywhere, as if both took one segmentation, so they show how the engine fares against a second copy of the labels rather than how often experts agree. There is therefore no measured target for these figures.
@@ -1016,13 +1016,13 @@ A detected cadence matches a label when its final chord arrives within 1 quarter
 
 | type | labels | detected | matched | precision | recall |
 |---|---:|---:|---:|---:|---:|
-| PAC | 667 | 575 | 431 | 75.0 | 64.6 |
+| PAC | 667 | 577 | 433 | 75.0 | 64.9 |
 | IAC | 151 | 341 | 64 | 18.8 | 42.4 |
-| HC | 505 | 467 | 198 | 42.4 | 39.2 |
+| HC | 505 | 458 | 197 | 43.0 | 39.0 |
 | DC | 41 | 34 | 9 | 26.5 | 22.0 |
 | EC | 90 | 0 | 0 |  | 0.0 |
 | PC | 1 | 0 | 0 |  | 0.0 |
-| any type | 1455 | 1417 | 802 | 56.6 | 55.1 |
+| any type | 1455 | 1410 | 803 | 57.0 | 55.2 |
 
 ### Which type is detected for each labeled type
 
@@ -1030,13 +1030,13 @@ This table shows which type the detector names for each type of labeled cadence.
 
 | labeled | PAC | IAC | HC | DC | none |
 |---|---:|---:|---:|---:|---:|
-| PAC | 431 | 20 | 5 | 0 | 211 |
+| PAC | 433 | 20 | 5 | 0 | 209 |
 | IAC | 2 | 64 | 0 | 0 | 85 |
-| HC | 8 | 29 | 198 | 2 | 268 |
+| HC | 8 | 29 | 197 | 2 | 269 |
 | DC | 0 | 1 | 0 | 9 | 31 |
 | EC | 6 | 20 | 7 | 0 | 57 |
 | PC | 0 | 0 | 0 | 0 | 1 |
-| no label | 128 | 207 | 257 | 23 |  |
+| no label | 128 | 207 | 249 | 23 |  |
 
 ### By corpus and texture
 
@@ -1044,10 +1044,10 @@ This table gives the same measures for each corpus, against DCML's cadence label
 
 | corpus | labels | pieces | bars | labels per 100 bars | detected per 100 bars | precision | recall | false per 100 bars | key agrees |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| MPS | DCML cadences | 53 | 7482 | 14.4 | 14.4 | 59.4 | 59.3 | 5.9 | 96.7 |
-| BPS | DCML cadences | 15 | 3302 | 11.3 | 10.2 | 47.6 | 43.0 | 5.4 | 87.0 |
+| MPS | DCML cadences | 53 | 7482 | 14.4 | 14.4 | 59.8 | 59.4 | 5.8 | 96.7 |
+| BPS | DCML cadences | 15 | 3302 | 11.3 | 10.2 | 47.9 | 43.0 | 5.3 | 87.0 |
 | Bach chorales | phrase endings | 371 | 5562 | 35.1 | 24.0 | 69.2 | 47.3 | 7.4 | 97.3 |
-| TAVERN | phrase endings | 27 | 7830 | 13.6 | 15.5 | 43.6 | 49.5 | 8.7 | 97.2 |
+| TAVERN | phrase endings | 27 | 7830 | 13.6 | 15.3 | 44.1 | 49.5 | 8.6 | 97.2 |
 | WTC | none | 24 | 819 |  | 14.4 |  |  |  |  |
 
 ### Held at the moment and top reading
@@ -1056,8 +1056,8 @@ This table compares the cadences detected in the readings held at the moment wit
 
 | reading | detected | precision, any type | recall, any type | key agrees |
 |---|---:|---:|---:|---:|
-| held at the moment | 1417 | 56.6 | 55.1 | 94.8 |
-| top | 1449 | 57.6 | 57.3 | 95.6 |
+| held at the moment | 1410 | 57.0 | 55.2 | 94.8 |
+| top | 1431 | 58.1 | 57.2 | 95.6 |
 
 ### Cadence readings offered
 
@@ -1065,9 +1065,9 @@ Where the rules cannot decide, a cadence of the top reading comes with alternati
 
 | type | labels | top reading | with its own reading's alternatives | with all alternatives |
 |---|---:|---:|---:|---:|
-| PAC | 667 | 64.5 | 64.5 | 65.5 |
+| PAC | 667 | 64.6 | 64.6 | 65.7 |
 | IAC | 151 | 43.7 | 43.7 | 43.7 |
-| HC | 505 | 42.6 | 55.6 | 55.8 |
+| HC | 505 | 42.0 | 55.0 | 55.2 |
 | DC | 41 | 26.8 | 26.8 | 26.8 |
 | EC | 90 | 0.0 | 0.0 | 0.0 |
 | PC | 1 | 0.0 | 0.0 | 0.0 |
@@ -1096,10 +1096,10 @@ A placed ending matches a labeled one within 1 quarter note, paired one to one, 
 
 | corpus | labels | cadence arrivals | reader without fermatas | reader |
 |---|---:|---|---|---|
-| MPS (53 pieces) | 1043 | P 52.4, R 54.2, F1 53.3 | P 47.2, R 58.8, F1 52.3 | P 46.9, R 59.1, F1 52.3 |
-| BPS (15 pieces) | 386 | P 46.7, R 40.9, F1 43.6 | P 42.7, R 47.4, F1 44.9 | P 41.9, R 49.0, F1 45.2 |
+| MPS (53 pieces) | 1043 | P 52.7, R 54.3, F1 53.5 | P 47.4, R 59.0, F1 52.6 | P 47.1, R 59.3, F1 52.5 |
+| BPS (15 pieces) | 386 | P 47.0, R 40.9, F1 43.8 | P 42.6, R 47.4, F1 44.9 | P 42.0, R 49.0, F1 45.2 |
 | Bach chorales (371 pieces) | 1955 | P 69.2, R 47.3, F1 56.2 | P 67.9, R 54.2, F1 60.3 | P 74.7, R 99.2, F1 85.2 |
-| TAVERN (27 pieces) | 1067 | P 43.6, R 49.5, F1 46.4 | P 39.1, R 53.3, F1 45.1 | P 39.1, R 55.1, F1 45.8 |
+| TAVERN (27 pieces) | 1067 | P 44.1, R 49.5, F1 46.6 | P 39.4, R 53.4, F1 45.3 | P 39.4, R 55.2, F1 46.0 |
 
 <details>
 <summary>What each kind of evidence adds</summary>
@@ -1108,26 +1108,26 @@ Each row adds a kind of evidence to the reader, beginning from the detected cade
 
 | corpus | evidence | labels | placed | precision | recall | placed, top | precision, top | recall, top |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| MPS (53 pieces) | cadence arrivals | 1043 | 1079 | 52.4 | 54.2 | 1109 | 52.9 | 56.3 |
-|  | cadences |  | 1130 | 50.4 | 54.6 | 1160 | 50.9 | 56.7 |
-|  | + gaps |  | 2317 | 30.5 | 67.7 | 2338 | 30.9 | 69.2 |
-|  | + length, parallelism |  | 1299 | 47.2 | 58.8 | 1297 | 48.7 | 60.5 |
-|  | + fermatas |  | 1314 | 46.9 | 59.1 | 1309 | 48.5 | 60.9 |
-| BPS (15 pieces) | cadence arrivals | 386 | 338 | 46.7 | 40.9 | 340 | 49.4 | 43.5 |
-|  | cadences |  | 352 | 46.6 | 42.5 | 354 | 49.2 | 45.1 |
-|  | + gaps |  | 784 | 28.3 | 57.5 | 782 | 29.3 | 59.3 |
-|  | + length, parallelism |  | 429 | 42.7 | 47.4 | 441 | 42.2 | 48.2 |
-|  | + fermatas |  | 451 | 41.9 | 49.0 | 458 | 41.5 | 49.2 |
-| Bach chorales (371 pieces) | cadence arrivals | 1955 | 1337 | 69.2 | 47.3 | 1337 | 68.9 | 47.1 |
-|  | cadences |  | 1574 | 67.7 | 54.5 | 1545 | 67.3 | 53.2 |
-|  | + gaps |  | 1575 | 67.7 | 54.5 | 1546 | 67.3 | 53.2 |
-|  | + length, parallelism |  | 1562 | 67.9 | 54.2 | 1480 | 69.9 | 52.9 |
+| MPS (53 pieces) | cadence arrivals | 1043 | 1074 | 52.7 | 54.3 | 1095 | 53.6 | 56.3 |
+|  | cadences |  | 1125 | 50.7 | 54.7 | 1146 | 51.6 | 56.7 |
+|  | + gaps |  | 2312 | 30.6 | 67.8 | 2327 | 31.0 | 69.2 |
+|  | + length, parallelism |  | 1297 | 47.4 | 59.0 | 1283 | 49.2 | 60.5 |
+|  | + fermatas |  | 1312 | 47.1 | 59.3 | 1296 | 49.0 | 60.9 |
+| BPS (15 pieces) | cadence arrivals | 386 | 336 | 47.0 | 40.9 | 336 | 49.7 | 43.3 |
+|  | cadences |  | 350 | 46.9 | 42.5 | 350 | 49.4 | 44.8 |
+|  | + gaps |  | 781 | 28.3 | 57.3 | 778 | 29.3 | 59.1 |
+|  | + length, parallelism |  | 430 | 42.6 | 47.4 | 439 | 42.1 | 47.9 |
+|  | + fermatas |  | 450 | 42.0 | 49.0 | 456 | 41.4 | 49.0 |
+| Bach chorales (371 pieces) | cadence arrivals | 1955 | 1337 | 69.2 | 47.3 | 1336 | 68.9 | 47.1 |
+|  | cadences |  | 1574 | 67.7 | 54.5 | 1544 | 67.4 | 53.2 |
+|  | + gaps |  | 1575 | 67.7 | 54.5 | 1545 | 67.3 | 53.2 |
+|  | + length, parallelism |  | 1562 | 67.9 | 54.2 | 1479 | 70.0 | 52.9 |
 |  | + fermatas |  | 2597 | 74.7 | 99.2 | 2301 | 81.7 | 96.2 |
-| TAVERN (27 pieces) | cadence arrivals | 1067 | 1211 | 43.6 | 49.5 | 1221 | 43.7 | 50.0 |
-|  | cadences |  | 1238 | 42.6 | 49.5 | 1248 | 42.8 | 50.0 |
-|  | + gaps |  | 2300 | 29.6 | 63.7 | 2314 | 29.6 | 64.3 |
-|  | + length, parallelism |  | 1456 | 39.1 | 53.3 | 1375 | 42.5 | 54.7 |
-|  | + fermatas |  | 1502 | 39.1 | 55.1 | 1403 | 42.3 | 55.6 |
+| TAVERN (27 pieces) | cadence arrivals | 1067 | 1198 | 44.1 | 49.5 | 1209 | 44.2 | 50.0 |
+|  | cadences |  | 1225 | 43.1 | 49.5 | 1236 | 43.2 | 50.0 |
+|  | + gaps |  | 2289 | 29.7 | 63.7 | 2304 | 29.8 | 64.3 |
+|  | + length, parallelism |  | 1448 | 39.4 | 53.4 | 1369 | 42.7 | 54.7 |
+|  | + fermatas |  | 1495 | 39.4 | 55.2 | 1397 | 42.4 | 55.6 |
 
 </details>
 
@@ -1504,11 +1504,11 @@ The CPU seconds that the search took, summed over a set's pieces, with each part
 
 | set | pieces | search | chord layer | key layer | shared |
 |---|---:|---:|---:|---:|---:|
-| all of test | 60 | 21.8 | 4.3 (19.5%) | 16.4 (75.5%) | 1.1 (5.0%) |
-| all of tune | 975 | 146.6 | 28.7 (19.5%) | 111.3 (75.9%) | 6.7 (4.6%) |
-| agreement | 150 | 25.9 | 4.8 (18.5%) | 19.9 (76.7%) | 1.2 (4.8%) |
-| agreement-tune | 139 | 22.2 | 4.1 (18.5%) | 17.0 (76.6%) | 1.1 (4.9%) |
-| all | 1035 | 168.4 | 32.9 (19.5%) | 127.7 (75.8%) | 7.8 (4.6%) |
+| all of test | 60 | 21.1 | 4.2 (19.7%) | 16.0 (76.0%) | 0.9 (4.3%) |
+| all of tune | 975 | 141.3 | 27.8 (19.7%) | 107.5 (76.1%) | 6.0 (4.2%) |
+| agreement | 150 | 24.7 | 4.6 (18.7%) | 19.0 (76.9%) | 1.1 (4.3%) |
+| agreement-tune | 139 | 21.2 | 4.0 (18.7%) | 16.3 (76.9%) | 0.9 (4.3%) |
+| all | 1035 | 162.4 | 31.9 (19.7%) | 123.6 (76.1%) | 6.9 (4.2%) |
 
 </details>
 
@@ -1523,12 +1523,12 @@ After each slice the beam keeps at most the number of chord hypotheses given und
 
 | set | limit | full | full eq | key | chord | key offered | chord offered | full offered | chord hypotheses | search |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all of test | 40 | 57.1 | 71.8 | 83.4 | 68.1 | 74.7 (2.05) | 36.2 (3.06) | 30.8 (2.97) | 69.6 | 21.8 |
-| all of test | none | 57.0 | 71.7 | 83.1 | 68.1 | 75.5 (2.00) | 36.4 (3.22) | 30.8 (3.03) | 84.5 | 22.2 |
-| all of tune | 40 | 59.9 | 73.6 | 83.2 | 71.8 | 72.8 (2.03) | 33.9 (3.02) | 26.4 (2.91) | 68.9 | 146.6 |
-| all of tune | none | 59.9 | 73.7 | 83.2 | 71.8 | 72.9 (1.98) | 34.6 (3.18) | 26.9 (2.97) | 82.8 | 151.1 |
-| agreement-tune | 40 | 68.0 | 81.2 | 90.3 | 74.9 | 72.9 (2.10) | 33.2 (3.02) | 28.1 (2.92) | 69.8 | 22.2 |
-| agreement-tune | none | 67.8 | 81.1 | 90.0 | 75.0 | 73.0 (2.07) | 33.6 (3.16) | 28.2 (2.97) | 84.2 | 23.3 |
+| all of test | 40 | 57.1 | 71.8 | 83.4 | 68.1 | 74.7 (2.05) | 36.2 (3.06) | 30.8 (2.97) | 69.6 | 21.1 |
+| all of test | none | 57.0 | 71.7 | 83.1 | 68.1 | 75.5 (2.00) | 36.4 (3.22) | 30.8 (3.03) | 84.5 | 21.7 |
+| all of tune | 40 | 59.9 | 73.6 | 83.2 | 71.8 | 72.8 (2.03) | 33.9 (3.02) | 26.4 (2.91) | 68.9 | 141.3 |
+| all of tune | none | 59.9 | 73.7 | 83.2 | 71.8 | 72.9 (1.98) | 34.6 (3.18) | 26.9 (2.97) | 82.8 | 146.1 |
+| agreement-tune | 40 | 68.0 | 81.2 | 90.3 | 74.9 | 72.9 (2.10) | 33.2 (3.02) | 28.1 (2.92) | 69.8 | 21.2 |
+| agreement-tune | none | 67.8 | 81.1 | 90.0 | 75.0 | 73.0 (2.07) | 33.6 (3.16) | 28.2 (2.97) | 84.2 | 21.8 |
 
 </details>
 
@@ -1652,10 +1652,10 @@ The longest spans of each of the largest error kinds and disagreement classes. F
 
 The search settings are explained in [docs/search.md](docs/search.md#settings).
 
-- **Engine:** commit `ad27b4f`, with weights from the defaults
-- **Generated:** 2026-12-08 16:42 UTC
+- **Engine:** commit `a7fe7f9`, with weights from the defaults
+- **Generated:** 2026-12-08 17:01 UTC
 - **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2.5, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5, full eq level-of-detail limit in quarter notes 1, full eq pivot limit in quarter notes 8
-- **Runtime:** 31.2 s in all on 18 threads: 10.8 s for the benchmark, 9.7 s for the diagnosis and 10.5 s for the evaluations set beside the benchmark
+- **Runtime:** 29.5 s in all on 18 threads: 10.4 s for the benchmark, 9.0 s for the diagnosis and 10.0 s for the evaluations set beside the benchmark
 - **Pieces:** 1035 evaluated; left out because they could not be loaded: `piano-sonatas-mozart-wolfgang-amadeus-k311-2` (no main analysis)
 
 ## What this document leaves out

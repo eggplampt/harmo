@@ -5,7 +5,7 @@ use super::cadences::{CadenceContext, CadencesOutput, cadences_output};
 use super::cadences_held::cadences_held_by_slice;
 use super::key_changes::{KeyChangesOutput, key_changes_output};
 use super::key_status::{KeyStatusOutput, key_status_output};
-use super::moments::{MomentOutput, moments_output};
+use super::moments::{MomentContext, MomentOutput, moments_output};
 use super::offers::{OfferContext, OfferSettings, OffersOutput, offers_output};
 use super::phrases::{PhrasesOutput, phrases_output};
 use super::rank_history::{
@@ -127,7 +127,9 @@ pub fn build_output(
     config: &EvalConfig,
 ) -> AnalysisOutput {
     let context = Context { score, slices, analysis, rules, config };
-    let segments = best_segments(analysis, slices).iter().map(|s| segment_output(s, &context)).collect();
+    let top = best_segments(analysis, slices);
+    let segments = top.iter().map(|s| segment_output(s, &context)).collect();
+    let moment_context = MomentContext { slices, rules, top: &top };
     let cadence_context = CadenceContext { score, slices, analysis, config };
     let cadences_held = cadences_held_by_slice(&cadence_context);
     AnalysisOutput {
@@ -139,7 +141,7 @@ pub fn build_output(
         phrases: phrases_output(&cadence_context, &cadences_held),
         key_changes: key_changes_output(&cadence_context),
         slices: slices_output(score, slices),
-        moments: moments_output(analysis, slices),
+        moments: moments_output(analysis, &moment_context),
     }
 }
 

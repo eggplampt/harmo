@@ -41,7 +41,7 @@ const USAGE: &str = "usage:
   harmo probe-splice [--set NAME]... [--json]
   harmo probe-dominant [--set NAME]...
   harmo probe-runs [--set NAME]...
-  harmo probe-cadences [--set NAME]...
+  harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
   harmo probe-spoils [--set NAME]... [--final]
@@ -95,6 +95,7 @@ fn main() {
         Some("diagnose") => diagnose(&args),
         Some("probe-bass") => probe_bass(&args),
         Some("probe-evidence") => probe_evidence(&args),
+        Some("probe-line-origins") => probe_line_origins(&args),
         Some("probe-practice") => probe_practice(&args),
         Some("review") => review(&args),
         Some("probe-oracle") => probe_oracle(&args),
@@ -248,6 +249,17 @@ fn probe_evidence(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
+fn probe_line_origins(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    for origin in harmo::diagnose::line_origins::probe(&pieces, &rules, &config) {
+        println!("{}", serde_json::to_string(&origin).map_err(|e| e.to_string())?);
+    }
+    Ok(())
+}
+
 fn review(args: &Args) -> Result<(), String> {
     if args.has("score") {
         return harmo::cli_review::score(args);
@@ -336,6 +348,12 @@ fn probe_cadences(args: &Args) -> Result<(), String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
+    if args.has("lone") {
+        for site in harmo::bench::probe_lone::probe(&pieces, &rules, &config) {
+            println!("{}", serde_json::to_string(&site).map_err(|e| e.to_string())?);
+        }
+        return Ok(());
+    }
     for site in harmo::bench::probe_cadences::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&site).map_err(|e| e.to_string())?);
     }

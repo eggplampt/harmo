@@ -3,7 +3,7 @@
 use super::CadenceKind;
 use super::chords::{
     cadential_dominant_key, dominant, is_authentic_meter, is_cadential_six_four, is_root_triad,
-    is_strong_arrival, submediant,
+    is_single_voice, is_strong_arrival, submediant,
 };
 use super::detector::Moment;
 use super::judgment::{Judgment, Role};
@@ -34,6 +34,9 @@ pub(super) fn half(
     }
     if arrival.heard.bass_tpc() != arrival.heard.chord.root {
         return Err(rejected("inverted"));
+    }
+    if is_single_voice(moment.slices, arrival) {
+        return Err(rejected("a single voice, one note at a time, which states no dominant harmony"));
     }
     if let Some(earlier) = before.last().filter(|s| is_dominant_harmony(s, key)) {
         let found = format!("the dominant already sounds before it, in {}", describe(earlier));

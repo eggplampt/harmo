@@ -58,6 +58,7 @@ pub mod probe_bass_search;
 pub mod probe_bass_texture;
 pub mod probe_cadences;
 pub mod probe_evidence;
+pub mod probe_lone;
 pub mod probe_practice;
 pub mod probe_succession;
 pub mod probe_succession_embellish;

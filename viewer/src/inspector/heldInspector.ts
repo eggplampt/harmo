@@ -2,7 +2,7 @@ import type { HeldSegment } from "../analysisDocument";
 import { el } from "../dom/element";
 import { finalWords } from "../lanes/revisedHint";
 import { finalCadenceOf, givenUpAfter } from "../listening/heldCadences";
-import type { Listening } from "../listening/listening";
+import { type Listening, sliceAt } from "../listening/listening";
 import { revisionOf } from "../listening/revision";
 import {
   cadenceArrivalWords,
@@ -12,9 +12,9 @@ import {
 } from "../wording/readingWords";
 import type { InspectorContext } from "./inspectorContext";
 import { chordLine, section } from "./parts";
+import { heldRulesSection } from "./rulesSection";
 
-const NO_RULES =
-  "The analysis lists rules only for the readings offered for the final reading's spans, so there is no list of rules for this one.";
+const NO_RULES = "The analysis document lists no rules for this reading.";
 
 /** Builds the inspector for a segment the listener held at a moment and the final reading does not keep. */
 export function heldInspector(context: InspectorContext, moment: number, index: number): Node[] {
@@ -40,8 +40,19 @@ export function heldInspector(context: InspectorContext, moment: number, index: 
       ),
       offeredLink(context, held),
     ]),
-    section("Rules", [el("p", "insp-note", NO_RULES)]),
+    heldRules(context, listening, held),
   ].filter((node): node is HTMLElement => node !== null);
+}
+
+/** Builds the rules behind a held segment as the listener held it, where the document gives them. */
+function heldRules(
+  context: InspectorContext,
+  listening: Listening,
+  held: HeldSegment,
+): HTMLElement {
+  if (!held.trace) return section("Rules", [el("p", "insp-note", NO_RULES)]);
+  const heardUpTo = context.place(sliceStart(listening, sliceAt(listening, held.end - 1e-9)));
+  return heldRulesSection(context.catalog, held.trace, heardUpTo);
 }
 
 /** Builds a way to the reading's rules where the final reading's span at the same place offers it. */

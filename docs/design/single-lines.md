@@ -112,3 +112,95 @@ Leaving out a line's notes off the beat removes the chromatic tones that announc
 ## First and second endings heard back to back (not built)
 
 The viewer showed Op. 18 no. 5/i heard with its first and second endings back to back, an order no performance plays: a listener entering the second ending has just heard the end of the repeated section. A probe on branch `r25-volta-probe` read the volta brackets of the scores and measured the music they affect on `tune`. Later endings hold 0.12% of the frames and the first two bars after a first ending without a second bracket 0.07%. The engine does no worse at the start of a later ending than elsewhere (full 70.1% against 59.9%, key 81.7% against 83.3%), and of four places read only one, Op. 18 no. 5/i, takes its error partly from the first ending. Righting every wrong frame there would add about 0.08 points of full, too little to show on a bench, so no change was built. The score reader still reads endings as written.
+
+## A held chord takes a line's seventh or ninth (round 26)
+
+**Idea.** In Beethoven's Op. 31 No. 2/i, mm. 155–158, a C major chord, the dominant of F minor, gives way to a lone line D♭–C–B♭–G–A♭. The D♭ is the dominant's minor ninth and the B♭ its seventh, so the line spells a dominant ninth whose root is sounded by the line itself; the expert writes f: vii°7, the same chord without its root. The engine holds a segment's chord at the template it opened with, a triad here, so every line note outside the triad costs `chord.ornamental_dissonance` and earns nothing in `chord.compatibility`, and a new chord made of the lone note wins: D♭ major, then a change of key. The sources treat such notes as members of the chord heard before them:
+- Temperley's compatibility rule counts the minor seventh and the minor ninth above any root as chord tones, after the root, fifth, third, minor third and diminished fifth, and only the rest as ornamental (2001, p. 148, HPR 1); his program reads a diminished seventh as "a dominant seventh with an added ninth and no root" (p. 149) and calls Kostka's vii°7 for it a difference that "is hardly an error" (p. 163). It cannot treat the major seventh or the major ninth as chord tones (p. 163).
+- Kostka, Payne and Almén accept a triad or a seventh chord where the seventh "occupies only a portion of the chord's duration" (2023, p. 219, of all seventh chords p. 247). Ninths "occur throughout the tonal era", their 9th "often can be analyzed as an NCT", it may arpeggiate down to the 7th, as in Beethoven's Op. 59 No. 2/iii, and "dominant ninths are the most commonly encountered" (pp. 426–427); in most cases ninth chords "represent dominant function" (p. 475).
+- Where the texture thins to a line, the harmony before it continues (Caplin, p. 468), and a line's pitches do not by themselves name its chords (Temperley 2001, pp. 159–160).
+
+**Change.** In a slice of a single line or unison heard after a segment has opened, a note that is a seventh or ninth above the segment's root, and not already a member, counts as a member of the held chord: `chord.compatibility` gives it the value of a seventh (0.5 of the root's) and `chord.ornamental_dissonance` does not charge it. The chord's label is unchanged (the triad or seventh chord it opened as), so no label is written as V9; where the expert writes vii°7 for the rootless ninth, holding V is a root a third away, which full eq credits only where the expert writes V and then vii°7 in succession (the dominant equivalence). Three forms, fixed before benching:
+- **A, Temperley's tones:** the minor seventh and the minor ninth above the root of any held chord.
+- **B, the dominant ninth chord:** over a held major triad or dominant seventh chord, the minor seventh and the major or minor ninth.
+- **C:** as B, and also the major seventh above a held major triad (the seventh of I and IV).
+
+**Target, written before benching.** Measured on `tune` at round26's head (d6060e4) with a dump of each frame of the single-line and unison textures. Where the analysts agree and the sounding note is a seventh or ninth above the root of the main analyst's last chord before the line, and not a member of it, there are 22,308 frames. The analyst keeps the chord held before the line (the same chord, its seventh chord, or for a dominant its leading-tone chord) on 12,548 of them and names a new chord on 9,760. The engine names a new chord on 3,919 frames where the analyst holds (602 credited by full eq) and holds on 845 where the analyst changes. The targeted errors are those where the analyst holds and the engine changes, counted wrong by `diagnose` mostly as a root a step, a fifth or a third away, and some as timing:
+- **A:** about 1,260 frames (0.09% of `tune`), against about 1,640 frames, now right, where the analyst names a new chord as the engine does.
+- **B:** about 1,710 frames (0.13%), against about 1,990 such frames.
+- **C:** about 2,280 frames (0.17%), against about 2,990 such frames.
+The dominant ninth that the expert writes as vii°7 is rare: the expert writes a leading-tone chord a major third above the held root on 272 of the frames.
+
+**Result.** Rejected: every form lost full and chord on `tune`. Changes against round26's head (d6060e4, `runs/round26/base.json`), with 95% intervals; the worst corpus is the single piece of variations_and_grounds in every form, so the next is given too:
+
+| form | full | chord | key | full eq | agreement-tune full | worst corpora (full) |
+|---|---|---|---|---|---|---|
+| A | -0.50 [-0.67, -0.33] | -0.60 [-0.78, -0.43] | -0.05 [-0.17, +0.06] | -0.40 [-0.55, -0.25] | -0.98 [-1.48, -0.49] | -7.14, variations_and_grounds; -1.32 [-2.03, -0.65], bps |
+| B | -0.28 [-0.41, -0.15] | -0.31 [-0.44, -0.18] | -0.06 [-0.19, +0.05] | +0.05 [-0.06, +0.17] | -0.66 [-1.15, -0.21] | -5.19, variations_and_grounds; -0.94 [-1.52, -0.42], mps |
+| C | -0.45 [-0.61, -0.28] | -0.42 [-0.57, -0.25] | -0.11 [-0.21, -0.01] | +0.03 [-0.10, +0.14] | -1.14 [-1.69, -0.61] | -5.32, variations_and_grounds; -1.53 [-2.22, -0.96], mps |
+
+- **Accuracy fails for every form:** full and chord fall with intervals below zero.
+- **No corpus harmed fails for every form:** variations_and_grounds loses more than 5 full points, and mps or bps more than 0.9.
+- **Coverage does not fall for B or C**, at means offered within 0.01 of the base's (B on `tune` by layer: keys +0.60 [-0.56, +1.96] at 2.040, chords +0.33 [-0.46, +1.20] at 3.023, full +0.10 [-0.59, +0.71] at 2.947). Under A, chords by layer on `agreement-tune` fall -1.02 [-1.80, -0.24] while 0.02 more are offered, so A fails it.
+- **Mechanism fails.** On each form's own frames at stake the top reading is right less often than before: A 2,500 → 2,364 frames, B 4,618 → 4,546, C 7,014 → 6,871. Under B the frames where the analyst holds and the engine changes fell from 3,919 to 3,068, but those where the analyst changes and the engine holds rose from 845 to 1,824. Chord accuracy fell in single lines (62.9% to 61.4% under B) and in unisons (58.5% to 55.4%). The largest loss under B is outside the frames at stake: 1,467 frames where the analyst and the engine both read V7 and the engine now reads V, since a triad that takes the line's seventh as a member fits as well as the seventh chord and is charged less by the other rules.
+- **Stability passes** on `tune`: settled key changes per bar move away from the analysts' rate by +0.0001 [-0.0002, +0.0005] (A), +0.0001 [-0.0003, +0.0005] (B) and +0.0003 [-0.0002, +0.0008] (C), and the open share by -0.01, -0.01 and +0.00.
+- **Second analyst** does not apply: the targeted departures, roots a third, a fifth and a step away, have ratios of 3.5 [2.8, 4.7], 3.7 [2.8, 4.9] and 6.4 [4.5, 10.0] on `tune`. Under B the engine loses against both analysts alike: full eq main -0.13 [-0.44, +0.17], second -0.18 [-0.51, +0.16].
+
+**At the places.** Op. 31 No. 2/i m. 155 is unchanged under B: the lone D♭ still opens a D♭ major chord, which earns the full value of a root where the held C major earns that of a seventh, and the expert's vii°7 is still not read. In Op. 130/iii m. 19, where the expert holds F: V under a line that plays the ninth D♭ and the seventh B♭, B holds C7 (V43) where the base read G°/B♭ (ii°6): there the change does what it was meant to do. Screenshots are in `runs/round26/shots/held-ninth-*`.
+
+**Why it fails.** Where a line sounds a seventh or ninth over the chord before it, the analysts hold the chord about as often as they name a new one (12,548 frames against 9,760), and the engine's balance between the two is already close to theirs: it errs in each direction on a few thousand frames. Counting those notes as members moves the balance toward holding by more than the analysts do. For sevenths the model already has the better form, a seventh chord opened with the segment, and letting the triad absorb the seventh takes frames from it. The engine code was reverted.
+
+**What this leaves.** A ninth has no other form in the model, so a form limited to the dominant's ninths (the major and minor ninth over a held major triad or dominant seventh, without the seventh) would avoid the loss of V7 frames; on `tune` it targets about 1,280 frames. It was not tried, to keep to three forms fixed in advance. Op. 31 No. 2/i m. 155 needs more than this: there the lone D♭ is held a whole bar on a downbeat, and the held dominant would have to outscore a chord rooted on the only note sounding.
+
+## Key errors carried into lines, and where they begin (round 26)
+
+Round 25 found that about two thirds of the key error on single lines and unisons is inherited from the music before the line. This round looked for where that error begins, to decide whether one rule is responsible.
+
+**Method.** `harmo probe-line-origins --set tune` takes every frame of a single line or unison (one pitch class, a quarter note or more) whose top-reading key differs from the main analyst's. It walks back to the **origin**, the first frame of the run over which the top reading holds that key and the analyst another, and gathers the frames by origin. A frame is **carried** when its origin lies before the stretch it is in. For each origin the probe records:
+- how it arose: the top reading changes key there (**engine moved**), or the analyst changes key and the top reading holds its own (**expert moved**);
+- how the two keys relate, as `diagnose` sorts key errors;
+- the texture of the origin's slice;
+- what the listener held there: the leader of the beam two quarter notes after the origin, the offer lag, and each rule's share of its score gap to the best hypothesis holding the analyst's key, as `analyze --json` gives for key rivals.
+
+**Most carried error is practice.** Carried frames come to 16,640 frames, 1.24 points of `tune`, which matches round 25's rough count. Of these, key eq credits 0.34 points and the two readings name the identical chord in 0.48 points. **Only 0.37 points (5,024 frames) is the key split's error part.** The key error that arises inside the lines is 0.25 points (3,305 frames), so the inherited share of real error is about 60%.
+
+**The real carried error comes from many places.** It comes from 245 origins in 133 pieces, and the 50 largest hold only 52% of it.
+- **By relation:**
+  - parallel mode 24% (37 origins);
+  - other 18% (47);
+  - the analyst tonicizes where the engine modulates 17% (47);
+  - subdominant 16% (40);
+  - relative 9% (32);
+  - the engine tonicizes where the analyst modulates 9% (18);
+  - dominant 7% (24).
+  
+  Even the parallel kind splits both ways: the engine reads major where the analyst reads minor in 0.06 points, and the reverse in 0.03.
+- **By texture:** 71% of it begins in chordal music, 17% in a single line, 7% in a unison and 5% in a brief line between chords.
+- **By what the listener held at the origin:**
+  - The engine moved but the listener led the analyst's key: 36% (84 origins).
+  - The engine moved but the listener led a third key: 27% (43).
+  - The analyst moved and the listener held the old key: 27% (82).
+  - The engine moved and the listener led the wrong key: 8% (30).
+  
+  So in about two thirds of it, the wrong key at the origin was not what the listener heard there. The final reading placed it there later, when the path through it overtook the others: before the line in about 27% of the error, as the line began in 8%, and during or after the line in 29%. Inside the lines, the reading held at the moment has the analyst's key in only 609 of the 5,024 frames, so the listener is wrong there too by the time the line sounds.
+- **By rule,** where the listener led the wrong key at the origin:
+  - **Where the analyst moved and the listener stayed:** `key.modulation`, the cost of a change of key, leads in 799 frames (45 origins, 0.06 points). In 485 frames (29 origins) no hypothesis holding the analyst's key was left in the beam.
+  - **Where the engine moved:** `function.diatonic_preference` leads in 216 frames (19 origins). No other rule leads in more than about 90.
+
+**What the places show.** Nine origins were read: the five largest and four chosen at random. Six of them were also opened in the viewer. Op. 7/i m. 137 was read as text, as were two random ones that carry only 8 and 4 frames: Purcell Z. 807 m. 161, a brief turn to E-flat that the engine hears inside G minor, and Haydn Op. 20/1/ii m. 21, a V7/IV that the engine hears as a move to E-flat four bars before the analyst does. The places show as many causes as there are places:
+- **Op. 81a/i m. 174 (188 frames).** A B-flat chord with C-flat over it is V of E-flat minor, and E-flat minor follows. When the E-flat arrives, the listener moves to E-flat major. The chord layer had heard m. 174 as B-flat major without its C-flat. It then keeps E-flat major under the E-flat minor arpeggios as `Eb: i` and `Eb: bIII`. Here the mode is wrong.
+- **Op. 90/i m. 96 (124 frames).** After a chain of diminished sevenths, D7 goes to G7. The analyst hears V7/V and a long V7 of C; the engine hears D7–G as V7–I in G. This is a reading of a dominant prolongation that the listener could fairly hold until C arrives.
+- **Op. 7/i m. 137 (116 frames).** Four bars of G7 lead to C minor. The analyst reads c: V7; the engine reads `Eb: V7/vi`, so one side tonicizes where the other modulates. At the moment the listener held `Bb: V7/ii`.
+- **Op. 2 no. 3/i m. 91 (110 frames).** G major turns into G7 and then C minor. The engine takes C major with a minor tonic, `C: i6`, where the analyst writes c. At the moment the listener held G with V2/IV, and C major overtook it two quarter notes later.
+- **Op. 18 no. 5/i m. 79 (80 frames).** The analyst hears E major with a passing D natural; the engine hears E7 as V7 of A. The wrong key took over only when the unison C# of m. 80 sounded. This is round 25's case of a unison read with the chord after it.
+- **Op. 81a/i m. 82 (32 frames).** The analyst reads an augmented sixth, Ger65 in E-flat; the engine spells it as C-flat 7 and reads `fb: V43`. The difference is enharmonic.
+- **K. 533/i m. 155 (8 frames).** The analyst reads A-flat and D-flat as ♭VI in F; the engine modulates to D-flat. One side tonicizes where the other modulates.
+
+Screenshots of the final reading and of the moments are in `runs/round26/shots/r26-origin-*.png`.
+
+**Decision: no change.** No single cause with one responsible rule accounts for much of the carried error. The largest group with a common rule is `key.modulation` holding the old key where the analyst modulates. It covers 0.06 points of `tune`, spread over 45 origins and six key relations. That rule is the cost of every change of key, and the Stability check guards its weight. Changing it for 0.06 points would be a global change judged on a target smaller than the bench can resolve. The parallel-mode origins are the largest relation, but they split both ways and among causes: a chord layer that drops a C-flat, and a minor tonic written in a major key, as the analysts themselves sometimes do (K. 533/i m. 153, `F: i`). No variant was benched.
+
+**What this leaves.**
+- The key error carried into lines is better counted as **0.37 points of real error**, not the 1.2 points measured with key eq ignored.
+- It is the ordinary key error of the music before the line. That error has the same mixture of causes as key error elsewhere, so it is best attacked by kind, wherever it falls, rather than through lines.
+- About two thirds of it is placed by the final reading rather than heard at the origin. Work on the moment reading, or on how a later path rewrites an earlier key, would reach more of it than a rule at the origin.
