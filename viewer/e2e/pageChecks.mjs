@@ -205,8 +205,11 @@ export function flashOnStep(page) {
 export async function playFromStart(page, milliseconds) {
   await page.evaluate(() => window.harmoViewer.setPlayhead(0));
   const soundedBefore = await page.evaluate(() => window.harmoViewer.soundedNotes());
+  const started = Date.now();
   await page.click(".transport-play");
   await page.waitForTimeout(milliseconds);
+  await waitForFirstStep(page);
+  const elapsed = Date.now() - started;
   const reached = await page.evaluate(() => {
     const { slices } = JSON.parse(document.getElementById("harmo-analysis").textContent);
     const outline = JSON.parse(document.getElementById("harmo-outline").textContent);
@@ -225,8 +228,37 @@ export async function playFromStart(page, milliseconds) {
   const isPaused = await page.evaluate(
     () => document.querySelector(".transport-play").textContent === "Play",
   );
-  const expected = (milliseconds / 1000) * (reached.tempo / 60);
-  return { ...reached, sounded: reached.sounded - soundedBefore, expected, isPaused };
+  const expected = (elapsed / 1000) * (reached.tempo / 60);
+  return {
+    ...reached,
+    sounded: reached.sounded - soundedBefore,
+    expected,
+    isPaused,
+    milliseconds: elapsed,
+  };
+}
+
+/** The time allowed beyond the length of the first slice for the playhead to leave it, in milliseconds. */
+const STEP_SLACK = 1000;
+
+/**
+ * Waits until playing has moved the playhead off the first slice, for no longer than
+ * that slice lasts at the score's tempo plus a little. A piece that opens with a long chord
+ * keeps the playhead on its first slice for as long as the chord sounds.
+ */
+async function waitForFirstStep(page) {
+  const firstSliceTime = await page.evaluate(() => {
+    const { slices } = JSON.parse(document.getElementById("harmo-analysis").textContent);
+    const tempo = Number(
+      document.querySelector(".transport-tempo").textContent.replace(/\D+/g, ""),
+    );
+    return slices.length > 1 && tempo > 0 ? (slices[0].end / tempo) * 60000 : 0;
+  });
+  await page
+    .waitForFunction(() => window.harmoViewer.stepPlayhead(0) > 0, undefined, {
+      timeout: firstSliceTime + STEP_SLACK,
+    })
+    .catch(() => undefined);
 }
 
 /** Lists the labels of the chords and Roman numerals of the final reading that are cut short. */

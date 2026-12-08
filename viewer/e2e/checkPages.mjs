@@ -103,7 +103,7 @@ async function checkFlash(page, failures) {
   return `flash on a revising step: ${flashes ? "runs" : "missing"}; with reduced motion: ${flashesWhenReduced ? "runs" : "absent"}`;
 }
 
-/** How long the check plays each piece, in milliseconds. */
+/** How long the check plays each piece at least, in milliseconds. It plays on until the playhead leaves the first slice. */
 const PLAYING_TIME = 1500;
 
 /** Checks that playing sounds the notes and moves the playhead at the score's tempo. */
@@ -114,7 +114,7 @@ async function checkPlaying(page, failures) {
   if (played.time === null || played.time <= 0) failures.push("playing does not move the playhead");
   if (played.time > played.expected + 0.5)
     failures.push(`playing runs ahead of the tempo: at ${played.time} after ${played.expected}`);
-  return `played ${PLAYING_TIME} ms at ${played.tempo} quarter notes a minute: playhead at ${played.time}, ${played.sounded} notes sounded`;
+  return `played ${played.milliseconds} ms at ${played.tempo} quarter notes a minute: playhead at ${played.time}, ${played.sounded} notes sounded`;
 }
 
 async function checkPage(browser, file) {
