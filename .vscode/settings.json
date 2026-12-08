@@ -2,5 +2,7 @@
   "editor.formatOnSave": true,
   "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" },
   "rust-analyzer.check.command": "clippy",
-  "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" }
+  "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" },
+  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[css]": { "editor.defaultFormatter": "esbenp.prettier-vscode" }
 }

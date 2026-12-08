@@ -15,6 +15,33 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+  viewer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: viewer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: viewer/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: The committed bundle is the one the sources build
+        run: git diff --exit-code -- dist
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Check a page in the browser
+        run: |
+          cargo build --release
+          ../target/release/harmo view ../tests/fixtures/cadence.musicxml --out ../target/fixture.html \
+            --verovio "$PWD/node_modules/verovio/dist/verovio-toolkit-wasm.js"
+          HARMO_BROWSER="$(which google-chrome)" npm run e2e -- ../target/fixture.html
   python:
     runs-on: ubuntu-latest
     steps:

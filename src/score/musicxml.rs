@@ -11,9 +11,17 @@ const EPSILON: f64 = 1e-6;
 
 /// Reads a compressed (.mxl) or uncompressed MusicXML file.
 pub fn read_score(path: &Path) -> Result<Score, String> {
-    let is_compressed = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mxl"));
-    let text = if is_compressed { read_mxl(path)? } else { read_text(path)? };
-    parse_musicxml(&text)
+    parse_musicxml(&read_musicxml_text(path)?)
+}
+
+/// Reports whether a path names a compressed MusicXML file (.mxl).
+pub fn is_compressed(path: &Path) -> bool {
+    path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mxl"))
+}
+
+/// Reads the MusicXML text of a compressed (.mxl) or uncompressed file.
+pub fn read_musicxml_text(path: &Path) -> Result<String, String> {
+    if is_compressed(path) { read_mxl(path) } else { read_text(path) }
 }
 
 fn read_text(path: &Path) -> Result<String, String> {

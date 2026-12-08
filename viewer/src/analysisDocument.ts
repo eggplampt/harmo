@@ -1,0 +1,180 @@
+/** The analysis document that `harmo analyze --json` writes, as far as the viewer reads it. */
+export interface AnalysisDocument {
+  offer_settings: OfferSettings;
+  sources: Source[];
+  rules: Rule[];
+  segments: Segment[];
+  cadences: Revisable<Cadence, CadencePlace>;
+  phrases: Revisable<PhraseEnding, Place>;
+}
+
+export interface OfferSettings {
+  count: number;
+  margin: number;
+  lag: number;
+  key_margin: number;
+  chord_margin: number;
+  interpretive_margin: number;
+}
+
+export interface Source {
+  id: string;
+  reference: string;
+}
+
+export interface Citation {
+  source: string;
+  locator: string;
+}
+
+export interface Rule {
+  id: string;
+  topic: string;
+  summary: string;
+  citations: Citation[];
+  weight?: number;
+}
+
+export type Status = "Determined" | "Interpretive";
+
+export interface Reading {
+  key: string;
+  figure: string;
+  chord: string;
+  inversion: number;
+}
+
+/** One rule's contribution to a reading's score at one point of the search. */
+export interface TraceEntry {
+  rule: string;
+  weighted: number;
+}
+
+export interface LeftBeam {
+  time: number;
+  measure: string;
+  last_rank: number;
+  cause: "beam_width" | "chord_hypothesis_width";
+}
+
+export interface RankStep {
+  slice: number;
+  rank: number | null;
+  left_beam?: LeftBeam;
+}
+
+/** How a reading held at another level of detail relates to the top reading's chord. */
+export interface Detail {
+  segmentation: "finer" | "coarser" | "other";
+  role: string;
+}
+
+export interface JointOffer {
+  reading: Reading;
+  score_gap: number;
+  trace: TraceEntry[];
+  rank_history: RankStep[];
+  detail?: Detail | null;
+}
+
+export interface Evidence {
+  rule: string;
+  amount: number;
+}
+
+export interface KeyRival {
+  key: string;
+  reading: Reading;
+  score_gap: number;
+  rivalry: "scope" | "common_chord" | "same_chord" | "different_chord";
+  parted: number;
+  parted_measure: string;
+  evidence: Evidence[];
+}
+
+export interface KeyStatus {
+  open: boolean;
+  leading_key: string;
+  leading_reading: Reading;
+  rival: KeyRival | null;
+}
+
+export interface PrunedAlternative {
+  reading: Reading;
+  rank_history: RankStep[];
+}
+
+/** A span of the top reading: one chord in one key. */
+export interface Segment {
+  start: number;
+  end: number;
+  measure: string;
+  reading: Reading;
+  status: Status;
+  offered: { beam_slice: number; joint: JointOffer[] };
+  key_status: KeyStatus | null;
+  trace: TraceEntry[];
+  rank_history: RankStep[];
+  pruned_alternatives: PrunedAlternative[];
+}
+
+export interface Place {
+  slice: number;
+  time: number;
+  measure: string;
+}
+
+export interface Revisable<Top, Revised> {
+  top: Top[];
+  only_held_at_moment: Revised[];
+  only_in_top: Revised[];
+}
+
+export interface CadenceName {
+  kind: string;
+  key: string;
+}
+
+export interface CadencePlace extends CadenceName, Place {}
+
+export interface CadenceChord {
+  role: string;
+  time: number;
+  chord: string;
+  figure: string;
+  key: string;
+}
+
+export interface Finding {
+  rule: string;
+  found: string;
+  score?: number;
+}
+
+export interface CadenceAlternative {
+  cadence: CadenceName | null;
+  score_gap: number | null;
+  within_reading: boolean;
+  time?: number;
+  trace: Finding[];
+}
+
+export interface Cadence extends CadencePlace {
+  status: Status;
+  chords: CadenceChord[];
+  trace: Finding[];
+  score_gap: number | null;
+  alternatives: CadenceAlternative[];
+}
+
+export interface PhraseAlternative {
+  place: Place | null;
+  score_gap: number;
+}
+
+export interface PhraseEnding extends Place {
+  status: Status;
+  cadence: CadenceName | null;
+  trace: Finding[];
+  alternatives: PhraseAlternative[];
+}

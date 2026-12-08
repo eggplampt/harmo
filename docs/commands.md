@@ -6,6 +6,7 @@ cargo build --release
 
 ./target/release/harmo analyze score.mxl          # readings, with "?" marking interpretive spans
 ./target/release/harmo analyze score.mxl --json   # full document: offered readings, traces, rank histories
+./target/release/harmo view score.mxl --out page.html   # a page that shows the score with its analysis
 ./target/release/harmo inspect k282-3             # ground truth beside the engine's reading
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
 ./target/release/harmo bench --set tune --label my-change
@@ -100,6 +101,50 @@ Under `phrases`, the document gives the phrase endings that the phrase reader pl
 - **`only_held_at_moment`** and **`only_in_top`:** the endings that later music revised, as for cadences.
 
 The cadences take little room in the document: about 15 KB of 9 MB for K. 279/i.
+
+## view
+
+`view` writes one page that shows a score with its analysis, for reading in a browser:
+
+```sh
+./target/release/harmo view score.mxl --out page.html
+```
+
+It runs the same analysis as `analyze` and takes the same offer settings. The page holds everything it needs except the music engraver: the analysis document exactly as `analyze --json` writes it (without the line breaks), the score file, the measure layout and title of the score, and the viewer's code and styles. `--title TEXT` replaces the title read from the score.
+
+The score is drawn in the browser by [Verovio](https://www.verovio.org), which the page loads from a public address (jsDelivr) at the version harmo is tested with. `--verovio PATH|URL` names another place to load `verovio-toolkit-wasm.js` from, and is written into the page as given, so a path is read relative to the page. To read a page without a network connection, put a copy of that file beside it:
+
+```sh
+./target/release/harmo view score.mxl --out out/page.html --verovio verovio-toolkit-wasm.js
+```
+
+When Verovio cannot be loaded, the page says so and shows the analysis on a plain time axis with measure numbers.
+
+The page has four parts:
+
+- **The map of the whole piece** shows the key areas, hatched where the key is open, the cadences and the phrase endings. A window marks the part in view; drag it or click the map to move.
+- **The strip** shows the score as one unbroken system that scrolls sideways. Repeats are drawn as written and not played out, as the analysis reads them. Chord symbols and analysis labels that the score file carries are left out, so that they are not mistaken for harmo's reading.
+- **The lanes** under the score are aligned to its notes, one for each layer of the analysis:
+  - **Phrases:** a bracket for each phrase, saying what favours its ending.
+  - **Cadences:** a box from the first chord the detector read to the arrival, which a line marks.
+  - **Key:** a band for each stretch in one key and, where the key is open, the rival key hatched beneath it.
+  - **Reading:** the Roman numeral of each span of the top reading.
+  - **Other readings:** the other readings offered for each span, the closest in the first row and fainter the further behind they stand. One named in another key shows the key first (`C: V7`). A dashed box is a reading that places the chord changes differently.
+
+  A `?` marks whatever is open to interpretation.
+- **The inspector** opens when a label is selected, by a click or with the arrow keys. For a reading it gives the readings offered there, the rules on each side when the key is open, the rules behind the reading with their summaries and sources, and how its rank moved. For a cadence it gives the chords, what each rule found and the other ways to hear the arrival. For a phrase ending it gives what each rule found and the other ways to divide the phrases.
+
+The viewer's code is in `viewer/` (TypeScript). Its bundle, `viewer/dist/`, is committed and compiled into the binary, so building harmo needs no Node. After changing the viewer, rebuild the bundle and then harmo:
+
+```sh
+cd viewer
+npm ci
+npm run check    # lint, type check, unit tests, and the bundle
+```
+
+Other tools can embed the viewer: the bundle defines `HarmoViewer.mount(container, { analysis, outline, score, verovioUrl })`, where `analysis` is the `analyze --json` document and the rest is optional.
+
+`npm run e2e -- page.html...` opens pages in a browser, named by the `HARMO_BROWSER` environment variable (the path of a Chrome or Chromium executable). It checks that each page loads without errors, that the arrow keys move between labels, and that every label starts within a few pixels of the notes that begin at its time. The pages must load Verovio from a file: write them with `--verovio` pointing at `viewer/node_modules/verovio/dist/verovio-toolkit-wasm.js`.
 
 ## labelfit
 
