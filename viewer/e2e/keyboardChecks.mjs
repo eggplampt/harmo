@@ -16,6 +16,9 @@ function readState(page) {
       pivotsShown: [...document.querySelectorAll(".lane-key .look-pivot")].map(
         (box) => box.dataset.key,
       ),
+      nestedShown: [...document.querySelectorAll(".lane-key .look-nested")].map(
+        (box) => box.dataset.key,
+      ),
       position,
       time: analysis.slices[position]?.start ?? null,
       readout: document.querySelector(".transport-readout")?.textContent ?? null,
@@ -37,14 +40,29 @@ function readState(page) {
 
 /**
  * Lists the times of the final reading that the keys jump to.
- * A cadence, a phrase ending or a key change is listed with the time at which the playhead stops for it:
+ * A cadence, a phrase ending, a key change or a tonicization is listed with the time at which the playhead stops for it:
  * the start of the moment at which the listener first held it, or its arrival when it was only found later.
+ * The way into or out of a tonicization that the reading writes as a key area is not a key change.
  */
 function readLandmarks(page) {
   return page.evaluate(() => {
     const analysis = JSON.parse(document.getElementById("harmo-analysis").textContent);
     const { segments, cadences, phrases, slices } = analysis;
-    const keyChanges = (analysis.key_changes?.top ?? []).map((change, index) => ({
+    const turns = analysis.tonicizations?.top ?? [];
+    const isWithinTurn = (change) =>
+      turns.some(
+        (turn) =>
+          turn.notation === "brief_key_area" &&
+          [change.from, change.to].sort().join() === [turn.home, turn.key].sort().join() &&
+          turn.start <= change.time &&
+          change.time <= turn.end,
+      );
+    const tonicizations = turns.map((turn, index) => ({
+      stop: turn.heard ? slices[turn.heard.slice].start : turn.start,
+      key: `tonicization-${index}`,
+    }));
+    const allKeyChanges = (analysis.key_changes?.top ?? []).map((change, index) => ({
+      isWithinTurn: isWithinTurn(change),
       stop: change.heard ? slices[change.heard.slice].start : change.time,
       pivot: change.pivot ? `pivot-${index}` : null,
       label: change.pivot?.label ?? null,
@@ -56,6 +74,7 @@ function readLandmarks(page) {
             `${segments[change.pivot_span].reading.key}: ${segments[change.pivot_span].reading.figure}`,
           ),
     }));
+    const keyChanges = allKeyChanges.filter((change) => !change.isWithinTurn);
     const isOpen = (item) => item.status === "Interpretive";
     const openChords = segments.filter(
       (span, index) => isOpen(span) && !isOpen(segments[index - 1] ?? {}),
@@ -88,6 +107,7 @@ function readLandmarks(page) {
       cadences: cadenceStops,
       phrases: phraseStops,
       keyChanges,
+      tonicizations,
       open: [
         ...openChords.map((span) => span.start),
         ...phraseStops.filter((ending) => ending.isOpen).map((ending) => ending.stop),
@@ -123,12 +143,14 @@ async function movePlayhead(page) {
   const open = await after(page, "Home", "o");
   const keyChange = await after(page, "Home", "k");
   const beforeKeyChange = await after(page, "ArrowLeft");
+  const tonicization = await after(page, "Home", "t");
   const end = await after(page, "End");
   const pastEnd = await after(page, "ArrowRight");
   const lands = (state, times) => state.time === (first(times, start.time) ?? start.time);
   const reached = marks.cadences.find((mark) => mark.stop === cadence.time && mark.isHeard);
   const ending = marks.phrases.find((mark) => mark.stop === phrase.time);
   const turn = marks.keyChanges.find((mark) => mark.stop === keyChange.time && mark.pivot);
+  const nested = marks.tonicizations.find((mark) => mark.stop === tonicization.time);
   return {
     opensAtStart: opening.position === 0 && opening.readout !== "the end",
     keysWorkUnfocused: start.position === 0 && stepped.position === 1,
@@ -155,6 +177,11 @@ async function movePlayhead(page) {
     pivotLabelsAgreeWithNumerals: marks.keyChanges.every((mark) => mark.agreesWithNumeral),
     pivotShownWhereStopped: !turn || keyChange.pivotsShown.includes(turn.pivot),
     pivotNotShownBefore: !turn || !beforeKeyChange.pivotsShown.includes(turn.pivot),
+    tonicizationStep: lands(
+      tonicization,
+      marks.tonicizations.map((mark) => mark.stop),
+    ),
+    tonicizationShownWhereStopped: !nested || tonicization.nestedShown.includes(nested.key),
     atEnd: end.readout === "the end",
     rightArrowAtEndStays: pastEnd.position === end.position && pastEnd.readout === "the end",
   };
@@ -172,8 +199,12 @@ async function inspect(page) {
   const pivot = (await readLandmarks(page)).keyChanges.find(
     (mark) => mark.stop === keyChange.time && mark.pivot,
   );
+  const tonicization = await after(page, "Home", "Enter", "t");
+  const hasTonicization = tonicization.position > 0;
   const closed = await after(page, "Escape");
   return {
+    tonicizationInspected:
+      !hasTonicization || tonicization.inspectorTitle.startsWith("Tonicization of "),
     pivotInspected: !pivot || keyChange.inspectorTitle === pivot.label,
     selected: opened.selected !== null,
     focused: opened.selectedHasFocus,

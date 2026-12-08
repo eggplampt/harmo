@@ -41,7 +41,7 @@ const givenUp: HeldKeyChange = {
 function pivotsAt(document: AnalysisDocument, slice?: number): LaneBox[] {
   const listening = listeningOf(document)!;
   const heard = slice === undefined ? undefined : { listening, slice };
-  return keyLane(document, heard).rows[2]!;
+  return keyLane(document, heard).rows[3]!;
 }
 
 test("the final reading marks the pivot chord under its music with a double label", () => {
@@ -72,9 +72,9 @@ test("a pivot chord that the final reading does not keep is marked as revised wh
 
 test("a key change without a pivot chord gets no mark", () => {
   const document = analysis(spans, { key_changes: { top: [keyChange(["C", "G"], 4)], held: [] } });
-  expect(keyLane(document, undefined).rows[2]).toEqual([]);
+  expect(keyLane(document, undefined).rows[3]).toEqual([]);
 });
 
 test("a document that lists no key changes gets no marks", () => {
-  expect(keyLane(analysis(spans), undefined).rows[2]).toEqual([]);
+  expect(keyLane(analysis(spans), undefined).rows[3]).toEqual([]);
 });

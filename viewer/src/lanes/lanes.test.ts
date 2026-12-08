@@ -124,7 +124,7 @@ test("consecutive spans in one key make one band", () => {
 });
 
 test("where the key is open the rival key is shown hatched beside it", () => {
-  expect(keyLane(document, undefined).rows[1]).toMatchObject([
+  expect(keyLane(document, undefined).rows[2]).toMatchObject([
     { start: 4, end: 5, label: "or C", texture: "hatched", uncertain: true },
   ]);
 });

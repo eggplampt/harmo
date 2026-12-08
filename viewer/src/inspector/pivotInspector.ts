@@ -1,5 +1,6 @@
 import type { KeyChange } from "../analysisDocument";
 import { el } from "../dom/element";
+import { isWithinNestedKey, nestedKeysAt } from "../lanes/nestedKeys";
 import { keyChangeHeldBetween } from "../listening/heldKeyChanges";
 import {
   PIVOT_MEANING,
@@ -74,12 +75,13 @@ export function heldPivotInspector(context: InspectorContext, index: number): No
 /**
  * Builds the note on a span of the final reading that a key change touches:
  * the span is the pivot chord, or the new key begins with it.
+ * The way into or out of a tonicization is not a key change, so it has no note.
  */
 export function keyChangeSection(context: InspectorContext, span: number): HTMLElement | null {
   const changes = context.document.key_changes?.top ?? [];
   const index = changes.findIndex((change) => change.pivot_span === span || change.span === span);
   const change = changes[index];
-  if (!change) return null;
+  if (!change || isWithinNestedKey(change, nestedKeysAt(context.document, undefined))) return null;
   const place = change.pivot ? context.place(change.pivot) : "";
   const sentence = keyChangeSentence(change, change.pivot_span === span, place);
   if (!change.pivot)

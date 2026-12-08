@@ -8,6 +8,11 @@ export interface AnalysisDocument {
   phrases: Revisable<PhraseEnding, Place> & { held?: HeldPlace[] };
   /** Where the final reading changes key, and the key changes of the readings held after each slice. */
   key_changes?: { top: KeyChange[]; held: HeldKeyChange[] };
+  /**
+   * The stretches that turn toward another key for a moment and are heard within the key around them,
+   * in the final reading and in the readings held after each slice.
+   */
+  tonicizations?: { top: Tonicization[]; held: HeldTonicization[] };
   /** The stretches in which no note starts or stops. Every slice index in the document is a position here. */
   slices?: Slice[];
   /** For each slice, the segments of the reading held after it, from the first that changed. */
@@ -251,5 +256,40 @@ export interface KeyChange extends KeyChangeReading {
 
 /** A key change with the runs of slices, first to last, after which the reading held has it. */
 export interface HeldKeyChange extends KeyChangeReading {
+  moments: [number, number][];
+}
+
+/** A stretch that turns toward another key within the key around it, as one reading has it. */
+export interface TonicizationReading {
+  /** Where the first chord of the stretch begins. */
+  start: number;
+  /** Where the last chord of the stretch begins. The stretch ends where that chord ends in the reading. */
+  last: number;
+  measure: string;
+  /** The key around the stretch, which the listener keeps as the key. */
+  home: string;
+  /** The key that the stretch turns toward. */
+  key: string;
+  /** The Roman numeral of the tonicized key's tonic triad in the key around it, such as "V". */
+  degree: string;
+  /**
+   * How the reading writes the stretch: with chords applied to the tonicized key, such as V7/V,
+   * or in the tonicized key, as a key area that it enters and leaves at once without confirming it.
+   */
+  notation: "applied_chords" | "brief_key_area";
+}
+
+/** A tonicization of the final reading. */
+export interface Tonicization extends TonicizationReading {
+  end: number;
+  /** The indices of the first and the last span of the stretch. */
+  spans: [number, number];
+  trace: Finding[];
+  /** The slice after which the listener first held this tonicization. */
+  heard: Place | null;
+}
+
+/** A tonicization with the runs of slices, first to last, after which the reading held has it. */
+export interface HeldTonicization extends TonicizationReading {
   moments: [number, number][];
 }

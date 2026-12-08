@@ -17,7 +17,21 @@ export interface Analyst {
   /** "main" for the corpus's primary analysis, otherwise the analyst's name. */
   name: string;
   labels: ExpertLabel[];
+  /** The stretches of the analyst's labels that turn toward another key within the key around them. */
+  tonicizations?: ExpertTonicization[];
   differences: Difference[];
+}
+
+/** A stretch of an analyst's labels that tonicizes one key within another. */
+export interface ExpertTonicization {
+  start: number;
+  end: number;
+  home: string;
+  key: string;
+  /** The Roman numeral of the tonicized key's tonic triad in the key around it, such as "V". */
+  degree: string;
+  /** True when the analyst writes the stretch in the tonicized key, false for applied chords such as V7/V. */
+  is_key_area: boolean;
 }
 
 /** An analyst's label over a stretch of music. */

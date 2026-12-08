@@ -34,6 +34,8 @@ export function updateLane(element: HTMLElement, lane: Lane, drawing: LaneDrawin
   while (body.children.length < lane.rows.length) body.append(el("div", "lane-row"));
   [...body.children].forEach((row, index) => {
     const boxes = lane.rows[index] ?? [];
+    row.classList.toggle("row-nested", index === lane.nestedRow);
+    row.classList.toggle("row-around", index + 1 === lane.nestedRow);
     (row as HTMLElement).hidden = index > 0 && boxes.length === 0;
     updateRow(row as HTMLElement, boxes, drawing);
   });

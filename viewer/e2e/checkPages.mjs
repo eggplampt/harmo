@@ -3,6 +3,7 @@
 // For each page: it loads without console errors and opens with the playhead at the start, the main view shows no engine terms,
 // every key does what the list of keys says, stepping the playhead is quick, playing sounds the notes at the score's tempo,
 // no label of the chords and Roman numerals is cut short, and every label starts at the notes that begin at its time.
+// Every tonicization lies inside the band of the key around it, in the final reading and as the listener heard it.
 // A page written with --expert also shows every expert label and difference, aligned to the score,
 // and its expert lanes stay the same wherever the playhead stands.
 import { statSync } from "node:fs";
@@ -10,6 +11,7 @@ import { basename } from "node:path";
 import { launchBrowser, openPage } from "./browser.mjs";
 import { useKeyboard } from "./keyboardChecks.mjs";
 import {
+  checkNestedKeys,
   countExpert,
   findEngineTerms,
   flashOnStep,
@@ -91,6 +93,20 @@ async function checkExpert(page, failures) {
   return `${counts.analysts} expert analyses: ${counts.labels} labels, ${counts.differences} differences marked`;
 }
 
+/** Checks that every tonicization is shown, and inside the band of the key around it, in the final reading and as the listener heard it. */
+async function checkNested(page, failures) {
+  const nested = await checkNestedKeys(page);
+  if (nested.strays.length > 0)
+    failures.push(
+      `${nested.strays.length} tonicizations lie outside the band of their key (${nested.strays.slice(0, 3).join("; ")})`,
+    );
+  if (nested.topShown !== nested.top)
+    failures.push(`${nested.topShown} of ${nested.top} tonicizations shown in the final reading`);
+  if (nested.expertShown !== nested.expert)
+    failures.push(`${nested.expertShown} of ${nested.expert} expert tonicizations shown`);
+  return `${nested.top} tonicizations and ${nested.expert} of the experts', each inside the band of its key, also at ${nested.moments} moments of listening`;
+}
+
 /** Checks that a label replacing an earlier hearing flashes, and does not when the reader asks for less motion. */
 async function checkFlash(page, failures) {
   const flashes = await flashOnStep(page);
@@ -134,6 +150,7 @@ async function checkPage(browser, file) {
     failures.push(`${cut.length} labels are cut short (${cut.slice(0, 3).join("; ")})`);
   const stepping = await checkPlayhead(page, failures);
   const expert = await checkExpert(page, failures);
+  const nested = await checkNested(page, failures);
   const flash = await checkFlash(page, failures);
   const playing = await checkPlaying(page, failures);
   const ours = problems.filter((problem) => !isEngraverRemark(problem));
@@ -148,6 +165,7 @@ async function checkPage(browser, file) {
   console.log(`  ${playing}`);
   console.log(`  ${flash}`);
   console.log(`  ${expert}`);
+  console.log(`  ${nested}`);
   for (const failure of failures) console.log(`  FAILED: ${failure}`);
   return failures.length === 0;
 }
