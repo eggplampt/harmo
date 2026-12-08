@@ -100,7 +100,7 @@ impl Default for Config {
             key_parents: 2,
             key_parent_kind: RivalKind::Detail,
             deferred_charge: DeferredCharge::default(),
-            detail: DetailConfig { width: 32, chord_width: 16, nested: false },
+            detail: DetailConfig { width: 64, chord_width: 32, nested: false },
         }
     }
 }
