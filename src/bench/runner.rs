@@ -60,8 +60,6 @@ pub struct BenchPiece {
     pub melody: Vec<MelodyNote>,
     /// Whether the notes under the main analysis's label spell its chord, at each labelled frame.
     pub surface: Vec<Option<SurfaceClass>>,
-    pub probe_surface:
-        Vec<Option<(SurfaceClass, super::surface_fit::PcWeights, super::surface_fit::PcWeights)>>,
 }
 
 impl BenchPiece {
@@ -248,7 +246,6 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
     let sounds = FrameSounds::new(&slices, &frame_slices(&slices, analyses[0].1.len()));
     let equivalents = analyses.iter().map(|(_, labels)| ExpertEquivalents::new(labels, &sounds)).collect();
     let surface = surface_classes(&slices, &analyses[0].1);
-    let probe_surface = super::surface_split::probe_classes(&score, &slices, &analyses[0].1);
     Ok(BenchPiece {
         id: entry.id.clone(),
         sets: entry.sets.clone(),
@@ -261,7 +258,6 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
         phrase_ends,
         melody,
         surface,
-        probe_surface,
     })
 }
 
@@ -323,10 +319,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
             .then(|| interpretive_spans(&analysis, &piece.slices, config)),
         cadences,
         phrases,
-        surface: {
-            super::surface_split::probe_report(piece, &top);
-            count_surface(&piece.surface, &top, piece.analysis_frames())
-        },
+        surface: count_surface(&piece.surface, &top, piece.analysis_frames()),
         timing,
     }
 }
