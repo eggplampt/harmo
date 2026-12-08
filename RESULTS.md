@@ -301,6 +301,210 @@ Other sets include some pieces with two analyses, and these tables cover only th
 
 </details>
 
+### The engine as a third analyst
+
+The figures above ask whether the engine gives the experts' reading. These ask whether it reads as one of them would. Two experts who analyse the same piece agree with each other at some rate, and that rate is what a further analyst of the same standing would be expected to reach with either of them, without assuming that one ideal analysis exists. The engine's top reading is therefore compared with each expert in turn, and its rate set beside theirs. Every figure counts labels that full eq treats as the same as matching, and is a percentage of the frames that both experts label. [The engine as a third analyst](docs/measures.md#the-engine-as-a-third-analyst) defines the figures, and [docs/design/defensible-readings.md](docs/design/defensible-readings.md) records what they can and cannot say about whether a reading is defensible.
+
+- **The gap** is the experts' agreement with each other less the engine's mean agreement with one of them. At zero, the engine would differ from an expert no more often than another expert does.
+- **Either** is how often the top reading is one that an expert gives for the piece. It is the share of the music where the reading is known to be acceptable, since an expert wrote it.
+
+| set | frames | experts with each other | engine with the main expert | engine with the second | gap | either |
+|---|---:|---:|---:|---:|---:|---:|
+| `agreement` | 202679 | 90.7 | 78.3 | 78.0 | 12.6 | 82.3 |
+| `agreement-tune` | 173857 | 91.2 | 78.7 | 78.2 | 12.7 | 82.5 |
+| `tune-early_choral` (Early choral) | 33104 | 97.9 | 82.7 | 82.2 | 15.5 | 83.7 |
+| `tune-mps` (MPS) | 133681 | 89.1 | 77.3 | 76.9 | 12.0 | 82.0 |
+| `tune-tavern` (TAVERN) | 139561 | 93.7 | 75.7 | 77.0 | 17.4 | 79.5 |
+| `anet-test` (all of test) | 48014 | 92.3 | 75.4 | 75.7 | 16.7 | 78.9 |
+
+<details>
+<summary>The same figures under full</summary>
+
+The same with labels compared exactly, as full is:
+
+| set | frames | experts with each other | engine with the main expert | engine with the second | gap | either |
+|---|---:|---:|---:|---:|---:|---:|
+| `agreement` | 202679 | 82.2 | 66.1 | 66.1 | 16.2 | 71.5 |
+| `agreement-tune` | 173857 | 82.7 | 66.3 | 66.4 | 16.3 | 71.7 |
+| `tune-early_choral` (Early choral) | 33104 | 91.4 | 71.9 | 71.8 | 19.5 | 75.1 |
+| `tune-mps` (MPS) | 133681 | 80.0 | 64.4 | 64.6 | 15.5 | 70.5 |
+| `tune-tavern` (TAVERN) | 139561 | 87.0 | 62.3 | 63.1 | 24.3 | 66.3 |
+| `anet-test` (all of test) | 48014 | 85.9 | 63.2 | 62.1 | 23.2 | 67.0 |
+
+</details>
+
+The target for the frames where two experts agree assumes that each analyst matches one ideal analysis independently of the others, and that two analysts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates.
+
+| set | measure | all three agree | predicted |
+|---|---|---:|---:|
+| `agreement` | full | 60.6 | 59.9 |
+| `agreement` | full eq | 73.5 | 74.4 |
+| `agreement-tune` | full | 61.0 | 60.3 |
+| `agreement-tune` | full eq | 74.0 | 74.9 |
+| `tune-early_choral` (Early choral) | full | 68.6 | 68.7 |
+| `tune-early_choral` (Early choral) | full eq | 81.0 | 81.5 |
+| `tune-mps` (MPS) | full | 58.5 | 57.7 |
+| `tune-mps` (MPS) | full eq | 71.7 | 72.8 |
+| `tune-tavern` (TAVERN) | full | 59.1 | 58.5 |
+| `tune-tavern` (TAVERN) | full eq | 72.9 | 73.9 |
+| `anet-test` (all of test) | full | 58.4 | 58.1 |
+| `anet-test` (all of test) | full eq | 72.1 | 72.6 |
+
+A **departure** is a frame where one reading differs from an expert's label beyond what full eq allows. Each departure is sorted by its kind as the errors are under [Where the errors are](#where-the-errors-are): by the key first, then the root, whether the chord is applied, the quality and the inversion. The kinds are named for what the departing reading does. Each frame is compared with each of its two experts, so the rates are percentages of twice the frames.
+
+- **Engine** and **experts** give how often the top reading departs from an expert in that way, and how often one expert departs from the other.
+- **Ratio** is the first divided by the second. Near 1, the engine departs in that way about as often as experts do from each other.
+- **Shared** is the percentage of the engine's departures of that kind on which it matches the piece's other expert, so that an expert is known to read the music as the engine does.
+
+On `agreement`:
+
+| kind | engine | experts | ratio | shared |
+|---|---:|---:|---:|---:|
+| root: a third away | 4.29 | 1.36 | 3.1 | 14.4 |
+| root: a fifth away | 2.96 | 0.97 | 3.1 | 17.3 |
+| key: a fifth below | 2.58 | 0.79 | 3.3 | 12.0 |
+| inversion | 2.46 | 1.22 | 2.0 | 28.1 |
+| key: relative | 1.79 | 0.53 | 3.4 | 15.0 |
+| root: a step away | 1.34 | 0.16 | 8.5 | 9.2 |
+| key: a fifth above | 1.16 | 0.79 | 1.5 | 24.7 |
+| key: other | 0.99 | 0.58 | 1.7 | 21.9 |
+| quality: seventh added | 0.92 | 0.27 | 3.4 | 17.6 |
+| key: parallel | 0.86 | 1.43 | 0.6 | 55.8 |
+| function: applied or not | 0.59 | 0.41 | 1.4 | 19.2 |
+| key: a tonicization where the analyst changes key | 0.51 | 0.14 | 3.7 | 25.1 |
+| root: other | 0.50 | 0.08 | 6.4 | 7.8 |
+| key: a change of key where the analyst tonicizes | 0.36 | 0.14 | 2.6 | 22.5 |
+| quality: seventh left out | 0.34 | 0.27 | 1.3 | 38.7 |
+| quality: other | 0.21 | 0.16 | 1.3 | 22.6 |
+| all | 21.87 | 9.30 | 2.4 | 19.3 |
+
+Counting each kind up to the rate at which the experts depart from each other in the same way, 8.7 points of the engine's 21.9 are within the experts' own rates and 13.1 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+
+<details>
+<summary>Departures by kind on the other sets</summary>
+
+On `agreement-tune`:
+
+| kind | engine | experts | ratio | shared |
+|---|---:|---:|---:|---:|
+| root: a third away | 4.16 | 1.27 | 3.3 | 14.1 |
+| root: a fifth away | 2.91 | 0.96 | 3.0 | 18.9 |
+| key: a fifth below | 2.70 | 0.75 | 3.6 | 11.6 |
+| inversion | 2.27 | 0.95 | 2.4 | 24.1 |
+| key: relative | 1.95 | 0.57 | 3.4 | 14.8 |
+| root: a step away | 1.35 | 0.17 | 8.1 | 9.7 |
+| key: a fifth above | 1.17 | 0.75 | 1.6 | 22.9 |
+| key: other | 1.00 | 0.58 | 1.7 | 23.4 |
+| quality: seventh added | 0.91 | 0.23 | 3.9 | 16.6 |
+| key: parallel | 0.79 | 1.47 | 0.5 | 63.2 |
+| function: applied or not | 0.61 | 0.39 | 1.6 | 14.2 |
+| key: a tonicization where the analyst changes key | 0.57 | 0.15 | 3.8 | 23.6 |
+| root: other | 0.40 | 0.04 | 10.3 | 8.3 |
+| quality: seventh left out | 0.30 | 0.23 | 1.3 | 41.4 |
+| key: a change of key where the analyst tonicizes | 0.28 | 0.15 | 1.9 | 29.4 |
+| quality: other | 0.20 | 0.18 | 1.1 | 27.7 |
+| all | 21.55 | 8.84 | 2.4 | 18.9 |
+
+Counting each kind up to the rate at which the experts depart from each other in the same way, 8.2 points of the engine's 21.6 are within the experts' own rates and 13.4 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+
+On `tune-early_choral` (Early choral):
+
+| kind | engine | experts | ratio | shared |
+|---|---:|---:|---:|---:|
+| key: relative | 4.09 | 0.18 | 22.6 | 2.7 |
+| root: a third away | 3.33 | 0.13 | 25.0 | 2.8 |
+| key: a fifth below | 2.13 | 0.28 | 7.5 | 5.1 |
+| key: a fifth above | 2.09 | 0.28 | 7.4 | 7.8 |
+| key: other | 1.53 | 0.13 | 11.5 | 1.6 |
+| root: a fifth away | 0.97 | 0.22 | 4.4 | 15.0 |
+| function: applied or not | 0.59 | 0.04 | 16.3 | 2.0 |
+| inversion | 0.58 | 0.07 | 8.0 | 20.8 |
+| quality: seventh left out | 0.43 | 0.13 | 3.2 | 21.1 |
+| quality: seventh added | 0.39 | 0.13 | 2.9 | 29.7 |
+| key: a tonicization where the analyst changes key | 0.37 | 0.06 | 6.2 | 27.4 |
+| root: a step away | 0.29 | 0.00 |  | 6.2 |
+| root: other | 0.27 | 0.01 | 22.5 | 0.0 |
+| key: a change of key where the analyst tonicizes | 0.27 | 0.06 | 4.4 | 25.0 |
+| quality: other | 0.14 | 0.16 | 0.9 | 45.8 |
+| key: parallel | 0.12 | 0.19 | 0.6 | 75.0 |
+| all | 17.58 | 2.09 | 8.4 | 7.5 |
+
+Counting each kind up to the rate at which the experts depart from each other in the same way, 2.0 points of the engine's 17.6 are within the experts' own rates and 15.6 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+
+On `tune-mps` (MPS):
+
+| kind | engine | experts | ratio | shared |
+|---|---:|---:|---:|---:|
+| root: a third away | 4.42 | 1.62 | 2.7 | 16.5 |
+| root: a fifth away | 3.50 | 1.18 | 3.0 | 19.2 |
+| key: a fifth below | 2.92 | 0.89 | 3.3 | 12.4 |
+| inversion | 2.78 | 1.22 | 2.3 | 24.4 |
+| root: a step away | 1.67 | 0.22 | 7.7 | 9.9 |
+| key: relative | 1.33 | 0.70 | 1.9 | 26.2 |
+| quality: seventh added | 1.04 | 0.27 | 3.9 | 15.8 |
+| key: parallel | 0.98 | 1.84 | 0.5 | 62.4 |
+| key: a fifth above | 0.93 | 0.89 | 1.0 | 33.1 |
+| key: other | 0.86 | 0.72 | 1.2 | 34.4 |
+| key: a tonicization where the analyst changes key | 0.64 | 0.18 | 3.6 | 22.5 |
+| function: applied or not | 0.62 | 0.50 | 1.2 | 17.5 |
+| root: other | 0.43 | 0.05 | 8.9 | 10.2 |
+| key: a change of key where the analyst tonicizes | 0.28 | 0.18 | 1.6 | 31.7 |
+| quality: seventh left out | 0.26 | 0.27 | 1.0 | 51.6 |
+| quality: other | 0.21 | 0.18 | 1.2 | 23.3 |
+| all | 22.87 | 10.88 | 2.1 | 21.5 |
+
+Counting each kind up to the rate at which the experts depart from each other in the same way, 10.0 points of the engine's 22.9 are within the experts' own rates and 12.9 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+
+On `tune-tavern` (TAVERN):
+
+| kind | engine | experts | ratio | shared |
+|---|---:|---:|---:|---:|
+| root: a fifth away | 6.49 | 0.98 | 6.6 | 8.9 |
+| root: a third away | 3.16 | 0.77 | 4.1 | 8.8 |
+| inversion | 2.63 | 1.07 | 2.5 | 21.6 |
+| function: applied or not | 1.86 | 1.93 | 1.0 | 19.5 |
+| root: a step away | 1.70 | 0.26 | 6.4 | 7.2 |
+| key: a fifth above | 1.69 | 0.00 |  | 28.3 |
+| key: a change of key where the analyst tonicizes | 1.42 | 0.00 |  | 15.2 |
+| key: parallel | 1.13 | 0.00 |  | 0.0 |
+| quality: seventh added | 1.12 | 0.45 | 2.5 | 19.5 |
+| key: other | 0.79 | 0.00 |  | 7.2 |
+| quality: seventh left out | 0.55 | 0.45 | 1.2 | 32.1 |
+| root: other | 0.36 | 0.09 | 4.0 | 8.4 |
+| key: a fifth below | 0.30 | 0.00 |  | 1.9 |
+| quality: other | 0.24 | 0.13 | 1.8 | 21.3 |
+| key: relative | 0.19 | 0.15 | 1.2 | 18.8 |
+| key: a tonicization where the analyst changes key | 0.03 | 0.00 |  | 0.0 |
+| all | 23.65 | 6.30 | 3.8 | 13.4 |
+
+Counting each kind up to the rate at which the experts depart from each other in the same way, 6.2 points of the engine's 23.7 are within the experts' own rates and 17.4 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+
+On `anet-test` (all of test):
+
+| kind | engine | experts | ratio | shared |
+|---|---:|---:|---:|---:|
+| root: a third away | 4.55 | 1.17 | 3.9 | 10.9 |
+| root: a fifth away | 4.54 | 0.74 | 6.2 | 5.1 |
+| inversion | 3.43 | 1.79 | 1.9 | 29.3 |
+| key: a fifth above | 1.82 | 0.60 | 3.0 | 13.5 |
+| root: a step away | 1.56 | 0.13 | 11.7 | 3.5 |
+| key: a fifth below | 1.15 | 0.60 | 1.9 | 15.6 |
+| key: a change of key where the analyst tonicizes | 1.10 | 0.05 | 21.9 | 4.9 |
+| quality: seventh added | 0.99 | 0.33 | 3.0 | 16.7 |
+| key: parallel | 0.96 | 0.73 | 1.3 | 24.8 |
+| root: other | 0.95 | 0.20 | 4.8 | 6.1 |
+| key: relative | 0.83 | 0.18 | 4.5 | 11.0 |
+| key: other | 0.82 | 0.35 | 2.3 | 10.2 |
+| function: applied or not | 0.80 | 0.37 | 2.1 | 20.9 |
+| quality: seventh left out | 0.56 | 0.33 | 1.7 | 30.0 |
+| quality: other | 0.31 | 0.10 | 3.1 | 1.3 |
+| key: a tonicization where the analyst changes key | 0.09 | 0.05 | 1.8 | 61.9 |
+| all | 24.43 | 7.74 | 3.2 | 13.5 |
+
+Counting each kind up to the rate at which the experts depart from each other in the same way, 7.7 points of the engine's 24.4 are within the experts' own rates and 16.7 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+
+</details>
+
 ## Where the errors are
 
 To show what to improve, `harmo diagnose` sorts every frame that the top reading gets wrong on `tune` and `agreement-tune` into exactly one kind of error:
@@ -1069,11 +1273,11 @@ The CPU seconds that the search took, summed over a set's pieces, with each part
 
 | set | pieces | search | chord layer | key layer | shared |
 |---|---:|---:|---:|---:|---:|
-| all of test | 60 | 17.6 | 3.1 (17.4%) | 13.8 (78.5%) | 0.7 (4.1%) |
-| all of tune | 975 | 118.8 | 20.8 (17.5%) | 93.2 (78.4%) | 4.9 (4.1%) |
-| agreement | 150 | 20.5 | 3.4 (16.7%) | 16.2 (79.2%) | 0.8 (4.1%) |
-| agreement-tune | 139 | 17.6 | 2.9 (16.7%) | 13.9 (79.2%) | 0.7 (4.1%) |
-| all | 1035 | 136.4 | 23.8 (17.5%) | 107.0 (78.4%) | 5.6 (4.1%) |
+| all of test | 60 | 39.0 | 7.0 (17.8%) | 30.4 (78.0%) | 1.6 (4.2%) |
+| all of tune | 975 | 261.8 | 46.2 (17.6%) | 204.6 (78.2%) | 11.0 (4.2%) |
+| agreement | 150 | 46.6 | 7.8 (16.8%) | 36.8 (79.0%) | 2.0 (4.2%) |
+| agreement-tune | 139 | 38.6 | 6.5 (16.9%) | 30.4 (78.8%) | 1.7 (4.4%) |
+| all | 1035 | 300.8 | 53.1 (17.7%) | 235.0 (78.1%) | 12.7 (4.2%) |
 
 </details>
 
@@ -1088,12 +1292,12 @@ After each slice the beam keeps at most the number of chord hypotheses given und
 
 | set | limit | full | full eq | key | chord | key offered | chord offered | full offered | chord hypotheses | search |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all of test | 40 | 56.3 | 69.5 | 83.5 | 67.3 | 70.4 (2.03) | 36.5 (3.03) | 30.9 (2.95) | 54.0 | 17.6 |
-| all of test | none | 56.4 | 69.6 | 83.2 | 67.4 | 72.7 (1.94) | 36.6 (3.18) | 30.9 (3.00) | 68.1 | 20.4 |
-| all of tune | 40 | 59.3 | 71.9 | 83.2 | 71.1 | 71.4 (1.98) | 32.3 (2.96) | 25.8 (2.86) | 53.4 | 118.8 |
-| all of tune | none | 59.3 | 71.9 | 83.2 | 71.1 | 71.2 (1.90) | 33.0 (3.12) | 25.9 (2.91) | 66.6 | 132.8 |
-| agreement-tune | 40 | 66.3 | 78.7 | 90.0 | 73.3 | 71.5 (2.06) | 31.3 (2.96) | 27.1 (2.88) | 54.1 | 17.6 |
-| agreement-tune | none | 66.4 | 78.7 | 90.1 | 73.3 | 71.4 (2.00) | 31.9 (3.09) | 27.2 (2.92) | 67.7 | 19.1 |
+| all of test | 40 | 56.3 | 69.5 | 83.5 | 67.3 | 70.4 (2.03) | 36.5 (3.03) | 30.9 (2.95) | 54.0 | 39.0 |
+| all of test | none | 56.4 | 69.6 | 83.2 | 67.4 | 72.7 (1.94) | 36.6 (3.18) | 30.9 (3.00) | 68.1 | 51.7 |
+| all of tune | 40 | 59.3 | 71.9 | 83.2 | 71.1 | 71.4 (1.98) | 32.3 (2.96) | 25.8 (2.86) | 53.4 | 261.8 |
+| all of tune | none | 59.3 | 71.9 | 83.2 | 71.1 | 71.2 (1.90) | 33.0 (3.12) | 25.9 (2.91) | 66.6 | 355.3 |
+| agreement-tune | 40 | 66.3 | 78.7 | 90.0 | 73.3 | 71.5 (2.06) | 31.3 (2.96) | 27.1 (2.88) | 54.1 | 38.6 |
+| agreement-tune | none | 66.4 | 78.7 | 90.1 | 73.3 | 71.4 (2.00) | 31.9 (3.09) | 27.2 (2.92) | 67.7 | 55.7 |
 
 </details>
 
@@ -1217,10 +1421,10 @@ The longest spans of each of the largest error kinds and disagreement classes. F
 
 The search settings are explained in [docs/search.md](docs/search.md#settings).
 
-- **Engine:** commit `62e2a31`, with weights from the defaults
-- **Generated:** 2026-12-08 10:54 UTC
+- **Engine:** commit `39438eb` plus uncommitted changes, with weights from the defaults
+- **Generated:** 2026-12-08 12:19 UTC
 - **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2.5, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5, full eq level-of-detail limit in quarter notes 1
-- **Runtime:** 26.7 s in all on 18 threads: 8.6 s for the benchmark, 8.3 s for the diagnosis and 9.6 s for the evaluations set beside the benchmark
+- **Runtime:** 64.7 s in all on 18 threads: 20.1 s for the benchmark, 19.6 s for the diagnosis and 24.5 s for the evaluations set beside the benchmark
 - **Pieces:** 1035 evaluated; left out because they could not be loaded: `piano-sonatas-mozart-wolfgang-amadeus-k311-2` (no main analysis)
 
 ## What this document leaves out

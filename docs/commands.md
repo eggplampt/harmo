@@ -120,9 +120,17 @@ An inversion names the same pitches as its root position, so the fit cannot tell
 
 `bench` also prints the surface split ([measures.md](measures.md#the-surface-split)) of each set: the share of labelled frames where the notes spell the main analyst's chord (clear) and where they do not (hard), with the top reading's root and chord accuracy in each. With `--compare`, the `surface split` lines give a 95% interval for the change in root and chord accuracy in each class, when the previous run recorded the split.
 
+For each set with two analyses, the `as a third analyst` lines give, under full and under full eq, how often the two analysts match each other, how often the top reading matches each of them, the gap between the two, how often it matches either, and how often all three match beside the rate expected if the three read independently. The `departures under full eq` line gives how often the engine and the analysts depart from an analyst's label, the share of the engine's departures that match the other analyst, and its departures beyond the analysts' own rates ([measures.md](measures.md#the-engine-as-a-third-analyst)).
+
 With `--compare`, the `stability` lines give, for each set, the figures of the stability check ([measures.md](measures.md#keeping-a-change)) with a 95% interval: the change in settled key changes per bar, beside the analysts' rate and the change in distance from it (negative when the rate moves toward the analysts'), the change in the share of frames open at the interpretive margin, in points, and the change in key now. They need a previous run that saved these counts for each piece, which runs from before round 20 lack.
 
 The full eq measure ([measures.md](measures.md#full-eq)) takes three options: `--timing-tolerance QUARTERS` (an eighth note, 0.5, by default), `--detail-limit QUARTERS`, the longest brief chord that level of detail credits (a quarter note, 1, by default), and `--without-equivalence NAME`, repeatable, which leaves out one of its equivalences by the name `bench` prints for it, such as `--without-equivalence bass --without-equivalence detail` for the measure as it stood before round 19. The same options apply to `diagnose` and `harmo results`.
+
+## review
+
+`harmo review --set agreement-tune --out DIR` writes a blind review sheet ([measures.md](measures.md#blind-review)) into `DIR`: `sheet.txt`, which holds instructions for the judge and the items, and `key.json`, which records each item's source, piece, place, the reading shown and each analyst's label there. The judge sees only the sheet. `--seed N` chooses the items (1 by default), and `--items N` scales the default 112 to about N. The sheet uses the engine's default rules unless `--weights` or `--params` is given, and takes the full eq options of `bench`.
+
+The judge answers with a JSON array of `{"id": 1, "verdict": "accept"}` objects. `harmo review --score DIR --verdicts FILE.json` prints, for each source, how many readings the judge accepted. With `--verdicts` given twice or more, it prints each judge's counts and on how many items the first two agree.
 
 ## Probes
 

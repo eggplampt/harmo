@@ -17,7 +17,7 @@ const INTRODUCTION: &str = "The figures above ask whether the engine gives the e
 - **Either** is how often the top reading is one that an expert gives for the piece. It is the share of the music where the reading is known to be acceptable, since an expert wrote it.
 ";
 
-const CHECK_INTRODUCTION: &str = "The target for the frames where two experts agree assumes that each analyst matches one ideal analysis independently of the others, and that two analysts agree only through it. With three readers, the engine being the third, that assumption makes two predictions that the data can contradict. The three pairwise rates give each reader's rate of matching the ideal, so the engine's rate where the experts agree should equal its rate so derived, and all three should agree at the product of their rates.
+const CHECK_INTRODUCTION: &str = "The target for the frames where two experts agree assumes that each analyst matches one ideal analysis independently of the others, and that two analysts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates.
 ";
 
 const DEPARTURES_INTRODUCTION: &str = "A **departure** is a frame where one reading differs from an expert's label beyond what full eq allows. Each departure is sorted by its kind as the errors are under [Where the errors are](#where-the-errors-are): by the key first, then the root, whether the chord is applied, the quality and the inversion. The kinds are named for what the departing reading does. Each frame is compared with each of its two experts, so the rates are percentages of twice the frames.
@@ -72,20 +72,14 @@ fn rates_table(shown: &[(&SetRecord, &PeerSummary)], measure: usize) -> String {
 }
 
 fn check_table(shown: &[(&SetRecord, &PeerSummary)]) -> String {
-    let header =
-        ["set", "measure", "engine where the experts agree", "predicted", "all three agree", "predicted"];
+    let header = ["set", "measure", "all three agree", "predicted"];
     let row = |set: &SetRecord, measure: &str, rates: &PeerRates| {
-        let mut cells = vec![set_title(&set.name), measure.to_string()];
-        cells.extend(
-            [
-                rates.engine_where_analysts_agree(),
-                rates.engine_if_independent(),
-                rates.all,
-                rates.all_if_independent(),
-            ]
-            .map(percent),
-        );
-        cells
+        vec![
+            set_title(&set.name),
+            measure.to_string(),
+            percent(rates.all),
+            percent(rates.all_if_independent()),
+        ]
     };
     let rows: Vec<Vec<String>> = shown
         .iter()

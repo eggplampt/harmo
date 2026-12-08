@@ -175,20 +175,6 @@ impl PeerRates {
     pub fn all_if_independent(&self) -> f64 {
         (self.analysts * self.engine_first * self.engine_second).sqrt()
     }
-
-    /// Returns the engine's rate of matching the ideal analysis under the same assumption.
-    pub fn engine_if_independent(&self) -> f64 {
-        if self.analysts <= 0.0 {
-            0.0
-        } else {
-            (self.engine_first * self.engine_second / self.analysts).sqrt()
-        }
-    }
-
-    /// Returns how often the engine matches the analysts where they match each other.
-    pub fn engine_where_analysts_agree(&self) -> f64 {
-        if self.analysts <= 0.0 { 0.0 } else { self.all / self.analysts }
-    }
 }
 
 /// One kind of departure under full eq, as shares of the comparisons of a reading with an analyst.
