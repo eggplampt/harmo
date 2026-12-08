@@ -55,8 +55,9 @@ SOURCES = {
 }
 # Machine-generated analyses are not ground truth.
 EXCLUDED_ANALYSES = {"analysis_automatic.rntxt"}
-# Spans of ground truth that are known to be wrong, by piece and analyst: the first and last excluded
-# measures (None for the end of the piece) and why. The bench skips their frames.
+# Spans of ground truth that are known to be wrong or missing, by piece and analyst: the first and last excluded
+# measures (None for the end of the piece) and why, or a list of such spans. A measure given as text with a suffix,
+# such as "116b", excludes only the bars of that ending. The bench skips their frames.
 EXCLUDED_SPANS = {
     ("quartets-beethoven-ludwig-van-op059-no3-1", "main"): (
         175,
@@ -78,6 +79,14 @@ EXCLUDED_SPANS = {
         44,
         "The local key stays F minor through the F-major Allegro.",
     ),
+    # The second ending (mm. 114b-121b) labels only V65, I6 and viio6, leaving out the chords the first ending
+    # labels on the upbeat of m116 and in mm. 120-121, which also sound here. Without them the held labels name
+    # chords that do not sound: V65 over the ii6 of m116b and the downbeat of m117b, whose I6 enters on the
+    # upbeat, and viio6 over the viio6/IV and ii6 of mm. 120b-121b.
+    ("quartets-beethoven-ludwig-van-op018-no3-4", "main"): [
+        ("116b", "117b", "The second ending leaves out the ii6 that sounds from the upbeat of m116b."),
+        ("120b", "121b", "The second ending leaves out the chords of mm. 120b-121b."),
+    ],
 }
 # Analyses whose measure numbers disagree with their score from some measure on, by piece and analyst:
 # the first measure to move and how many bars to add, applied in order.
@@ -151,15 +160,13 @@ KEY_CORRECTIONS = {
     # descending sixths enters on the upbeat (b2.33) and is held over the next downbeat: G3-B3-E4 sounds on the
     # downbeats of m117 and F#3-A3-D4 on that of m118, so I6 and viio6 belong on the upbeats, as the analysis
     # places ii6 in m116 (mm. 117-118 0.17 and 0.25 -> 0.67). The second ending leaves out m116's ii6 and the
-    # labels of mm. 120-121, which continue the sequence that the analysis labels from m122: A-C-F# over A
-    # (viio6/IV) and G-B-E over G (ii6). m149 b2 and m150 sound C-E-G over E, VI6 of E minor, not bIII6
-    # (G-flat-B-flat-D-flat; 0.00 -> 0.88).
+    # labels of mm. 120-121; those bars are excluded (EXCLUDED_SPANS) rather than labelled from the first ending.
+    # m149 b2 and m150 sound C-E-G over E, VI6 of E minor, not bIII6 (G-flat-B-flat-D-flat; 0.00 -> 0.88).
     ("quartets-beethoven-ludwig-van-op018-no3-4", "main"): [
         ("m117a I6", "m117a b2.33 I6"),
         ("m118a viio6", "m118a b2.33 viio6"),
-        ("m114b V65", "m114b V65\nm116b b2.33 ii6"),
         ("m117b I6", "m117b b2.33 I6"),
-        ("m118b viio6", "m118b b2.33 viio6\nm120b viio6/IV\nm121b ii6"),
+        ("m118b viio6", "m118b b2.33 viio6"),
         ("m149 i b2 bIII6", "m149 i b2 VI6"),
     ],
     # The pivot at m10 writes "d:" for D major: the chorale is in D, and mm. 11-16 use I, IV and vi of D
@@ -2002,14 +2009,24 @@ def shift_measures(harmonies, shifts):
                 harmony["measure"] += bars
 
 
-def exclude_span(harmonies, span):
-    if span is None:
+def exclude_span(harmonies, spans):
+    """Marks the harmonies in the excluded spans, given as one span or a list of them."""
+    if spans is None:
         return
-    first_measure, last_measure, reason = span
-    last_measure = float("inf") if last_measure is None else last_measure
-    for harmony in harmonies:
-        if first_measure <= harmony["measure"] <= last_measure:
-            harmony["excluded"] = reason
+    for first_measure, last_measure, reason in spans if isinstance(spans, list) else [spans]:
+        (first, suffix), (last, _) = span_measure(first_measure), span_measure(last_measure)
+        last = float("inf") if last is None else last
+        for harmony in harmonies:
+            if first <= harmony["measure"] <= last and suffix in ("", harmony["measure_suffix"]):
+                harmony["excluded"] = reason
+
+
+def span_measure(measure):
+    """Returns a span's measure number and ending suffix: 116 and "" for 116, 116 and "b" for "116b"."""
+    if not isinstance(measure, str):
+        return measure, ""
+    number, suffix = re.fullmatch(r"(\d+)([a-z]?)", measure).groups()
+    return int(number), suffix
 
 
 def write_if_changed(path, text):
