@@ -5,8 +5,11 @@
 //! Runs of labels that fit markedly better when moved by a bar or a beat,
 //! or when read in another key, point to misnumbered measures or a wrong key in the analysis.
 //! Runs of labels whose chords all belong to the parallel mode point to a change of mode left out.
+//! Runs of labels whose figured bass never sounds lowest point to a wrong inversion.
 
+pub mod bass_line;
 pub mod candidates;
+pub mod inversion;
 pub mod mode;
 pub mod piece;
 pub mod rekey;

@@ -374,6 +374,68 @@ for _analyst in ("main", "B"):
     KEY_CORRECTIONS[("variations-and-grounds-beethoven-ludwig-van-woo-71", _analyst)].append(
         ("m146 V65 b1.5 i b2 ii6", "m146 V65 b1.5 i b2 iio6")
     )
+# Inversions that every part contradicts, found with the inversion check of `harmo labelfit`.
+INVERSION_CORRECTIONS = {
+    # The cello holds G2 under E-G-B-flat-D-flat (B-flat is in the second violin): viio65, not viio43.
+    ("quartets-beethoven-ludwig-van-op135-4", "main"): [("m6 #viio43", "m6 #viio65")],
+    # The cello holds F#2 under D#-F#-A-C (D# is in the second violin): viio65/V, not root position.
+    ("quartets-beethoven-ludwig-van-op131-4", "main"): [("m191 viio7/V", "m191 viio65/V")],
+    # The cello descends F-E-flat-D-flat-C under parallel sixth chords, then plays B-flat under E-flat-G-B-flat,
+    # D-flat under B-flat-D-flat-F and D under B-flat-D-F-A-flat.
+    ("quartets-haydn-franz-joseph-op20-no5-1", "main"): [
+        ("m22 IV b3 iii", "m22 IV6 b3 iii6"),
+        ("m23 ii b3 I", "m23 ii6 b3 I6"),
+        ("m24 V b2 I b3 ii b4 V7/V", "m24 V64 b2 I b3 ii6 b4 V65/V"),
+    ],
+}
+# The Op. 20 analyses write German sixths as "Ger7", whose figures put the raised fourth degree in the bass.
+# In each label below, the lowered sixth degree is the cello's lowest note throughout and no part sounds the
+# raised fourth below it, so the chord is Ger65.
+GER65_CORRECTIONS = {
+    ("quartets-haydn-franz-joseph-op20-no1-3", "main"): [
+        ("m27 Ger7/V", "m27 Ger65/V"),
+        ("m53 IV b2 I6 b3 Ger7/V", "m53 IV b2 I6 b3 Ger65/V"),
+        ("m55 V b2 V6/V b3 Ger7/vi", "m55 V b2 V6/V b3 Ger65/vi"),
+        ("m85 Ger7", "m85 Ger65"),
+    ],
+    ("quartets-haydn-franz-joseph-op20-no2-1", "main"): [
+        ("m42 Ger7/i", "m42 Ger65/i"),
+        ("m101 Ger7/i", "m101 Ger65/i"),
+    ],
+    ("quartets-haydn-franz-joseph-op20-no2-4", "main"): [("m107 Ger7", "m107 Ger65")],
+    ("quartets-haydn-franz-joseph-op20-no3-1", "main"): [("m225 Ger7 b2 viio7/V", "m225 Ger65 b2 viio7/V")],
+    ("quartets-haydn-franz-joseph-op20-no3-3", "main"): [("m63 Ger7", "m63 Ger65")],
+    ("quartets-haydn-franz-joseph-op20-no4-1", "main"): [
+        ("m39 Ger7", "m39 Ger65"),
+        ("m172 Ger7", "m172 Ger65"),
+    ],
+    ("quartets-haydn-franz-joseph-op20-no4-2", "main"): [
+        ("m11 b1.5 Ger7", "m11 b1.5 Ger65"),
+        ("m16 Ger7", "m16 Ger65"),
+        ("m29 VI b2 Ger7", "m29 VI b2 Ger65"),
+        ("m70 Ger7", "m70 Ger65"),
+        ("m83 b1.5 Ger7", "m83 b1.5 Ger65"),
+        ("m88 Ger7", "m88 Ger65"),
+    ],
+    ("quartets-haydn-franz-joseph-op20-no4-4", "main"): [
+        ("m26 b4 Ger7", "m26 b4 Ger65"),
+        ("m28 V b4 Ger7", "m28 V b4 Ger65"),
+        ("m29 V b4 Ger7", "m29 V b4 Ger65"),
+        ("m103 b4 Ger7", "m103 b4 Ger65"),
+    ],
+    ("quartets-haydn-franz-joseph-op20-no5-1", "main"): [
+        ("m9 Ger7", "m9 Ger65"),
+        ("m11 V b3 i b4 Ger7", "m11 V b3 i b4 Ger65"),
+        ("m81 f: i b3 Ger7", "m81 f: i b3 Ger65"),
+        ("m149 f: Ger7", "m149 f: Ger65"),
+    ],
+    ("quartets-haydn-franz-joseph-op20-no5-2", "main"): [("m32 i6 b2 i b3 Ger7", "m32 i6 b2 i b3 Ger65")],
+    ("quartets-haydn-franz-joseph-op20-no6-1", "main"): [("m68 Ger7", "m68 Ger65")],
+    ("quartets-haydn-franz-joseph-op20-no6-2", "main"): [("m74 Ger7", "m74 Ger65")],
+}
+for _table in (INVERSION_CORRECTIONS, GER65_CORRECTIONS):
+    for _key, _corrections in _table.items():
+        KEY_CORRECTIONS.setdefault(_key, []).extend(_corrections)
 ANET_SPLIT_MODULES = ["wir", "abc_dcml", "mps", "wirwtc"]
 ANET_SPLITS = ["training", "validation", "test"]
 # A minor triad or seventh chord on the seventh degree: "vii" without a diminished sign or an accidental.

@@ -1,6 +1,7 @@
 //! Summarizes label fits by set, piece, key span and measure, and prints the candidates for correction.
 
 use super::candidates::{Alteration, Candidate, altered_fit};
+use super::inversion::{InversionRun, PITCH_CLASS_NAMES};
 use super::mode::ModeRun;
 use super::piece::{GroupFit, PieceFit, group_fits};
 use super::sounding::Fit;
@@ -34,6 +35,7 @@ pub struct LabelFitReport {
     pub pieces: Vec<PieceSummary>,
     pub candidates: Vec<Candidate>,
     pub mode_runs: Vec<ModeRun>,
+    pub inversion_runs: Vec<InversionRun>,
 }
 
 pub fn summarize_piece(piece: &PieceFit) -> PieceSummary {
@@ -94,6 +96,36 @@ pub fn print_report(report: &LabelFitReport, top: usize) {
     for run in report.mode_runs.iter().take(top) {
         print_mode_run(run);
     }
+    let frames: f64 = report.inversion_runs.iter().map(|r| r.frames).sum();
+    println!(
+        "\nruns whose figured bass never sounds lowest, ranked by frames ({} runs, {frames:.0} frames)",
+        report.inversion_runs.len()
+    );
+    println!(
+        "{:>6} {:>6} {:>13}  piece (analyst): figure, bass named / lowest at onset / chord tones lowest",
+        "frames", "labels", "measures"
+    );
+    for run in report.inversion_runs.iter().take(top) {
+        print_inversion_run(run);
+    }
+}
+
+fn print_inversion_run(run: &InversionRun) {
+    let measures = format!("m{}-{}", run.first_measure, run.last_measure);
+    let describe = |l: &super::inversion::MisplacedBass| {
+        let onset = l.onset_lowest.as_deref().unwrap_or("rest");
+        format!("{} {}/{onset}/{}", l.figure, l.bass, l.lowest_chord_tones.join(","))
+    };
+    let labels: Vec<String> = run.labels.iter().take(4).map(describe).collect();
+    let more = if run.labels.len() > 4 { " ..." } else { "" };
+    println!(
+        "{:>6.0} {:>6} {measures:>13}  {} ({}): {}{more}",
+        run.frames,
+        run.labels.len(),
+        run.piece,
+        run.analyst,
+        labels.join(", ")
+    );
 }
 
 fn print_mode_run(run: &ModeRun) {
@@ -164,7 +196,8 @@ pub fn print_piece_detail(piece: &PieceFit) {
 }
 
 /// Prints each label from measure `first` to `last` of the analysis, with its chord tones,
-/// its fit and the pitch classes that sound while it is in force, longest first.
+/// its fit, the pitch classes that sound while it is in force, longest first,
+/// and those that sound lowest over all parts and in the bottom part.
 pub fn print_labels(piece: &PieceFit, first: i64, last: i64) {
     println!("\n{} ({}): labels in m{first}-{last}", piece.id, piece.analyst);
     for span in piece.spans.iter().filter(|s| (first..=last).contains(&s.measure)) {
@@ -177,20 +210,28 @@ pub fn print_labels(piece: &PieceFit, first: i64, last: i64) {
             .iter()
             .map(|pc| format!("{}{:.0}", PITCH_CLASS_NAMES[*pc], 100.0 * durations[*pc] / total))
             .collect();
+        let line = &piece.bass_line;
+        let lowest =
+            [&line.all_parts, &line.bottom_part].map(|l| class_names(l.classes(span.start, span.end)));
         println!(
-            "  m{:<6} {:>8.2} {:>6} {:>4}: {:<10} {:<14} | {}",
+            "  m{:<6} {:>8.2} {:>6} {:>4}: {:<10} {:<14} | {} | lowest {}, bottom part {}",
             span.measure_name(),
             span.start,
             percent(span.fit.share()),
             span.label.key.name(),
             span.label.figure(),
             chord.join(" "),
-            sounding.join(" ")
+            sounding.join(" "),
+            lowest[0],
+            lowest[1]
         );
     }
 }
 
-const PITCH_CLASS_NAMES: [&str; 12] = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+fn class_names(set: super::sounding::PitchClassSet) -> String {
+    let names: Vec<&str> = (0..12).filter(|pc| set & 1 << pc != 0).map(|pc| PITCH_CLASS_NAMES[pc]).collect();
+    if names.is_empty() { "-".into() } else { names.join(",") }
+}
 
 fn percent(share: Option<f64>) -> String {
     share.map_or("-".to_string(), |s| format!("{:.1}", 100.0 * s))
