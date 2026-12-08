@@ -19,12 +19,19 @@ fn segment(start: u32, root: &str, quality: Quality, bass: &str) -> KeySegment {
     KeySegment { heard, function: Function::diatonic(Key::new(tpc("C"), Mode::Major)) }
 }
 
-/// One slice per level, in successive measures, whose highest note is `soprano`.
+/// One slice per level, in successive measures, whose highest note is `soprano` over a lower note.
 fn slices(levels: &[u8], soprano: &str) -> Vec<Slice> {
+    let note = |name: &str, midi: i32, level: u8| SliceNote {
+        tpc: tpc(name),
+        midi,
+        attacked: true,
+        part: 0,
+        onset_level: level,
+    };
     let slice = |(index, level): (usize, &u8)| Slice {
         start: index as f64,
         duration: 1.0,
-        notes: vec![SliceNote { tpc: tpc(soprano), midi: 72, attacked: true, part: 0, onset_level: *level }],
+        notes: vec![note("C", 48, *level), note(soprano, 72, *level)],
         measure: index,
         metric_level: *level,
         phrase: 0,

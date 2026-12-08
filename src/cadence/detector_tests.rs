@@ -1,4 +1,5 @@
 use super::*;
+use crate::cadence::rules::HALF_ARRIVAL;
 use crate::cadence::trace::Finding;
 use crate::engine::bass::Bass;
 use crate::engine::model::{ChordSegment, Function};
@@ -23,12 +24,19 @@ fn segment(start: u32, root: &str, quality: Quality, bass: &str) -> KeySegment {
     KeySegment { heard, function: Function::diatonic(c_major()) }
 }
 
-/// One slice per segment, at the given metric levels, whose highest note is `soprano`.
+/// One slice per segment, at the given metric levels, whose highest note is `soprano` over a lower note.
 fn slices(levels: &[u8], soprano: &str) -> Vec<Slice> {
+    let note = |name: &str, midi: i32, level: u8| SliceNote {
+        tpc: tpc(name),
+        midi,
+        attacked: true,
+        part: 0,
+        onset_level: level,
+    };
     let slice = |(index, level): (usize, &u8)| Slice {
         start: index as f64,
         duration: 1.0,
-        notes: vec![SliceNote { tpc: tpc(soprano), midi: 72, attacked: true, part: 0, onset_level: *level }],
+        notes: vec![note("C", 48, *level), note(soprano, 72, *level)],
         measure: 0,
         metric_level: *level,
         phrase: 0,
@@ -97,6 +105,38 @@ fn a_dominant_triad_that_has_not_resolved_is_a_half_cadence() {
     assert_eq!(detect_at(&segments, 1, &[2, 4], "D"), Some(CadenceKind::Half));
 }
 
+/// The slices of `slices`, with the dominant's slice (the second) sounding only the given notes.
+fn with_dominant_sounding(levels: &[u8], notes: &[(&str, i32)]) -> Vec<Slice> {
+    let mut found = slices(levels, "D");
+    found[1].notes = notes
+        .iter()
+        .map(|&(name, midi)| SliceNote {
+            tpc: tpc(name),
+            midi,
+            attacked: true,
+            part: 0,
+            onset_level: levels[1],
+        })
+        .collect();
+    found
+}
+
+#[test]
+fn a_dominant_heard_as_a_single_voice_is_no_half_cadence() {
+    let segments = [ii6(), segment(1, "G", Quality::Major, "G")];
+    let slices = with_dominant_sounding(&[2, 4], &[("G", 67)]);
+    let finding = judge(&Moment { segments: &segments, index: 1, slices: &slices }).unwrap_err();
+    assert_eq!(finding.rule, HALF_ARRIVAL.id);
+}
+
+#[test]
+fn a_dominant_doubled_in_octaves_may_be_a_half_cadence() {
+    let segments = [ii6(), segment(1, "G", Quality::Major, "G")];
+    let slices = with_dominant_sounding(&[2, 4], &[("G", 55), ("G", 67)]);
+    let kind = detect(&Moment { segments: &segments, index: 1, slices: &slices }).map(|j| j.kind);
+    assert_eq!(kind, Some(CadenceKind::Half));
+}
+
 #[test]
 fn a_dominant_that_resolves_within_the_lag_is_no_half_cadence() {
     let segments = [ii6(), segment(1, "G", Quality::Major, "G"), segment(2, "C", Quality::Major, "C")];
@@ -134,7 +174,7 @@ fn a_melodic_appoggiatura_over_the_tonic_is_judged_by_its_resolution() {
         },
     ];
     let mut levels = slices(&[2, 2, 4, 2], "D");
-    levels[3].notes[0].tpc = tpc("C");
+    levels[3].notes[1].tpc = tpc("C");
     let judgment = detect(&Moment { segments: &segments, index: 2, slices: &levels }).unwrap();
     assert_eq!(judgment.kind, CadenceKind::Pac);
 }
@@ -203,7 +243,7 @@ fn suspensions_that_have_not_resolved_within_the_lag_make_no_cadence() {
 #[test]
 fn a_suspended_arrival_is_perfect_by_the_pitch_its_suspensions_resolve_to() {
     let mut levels = slices(&[2, 2, 4, 2], "D");
-    levels[3].notes[0].tpc = tpc("E");
+    levels[3].notes[1].tpc = tpc("E");
     let judgment = detect(&Moment { segments: &suspended(), index: 2, slices: &levels }).unwrap();
     assert_eq!(judgment.kind, CadenceKind::Iac);
 }
