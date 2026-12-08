@@ -7,9 +7,11 @@ use super::cadence_match::match_pairs;
 use super::runner::{BenchPiece, EvalConfig};
 use crate::cadence::judgment::{Judgment, Role};
 use crate::cadence::reader::{cadences_now, judgments_top};
+use crate::cadence::trace::describe;
 use crate::cadence::{Cadence, CadenceKind};
 use crate::diagnose::line_texture::{LineTexture, find_line_stretches};
 use crate::engine::model::KeySegment;
+use crate::engine::path::best_segments;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::analyze;
 use crate::phrase::reader::{Music, ending_slices};
@@ -44,6 +46,11 @@ pub struct LoneSite {
     /// For a phrase ending in music of one pitch class, whether another part continues the line before the
     /// melody's next note, within two quarter notes.
     pub line_continues: Option<bool>,
+    /// For a phrase ending, whether it is the melody's last note before a fermata ends. For a `fermata` site,
+    /// always true; its `matched` says whether a phrase label lies at it.
+    pub fermata: Option<bool>,
+    /// For a `fermata` site, the top reading's chord under the fermata.
+    pub chord: Option<String>,
 }
 
 /// Returns the sites of every piece.
@@ -70,6 +77,8 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
         texture: textures[slice].map(LineTexture::name),
         line_continues: None,
         single_voice: None,
+        fermata: None,
+        chord: None,
     };
     let labels = piece.cadence_labels.as_ref().map(|l| l.labels.as_slice());
     let top = judgments_top(&analysis, slices, config.offer_lag);
@@ -95,25 +104,41 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
         });
     }
     let music = Music { slices, melody: &piece.melody };
+    let fermatas = fermata_slices(slices, &piece.melody);
+    let top_segments: Vec<KeySegment> =
+        best_segments(&analysis, slices).iter().map(|s| analysis.layers.segment(s.hypothesis)).collect();
+    let phrase_labels: Option<Vec<CadenceLabel>> = piece
+        .phrase_ends
+        .as_ref()
+        .map(|ends| ends.iter().map(|&time| CadenceLabel { time, kind: None, key: None }).collect());
+    let fermata_times: Vec<f64> = fermatas.iter().map(|&s| slices[s].start).collect();
+    for (&slice, matched) in fermatas.iter().zip(matches(phrase_labels.as_deref(), &fermata_times)) {
+        let chord = top_segments.iter().rev().find(|s| s.heard.start as usize <= slice).map(describe);
+        sites.push(LoneSite { fermata: Some(true), chord, ..site("fermata", "score", slice, matched) });
+    }
     let top_cadences: Vec<Cadence> = top.iter().map(Judgment::cadence).collect();
     for (reading, cadences, is_top) in [("top", &top_cadences, true), ("now", &now, false)] {
         let endings = ending_slices(&music, cadences, Evidence::ALL, is_top);
         let times: Vec<f64> = endings.iter().map(|&s| slices[s].start).collect();
-        let phrase_labels: Option<Vec<CadenceLabel>> = piece
-            .phrase_ends
-            .as_ref()
-            .map(|ends| ends.iter().map(|&time| CadenceLabel { time, kind: None, key: None }).collect());
         let matched = matches(phrase_labels.as_deref(), &times);
         for (&slice, matched) in endings.iter().zip(matched) {
             let kind = cadences.iter().find(|c| c.slice == slice).map(|c| c.kind);
             sites.push(LoneSite {
                 kind: kind.map(|k: CadenceKind| k.abbreviation().into()),
                 line_continues: Some(line_continues(slices, &piece.melody, slice)),
+                fermata: Some(fermatas.contains(&slice)),
                 ..site("phrase", reading, slice, matched)
             });
         }
     }
     sites
+}
+
+/// Returns the slices on which the melody's last note before each fermata ends begins, as the phrase
+/// reader marks them.
+fn fermata_slices(slices: &[Slice], melody: &[crate::phrase::melody::MelodyNote]) -> Vec<usize> {
+    let found = crate::phrase::candidates::candidates(slices, melody, &[]);
+    found.iter().filter(|c| c.fermata_end.is_some()).map(|c| c.slice).collect()
 }
 
 fn matches(labels: Option<&[CadenceLabel]>, times: &[f64]) -> Vec<Option<bool>> {

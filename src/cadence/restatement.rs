@@ -89,7 +89,7 @@ fn earlier_starts(slices: &[Slice], at: usize) -> impl Iterator<Item = f64> + '_
 }
 
 /// Returns when the first slice of a measure begins.
-fn measure_start(slices: &[Slice], measure: usize) -> Option<f64> {
+pub(super) fn measure_start(slices: &[Slice], measure: usize) -> Option<f64> {
     let first = slices.get(slices.partition_point(|s| s.measure < measure))?;
     (first.measure == measure).then_some(first.start)
 }

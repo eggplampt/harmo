@@ -1,8 +1,9 @@
 //! The trace of a cadence: the `cadence.*` rules that decided it, each with what it found.
 
 use super::CadenceKind;
-use super::chords::{STRONG_BEAT, closing_soprano, is_perfect, level};
+use super::chords::{closing_soprano, is_perfect};
 use super::judgment::{Judgment, Role};
+use super::meter::{ArrivalMeter, STRONG_BEAT, authentic_meter, level};
 use super::rules::{
     APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, DECEPTIVE_ARRIVAL,
     GOAL_OF_PASSAGE, HALF_ARRIVAL, MELODIC_CLOSURE, PROLONGED_TONIC, RESTATED_BEGINNING, SUSPENDED_ARRIVAL,
@@ -66,9 +67,22 @@ pub fn trace(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
         findings.push(finding(AUTHENTIC_ARRIVAL.id, describe(arrival)));
         findings.push(finding(MELODIC_CLOSURE.id, melodic_closure(judgment, slices)));
     }
+    findings.push(finding(ARRIVAL_METER.id, arrival_meter(slices, arrival, dominant)));
     findings
-        .push(finding(ARRIVAL_METER.id, meter(slices, (arrival, "the arrival"), (dominant, "the dominant"))));
-    findings
+}
+
+/// Describes why the meter allows an authentic or deceptive cadence's arrival after its dominant.
+fn arrival_meter(slices: &[Slice], arrival: &KeySegment, dominant: &KeySegment) -> String {
+    match authentic_meter(slices, arrival, dominant) {
+        Some(ArrivalMeter::HeldDominant) => {
+            "the arrival comes after a strong beat over which the dominant holds, and belongs to that beat"
+                .into()
+        }
+        Some(ArrivalMeter::Fermata) => {
+            "the arrival is under a fermata, which takes it out of the meter".into()
+        }
+        _ => meter(slices, (arrival, "the arrival"), (dominant, "the dominant")),
+    }
 }
 
 /// Describes the chord from which the dominant (or its six-four) is approached.

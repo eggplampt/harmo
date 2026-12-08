@@ -9,6 +9,7 @@ pub mod detector;
 mod half;
 pub mod hearing;
 pub mod judgment;
+mod meter;
 pub mod reader;
 mod restatement;
 pub mod rules;

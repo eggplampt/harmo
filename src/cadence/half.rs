@@ -2,11 +2,11 @@
 
 use super::CadenceKind;
 use super::chords::{
-    cadential_dominant_key, dominant, is_authentic_meter, is_cadential_six_four, is_root_triad,
-    is_single_voice, is_strong_arrival, submediant,
+    cadential_dominant_key, dominant, is_cadential_six_four, is_root_triad, is_single_voice, submediant,
 };
 use super::detector::Moment;
 use super::judgment::{CadenceChord, Judgment, Role};
+use super::meter::{authentic_meter, is_strong_arrival};
 use super::restatement::begins_restatement;
 use super::rules::{ARRIVAL_METER, HALF_ARRIVAL, STANDING_ON_DOMINANT};
 use super::standing::stands_on_dominant;
@@ -135,7 +135,7 @@ fn continuation<'a>(
         let chord = segment.heard.chord;
         let is_tonic = is_root_triad(segment, key.tonic);
         let resolves = is_tonic || is_root_triad(segment, submediant(key));
-        if resolves && (is_neighbor || is_authentic_meter(slices, segment, dominant_segment)) {
+        if resolves && (is_neighbor || authentic_meter(slices, segment, dominant_segment).is_some()) {
             if !(is_tonic && begins_restatement(moment, segment.heard.start as usize)) {
                 return Err(format!(
                     "resolves to {} within what is heard, so it is penultimate",

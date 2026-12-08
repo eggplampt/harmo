@@ -3,7 +3,9 @@
 use super::Finding;
 use super::division::Phrasing;
 use super::rules::{CADENCE, FERMATA, GAP, LENGTH, PARALLELISM, PIECE_END};
-use super::score::{PIECE_END as PIECE_END_SCORE, cadence_score, gap_score, length_score, parallelism_score};
+use super::score::{
+    PIECE_END as PIECE_END_SCORE, cadence_score, fermata_score, gap_score, length_score, parallelism_score,
+};
 
 /// Returns the findings for the phrase that ends at candidate `to`, begun after `from`,
 /// whose previous phrase ended at `before`.
@@ -29,7 +31,9 @@ fn ending_findings(phrasing: &Phrasing, to: usize) -> Vec<Finding> {
         found.push(Finding { rule: CADENCE.id, found: text, score });
     }
     if evidence.fermatas && candidate.fermata_end.is_some() {
-        found.push(Finding { rule: FERMATA.id, found: "fermata".into(), score: weights.fermata });
+        let score = fermata_score(candidate, evidence, weights);
+        let text = if score == 0.0 { "fermata over a chord inside a cadenza" } else { "fermata" };
+        found.push(Finding { rule: FERMATA.id, found: text.into(), score });
     }
     if evidence.gaps {
         let text = match candidate.gap {
