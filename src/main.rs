@@ -44,7 +44,7 @@ const USAGE: &str = "usage:
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
-  harmo probe-spoils [--set NAME]... [--final]
+  harmo probe-spoils [--set NAME]... [--final | --blame]
   harmo review [--set NAME]... --out DIR [--seed N] [--items N]
   harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
@@ -413,6 +413,12 @@ fn probe_spoils(args: &Args) -> Result<(), String> {
     let sets = expand_sets(&args.values("set"), &["tune"]);
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let pieces = load(args, &sets)?;
+    if args.has("blame") {
+        for stretch in harmo::diagnose::blame_probe::probe(&pieces, &rules, &eval_config(args)?) {
+            println!("{}", serde_json::to_string(&stretch).map_err(|e| e.to_string())?);
+        }
+        return Ok(());
+    }
     if args.has("final") {
         for switch in harmo::diagnose::spoil_final::probe(&pieces, &rules, &eval_config(args)?) {
             println!("{}", serde_json::to_string(&switch).map_err(|e| e.to_string())?);
