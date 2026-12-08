@@ -19,6 +19,7 @@ pub mod key_dependence;
 pub mod key_onset;
 pub mod key_relation;
 pub mod key_survival;
+pub mod label_runs_probe;
 pub mod layer_producibility;
 pub mod layer_rank;
 pub mod missed_chord;

@@ -39,6 +39,7 @@ const USAGE: &str = "usage:
   harmo probe-practice [--set NAME]...
   harmo probe-splice [--set NAME]... [--json]
   harmo probe-dominant [--set NAME]...
+  harmo probe-runs [--set NAME]...
   harmo review [--set NAME]... --out DIR [--seed N] [--items N]
   harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
@@ -91,6 +92,7 @@ fn main() {
         Some("probe-succession") => probe_succession(&args),
         Some("probe-splice") => probe_splice(&args),
         Some("probe-dominant") => probe_dominant(&args),
+        Some("probe-runs") => probe_runs(&args),
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
         Some("inspect") => load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w)),
@@ -303,6 +305,17 @@ fn probe_dominant(args: &Args) -> Result<(), String> {
         return Ok(());
     }
     for record in harmo::diagnose::dominant_probe::probe(&pieces, &rules, &config) {
+        println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
+    }
+    Ok(())
+}
+
+fn probe_runs(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    for record in harmo::diagnose::label_runs_probe::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
     }
     Ok(())
