@@ -1,6 +1,6 @@
 import type { AnalysisDocument, Cadence, CadencePlace, HeldCadence } from "../analysisDocument";
 import { cadencesHeldAt, finalCadenceOf, givenUpAfter } from "../listening/heldCadences";
-import { cadenceKindWords, cadenceWords } from "../wording/readingWords";
+import { cadenceNameWords, cadenceWords } from "../wording/readingWords";
 import { chordEndAt } from "./chordEndAt";
 import type { Heard } from "./heard";
 import { type Lane, type LaneBox, packRows } from "./lane";
@@ -28,7 +28,7 @@ function finalBoxes(document: AnalysisDocument): LaneBox[] {
     ...looseBox(document, cadence),
     label: `(${cadenceWords(cadence)})`,
     longLabel: `${cadenceWords(cadence)} heard then, revised`,
-    hint: `${cadenceWords(cadence)} at ${placeLabel(cadence)}: heard as a cadence at the time, revised later`,
+    hint: `${cadenceNameWords(cadence)} at ${placeLabel(cadence)}: heard as a cadence at the time, revised later.`,
     ghost: true,
   }));
   return [...kept, ...givenUp];
@@ -39,7 +39,7 @@ function heardBoxes(document: AnalysisDocument, heard: NonNullable<Heard>): Lane
   return cadencesHeldAt(document, heard.slice).map(({ cadence, index }) => {
     const final = finalCadenceOf(document, cadence);
     if (final) return cadenceBox(document, final.cadence, final.index, false);
-    const hint = `${cadenceWords(cadence)} at ${placeLabel(cadence)}. ${givenUpWords(heard, cadence, lastSlice)}`;
+    const hint = `${cadenceNameWords(cadence)} at ${placeLabel(cadence)}. ${givenUpWords(heard, cadence, lastSlice)}`;
     const selection = { kind: "heldCadence", cadence: index } as const;
     return { ...looseBox(document, cadence), hint, revised: true, selection };
   });
@@ -65,13 +65,13 @@ function cadenceBox(
   foundLater: boolean,
 ): LaneBox {
   const uncertain = cadence.status === "Interpretive";
-  const status = uncertain ? ", open to interpretation" : "";
-  const later = foundLater ? ". Not heard as a cadence at the time, found later" : "";
+  const status = uncertain ? " It is open to interpretation." : "";
+  const later = foundLater ? " It was not heard as a cadence at the time, only later." : "";
   return {
     start: cadence.chords[0]?.time ?? cadence.time,
     end: chordEndAt(document, cadence.time),
     label: cadenceWords(cadence),
-    hint: `${cadenceKindWords(cadence.kind)} in ${cadence.key}, arriving at ${placeLabel(cadence)}${status}${later}`,
+    hint: `${cadenceNameWords(cadence)}, arriving at ${placeLabel(cadence)}.${status}${later}`,
     uncertain,
     texture: "plain",
     mark: cadence.time,

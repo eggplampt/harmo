@@ -1,5 +1,6 @@
 import type { ExpertCadence, ExpertDocument } from "../expertDocument";
 import { segmentAt } from "../listening/listening";
+import { withArticle } from "../wording/grammar";
 import { cadenceKindWords } from "../wording/readingWords";
 import type { LaneBox } from "./lane";
 
@@ -20,7 +21,7 @@ export function expertCadenceBoxes(expert: ExpertDocument): LaneBox[] {
       end: segmentAt(labels, cadence.time)?.end ?? cadence.time + UNKNOWN_LENGTH,
       label: agrees ? (cadence.kind ?? "ending") : `${cadence.kind ?? "ending"} ≠`,
       longLabel: agrees ? name : `${name} ≠ harmo: ${cadence.engine_kind ?? "none"}`,
-      hint: `Expert analysis: ${name}. harmo's final reading: ${engineWords(cadence)}.`,
+      hint: `The expert marks ${expertWords(cadence)} here; harmo's final reading ${engineWords(cadence)}.`,
       uncertain: false,
       texture: "plain",
       look: agrees ? "expert-cadence" : "expert-cadence-missed",
@@ -38,10 +39,17 @@ function cadenceName(cadence: ExpertCadence): string {
   return cadence.key ? `${cadence.kind} in ${cadence.key}` : cadence.kind;
 }
 
+/** Names in words what the expert labels: "a perfect authentic cadence in G", or "a phrase ending". */
+function expertWords(cadence: ExpertCadence): string {
+  if (cadence.kind === null) return "a phrase ending";
+  const kind = withArticle(cadenceKindWords(cadence.kind));
+  return cadence.key ? `${kind} in ${cadence.key}` : kind;
+}
+
 /** Says what the final reading has where the expert labels a cadence or a phrase ending. */
 function engineWords(cadence: ExpertCadence): string {
-  if (isMatched(cadence)) return "the same";
-  if (cadence.engine_kind) return cadenceKindWords(cadence.engine_kind);
+  if (isMatched(cadence)) return "has the same";
+  if (cadence.engine_kind) return `has ${withArticle(cadenceKindWords(cadence.engine_kind))}`;
   const missing = cadence.kind === null ? "no phrase ending" : "no cadence";
-  return `${missing} within a quarter note`;
+  return `has ${missing} within a quarter note of it`;
 }

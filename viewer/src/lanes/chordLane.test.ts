@@ -58,7 +58,7 @@ test("a chord further behind stays outside the block", () => {
 test("a chord's hover text names the readings that share it", () => {
   const rows = chordsOf([[reading("C", "V7", g7), 0.1]], "Interpretive");
   expect(rows[0]?.hint).toBe(
-    "G7: G dominant seventh chord, root position. Read as V7/IV in G, m. 1; also read as V7 in C",
+    "G7: G dominant seventh chord, root position. Read as V7/IV in G, m. 1. Also read as V7 in C.",
   );
 });
 
