@@ -17,6 +17,8 @@ use crate::bench::report::SetRecord;
 use crate::bench::stability::{Changes, Stability};
 use crate::bench::stability_kinds::NowKeyChanges;
 use crate::diagnose::beam_diversity::BeamTally;
+use crate::diagnose::flows::{FlowTally, Flows};
+use crate::diagnose::key_split_tally::{KeySplitTally, SplitCounts};
 use crate::diagnose::summary::SetDiagnosis;
 use crate::diagnose::tally::{Example, KindTally};
 use crate::diagnose::tally_class::ClassTally;
@@ -197,7 +199,21 @@ fn diagnosis() -> SetDiagnosis {
         key_onsets: Default::default(),
         missed_chords: Default::default(),
         surface: Default::default(),
+        key_split: key_split(),
+        flows: flows(),
     }
+}
+
+fn key_split() -> KeySplitTally {
+    let parallel = SplitCounts { frames: 2, same_chord: 1, error: 1, ..SplitCounts::default() };
+    let kinds = [("parallel mode".to_string(), parallel)].into_iter().collect();
+    KeySplitTally { kinds, ..KeySplitTally::default() }
+}
+
+fn flows() -> FlowTally {
+    let full = Flows { both_right: 5, corrected: 1, spoiled: 1, both_wrong: 1 };
+    let shapes = [("in the key: only the inversion".to_string(), 1)].into();
+    FlowTally { full, full_eq: full, spoiled_shapes: shapes, ..FlowTally::default() }
 }
 
 fn runtime(set: &str) -> SetRuntime {
@@ -306,6 +322,11 @@ fn lists_pieces_that_failed_to_load() {
 #[test]
 fn writes_agreement_rows_as_statements() {
     assert!(document().contains("| The two analysts give the same label | 90.0 | 90.0 |"));
+}
+
+#[test]
+fn gives_the_error_part_of_each_kind_of_key_difference() {
+    assert!(document().contains("| parallel mode | 2 | 25.00 | 0.00 | 12.50 | 12.50 |"));
 }
 
 #[test]
@@ -524,4 +545,14 @@ fn collapses_the_cost_of_the_chord_hypothesis_limit() {
 #[test]
 fn collapses_the_revision_window_of_each_corpus() {
     assert!(section("## Details").contains("<summary>The revision window, by corpus</summary>"));
+}
+
+#[test]
+fn gives_what_later_listening_corrects_and_spoils() {
+    assert!(document().contains("| full | 62.5 | 12.5 | 12.5 | 12.5 |"));
+}
+
+#[test]
+fn gives_the_spoiled_frames_by_how_the_top_reading_differs() {
+    assert!(document().contains("| in the key: only the inversion | 12.50 |"));
 }

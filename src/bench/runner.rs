@@ -372,7 +372,7 @@ pub fn top_frames(analysis: &Analysis, piece: &BenchPiece) -> Vec<Option<Label>>
     top.unwrap_or_else(|| vec![None; count])
 }
 
-fn hypothesis_frames(
+pub fn hypothesis_frames(
     analysis: &Analysis,
     piece: &BenchPiece,
     hypothesis: KeyHypothesisId,
