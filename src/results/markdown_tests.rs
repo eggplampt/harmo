@@ -10,6 +10,7 @@ use crate::bench::key_status_counts::{FrameTally, KeyStatusCounts};
 use crate::bench::layer_coverage::LayerSummary;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::offer_delay::DelaySummary;
+use crate::bench::peer_agreement::{DepartureRates, PeerRates, PeerSummary};
 use crate::bench::practice_explained::PracticeSummary;
 use crate::bench::quantiles::quantiles;
 use crate::bench::report::SetRecord;
@@ -130,7 +131,22 @@ fn agreement() -> AgreementSummary {
             disagreements: 20,
             explained: [("bass".to_string(), 2), ("detail".to_string(), 5)].into_iter().collect(),
         }),
+        peer: Some(peer()),
     }
+}
+
+/// The analysts agree on 90% of frames and the engine with each on 80% and 70%;
+/// it departs by a root a third away four times as often as they do.
+fn peer() -> PeerSummary {
+    let rates =
+        PeerRates { analysts: 0.9, engine_first: 0.8, engine_second: 0.7, engine_either: 0.85, all: 0.6 };
+    let thirds = DepartureRates {
+        kind: "root: a third away".into(),
+        engine: 0.2,
+        analysts: 0.05,
+        engine_shared: 0.02,
+    };
+    PeerSummary { frames: 100, rates: vec![rates, rates], departures: vec![thirds] }
 }
 
 fn inversion_errors() -> KindTally {
@@ -304,6 +320,23 @@ fn gives_the_share_of_frames_each_equivalence_credits() {
 #[test]
 fn gives_the_share_of_the_analysts_disagreement_each_reported_equivalence_explains() {
     assert!(document().contains("| 20 | 10.0 | 25.0 | 0.0 |"));
+}
+
+#[test]
+fn sets_the_engines_agreement_with_each_analyst_beside_the_analysts_own() {
+    assert!(document().contains("| `agreement` | 100 | 90.0 | 80.0 | 70.0 | 15.0 | 85.0 |"));
+}
+
+#[test]
+fn gives_each_kind_of_departure_with_its_ratio_and_shared_share() {
+    assert!(document().contains("| root: a third away | 20.00 | 5.00 | 4.0 | 10.0 |"));
+}
+
+#[test]
+fn states_the_departures_beyond_the_analysts_rates() {
+    assert!(
+        document().contains("5.0 points of the engine's 20.0 are within the experts' own rates and 15.0")
+    );
 }
 
 #[test]

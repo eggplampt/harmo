@@ -8,6 +8,7 @@ use super::key_status_counts::KeyStatusCounts;
 use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
 use super::metrics::{Accuracy, Agreement, AgreementSummary, FEATURES, MATCHED_FEATURES};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
+use super::peer_agreement::{PEER_MEASURES, PeerSummary};
 use super::practice_explained::PracticeSummary;
 use super::quantiles::{Quantiles, quantiles};
 use super::runner::PieceResult;
@@ -245,7 +246,37 @@ pub fn print_agreement(sets: &[SetRecord]) {
         }
         print_layers("offered by layer, at the moment", summary.layers.as_ref());
         print_practice(summary.practice.as_ref());
+        print_peer(summary.peer.as_ref());
     }
+}
+
+/// Prints the engine's agreement with each analyst beside the analysts' with each other,
+/// under full and full eq, and how its departures under full eq compare with theirs.
+fn print_peer(summary: Option<&PeerSummary>) {
+    let Some(summary) = summary else {
+        return;
+    };
+    for (measure, rates) in PEER_MEASURES.iter().zip(&summary.rates) {
+        let title = format!("as a third analyst, {measure}");
+        println!(
+            "{title:<40} analysts {:.1}  engine with each {:.1} {:.1}  gap {:.1}  either {:.1}  all three {:.1} (if independent {:.1})",
+            100.0 * rates.analysts,
+            100.0 * rates.engine_first,
+            100.0 * rates.engine_second,
+            100.0 * rates.gap(),
+            100.0 * rates.engine_either,
+            100.0 * rates.all,
+            100.0 * rates.all_if_independent(),
+        );
+    }
+    println!(
+        "{:<40} engine {:.1}  analysts {:.1}  shared with the other analyst {:.1}  beyond the analysts' rates {:.1}",
+        "departures under full eq",
+        100.0 * summary.engine_departures(),
+        100.0 * summary.analyst_departures(),
+        100.0 * summary.shared_share(),
+        100.0 * summary.excess_departures(),
+    );
 }
 
 /// Prints how many of the frames where the analysts disagree under the other equivalences

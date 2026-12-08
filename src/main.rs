@@ -37,6 +37,8 @@ const USAGE: &str = "usage:
   harmo probe-bass [--set NAME]... [--disagreements] [--progressive] [--json]
   harmo probe-practice [--set NAME]...
   harmo probe-splice [--set NAME]... [--json]
+  harmo review [--set NAME]... --out DIR [--seed N] [--items N]
+  harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
@@ -81,6 +83,7 @@ fn main() {
         Some("probe-bass") => probe_bass(&args),
         Some("probe-evidence") => probe_evidence(&args),
         Some("probe-practice") => probe_practice(&args),
+        Some("review") => review(&args),
         Some("probe-oracle") => probe_oracle(&args),
         Some("probe-syntax") => probe_syntax(&args),
         Some("probe-succession") => probe_succession(&args),
@@ -217,6 +220,15 @@ fn probe_evidence(args: &Args) -> Result<(), String> {
         println!("{}", serde_json::to_string(&region).map_err(|e| e.to_string())?);
     }
     Ok(())
+}
+
+fn review(args: &Args) -> Result<(), String> {
+    if args.has("score") {
+        return harmo::cli_review::score(args);
+    }
+    let sets = expand_sets(&args.values("set"), &["agreement-tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    harmo::cli_review::write(args, &load(args, &sets)?, &rules, &eval_config(args)?)
 }
 
 fn probe_practice(args: &Args) -> Result<(), String> {

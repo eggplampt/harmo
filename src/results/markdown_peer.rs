@@ -1,0 +1,134 @@
+//! Renders the engine's agreement with each of two analysts beside their agreement with each other,
+//! and the kinds of its departures beside theirs.
+
+use super::markdown_agreement::set_title;
+use super::markdown_blocks::{details, named, subsection};
+use super::markdown_table::{percent, table};
+use crate::bench::peer_agreement::{PEER_MEASURES, PeerRates, PeerSummary};
+use crate::bench::report::SetRecord;
+
+/// The sets shown, the first with its departures by kind in full view.
+const SETS: [&str; 6] =
+    ["agreement", "agreement-tune", "tune-early_choral", "tune-mps", "tune-tavern", "anet-test"];
+
+const INTRODUCTION: &str = "The figures above ask whether the engine gives the experts' reading. These ask whether it reads as one of them would. Two experts who analyse the same piece agree with each other at some rate, and that rate is what a further analyst of the same standing would be expected to reach with either of them, without assuming that one ideal analysis exists. The engine's top reading is therefore compared with each expert in turn, and its rate set beside theirs. Every figure counts labels that full eq treats as the same as matching, and is a percentage of the frames that both experts label. [The engine as a third analyst](docs/measures.md#the-engine-as-a-third-analyst) defines the figures, and [docs/design/defensible-readings.md](docs/design/defensible-readings.md) records what they can and cannot say about whether a reading is defensible.
+
+- **The gap** is the experts' agreement with each other less the engine's mean agreement with one of them. At zero, the engine would differ from an expert no more often than another expert does.
+- **Either** is how often the top reading is one that an expert gives for the piece. It is the share of the music where the reading is known to be acceptable, since an expert wrote it.
+";
+
+const CHECK_INTRODUCTION: &str = "The target for the frames where two experts agree assumes that each analyst matches one ideal analysis independently of the others, and that two analysts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates.
+";
+
+const DEPARTURES_INTRODUCTION: &str = "A **departure** is a frame where one reading differs from an expert's label beyond what full eq allows. Each departure is sorted by its kind as the errors are under [Where the errors are](#where-the-errors-are): by the key first, then the root, whether the chord is applied, the quality and the inversion. The kinds are named for what the departing reading does. Each frame is compared with each of its two experts, so the rates are percentages of twice the frames.
+
+- **Engine** and **experts** give how often the top reading departs from an expert in that way, and how often one expert departs from the other.
+- **Ratio** is the first divided by the second. Near 1, the engine departs in that way about as often as experts do from each other.
+- **Shared** is the percentage of the engine's departures of that kind on which it matches the piece's other expert, so that an expert is known to read the music as the engine does.
+";
+
+/// Renders the subsection for the sets with two analyses.
+pub fn render_peer(sets: &[SetRecord]) -> String {
+    let shown: Vec<(&SetRecord, &PeerSummary)> = named(sets, &SETS, |s| &s.name)
+        .into_iter()
+        .filter_map(|set| Some((set, set.agreement.as_ref()?.peer.as_ref().filter(|p| p.frames > 0)?)))
+        .collect();
+    let Some((_, leading)) = shown.first() else {
+        return String::new();
+    };
+    let exact = format!("The same with labels compared exactly, as full is:\n\n{}", rates_table(&shown, 0));
+    let later: Vec<String> = shown[1..].iter().map(|(set, peer)| departures_block(set, peer)).collect();
+    let body = [
+        format!("{INTRODUCTION}\n{}", rates_table(&shown, 1)),
+        details("The same figures under full", &exact),
+        format!("{CHECK_INTRODUCTION}\n{}", check_table(&shown)),
+        format!("{DEPARTURES_INTRODUCTION}\nOn `{}`:\n\n{}", SETS[0], departures_table(leading)),
+        departures_summary(leading),
+        details("Departures by kind on the other sets", &later.join("\n")),
+    ];
+    subsection("The engine as a third analyst", &body.join("\n"))
+}
+
+fn rates_table(shown: &[(&SetRecord, &PeerSummary)], measure: usize) -> String {
+    let header = [
+        "set",
+        "frames",
+        "experts with each other",
+        "engine with the main expert",
+        "engine with the second",
+        "gap",
+        "either",
+    ];
+    let row = |(set, peer): &(&SetRecord, &PeerSummary)| {
+        let rates = &peer.rates[measure];
+        let mut cells = vec![set_title(&set.name), peer.frames.to_string()];
+        cells.extend(
+            [rates.analysts, rates.engine_first, rates.engine_second, rates.gap(), rates.engine_either]
+                .map(percent),
+        );
+        cells
+    };
+    table(&header, &shown.iter().map(row).collect::<Vec<_>>())
+}
+
+fn check_table(shown: &[(&SetRecord, &PeerSummary)]) -> String {
+    let header = ["set", "measure", "all three agree", "predicted"];
+    let row = |set: &SetRecord, measure: &str, rates: &PeerRates| {
+        vec![
+            set_title(&set.name),
+            measure.to_string(),
+            percent(rates.all),
+            percent(rates.all_if_independent()),
+        ]
+    };
+    let rows: Vec<Vec<String>> = shown
+        .iter()
+        .flat_map(|(set, peer)| PEER_MEASURES.iter().zip(&peer.rates).map(|(m, r)| row(set, m, r)))
+        .collect();
+    table(&header, &rows)
+}
+
+fn departures_table(peer: &PeerSummary) -> String {
+    let header = ["kind", "engine", "experts", "ratio", "shared"];
+    let mut kinds: Vec<_> = peer.departures.iter().filter(|d| d.engine > 0.0 || d.analysts > 0.0).collect();
+    kinds.sort_by(|a, b| b.engine.total_cmp(&a.engine));
+    let ratio = |engine: f64, analysts: f64| {
+        if analysts > 0.0 { format!("{:.1}", engine / analysts) } else { String::new() }
+    };
+    let shared = |part: f64, whole: f64| if whole > 0.0 { percent(part / whole) } else { String::new() };
+    let mut rows: Vec<Vec<String>> = kinds
+        .iter()
+        .map(|d| {
+            vec![
+                d.kind.clone(),
+                format!("{:.2}", 100.0 * d.engine),
+                format!("{:.2}", 100.0 * d.analysts),
+                ratio(d.engine, d.analysts),
+                shared(d.engine_shared, d.engine),
+            ]
+        })
+        .collect();
+    let (engine, analysts) = (peer.engine_departures(), peer.analyst_departures());
+    rows.push(vec![
+        "all".to_string(),
+        format!("{:.2}", 100.0 * engine),
+        format!("{:.2}", 100.0 * analysts),
+        ratio(engine, analysts),
+        percent(peer.shared_share()),
+    ]);
+    table(&header, &rows)
+}
+
+fn departures_summary(peer: &PeerSummary) -> String {
+    let (engine, excess) = (peer.engine_departures(), peer.excess_departures());
+    format!(
+        "Counting each kind up to the rate at which the experts depart from each other in the same way, {} points of the engine's {} are within the experts' own rates and {} are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.\n",
+        percent(engine - excess),
+        percent(engine),
+        percent(excess),
+    )
+}
+
+fn departures_block(set: &SetRecord, peer: &PeerSummary) -> String {
+    format!("On {}:\n\n{}\n{}", set_title(&set.name), departures_table(peer), departures_summary(peer))
+}
