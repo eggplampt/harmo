@@ -190,7 +190,7 @@ impl Default for EvalConfig {
             measure_calibration: false,
             measure_cadences: false,
             figure_offers: FigureOffers::Leader,
-            offer_filter: OfferFilter::UnheardRootOrSeventh,
+            offer_filter: OfferFilter::Off,
         }
     }
 }
