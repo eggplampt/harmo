@@ -37,6 +37,7 @@ const USAGE: &str = "usage:
   harmo inspect <piece-id> [--analyst NAME]
   harmo probe-succession [--set NAME]... [--embellish]
   harmo probe-bass [--set NAME]... [--disagreements] [--progressive] [--json]
+  harmo probe-figures [--set NAME]... [--beat metric|quarter] [--seventh entry|beat]
   harmo probe-practice [--set NAME]... [--second]
   harmo probe-splice [--set NAME]... [--json]
   harmo probe-dominant [--set NAME]...
@@ -95,6 +96,7 @@ fn main() {
         Some("diagnose") => diagnose(&args),
         Some("probe-bass") => probe_bass(&args),
         Some("probe-evidence") => probe_evidence(&args),
+        Some("probe-figures") => probe_figures(&args),
         Some("probe-line-origins") => probe_line_origins(&args),
         Some("probe-practice") => probe_practice(&args),
         Some("review") => review(&args),
@@ -234,6 +236,31 @@ fn probe_bass(args: &Args) -> Result<(), String> {
         }
     } else {
         print!("{}", harmo::bench::probe_bass_report::report(&records));
+    }
+    Ok(())
+}
+
+fn probe_figures(args: &Args) -> Result<(), String> {
+    use harmo::bench::probe_figures_reading::{BeatUnit, FigureVariant, SeventhReading};
+    let beat = match args.value("beat").unwrap_or("metric") {
+        "metric" => BeatUnit::Metric,
+        "quarter" => BeatUnit::Quarter,
+        other => return Err(format!("unknown --beat {other}: use metric or quarter")),
+    };
+    let seventh = match args.value("seventh").unwrap_or("entry") {
+        "entry" => SeventhReading::FromEntry,
+        "beat" => SeventhReading::EachBeat,
+        other => return Err(format!("unknown --seventh {other}: use entry or beat")),
+    };
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let names = args.values("set");
+    let names = if names.is_empty() { vec!["tune".to_string(), "agreement-tune".to_string()] } else { names };
+    for name in names {
+        let pieces = load(args, &expand_sets(std::slice::from_ref(&name), &[]))?;
+        let counts =
+            harmo::bench::probe_figures::probe(&pieces, &rules, &config, FigureVariant { beat, seventh });
+        println!("{}", harmo::bench::probe_figures_report::report(&name, &counts));
     }
     Ok(())
 }
