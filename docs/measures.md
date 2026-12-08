@@ -112,7 +112,7 @@ Before benching a change, write down which `diagnose` error kind it targets and 
 | **Coverage** | how often both readings are offered where analysts disagree does not fall: keys and chords as offered by layer, and full as offered in the joint list |
 | **Mechanism** | `diagnose` shows most of the gain coming from the targeted error kind. A change that only adds offered readings, leaving the top reading unchanged, passes when its gain shows on the measure of the error it targets, even if the gain in coverage spreads across the classes of disagreement |
 | **Not a convention** | where a change is kept for its full gain, full eq improves too and its 95% interval excludes zero |
-| **Stability** | settled key changes per bar on `tune` move toward the analysts' rate, or do not move away from it, while the share of frames marked open does not rise by more than its gain in key now |
+| **Stability** | settled key changes per bar on `tune` do not move away from the analysts' rate, and the share of frames marked open does not rise by more than the gain in key now. As with the other checks, a figure counts as moved away only when the whole 95% interval of its change in distance from the analysts' rate lies above zero, and the open share counts as risen beyond the gain only when the whole 95% interval of its change lies above the gain in key now |
 
 **Intervals.** `bench --compare` resamples the pieces of each set with replacement, 1000 times and paired by piece, and prints a 95% interval for every change. This includes the change in coverage for each set with two analyses, and the figures of the stability check: settled key changes per bar, their distance from the analysts' rate, and the share of frames open at the interpretive margin.
 
