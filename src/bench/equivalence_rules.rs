@@ -73,6 +73,28 @@ pub fn is_rootless_dominant(a: &Label, b: &Label, sounding: u16) -> bool {
         && root_is_silent
 }
 
+/// Reports whether one label is the dominant triad or seventh chord
+/// and the other a leading-tone triad or seventh chord of the same key and tonicization,
+/// in any inversions: two spellings of one dominant function, such as V7 and viio7.
+/// Kostka, Payne and Almén (2023, p. 102) say that moving between the two
+/// "is not considered to be a 'progression' at all", since they share the dominant function.
+pub fn is_dominant_and_leading_tone_chord(a: &Label, b: &Label) -> bool {
+    let is_pair =
+        |dominant: &Label, leading: &Label| is_dominant(dominant) && is_leading_tone_family(leading);
+    a.key == b.key && a.tonicized == b.tonicized && (is_pair(a, b) || is_pair(b, a))
+}
+
+fn is_dominant(label: &Label) -> bool {
+    matches!(label.quality, Quality::Major | Quality::DominantSeventh)
+        && label.root == label.reference_key().tonic + 1
+}
+
+/// Reports whether the label is viio, viio7 or viiø7.
+fn is_leading_tone_family(label: &Label) -> bool {
+    matches!(label.quality, Quality::Diminished | Quality::DiminishedSeventh | Quality::HalfDiminishedSeventh)
+        && label.root == label.reference_key().tonic + 5
+}
+
 fn is_parallel_mixture(label: &Label) -> bool {
     label.tonicized.is_some_and(|t| t.tonic == label.key.tonic && t.mode != label.key.mode)
 }
@@ -289,6 +311,61 @@ mod tests {
             &label("F", Some("C"), VIIO, "D"),
             sounding
         ));
+    }
+
+    #[test]
+    fn a_dominant_seventh_and_the_leading_tone_seventh_are_one_dominant() {
+        let viio7 = ("B", Quality::DiminishedSeventh);
+        assert!(is_dominant_and_leading_tone_chord(
+            &label("c", None, V7, "G"),
+            &label("c", None, viio7, "D")
+        ));
+    }
+
+    #[test]
+    fn a_dominant_triad_and_the_leading_tone_triad_are_one_dominant() {
+        assert!(is_dominant_and_leading_tone_chord(&label("C", None, VIIO, "D"), &label("C", None, V, "B")));
+    }
+
+    #[test]
+    fn a_half_diminished_leading_tone_seventh_is_one_dominant_with_v() {
+        let viio7 = ("B", Quality::HalfDiminishedSeventh);
+        assert!(is_dominant_and_leading_tone_chord(&label("C", None, V, "G"), &label("C", None, viio7, "B")));
+    }
+
+    #[test]
+    fn applied_dominant_and_leading_tone_chords_of_one_target_are_one_dominant() {
+        let (v_of_v, viio7_of_v) = (("D", Quality::Major), ("F#", Quality::DiminishedSeventh));
+        assert!(is_dominant_and_leading_tone_chord(
+            &label("C", Some("G"), v_of_v, "D"),
+            &label("C", Some("G"), viio7_of_v, "F#")
+        ));
+    }
+
+    #[test]
+    fn chords_applied_to_different_targets_are_not_one_dominant() {
+        let viio_of_v = ("F#", Quality::Diminished);
+        assert!(!is_dominant_and_leading_tone_chord(
+            &label("C", None, V, "G"),
+            &label("C", Some("G"), viio_of_v, "F#")
+        ));
+    }
+
+    #[test]
+    fn a_dominant_and_a_leading_tone_chord_in_different_keys_are_not_one_dominant() {
+        assert!(!is_dominant_and_leading_tone_chord(&label("C", None, V, "G"), &label("c", None, VIIO, "B")));
+    }
+
+    #[test]
+    fn a_minor_triad_on_the_fifth_degree_is_not_a_dominant() {
+        let v = ("G", Quality::Minor);
+        assert!(!is_dominant_and_leading_tone_chord(&label("c", None, v, "G"), &label("c", None, VIIO, "B")));
+    }
+
+    #[test]
+    fn the_subtonic_triad_is_not_a_leading_tone_chord() {
+        let vii = ("B-", Quality::Major);
+        assert!(!is_dominant_and_leading_tone_chord(&label("c", None, V, "G"), &label("c", None, vii, "B-")));
     }
 
     #[test]

@@ -52,6 +52,12 @@ impl Fixture {
         self
     }
 
+    /// Makes the given pitch class the lowest sounding at the given frames.
+    fn lowest_at(mut self, frames: std::ops::Range<usize>, lowest: &str) -> Fixture {
+        self.sounds.lowest[frames].fill(Some(pitch_class(tpc(lowest))));
+        self
+    }
+
     /// Makes the given pitch classes sound alone at the given frames.
     fn sounding_at(mut self, frames: std::ops::Range<usize>, sounding: &[&str]) -> Fixture {
         let mask = sounding.iter().fold(0, |mask, name| mask | 1 << pitch_class(tpc(name)));
@@ -531,4 +537,59 @@ fn a_cadential_six_four_does_not_count_where_the_expert_resolves_elsewhere() {
 fn a_tonic_six_four_does_not_count_against_the_dominant_without_resolving() {
     let reading = [(label(II, "F"), 4), (label(I, "G"), 8), (label(I, "C"), 4)];
     assert_eq!(dominant_over_six_four().credit_in(&reading, 5), None);
+}
+
+const VIIO7: (&str, Quality) = ("B", Quality::DiminishedSeventh);
+
+/// V7, then viio7, then I, each over its own bass.
+fn dominant_then_leading_tone_seventh() -> Fixture {
+    let fixture = Fixture::new(
+        &[(label(V7, "G"), 4), (label(VIIO7, "B"), 4), (label(I, "C"), 4)],
+        "G",
+        &["G", "B", "D", "F"],
+    );
+    fixture.lowest_at(4..8, "B").lowest_at(8..12, "C")
+}
+
+#[test]
+fn the_dominant_counts_over_the_leading_tone_chord_after_it() {
+    assert_eq!(dominant_then_leading_tone_seventh().credit(label(V7, "G"), 5, 0), Some(Credit::Dominant));
+}
+
+#[test]
+fn the_leading_tone_chord_counts_over_the_dominant_before_it() {
+    assert_eq!(dominant_then_leading_tone_seventh().credit(label(VIIO7, "B"), 1, 0), Some(Credit::Dominant));
+}
+
+#[test]
+fn the_dominant_needs_the_experts_own_inversion_over_the_pair() {
+    assert_eq!(dominant_then_leading_tone_seventh().credit(label(V7, "B"), 5, 0), None);
+}
+
+#[test]
+fn the_dominant_does_not_count_over_the_tonic_after_the_pair() {
+    assert_eq!(dominant_then_leading_tone_seventh().credit(label(V7, "G"), 9, 0), None);
+}
+
+#[test]
+fn the_dominant_does_not_count_across_another_chord() {
+    let fixture = Fixture::new(
+        &[(label(V7, "G"), 4), (label(I, "C"), 4), (label(VIIO7, "B"), 4)],
+        "G",
+        &["G", "B", "D"],
+    )
+    .lowest_at(4..8, "C")
+    .lowest_at(8..12, "B");
+    assert_eq!(fixture.credit(label(V7, "G"), 9, 0), None);
+}
+
+#[test]
+fn the_dominant_does_not_count_with_its_equivalence_left_out() {
+    let fixture = dominant_then_leading_tone_seventh();
+    let equivalents = ExpertEquivalents::new(&fixture.labels, &fixture.sounds);
+    let equivalences = Equivalences::ALL.without(Credit::Dominant);
+    let judging = Judging { reach: 0, detail_frames: DETAIL_FRAMES, equivalences };
+    let view =
+        ExpertView { labels: &fixture.labels, equivalents: &equivalents, sounds: &fixture.sounds, judging };
+    assert_eq!(view.credit(&label(V7, "G"), 5), None);
 }

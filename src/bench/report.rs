@@ -299,7 +299,7 @@ fn print_peer(summary: Option<&PeerSummary>) {
 }
 
 /// Prints how many of the frames where the analysts disagree under the other equivalences
-/// bass practice, level of detail and the cadential six-four each explain.
+/// bass practice, level of detail, the cadential six-four and the dominant each explain.
 fn print_practice(summary: Option<&PracticeSummary>) {
     let Some(summary) = summary else {
         return;
