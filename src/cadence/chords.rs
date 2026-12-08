@@ -53,9 +53,9 @@ pub(super) fn level(slices: &[Slice], segment: &KeySegment) -> u8 {
     slices[segment.heard.start as usize].metric_level
 }
 
-/// How far past the arrival, in quarter notes, the melody's resolution onto the tonic triad is heard: as far
-/// as the listener hears ahead of a moment.
-const RESOLUTION_WINDOW: f64 = 2.0;
+/// How far past an arrival, in quarter notes, the listener hears what it brings: the melody's resolution onto
+/// the tonic triad, or the voices that sound with it. It is as far as the listener hears ahead of a moment.
+const HEARD_AHEAD: f64 = 2.0;
 
 /// Returns whether the melody closes on the key's tonic over the segment (see `closing_soprano`).
 pub(super) fn is_perfect(slices: &[Slice], arrival: &KeySegment, key: Key) -> bool {
@@ -72,9 +72,17 @@ pub(super) fn closing_soprano(slices: &[Slice], arrival: &KeySegment, key: Key) 
     if triad.contains(&first) {
         return Some(first);
     }
-    let end = slices[onset].start + arrival.heard.duration.min(RESOLUTION_WINDOW);
+    let end = slices[onset].start + arrival.heard.duration.min(HEARD_AHEAD);
     let later = slices[onset + 1..].iter().take_while(|s| s.start < end - 1e-6);
     later.filter_map(soprano).find(|tpc| triad.contains(tpc)).or(Some(first))
+}
+
+/// Returns whether the segment sounds as a single voice, at most one note at a time, from its onset for as far
+/// as the listener hears ahead. Notes doubled in octaves count as more than one voice.
+pub(super) fn is_single_voice(slices: &[Slice], segment: &KeySegment) -> bool {
+    let onset = segment.heard.start as usize;
+    let end = slices[onset].start + segment.heard.duration.min(HEARD_AHEAD);
+    slices[onset..].iter().take_while(|s| s.start < end - 1e-6).all(|s| s.notes.len() <= 1)
 }
 
 /// Returns the spelling of the highest note sounding in the slice.

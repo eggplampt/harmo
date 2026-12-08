@@ -1,0 +1,178 @@
+//! A probe of cadences and phrase endings placed where the music states no harmony: for each cadence
+//! detected and each phrase ending placed, in the top reading and the readings held at each moment, how
+//! many members of its chords sound, whether it lies in a single line, and whether it matches a label.
+
+use super::cadence_labels::CadenceLabel;
+use super::cadence_match::match_pairs;
+use super::runner::{BenchPiece, EvalConfig};
+use crate::cadence::judgment::{Judgment, Role};
+use crate::cadence::reader::{cadences_now, judgments_top};
+use crate::cadence::{Cadence, CadenceKind};
+use crate::diagnose::line_texture::{LineTexture, find_line_stretches};
+use crate::engine::model::KeySegment;
+use crate::engine::ruleset::RuleSet;
+use crate::engine::search::analyze;
+use crate::phrase::reader::{Music, ending_slices};
+use crate::phrase::{Evidence, LOOK_AHEAD};
+use crate::score::slicing::Slice;
+use rayon::prelude::*;
+use serde::Serialize;
+
+/// One cadence detected or one phrase ending placed.
+#[derive(Serialize)]
+pub struct LoneSite {
+    pub piece: String,
+    pub corpus: String,
+    /// `cadence` or `phrase`.
+    pub what: &'static str,
+    /// `top` or `now`.
+    pub reading: &'static str,
+    pub kind: Option<String>,
+    pub measure: usize,
+    pub time: f64,
+    /// Whether a label matches it; `None` where the piece has no labels of its kind.
+    pub matched: Option<bool>,
+    /// How many members of the arrival's chord sound in its first two quarter notes (top reading only).
+    pub arrival_members: Option<usize>,
+    /// How many members of the dominant's chord sound in it (top reading only; for a half cadence, the arrival).
+    pub dominant_members: Option<usize>,
+    /// The texture of the stretch of one pitch class that contains the site, if one does.
+    pub texture: Option<&'static str>,
+    /// For a cadence of the top reading, whether at most one note sounds at a time in the arrival's first
+    /// two quarter notes.
+    pub single_voice: Option<bool>,
+    /// For a phrase ending in music of one pitch class, whether another part continues the line before the
+    /// melody's next note, within two quarter notes.
+    pub line_continues: Option<bool>,
+}
+
+/// Returns the sites of every piece.
+pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec<LoneSite> {
+    pieces.par_iter().flat_map(|p| piece_sites(p, rules, config)).collect()
+}
+
+fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<LoneSite> {
+    let analysis = analyze(&piece.slices, rules, &config.engine);
+    let slices = &piece.slices;
+    let textures = textures(slices);
+    let corpus = piece.sets.iter().find(|s| s.starts_with("tune-")).cloned().unwrap_or_default();
+    let site = |what, reading, slice: usize, matched| LoneSite {
+        piece: piece.id.clone(),
+        corpus: corpus.clone(),
+        what,
+        reading,
+        kind: None,
+        measure: slices[slice].measure,
+        time: slices[slice].start,
+        matched,
+        arrival_members: None,
+        dominant_members: None,
+        texture: textures[slice].map(LineTexture::name),
+        line_continues: None,
+        single_voice: None,
+    };
+    let labels = piece.cadence_labels.as_ref().map(|l| l.labels.as_slice());
+    let top = judgments_top(&analysis, slices, config.offer_lag);
+    let now = cadences_now(&analysis, slices, config.offer_lag);
+    let mut sites = Vec::new();
+    let top_matched =
+        matches(labels, &top.iter().map(|j| slices[j.cadence().slice].start).collect::<Vec<_>>());
+    for (judgment, matched) in top.iter().zip(top_matched) {
+        let dominant = judgment.chord(Role::Dominant).unwrap_or(judgment.arrival());
+        sites.push(LoneSite {
+            kind: Some(judgment.kind.abbreviation().into()),
+            arrival_members: Some(members_sounding(slices, judgment.arrival(), LOOK_AHEAD)),
+            dominant_members: Some(members_sounding(slices, dominant, f64::INFINITY)),
+            single_voice: Some(is_single_voice(slices, judgment.arrival())),
+            ..site("cadence", "top", judgment.cadence().slice, matched)
+        });
+    }
+    let now_matched = matches(labels, &now.iter().map(|c| slices[c.slice].start).collect::<Vec<_>>());
+    for (cadence, matched) in now.iter().zip(now_matched) {
+        sites.push(LoneSite {
+            kind: Some(cadence.kind.abbreviation().into()),
+            ..site("cadence", "now", cadence.slice, matched)
+        });
+    }
+    let music = Music { slices, melody: &piece.melody };
+    let top_cadences: Vec<Cadence> = top.iter().map(Judgment::cadence).collect();
+    for (reading, cadences, is_top) in [("top", &top_cadences, true), ("now", &now, false)] {
+        let endings = ending_slices(&music, cadences, Evidence::ALL, is_top);
+        let times: Vec<f64> = endings.iter().map(|&s| slices[s].start).collect();
+        let phrase_labels: Option<Vec<CadenceLabel>> = piece
+            .phrase_ends
+            .as_ref()
+            .map(|ends| ends.iter().map(|&time| CadenceLabel { time, kind: None, key: None }).collect());
+        let matched = matches(phrase_labels.as_deref(), &times);
+        for (&slice, matched) in endings.iter().zip(matched) {
+            let kind = cadences.iter().find(|c| c.slice == slice).map(|c| c.kind);
+            sites.push(LoneSite {
+                kind: kind.map(|k: CadenceKind| k.abbreviation().into()),
+                line_continues: Some(line_continues(slices, &piece.melody, slice)),
+                ..site("phrase", reading, slice, matched)
+            });
+        }
+    }
+    sites
+}
+
+fn matches(labels: Option<&[CadenceLabel]>, times: &[f64]) -> Vec<Option<bool>> {
+    let Some(labels) = labels else { return vec![None; times.len()] };
+    let pairs = match_pairs(labels, times);
+    (0..times.len()).map(|d| Some(pairs.iter().any(|&(_, found)| found == d))).collect()
+}
+
+/// Returns the texture of the stretch of one pitch class that contains each slice, if any.
+fn textures(slices: &[Slice]) -> Vec<Option<LineTexture>> {
+    let mut found = vec![None; slices.len()];
+    for stretch in find_line_stretches(slices) {
+        for index in stretch.slices.clone() {
+            found[index] = Some(stretch.texture);
+        }
+    }
+    found
+}
+
+/// Returns how many members of the segment's chord sound within it, no further than `within` quarter notes
+/// past its onset.
+fn members_sounding(slices: &[Slice], segment: &KeySegment, within: f64) -> usize {
+    let first = segment.heard.start as usize;
+    let end = slices[first].start + segment.heard.duration.min(within);
+    let chord = segment.heard.chord;
+    let mut heard = [false; 4];
+    for slice in slices[first..].iter().take_while(|s| s.start < end - 1e-6) {
+        for note in &slice.notes {
+            if let Some(index) = chord.member_index(note.tpc) {
+                heard[index] = true;
+            }
+        }
+    }
+    heard.iter().filter(|&&h| h).count()
+}
+
+/// Returns whether, after the melody note at `at`, a note of another part begins before the melody's next
+/// note and within two quarter notes, with nothing but one pitch class at a time sounding until it.
+fn line_continues(slices: &[Slice], melody: &[crate::phrase::melody::MelodyNote], at: usize) -> bool {
+    let start = slices[at].start;
+    let next_melody = melody.iter().map(|n| n.onset).find(|&t| t > start + 1e-6).unwrap_or(f64::INFINITY);
+    let end = next_melody.min(start + LOOK_AHEAD);
+    for slice in &slices[at..] {
+        if slice.start >= end - 1e-6 {
+            return false;
+        }
+        let is_line = slice.notes.iter().all(|n| n.tpc == slice.notes.first().map_or(n.tpc, |f| f.tpc));
+        if !is_line {
+            return false;
+        }
+        if slice.start > start + 1e-6 && slice.notes.iter().any(|n| n.attacked) {
+            return true;
+        }
+    }
+    false
+}
+
+fn is_single_voice(slices: &[Slice], segment: &KeySegment) -> bool {
+    let first = segment.heard.start as usize;
+    let end = slices[first].start + segment.heard.duration.min(LOOK_AHEAD);
+    slices[first..].iter().take_while(|s| s.start < end - 1e-6).all(|s| s.notes.len() <= 1)
+}
