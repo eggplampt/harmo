@@ -1,0 +1,1021 @@
+[
+ {
+  "name": "F001",
+  "piece": "quartets-beethoven-ludwig-van-op131-2",
+  "time": 19.75,
+  "measure": "6",
+  "experts": [
+   "D: IV"
+  ],
+  "engine": "b: VI64",
+  "stratum": "alternative: unexplained",
+  "kind": "key",
+  "stratum_share": 101.52491860196547,
+  "source": "A006"
+ },
+ {
+  "name": "F002",
+  "piece": "quartets-beethoven-ludwig-van-op127-4",
+  "time": 4.625,
+  "measure": "2",
+  "experts": [
+   "Eb: viio"
+  ],
+  "engine": "c: iiø7",
+  "stratum": "alternative: unexplained",
+  "kind": "key and chord",
+  "stratum_share": 101.52491860196547,
+  "source": "A012"
+ },
+ {
+  "name": "F003",
+  "piece": "quartets-beethoven-ludwig-van-op018-no4-4",
+  "time": 30.375,
+  "measure": "8",
+  "experts": [
+   "g: i"
+  ],
+  "engine": "g: V/iv",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 50.678602561523505,
+  "source": "A014"
+ },
+ {
+  "name": "F004",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-1",
+  "time": 647.875,
+  "measure": "162",
+  "experts": [
+   "Bb: V",
+   "Bb: I"
+  ],
+  "engine": "Bb: V7",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 32.767533173890044,
+  "source": "A010"
+ },
+ {
+  "name": "F005",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-01",
+  "time": 272.875,
+  "measure": "69",
+  "experts": [
+   "g: IV"
+  ],
+  "engine": "d: VII",
+  "stratum": "alternative: unexplained",
+  "kind": "key",
+  "stratum_share": 101.52491860196547,
+  "source": "A022"
+ },
+ {
+  "name": "F006",
+  "piece": "quartets-beethoven-ludwig-van-op127-1",
+  "time": 517.0,
+  "measure": "178",
+  "experts": [
+   "Eb: V7"
+  ],
+  "engine": "Eb: I",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T014"
+ },
+ {
+  "name": "F007",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1",
+  "time": 524.25,
+  "measure": "140",
+  "experts": [
+   "Eb: V7"
+  ],
+  "engine": "Eb: I",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T019"
+ },
+ {
+  "name": "F008",
+  "piece": "quartets-haydn-franz-joseph-op20-no2-3",
+  "time": 80.375,
+  "measure": "27",
+  "experts": [
+   "c: viio43/V"
+  ],
+  "engine": "C: viio2/V",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T040"
+ },
+ {
+  "name": "F009",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-14",
+  "time": 105.625,
+  "measure": "27",
+  "experts": [
+   "Bb: vi"
+  ],
+  "engine": "g: i",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T032"
+ },
+ {
+  "name": "F010",
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-26-1-wiegenlied",
+  "time": 128.125,
+  "measure": "43",
+  "experts": [
+   "Bb: V"
+  ],
+  "engine": "Eb: V7/V",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T035"
+ },
+ {
+  "name": "F011",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no2-1",
+  "time": 79.625,
+  "measure": "40",
+  "experts": [
+   "B: ii6"
+  ],
+  "engine": "E: V6",
+  "stratum": "alternative: unexplained",
+  "kind": "chord",
+  "stratum_share": 101.52491860196547,
+  "source": "A017"
+ },
+ {
+  "name": "F012",
+  "piece": "openscore-liedercorpus-schubert-franz-das-rosenband-d-280",
+  "time": 90.5,
+  "measure": "24",
+  "experts": [
+   "Ab: iv/ii"
+  ],
+  "engine": "Ab: V",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T027"
+ },
+ {
+  "name": "F013",
+  "piece": "early-choral-bach-johann-sebastian-chorales-089",
+  "time": 44.625,
+  "measure": "12",
+  "experts": [
+   "b: iio6/iv",
+   "b: iio6/iv"
+  ],
+  "engine": "D: v",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T011"
+ },
+ {
+  "name": "F014",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "time": 538.25,
+  "measure": "180",
+  "experts": [
+   "Eb: I"
+  ],
+  "engine": "Eb: V2",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T018"
+ },
+ {
+  "name": "F015",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-10",
+  "time": 27.5,
+  "measure": "7",
+  "experts": [
+   "a: i64"
+  ],
+  "engine": "C: V7/vi",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 32.767533173890044,
+  "source": "A008"
+ },
+ {
+  "name": "F016",
+  "piece": "quartets-haydn-franz-joseph-op20-no1-4",
+  "time": 140.625,
+  "measure": "71",
+  "experts": [
+   "c: VI"
+  ],
+  "engine": "Eb: IV",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T010"
+ },
+ {
+  "name": "F017",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-2",
+  "time": 56.875,
+  "measure": "19",
+  "experts": [
+   "A: viio/V"
+  ],
+  "engine": "A: V65/V",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 32.767533173890044,
+  "source": "A018"
+ },
+ {
+  "name": "F018",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-10",
+  "time": 53.75,
+  "measure": "14",
+  "experts": [
+   "a: III"
+  ],
+  "engine": "C: I",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T021"
+ },
+ {
+  "name": "F019",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-4",
+  "time": 783.0,
+  "measure": "196",
+  "experts": [
+   "A: IV64"
+  ],
+  "engine": "A: vi6",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T002"
+ },
+ {
+  "name": "F020",
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-3-abendbild",
+  "time": 61.5,
+  "measure": "21",
+  "experts": [
+   "f: viio65"
+  ],
+  "engine": "Ab: viio65/vi",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 32.767533173890044,
+  "source": "A013"
+ },
+ {
+  "name": "F021",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-21",
+  "time": 33.125,
+  "measure": "9",
+  "experts": [
+   "F: IV65"
+  ],
+  "engine": "Bb: I6",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T037"
+ },
+ {
+  "name": "F022",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-13",
+  "time": 161.625,
+  "measure": "41",
+  "experts": [
+   "C: IV"
+  ],
+  "engine": "a: VI",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T024"
+ },
+ {
+  "name": "F023",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-16",
+  "time": 188.125,
+  "measure": "48",
+  "experts": [
+   "a: III"
+  ],
+  "engine": "C: I",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T020"
+ },
+ {
+  "name": "F024",
+  "piece": "quartets-beethoven-ludwig-van-op018-no4-4",
+  "time": 232.0,
+  "measure": "58",
+  "experts": [
+   "c: VII7"
+  ],
+  "engine": "Eb: V7",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T026"
+ },
+ {
+  "name": "F025",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-10",
+  "time": 56.5,
+  "measure": "15",
+  "experts": [
+   "a: VII"
+  ],
+  "engine": "C: V",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T003"
+ },
+ {
+  "name": "F026",
+  "piece": "quartets-beethoven-ludwig-van-op018-no1-4",
+  "time": 581.25,
+  "measure": "291",
+  "experts": [
+   "F: V6"
+  ],
+  "engine": "F: V7",
+  "stratum": "alternative: unexplained",
+  "kind": "chord",
+  "stratum_share": 101.52491860196547,
+  "source": "A024"
+ },
+ {
+  "name": "F027",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-3",
+  "time": 16.25,
+  "measure": "5",
+  "experts": [
+   "Bb: I",
+   "Bb: I"
+  ],
+  "engine": "Bb: V7/IV",
+  "stratum": "alternative: unexplained",
+  "kind": "chord",
+  "stratum_share": 101.52491860196547,
+  "source": "A023"
+ },
+ {
+  "name": "F028",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-72",
+  "time": 498.625,
+  "measure": "166",
+  "experts": [
+   "C: ii",
+   "C: ii"
+  ],
+  "engine": "C: ii6",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 32.767533173890044,
+  "source": "A019"
+ },
+ {
+  "name": "F029",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no2-1",
+  "time": 754.0,
+  "measure": "189",
+  "experts": [
+   "d: bII6"
+  ],
+  "engine": "g: VI65",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T007"
+ },
+ {
+  "name": "F030",
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-03-fruhlingssehnsucht",
+  "time": 101.75,
+  "measure": "51",
+  "experts": [
+   "Ab: i"
+  ],
+  "engine": "eb: iv",
+  "stratum": "alternative: defensible",
+  "kind": "key: tonicization against modulation",
+  "stratum_share": 50.678602561523505,
+  "source": "A020"
+ },
+ {
+  "name": "F031",
+  "piece": "quartets-haydn-franz-joseph-op20-no6-1",
+  "time": 263.25,
+  "measure": "88",
+  "experts": [
+   "f#: iio"
+  ],
+  "engine": "A: viio",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T022"
+ },
+ {
+  "name": "F032",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k281-1",
+  "time": 48.875,
+  "measure": "25",
+  "experts": [
+   "F: I",
+   "F: I"
+  ],
+  "engine": "Bb: V6",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T001"
+ },
+ {
+  "name": "F033",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k284-3",
+  "time": 197.625,
+  "measure": "49",
+  "experts": [
+   "D: viio",
+   "D: V7"
+  ],
+  "engine": "D: iii",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 50.678602561523505,
+  "source": "A002"
+ },
+ {
+  "name": "F034",
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 358.75,
+  "measure": "120",
+  "experts": [
+   "e: V7"
+  ],
+  "engine": "e: v",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 50.678602561523505,
+  "source": "A015"
+ },
+ {
+  "name": "F035",
+  "piece": "quartets-beethoven-ludwig-van-op132-5",
+  "time": 464.25,
+  "measure": "155",
+  "experts": [
+   "d: i"
+  ],
+  "engine": "C: I6",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T028"
+ },
+ {
+  "name": "F036",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-10",
+  "time": 151.375,
+  "measure": "38",
+  "experts": [
+   "e: V7"
+  ],
+  "engine": "e: VI2",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T017"
+ },
+ {
+  "name": "F037",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no2-1",
+  "time": 642.375,
+  "measure": "321",
+  "experts": [
+   "A: IV"
+  ],
+  "engine": "A: V2",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T042"
+ },
+ {
+  "name": "F038",
+  "piece": "quartets-beethoven-ludwig-van-op131-1",
+  "time": 450.375,
+  "measure": "113",
+  "experts": [
+   "c#: Ger65"
+  ],
+  "engine": "f#: Ger7",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T034"
+ },
+ {
+  "name": "F039",
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-6-too-late-for-love",
+  "time": 256.75,
+  "measure": "73",
+  "experts": [
+   "g: i"
+  ],
+  "engine": "Bb: vi",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T025"
+ },
+ {
+  "name": "F040",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-08",
+  "time": 184.75,
+  "measure": "47",
+  "experts": [
+   "C: V"
+  ],
+  "engine": "C: V2",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 32.767533173890044,
+  "source": "A021"
+ },
+ {
+  "name": "F041",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k398",
+  "time": 64.25,
+  "measure": "22",
+  "experts": [
+   "F: I",
+   "F: I"
+  ],
+  "engine": "d: III",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T045"
+ },
+ {
+  "name": "F042",
+  "piece": "quartets-beethoven-ludwig-van-op074-1",
+  "time": 399.375,
+  "measure": "100",
+  "experts": [
+   "C: viio6"
+  ],
+  "engine": "C: ii7",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T041"
+ },
+ {
+  "name": "F043",
+  "piece": "early-choral-bach-johann-sebastian-chorales-354",
+  "time": 33.375,
+  "measure": "10",
+  "experts": [
+   "G: V6"
+  ],
+  "engine": "e: VII6",
+  "stratum": "alternative: defensible",
+  "kind": "key: tonicization against modulation",
+  "stratum_share": 50.678602561523505,
+  "source": "A004"
+ },
+ {
+  "name": "F044",
+  "piece": "quartets-haydn-franz-joseph-op20-no3-1",
+  "time": 151.125,
+  "measure": "76",
+  "experts": [
+   "Bb: ii6"
+  ],
+  "engine": "Bb: V2",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T044"
+ },
+ {
+  "name": "F045",
+  "piece": "quartets-beethoven-ludwig-van-op095-1",
+  "time": 474.125,
+  "measure": "119",
+  "experts": [
+   "F: II"
+  ],
+  "engine": "F: V64",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T047"
+ },
+ {
+  "name": "F046",
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex19-12",
+  "time": 13.625,
+  "measure": "4",
+  "experts": [
+   "eb: I64"
+  ],
+  "engine": "Db: ii64",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T039"
+ },
+ {
+  "name": "F047",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op111-1",
+  "time": 280.5,
+  "measure": "71",
+  "experts": [
+   "g: i"
+  ],
+  "engine": "Ab: viio",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 0.6643718753958142,
+  "source": "T013"
+ },
+ {
+  "name": "F048",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op111-1",
+  "time": 280.5,
+  "measure": "71",
+  "experts": [
+   "g: i"
+  ],
+  "engine": "Ab: viio",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T048"
+ },
+ {
+  "name": "F049",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-11",
+  "time": 17.875,
+  "measure": "5",
+  "experts": [
+   "a: VII"
+  ],
+  "engine": "C: V",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T016"
+ },
+ {
+  "name": "F050",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-07",
+  "time": 280.375,
+  "measure": "71",
+  "experts": [
+   "g: i"
+  ],
+  "engine": "d: iv7",
+  "stratum": "alternative: unexplained",
+  "kind": "chord",
+  "stratum_share": 101.52491860196547,
+  "source": "A016"
+ },
+ {
+  "name": "F051",
+  "piece": "variations-and-grounds-purcell-henry-sonata-z807",
+  "time": 143.375,
+  "measure": "48",
+  "experts": [
+   "g: iv6"
+  ],
+  "engine": "g: iiø43",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T043"
+ },
+ {
+  "name": "F052",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-19",
+  "time": 69.625,
+  "measure": "18",
+  "experts": [
+   "C: V6"
+  ],
+  "engine": "C: viiø7",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 32.767533173890044,
+  "source": "A009"
+ },
+ {
+  "name": "F053",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-2",
+  "time": 264.0,
+  "measure": "87",
+  "experts": [
+   "E: I64"
+  ],
+  "engine": "A: V6",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T012"
+ },
+ {
+  "name": "F054",
+  "piece": "variations-and-grounds-purcell-henry-chacony-z730",
+  "time": 374.875,
+  "measure": "125",
+  "experts": [
+   "g: iv6"
+  ],
+  "engine": "g: viio2",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T008"
+ },
+ {
+  "name": "F055",
+  "piece": "quartets-beethoven-ludwig-van-op132-2",
+  "time": 303.75,
+  "measure": "101",
+  "experts": [
+   "C: I"
+  ],
+  "engine": "A: ii",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T005"
+ },
+ {
+  "name": "F056",
+  "piece": "openscore-liedercorpus-wolf-hugo-eichendorff-lieder-04-das-standchen",
+  "time": 115.625,
+  "measure": "39",
+  "experts": [
+   "Bb: I"
+  ],
+  "engine": "g: III",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T033"
+ },
+ {
+  "name": "F057",
+  "piece": "quartets-haydn-franz-joseph-op20-no5-4",
+  "time": 387.625,
+  "measure": "97",
+  "experts": [
+   "f: VII7"
+  ],
+  "engine": "Ab: V7",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T030"
+ },
+ {
+  "name": "F058",
+  "piece": "quartets-beethoven-ludwig-van-op131-7",
+  "time": 1429.25,
+  "measure": "357",
+  "experts": [
+   "c#: iv"
+  ],
+  "engine": "f#: i64",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T029"
+ },
+ {
+  "name": "F059",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-68",
+  "time": 766.125,
+  "measure": "193",
+  "experts": [
+   "C: I",
+   "C: I"
+  ],
+  "engine": "C: i",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 50.678602561523505,
+  "source": "A011"
+ },
+ {
+  "name": "F060",
+  "piece": "quartets-beethoven-ludwig-van-op095-4",
+  "time": 176.875,
+  "measure": "62",
+  "experts": [
+   "f: viio2/V"
+  ],
+  "engine": "c: viiø7",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T031"
+ },
+ {
+  "name": "F061",
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-25-4-lied-immer-sich-rein-kindlich-erfreun",
+  "time": 44.625,
+  "measure": "12",
+  "experts": [
+   "B: I"
+  ],
+  "engine": "E: I64",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T006"
+ },
+ {
+  "name": "F062",
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-3",
+  "time": 85.5,
+  "measure": "29",
+  "experts": [
+   "D: V2"
+  ],
+  "engine": "b: iv65",
+  "stratum": "alternative: defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 50.678602561523505,
+  "source": "A001"
+ },
+ {
+  "name": "F063",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-02",
+  "time": 118.0,
+  "measure": "30",
+  "experts": [
+   "a: i"
+  ],
+  "engine": "C: V/ii",
+  "stratum": "trial: key and chord, each defensible",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 2.114188217587936,
+  "source": "T009"
+ },
+ {
+  "name": "F064",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k025",
+  "time": 34.0,
+  "measure": "9",
+  "experts": [
+   "D: I",
+   "D: I"
+  ],
+  "engine": "D: viio",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T036"
+ },
+ {
+  "name": "F065",
+  "piece": "early-choral-bach-johann-sebastian-chorales-127",
+  "time": 25.25,
+  "measure": "7",
+  "experts": [
+   "a: VI6"
+  ],
+  "engine": "a: iv64",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T046"
+ },
+ {
+  "name": "F066",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-09",
+  "time": 118.875,
+  "measure": "30",
+  "experts": [
+   "a: i"
+  ],
+  "engine": "C: vi",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T015"
+ },
+ {
+  "name": "F067",
+  "piece": "quartets-beethoven-ludwig-van-op018-no4-4",
+  "time": 336.25,
+  "measure": "84",
+  "experts": [
+   "C: ii6"
+  ],
+  "engine": "C: V7",
+  "stratum": "trial: chord that does not fit at the moment",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.6643718753958142,
+  "source": "T038"
+ },
+ {
+  "name": "F068",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k330-2",
+  "time": 107.75,
+  "measure": "36",
+  "experts": [
+   "f: i",
+   "f: i"
+  ],
+  "engine": "f: i7",
+  "stratum": "alternative: unexplained",
+  "kind": "chord",
+  "stratum_share": 101.52491860196547,
+  "source": "A003"
+ },
+ {
+  "name": "F069",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-5-04",
+  "time": 147.875,
+  "measure": "37",
+  "experts": [
+   "c: i6"
+  ],
+  "engine": "Eb: vi6",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T004"
+ },
+ {
+  "name": "F070",
+  "piece": "quartets-haydn-franz-joseph-op20-no4-4",
+  "time": 265.25,
+  "measure": "67",
+  "experts": [
+   "b: VI"
+  ],
+  "engine": "D: IV",
+  "stratum": "trial: relative or respelled key",
+  "kind": "key",
+  "stratum_share": 0.43712793461335003,
+  "source": "T023"
+ },
+ {
+  "name": "F071",
+  "piece": "quartets-beethoven-ludwig-van-op131-6",
+  "time": 29.375,
+  "measure": "9",
+  "experts": [
+   "g#: V6/III"
+  ],
+  "engine": "g#: V65/III",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 32.767533173890044,
+  "source": "A005"
+ },
+ {
+  "name": "F072",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 1140.0,
+  "measure": "488",
+  "experts": [
+   "A: I",
+   "A: I"
+  ],
+  "engine": "A: I64",
+  "stratum": "alternative: defensible",
+  "kind": "chord: the lowest note sounding as the bass",
+  "stratum_share": 50.678602561523505,
+  "source": "A007"
+ }
+]

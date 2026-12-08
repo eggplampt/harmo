@@ -1,0 +1,129 @@
+//! Judges the readings of a piece frame by frame and counts their practical verdicts.
+
+use super::equivalence::{Credit, ExpertView};
+use super::equivalence_detail::JudgedReading;
+use super::frames::LabelRuns;
+use super::practical::{ExpertRuns, Kind, ReadingRuns, Refinements, kind_against};
+use super::practical_chord::ChordPlace;
+use super::practical_counts::{DELAYS, FrameKinds, PracticalCounts};
+use super::runner::{BenchPiece, EvalConfig, now_frames};
+use crate::engine::search::Analysis;
+use crate::theory::label::Label;
+
+/// The experts of a piece, the main one first, ready to judge readings against.
+pub struct PieceExperts<'a> {
+    piece: &'a BenchPiece,
+    views: Vec<ExpertView<'a>>,
+    runs: Vec<LabelRuns>,
+    refinements: Refinements,
+}
+
+impl<'a> PieceExperts<'a> {
+    pub fn new(piece: &'a BenchPiece, config: &EvalConfig) -> PieceExperts<'a> {
+        let indices = 0..piece.analyses.len();
+        PieceExperts {
+            piece,
+            views: indices.map(|index| piece.expert_view(index, config.judging())).collect(),
+            runs: piece.analyses.iter().map(|(_, labels)| LabelRuns::new(labels)).collect(),
+            refinements: Refinements::ADOPTED,
+        }
+    }
+
+    /// Returns the same experts judging by other refinements of the rules.
+    pub fn with(self, refinements: Refinements) -> PieceExperts<'a> {
+        PieceExperts { refinements, ..self }
+    }
+
+    /// Returns the verdicts on the reading at each frame, or `None` where the main expert gives no label.
+    pub fn kinds_of(&self, labels: &[Option<Label>]) -> Vec<Option<FrameKinds>> {
+        let (reading, runs) = (JudgedReading::new(labels), LabelRuns::new(labels));
+        let judged = ReadingRuns { reading: &reading, runs: &runs };
+        (0..labels.len()).map(|frame| self.kinds_at(&judged, frame)).collect()
+    }
+
+    fn kinds_at(&self, judged: &ReadingRuns, frame: usize) -> Option<FrameKinds> {
+        let fit_at_frame = self.refinements.fit_at_frame;
+        let place = ChordPlace { sounds: &self.piece.sounds, frame, fit_at_frame };
+        let against = |index: usize| {
+            let expert = ExpertRuns { view: &self.views[index], runs: &self.runs[index] };
+            kind_against(&expert, judged, &place, self.refinements)
+        };
+        let main = against(0)?;
+        let others = (1..self.views.len()).filter_map(against).map(Kind::from_another_expert);
+        let any = others.fold(main, |best, kind| if kind.category() < best.category() { kind } else { best });
+        Some(FrameKinds { main, any })
+    }
+
+    /// Returns the verdict on each reading offered at each frame, the first reading first,
+    /// or nothing where the main expert gives no label.
+    ///
+    /// The readings of one rank are judged together as a reading of the piece, so that the rules
+    /// that look at a label's neighbours see the labels offered beside it at the same rank.
+    /// A label also counts as right or written differently wherever it is credited on its own.
+    pub fn offered_kinds(&self, offered: &[Vec<Label>]) -> Vec<Vec<Kind>> {
+        let ranks = offered.iter().map(Vec::len).max().unwrap_or(0);
+        let mut kinds: Vec<Vec<Kind>> = vec![Vec::new(); offered.len()];
+        for rank in 0..ranks {
+            let labels: Vec<Option<Label>> = offered.iter().map(|at| at.get(rank).copied()).collect();
+            let judged = self.kinds_of(&labels);
+            for (frame, label) in labels.iter().enumerate() {
+                if let (Some(label), Some(in_reading)) = (label, judged[frame]) {
+                    kinds[frame].push(self.better(in_reading.any, label, frame));
+                }
+            }
+        }
+        kinds
+    }
+
+    /// Returns the verdict of a label that is credited on its own at the frame, where that is better.
+    fn better(&self, kind: Kind, label: &Label, frame: usize) -> Kind {
+        let credits = self.views.iter().filter_map(|view| view.credit(label, frame));
+        let alone =
+            credits.map(|credit| if credit == Credit::Exact { Kind::Exact } else { Kind::Equivalent });
+        alone.chain([kind]).min_by_key(|kind| kind.category()).unwrap_or(kind)
+    }
+
+    /// Reports whether the main expert gives a label at the frame.
+    pub fn is_labelled(&self, frame: usize) -> bool {
+        self.views[0].labels.get(frame).is_some_and(Option::is_some)
+    }
+
+    /// Reports whether one of the labels is an expert's label at the frame, or an equivalent of it.
+    pub fn is_offered(&self, offered: &[Label], frame: usize) -> bool {
+        self.views.iter().any(|view| offered.iter().any(|label| view.credit(label, frame).is_some()))
+    }
+}
+
+/// Counts the practical verdicts on the final reading and on the reading at the time at each of `DELAYS`,
+/// and on the second expert's labels where the piece has them.
+pub fn practical_counts(
+    analysis: &Analysis,
+    piece: &BenchPiece,
+    (top, offered): (&[Option<Label>], &[Vec<Label>]),
+    config: &EvalConfig,
+) -> PracticalCounts {
+    let experts = PieceExperts::new(piece, config);
+    let mut counts = PracticalCounts::default();
+    for (frame, kinds) in experts.kinds_of(top).into_iter().enumerate() {
+        if let Some(kinds) = kinds {
+            counts.add_final(kinds, experts.is_offered(&offered[frame], frame));
+        }
+    }
+    for (frame, kinds) in experts.offered_kinds(offered).iter().enumerate() {
+        if experts.is_labelled(frame) {
+            counts.add_offered(kinds);
+        }
+    }
+    for (index, delay) in DELAYS.into_iter().enumerate() {
+        let delayed = EvalConfig { offer_lag: delay, ..config.clone() };
+        let now = now_frames(analysis, piece, top.len(), &delayed);
+        for kinds in experts.kinds_of(&now).into_iter().flatten() {
+            counts.add_at_time(index, kinds);
+        }
+    }
+    if let Some((_, second)) = piece.analyses.get(1) {
+        let both = |(frame, kinds): (usize, Option<FrameKinds>)| kinds.filter(|_| second[frame].is_some());
+        experts.kinds_of(second).into_iter().enumerate().filter_map(both).for_each(|k| counts.add_peer(k));
+    }
+    counts
+}

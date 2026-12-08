@@ -2,6 +2,7 @@
 //! with notes on how to read them.
 
 pub mod comparison_runs;
+pub mod judged;
 pub mod markdown;
 mod markdown_accuracy;
 mod markdown_accuracy_further;
@@ -28,6 +29,7 @@ mod markdown_offer_delays;
 mod markdown_overview;
 mod markdown_peer;
 mod markdown_phrases;
+mod markdown_practical;
 mod markdown_practice;
 mod markdown_runtime;
 mod markdown_set_figures;

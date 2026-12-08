@@ -1,0 +1,11 @@
+{
+ "set": "tune",
+ "places": 96,
+ "judgements": 192,
+ "wrong": 2.9,
+ "low": 0.9,
+ "high": 5.4,
+ "earlier_wrong": 17,
+ "confirmed": 8,
+ "stricter_wrong": 6.2
+}

@@ -1,0 +1,59 @@
+Judging a place: instructions for a judge
+
+You are judging a harmonic analysis as an experienced musician and theory teacher would. Each place
+is one moment in a piece of music where an automatic analysis ("the engine") gives a Roman-numeral
+label that differs from the label an expert analyst wrote. Decide, from the notes, how the engine's
+label stands at that moment.
+
+The label to judge is the one that PLACES.json gives as "engine". It is one of the readings the
+engine offers at the moment: often its final reading, sometimes one of the alternatives it offers
+beside it. Judge the label you are given in the same way in either case.
+
+What you are given for each place NAME:
+
+- PLACES.json: the piece, the measure, the time of the moment in quarter notes from the start of the
+  piece, the expert's label (two labels where the piece has two experts) and the engine's label.
+- shots/NAME-final.png: the score around the moment, with the engine's final reading in the lanes
+  under it (keys, chords, Roman numerals; the best reading is the top row of each stack) and each
+  expert's analysis in the lanes named EXPERT. The moment is the highlighted column. The panel on
+  the right explains the final reading there, which is not always the label you are judging.
+- shots/NAME-moment.png: the same place as the engine heard it at the time, before later music.
+- text/NAME.txt: the same place as text. It lists each expert's labels beside the engine's, the
+  notes that begin on each beat (lowest first, with octaves; "~" marks a note tied over), and the
+  readings the engine offered. Read the notes here: they are exact, and the score image is small.
+
+Judge the label you are given at the moment, against the notes and against the expert's label.
+Give one of four verdicts:
+
+- "practice": the same hearing written another way. The two labels describe the same music and
+  differ in how it is written down: a tonicization against a short modulation, at which chord a
+  change of key is written, how a six-four over the dominant is named, whether a passing seventh
+  is put in the label, how finely the chords are cut, which note of an arpeggiated bass is named,
+  which mode names a shared tonic, the same label a little earlier or later.
+- "defensible": the engine hears the passage differently from the expert, and another competent
+  analyst could give the engine's label. The notes support it at least reasonably.
+- "wrong": a competent musician would reject the engine's label. It names a chord, a bass or a key
+  that the music does not support, or misses what the passage plainly is.
+- "expert questionable": the expert's label fits the notes worse than the engine's, or does not
+  belong to this place in the score.
+
+Where a piece has two experts and the engine gives the label of either one, that is "practice" if
+the experts differ only in writing, and "defensible" otherwise. The line between "wrong" and the
+rest matters most: take care with it, and decide it from the notes, not from which label is more
+usual. Do not defer to the expert, and do not defer to the engine: its explanation panel is its own
+opinion. Judge the moment itself, in its context; a label that is right a beat earlier or later
+but wrong for what sounds at the moment is judged by how far off it is (a slight difference of
+timing is practice; a chord named for music that has not yet begun, or has long ended, is wrong).
+
+Also answer one further question, "hindsight": does choosing the expert's label over the engine's
+at this moment depend on music that comes after it (for example a key that only a later cadence
+confirms)? Answer true or false.
+
+Write your verdicts as a JSON list, one object per place, in the order given:
+
+  {"name": "P001", "verdict": "practice" | "defensible" | "wrong" | "expert questionable",
+   "confidence": "high" | "medium" | "low", "hindsight": true | false,
+   "reason": "one or two sentences naming the notes or the relation that decided it"}
+
+Judge every place you are given. Work through them one at a time: read the text file first, then
+look at the final screenshot, and at the moment screenshot if it helps.

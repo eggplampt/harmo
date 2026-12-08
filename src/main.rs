@@ -50,6 +50,7 @@ const USAGE: &str = "usage:
   harmo probe-spoils [--set NAME]... [--final | --blame]
   harmo review [--set NAME]... --out DIR [--seed N] [--items N]
   harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
+  harmo practical-sample [--set NAME]... [--count N] [--seed N] [--trials | --alternatives] | --at PLACES.json
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --pieces FILE (only the pieces whose ids it lists, one to a line)
@@ -106,6 +107,7 @@ fn main() {
         Some("probe-line-origins") => probe_line_origins(&args),
         Some("probe-practice") => probe_practice(&args),
         Some("review") => review(&args),
+        Some("practical-sample") => practical_sample(&args),
         Some("probe-oracle") => probe_oracle(&args),
         Some("probe-syntax") => probe_syntax(&args),
         Some("probe-succession") => probe_succession(&args),
@@ -157,6 +159,7 @@ fn bench(args: &Args) -> Result<(), String> {
     report_key_status::print_key_status(&sets_summary);
     report_committed_key::print_committed_keys(&sets_summary, &results);
     print_surface(&sets_summary);
+    harmo::bench::report_practical::print_practical(&sets_summary);
     if config.measure_cadences {
         cadence_summary::print_cadences(&cadence_summary::summarize_cadences(&results));
         phrase_summary::print_phrases(&phrase_summary::summarize_phrases(&results));
@@ -170,6 +173,7 @@ fn bench(args: &Args) -> Result<(), String> {
         bootstrap_coverage::print_coverage_intervals(&sets_summary, &results, previous);
         bootstrap_coverage::print_layer_coverage_intervals(&sets_summary, &results, previous);
         bootstrap_surface::print_surface_intervals(&sets_summary, &results, previous);
+        harmo::bench::bootstrap_practical::print_practical_intervals(&sets_summary, &results, previous);
         bootstrap_stability::print_stability_intervals(&sets_summary, &results, previous);
         bootstrap_peer::print_peer_intervals(&sets_summary, &results, previous);
         bootstrap_delay::print_delay_intervals(&sets_summary, &results, previous);
@@ -303,6 +307,34 @@ fn review(args: &Args) -> Result<(), String> {
     let sets = expand_sets(&args.values("set"), &["agreement-tune"]);
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     harmo::cli_review::write(args, &load(args, &sets)?, &rules, &eval_config(args)?)
+}
+
+/// Draws moments for a judge from each group of practical verdicts and prints them as JSON,
+/// or with `--at` prints the verdicts at the moments that a file lists as {name, piece, time}.
+fn practical_sample(args: &Args) -> Result<(), String> {
+    use harmo::bench::practical_sample::{Draw, Moment, places_at, sample};
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let (pieces, config) = (load(args, &sets)?, eval_config(args)?);
+    let places = match args.value("at") {
+        Some(path) => {
+            let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+            let moments: Vec<Moment> = serde_json::from_str(&text).map_err(|e| format!("{path}: {e}"))?;
+            places_at(&pieces, &rules, &config, &moments)
+        }
+        None => {
+            let count = args.number("count")?.unwrap_or(16.0) as usize;
+            let seed = args.number("seed")?.unwrap_or(1.0) as u64;
+            let draw = match (args.has("trials"), args.has("alternatives")) {
+                (true, _) => Draw::Trials,
+                (_, true) => Draw::Alternatives,
+                _ => Draw::Verdicts,
+            };
+            sample(&pieces, &rules, &config, (draw, count, seed))
+        }
+    };
+    println!("{}", serde_json::to_string_pretty(&places).map_err(|e| e.to_string())?);
+    Ok(())
 }
 
 fn probe_practice(args: &Args) -> Result<(), String> {
@@ -582,6 +614,7 @@ fn results(args: &Args) -> Result<(), String> {
             cadences,
             phrases,
             closure,
+            judged: harmo::results::judged::load(Path::new(harmo::results::judged::ESTIMATE_PATH)),
         }),
     )
     .map_err(|e| format!("{path}: {e}"))?;

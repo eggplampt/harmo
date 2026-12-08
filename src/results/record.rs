@@ -1,5 +1,6 @@
 //! The data behind a results document: the run's circumstances and the summaries it produced.
 
+use super::judged::JudgedEstimate;
 use super::set_runtime::SetRuntime;
 use crate::bench::cadence_summary::CadenceGroup;
 use crate::bench::closure_intervals::ClosureTable;
@@ -26,6 +27,8 @@ pub struct ResultsRecord {
     pub phrases: Vec<PhraseGroup>,
     /// Precision, recall and F1 of cadences and phrase endings by split and corpus, with intervals.
     pub closure: Vec<ClosureTable>,
+    /// The judges' estimate of how much of the music is wrong, where it has been made.
+    pub judged: Option<JudgedEstimate>,
 }
 
 /// The figures of an evaluation run beside the main one, with other settings or data.

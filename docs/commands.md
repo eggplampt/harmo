@@ -334,6 +334,10 @@ The full eq measure ([measures.md](measures.md#full-eq)) takes four options: `--
 
 The judge answers with a JSON array of `{"id": 1, "verdict": "accept"}` objects. `harmo review --score DIR --verdicts FILE.json` prints, for each source, how many readings the judge accepted. With `--verdicts` given twice or more, it prints each judge's counts and on how many items the first two agree.
 
+## practical-sample
+
+`harmo practical-sample --set tune --count 16 --seed 1` prints, as JSON, moments for a judge of the practical verdicts ([measures.md](measures.md#practical-verdicts)): `--count` frames from each group of the final reading's verdicts other than right, at most one from a piece in each group, each with its piece, time, measure, the experts' labels, the engine's label, the group it was drawn for and that group's share of the music. The draw depends only on the seed, the piece and the frame. `--alternatives` draws instead from the readings offered after the first, by their category, and gives the alternative as the label. `--trials` draws, for each refinement of the rules that was tried, from the frames whose category it changes. With `--at PLACES.json`, a list of `{name, piece, time}`, it prints the verdict at those moments instead. The scripts in `tools/practical/` turn the sample into what a judge reads and score the judges' verdicts; [practical-measures.md](design/practical-measures.md#reproducing-this) lists the steps.
+
 ## Probes
 
 Probes from rounds 11 to 14 study how later evidence revises key errors, what a layer of phrase functions could add, what hearing every change of chord would buy, and whether expectations of chord succession could help; the round 17 probe splits the errors of inversion, and the round 19 probe lists what two equivalences of full eq credit. None is part of the benchmark.

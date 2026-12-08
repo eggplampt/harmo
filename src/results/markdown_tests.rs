@@ -66,6 +66,8 @@ fn set_record(name: &str, agreement: Option<AgreementSummary>) -> SetRecord {
         interpretive_spans: Some(InterpretiveSpans { spans: 10, marked: [1, 2, 5, 9] }),
         key_status: Some(key_status()),
         surface: None,
+        practical: None,
+        practical_intervals: None,
     }
 }
 
@@ -241,6 +243,7 @@ fn document() -> String {
         cadences: vec![],
         phrases: vec![],
         closure: vec![],
+        judged: None,
     })
 }
 
@@ -265,6 +268,7 @@ fn document_with_comparisons() -> String {
         cadences: vec![],
         phrases: vec![],
         closure: vec![],
+        judged: None,
     })
 }
 

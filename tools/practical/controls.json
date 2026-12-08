@@ -1,0 +1,1016 @@
+[
+ {
+  "name": "E001",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1",
+  "time": 344.75,
+  "measure": "95",
+  "experts": [
+   "c: i6"
+  ],
+  "engine": "c: viio43",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR09",
+  "earlier": "expert questionable"
+ },
+ {
+  "name": "E002",
+  "piece": "quartets-beethoven-ludwig-van-op018-no4-4",
+  "time": 843.5,
+  "measure": "209",
+  "experts": [
+   "c: I"
+  ],
+  "engine": "C: I",
+  "stratum": "defensible: key",
+  "kind": "key: the other mode of the same tonic",
+  "stratum_share": 0.0,
+  "source": "IT08",
+  "earlier": "practice"
+ },
+ {
+  "name": "E003",
+  "piece": "early-choral-bach-johann-sebastian-chorales-058",
+  "time": 62.0,
+  "measure": "17",
+  "experts": [
+   "D: V6",
+   "D: V6"
+  ],
+  "engine": "b: VII6",
+  "stratum": "defensible: key",
+  "kind": "key: a change of key placed elsewhere",
+  "stratum_share": 0.0,
+  "source": "IR09",
+  "earlier": "practice"
+ },
+ {
+  "name": "E004",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-12-einsamkeit-urspruengliche-fassung",
+  "time": 43.0,
+  "measure": "22",
+  "experts": [
+   "b: V7"
+  ],
+  "engine": "b: viio2",
+  "stratum": "defensible: chord",
+  "kind": "chord: V against vii",
+  "stratum_share": 0.0,
+  "source": "CR13",
+  "earlier": "practice"
+ },
+ {
+  "name": "E005",
+  "piece": "openscore-liedercorpus-burleigh-harry-thacker-5-songs-of-laurence-hope-2-the-jungle-flower",
+  "time": 91.5,
+  "measure": "31",
+  "experts": [
+   "Ab: viio65/vi"
+  ],
+  "engine": "Ab: V7",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CC15",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E006",
+  "piece": "quartets-beethoven-ludwig-van-op130-6",
+  "time": 237.875,
+  "measure": "119",
+  "experts": [
+   "Ab: I6"
+  ],
+  "engine": "Ab: viiø7/IV",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CR02",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E007",
+  "piece": "quartets-beethoven-ludwig-van-op131-4",
+  "time": 583.0,
+  "measure": "191",
+  "experts": [
+   "A: viio65/V"
+  ],
+  "engine": "A: viio6/V",
+  "stratum": "defensible: chord",
+  "kind": "chord: with or without the seventh",
+  "stratum_share": 0.0,
+  "source": "CC12",
+  "earlier": "practice"
+ },
+ {
+  "name": "E008",
+  "piece": "quartets-beethoven-ludwig-van-op095-4",
+  "time": 230.25,
+  "measure": "79",
+  "experts": [
+   "f: V"
+  ],
+  "engine": "f: V7",
+  "stratum": "defensible: chord",
+  "kind": "chord: with or without the seventh",
+  "stratum_share": 0.0,
+  "source": "CR01",
+  "earlier": "practice"
+ },
+ {
+  "name": "E009",
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-1",
+  "time": 327.125,
+  "measure": "110",
+  "experts": [
+   "C: V"
+  ],
+  "engine": "C: V2",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR05",
+  "earlier": "practice"
+ },
+ {
+  "name": "E010",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-20",
+  "time": 83.5,
+  "measure": "19",
+  "experts": [
+   "d: V65"
+  ],
+  "engine": "a: V6/iv",
+  "stratum": "defensible: key and chord",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 0.0,
+  "source": "IR19",
+  "earlier": "practice"
+ },
+ {
+  "name": "E011",
+  "piece": "quartets-beethoven-ludwig-van-op018-no6-1",
+  "time": 408.0,
+  "measure": "102",
+  "experts": [
+   "D: I"
+  ],
+  "engine": "g: V",
+  "stratum": "unexplained: key",
+  "kind": "key",
+  "stratum_share": 0.0,
+  "source": "IT05",
+  "earlier": "expert questionable"
+ },
+ {
+  "name": "E012",
+  "piece": "openscore-liedercorpus-schumann-clara-6-lieder-op-13-6-die-stille-lotosblume",
+  "time": 11.0,
+  "measure": "4",
+  "experts": [
+   "Ab: viio2/iii"
+  ],
+  "engine": "Ab: IV64",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR11",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E013",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-03",
+  "time": 244.0,
+  "measure": "62",
+  "experts": [
+   "a: V"
+  ],
+  "engine": "a: V7",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 0.0,
+  "source": "IT06",
+  "earlier": "practice"
+ },
+ {
+  "name": "E014",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op110-1",
+  "time": 179.0,
+  "measure": "60",
+  "experts": [
+   "Ab: I6"
+  ],
+  "engine": "Ab: I",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 0.0,
+  "source": "IR06",
+  "earlier": "practice"
+ },
+ {
+  "name": "E015",
+  "piece": "quartets-haydn-franz-joseph-op20-no1-3",
+  "time": 2.75,
+  "measure": "2",
+  "experts": [
+   "Ab: IV64"
+  ],
+  "engine": "Ab: viio6",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR18",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E016",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k281-3",
+  "time": 472.0,
+  "measure": "118",
+  "experts": [
+   "Bb: V",
+   "Bb: V"
+  ],
+  "engine": "Bb: I64",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CC05",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E017",
+  "piece": "early-choral-bach-johann-sebastian-chorales-288",
+  "time": 37.5,
+  "measure": "10",
+  "experts": [
+   "A: IV"
+  ],
+  "engine": "D: I",
+  "stratum": "defensible: key",
+  "kind": "key: a change of key placed elsewhere",
+  "stratum_share": 0.0,
+  "source": "IR07",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E018",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k282-2",
+  "time": 51.5,
+  "measure": "17",
+  "experts": [
+   "Bb: viiø7/V",
+   "Bb: viiø7/V"
+  ],
+  "engine": "Bb: V65/V",
+  "stratum": "defensible: chord",
+  "kind": "chord: V against vii",
+  "stratum_share": 0.0,
+  "source": "CR17",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E019",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 234.5,
+  "measure": "59",
+  "experts": [
+   "G: I64"
+  ],
+  "engine": "G: I",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CC01",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E020",
+  "piece": "variations-and-grounds-purcell-henry-sonata-z807",
+  "time": 389.5,
+  "measure": "130",
+  "experts": [
+   "c: ii"
+  ],
+  "engine": "g: v",
+  "stratum": "defensible: key",
+  "kind": "key: a change of key placed elsewhere",
+  "stratum_share": 0.0,
+  "source": "IR20",
+  "earlier": "practice"
+ },
+ {
+  "name": "E021",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-73",
+  "time": 985.5,
+  "measure": "368",
+  "experts": [
+   "Bb: I",
+   "Bb: I"
+  ],
+  "engine": "Bb: I2",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CC10",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E022",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-11",
+  "time": 181.0,
+  "measure": "46",
+  "experts": [
+   "F: iii6"
+  ],
+  "engine": "F: V",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR22",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E023",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-04-erstarrung",
+  "time": 14.25,
+  "measure": "4",
+  "experts": [
+   "c: V64"
+  ],
+  "engine": "c: III",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR12",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E024",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-2",
+  "time": 288.5,
+  "measure": "97",
+  "experts": [
+   "Bb: bvii64"
+  ],
+  "engine": "Eb: iv64",
+  "stratum": "unexplained: key",
+  "kind": "key",
+  "stratum_share": 0.0,
+  "source": "IR11",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E025",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-4",
+  "time": 741.375,
+  "measure": "186",
+  "experts": [
+   "A: I6"
+  ],
+  "engine": "A: V65/IV",
+  "stratum": "defensible: chord",
+  "kind": "chord: with or without the seventh",
+  "stratum_share": 0.0,
+  "source": "CR07",
+  "earlier": "practice"
+ },
+ {
+  "name": "E026",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op109-1",
+  "time": 75.0,
+  "measure": "34",
+  "experts": [
+   "B: V"
+  ],
+  "engine": "F#: I",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 0.0,
+  "source": "IR05",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E027",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-10",
+  "time": 48.0,
+  "measure": "13",
+  "experts": [
+   "a: III"
+  ],
+  "engine": "C: I",
+  "stratum": "unexplained: key",
+  "kind": "key",
+  "stratum_share": 0.0,
+  "source": "IT07",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E028",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-10",
+  "time": 6.0,
+  "measure": "2",
+  "experts": [
+   "e: iiø2"
+  ],
+  "engine": "e: iio6",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CC11",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E029",
+  "piece": "quartets-haydn-franz-joseph-op20-no3-1",
+  "time": 515.25,
+  "measure": "258",
+  "experts": [
+   "g: viio7/V"
+  ],
+  "engine": "g: V",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CC07",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E030",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no3-1",
+  "time": 814.875,
+  "measure": "204",
+  "experts": [
+   "C: ii"
+  ],
+  "engine": "C: IV43",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR10",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E031",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-1",
+  "time": 233.5,
+  "measure": "59",
+  "experts": [
+   "C: I6"
+  ],
+  "engine": "C: I64",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "IR12",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E032",
+  "piece": "quartets-haydn-franz-joseph-op20-no6-1",
+  "time": 434.25,
+  "measure": "145",
+  "experts": [
+   "A: V"
+  ],
+  "engine": "A: V43",
+  "stratum": "defensible: chord",
+  "kind": "chord: with or without the seventh",
+  "stratum_share": 0.0,
+  "source": "CR19",
+  "earlier": "practice"
+ },
+ {
+  "name": "E033",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-12-einsamkeit-urspruengliche-fassung",
+  "time": 84.0,
+  "measure": "43",
+  "experts": [
+   "C: I64"
+  ],
+  "engine": "G: IV64",
+  "stratum": "defensible: key",
+  "kind": "key: tonicization against modulation",
+  "stratum_share": 0.0,
+  "source": "IR15",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E034",
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 546.5,
+  "measure": "183",
+  "experts": [
+   "b: V"
+  ],
+  "engine": "b: i64",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "IR10",
+  "earlier": "practice"
+ },
+ {
+  "name": "E035",
+  "piece": "quartets-beethoven-ludwig-van-op130-2",
+  "time": 314.0,
+  "measure": "59",
+  "experts": [
+   "Bb: bVI"
+  ],
+  "engine": "Bb: iv6",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CC03",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E036",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no2-1",
+  "time": 864.0,
+  "measure": "217",
+  "experts": [
+   "d: i"
+  ],
+  "engine": "d: i6",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 0.0,
+  "source": "IT01",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E037",
+  "piece": "openscore-liedercorpus-brahms-johannes-7-lieder-op-48-3-liebesklage-des-madchens",
+  "time": 130.25,
+  "measure": "22",
+  "experts": [
+   "B: viio7"
+  ],
+  "engine": "B: I7",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CC08",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E038",
+  "piece": "quartets-beethoven-ludwig-van-op130-1",
+  "time": 356.625,
+  "measure": "94",
+  "experts": [
+   "Gb: IV"
+  ],
+  "engine": "Gb: IV64",
+  "stratum": "defensible: chord",
+  "kind": "chord: the lowest note sounding as the bass",
+  "stratum_share": 0.0,
+  "source": "CR06",
+  "earlier": "practice"
+ },
+ {
+  "name": "E039",
+  "piece": "variations-and-grounds-bach-johann-sebastian-partita-no2-bwv1004-5-chaconne",
+  "time": 454.375,
+  "measure": "151",
+  "experts": [
+   "D: v43"
+  ],
+  "engine": "D: V7",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CR24",
+  "earlier": "expert questionable"
+ },
+ {
+  "name": "E040",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k280-3",
+  "time": 71.75,
+  "measure": "48",
+  "experts": [
+   "C: ii6",
+   "C: ii6"
+  ],
+  "engine": "C: IV",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR16",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E041",
+  "piece": "quartets-beethoven-ludwig-van-op095-2",
+  "time": 62.0,
+  "measure": "32",
+  "experts": [
+   "D: vi"
+  ],
+  "engine": "D: I",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 0.0,
+  "source": "IR02",
+  "earlier": "practice"
+ },
+ {
+  "name": "E042",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-01-gute-nacht",
+  "time": 174.0,
+  "measure": "88",
+  "experts": [
+   "D: II2"
+  ],
+  "engine": "D: V2/V",
+  "stratum": "written differently",
+  "kind": "same key and chord, another numeral",
+  "stratum_share": 0.0,
+  "source": "IR13",
+  "earlier": "practice"
+ },
+ {
+  "name": "E043",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-5-04",
+  "time": 266.0,
+  "measure": "67",
+  "experts": [
+   "d: I"
+  ],
+  "engine": "d: i",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CC14",
+  "earlier": "expert questionable"
+ },
+ {
+  "name": "E044",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04",
+  "time": 65.5,
+  "measure": "11",
+  "experts": [
+   "g#: vii"
+  ],
+  "engine": "g#: viio",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CC16",
+  "earlier": "expert questionable"
+ },
+ {
+  "name": "E045",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op013-pathetique-1",
+  "time": 1114.0,
+  "measure": "279",
+  "experts": [
+   "c: V65/V"
+  ],
+  "engine": "c: iiø65",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CC13",
+  "earlier": "expert questionable"
+ },
+ {
+  "name": "E046",
+  "piece": "quartets-beethoven-ludwig-van-op127-1",
+  "time": 507.75,
+  "measure": "175",
+  "experts": [
+   "Eb: V/ii"
+  ],
+  "engine": "Eb: IV7",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CR03",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E047",
+  "piece": "openscore-liedercorpus-brahms-johannes-marienlieder-op-22-1-der-englische-gruss",
+  "time": 37.0,
+  "measure": "13",
+  "experts": [
+   "Bb: vi6"
+  ],
+  "engine": "F: ii6",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 0.0,
+  "source": "IR14",
+  "earlier": "practice"
+ },
+ {
+  "name": "E048",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-4",
+  "time": 557.5,
+  "measure": "140",
+  "experts": [
+   "C: V65"
+  ],
+  "engine": "C: V7",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "stratum_share": 0.0,
+  "source": "IR04",
+  "earlier": "practice"
+ },
+ {
+  "name": "E049",
+  "piece": "quartets-beethoven-ludwig-van-op074-1",
+  "time": 850.0,
+  "measure": "213",
+  "experts": [
+   "Eb: viio"
+  ],
+  "engine": "c: iio",
+  "stratum": "defensible: key",
+  "kind": "key: tonicization against modulation",
+  "stratum_share": 0.0,
+  "source": "IR01",
+  "earlier": "practice"
+ },
+ {
+  "name": "E050",
+  "piece": "quartets-beethoven-ludwig-van-op130-6",
+  "time": 285.625,
+  "measure": "143",
+  "experts": [
+   "Ab: I"
+  ],
+  "engine": "Ab: IV6",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CR04",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E051",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-13",
+  "time": 32.125,
+  "measure": "11",
+  "experts": [
+   "d#: iiø65"
+  ],
+  "engine": "d#: iv",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR23",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E052",
+  "piece": "quartets-haydn-franz-joseph-op20-no4-2",
+  "time": 126.0,
+  "measure": "63",
+  "experts": [
+   "d: viio65/iv"
+  ],
+  "engine": "g: viio6",
+  "stratum": "defensible: chord",
+  "kind": "chord: with or without the seventh",
+  "stratum_share": 0.0,
+  "source": "IT12",
+  "earlier": "practice"
+ },
+ {
+  "name": "E053",
+  "piece": "quartets-beethoven-ludwig-van-op059-no1-4",
+  "time": 91.0,
+  "measure": "46",
+  "experts": [
+   "F: viio7"
+  ],
+  "engine": "C: I6",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "IR03",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E054",
+  "piece": "early-choral-bach-johann-sebastian-chorales-360",
+  "time": 36.375,
+  "measure": "9",
+  "experts": [
+   "f#: V6/III"
+  ],
+  "engine": "f#: VII",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR21",
+  "earlier": "practice"
+ },
+ {
+  "name": "E055",
+  "piece": "textbooks-tchaikovsky-piotr-ilyich-guide-to-the-practical-study-of-harmony-185b",
+  "time": 11.0,
+  "measure": "3",
+  "experts": [
+   "F: V"
+  ],
+  "engine": "d: VII",
+  "stratum": "defensible: key",
+  "kind": "key: a change of key placed elsewhere",
+  "stratum_share": 0.0,
+  "source": "IR18",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E056",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-11",
+  "time": 71.0,
+  "measure": "12",
+  "experts": [
+   "Bb: v7/ii"
+  ],
+  "engine": "F: ii",
+  "stratum": "defensible: key and chord",
+  "kind": "key and chord, each defensible",
+  "stratum_share": 0.0,
+  "source": "IT11",
+  "earlier": "expert questionable"
+ },
+ {
+  "name": "E057",
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+  "time": 384.0,
+  "measure": "97",
+  "experts": [
+   "C: V6"
+  ],
+  "engine": "b: i",
+  "stratum": "unexplained: key",
+  "kind": "key",
+  "stratum_share": 0.0,
+  "source": "IT03",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E058",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-01",
+  "time": 2.0,
+  "measure": "1",
+  "experts": [
+   "a: i"
+  ],
+  "engine": "a: V",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CC06",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E059",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 426.625,
+  "measure": "213",
+  "experts": [
+   "A: V",
+   "A: V"
+  ],
+  "engine": "A: I64",
+  "stratum": "written differently",
+  "kind": "an equivalent of another expert's label",
+  "stratum_share": 0.0,
+  "source": "CR14",
+  "earlier": "practice"
+ },
+ {
+  "name": "E060",
+  "piece": "early-choral-bach-johann-sebastian-chorales-007",
+  "time": 75.0,
+  "measure": "26",
+  "experts": [
+   "D: viiø7",
+   "D: viio"
+  ],
+  "engine": "D: V65",
+  "stratum": "written differently",
+  "kind": "an equivalent of another expert's label",
+  "stratum_share": 0.0,
+  "source": "CC04",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E061",
+  "piece": "early-choral-bach-johann-sebastian-chorales-123",
+  "time": 41.125,
+  "measure": "12",
+  "experts": [
+   "a: iv6"
+  ],
+  "engine": "a: iv",
+  "stratum": "unexplained: chord",
+  "kind": "chord",
+  "stratum_share": 0.0,
+  "source": "CR20",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E062",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op027-no1-1",
+  "time": 233.75,
+  "measure": "65",
+  "experts": [
+   "Eb: I"
+  ],
+  "engine": "Eb: I64",
+  "stratum": "defensible: chord",
+  "kind": "chord: the lowest note sounding as the bass",
+  "stratum_share": 0.0,
+  "source": "CR08",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E063",
+  "piece": "early-choral-bach-johann-sebastian-chorales-016",
+  "time": 10.5,
+  "measure": "3",
+  "experts": [
+   "b: V",
+   "b: V"
+  ],
+  "engine": "b: V7",
+  "stratum": "defensible: chord",
+  "kind": "chord: with or without the seventh",
+  "stratum_share": 0.0,
+  "source": "CC09",
+  "earlier": "practice"
+ },
+ {
+  "name": "E064",
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-3-oh-roses-for-the-flush-of-youth",
+  "time": 54.0,
+  "measure": "28",
+  "experts": [
+   "f: i"
+  ],
+  "engine": "Ab: vi",
+  "stratum": "defensible: key",
+  "kind": "key: a change of key placed elsewhere",
+  "stratum_share": 0.0,
+  "source": "IT09",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E065",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-68",
+  "time": 528.625,
+  "measure": "133",
+  "experts": [
+   "C: V43",
+   "C: V43"
+  ],
+  "engine": "C: ii",
+  "stratum": "defensible: chord",
+  "kind": "chord: another chord that fits the notes as well",
+  "stratum_share": 0.0,
+  "source": "CR15",
+  "earlier": "defensible"
+ },
+ {
+  "name": "E066",
+  "piece": "openscore-liedercorpus-holmes-augusta-mary-anne-les-heures-4-lheure-dazur",
+  "time": 202.0,
+  "measure": "69",
+  "experts": [
+   "B: I"
+  ],
+  "engine": "B: I64",
+  "stratum": "defensible: chord",
+  "kind": "chord: the lowest note sounding as the bass",
+  "stratum_share": 0.0,
+  "source": "CC02",
+  "earlier": "wrong"
+ },
+ {
+  "name": "E067",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-07",
+  "time": 164.5,
+  "measure": "42",
+  "experts": [
+   "Bb: V"
+  ],
+  "engine": "d: III",
+  "stratum": "defensible: key",
+  "kind": "key: a change of key placed elsewhere",
+  "stratum_share": 0.0,
+  "source": "IR08",
+  "earlier": "wrong"
+ }
+]
