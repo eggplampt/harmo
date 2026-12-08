@@ -15,8 +15,9 @@ pub struct Candidate {
     pub gap: Option<Gap>,
     /// The cadence that arrives here, if one does.
     pub cadence: Option<Cadence>,
-    /// Whether the melody note that begins here is the last before a fermata ends.
-    pub has_fermata: bool,
+    /// When the fermata ends, if the melody note that begins here is the last before a fermata ends.
+    /// The listener hears the fermata only then, when the held note or rest gives way.
+    pub fermata_end: Option<f64>,
     /// The time from here to the next barline, which places a phrase that begins here in the bar.
     pub before_barline: f64,
 }
@@ -56,7 +57,7 @@ pub fn candidates(slices: &[Slice], melody: &[MelodyNote], cadences: &[Cadence])
             time: slices[index].start,
             gap: note.flatten(),
             cadence: cadences.iter().find(|c| c.slice == index).copied(),
-            has_fermata: false,
+            fermata_end: None,
             before_barline: barlines[index] - slices[index].start,
         }
     };
@@ -102,14 +103,14 @@ fn next_barlines(slices: &[Slice]) -> Vec<f64> {
     barlines
 }
 
-/// Marks the last candidate before each fermata ends. `Slice::phrase` counts the fermatas ended by
-/// each slice's start.
+/// Marks the last candidate before each fermata ends with the time it ends: the start of the first slice
+/// after it. `Slice::phrase` counts the fermatas ended by each slice's start.
 fn mark_fermatas(found: &mut [Candidate], slices: &[Slice]) {
     for index in 1..slices.len() {
         if slices[index].phrase > slices[index - 1].phrase {
             let before = found.partition_point(|c| c.slice < index);
             if let Some(candidate) = before.checked_sub(1).map(|last| &mut found[last]) {
-                candidate.has_fermata = true;
+                candidate.fermata_end.get_or_insert(slices[index].start);
             }
         }
     }
