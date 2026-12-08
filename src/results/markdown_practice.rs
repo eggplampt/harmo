@@ -1,4 +1,4 @@
-//! Renders how much of two analysts' disagreement six of full eq's equivalences explain.
+//! Renders how much of two analysts' disagreement six of the equivalences explain.
 
 use super::markdown_table::{share, table};
 use crate::bench::equivalence::EXPLAINED_EQUIVALENCES;

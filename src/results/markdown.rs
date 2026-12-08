@@ -11,7 +11,6 @@ use super::markdown_overview::render_overview;
 use super::markdown_phrases::render_phrases;
 use super::markdown_practical::render_practical;
 use super::markdown_summary::render_summary;
-use super::markdown_surface::render_surface;
 use super::record::ResultsRecord;
 
 const LEFT_OUT: &str = "## What this document leaves out
@@ -31,16 +30,15 @@ pub fn render(record: &ResultsRecord) -> String {
         TITLE.to_string(),
         render_overview(record),
         render_reading_guide(),
-        render_summary(&record.accuracy),
         render_practical(&record.accuracy, record.judged.as_ref()),
-        render_accuracy(&record.accuracy, uncorrected),
         render_agreement(&record.accuracy),
+        render_accuracy(&record.accuracy, uncorrected),
+        render_summary(&record.accuracy),
         render_errors(&record.diagnoses),
-        render_surface(&record.accuracy),
-        render_listener(&record.accuracy, margins),
+        render_listener(&record.accuracy),
         render_cadences(&record.cadences, &record.closure),
         render_phrases(&record.phrases),
-        render_details(record),
+        render_details(record, margins),
         render_run(&record.header),
         LEFT_OUT.to_string(),
     ];

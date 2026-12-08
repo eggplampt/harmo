@@ -11,6 +11,15 @@ pub fn details(summary: &str, body: &str) -> String {
     format!("<details>\n<summary>{summary}</summary>\n\n{body}\n</details>\n")
 }
 
+/// Turns a subsection into a collapsed block under its title, or returns the text as it is if it is not one.
+pub fn collapse(section: &str) -> String {
+    let Some(rest) = section.strip_prefix("### ") else {
+        return section.to_string();
+    };
+    let (title, body) = rest.split_once("\n\n").unwrap_or((rest, ""));
+    details(&title.replace('`', ""), body)
+}
+
 /// Finds the records with the given names, in the order of the names.
 pub fn named<'a, T>(sets: &'a [T], names: &[&str], name: fn(&T) -> &str) -> Vec<&'a T> {
     names.iter().filter_map(|wanted| sets.iter().find(|s| name(s) == *wanted)).collect()

@@ -40,8 +40,8 @@ pub fn render_cadences(groups: &[CadenceGroup], closure: &[ClosureTable]) -> Str
         ),
         render_closure(closure),
         subsection("Precision and recall by type", &format!("{match_note}\n{}", type_table(&dcml.now))),
-        subsection("Which type is detected for each labeled type", &confusion_body(&dcml.now)),
-        subsection("By corpus and texture", &format!("{corpus_note}\n{}", corpus_table(groups))),
+        details("Which type is detected for each labeled type", &confusion_body(&dcml.now)),
+        details("By corpus and texture", &format!("{corpus_note}\n{}", corpus_table(groups))),
         subsection(
             "Cadences at the time and in the final reading",
             &format!("{reading_note}\n{}", reading_table(&dcml)),

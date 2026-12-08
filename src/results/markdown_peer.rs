@@ -11,16 +11,16 @@ use crate::bench::report::SetRecord;
 const SETS: [&str; 7] =
     ["agreement", "agreement-tune", "tune", "tune-early_choral", "tune-mps", "tune-tavern", "anet-test"];
 
-const INTRODUCTION: &str = "The figures above ask whether the engine gives the experts' reading. These ask whether it reads as one of them would. Two experts who analyse the same piece agree with each other at some rate, and that rate is what a further expert of the same standing would be expected to reach with either of them, without assuming that one ideal analysis exists. The engine's final reading is therefore compared with each expert in turn, the **main expert** (the one the accuracy tables score against) and the **second**, and its rate set beside theirs. In every figure, labels that full eq treats as the same count as matching, and each figure is a percentage of the frames that both experts label. [The engine as a third expert](docs/measures.md#the-engine-as-a-third-expert) defines the figures, and [docs/design/defensible-readings.md](docs/design/defensible-readings.md) records what they can and cannot say about whether a reading is defensible.
+const INTRODUCTION: &str = "The figures above ask whether the engine gives the experts' reading. These ask whether it reads as one of them would. Two experts who analyse the same piece agree with each other at some rate, and that rate is what a further expert of the same standing would be expected to reach with either of them, without assuming that one ideal analysis exists. The engine's final reading is therefore compared with each expert in turn, the main expert and the second, and its rate set beside theirs. Only the final reading is compared, since each expert too gives a single reading. In every figure, labels written differently count as matching, and each figure is a percentage of the frames that both experts label. [The engine as a third expert](docs/measures.md#the-engine-as-a-third-expert) defines the figures, and [docs/design/defensible-readings.md](docs/design/defensible-readings.md) records what they can and cannot say about whether a reading is defensible.
 
 - **The gap** is how many points less often the engine agrees with one of the experts (on average over the two) than the two experts agree with each other. At zero, the engine would differ from an expert no more often than another expert does.
 - **Final reading matches either expert** is how often the final reading is one that an expert gives for the piece. It is the share of the music where the reading is known to be acceptable, since an expert wrote it.
 ";
 
-const CHECK_INTRODUCTION: &str = "The target for the frames where two experts agree, the rate at which a third expert would give the label they agree on, assumes that each expert matches one ideal analysis independently of the others, and that two experts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates.
+const CHECK_INTRODUCTION: &str = "The target for the frames where two experts agree, the rate at which a third expert would give the label they agree on, assumes that each expert matches one ideal analysis independently of the others, and that two experts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates. The check is made with labels compared exactly and with labels written differently counted as the same.
 ";
 
-const DEPARTURES_INTRODUCTION: &str = "A **departure** is a frame where one reading differs from an expert's label beyond what full eq allows. Each departure is sorted by its kind as the errors are under [Where the errors are](#where-the-errors-are): by the key first, then the root, whether the chord is applied, the quality and the inversion. The kinds are named for what the departing reading does. Each frame is compared with each of its two experts, so the rates are percentages of twice the frames.
+const DEPARTURES_INTRODUCTION: &str = "A **departure** is a frame where one reading differs from an expert's label in more than how it is written. Each departure is sorted by its kind as the errors are under [Where the errors are](#where-the-errors-are): by the key first, then the root, whether the chord is applied, the quality and the inversion. The kinds are named for what the departing reading does. Each frame is compared with each of its two experts, so the rates are percentages of twice the frames.
 
 - **Engine's rate** and **experts' rate** give how often the final reading departs from an expert in that way, and how often one expert departs from the other.
 - **Ratio** is the first divided by the second. Near 1, the engine departs in that way about as often as experts do from each other.
@@ -37,12 +37,13 @@ pub fn render_peer(sets: &[SetRecord]) -> String {
     let Some((_, leading)) = shown.first() else {
         return String::new();
     };
-    let exact = format!("The same with labels compared exactly, as full is:\n\n{}", rates_table(&shown, 0));
     let later: Vec<String> = shown[1..].iter().map(|(set, peer)| departures_block(set, peer)).collect();
     let body = [
         format!("{INTRODUCTION}\n{}", rates_table(&shown, 1)),
-        details("The same figures under full", &exact),
-        format!("{CHECK_INTRODUCTION}\n{}", check_table(&shown)),
+        details(
+            "A check of the target's assumption",
+            &format!("{CHECK_INTRODUCTION}\n{}", check_table(&shown)),
+        ),
         format!("{DEPARTURES_INTRODUCTION}\nOn `{}`:\n\n{}", SETS[0], departures_table(leading)),
         departures_summary(leading),
         details("Departures by kind on the other sets", &later.join("\n")),
@@ -79,7 +80,7 @@ fn check_table(shown: &[(&SetRecord, &PeerSummary)]) -> String {
     let row = |set: &SetRecord, measure: &str, rates: &PeerRates| {
         vec![
             set_title(&set.name),
-            measure.to_string(),
+            shown_measure(measure).to_string(),
             percent(rates.all),
             percent(rates.all_if_independent()),
         ]
@@ -89,6 +90,15 @@ fn check_table(shown: &[(&SetRecord, &PeerSummary)]) -> String {
         .flat_map(|(set, peer)| PEER_MEASURES.iter().zip(&peer.rates).map(|(m, r)| row(set, m, r)))
         .collect();
     table(&header, &rows)
+}
+
+/// Names a measure of `PEER_MEASURES` as readers see it.
+fn shown_measure(measure: &str) -> &str {
+    match measure {
+        "full" => "exact",
+        "full eq" => "written differently counts",
+        other => other,
+    }
 }
 
 fn departures_table(peer: &PeerSummary) -> String {

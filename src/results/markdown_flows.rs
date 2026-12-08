@@ -1,5 +1,5 @@
 //! Renders the readings at the time that the final reading corrects or makes wrong,
-//! under full and full eq, and the kinds of the frames that change between them.
+//! with labels compared exactly and with labels written differently counted as right, and the kinds of the frames that change between them.
 
 use super::markdown_table::{share, table};
 use super::set_names::row_name;
@@ -12,9 +12,9 @@ use std::collections::BTreeMap;
 /// How many error kinds the table of kinds lists.
 const KIND_LIMIT: usize = 8;
 
-const NOTE: &str = "The reading at the time (the one behind full at the time) against the final reading, frame by frame: right in both; **corrected later**, wrong at the time and right in the final reading; **made wrong later**, right at the time and wrong in the final reading; and wrong in both, as percentages of the frames the main expert labels. It is for reports only: no check uses it.";
+const NOTE: &str = "The reading at the time against the final reading, frame by frame, each compared with the main expert's label exactly, or with labels written differently counted as right: right in both; **corrected later**, wrong at the time and right in the final reading; **made wrong later**, right at the time and wrong in the final reading; and wrong in both, as percentages of the frames the main expert labels. It is for reports only: no check uses it.";
 
-const KINDS_NOTE: &str = "The frames made wrong later, by the error kind of the final reading (as in **Where the errors are**), and the frames corrected later, by the error kind of the reading at the time, under full, as percentages of all labelled frames. The second table splits them by how the wrong reading differs: in the right key, only the inversion or another chord; in another key, the expert's next key too early, the expert's previous key too late, the expert's key before and after a short key area that the reading misses, or another key.";
+const KINDS_NOTE: &str = "The frames made wrong later, by the error kind of the final reading (as in **Where the errors are**), and the frames corrected later, by the error kind of the reading at the time, with labels compared exactly, as percentages of all labelled frames. The second table splits them by how the wrong reading differs: in the right key, only the inversion or another chord; in another key, the expert's next key too early, the expert's previous key too late, the expert's key before and after a short key area that the reading misses, or another key.";
 
 pub fn render_flows(sets: &[&SetDiagnosis]) -> String {
     let rows: Vec<Vec<String>> = sets
@@ -26,7 +26,7 @@ pub fn render_flows(sets: &[&SetDiagnosis]) -> String {
                 row.extend(cells.iter().map(|&count| share(count, set.frames)));
                 row
             };
-            [row("full", &set.flows.full), row("full eq", &set.flows.full_eq)]
+            [row("exact", &set.flows.full), row("written differently counts", &set.flows.full_eq)]
         })
         .collect();
     let header = ["set", "measure", "right in both", "corrected later", "made wrong later", "wrong in both"];

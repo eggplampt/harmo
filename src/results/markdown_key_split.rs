@@ -8,14 +8,14 @@ use crate::diagnose::key_split::KEY_SPLIT_KINDS;
 use crate::diagnose::key_split_tally::PIVOT_REACH;
 use crate::diagnose::summary::SetDiagnosis;
 
-const INTRODUCTION: &str = "The key errors above are mostly not errors of hearing: in much of the music where the final reading has another key than the expert, it names the expert's chord, and the two differ only in how they write it. This split, for reports only, sorts every frame of the key group into one kind of key difference, taking the first that fits:
+const INTRODUCTION: &str = "The frames that **Where the errors are** counts as key errors on `tune` are mostly not errors of hearing: in much of the music where the final reading has another key than the expert, it names the expert's chord, and the two differ only in how they write it. This split, for reports only, sorts every frame of the key group into one kind of key difference, taking the first that fits:
 - **Pivot placement:** the same chord (root, quality and inversion), and the expert has the engine's key within {REACH} quarter notes, so that one side changes key a little earlier or later.
 - **Applied chord against a key:** the same chord, written by one side as an applied chord (V/V in C) where the other reads it in the key it tonicizes (V in G).
 - **Parallel mode:** the same tonic in the other mode.
 - **Key with no tonic chord:** the final reading's key area (a run of its labels in one key) never labels a chord as that key's tonic in root position or first inversion.
 - **Other,** with the same chord or a different one.
 
-A frame is **practice** (a difference in how the music is written rather than in how it is heard) when key eq counts its key as the expert's or when the two name the identical chord, and **error** when neither holds. The reach of {REACH} quarter notes only moves frames between kinds that are all practice, since a pivot needs the identical chord.
+A frame is **practice** (a difference in how the music is written rather than in how it is heard) when its key is the expert's written differently, as in [The key on its own](#the-key-on-its-own), or when the two name the identical chord, and **error** when neither holds. The reach of {REACH} quarter notes only moves frames between kinds that are all practice, since a pivot needs the identical chord.
 ";
 
 const COLLECTIONS_INTRODUCTION: &str = "By corpus, as a percentage of each set's frames: all key errors, their practice and error parts, and the error part of each kind that has any.
@@ -35,7 +35,8 @@ pub fn render_key_split(sets: &[SetDiagnosis]) -> String {
 }
 
 fn kinds_table(set: &SetDiagnosis) -> String {
-    let header = ["kind", "frames", "% of tune", "practice: key eq", "practice: same chord", "error"];
+    let header =
+        ["kind", "frames", "% of tune", "practice: key written differently", "practice: same chord", "error"];
     let row = |name: &str, c: &crate::diagnose::key_split_tally::SplitCounts| {
         let cells = [c.key_credited, c.same_chord, c.error].map(|part| hundredths(part, set.frames));
         let mut row = vec![name.to_string(), c.frames.to_string(), hundredths(c.frames, set.frames)];

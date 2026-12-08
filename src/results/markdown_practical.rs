@@ -2,7 +2,7 @@
 //! differently, as a defensible alternative, and unexplained.
 
 use super::judged::JudgedEstimate;
-use super::markdown_blocks::{details, named};
+use super::markdown_blocks::{details, named, subsection};
 use super::markdown_table::{share, table};
 use super::set_names::{family, row_name};
 use crate::bench::practical::{CATEGORIES, KINDS, Kind};
@@ -12,78 +12,102 @@ use crate::bench::report_practical::{STANDARD_DELAY, mean_offered};
 
 const HEADLINE_SETS: [&str; 4] = ["anet-test", "tune", "agreement", "agreement-tune"];
 
-const INTRODUCTION: &str = "## How right the analysis is in practice
+const INTRODUCTION: &str = "## How the labels compare with the experts'
 
-[docs/design/practical-measures.md](docs/design/practical-measures.md) sets these figures out and reports how often judges agree with them. Each frame that an expert labels falls into one of four categories, decided by the experts' labels, the notes of the score and cited rules of labelling, never by the engine's own scores:
-- **Right:** the label is exactly the one an expert of the piece gives.
-- **Written differently:** the label names what an expert's label names, written another way: full eq credits it, or it names the expert's chord in the expert's key under another numeral.
-- **Defensible:** the label differs from every expert's in a way that the sources leave open: a change of key placed at another chord, a tonicization against a modulation, the other mode of the same tonic, the relative key or the same key spelled another way, the lowest sounding note taken as the bass, a seventh that sounds in part of the chord, V against vii, or another chord that fits the sounding notes at least as well as the expert's, both over the chord and at the moment itself. A label whose key and chord both differ is not defensible.
-- **Unexplained:** everything else: a difference that none of these rules accounts for. It is a ceiling on what is wrong and not a count of errors.
+This section gives, for each set, the share of labelled frames in each of the four categories defined in [How to read this](#how-to-read-this): right, written differently, defensible and unexplained. The four shares in a row add up to 100. Each set has three rows:
+- **Final reading.** The figures in brackets are 95% intervals, found by resampling the set's pieces.
+- **Reading at the time.** This is the reading two quarter notes after each moment. It is the fair comparison for a listener, who cannot use music that has not yet sounded.
+- **Best of the readings offered.** At each frame, this row takes the best category among all the readings the engine offers there. The more readings the engine offers, the easier this row becomes, so the row also gives the mean number offered. The next table shows how good the extra readings are.
 
-Each set has three rows:
-- **The final reading:** the engine's one answer once it has heard the whole piece. Its 95% intervals in brackets come from resampling the set's pieces.
-- **The reading at the time:** what the engine holds about a moment two quarter notes after it sounds. This is the fair comparison for a listener, who cannot use what has not yet sounded.
-- **The best of the readings offered:** the engine offers up to four whole readings at each moment, as they stand two quarter notes after it, and here each frame takes the best category among them. Offering more readings makes this row easier, so the mean number offered is given beside it, and the next table says how good the offered alternatives are.
-
-The four shares of a row add to 100.
+[docs/design/practical-measures.md](docs/design/practical-measures.md) gives each rule with its source, and reports how often judges agreed with the categories on a sample.
 ";
 
-const KINDS_INTRODUCTION: &str = "Each category by how it was decided, as a percentage of the set's labelled frames. **Offered** is the share of the kind's frames on `tune` where an expert's reading, or an equivalent of it, is among the readings the engine offers.
+const KINDS_INTRODUCTION: &str = "Each row gives the share of the set's labelled frames that the rule placed in its category. **Offered** is the share of that row's frames on `tune` at which an expert's label, or the same label written differently, is among the readings the engine offers. A label whose key and chord both differ from the expert's is never counted as defensible.
 ";
 
-const DELAY_INTRODUCTION: &str = "The same categories for the **reading at the time**: what the engine holds about a moment once it has heard the given number of quarter notes past it. The other figures at the time use two quarter notes. The last row of each set is the final reading, which has heard the whole piece.
+const OFFERED_INTRODUCTION: &str = "Offering many readings would raise the last row of the table above even if most of them were poor. This table therefore judges the **alternative readings**: every reading the engine offers after its first. Each alternative is counted at every frame where it is offered. The table gives how many readings and alternatives are offered per frame, and the share of alternatives in each category. A large unexplained share would mean that the engine pads its list with poor readings.
 ";
 
-const PEER_INTRODUCTION: &str = "On pieces with two analyses, the second expert's labels are put through the same rules as a reading, against the main expert's. The rows beside them judge the final reading against the main expert alone, so that the two are measured alike. The second expert's **unexplained** share is music where two experts differ in a way the rules do not account for, which shows how far that category overstates what is wrong.
+const COLLECTIONS_INTRODUCTION: &str = "These tables repeat the three rows for each collection. The number of pieces in the collection is given beside its name.
 ";
 
-const OFFERED_INTRODUCTION: &str = "### What the offered readings are worth
-
-A list could do well in the table above by being long. This table looks at the offered **alternatives**, every reading offered after the first, each counted at each frame where it is offered: how many are offered per frame, and what share of them is itself right, written differently, defensible or unexplained. A list padded with poor readings shows as a large unexplained share.
+const KEY_INTRODUCTION: &str = "The key accounts for more differences from the main expert than any other part of the label (see [Where the errors are](#where-the-errors-are)). This table therefore sorts the key of the final reading on its own, whatever the chord:
+- **Right:** it is an expert's key.
+- **Written differently:** it differs from the expert's key only in one of the ways listed as equivalences. An example is an applied chord such as V/V in C, written by the other side as V in G.
+- **Defensible:** it differs in a way that the textbooks leave open. These are a change of key placed at a different chord, a brief turn to a key read as a change of key or the reverse, the other mode of the same tonic, the relative key, and the same key spelled another way.
+- **Unexplained:** any other difference.
 ";
 
 pub fn render_practical(sets: &[SetRecord], judged: Option<&JudgedEstimate>) -> String {
     if !sets.iter().any(|s| s.practical.is_some()) {
         return String::new();
     }
-    let mut corpora = family(sets, "anet-test", |s| &s.name);
-    corpora.extend(family(sets, "tune", |s| &s.name));
+    let headline = named(sets, &HEADLINE_SETS, |s| &s.name);
+    let collections = format!(
+        "{COLLECTIONS_INTRODUCTION}\n**The test pieces**\n\n{}\n**`tune`**\n\n{}",
+        readings_table("collection", &family(sets, "anet-test", |s| &s.name), true),
+        readings_table("collection", &family(sets, "tune", |s| &s.name), true),
+    );
     [
         INTRODUCTION.to_string(),
-        headline_table(&named(sets, &HEADLINE_SETS, |s| &s.name)),
+        readings_table("set", &headline, false),
         judged.map(|estimate| format!("{}\n", estimate.sentence())).unwrap_or_default(),
-        details("The final reading by collection", &collections_table(&corpora)),
-        OFFERED_INTRODUCTION.to_string(),
-        alternatives_table(&named(sets, &HEADLINE_SETS, |s| &s.name)),
-        details("By how each category was decided", &format!("{KINDS_INTRODUCTION}\n{}", kinds_table(sets))),
-        format!("### The reading at the time, by how much later it is taken\n\n{DELAY_INTRODUCTION}"),
-        delays_table(&named(sets, &["anet-test", "tune"], |s| &s.name)),
-        format!("### The second expert under the same rules\n\n{PEER_INTRODUCTION}"),
-        peer_table(&named(sets, &["agreement", "agreement-tune", "tune-tavern"], |s| &s.name)),
+        subsection(
+            "How good the alternative readings are",
+            &format!("{OFFERED_INTRODUCTION}\n{}", alternatives_table(&headline)),
+        ),
+        details(
+            "Which rule placed each frame in its category",
+            &format!("{KINDS_INTRODUCTION}\n{}", kinds_table(sets)),
+        ),
+        subsection("The same figures for each collection", &collections),
+        subsection("The key on its own", &format!("{KEY_INTRODUCTION}\n{}", key_table(&headline))),
     ]
     .join("\n")
 }
 
 const CATEGORY_HEADER: [&str; 4] = ["right", "written differently", "defensible", "unexplained"];
 
-fn headline_table(sets: &[&SetRecord]) -> String {
-    let header: Vec<&str> = ["set", "reading"].into_iter().chain(CATEGORY_HEADER).collect();
+/// Renders the three readings of each set, the final reading with its intervals. With `pieces`, the first row
+/// of each set also gives its number of pieces, and the set is named only on that row.
+fn readings_table(first: &str, sets: &[&SetRecord], pieces: bool) -> String {
+    let header: Vec<&str> = [first, "reading"].into_iter().chain(CATEGORY_HEADER).collect();
     let mut rows = Vec::new();
     for set in sets {
         let Some(counts) = &set.practical else {
             continue;
         };
-        let row = |reading: String, shares: Vec<String>| {
-            [display_name(&set.name), reading].into_iter().chain(shares).collect::<Vec<_>>()
+        let name = match (pieces, set.pieces) {
+            (false, _) => display_name(&set.name),
+            (true, 1) => format!("{} (1 piece)", display_name(&set.name)),
+            (true, count) => format!("{} ({count} pieces)", display_name(&set.name)),
         };
+        let shown = |row: usize| if row == 0 || !pieces { name.clone() } else { String::new() };
         let final_shares = shares_with_intervals(counts, set.practical_intervals.as_deref());
-        rows.push(row("the final reading".to_string(), final_shares));
         let at_time = category_shares(&counts.at_time[STANDARD_DELAY], counts.frames);
-        rows.push(row("the reading at the time".to_string(), at_time));
-        let offered = format!("the best of the {:.2} readings offered", mean_offered(counts));
-        rows.push(row(offered, category_shares(&counts.offered_best, counts.frames)));
+        let offered = category_shares(&counts.offered_best, counts.frames);
+        let readings = [
+            ("final reading".to_string(), final_shares),
+            ("reading at the time".to_string(), at_time),
+            (format!("best of the {:.2} readings offered", mean_offered(counts)), offered),
+        ];
+        for (row, (reading, shares)) in readings.into_iter().enumerate() {
+            rows.push([shown(row), reading].into_iter().chain(shares).collect::<Vec<_>>());
+        }
     }
     table(&header, &rows)
+}
+
+/// Renders the categories of the final reading's key alone.
+fn key_table(sets: &[&SetRecord]) -> String {
+    let header: Vec<&str> = ["set"].into_iter().chain(CATEGORY_HEADER).collect();
+    let row = |set: &&SetRecord| {
+        let counts = set.practical.as_ref().filter(|c| c.key.iter().sum::<u64>() > 0)?;
+        let mut cells = vec![display_name(&set.name)];
+        cells.extend(counts.key.iter().map(|&count| share(count, counts.frames)));
+        Some(cells)
+    };
+    table(&header, &sets.iter().filter_map(row).collect::<Vec<_>>())
 }
 
 fn alternatives_table(sets: &[&SetRecord]) -> String {
@@ -98,17 +122,6 @@ fn alternatives_table(sets: &[&SetRecord]) -> String {
         let mut cells =
             vec![display_name(&set.name), per_frame(counts.offered_readings), per_frame(alternatives)];
         cells.extend(category_shares(&counts.alternatives, alternatives));
-        Some(cells)
-    };
-    table(&header, &sets.iter().filter_map(row).collect::<Vec<_>>())
-}
-
-fn collections_table(sets: &[&SetRecord]) -> String {
-    let header: Vec<&str> = ["set", "frames"].into_iter().chain(CATEGORY_HEADER).collect();
-    let row = |set: &&SetRecord| {
-        let counts = set.practical.as_ref()?;
-        let mut cells = vec![display_name(&set.name), counts.frames.to_string()];
-        cells.extend(shares_with_intervals(counts, set.practical_intervals.as_deref()));
         Some(cells)
     };
     table(&header, &sets.iter().filter_map(row).collect::<Vec<_>>())
@@ -154,7 +167,8 @@ fn kinds_table(sets: &[SetRecord]) -> String {
     table(&["category", "decided by", "test", "tune", "offered"], &rows)
 }
 
-fn delays_table(sets: &[&SetRecord]) -> String {
+/// Renders the categories of the reading at the time at each delay, then of the final reading.
+pub fn delays_table(sets: &[&SetRecord]) -> String {
     let header: Vec<&str> = ["set", "reading"].into_iter().chain(CATEGORY_HEADER).collect();
     let mut rows = Vec::new();
     for set in sets {
@@ -173,7 +187,8 @@ fn delays_table(sets: &[&SetRecord]) -> String {
     table(&header, &rows)
 }
 
-fn peer_table(sets: &[&SetRecord]) -> String {
+/// Renders the categories of the second expert's labels and of the final reading, each against the main expert.
+pub fn peer_table(sets: &[&SetRecord]) -> String {
     let header: Vec<&str> =
         ["set", "judged against the main expert"].into_iter().chain(CATEGORY_HEADER).collect();
     let mut rows = Vec::new();

@@ -1,11 +1,12 @@
 //! Renders the measures of the engine as a listener: how soon it offers readings,
-//! how often its readings change, how often its key at the time is open between rival keys, how well its scores predict the analyst's reading,
-//! how far back the search could still change its mind, and which spans it marks as open.
+//! how often its readings change, and how often its key at the time is open between rival keys;
+//! and, for the Details section, how far back the search could still change its mind and which spans it marks as open.
 
 use super::markdown_blocks::{details, named, subsection};
-use super::markdown_calibration::{render_calibration, render_spans};
+use super::markdown_calibration::render_spans;
 use super::markdown_key_status::render_key_status;
 use super::markdown_offer_delays::render_offer_delays;
+use super::markdown_practical::delays_table;
 use super::markdown_table::table;
 use super::set_names::{family, row_name};
 use crate::bench::quantiles::Quantiles;
@@ -20,7 +21,10 @@ const TOP_SETS: [&str; 4] = ["anet-test", "tune", "agreement", "agreement-tune"]
 
 const INTRODUCTION: &str = "## The engine as a listener
 
-The engine is meant to model a listener who hears a piece once, from beginning to end. These figures describe it in that role: how soon it offers the expert's reading, how often it changes its mind, how sure it is of the key, how well its scores predict the expert's reading, and how long its reading stays open to revision. [Listener measures](docs/measures.md#listener-measures) in docs/measures.md defines them.
+The engine is meant to model a listener who hears a piece once, from beginning to end. These figures describe it in that role: how good its reading at the time is, how soon it offers the expert's reading, how often it changes its mind, and how sure it is of the key. How well its scores predict the expert's reading, and how long its reading stays open to revision, are under [Details](#details). [Listener measures](docs/measures.md#listener-measures) in docs/measures.md defines them.
+";
+
+const DELAY_INTRODUCTION: &str = "The four categories for the reading at the time, taken once the engine has heard the given number of quarter notes past each moment. The other figures at the time use two quarter notes. The last row of each set is the final reading, which has heard the whole piece.
 ";
 
 const STABILITY_SUMMARY: &str = "This table gives how often the key and the chord change, per bar, in the main expert's labels, in the engine's readings at the time and in its final reading. The engine's rates are best when close to the expert's. A rate at the time well above the expert's means that the engine changes its mind as it listens.
@@ -45,18 +49,30 @@ const WINDOW_DEFINITIONS: &str = "Each hypothesis extends one hypothesis of the 
 ";
 
 /// Renders the section; `margins` are the offer margins of the joint list, the keys and the chords.
-pub fn render_listener(sets: &[SetRecord], margins: [f64; 3]) -> String {
+pub fn render_listener(sets: &[SetRecord]) -> String {
     let top = named(sets, &TOP_SETS, |s| &s.name);
-    let sections = [
-        INTRODUCTION.to_string(),
+    let mut sections = vec![INTRODUCTION.to_string()];
+    let delayed = named(sets, &["anet-test", "tune"], |s| &s.name);
+    if delayed.iter().any(|s| s.practical.is_some()) {
+        let body = format!("{DELAY_INTRODUCTION}\n{}", delays_table(&delayed));
+        sections.push(subsection("The reading at the time, by how much later it is taken", &body));
+    }
+    sections.extend([
         render_offer_delays(&top),
         subsection("How often the key and the chord change", &stability_body(&top)),
         render_key_status(&top),
-        render_calibration(sets, margins),
-        subsection("How far back the search can still revise", &window_body(&top)),
-        render_spans(&top),
-    ];
+    ]);
     sections.join("\n")
+}
+
+/// Renders how long the reading stays open to revision, for the sets of this section.
+pub fn render_window(sets: &[SetRecord]) -> String {
+    subsection("How far back the search can still revise", &window_body(&named(sets, &TOP_SETS, |s| &s.name)))
+}
+
+/// Renders the spans marked as open, for the sets of this section.
+pub fn render_open_spans(sets: &[SetRecord]) -> String {
+    render_spans(&named(sets, &TOP_SETS, |s| &s.name))
 }
 
 fn stability_body(sets: &[&SetRecord]) -> String {
@@ -127,8 +143,7 @@ pub fn render_stability_by_corpus(sets: &[SetRecord]) -> String {
 
 /// Renders the revision window of each corpus of `tune`.
 pub fn render_window_by_corpus(sets: &[SetRecord]) -> String {
-    let note =
-        "The revision window in each corpus of `tune`, as defined under **The engine as a listener**.\n";
+    let note = "The revision window in each corpus of `tune`, as defined under **How far back the search can still revise** above.\n";
     format!("{note}\n{}", window_table(&family(sets, "tune", |s| &s.name)))
 }
 

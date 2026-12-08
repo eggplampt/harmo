@@ -16,8 +16,11 @@ pub fn render_kinds(set: &SetDiagnosis) -> String {
     };
     let rows: Vec<Vec<String>> = set.kinds.iter().map(row).collect();
     format!(
-        "The share is of all the set's frames. **Full eq** is the percentage of the kind's frames that the equivalents measure counts as right. The most common pairs are written expert first, then engine, with the number of frames each; a key is written as M (major) or m (minor) before the numeral.\n\n{}",
-        table(&["kind", "% of frames", "frames", "full eq", "most common (expert vs engine)"], &rows)
+        "The share is of all the set's frames. **Written differently** is the percentage of the kind's frames on which the label is the main expert's, written differently. The most common pairs are written expert first, then engine, with the number of frames each; a key is written as M (major) or m (minor) before the numeral.\n\n{}",
+        table(
+            &["kind", "% of frames", "frames", "written differently", "most common (expert vs engine)"],
+            &rows
+        )
     )
 }
 
@@ -58,7 +61,7 @@ pub fn render_unproducible(set: &SetDiagnosis) -> String {
         ]
     };
     format!(
-        "These expert labels lie outside what the engine's rules can propose or name, as written or as an equivalent that full eq counts as the same, so no weight can make the engine find them. They lose {}% of `tune`'s frames in all.\n\n{}",
+        "These expert labels lie outside what the engine's rules can propose or name, as written or written differently, so no weight can make the engine find them. They lose {}% of `tune`'s frames in all.\n\n{}",
         share(total, set.frames),
         table(
             &["reason", "% of frames", "frames", "% of unproducible", "most common labels"],

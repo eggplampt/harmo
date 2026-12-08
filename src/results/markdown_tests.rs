@@ -11,9 +11,12 @@ use crate::bench::layer_coverage::LayerSummary;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::offer_delay::DelaySummary;
 use crate::bench::peer_agreement::{DepartureRates, PeerRates, PeerSummary};
+use crate::bench::practical::{Category, Kind};
+use crate::bench::practical_counts::{FrameKinds, PracticalCounts};
 use crate::bench::practice_explained::PracticeSummary;
 use crate::bench::quantiles::quantiles;
 use crate::bench::report::SetRecord;
+use crate::bench::report_practical::STANDARD_DELAY;
 use crate::bench::stability::{Changes, Stability};
 use crate::bench::stability_kinds::NowKeyChanges;
 use crate::diagnose::beam_diversity::BeamTally;
@@ -66,9 +69,24 @@ fn set_record(name: &str, agreement: Option<AgreementSummary>) -> SetRecord {
         interpretive_spans: Some(InterpretiveSpans { spans: 10, marked: [1, 2, 5, 9] }),
         key_status: Some(key_status()),
         surface: None,
-        practical: None,
+        practical: Some(practical()),
         practical_intervals: None,
     }
+}
+
+/// Four frames: two right, one written differently and one with an unexplained chord, in the final reading
+/// and at the time; the key right on three and unexplained on one; one reading offered at each, right.
+fn practical() -> PracticalCounts {
+    let mut counts = PracticalCounts::default();
+    for kind in [Kind::Exact, Kind::Exact, Kind::Equivalent, Kind::UnexplainedChord] {
+        counts.add_final(FrameKinds { main: kind, any: kind }, true);
+        counts.add_at_time(STANDARD_DELAY, FrameKinds { main: kind, any: kind });
+        counts.add_offered(&[Kind::Exact]);
+    }
+    for category in [Category::Right, Category::Right, Category::Right, Category::Unexplained] {
+        counts.add_key(category);
+    }
+    counts
 }
 
 fn stability() -> Stability {
@@ -293,8 +311,7 @@ fn notes_the_corrected_labels_under_the_test_table() {
 
 #[test]
 fn gives_the_figures_on_uncorrected_labels() {
-    let table =
-        "--no-corrections`.\n\n| corpus | key | degree | quality | inversion | root | full | full eq |";
+    let table = "--no-corrections`.\n\n| collection | key | degree | quality | inversion | root | full |";
     assert!(document_with_comparisons().contains(table));
 }
 
@@ -376,8 +393,8 @@ fn states_the_departures_beyond_the_analysts_rates() {
 }
 
 #[test]
-fn heads_the_agreement_table_with_the_equivalents_column() {
-    assert!(document().contains("| inversion | root | full | chord | full eq |"));
+fn heads_the_agreement_table_with_the_column_that_counts_labels_written_differently() {
+    assert!(document().contains("|  | key | chord | full | full or written differently |"));
 }
 
 #[test]
@@ -482,7 +499,18 @@ fn section(header: &str) -> String {
 
 #[test]
 fn gathers_tune_accuracy_among_the_figures_that_judge_a_change() {
-    assert!(section("## Figures that judge a change").contains("| all of tune | 50.0 | 50.0 |"));
+    assert!(
+        section("## Figures that judge a change")
+            .contains("| Accuracy | the final reading matches the main expert's label exactly | 50.0 |")
+    );
+}
+
+#[test]
+fn gathers_the_unexplained_share_among_the_figures_that_judge_a_change() {
+    assert!(
+        section("## Figures that judge a change")
+            .contains("| Nothing made unexplained | the final reading is unexplained | 25.0 |")
+    );
 }
 
 #[test]
@@ -497,12 +525,44 @@ fn compares_the_test_split_with_augmentednet_in_the_overview() {
 
 #[test]
 fn gives_how_often_the_experts_agree_in_the_overview() {
-    assert!(section("## Overview").contains("the two give the same label for 90.0% of the music"));
+    assert!(section("## Overview").contains("the two give exactly the same label for 90.0% of the music"));
 }
 
 #[test]
-fn names_the_largest_error_groups_in_the_overview() {
-    assert!(section("## Overview").contains("which note of the chord is in the bass (25.0% of the music)"));
+fn divides_the_unexplained_share_between_key_and_chord_in_the_overview() {
+    assert!(section("## Overview").contains("the chord alone is unexplained in 25.0% of the music"));
+}
+
+#[test]
+fn gives_the_four_categories_of_the_final_reading_in_the_overview() {
+    assert!(section("## Overview").contains(
+        "right for 50.0% of the music, written differently for 25.0%, defensible for 0.0% and unexplained for 25.0%"
+    ));
+}
+
+#[test]
+fn gives_the_three_readings_of_each_set() {
+    assert!(document().contains("| tune | best of the 1.00 readings offered | 100.0 | 0.0 | 0.0 | 0.0 |"));
+}
+
+#[test]
+fn names_each_collection_once_with_its_pieces() {
+    assert!(document().contains(
+        "| WiR (1 piece) | final reading | 50.0 | 25.0 | 0.0 | 25.0 |\n|  | reading at the time |"
+    ));
+}
+
+#[test]
+fn sorts_the_key_on_its_own() {
+    assert!(document().contains("| tune | 75.0 | 0.0 | 0.0 | 25.0 |"));
+}
+
+#[test]
+fn keeps_exact_match_only_in_the_comparison_with_published_systems() {
+    let text = document();
+    let comparison = text.find("## For comparison with published systems").unwrap();
+    assert!(text.find("| collection | key | degree |").is_some_and(|at| at > comparison));
+    assert!(!text.contains("full eq") && !text.contains("key eq"));
 }
 
 #[test]
@@ -561,7 +621,7 @@ fn collapses_the_revision_window_of_each_corpus() {
 
 #[test]
 fn gives_the_frames_corrected_or_made_wrong_later() {
-    assert!(document().contains("| full | 62.5 | 12.5 | 12.5 | 12.5 |"));
+    assert!(document().contains("| exact | 62.5 | 12.5 | 12.5 | 12.5 |"));
 }
 
 #[test]
