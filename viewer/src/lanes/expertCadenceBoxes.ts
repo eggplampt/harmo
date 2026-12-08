@@ -1,0 +1,47 @@
+import type { ExpertCadence, ExpertDocument } from "../expertDocument";
+import { segmentAt } from "../listening/listening";
+import { cadenceKindWords } from "../wording/readingWords";
+import type { LaneBox } from "./lane";
+
+/** How long, in quarter notes, the box of a cadence is when no expert label begins at its arrival. */
+const UNKNOWN_LENGTH = 1;
+
+/**
+ * Builds a box for each cadence or phrase ending that the expert labels, on the chord it arrives on.
+ * A box is marked where the final reading has no such cadence, or no phrase ending, within a quarter note.
+ */
+export function expertCadenceBoxes(expert: ExpertDocument): LaneBox[] {
+  const labels = expert.analysts[0]?.labels ?? [];
+  return (expert.cadences?.labels ?? []).map((cadence) => {
+    const agrees = isMatched(cadence);
+    const name = cadenceName(cadence);
+    return {
+      start: cadence.time,
+      end: segmentAt(labels, cadence.time)?.end ?? cadence.time + UNKNOWN_LENGTH,
+      label: agrees ? (cadence.kind ?? "ending") : `${cadence.kind ?? "ending"} ≠`,
+      longLabel: agrees ? name : `${name} ≠ harmo: ${cadence.engine_kind ?? "none"}`,
+      hint: `Expert analysis: ${name}. harmo's final reading: ${engineWords(cadence)}.`,
+      uncertain: false,
+      texture: "plain",
+      look: agrees ? "expert-cadence" : "expert-cadence-missed",
+    };
+  });
+}
+
+/** Reports whether the final reading has the labeled cadence, of the same type, or the labeled phrase ending. */
+export function isMatched(cadence: ExpertCadence): boolean {
+  return cadence.is_found && (cadence.kind === null || cadence.engine_kind === cadence.kind);
+}
+
+function cadenceName(cadence: ExpertCadence): string {
+  if (cadence.kind === null) return "phrase ending";
+  return cadence.key ? `${cadence.kind} in ${cadence.key}` : cadence.kind;
+}
+
+/** Says what the final reading has where the expert labels a cadence or a phrase ending. */
+function engineWords(cadence: ExpertCadence): string {
+  if (isMatched(cadence)) return "the same";
+  if (cadence.engine_kind) return cadenceKindWords(cadence.engine_kind);
+  const missing = cadence.kind === null ? "no phrase ending" : "no cadence";
+  return `${missing} within a quarter note`;
+}

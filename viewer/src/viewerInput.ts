@@ -1,4 +1,5 @@
 import type { AnalysisDocument } from "./analysisDocument";
+import type { ExpertDocument } from "./expertDocument";
 import type { DrawnScore } from "./score/drawScore";
 import type { ScoreFile } from "./score/engraveScore";
 import type { ScoreOutline } from "./scoreOutline";
@@ -7,6 +8,8 @@ import type { Selection } from "./selection";
 /** What the viewer shows: an analysis document and, optionally, the score it analyses. */
 export interface ViewerInput {
   analysis: AnalysisDocument;
+  /** The piece's expert analyses, shown in lanes of their own beside the analysis. */
+  expert?: ExpertDocument;
   /**
    * The measure layout of the score, for naming beats and for the ruler shown without a score,
    * and its notes and tempos, for playing it.

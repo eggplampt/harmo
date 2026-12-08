@@ -7,6 +7,7 @@ cargo build --release
 ./target/release/harmo analyze score.mxl          # readings, with "?" marking interpretive spans
 ./target/release/harmo analyze score.mxl --json   # full document: offered readings, traces, rank histories
 ./target/release/harmo view score.mxl --out page.html   # a page that shows the score with its analysis
+./target/release/harmo view data/sources/.../score.mxl --out page.html --expert   # the same, with the piece's expert analyses and where harmo differs
 ./target/release/harmo inspect k282-3             # ground truth beside the engine's reading
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
 ./target/release/harmo bench --set tune --label my-change
@@ -168,6 +169,25 @@ The page has five parts:
   In the final reading a dashed box marks an ending or cadence that was heard at the time and revised later. **Final reading** shows the top reading in every lane wherever the playhead stands.
 - **The inspector** opens when a label is selected, by a click or with Enter for the reading at the playhead. While it shows the reading at the playhead it follows the playhead, so stepping through the piece shows each chord as the listener held it; on any other label it stays where it is while the playhead moves. For a reading it names the chord, as a symbol and in words, and says whether the span is settled or which readings it is open between, then gives the readings offered there, the rules on each side when the key is open, the rules behind the reading with their summaries and sources, and how its rank moved, with the playhead marked. For a cadence it gives the chords, what each rule found and the other ways to hear the arrival. For a phrase ending it gives what each rule found and the other ways to divide the phrases. For a segment, cadence or phrase ending that was held and revised it says how long it was held and what replaced it; the document lists no rules for these.
 
+**Expert analyses.** For a score of the corpus, `--expert` adds the piece's expert analyses to the page, to compare with harmo's reading:
+
+```sh
+./target/release/harmo view data/sources/.../score.mxl --out page.html --expert
+```
+
+The score must be the file that `data/manifest.json` lists for a piece (`--data DIR` names another data directory). Each of the piece's analyses gets a lane of its own, named **Expert** and tinted, above the Roman numerals; the other lanes are then marked `harmo`. The main analysis comes first, and a second analyst's lane carries the analyst's name. An expert lane is a fixed reference: it shows the whole piece wherever the playhead stands, and is not dimmed over music not yet heard. Its rows are:
+
+- **Cadences** (main analysis only, where the corpus labels them): a box on the chord each labeled cadence arrives on. It is marked `≠` where the final reading has no cadence within a quarter note or one of another type. Where the corpus marks phrase endings and no cadence types, the boxes are phrase endings, marked where the final reading ends no phrase within a quarter note.
+- **Key** and **Roman numerals:** the analyst's labels.
+- **Differences:** a mark under each stretch where harmo's final reading does not match the analyst's label. The mark says how the bench's measures count the stretch (see [Accuracy](measures.md#accuracy) and [Full eq](measures.md#full-eq)), and its hover text names both readings:
+  - `≠` on a solid ground: `full` and `full eq` count the final reading wrong, and the analyst's reading is not among the readings offered (`offered`). Where there is room the mark says whether the key or only the Roman numeral differs.
+  - `≠` on a pale ground with a dashed outline: wrong by `full` and `full eq`, but the analyst's reading is among the readings offered.
+  - `≈`: wrong by `full` and right by `full eq`, which counts the two labels as equivalent; the hover text names the equivalence.
+
+  A stretch without a mark is one that `full` counts right.
+
+The comparison is the bench's own: the labels are sampled on its grid of thirty-second notes, each frame is judged by the code that computes `full`, `full eq` and `offered` (cadences and phrase endings are paired as [Cadence detection](measures.md#cadence-detection) and [Phrase endings](measures.md#phrase-endings) pair them), and neighboring frames with the same two labels and the same judgment are joined. With the default offer settings, the marks of a piece therefore cover exactly the frames that `bench` counts wrong for it. The marks always compare the final reading, also while the lanes show what the listener held at the playhead.
+
 The keys work wherever the focus is in the page. **Keys** in the top bar, or `?`, lists them:
 
 | Key | What it does |
@@ -200,11 +220,11 @@ npm ci
 npm run check    # lint, type check, unit tests, and the bundle
 ```
 
-Other tools can embed the viewer: the bundle defines `HarmoViewer.mount(container, { analysis, outline, score, verovioUrl })`, where `analysis` is the `analyze --json` document and the rest is optional. The viewer answers the keys pressed while the focus is inside it; the handle that `mount` returns has `handleKey(event)` for a page that wants to pass it other key presses. `outline.notes` (`[onset, duration, MIDI pitch]` in quarter notes) and `outline.tempos` (`{start, quarters_per_minute}`) are what Play sounds; without them it moves the playhead silently.
+Other tools can embed the viewer: the bundle defines `HarmoViewer.mount(container, { analysis, expert, outline, score, verovioUrl })`, where `analysis` is the `analyze --json` document and the rest is optional; `expert` is the document that `--expert` writes into the page's `harmo-expert` element. The viewer answers the keys pressed while the focus is inside it; the handle that `mount` returns has `handleKey(event)` for a page that wants to pass it other key presses. `outline.notes` (`[onset, duration, MIDI pitch]` in quarter notes) and `outline.tempos` (`{start, quarters_per_minute}`) are what Play sounds; without them it moves the playhead silently.
 
-`uv run tools/view_gallery.py HARMO_BINARY DATA_DIR OUT_DIR` writes pages for sixteen pieces of the corpus into `OUT_DIR/pieces` and an index that lists them; put a copy of `verovio-toolkit-wasm.js` in `OUT_DIR`.
+`uv run tools/view_gallery.py HARMO_BINARY DATA_DIR OUT_DIR` writes pages for sixteen pieces of the corpus, each with its expert analyses (`--expert`), into `OUT_DIR/pieces` and an index that lists them; put a copy of `verovio-toolkit-wasm.js` in `OUT_DIR`.
 
-`npm run e2e -- page.html...` opens pages in a browser, named by the `HARMO_BROWSER` environment variable (the path of a Chrome or Chromium executable). It checks that each page loads without errors, that the page opens with the playhead at the start, that every key does what the list above says (also before anything has the focus), that a step to a cadence or a phrase ending stops where its lane shows it, that the lanes at the end of the piece are those of the final reading, that a step of the playhead takes under 50 ms, that no chord or Roman numeral of the final reading is cut short, that Play sounds notes and moves the playhead no faster than the score's tempo, that a label replacing an earlier hearing flashes unless reduced motion is asked for, and that every label starts within a few pixels of the notes that begin at its time. A page whose score could not be drawn is checked in every respect but the last. The pages must load Verovio from a file: write them with `--verovio` pointing at `viewer/node_modules/verovio/dist/verovio-toolkit-wasm.js`.
+`npm run e2e -- page.html...` opens pages in a browser, named by the `HARMO_BROWSER` environment variable (the path of a Chrome or Chromium executable). It checks that each page loads without errors, that the page opens with the playhead at the start, that every key does what the list above says (also before anything has the focus), that a step to a cadence or a phrase ending stops where its lane shows it, that the lanes at the end of the piece are those of the final reading, that a step of the playhead takes under 50 ms, that no chord or Roman numeral of the final reading is cut short, that Play sounds notes and moves the playhead no faster than the score's tempo (it plays until the playhead leaves the first chord, however long that chord is), that a label replacing an earlier hearing flashes unless reduced motion is asked for, and that every label starts within a few pixels of the notes that begin at its time. On a page written with `--expert` it also checks that every expert label and every difference is shown, that the expert labels that begin with notes are aligned in the same way, and that the expert lanes are the same at the start of the piece as at its end. A page whose score could not be drawn is checked in every respect but the last. The pages must load Verovio from a file: write them with `--verovio` pointing at `viewer/node_modules/verovio/dist/verovio-toolkit-wasm.js`.
 
 ## labelfit
 

@@ -73,13 +73,55 @@ export function measureAlignment(page) {
         const time = Number(mark.dataset.time);
         return { time, deviation: deviation(mark.getBoundingClientRect().left, time) };
       });
+    // The axis holds on to the notes drawn in time order. Beside an ornament drawn before its beat it has
+    // no note at the beat itself, and an expert label that begins there is placed between its neighbours.
+    const anchored = new Set(drawn.axis.anchors.map((anchor) => rounded(anchor.time)));
+    const expert = [...document.querySelectorAll(".lane-expert .look-expert-numeral")].map(
+      (box) => {
+        const time = Number(box.dataset.start);
+        const left = box.getBoundingClientRect().left;
+        return { time, deviation: anchored.has(rounded(time)) ? deviation(left, time) : null };
+      },
+    );
     return {
       spans,
       cadences: marks("cadences"),
       phrases: marks("phrases"),
+      expert,
       measures: measures.length,
     };
   });
+}
+
+/**
+ * Counts what the page's expert document holds and what the expert lanes show of it,
+ * or returns null for a page without expert analyses.
+ */
+export function countExpert(page) {
+  return page.evaluate(() => {
+    const text = document.getElementById("harmo-expert")?.textContent;
+    if (!text) return null;
+    const { analysts } = JSON.parse(text);
+    const shown = (selector) => document.querySelectorAll(`.lane-expert ${selector}`).length;
+    const total = (items) => analysts.reduce((sum, analyst) => sum + items(analyst).length, 0);
+    return {
+      analysts: analysts.length,
+      lanes: document.querySelectorAll(".lane-expert").length,
+      labels: total((analyst) => analyst.labels),
+      labelsShown: shown(".look-expert-numeral"),
+      differences: total((analyst) => analyst.differences),
+      differencesShown: shown(":is(.look-differs, .look-alternative, .look-equivalent)"),
+    };
+  });
+}
+
+/** Lists the boxes of the expert lanes, to tell whether they change. */
+export function readExpertLanes(page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll(".lane-expert .box")].map((box) =>
+      [box.dataset.start, box.dataset.end, box.textContent, box.style.left].join("|"),
+    ),
+  );
 }
 
 /** Lists what the lanes show, box by box. */
@@ -163,8 +205,11 @@ export function flashOnStep(page) {
 export async function playFromStart(page, milliseconds) {
   await page.evaluate(() => window.harmoViewer.setPlayhead(0));
   const soundedBefore = await page.evaluate(() => window.harmoViewer.soundedNotes());
+  const started = Date.now();
   await page.click(".transport-play");
   await page.waitForTimeout(milliseconds);
+  await waitForFirstStep(page);
+  const elapsed = Date.now() - started;
   const reached = await page.evaluate(() => {
     const { slices } = JSON.parse(document.getElementById("harmo-analysis").textContent);
     const outline = JSON.parse(document.getElementById("harmo-outline").textContent);
@@ -183,8 +228,37 @@ export async function playFromStart(page, milliseconds) {
   const isPaused = await page.evaluate(
     () => document.querySelector(".transport-play").textContent === "Play",
   );
-  const expected = (milliseconds / 1000) * (reached.tempo / 60);
-  return { ...reached, sounded: reached.sounded - soundedBefore, expected, isPaused };
+  const expected = (elapsed / 1000) * (reached.tempo / 60);
+  return {
+    ...reached,
+    sounded: reached.sounded - soundedBefore,
+    expected,
+    isPaused,
+    milliseconds: elapsed,
+  };
+}
+
+/** The time allowed beyond the length of the first slice for the playhead to leave it, in milliseconds. */
+const STEP_SLACK = 1000;
+
+/**
+ * Waits until playing has moved the playhead off the first slice, for no longer than
+ * that slice lasts at the score's tempo plus a little. A piece that opens with a long chord
+ * keeps the playhead on its first slice for as long as the chord sounds.
+ */
+async function waitForFirstStep(page) {
+  const firstSliceTime = await page.evaluate(() => {
+    const { slices } = JSON.parse(document.getElementById("harmo-analysis").textContent);
+    const tempo = Number(
+      document.querySelector(".transport-tempo").textContent.replace(/\D+/g, ""),
+    );
+    return slices.length > 1 && tempo > 0 ? (slices[0].end / tempo) * 60000 : 0;
+  });
+  await page
+    .waitForFunction(() => window.harmoViewer.stepPlayhead(0) > 0, undefined, {
+      timeout: firstSliceTime + STEP_SLACK,
+    })
+    .catch(() => undefined);
 }
 
 /** Lists the labels of the chords and Roman numerals of the final reading that are cut short. */

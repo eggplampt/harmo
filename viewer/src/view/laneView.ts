@@ -67,6 +67,7 @@ function boxKey(box: LaneBox): string {
     box.ghost,
     box.uncertain,
     box.open,
+    box.look,
   ].join(",");
   return `${box.start}|${box.label}|${look}|${selection}`;
 }

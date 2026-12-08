@@ -1,5 +1,7 @@
 import type { AnalysisDocument } from "../analysisDocument";
 import { type TempoMap, tempoMapOf } from "../audio/tempoMap";
+import { besideExpert, expertLanes } from "../lanes/expertLane";
+import type { Heard } from "../lanes/heard";
 import type { Lane } from "../lanes/lane";
 import { laneContentsAt } from "../lanes/laneContentsAt";
 import { type Listening, listeningOf } from "../listening/listening";
@@ -15,24 +17,34 @@ export interface Piece {
   end: number;
   /** What the listener held as the piece went on, when the document tells it. */
   listening?: Listening;
-  /** The lanes of the final reading. */
+  /** The lanes of the expert analyses, which stay the same wherever the playhead stands. */
+  expertLanes: Lane[];
+  /** The lanes of the final reading, with the expert lanes. */
   finalLanes: Lane[];
   spanDurations: number[];
   /** The tempos at which the score is played. */
   tempo: TempoMap;
 }
 
-export function pieceOf({ analysis, outline }: ViewerInput): Piece {
-  const finalLanes = laneContentsAt(analysis, undefined);
+export function pieceOf({ analysis, expert, outline }: ViewerInput): Piece {
+  const beside = expert ? expertLanes(expert, analysis) : [];
+  const finalLanes = besideExpert(laneContentsAt(analysis, undefined), beside);
   return {
     analysis,
     outline,
     end: Math.max(analysis.segments.at(-1)?.end ?? 0, outline ? outlineEnd(outline) : 0),
     listening: listeningOf(analysis),
+    expertLanes: beside,
     finalLanes,
     spanDurations: analysis.segments.map((segment) => segment.end - segment.start),
     tempo: tempoMapOf(outline?.tempos ?? []),
   };
+}
+
+/** Returns the lanes for a point of view, with the expert lanes. */
+export function lanesAt(piece: Piece, heard: Heard): Lane[] {
+  if (!heard) return piece.finalLanes;
+  return besideExpert(laneContentsAt(piece.analysis, heard), piece.expertLanes);
 }
 
 /** Names a time in the piece by measure and beat. */

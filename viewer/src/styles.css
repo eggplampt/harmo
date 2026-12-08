@@ -13,6 +13,10 @@
   --sel-bg: #dfe8ff;
   --play: #c2255c;
   --gutter: 116px;
+  --expert: #0f766e;
+  --expert-bg: #eaf5f2;
+  --differs: #c2410c;
+  --differs-bg: #fde6d8;
   color: var(--ink);
   background: var(--bg);
   font:
@@ -38,6 +42,10 @@
     --key: #2a303b;
     --q: #f0a94a;
     --q-bg: #3a2c14;
+    --expert: #5eead4;
+    --expert-bg: #152b29;
+    --differs: #fb923c;
+    --differs-bg: #47240f;
     --sel: #8fb3ff;
     --sel-bg: #1d2b4d;
     --play: #ff7aa8;
@@ -1041,4 +1049,87 @@ body:has(> #harmo-viewer) {
   font:
     12px system-ui,
     sans-serif;
+}
+
+/* The expert lanes: a fixed reference in a colour of its own, with marks where the final reading differs. */
+.harmo-viewer .lane-expert,
+.harmo-viewer .lane-expert .lane-name {
+  background: var(--expert-bg);
+}
+.harmo-viewer .lane-expert .lane-name {
+  border-left: 4px solid var(--expert);
+  padding-left: 12px;
+  color: var(--expert);
+  font-weight: 700;
+}
+.harmo-viewer .lane-expert .lane-note {
+  font-weight: 400;
+}
+/* The expert's labels stay undimmed over music the listener has not heard yet. */
+.harmo-viewer .lane-expert > .lane-rows {
+  z-index: 3;
+  padding: 5px 0 4px;
+}
+.harmo-viewer .lane-expert .box {
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--expert) 40%, var(--line));
+}
+.harmo-viewer .lane-expert .look-expert-key {
+  background: color-mix(in srgb, var(--expert) 16%, var(--panel));
+  border-color: transparent;
+  border-left: 2px solid var(--expert);
+  border-radius: 0;
+}
+.harmo-viewer .lane-expert .look-expert-key .box-label {
+  position: sticky;
+  left: calc(var(--gutter) + 6px);
+}
+.harmo-viewer .lane-expert .look-expert-numeral {
+  font:
+    15.5px Georgia,
+    "Times New Roman",
+    serif;
+}
+.harmo-viewer .lane-expert .look-expert-cadence,
+.harmo-viewer .lane-expert .look-expert-cadence-missed {
+  border-left: 2px solid var(--expert);
+  border-radius: 0 3px 3px 0;
+}
+.harmo-viewer .lane-expert .look-expert-cadence-missed {
+  border-color: var(--differs);
+  color: var(--differs);
+}
+.harmo-viewer .lane-expert :is(.look-differs, .look-alternative, .look-equivalent) {
+  top: 2px;
+  bottom: 4px;
+  padding: 0 3px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.harmo-viewer .lane-expert :is(.look-differs, .look-alternative, .look-equivalent) .box-label {
+  position: sticky;
+  left: calc(var(--gutter) + 6px);
+}
+.harmo-viewer :is(.lane-expert, .legend) .look-differs {
+  background: var(--differs);
+  border-color: var(--differs);
+  color: #fff;
+}
+.harmo-viewer :is(.lane-expert, .legend) .look-alternative {
+  background: var(--differs-bg);
+  border: 1px dashed var(--differs);
+  color: var(--differs);
+}
+.harmo-viewer :is(.lane-expert, .legend) .look-equivalent {
+  background: transparent;
+  border: 1px solid var(--mut);
+  color: var(--mut);
+}
+.harmo-viewer .swatch-mark {
+  width: auto;
+  height: auto;
+  padding: 0 5px;
+  font-style: normal;
+  font-weight: 700;
+  vertical-align: 0;
 }

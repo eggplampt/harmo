@@ -3,16 +3,20 @@
 // For each page: it loads without console errors and opens with the playhead at the start, the main view shows no engine terms,
 // every key does what the list of keys says, stepping the playhead is quick, playing sounds the notes at the score's tempo,
 // no label of the chords and Roman numerals is cut short, and every label starts at the notes that begin at its time.
+// A page written with --expert also shows every expert label and difference, aligned to the score,
+// and its expert lanes stay the same wherever the playhead stands.
 import { statSync } from "node:fs";
 import { basename } from "node:path";
 import { launchBrowser, openPage } from "./browser.mjs";
 import { useKeyboard } from "./keyboardChecks.mjs";
 import {
+  countExpert,
   findEngineTerms,
   flashOnStep,
   measureAlignment,
   cutLabels,
   playFromStart,
+  readExpertLanes,
   readLanes,
   timeSteps,
 } from "./pageChecks.mjs";
@@ -49,6 +53,12 @@ async function checkAlignment(page, failures) {
     if (unmatched(items) > 0)
       failures.push(`${unmatched(items)} ${name} begin where no note begins`);
   }
+  // An expert may change the harmony where no note begins, so only the labels at the notes
+  // that the time axis holds on to are measured.
+  if (worst(alignment.expert) > TOLERANCE)
+    failures.push(
+      `expert labels start up to ${worst(alignment.expert).toFixed(1)} px from their notes`,
+    );
   const misplaced = alignment.spans.filter((span) => span.drawnMeasure !== span.measure);
   if (misplaced.length > 0) {
     const examples = misplaced
@@ -63,6 +73,24 @@ async function checkAlignment(page, failures) {
   );
 }
 
+/** Checks that the expert lanes show the whole expert document, and the same at the start of the piece as at its end. */
+async function checkExpert(page, failures) {
+  const counts = await countExpert(page);
+  if (!counts) return "no expert analyses";
+  if (counts.lanes !== counts.analysts)
+    failures.push(`${counts.lanes} expert lanes for ${counts.analysts} analysts`);
+  if (counts.labelsShown !== counts.labels)
+    failures.push(`${counts.labelsShown} of ${counts.labels} expert labels shown`);
+  if (counts.differencesShown !== counts.differences)
+    failures.push(`${counts.differencesShown} of ${counts.differences} differences marked`);
+  const atEnd = await readExpertLanes(page);
+  await page.evaluate(() => window.harmoViewer.setPlayhead(0));
+  const atStart = await readExpertLanes(page);
+  if (JSON.stringify(atStart) !== JSON.stringify(atEnd))
+    failures.push("the expert lanes change with the playhead");
+  return `${counts.analysts} expert analyses: ${counts.labels} labels, ${counts.differences} differences marked`;
+}
+
 /** Checks that a label replacing an earlier hearing flashes, and does not when the reader asks for less motion. */
 async function checkFlash(page, failures) {
   const flashes = await flashOnStep(page);
@@ -75,7 +103,7 @@ async function checkFlash(page, failures) {
   return `flash on a revising step: ${flashes ? "runs" : "missing"}; with reduced motion: ${flashesWhenReduced ? "runs" : "absent"}`;
 }
 
-/** How long the check plays each piece, in milliseconds. */
+/** How long the check plays each piece at least, in milliseconds. It plays on until the playhead leaves the first slice. */
 const PLAYING_TIME = 1500;
 
 /** Checks that playing sounds the notes and moves the playhead at the score's tempo. */
@@ -86,7 +114,7 @@ async function checkPlaying(page, failures) {
   if (played.time === null || played.time <= 0) failures.push("playing does not move the playhead");
   if (played.time > played.expected + 0.5)
     failures.push(`playing runs ahead of the tempo: at ${played.time} after ${played.expected}`);
-  return `played ${PLAYING_TIME} ms at ${played.tempo} quarter notes a minute: playhead at ${played.time}, ${played.sounded} notes sounded`;
+  return `played ${played.milliseconds} ms at ${played.tempo} quarter notes a minute: playhead at ${played.time}, ${played.sounded} notes sounded`;
 }
 
 async function checkPage(browser, file) {
@@ -105,6 +133,7 @@ async function checkPage(browser, file) {
   if (cut.length > 0)
     failures.push(`${cut.length} labels are cut short (${cut.slice(0, 3).join("; ")})`);
   const stepping = await checkPlayhead(page, failures);
+  const expert = await checkExpert(page, failures);
   const flash = await checkFlash(page, failures);
   const playing = await checkPlaying(page, failures);
   const ours = problems.filter((problem) => !isEngraverRemark(problem));
@@ -118,6 +147,7 @@ async function checkPage(browser, file) {
   console.log(`  ${stepping}`);
   console.log(`  ${playing}`);
   console.log(`  ${flash}`);
+  console.log(`  ${expert}`);
   for (const failure of failures) console.log(`  FAILED: ${failure}`);
   return failures.length === 0;
 }

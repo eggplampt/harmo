@@ -7,13 +7,13 @@ use crate::cli_analyze_phrases::phrase_lines;
 use crate::cli_args::Args;
 use crate::cli_overrides::load_overrides;
 use crate::engine::ruleset::RuleSet;
-use crate::engine::search::{Config, analyze};
+use crate::engine::search::{Analysis, Config, analyze};
 use crate::output::analysis::{AnalysisOutput, SegmentOutput, Status, build_output};
 use crate::rules::default_rules;
 use crate::rules::sources::SOURCES;
 use crate::score::model::Score;
 use crate::score::musicxml::read_score;
-use crate::score::slicing::slice_score;
+use crate::score::slicing::{Slice, slice_score};
 use std::path::Path;
 
 pub fn run(args: &Args) -> Result<(), String> {
@@ -44,11 +44,31 @@ pub fn run(args: &Args) -> Result<(), String> {
 
 /// Analyzes a score with the offer settings given on the command line and returns the analysis document.
 pub fn analyze_score(args: &Args, score: &Score) -> Result<AnalysisOutput, String> {
+    Ok(search_score(args, score)?.output(score))
+}
+
+/// The search of a score, with the rules and settings it ran under.
+pub struct ScoreSearch {
+    pub slices: Vec<Slice>,
+    pub analysis: Analysis,
+    pub rules: RuleSet,
+    pub config: EvalConfig,
+}
+
+impl ScoreSearch {
+    /// Returns the analysis document of the searched score.
+    pub fn output(&self, score: &Score) -> AnalysisOutput {
+        build_output(score, &self.slices, &self.analysis, &self.rules, &self.config)
+    }
+}
+
+/// Searches a score with the offer settings given on the command line.
+pub fn search_score(args: &Args, score: &Score) -> Result<ScoreSearch, String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let slices = slice_score(score);
     let config = offer_config(args)?;
     let analysis = analyze(&slices, &rules, &config.engine);
-    Ok(build_output(score, &slices, &analysis, &rules, &config))
+    Ok(ScoreSearch { slices, analysis, rules, config })
 }
 
 /// Returns the default settings with the offer settings given on the command line,

@@ -1,10 +1,12 @@
 //! The `view` command: writes a page that shows a score with its analysis.
 
-use crate::cli_analyze::analyze_score;
+use crate::bench::manifest::Manifest;
+use crate::cli_analyze::search_score;
 use crate::cli_args::Args;
 use crate::score::musicxml::{is_compressed, parse_musicxml, read_musicxml_text};
+use crate::view::expert::{EngineReading, ExpertOutput, load_expert, piece_of_score};
 use crate::view::outline::{outline, title_of};
-use crate::view::page::{EmbeddedScore, default_verovio_url, render_page};
+use crate::view::page::{EmbeddedScore, PageAnalyses, default_verovio_url, render_page};
 use crate::view::tempo::tempos_of;
 use std::path::Path;
 
@@ -13,7 +15,12 @@ pub fn run(args: &Args) -> Result<(), String> {
     let out = args.value("out").ok_or("view needs --out PAGE.html")?;
     let text = read_musicxml_text(path)?;
     let score = parse_musicxml(&text)?;
-    let analysis = analyze_score(args, &score)?;
+    let search = search_score(args, &score)?;
+    let analysis = search.output(&score);
+    let phrase_ends: Vec<f64> = analysis.phrases.top.iter().map(|ending| ending.place.time).collect();
+    let engine =
+        EngineReading { analysis: &search.analysis, config: &search.config, phrase_ends: &phrase_ends };
+    let expert = if args.has("expert") { Some(expert_of(args, path, &engine)?) } else { None };
     let title =
         args.value("title").map(String::from).or_else(|| title_of(&text)).unwrap_or_else(|| file_stem(path));
     let outline = outline(&score, title, tempos_of(&text, &score.measures));
@@ -21,8 +28,22 @@ pub fn run(args: &Args) -> Result<(), String> {
     let bytes = if compressed { read_bytes(path)? } else { text.into_bytes() };
     let embedded = EmbeddedScore { bytes: &bytes, is_compressed: compressed };
     let verovio = args.value("verovio").map(String::from).unwrap_or_else(default_verovio_url);
-    let page = render_page(&analysis, &outline, &embedded, &verovio)?;
+    let analyses = PageAnalyses { engine: &analysis, expert: expert.as_ref() };
+    let page = render_page(&analyses, &outline, &embedded, &verovio)?;
     std::fs::write(out, page).map_err(|e| format!("{out}: {e}"))
+}
+
+/// Loads the expert analyses of the corpus piece whose score is at `path` and compares the engine's reading with them.
+fn expert_of(args: &Args, path: &Path, engine: &EngineReading) -> Result<ExpertOutput, String> {
+    let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
+    let entry = piece_of_score(&manifest, path).ok_or_else(|| {
+        format!(
+            "--expert: {} is not the score of a piece in {}/manifest.json",
+            path.display(),
+            manifest.root.display()
+        )
+    })?;
+    load_expert(&manifest, entry, engine)
 }
 
 fn read_bytes(path: &Path) -> Result<Vec<u8>, String> {

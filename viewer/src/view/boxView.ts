@@ -62,9 +62,10 @@ export function placeBox(element: HTMLElement, box: LaneBox, axis: TimeAxis, roo
   const left = xAtTime(axis, box.start);
   const fuller = box.longLabel ? labelWidth(box.longLabel) : Infinity;
   const natural = Math.max(1, xAtTime(axis, box.end) - left - BOX_GAP);
-  const width = fuller <= room ? Math.max(natural, fuller) : natural;
+  const fits = fuller <= (box.keepsWidth ? natural : room);
+  const width = fits ? Math.max(natural, fuller) : natural;
   if (box.longLabel)
-    element.querySelector(".box-label")!.textContent = fuller <= room ? box.longLabel : box.label;
+    element.querySelector(".box-label")!.textContent = fits ? box.longLabel : box.label;
   element.style.left = `${left.toFixed(1)}px`;
   element.style.width = `${width.toFixed(1)}px`;
   element.title = box.hint;
@@ -103,6 +104,7 @@ export function boxClass(box: LaneBox, flashes: boolean): string {
     box.revised && "box-revised",
     box.ghost && "box-ghost",
     box.open && "box-open",
+    box.look && `look-${box.look}`,
     flashes && "box-flash",
   ]
     .filter(Boolean)
