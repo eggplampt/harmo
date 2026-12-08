@@ -54,7 +54,8 @@ pub enum PassageKind {
     ChangeOfMode,
 }
 
-/// A pivot chord, with its Roman numeral as a diatonic chord of each key.
+/// A pivot chord, with its Roman numeral in each key: the one its reading gives in the key
+/// the reading has it in, and that of the same chord in the other key.
 #[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct PivotOutput {
     /// Where the chord begins.

@@ -48,6 +48,13 @@ function readLandmarks(page) {
       stop: change.heard ? slices[change.heard.slice].start : change.time,
       pivot: change.pivot ? `pivot-${index}` : null,
       label: change.pivot?.label ?? null,
+      agreesWithNumeral:
+        !change.pivot ||
+        change.pivot.label
+          .split(" = ")
+          .includes(
+            `${segments[change.pivot_span].reading.key}: ${segments[change.pivot_span].reading.figure}`,
+          ),
     }));
     const isOpen = (item) => item.status === "Interpretive";
     const openChords = segments.filter(
@@ -145,6 +152,7 @@ async function movePlayhead(page) {
       keyChange,
       marks.keyChanges.map((mark) => mark.stop),
     ),
+    pivotLabelsAgreeWithNumerals: marks.keyChanges.every((mark) => mark.agreesWithNumeral),
     pivotShownWhereStopped: !turn || keyChange.pivotsShown.includes(turn.pivot),
     pivotNotShownBefore: !turn || !beforeKeyChange.pivotsShown.includes(turn.pivot),
     atEnd: end.readout === "the end",

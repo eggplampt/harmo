@@ -8,8 +8,13 @@ use crate::theory::key::Key;
 use crate::theory::label::Label;
 use crate::theory::pivot::can_pivot;
 
-/// Returns the Roman numeral of a label's chord as a diatonic chord of a key, in the label's inversion.
+/// Returns the Roman numeral of a label's chord in a key, in the label's inversion.
+/// In the label's own key it is the numeral the label gives, which may be that of an applied chord,
+/// so that it agrees with the reading. In another key it is the numeral of the chord's root there.
 pub fn figure_in(label: &Label, key: Key) -> String {
+    if label.key == key {
+        return label.figure();
+    }
     Label::new(key, None, label.chord(), label.bass()).figure()
 }
 
@@ -88,6 +93,28 @@ mod tests {
                 "the chord before it, CM, belongs to both keys: I in C and IV in G"
             ]
         );
+    }
+
+    #[test]
+    fn a_pivot_read_as_an_applied_chord_keeps_that_numeral_in_its_own_key() {
+        let (c, f) = (Key::parse("C", "major").unwrap(), Key::parse("F", "major").unwrap());
+        let root = tpc_from_name("C").unwrap();
+        let applied = Label::new(c, Some(f), Chord::new(root, Quality::Major), root);
+        let chords = [applied, chord("F", "C", Quality::DominantSeventh)];
+        assert_eq!(
+            findings(&chords)[1],
+            "the chord before it, CM, belongs to both keys: V/IV in C and V in F"
+        );
+    }
+
+    #[test]
+    fn a_pivot_read_in_the_new_key_keeps_that_numeral_there() {
+        let (c, f) = (Key::parse("C", "major").unwrap(), Key::parse("F", "major").unwrap());
+        let root = tpc_from_name("F").unwrap();
+        let applied =
+            Label::new(f, Some(Key::parse("B-", "major").unwrap()), Chord::new(root, Quality::Major), root);
+        let chords = [chord("C", "G", Quality::Major), applied, chord("F", "C", Quality::DominantSeventh)];
+        assert_eq!((figure_in(&chords[1], c), figure_in(&chords[1], f)), ("IV".into(), "V/IV".into()));
     }
 
     #[test]

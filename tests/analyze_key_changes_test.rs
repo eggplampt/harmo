@@ -75,6 +75,15 @@ fn the_span_keeps_its_single_reading_of_the_pivot_chord() {
 }
 
 #[test]
+fn the_double_label_names_the_chord_as_its_span_does() {
+    let document = analyze_fixture("modulation");
+    let change = &document["key_changes"]["top"][0];
+    let reading = &document["segments"][change["pivot_span"].as_u64().unwrap() as usize]["reading"];
+    let named = format!("{}: {}", reading["key"].as_str().unwrap(), reading["figure"].as_str().unwrap());
+    assert!(change["pivot"]["label"].as_str().unwrap().split(" = ").any(|side| side == named));
+}
+
+#[test]
 fn the_listener_hears_the_pivot_from_the_first_moment_the_reading_held_has_it() {
     let document = analyze_fixture("modulation");
     let first_moment = document["key_changes"]["held"][0]["moments"][0][0].clone();
