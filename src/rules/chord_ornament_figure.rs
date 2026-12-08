@@ -14,31 +14,51 @@ pub enum OrnamentFigure {
     Passing,
     /// Held into a stronger beat and resolved down by step.
     Suspension,
+    /// Struck again on a stronger beat than the same pitch just before it, and resolved down by step
+    /// while the bass holds: a suspension that is not tied to its preparation.
+    RestruckSuspension,
 }
 
 /// Returns the figure that note `note` of slice `index` makes, if any.
 /// It looks ahead no further than `LOOK_AHEAD` for the note's resolution.
 pub fn ornament_figure(slices: &[Slice], index: usize, note: &SliceNote) -> Option<OrnamentFigure> {
     let slice = &slices[index];
-    let resolution = resolution_step(slices, index, note)?;
+    let (release, resolution) = resolution_step(slices, index, note)?;
     let is_suspended = !note.attacked && slice.metric_level >= 2 && slice.metric_level > note.onset_level;
     if is_suspended {
         return (resolution < 0).then_some(OrnamentFigure::Suspension);
+    }
+    if is_restruck_suspension(slices, index, note) {
+        let is_bass_held = release.bass().is_some_and(|b| !b.attacked);
+        return (resolution < 0 && is_bass_held).then_some(OrnamentFigure::RestruckSuspension);
     }
     let is_weak = note.onset_level < 2 && slice.metric_level < 2;
     (is_weak && is_approached_by_step(slices, index, note)).then_some(OrnamentFigure::Passing)
 }
 
-/// Returns the signed step, in semitones, to a note attacked where this note is released,
+/// Returns the slice where this note is released and the signed step, in semitones, to a note attacked there,
 /// if the release falls within the look-ahead and such a note lies one or two semitones away.
-fn resolution_step(slices: &[Slice], index: usize, note: &SliceNote) -> Option<i32> {
+fn resolution_step<'a>(slices: &'a [Slice], index: usize, note: &SliceNote) -> Option<(&'a Slice, i32)> {
     let limit = slices[index].start + LOOK_AHEAD;
     let release = slices[index + 1..]
         .iter()
         .take_while(|s| s.start <= limit)
         .find(|s| !s.notes.iter().any(|n| n.midi == note.midi && !n.attacked))?;
     let steps = release.notes.iter().filter(|n| n.attacked).map(|n| n.midi - note.midi);
-    steps.filter(|step| (1..=2).contains(&step.abs())).min_by_key(|step| step.abs())
+    let step = steps.filter(|step| (1..=2).contains(&step.abs())).min_by_key(|step| step.abs())?;
+    Some((release, step))
+}
+
+/// Returns whether an upper note struck on a beat repeats a note struck on a weaker position just before,
+/// as a suspension struck again rather than tied to its preparation is.
+/// A chord tone repeated into the next chord looks the same, so the caller also asks that the note
+/// resolve while the bass holds, within the chord it was suspended into.
+fn is_restruck_suspension(slices: &[Slice], index: usize, note: &SliceNote) -> bool {
+    let slice = &slices[index];
+    let is_upper = slice.bass().is_some_and(|b| b.midi != note.midi);
+    let Some(before) = index.checked_sub(1).map(|i| &slices[i]) else { return false };
+    let is_prepared = before.notes.iter().any(|n| n.midi == note.midi && n.onset_level < slice.metric_level);
+    note.attacked && slice.metric_level >= 2 && is_upper && is_prepared
 }
 
 /// Returns whether the slice before the note's onset sounds a note a step away that stops at the onset.
@@ -109,5 +129,30 @@ mod tests {
             slice(1.0, vec![note(67, true, 1)], 1),
         ];
         assert_eq!(ornament_figure(&slices, 1, &slices[1].notes[0]), None);
+    }
+
+    /// F struck off the beat and again on the beat over a new bass, then E over the bass held,
+    /// unless `bass_moves`, when the bass is struck again with E.
+    fn restruck_f(bass_moves: bool) -> Vec<Slice> {
+        vec![
+            slice(0.0, vec![note(48, true, 1), note(65, true, 1)], 1),
+            slice(0.5, vec![note(43, true, 2), note(65, true, 2)], 2),
+            slice(1.0, vec![note(43, bass_moves, 2), note(64, true, 1)], 1),
+        ]
+    }
+
+    #[test]
+    fn a_note_struck_again_on_a_beat_and_resolved_down_over_the_bass_is_a_suspension() {
+        let slices = restruck_f(false);
+        assert_eq!(
+            ornament_figure(&slices, 1, &slices[1].notes[1]),
+            Some(OrnamentFigure::RestruckSuspension)
+        );
+    }
+
+    #[test]
+    fn a_note_struck_again_that_resolves_as_the_bass_moves_is_no_suspension() {
+        let slices = restruck_f(true);
+        assert_eq!(ornament_figure(&slices, 1, &slices[1].notes[1]), None);
     }
 }

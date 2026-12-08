@@ -13,9 +13,9 @@ pub const RULES: &[Rule] = &[
         summary: "Prefer chords whose members account for the sounding notes, valuing chord members in \
                   the order root, fifth, third, seventh. Each slice scores the mean value of its chord \
                   tones, times its duration. A note that makes a passing or neighboring figure off the \
-                  beat, or a suspension, judged from its own line and the metre before any chord is \
-                  named, counts for less in that mean whatever the chord, so no chord gains by taking \
-                  it in as a chord tone.",
+                  beat, or a suspension, tied or struck again, judged from its own line and the metre \
+                  before any chord is named, counts for less in that mean whatever the chord, so no \
+                  chord gains by taking it in as a chord tone.",
         citations: &[
             Citation { source: TEMPERLEY_2001, locator: "pp. 149–154 (HPR 1, Compatibility Rule)" },
             Citation {
@@ -27,7 +27,8 @@ pub const RULES: &[Rule] = &[
                 locator: "p. 186 (nonchord tones classed by how they are approached and left); p. 187 (a passing \
                           tone fills the space between two tones by step); p. 195 (a neighboring tone \
                           embellishes the tone heard before and after it); pp. 195–196 (a suspension is \
-                          held from its preparation and resolves a second below)",
+                          held from its preparation, tied to it or not, falls on an accented beat and \
+                          resolves a second below; the bass only sometimes moves as it resolves)",
             },
         ],
         default_weight: 1.0,
@@ -38,6 +39,7 @@ pub const RULES: &[Rule] = &[
             ENHARMONIC_SHARE,
             PASSING_DISCOUNT,
             SUSPENSION_DISCOUNT,
+            RESTRUCK_DISCOUNT,
         ],
         hooks: &[Hook::Chord(ChordHook::Slice(compatibility))],
     },
@@ -119,7 +121,8 @@ fn compatibility(context: &ChordSliceContext, params: &[f64]) -> f32 {
             (None, Some(member)) => member_values[member] * enharmonic_share,
             (None, None) => 0.0,
         };
-    let discounts = (PASSING_DISCOUNT.read(params), SUSPENSION_DISCOUNT.read(params));
+    let discounts =
+        (PASSING_DISCOUNT.read(params), SUSPENSION_DISCOUNT.read(params), RESTRUCK_DISCOUNT.read(params));
     let weights: Vec<f32> = notes.iter().map(|n| structural_weight(context, n, discounts)).collect();
     let total: f32 = weights.iter().sum();
     if total <= 0.0 {
@@ -133,14 +136,15 @@ fn compatibility(context: &ChordSliceContext, params: &[f64]) -> f32 {
 fn structural_weight(
     context: &ChordSliceContext,
     note: &SliceNote,
-    (passing, suspension): (f64, f64),
+    (passing, suspension, restruck): (f64, f64, f64),
 ) -> f32 {
-    if passing == 0.0 && suspension == 0.0 {
+    if passing == 0.0 && suspension == 0.0 && restruck == 0.0 {
         return 1.0;
     }
     match ornament_figure(context.slices, context.index, note) {
         Some(OrnamentFigure::Passing) => 1.0 - passing as f32,
         Some(OrnamentFigure::Suspension) => 1.0 - suspension as f32,
+        Some(OrnamentFigure::RestruckSuspension) => 1.0 - restruck as f32,
         None => 1.0,
     }
 }
@@ -161,6 +165,15 @@ const SUSPENSION_DISCOUNT: Param = Param {
     default: 1.0,
     unit: "ratio",
     provenance: "measured: r20-structural, round 20 (at passing_discount 0.4, 0.75 / 1: tune full +0.05 / +0.05, chord +0.08 / +0.08, hard-class root +0.28 / +0.32; alone, 0.5 / 1: hard-class root +0.01 / +0.12, against runs/round20/base.json; 1 kept)",
+};
+/// The share of a note's evidence removed when it is judged a suspension struck again rather than tied.
+/// A chord tone repeated into the next chord can make the same figure, so it may count for more than a tied one.
+const RESTRUCK_DISCOUNT: Param = Param {
+    index: 6,
+    name: "restruck_discount",
+    default: 0.75,
+    unit: "ratio",
+    provenance: "measured: r20-structural2, round 20 (0.5 / 0.6 / 0.75 / 0.9 / 1: tune full +0.02 / +0.03 / +0.03 / +0.03 / +0.03, chord +0.02 / +0.02 / +0.03 / +0.02 / +0.02, hard-class root +0.04 / +0.05 / +0.07 / +0.08 / +0.12 against r20-structural; 0.75 kept: its chord and full eq intervals, +0.01 to +0.04 and +0.01 to +0.06, exclude zero, and its hard-class root gain exceeds that of 0.5 or 0.6; at 0.9 and 1 the chord interval reaches zero)",
 };
 
 /// Returns minus the mean cost of the slice's non-chord tones, times the slice's duration.
