@@ -14,6 +14,7 @@ expert's chord fits better than every chord on another root.
 """
 
 import collections
+import itertools
 import sys
 
 import survey
@@ -53,7 +54,7 @@ def scorer(full, bare, pedal, mode):
 def pedal_labels(piece):
     """Yields each label heard over a known pedal, with the pedal's pitch."""
     labels = piece.labels.spans
-    for before, label in zip(labels, labels[1:]):
+    for before, label in itertools.pairwise(labels):
         if before["reading"]["root"] == label["reading"]["root"] or before["end"] != label["start"]:
             continue
         low = piece.notes.lowest(label["start"], label["end"])
@@ -142,7 +143,9 @@ def report(counts):
     for kind, what in (("error", "beats the engine's chord"), ("right", "beats every other root")):
         for where in ("inside", "outside"):
             frames = counts[(kind, where, "frames")]
-            shares = "  ".join(f"{mode} {counts[(kind, where, mode)]:7d}" for mode in ("all", "removed", "neutral"))
+            shares = "  ".join(
+                f"{mode} {counts[(kind, where, mode)]:7d}" for mode in ("all", "removed", "neutral")
+            )
             print(f"{kind:5s} {where:7s} {frames:7d} frames; expert {what}: {shares}")
 
 
