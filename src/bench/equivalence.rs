@@ -9,8 +9,8 @@ use super::equivalence_bass::{SILENT, TwoBasses};
 use super::equivalence_detail::{Embellishment, JudgedReading, embellishments, is_supported};
 use super::equivalence_pedal::{Pedal, find_pedals};
 use super::equivalence_rules::{
-    is_applied_in_other_key, is_leading_tone_chord_of_either_mode, is_rootless_dominant,
-    is_same_but_inversion, is_triad_and_its_seventh,
+    is_applied_in_other_key, is_dominant_and_leading_tone_chord, is_leading_tone_chord_of_either_mode,
+    is_rootless_dominant, is_same_but_inversion, is_triad_and_its_seventh,
 };
 use super::equivalence_six_four::{cadential_resolutions, is_dominant_of, is_over_dominant};
 use super::frames::LabelRuns;
@@ -57,13 +57,18 @@ pub enum Credit {
     /// labelled as the tonic six-four by one reading and as the dominant by the other
     /// (Kostka, Payne and Almén 2023, p. 135; Caplin, Cadence, pp. 23, 59).
     SixFour,
+    /// The expert labels the dominant (V or V7) and then a leading-tone chord (viio, viio7 or viiø7)
+    /// of the same key and tonicization, or the reverse,
+    /// and the engine gives either label anywhere over the pair.
+    /// The two spell one dominant function (Kostka, Payne and Almén 2023, p. 102).
+    Dominant,
     /// The expert's label, or an equivalent of it, a little earlier or later.
     /// No source gives the tolerance; it is a measurement convention.
     Timing,
 }
 
 /// The equivalences that credit a frame the exact measure does not, in the order they are tried.
-pub const EQUIVALENCES: [Credit; 9] = [
+pub const EQUIVALENCES: [Credit; 10] = [
     Credit::Seventh,
     Credit::Inversion,
     Credit::Applied,
@@ -72,13 +77,16 @@ pub const EQUIVALENCES: [Credit; 9] = [
     Credit::Bass,
     Credit::Detail,
     Credit::SixFour,
+    Credit::Dominant,
     Credit::Timing,
 ];
 
 /// The equivalences whose share of the analysts' own disagreement is reported:
 /// how much detail they label, which note they take as the bass,
-/// and whether they write a cadential six-four as the tonic six-four or as the dominant.
-pub const EXPLAINED_EQUIVALENCES: [Credit; 3] = [Credit::Bass, Credit::Detail, Credit::SixFour];
+/// whether they write a cadential six-four as the tonic six-four or as the dominant,
+/// and whether they write one dominant in succession as V and as a leading-tone chord.
+pub const EXPLAINED_EQUIVALENCES: [Credit; 4] =
+    [Credit::Bass, Credit::Detail, Credit::SixFour, Credit::Dominant];
 
 impl Credit {
     pub fn name(self) -> &'static str {
@@ -92,6 +100,7 @@ impl Credit {
             Credit::Bass => "bass",
             Credit::Detail => "detail",
             Credit::SixFour => "six-four",
+            Credit::Dominant => "dominant",
             Credit::Timing => "timing",
         }
     }
@@ -181,6 +190,8 @@ pub struct ExpertEquivalents {
     partners: Vec<[Option<Label>; 2]>,
     /// For each run, the labels of the neighboring runs that name the same chord in another inversion.
     inversions: Vec<[Option<Label>; 2]>,
+    /// For each run, the labels of the neighboring runs that spell the same dominant from its other side.
+    dominants: Vec<[Option<Label>; 2]>,
     /// For each run, the pitch classes that sound somewhere in it and those that sound throughout.
     run_sounds: Vec<RunSounds>,
     /// For each frame, the index into `pedals` of the pedal it lies over, if any.
@@ -203,6 +214,7 @@ impl ExpertEquivalents {
         ExpertEquivalents {
             partners: neighbor_partners(labels, &runs.spans, is_triad_and_its_seventh),
             inversions: neighbor_partners(labels, &runs.spans, is_same_but_inversion),
+            dominants: neighbor_partners(labels, &runs.spans, is_dominant_and_leading_tone_chord),
             run_sounds: runs
                 .spans
                 .iter()
@@ -318,7 +330,7 @@ impl ExpertView<'_> {
                 is_dominant_of(label, &truth) && is_over_dominant(&truth, &self.sounds.lowest, heard, r)
             })
         };
-        let tests: [(Credit, &dyn Fn() -> bool); 8] = [
+        let tests: [(Credit, &dyn Fn() -> bool); 9] = [
             (Credit::Seventh, &|| is_partner(&equivalents.partners[run]) || has_partial_seventh()),
             (Credit::Inversion, &|| is_partner(&equivalents.inversions[run])),
             (Credit::Applied, &|| {
@@ -331,6 +343,7 @@ impl ExpertView<'_> {
                 embellishment().is_some_and(|e| e.around.iter().any(|a| is_rn_match(label, a)))
             }),
             (Credit::SixFour, &is_cadential),
+            (Credit::Dominant, &|| is_partner(&equivalents.dominants[run])),
         ];
         tests.into_iter().find(|&(credit, test)| self.applies(credit) && test()).map(|(credit, _)| credit)
     }

@@ -178,7 +178,7 @@ pub struct Agreement {
     pub offered_readings: u64,
     /// Coverage with keys, chords and numerals offered one layer at a time.
     pub layers: LayerCoverage,
-    /// How much of the analysts' disagreement bass practice, level of detail and the cadential six-four explain.
+    /// How much of the analysts' disagreement bass practice, level of detail, the cadential six-four and the dominant explain.
     pub practice: PracticeExplained,
     /// The engine compared with each analyst as one more analyst of the piece.
     pub peer: PeerCounts,
@@ -299,7 +299,7 @@ pub struct AgreementSummary {
     /// Coverage with each layer offered on its own. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layers: Option<LayerSummary>,
-    /// How much of the analysts' disagreement bass practice, level of detail and the cadential six-four explain. Older runs lack it.
+    /// How much of the analysts' disagreement bass practice, level of detail, the cadential six-four and the dominant explain. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub practice: Option<PracticeSummary>,
     /// The engine compared with each analyst as one more analyst. Older runs lack it.

@@ -1,13 +1,13 @@
-//! Renders how much of two analysts' disagreement three of full eq's equivalences explain.
+//! Renders how much of two analysts' disagreement four of full eq's equivalences explain.
 
 use super::markdown_table::{share, table};
 use crate::bench::equivalence::EXPLAINED_EQUIVALENCES;
 use crate::bench::report::SetRecord;
 
-const INTRODUCTION: &str = "Three of the equivalences record choices on which analysts differ in practice rather than in how they write a label. **Bass** (bass practice) counts a chord's inversion as right when one label takes the lowest chord tone sounding under the chord and the other the chord tone struck at its start. **Detail** (level of detail) counts a brief chord between two statements of another chord as right whether it is labelled or left inside the chord it embellishes. **Six-four** (the cadential six-four) counts I64 and V as the same where a tonic six-four over the dominant in the bass resolves to V over the same bass. All three apply between two analysts as well, so they raise the target too. The table shows, on pieces with two analyses, the frames where the analysts differ under every other equivalence, and the share of those that each of the three explains, a frame going to the first that explains it.
+const INTRODUCTION: &str = "Four of the equivalences record choices on which analysts differ in practice rather than in how they write a label. **Bass** (bass practice) counts a chord's inversion as right when one label takes the lowest chord tone sounding under the chord and the other the chord tone struck at its start. **Detail** (level of detail) counts a brief chord between two statements of another chord as right whether it is labelled or left inside the chord it embellishes. **Six-four** (the cadential six-four) counts I64 and V as the same where a tonic six-four over the dominant in the bass resolves to V over the same bass. **Dominant** counts V or V7 and a leading-tone chord of the same key as the same where one analysis labels them in succession, two spellings of one dominant. All four apply between two analysts as well, so they raise the target too. The table shows, on pieces with two analyses, the frames where the analysts differ under every other equivalence, and the share of those that each of the four explains, a frame going to the first that explains it.
 ";
 
-/// Renders, for each set with two analyses, the share of the analysts' disagreement each of the three equivalences explains.
+/// Renders, for each set with two analyses, the share of the analysts' disagreement each of the four equivalences explains.
 pub fn render_practice_explained(sets: &[SetRecord]) -> String {
     let mut header = vec!["set", "frames where the analysts differ"];
     header.extend(EXPLAINED_EQUIVALENCES.iter().map(|e| e.name()));
