@@ -98,6 +98,9 @@ pub struct EvalConfig {
     /// The equivalents measure counts a brief chord that embellishes another
     /// as a matter of the level of detail when it lasts at most this many quarter notes.
     pub detail_limit: f64,
+    /// The pivot equivalence counts a chord named in the other key of a change of key
+    /// when the two readings' changes lie at most this many quarter notes apart.
+    pub pivot_limit: f64,
     /// The equivalences that the equivalents measure applies.
     pub equivalences: Equivalences,
     /// Whether to measure how soon each expert reading is offered (see `offer_delay`).
@@ -130,6 +133,10 @@ pub const TIMING_TOLERANCE: f64 = 0.5;
 /// chosen from measurements on `tune` recorded in docs/measures.md.
 pub const DETAIL_LIMIT: f64 = 1.0;
 
+/// The default limit of the pivot equivalence, in quarter notes,
+/// chosen from measurements on `tune` recorded in docs/measures.md.
+pub const PIVOT_LIMIT: f64 = 8.0;
+
 impl EvalConfig {
     /// Returns how the equivalents measure judges labels, in frames.
     pub fn judging(&self) -> Judging {
@@ -137,6 +144,7 @@ impl EvalConfig {
         Judging {
             reach: frames(self.timing_tolerance),
             detail_frames: frames(self.detail_limit),
+            pivot_frames: frames(self.pivot_limit),
             equivalences: self.equivalences,
         }
     }
@@ -153,6 +161,7 @@ impl Default for EvalConfig {
             offer_lag: 2.0,
             timing_tolerance: TIMING_TOLERANCE,
             detail_limit: DETAIL_LIMIT,
+            pivot_limit: PIVOT_LIMIT,
             equivalences: Equivalences::ALL,
             measure_offer_delays: false,
             key_offer_margin: 2.5,

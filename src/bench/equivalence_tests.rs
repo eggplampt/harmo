@@ -80,7 +80,8 @@ impl Fixture {
     }
 
     fn view<'a>(&'a self, equivalents: &'a ExpertEquivalents, reach: usize) -> ExpertView<'a> {
-        let judging = Judging { reach, detail_frames: DETAIL_FRAMES, equivalences: Equivalences::ALL };
+        let judging =
+            Judging { reach, detail_frames: DETAIL_FRAMES, pivot_frames: 0, equivalences: Equivalences::ALL };
         ExpertView { labels: &self.labels, equivalents, sounds: &self.sounds, judging }
     }
 }
@@ -588,7 +589,7 @@ fn the_dominant_does_not_count_with_its_equivalence_left_out() {
     let fixture = dominant_then_leading_tone_seventh();
     let equivalents = ExpertEquivalents::new(&fixture.labels, &fixture.sounds);
     let equivalences = Equivalences::ALL.without(Credit::Dominant);
-    let judging = Judging { reach: 0, detail_frames: DETAIL_FRAMES, equivalences };
+    let judging = Judging { reach: 0, detail_frames: DETAIL_FRAMES, pivot_frames: 0, equivalences };
     let view =
         ExpertView { labels: &fixture.labels, equivalents: &equivalents, sounds: &fixture.sounds, judging };
     assert_eq!(view.credit(&label(V7, "G"), 5), None);

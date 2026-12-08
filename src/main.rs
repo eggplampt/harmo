@@ -64,6 +64,7 @@ common options: --data DIR (default: data) --beam N --chord-hypotheses N --candi
   --offer-delays (bench: also measure how soon each expert reading is first offered, saved in the run)
   --timing-tolerance QUARTERS (how far the full eq measure looks for a shifted label)
   --detail-limit QUARTERS (the longest brief chord that full eq's level-of-detail equivalence credits)
+  --pivot-limit QUARTERS (the farthest apart two readings may write one change of key for full eq's pivot equivalence)
   --without-equivalence NAME (repeatable: leave one of full eq's equivalences out, such as bass)
   --defer-change QUARTERS [--defer-departures] (round 12 probe: pruning leaves out the charges
     for a change of key until it has lasted that long)
@@ -620,6 +621,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         offer_lag: number("offer-lag", defaults.offer_lag)?,
         timing_tolerance: number("timing-tolerance", defaults.timing_tolerance)?,
         detail_limit: number("detail-limit", defaults.detail_limit)?,
+        pivot_limit: number("pivot-limit", defaults.pivot_limit)?,
         equivalences: equivalences(args)?,
         measure_offer_delays: args.has("offer-delays"),
         key_offer_margin: number("key-offer-margin", defaults.key_offer_margin as f64)? as f32,
@@ -679,6 +681,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("interpretive_margin", config.interpretive_margin as f64),
         ("timing_tolerance", config.timing_tolerance),
         ("detail_limit", config.detail_limit),
+        ("pivot_limit", config.pivot_limit),
         ("defer_change", config.engine.deferred_charge.horizon),
         ("key_reserve", reserve_mode_number(config.engine.key_reserve.mode)),
         ("key_reserve_margin", reserve_margin_number(config.engine.key_reserve.margin)),

@@ -7,6 +7,7 @@
 //! no Roman numeral, and Schultz et al. (2018, pp. 67–68) find analysts of the same chorale
 //! differing in this way.
 
+use super::equivalence_pivot::KeyChanges;
 use super::equivalence_rules::{is_same_but_inversion, is_tonic_six_four};
 use super::equivalence_six_four::cadential_resolutions;
 use super::equivalence_tonicization::tonicized_keys;
@@ -67,6 +68,7 @@ pub struct JudgedReading<'a> {
     embellishments: Vec<Option<Embellishment>>,
     resolutions: Vec<Option<usize>>,
     tonicized: Vec<Option<Key>>,
+    key_changes: KeyChanges,
 }
 
 impl JudgedReading<'_> {
@@ -75,13 +77,19 @@ impl JudgedReading<'_> {
         let embellishments = embellishments(labels, &runs);
         let resolutions = cadential_resolutions(labels, &runs);
         let tonicized = tonicized_keys(labels, &runs);
-        JudgedReading { labels, runs, embellishments, resolutions, tonicized }
+        let key_changes = KeyChanges::new(labels);
+        JudgedReading { labels, runs, embellishments, resolutions, tonicized, key_changes }
     }
 
     /// Returns the key that the reading's label at the frame is written relative to
     /// while the reading stays in its own key, if any (see `tonicized_keys`).
     pub fn tonicized_at(&self, frame: usize) -> Option<Key> {
         self.tonicized[self.runs.of[frame] as usize]
+    }
+
+    /// Returns the reading's key areas.
+    pub fn key_changes(&self) -> &KeyChanges {
+        &self.key_changes
     }
 
     /// Returns the frame where the cadential six-four that the frame lies in resolves to the dominant,

@@ -109,7 +109,8 @@ pub(super) mod tests {
             lowest_midi: vec![[u8::MAX; 12]; labels.len()],
         };
         let equivalents = ExpertEquivalents::new(&labels, &sounds);
-        let judging = Judging { reach: 0, detail_frames: 0, equivalences: Equivalences::ALL };
+        let judging =
+            Judging { reach: 0, detail_frames: 0, pivot_frames: 0, equivalences: Equivalences::ALL };
         let view = ExpertView { labels: &labels, equivalents: &equivalents, sounds: &sounds, judging };
         let top: Vec<Option<Label>> = engine.iter().copied().map(Some).collect();
         differences(&view, &top, &vec![offered.to_vec(); labels.len()])
