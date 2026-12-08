@@ -112,3 +112,56 @@ Leaving out a line's notes off the beat removes the chromatic tones that announc
 ## First and second endings heard back to back (not built)
 
 The viewer showed Op. 18 no. 5/i heard with its first and second endings back to back, an order no performance plays: a listener entering the second ending has just heard the end of the repeated section. A probe on branch `r25-volta-probe` read the volta brackets of the scores and measured the music they affect on `tune`. Later endings hold 0.12% of the frames and the first two bars after a first ending without a second bracket 0.07%. The engine does no worse at the start of a later ending than elsewhere (full 70.1% against 59.9%, key 81.7% against 83.3%), and of four places read only one, Op. 18 no. 5/i, takes its error partly from the first ending. Righting every wrong frame there would add about 0.08 points of full, too little to show on a bench, so no change was built. The score reader still reads endings as written.
+
+## Key errors carried into lines, and where they begin (round 26)
+
+Round 25 found that about two thirds of the key error on single lines and unisons is inherited from the music before the line. This round looked for where that error begins, to decide whether one rule is responsible.
+
+**Method.** `harmo probe-line-origins --set tune` takes every frame of a single line or unison (one pitch class, a quarter note or more) whose top-reading key differs from the main analyst's. It walks back to the **origin**, the first frame of the run over which the top reading holds that key and the analyst another, and gathers the frames by origin. A frame is **carried** when its origin lies before the stretch it is in. For each origin the probe records:
+- how it arose: the top reading changes key there (**engine moved**), or the analyst changes key and the top reading holds its own (**expert moved**);
+- how the two keys relate, as `diagnose` sorts key errors;
+- the texture of the origin's slice;
+- what the listener held there: the leader of the beam two quarter notes after the origin, the offer lag, and each rule's share of its score gap to the best hypothesis holding the analyst's key, as `analyze --json` gives for key rivals.
+
+**Most carried error is practice.** Carried frames come to 16,640 frames, 1.24 points of `tune`, which matches round 25's rough count. Of these, key eq credits 0.34 points and the two readings name the identical chord in 0.48 points. **Only 0.37 points (5,024 frames) is the key split's error part.** The key error that arises inside the lines is 0.25 points (3,305 frames), so the inherited share of real error is about 60%.
+
+**The real carried error comes from many places.** It comes from 245 origins in 133 pieces, and the 50 largest hold only 52% of it.
+- **By relation:**
+  - parallel mode 24% (37 origins);
+  - other 18% (47);
+  - the analyst tonicizes where the engine modulates 17% (47);
+  - subdominant 16% (40);
+  - relative 9% (32);
+  - the engine tonicizes where the analyst modulates 9% (18);
+  - dominant 7% (24).
+  
+  Even the parallel kind splits both ways: the engine reads major where the analyst reads minor in 0.06 points, and the reverse in 0.03.
+- **By texture:** 71% of it begins in chordal music, 17% in a single line, 7% in a unison and 5% in a brief line between chords.
+- **By what the listener held at the origin:**
+  - The engine moved but the listener led the analyst's key: 36% (84 origins).
+  - The engine moved but the listener led a third key: 27% (43).
+  - The analyst moved and the listener held the old key: 27% (82).
+  - The engine moved and the listener led the wrong key: 8% (30).
+  
+  So in about two thirds of it, the wrong key at the origin was not what the listener heard there. The final reading placed it there later, when the path through it overtook the others: before the line in about 27% of the error, as the line began in 8%, and during or after the line in 29%. Inside the lines, the reading held at the moment has the analyst's key in only 609 of the 5,024 frames, so the listener is wrong there too by the time the line sounds.
+- **By rule,** where the listener led the wrong key at the origin:
+  - **Where the analyst moved and the listener stayed:** `key.modulation`, the cost of a change of key, leads in 799 frames (45 origins, 0.06 points). In 485 frames (29 origins) no hypothesis holding the analyst's key was left in the beam.
+  - **Where the engine moved:** `function.diatonic_preference` leads in 216 frames (19 origins). No other rule leads in more than about 90.
+
+**What the places show.** Nine origins were read: the five largest and four chosen at random. Six of them were also opened in the viewer. Op. 7/i m. 137 was read as text, as were two random ones that carry only 8 and 4 frames: Purcell Z. 807 m. 161, a brief turn to E-flat that the engine hears inside G minor, and Haydn Op. 20/1/ii m. 21, a V7/IV that the engine hears as a move to E-flat four bars before the analyst does. The places show as many causes as there are places:
+- **Op. 81a/i m. 174 (188 frames).** A B-flat chord with C-flat over it is V of E-flat minor, and E-flat minor follows. When the E-flat arrives, the listener moves to E-flat major. The chord layer had heard m. 174 as B-flat major without its C-flat. It then keeps E-flat major under the E-flat minor arpeggios as `Eb: i` and `Eb: bIII`. Here the mode is wrong.
+- **Op. 90/i m. 96 (124 frames).** After a chain of diminished sevenths, D7 goes to G7. The analyst hears V7/V and a long V7 of C; the engine hears D7–G as V7–I in G. This is a reading of a dominant prolongation that the listener could fairly hold until C arrives.
+- **Op. 7/i m. 137 (116 frames).** Four bars of G7 lead to C minor. The analyst reads c: V7; the engine reads `Eb: V7/vi`, so one side tonicizes where the other modulates. At the moment the listener held `Bb: V7/ii`.
+- **Op. 2 no. 3/i m. 91 (110 frames).** G major turns into G7 and then C minor. The engine takes C major with a minor tonic, `C: i6`, where the analyst writes c. At the moment the listener held G with V2/IV, and C major overtook it two quarter notes later.
+- **Op. 18 no. 5/i m. 79 (80 frames).** The analyst hears E major with a passing D natural; the engine hears E7 as V7 of A. The wrong key took over only when the unison C# of m. 80 sounded. This is round 25's case of a unison read with the chord after it.
+- **Op. 81a/i m. 82 (32 frames).** The analyst reads an augmented sixth, Ger65 in E-flat; the engine spells it as C-flat 7 and reads `fb: V43`. The difference is enharmonic.
+- **K. 533/i m. 155 (8 frames).** The analyst reads A-flat and D-flat as ♭VI in F; the engine modulates to D-flat. One side tonicizes where the other modulates.
+
+Screenshots of the final reading and of the moments are in `runs/round26/shots/r26-origin-*.png`.
+
+**Decision: no change.** No single cause with one responsible rule accounts for much of the carried error. The largest group with a common rule is `key.modulation` holding the old key where the analyst modulates. It covers 0.06 points of `tune`, spread over 45 origins and six key relations. That rule is the cost of every change of key, and the Stability check guards its weight. Changing it for 0.06 points would be a global change judged on a target smaller than the bench can resolve. The parallel-mode origins are the largest relation, but they split both ways and among causes: a chord layer that drops a C-flat, and a minor tonic written in a major key, as the analysts themselves sometimes do (K. 533/i m. 153, `F: i`). No variant was benched.
+
+**What this leaves.**
+- The key error carried into lines is better counted as **0.37 points of real error**, not the 1.2 points measured with key eq ignored.
+- It is the ordinary key error of the music before the line. That error has the same mixture of causes as key error elsewhere, so it is best attacked by kind, wherever it falls, rather than through lines.
+- About two thirds of it is placed by the final reading rather than heard at the origin. Work on the moment reading, or on how a later path rewrites an earlier key, would reach more of it than a rule at the origin.

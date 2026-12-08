@@ -95,6 +95,7 @@ fn main() {
         Some("diagnose") => diagnose(&args),
         Some("probe-bass") => probe_bass(&args),
         Some("probe-evidence") => probe_evidence(&args),
+        Some("probe-line-origins") => probe_line_origins(&args),
         Some("probe-practice") => probe_practice(&args),
         Some("review") => review(&args),
         Some("probe-oracle") => probe_oracle(&args),
@@ -244,6 +245,17 @@ fn probe_evidence(args: &Args) -> Result<(), String> {
     let pieces = load(args, &sets)?;
     for region in harmo::bench::probe_evidence::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&region).map_err(|e| e.to_string())?);
+    }
+    Ok(())
+}
+
+fn probe_line_origins(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    for origin in harmo::diagnose::line_origins::probe(&pieces, &rules, &config) {
+        println!("{}", serde_json::to_string(&origin).map_err(|e| e.to_string())?);
     }
     Ok(())
 }
