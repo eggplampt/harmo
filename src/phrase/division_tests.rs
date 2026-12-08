@@ -8,7 +8,7 @@ fn quarters(count: usize) -> Vec<Candidate> {
         time: index as f64,
         gap: None,
         cadence: None,
-        has_fermata: false,
+        fermata_end: None,
         before_barline: 4.0,
     };
     (0..count).map(candidate).collect()
@@ -17,9 +17,10 @@ fn quarters(count: usize) -> Vec<Candidate> {
 /// The endings of the top division and those heard at the moment, given the score of ending at each candidate.
 fn endings_of(endings: &[f32], evidence: Evidence) -> (Vec<usize>, Vec<usize>) {
     let candidates = quarters(endings.len());
-    let phrasing = Phrasing { candidates: &candidates, endings, evidence, weights: &WEIGHTS };
+    let phrasing =
+        Phrasing { candidates: &candidates, endings, evidence, weights: &WEIGHTS, end: endings.len() as f64 };
     let division = phrasing.divide();
-    (phrasing.top_endings(&division), phrasing.endings_now(&division))
+    (phrasing.top_endings(&division), phrasing.endings_now(&division).into_iter().map(|(to, _)| to).collect())
 }
 
 const WITHOUT_SHAPE: Evidence = Evidence { cadences: true, gaps: true, shape: false, fermatas: true };
@@ -49,7 +50,8 @@ fn the_length_rule_drops_an_ending_that_leaves_a_very_short_phrase() {
 /// The endings held at `time`, given the score of ending at each candidate.
 fn endings_held_at(endings: &[f32], evidence: Evidence, time: f64) -> Vec<usize> {
     let candidates = quarters(endings.len());
-    let phrasing = Phrasing { candidates: &candidates, endings, evidence, weights: &WEIGHTS };
+    let phrasing =
+        Phrasing { candidates: &candidates, endings, evidence, weights: &WEIGHTS, end: endings.len() as f64 };
     phrasing.endings_held(&phrasing.divide(), time)
 }
 
@@ -107,4 +109,53 @@ fn once_the_last_ending_is_heard_the_endings_held_are_those_of_the_top_division(
     endings[19] = 100.0;
     let (top, _) = endings_of(&endings, Evidence::ALL);
     assert_eq!(endings_held_at(&endings, Evidence::ALL, 21.0), top);
+}
+
+/// Candidates on the quarter notes from 0 to 4, under a fermata from 4 to 9, then at 9 and 10, scored
+/// 2.5 at 4 with the fermata's 3 and nothing elsewhere.
+fn fermata_until_nine() -> (Vec<Candidate>, Vec<f32>) {
+    let mut candidates = quarters(7);
+    candidates[4].fermata_end = Some(9.0);
+    candidates[5].time = 9.0;
+    candidates[6].time = 10.0;
+    (candidates, vec![0.0, 0.0, 0.0, 0.0, 2.5, 0.0, 0.0])
+}
+
+#[test]
+fn an_ending_is_not_held_on_a_fermata_that_has_not_ended() {
+    let (candidates, endings) = fermata_until_nine();
+    let phrasing = Phrasing {
+        candidates: &candidates,
+        endings: &endings,
+        evidence: WITHOUT_SHAPE,
+        weights: &WEIGHTS,
+        end: 11.0,
+    };
+    assert_eq!(phrasing.endings_held(&phrasing.divide(), 6.0), Vec::<usize>::new());
+}
+
+#[test]
+fn an_ending_is_held_once_its_fermata_has_ended() {
+    let (candidates, endings) = fermata_until_nine();
+    let phrasing = Phrasing {
+        candidates: &candidates,
+        endings: &endings,
+        evidence: WITHOUT_SHAPE,
+        weights: &WEIGHTS,
+        end: 11.0,
+    };
+    assert_eq!(phrasing.endings_held(&phrasing.divide(), 9.0), vec![4]);
+}
+
+#[test]
+fn an_ending_that_needs_its_fermata_is_heard_when_the_fermata_ends() {
+    let (candidates, endings) = fermata_until_nine();
+    let phrasing = Phrasing {
+        candidates: &candidates,
+        endings: &endings,
+        evidence: WITHOUT_SHAPE,
+        weights: &WEIGHTS,
+        end: 11.0,
+    };
+    assert_eq!(phrasing.endings_now(&phrasing.divide()), vec![(4, 9.0)]);
 }

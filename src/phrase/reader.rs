@@ -50,7 +50,16 @@ pub fn phrases_now(music: &Music, cadences: &[Cadence], evidence: Evidence) -> V
         let slice = read.candidates[to].slice;
         PhraseEnding { slice, findings: findings(&phrasing, before, from, to), alternatives: vec![] }
     };
-    phrasing.endings_now(&division).into_iter().map(ending).collect()
+    phrasing.endings_now(&division).into_iter().map(|(to, _)| ending(to)).collect()
+}
+
+/// The slices of the phrase endings heard at each moment, each with the time at which it is heard.
+pub fn ending_slices_now(music: &Music, cadences: &[Cadence], evidence: Evidence) -> Vec<(usize, f64)> {
+    let read = Reading::new(music, cadences, evidence);
+    let phrasing = read.phrasing();
+    let division = phrasing.divide();
+    let heard = phrasing.endings_now(&division).into_iter();
+    heard.map(|(index, time)| (read.candidates[index].slice, time)).collect()
 }
 
 /// The slices of the phrase endings of the top reading and of those heard at each moment, without their
@@ -59,7 +68,11 @@ pub fn ending_slices(music: &Music, cadences: &[Cadence], evidence: Evidence, is
     let read = Reading::new(music, cadences, evidence);
     let phrasing = read.phrasing();
     let division: Division = phrasing.divide();
-    let endings = if is_top { phrasing.top_endings(&division) } else { phrasing.endings_now(&division) };
+    let endings = if is_top {
+        phrasing.top_endings(&division)
+    } else {
+        phrasing.endings_now(&division).into_iter().map(|(index, _)| index).collect()
+    };
     endings.into_iter().map(|index| read.candidates[index].slice).collect()
 }
 
@@ -68,13 +81,15 @@ pub(super) struct Reading {
     pub(super) candidates: Vec<Candidate>,
     endings: Vec<f32>,
     evidence: Evidence,
+    end: f64,
 }
 
 impl Reading {
     pub(super) fn new(music: &Music, cadences: &[Cadence], evidence: Evidence) -> Reading {
         let candidates = candidates(music.slices, music.melody, cadences);
         let endings = ending_scores(&candidates, evidence, &WEIGHTS);
-        Reading { candidates, endings, evidence }
+        let end = music.slices.last().map_or(0.0, |slice| slice.start + slice.duration);
+        Reading { candidates, endings, evidence, end }
     }
 
     pub(super) fn phrasing(&self) -> Phrasing<'_> {
@@ -83,6 +98,7 @@ impl Reading {
             endings: &self.endings,
             evidence: self.evidence,
             weights: &WEIGHTS,
+            end: self.end,
         }
     }
 }

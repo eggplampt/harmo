@@ -16,6 +16,8 @@ pub(super) const GOAL_BARS: usize = 2;
 
 /// Returns the cadences in the readings held at each moment: at each slice, the reading of the best
 /// hypothesis of the beam `lag` quarter notes later, as the benchmark reads key now and full now.
+/// A cadence is kept as it is heard; one that a later cadence replaces under `cadence.goal_of_passage`
+/// was still heard until then.
 pub fn cadences_now(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cadence> {
     let at_slice = |at: usize, heard_until: f64, endings: &[Arrival]| {
         let best = analysis.layers.key.ranking(lagged_slice(slices, at, lag))?.first()?;
@@ -26,7 +28,8 @@ pub fn cadences_now(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cade
     let first: Vec<Judgment> = (0..slices.len()).filter_map(|at| at_slice(at, NOTHING_HEARD, &[])).collect();
     let endings = arrivals(&first, slices, lag);
     let judged = (0..slices.len()).filter_map(|at| at_slice(at, slices[at].start + lag, &endings));
-    goals_of_passages(judged, slices).iter().map(Judgment::cadence).collect()
+    let arrival = |judgment: &Judgment| (judgment.cadence().slice, judgment.kind);
+    goals_as_heard(judged, arrival, slices).iter().map(Judgment::cadence).collect()
 }
 
 /// Returns the cadences in the top reading, each judged on the segments that begin by `lag` quarter notes
@@ -162,6 +165,24 @@ fn goals_of_passages(judgments: impl Iterator<Item = Judgment>, slices: &[Slice]
     kept_goals(judgments, |judgment| (judgment.cadence().slice, judgment.kind), slices)
 }
 
+/// Returns every cadence that `goals_of_passages` keeps at the moment it is heard, in order, including
+/// those that a later cadence replaces: a cadence is heard as a goal until the one that replaces it sounds.
+fn goals_as_heard<T>(
+    cadences: impl Iterator<Item = T>,
+    arrival: impl Fn(&T) -> (usize, CadenceKind),
+    slices: &[Slice],
+) -> Vec<T> {
+    let mut heard: Vec<T> = Vec::new();
+    let mut last: Option<(usize, CadenceKind)> = None;
+    for cadence in cadences {
+        if is_goal(last, arrival(&cadence), slices).is_some() {
+            last = Some(arrival(&cadence));
+            heard.push(cadence);
+        }
+    }
+    heard
+}
+
 /// Keeps the cadences that `goals_of_passages` keeps, given the slice on which each arrives and its type.
 /// A cadence within the bars of the last one kept replaces it when it closes more strongly, since the
 /// passage then reaches its goal only with the later cadence.
@@ -172,16 +193,40 @@ fn kept_goals<T>(
 ) -> Vec<T> {
     let mut kept: Vec<T> = Vec::new();
     for cadence in cadences {
-        let (slice, kind) = arrival(&cadence);
-        let measure = slices[slice].measure;
-        let since = kept.last().map_or(measure, |last| measure - slices[arrival(last).0].measure);
-        if since >= GOAL_BARS {
-            kept.push(cadence);
-        } else if kept.last().is_some_and(|last| supersedes(kind, arrival(last).1)) {
-            *kept.last_mut().unwrap() = cadence;
+        let last = kept.last().map(&arrival);
+        match is_goal(last, arrival(&cadence), slices) {
+            Some(Goal::New) => kept.push(cadence),
+            Some(Goal::Replacing) => *kept.last_mut().unwrap() = cadence,
+            None => {}
         }
     }
     kept
+}
+
+/// How a cadence that `cadence.goal_of_passage` keeps relates to the last one kept.
+enum Goal {
+    /// It ends a passage of its own.
+    New,
+    /// It replaces the last one kept, which it follows within the bars and closes more strongly.
+    Replacing,
+}
+
+/// Returns whether `cadence.goal_of_passage` keeps a cadence arriving at `arrival`, given the last cadence
+/// kept, and how; `None` when it does not.
+fn is_goal(
+    last: Option<(usize, CadenceKind)>,
+    (slice, kind): (usize, CadenceKind),
+    slices: &[Slice],
+) -> Option<Goal> {
+    let measure = slices[slice].measure;
+    let since = last.map_or(measure, |(last, _)| measure - slices[last].measure);
+    if since >= GOAL_BARS {
+        Some(Goal::New)
+    } else if last.is_some_and(|(_, last_kind)| supersedes(kind, last_kind)) {
+        Some(Goal::Replacing)
+    } else {
+        None
+    }
 }
 
 /// How strongly a cadence closes: a perfect authentic cadence most, then an imperfect one, then a half
@@ -226,6 +271,13 @@ mod tests {
     fn a_perfect_cadence_soon_after_an_imperfect_one_replaces_it() {
         let kept = kept_kinds(&[(2, CadenceKind::Iac), (3, CadenceKind::Pac)]);
         assert_eq!(kept, vec![(3, CadenceKind::Pac)]);
+    }
+
+    #[test]
+    fn a_cadence_that_a_later_one_replaces_was_heard_until_then() {
+        let slices: Vec<Slice> = (0..8).map(slice_in).collect();
+        let cadences = [(2, CadenceKind::Iac), (3, CadenceKind::Pac)];
+        assert_eq!(goals_as_heard(cadences.into_iter(), |&c| c, &slices), cadences.to_vec());
     }
 
     #[test]

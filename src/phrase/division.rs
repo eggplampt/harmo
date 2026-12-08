@@ -3,7 +3,7 @@
 
 use super::Evidence;
 use super::candidates::Candidate;
-use super::score::{Weights, length_score, open_length_score, parallelism_score};
+use super::score::{PIECE_END, Weights, length_score, open_length_score, parallelism_score};
 
 /// The longest phrase, in quarter notes, compared directly with the others. Endings further back are
 /// still reached through the best of them.
@@ -15,6 +15,8 @@ pub struct Phrasing<'a> {
     pub endings: &'a [f32],
     pub evidence: Evidence,
     pub weights: &'a Weights,
+    /// When the music ends, which is when the listener knows that the last candidate ends the piece.
+    pub end: f64,
 }
 
 /// For each candidate, the score of the best division whose last phrase ends there,
@@ -54,11 +56,40 @@ impl Phrasing<'_> {
     }
 
     /// The score of a division that ended its last phrase at `from` and, at `time`, has not ended the next.
+    /// A fermata over the ending that has not ended by `time` is not yet heard, and does not count.
     fn open_score(&self, division: &Division, from: Option<usize>, time: f64) -> f32 {
-        let best = from.map_or(0.0, |index| division.best[index]);
+        let best = from.map_or(0.0, |index| division.best[index] - self.unheard_fermata(index, time));
         let length = time - self.time(from);
         let open = if self.evidence.shape { open_length_score(length, self.weights) } else { 0.0 };
         best + open
+    }
+
+    /// The score of the fermata over candidate `index` if it ends after `time`, and otherwise nothing.
+    fn unheard_fermata(&self, index: usize, time: f64) -> f32 {
+        let is_unheard = self.candidates[index].fermata_end.is_some_and(|end| end > time + 1e-6);
+        if self.evidence.fermatas && is_unheard { self.weights.fermata } else { 0.0 }
+    }
+
+    /// The times at which an ending at candidate `index` is judged, in order: `LOOK_AHEAD` quarter notes
+    /// after it, then once a fermata over it has ended, and for the last candidate, which ends the piece,
+    /// once the music has ended.
+    fn judging_times(&self, index: usize) -> Vec<f64> {
+        let candidate = &self.candidates[index];
+        let first = candidate.time + super::LOOK_AHEAD;
+        let is_last = index + 1 == self.candidates.len();
+        let later = candidate.fermata_end.into_iter().chain(is_last.then_some(self.end));
+        let mut times = vec![first];
+        times.extend(later.filter(|&time| time > first + 1e-6));
+        times.sort_by(f64::total_cmp);
+        times
+    }
+
+    /// The score of the evidence for an ending at candidate `index` that is not yet heard at `time`: a
+    /// fermata that has not ended, and the end of the piece before the music has ended.
+    fn unheard(&self, index: usize, time: f64) -> f32 {
+        let is_last = index + 1 == self.candidates.len();
+        let piece_end = if is_last && time < self.end - 1e-6 { PIECE_END } else { 0.0 };
+        self.unheard_fermata(index, time) + piece_end
     }
 
     /// Finds the best division ending at each candidate.
@@ -102,8 +133,8 @@ impl Phrasing<'_> {
     }
 
     /// Returns the endings heard at the moment: each candidate that ends the last phrase of the best
-    /// division heard `LOOK_AHEAD` quarter notes after it.
-    pub fn endings_now(&self, division: &Division) -> Vec<usize> {
+    /// division heard at one of the times it is judged (`judging_times`), with the first such time.
+    pub fn endings_now(&self, division: &Division) -> Vec<(usize, f64)> {
         let mut heard = Vec::new();
         let mut far: Option<usize> = None;
         let mut nearest = 0;
@@ -113,10 +144,14 @@ impl Phrasing<'_> {
                 far = better(division, far, Some(nearest));
                 nearest += 1;
             }
-            let froms = [None].into_iter().chain(far.map(Some)).chain((nearest..to).map(Some));
-            let open = froms.map(|from| self.open_score(division, from, now + super::LOOK_AHEAD));
-            if division.best[to] > open.fold(f32::NEG_INFINITY, f32::max) {
-                heard.push(to);
+            let froms: Vec<Option<usize>> =
+                [None].into_iter().chain(far.map(Some)).chain((nearest..to).map(Some)).collect();
+            let is_heard = |time: f64| {
+                let open = froms.iter().map(|&from| self.open_score(division, from, time));
+                division.best[to] - self.unheard(to, time) > open.fold(f32::NEG_INFINITY, f32::max)
+            };
+            if let Some(time) = self.judging_times(to).into_iter().find(|&time| is_heard(time)) {
+                heard.push((to, time));
             }
         }
         heard

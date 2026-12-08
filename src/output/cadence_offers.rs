@@ -36,7 +36,12 @@ pub fn rank_cadence(
 /// Returns the cadence reading that each hypothesis of the beam `lag` quarter notes after slice `at`
 /// implies for that slice, with its score gap below the best of the beam and its trace, for the
 /// hypotheses within the key margin. For no cadence, the trace is what the rule that rejected one found.
-fn readings_in_beam(analysis: &Analysis, slices: &[Slice], config: &EvalConfig, at: usize) -> Vec<Ranked> {
+pub fn readings_in_beam(
+    analysis: &Analysis,
+    slices: &[Slice],
+    config: &EvalConfig,
+    at: usize,
+) -> Vec<Ranked> {
     let Some(pool) = OfferPool::after(analysis, lagged_slice(slices, at, config.offer_lag)) else {
         return vec![];
     };

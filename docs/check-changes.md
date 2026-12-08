@@ -2,6 +2,33 @@
 
 Each entry records a change to the acceptance checks of [measures.md](measures.md#keeping-a-change) or to the labels that a measure scores against: when, in which round, the wording or labels before and after, the reason, and the evidence. Figures before and after a label change are given apart from any engine change.
 
+## Cadences and phrase endings heard at the moment (2026-12-08, after round 28)
+
+Two readers that report what the listener hears at each moment used music not yet heard. The prefix-invariance test ([engine.md](engine.md#keeping-the-readers-after-the-search-causal)) found the second; the first was reported from round 28. Both are fixed on branch `causal-guard`, and only the "now" figures of cadence detection and phrase endings move.
+
+- **Cadences heard at the moment.**
+  - **Before:** `cadence.goal_of_passage` was applied to the whole list of cadences heard at each moment, so a cadence that a stronger one replaced within two bars dropped out, although the listener had heard it as a cadence until the later one sounded.
+  - **After:** a cadence counts if `cadence.goal_of_passage` keeps it when it is heard, from the cadences heard by then. A cadence later replaced therefore still counts, and so does the one that replaces it.
+- **Phrase endings heard at the moment and held after each slice.**
+  - **Before:** a fermata counted toward an ending as soon as the ending was judged, two quarter notes after its onset, even when the note or rest under the fermata went on longer, by up to 18 quarter notes in the lieder. Where two fermatas followed one melody note, the later one replaced the earlier. The end of the piece counted toward the last ending before the music had ended.
+  - **After:** a fermata counts once it has ended, the first of two fermatas is kept, and the end of the piece counts once the music has ended. An ending heard at the moment is judged two quarter notes after its onset and, if it was not heard then, again once its fermata or the piece has ended.
+- **Evidence:** against round 28's head (ce63d09) on `tune`, every accuracy and offer figure is unchanged, and so are the top reading's cadences and phrase endings. The figures of the reading held at the moment, before and after, with the change and its 95% interval:
+
+| corpus | measure | before | after | change [95%] |
+| --- | --- | --- | --- | --- |
+| MPS | now cadences, any type | P 63.2, R 58.5, F1 60.8 (901 found) | P 62.8, R 58.8, F1 60.8 (911) | F1 −0.00 [−0.40, +0.36]; P −0.36 [−1.18, +0.07]; R +0.31 [+0.00, +0.77] |
+| MPS | now IAC | F1 24.0 (196 found) | F1 25.4 (206) | F1 +1.34 [−1.03, +4.59]; R +4.84 [+0.00, +14.52] |
+| MPS | now phrase endings | F1 53.2 | F1 52.9 | F1 −0.26 [−0.55, −0.05]; P −0.43 [−0.95, −0.08] |
+| BPS | now cadences, any type | F1 48.6 (219 found) | F1 48.4 (221) | F1 −0.20 [−0.68, +0.00]; P −0.48 [−1.88, +0.00] |
+| BPS | now DC | F1 28.6 (4 found) | F1 22.2 (6) | F1 −6.35 [−26.67, +0.00] |
+| Bach chorales | now cadences, any type | P 78.6, R 52.0, F1 62.6 (1,431 found) | P 75.7, R 52.3, F1 61.9 (1,495) | F1 −0.71 [−1.04, −0.41]; P −2.90 [−3.71, −2.19]; R +0.32 [+0.09, +0.60] |
+| Bach chorales | now phrase endings | P 84.0, F1 91.0 (2,554 found) | P 82.2, F1 89.9 (2,610) | F1 −1.07 [−1.33, −0.82]; P −1.80 [−2.25, −1.39] |
+| Bach chorales | now phrase endings, fermatas not weighed | | | F1 −0.79 [−1.09, −0.49]; P −2.46 [−3.14, −1.86]; R +0.23 [+0.00, +0.51] |
+| TAVERN | now cadences, any type | F1 47.3 (968 found) | F1 47.3 (974) | F1 −0.04 [−0.22, +0.19] |
+| TAVERN | now phrase endings | F1 46.5 | F1 46.5 | F1 +0.06 [−0.13, +0.29]; R +0.21 [+0.00, +0.54] |
+
+The cadences added are those that a stronger cadence replaces within two bars, which the labels mostly do not mark, so precision falls and recall rises a little. The phrase endings follow the cadences they are given, so their change mixes both fixes. The cost is accepted: a reading held at a moment may not depend on what follows it.
+
 ## Cadence and phrase-ending labels (2026-12-08, round 28)
 
 The cadence survey ([cadence-survey.md](design/cadence-survey.md)) reported 46 of 1,141 typed cadence labels in MPS and BPS on a chord that cannot end the cadence, and 48 false detections on the last chord of a Bach chorale, where the corpus had no phrase ending. Each was traced to the source data or to how `tools/prepare_corpus_cadences.py` reads it, on `tune` only.

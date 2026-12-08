@@ -56,9 +56,23 @@ fn the_last_candidate_before_a_fermata_ends_has_the_fermata() {
     for slice in &mut slices[5..] {
         slice.phrase = 1;
     }
-    let marked: Vec<usize> =
-        candidates(&slices, &melody(), &[]).iter().filter(|c| c.has_fermata).map(|c| c.slice).collect();
+    let marked: Vec<usize> = candidates(&slices, &melody(), &[])
+        .iter()
+        .filter(|c| c.fermata_end.is_some())
+        .map(|c| c.slice)
+        .collect();
     assert_eq!(marked, vec![4]);
+}
+
+#[test]
+fn a_candidate_before_two_fermatas_is_marked_with_the_first_to_end() {
+    let mut slices = slices();
+    for (index, slice) in slices.iter_mut().enumerate().skip(5) {
+        slice.phrase = if index < 7 { 1 } else { 2 };
+    }
+    let melody: Vec<MelodyNote> = melody().into_iter().filter(|note| note.onset < slices[5].start).collect();
+    let candidate = candidates(&slices, &melody, &[]).into_iter().find(|c| c.slice == 4).unwrap();
+    assert_eq!(candidate.fermata_end, Some(slices[5].start));
 }
 
 #[test]

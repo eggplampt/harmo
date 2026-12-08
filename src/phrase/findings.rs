@@ -28,7 +28,7 @@ fn ending_findings(phrasing: &Phrasing, to: usize) -> Vec<Finding> {
         let text = format!("{} in {}", cadence.kind.abbreviation(), cadence.key.name());
         found.push(Finding { rule: CADENCE.id, found: text, score });
     }
-    if evidence.fermatas && candidate.has_fermata {
+    if evidence.fermatas && candidate.fermata_end.is_some() {
         found.push(Finding { rule: FERMATA.id, found: "fermata".into(), score: weights.fermata });
     }
     if evidence.gaps {
