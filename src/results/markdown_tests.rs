@@ -17,6 +17,7 @@ use crate::bench::report::SetRecord;
 use crate::bench::stability::{Changes, Stability};
 use crate::bench::stability_kinds::NowKeyChanges;
 use crate::diagnose::beam_diversity::BeamTally;
+use crate::diagnose::key_split_tally::{KeySplitTally, SplitCounts};
 use crate::diagnose::summary::SetDiagnosis;
 use crate::diagnose::tally::{Example, KindTally};
 use crate::diagnose::tally_class::ClassTally;
@@ -197,7 +198,14 @@ fn diagnosis() -> SetDiagnosis {
         key_onsets: Default::default(),
         missed_chords: Default::default(),
         surface: Default::default(),
+        key_split: key_split(),
     }
+}
+
+fn key_split() -> KeySplitTally {
+    let parallel = SplitCounts { frames: 2, same_chord: 1, error: 1, ..SplitCounts::default() };
+    let kinds = [("parallel mode".to_string(), parallel)].into_iter().collect();
+    KeySplitTally { kinds, ..KeySplitTally::default() }
 }
 
 fn runtime(set: &str) -> SetRuntime {
@@ -306,6 +314,11 @@ fn lists_pieces_that_failed_to_load() {
 #[test]
 fn writes_agreement_rows_as_statements() {
     assert!(document().contains("| The two analysts give the same label | 90.0 | 90.0 |"));
+}
+
+#[test]
+fn gives_the_error_part_of_each_kind_of_key_difference() {
+    assert!(document().contains("| parallel mode | 2 | 25.00 | 0.00 | 12.50 | 12.50 |"));
 }
 
 #[test]
