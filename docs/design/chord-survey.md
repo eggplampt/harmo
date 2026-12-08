@@ -242,6 +242,8 @@ Ordered by how clean the target is and how much it could gain. The frames given 
 
 **How this differs.** Round 21 repaid `key.raised_fourth` across a span boundary (no gain) and rounds 21 and 23 let a diminished seventh stand without its root (rejected twice: it read more diminished sevenths, not better ones). Both changed how a chord already read is scored. This uses evidence that neither used: a sounding chromatic tone and where it goes next.
 
+**Counted in round 28, not built.** The rule would charge three right readings for every one it could fix. See [The chromatic leading tone counted](#the-chromatic-leading-tone-counted).
+
 ### 3. A pedal is a pedal
 
 **The problem.** Under a held or repeated bass the engine has two bad choices: fit the pedal into every chord above it, or set it aside and take the bass from the upper parts.
@@ -278,6 +280,39 @@ Ordered by how clean the target is and how much it could gain. The frames given 
 - **The root of two or three notes that fit both chords:** the experts decide by progression, and a rule that did so would be the succession expectation that round 14 found wanting.
 - **V against vii, single lines, and which note of an arpeggiated bass is named:** as before.
 
+## The chromatic leading tone counted
+
+Round 28 counted idea 2 before building it, on round 28's head (commit 597b839), with `tools/chord_survey/leading_tones.py`. It found that the rule would put at risk about three times as many right chords as it could correct, in every group large enough to matter, so **the rule was not built**.
+
+**What was counted.** A chromatic tone here is a note outside the scale of the main analyst's key (a minor key's scale has both forms of its sixth and seventh), at a time when harmo's final reading is in the same key. It rises when a note a semitone higher starts within two quarter notes after it ends, and that note is the root or third of the expert's chord then. Two quarter notes is the lag a rule may wait for, so a rule could hear the rise in time. Each frame under such a tone falls in one of these rows:
+
+| row | frames | share of `tune` |
+|---|---:|---:|
+| harmo's chord holds the tone | 23,765 | 1.77% |
+| **could fix:** the expert's chord holds it, harmo's leaves it out, full eq gives no credit | 3,393 | 0.25% |
+| the same, but full eq already credits harmo's chord or the analysts disagree | 3,162 | 0.24% |
+| **at risk:** both chords leave it out and harmo's is the expert's | 9,623 | 0.72% |
+| both leave it out and harmo's chord is wrong anyway | 6,305 | 0.47% |
+
+A rule that charges readings that leave the tone out acts only in the last four rows. It could correct at most the 3,393 frames that count under full eq, and 3,162 more under full alone, against 9,623 frames whose right chord it would charge. The count is an upper bound on both sides: a charge turns a frame only where a reading that holds the tone is close behind.
+
+**No group tips the balance.** Split by the tone's length, its beat, how it was approached (from a semitone above, the lower neighbour of C07; from a semitone below, passing; or otherwise, free) and whether it reaches the root or the third:
+
+| group | could fix | at risk |
+|---|---:|---:|
+| lower neighbours | 700 | 4,487 |
+| passing and free tones of an eighth or longer | 2,285 | 3,330 |
+| passing and free tones of a quarter or longer | 1,194 | 1,444 |
+| passing tones of a quarter or longer on a beat | 428 | 308 |
+| rising to the root of harmo's next chord | 1,780 | 5,458 |
+| rising to the third of harmo's next chord | 1,001 | 3,845 |
+
+Leaving out lower neighbours, as the survey asked, removes most of the risk but leaves more at risk than to fix. The only group that leans the other way, long passing tones on a beat, holds 428 frames (0.03% of `tune`), too few to move full by a measurable amount.
+
+**Why the balance is so uneven.** Most chromatic tones that rise a semitone are ornaments that the experts leave out of the chord too. The frames at risk are led by I, V, V7 and IV read alike by both: chromatic passing tones and chromatic lower neighbours, each of which Kostka, Payne and Almén describe as an embellishment of a single chord (2023, p. 187 for chromatic passing tones; p. 195, where a chromatic lower neighbour "acts as a leading tone to the tone it ornaments"). The leading tone of an applied chord (p. 256) and of a secondary leading-tone chord (pp. 273–276) rises in the same way, so the rise alone does not tell the two apart. The places the survey found, R03 among them, are in the "could fix" row, which confirms that the count finds them; they are simply outnumbered.
+
+**What would be needed.** A signal that separates an applied chord's leading tone from a chromatic ornament before the rise: for instance, whether the other tones sounding with it complete an applied chord, or whether the chord it reaches lasts and is stressed. Those are properties of the chord proposed, not of the function layer, and the chord layer already proposes applied chords from the notes. This record leaves idea 2 closed unless such a signal is found.
+
 ## Reproducing this
 
 The tools are in `tools/chord_survey/`. They read the harmo binary from `HARMO` and the corpus from `HARMO_DATA`.
@@ -289,6 +324,7 @@ uv run tools/chord_survey/patterns.py WORK              # the music at stake by 
 uv run tools/chord_survey/bass.py WORK                  # inversions by where each bass sounds; grace-note basses
 uv run tools/chord_survey/resolution.py WORK            # tonics read after their dominant, by the arrival
 uv run tools/chord_survey/context.py WORK               # applied chords, pedals, how often each chord is read
+uv run tools/chord_survey/leading_tones.py WORK         # chromatic tones that rise a semitone, by which chord holds them
 uv run tools/chord_survey/sample.py WORK > places.json  # the 40 places
 uv run tools/chord_survey/pages.py tools/chord_survey/places.json runs/chord-survey/pages
 cd viewer && HARMO_BROWSER=/path/to/chromium node e2e/placeShots.mjs ../tools/chord_survey/places.json ../runs/chord-survey/pages ../runs/chord-survey
