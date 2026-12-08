@@ -11,6 +11,7 @@ use super::practice_explained::PracticeSummary;
 use super::quantiles::{Quantiles, quantiles};
 use super::runner::PieceResult;
 use super::stability::Stability;
+use super::surface_counts::SurfaceCounts;
 use crate::engine::search_timing::SearchTiming;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -63,6 +64,9 @@ pub struct SetRecord {
     /// Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key_status: Option<KeyStatusCounts>,
+    /// The top reading's accuracy in each class of the surface split. Older runs lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub surface: Option<SurfaceCounts>,
 }
 
 /// The column names of the expert-agreement figures: the matched features, then "full eq".
@@ -79,6 +83,9 @@ pub struct PieceRecord {
     /// Where the piece's analysts disagree, per feature. Older runs and single-analysis pieces lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub coverage: Option<PieceCoverage>,
+    /// The top reading's accuracy in each class of the surface split. Older runs lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub surface: Option<SurfaceCounts>,
 }
 
 /// Counts behind the "both readings offered" rates of one piece,
@@ -126,7 +133,9 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
     let mut calibration: Option<Calibration> = None;
     let mut interpretive: Option<InterpretiveSpans> = None;
     let mut key_status = KeyStatusCounts::default();
+    let mut surface = SurfaceCounts::default();
     for result in &members {
+        surface.merge(&result.surface);
         stability.merge(&result.stability);
         key_status.merge(&result.key_status);
         if let Some(piece) = &result.calibration {
@@ -159,6 +168,7 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
         calibration,
         interpretive_spans: interpretive,
         key_status: Some(key_status),
+        surface: Some(surface),
     }
 }
 
@@ -177,6 +187,7 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
             offered_both: a.offered_both.to_vec(),
             layers: Some(a.layers.clone()),
         }),
+        surface: Some(r.surface.clone()),
     };
     results.iter().map(record).collect()
 }

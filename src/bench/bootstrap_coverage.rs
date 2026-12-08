@@ -126,11 +126,11 @@ pub fn paired_pieces(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::bench::metrics::{AGREEMENT_FEATURES, Accuracy, Agreement, MATCHED_FEATURES};
 
-    fn result(id: &str, frames: u64, offered_both: u64) -> PieceResult {
+    pub(crate) fn result(id: &str, frames: u64, offered_both: u64) -> PieceResult {
         let agreement =
             Agreement { frames, offered_both: [offered_both; AGREEMENT_FEATURES], ..Agreement::default() };
         PieceResult {
@@ -148,6 +148,7 @@ mod tests {
             interpretive_spans: None,
             cadences: None,
             phrases: None,
+            surface: Default::default(),
             timing: Default::default(),
         }
     }

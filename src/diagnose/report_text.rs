@@ -3,6 +3,7 @@
 use super::key_dependence::ChordLayerCounts;
 use super::report_text_detail::print_detail;
 use super::report_text_missed::print_missed_overview;
+use super::report_text_surface::{print_hard_runs, print_surface_kinds, print_surface_overview};
 use super::summary::SetDiagnosis;
 use crate::bench::equivalence::EQUIVALENCES;
 
@@ -24,7 +25,10 @@ pub fn print_report(sets: &[SetDiagnosis]) {
     print_overview(sets);
     for set in sets.iter().filter(|s| !is_subset(&s.name, sets)) {
         print_detail(set);
+        print_surface_kinds(set);
     }
+    print_surface_overview(sets);
+    sets.iter().for_each(print_hard_runs);
 }
 
 fn print_overview(sets: &[SetDiagnosis]) {

@@ -10,6 +10,7 @@ use super::markdown_listener::render_listener;
 use super::markdown_overview::render_overview;
 use super::markdown_phrases::render_phrases;
 use super::markdown_summary::render_summary;
+use super::markdown_surface::render_surface;
 use super::record::ResultsRecord;
 
 const LEFT_OUT: &str = "## What this document leaves out
@@ -33,6 +34,7 @@ pub fn render(record: &ResultsRecord) -> String {
         render_accuracy(&record.accuracy, uncorrected),
         render_agreement(&record.accuracy),
         render_errors(&record.diagnoses),
+        render_surface(&record.accuracy),
         render_listener(&record.accuracy, margins),
         render_cadences(&record.cadences),
         render_phrases(&record.phrases),

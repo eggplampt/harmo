@@ -28,6 +28,7 @@ mod markdown_practice;
 mod markdown_runtime;
 mod markdown_set_figures;
 mod markdown_summary;
+mod markdown_surface;
 mod markdown_table;
 #[cfg(test)]
 mod markdown_tests;

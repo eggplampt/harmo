@@ -2,6 +2,7 @@
 
 pub mod bootstrap;
 pub mod bootstrap_coverage;
+pub mod bootstrap_surface;
 pub mod cadence_labels;
 pub mod cadence_match;
 pub mod cadence_offered;
@@ -60,8 +61,12 @@ mod probe_syntax_six_four;
 pub mod quantiles;
 pub mod report;
 pub mod report_key_status;
+pub mod report_surface;
 pub mod revision_window;
 pub mod runner;
 pub mod stability;
 pub mod stability_kinds;
+pub mod surface_counts;
+pub mod surface_fit;
+pub mod surface_split;
 pub mod sweep;

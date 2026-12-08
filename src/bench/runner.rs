@@ -20,6 +20,9 @@ use super::phrase_labels::load_phrase_ends;
 use super::phrase_match::{HeardCadences, PiecePhrases, piece_phrases};
 use super::revision_window::revision_window;
 use super::stability::{Stability, StabilitySources, stability};
+use super::surface_counts::{AnalysisFrames, SurfaceCounts, count_surface};
+use super::surface_fit::SurfaceClass;
+use super::surface_split::surface_classes;
 use crate::cadence::reader::{cadences_now, cadences_top};
 use crate::engine::history::segment_at;
 use crate::engine::model::{Function, KeyHypothesisId};
@@ -55,9 +58,16 @@ pub struct BenchPiece {
     pub phrase_ends: Option<Vec<f64>>,
     /// The melody whose gaps the phrase reader reads.
     pub melody: Vec<MelodyNote>,
+    /// Whether the notes under the main analysis's label spell its chord, at each labelled frame.
+    pub surface: Vec<Option<SurfaceClass>>,
 }
 
 impl BenchPiece {
+    /// Returns the main analysis's frame labels, and the second analysis's if the piece has one.
+    pub fn analysis_frames(&self) -> AnalysisFrames<'_> {
+        (&self.analyses[0].1, self.analyses.get(1).map(|(_, labels)| labels.as_slice()))
+    }
+
     /// Returns the analysis at `index` with what is needed to judge equivalent labels against it.
     pub fn expert_view(&self, index: usize, judging: Judging) -> ExpertView<'_> {
         ExpertView {
@@ -181,6 +191,8 @@ pub struct PieceResult {
     /// The phrase endings placed and how they compare with the labels, when measured on a piece that has some.
     #[serde(skip)]
     pub phrases: Option<PiecePhrases>,
+    /// The top reading's accuracy in each class of the surface split.
+    pub surface: SurfaceCounts,
     pub timing: Timing,
 }
 
@@ -233,6 +245,7 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
     let melody = melody_of(&score);
     let sounds = FrameSounds::new(&slices, &frame_slices(&slices, analyses[0].1.len()));
     let equivalents = analyses.iter().map(|(_, labels)| ExpertEquivalents::new(labels, &sounds)).collect();
+    let surface = surface_classes(&slices, &analyses[0].1);
     Ok(BenchPiece {
         id: entry.id.clone(),
         sets: entry.sets.clone(),
@@ -244,6 +257,7 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
         cadence_labels,
         phrase_ends,
         melody,
+        surface,
     })
 }
 
@@ -305,6 +319,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
             .then(|| interpretive_spans(&analysis, &piece.slices, config)),
         cadences,
         phrases,
+        surface: count_surface(&piece.surface, &top, piece.analysis_frames()),
         timing,
     }
 }

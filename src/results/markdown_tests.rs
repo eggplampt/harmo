@@ -62,6 +62,7 @@ fn set_record(name: &str, agreement: Option<AgreementSummary>) -> SetRecord {
         calibration: Some(calibration()),
         interpretive_spans: Some(InterpretiveSpans { spans: 10, marked: [1, 2, 5, 9] }),
         key_status: Some(key_status()),
+        surface: None,
     }
 }
 
@@ -177,6 +178,7 @@ fn diagnosis() -> SetDiagnosis {
         key_survival: Default::default(),
         key_onsets: Default::default(),
         missed_chords: Default::default(),
+        surface: Default::default(),
     }
 }
 
