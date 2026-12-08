@@ -85,6 +85,7 @@ mod tests {
             midi: 0,
             attacked,
             onset_level: 2,
+            part: 0,
         };
         let notes = [("C", true), ("E", true), ("G", is_struck_together)];
         Slice {

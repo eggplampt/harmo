@@ -238,7 +238,8 @@ fn bass_rule(segment: &ChordSegment) -> String {
         0 if bass.note == bass.lowest => "lowest chord tone",
         0 => "offbeat fifth below accented root",
         1 => "opening rival",
-        _ => "lowest rival",
+        2 => "lowest rival",
+        _ => "part rival",
     };
     rule.into()
 }

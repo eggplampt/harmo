@@ -271,6 +271,7 @@ mod tests {
             midi: 43,
             attacked: true,
             onset_level: 4,
+            part: 0,
         };
         let slice = Slice {
             start: 0.0,

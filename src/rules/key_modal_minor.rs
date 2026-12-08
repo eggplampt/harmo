@@ -101,6 +101,7 @@ mod tests {
                 midi: 48 + 4 * i as i32,
                 attacked: true,
                 onset_level: 0,
+                part: 0,
             })
             .collect();
         Slice {

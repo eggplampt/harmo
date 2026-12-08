@@ -95,7 +95,7 @@ mod tests {
     use crate::review::candidates::Source;
 
     fn note(midi: i32, tpc: i32, attacked: bool) -> SliceNote {
-        SliceNote { tpc, midi, attacked, onset_level: 0 }
+        SliceNote { tpc, midi, attacked, part: 0, onset_level: 0 }
     }
 
     #[test]

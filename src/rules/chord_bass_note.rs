@@ -103,7 +103,15 @@ mod tests {
         let tpc = tpc_from_name(name).unwrap();
         let member = c_major().member_index(tpc).unwrap();
         let metric_level = if on_downbeat { 4 } else { 1 };
-        BassNote { midi, tpc, member, is_slice_bass: true, metric_level, opens_segment: false }
+        BassNote {
+            midi,
+            tpc,
+            member,
+            is_slice_bass: true,
+            is_bass_part: true,
+            metric_level,
+            opens_segment: false,
+        }
     }
 
     fn bass_of(notes: &[BassNote]) -> Option<i32> {

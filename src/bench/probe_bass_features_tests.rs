@@ -12,6 +12,7 @@ fn slice(start: f64, metric_level: u8, notes: &[(&str, i32)]) -> Slice {
         midi,
         attacked: true,
         onset_level: metric_level,
+        part: 0,
     };
     let notes = notes.iter().map(note).collect();
     Slice { start, duration: 1.0, notes, measure: 0, metric_level, phrase: 0, key_signature: None }

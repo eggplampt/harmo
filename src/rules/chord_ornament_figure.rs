@@ -94,7 +94,7 @@ mod tests {
     use super::*;
 
     fn note(midi: i32, attacked: bool, onset_level: u8) -> SliceNote {
-        SliceNote { tpc: 0, midi, attacked, onset_level }
+        SliceNote { tpc: 0, midi, attacked, part: 0, onset_level }
     }
 
     fn slice(start: f64, notes: Vec<SliceNote>, metric_level: u8) -> Slice {

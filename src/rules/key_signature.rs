@@ -152,6 +152,7 @@ mod tests {
             midi: 50,
             attacked: true,
             onset_level: 4,
+            part: 0,
         };
         Slice {
             start: 0.0,

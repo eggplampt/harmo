@@ -109,6 +109,7 @@ mod tests {
             midi: 60,
             attacked: true,
             onset_level: 2,
+            part: 0,
         };
         let slice = |(i, names): (usize, &&[&str])| Slice {
             start: i as f64,

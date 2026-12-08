@@ -24,7 +24,7 @@ fn slices(levels: &[u8], soprano: &str) -> Vec<Slice> {
     let slice = |(index, level): (usize, &u8)| Slice {
         start: index as f64,
         duration: 1.0,
-        notes: vec![SliceNote { tpc: tpc(soprano), midi: 72, attacked: true, onset_level: *level }],
+        notes: vec![SliceNote { tpc: tpc(soprano), midi: 72, attacked: true, part: 0, onset_level: *level }],
         measure: index,
         metric_level: *level,
         phrase: 0,

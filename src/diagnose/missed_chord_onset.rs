@@ -129,6 +129,7 @@ mod tests {
             midi: 60,
             attacked: !name.ends_with('~'),
             onset_level: 4,
+            part: 0,
         };
         Slice {
             start: 0.0,

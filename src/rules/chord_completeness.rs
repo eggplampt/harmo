@@ -159,7 +159,7 @@ mod tests {
     use crate::theory::chord::{Chord, Quality};
 
     fn note(name: &str, attacked: bool) -> SliceNote {
-        SliceNote { tpc: tpc_from_name(name).unwrap(), midi: 0, attacked, onset_level: 0 }
+        SliceNote { tpc: tpc_from_name(name).unwrap(), midi: 0, attacked, part: 0, onset_level: 0 }
     }
 
     fn slice(notes: Vec<SliceNote>, duration: f64) -> Slice {
@@ -198,6 +198,7 @@ mod tests {
             midi,
             attacked,
             onset_level: 0,
+            part: 0,
         };
         let slices = [
             slice(vec![pitch("G", 55, true), pitch(before.0, before.1, true)], 3.0),
