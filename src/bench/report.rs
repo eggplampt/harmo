@@ -1,5 +1,6 @@
 //! Summarizes evaluation results by benchmark set, prints them, and saves them as run records.
 
+use super::bootstrap_delay::PieceDelays;
 use super::bootstrap_peer::{PiecePeer, ratio_intervals};
 use super::bootstrap_stability::PieceStability;
 use super::calibration::Calibration;
@@ -97,6 +98,10 @@ pub struct PieceRecord {
     /// and so do pieces with one analysis.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub peer: Option<PiecePeer>,
+    /// The counts behind the piece's offer delay shares, for each of `DELAY_LAYERS`, when measured.
+    /// Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offer_delays: Option<Vec<PieceDelays>>,
 }
 
 /// Counts behind the "both readings offered" rates of one piece,
@@ -212,6 +217,7 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
         surface: Some(r.surface.clone()),
         stability: Some(PieceStability::of(r)),
         peer: r.agreement.as_ref().and_then(|a| PiecePeer::of(&a.peer)),
+        offer_delays: r.offer_delays.as_ref().map(|d| d.iter().map(PieceDelays::of).collect()),
     };
     results.iter().map(record).collect()
 }
