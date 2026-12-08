@@ -6,6 +6,7 @@ use super::markdown_disagreements::class_table;
 use super::markdown_equivalents::render_equivalent_credits;
 use super::markdown_errors::ordered;
 use super::markdown_errors_examples::{render_examples, render_spans};
+use super::markdown_flows::{render_flow_kinds, render_flows};
 use super::markdown_kinds::{render_corpus_kinds, render_kinds};
 use super::markdown_listener::{render_stability_by_corpus, render_window_by_corpus};
 use super::markdown_practice::render_practice_explained;
@@ -52,6 +53,10 @@ fn diagnosis_blocks(sets: &[SetDiagnosis]) -> Vec<String> {
         .push(details("Chord accuracy with the key right and wrong", &render_key_dependence(&ordered(sets))));
     blocks.extend(diagnosed(sets).map(|s| details(&titled("The longest wrong spans", s), &render_spans(s))));
     blocks.push(details("Chord changes and the beam", &render_beam(&ordered(sets))));
+    blocks.push(details("What later listening corrects and spoils", &render_flows(&ordered(sets))));
+    blocks.extend(diagnosed(sets).map(|s| {
+        details(&titled("What later listening spoils and corrects, by kind", s), &render_flow_kinds(s))
+    }));
     blocks
 }
 
