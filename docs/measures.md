@@ -44,7 +44,7 @@ Expert agreement scores the engine against two analyses of the same piece, where
 - **Where the analysts agree,** the target is for the top reading to match them at the square root of their pairwise agreement rate, about as often as a third expert would. The reading held at the moment (the one behind `full now`) is scored against the same target.
 - **Where they disagree,** the measure is how often both readings are among those the engine offers ("both offered"). How often the top reading matches either analyst is reported beside it.
 - **The full eq column** counts two analysts whose labels are equivalents of each other as agreeing, and the engine as matching an analyst when its label is an equivalent of theirs.
-- **Offered readings** are up to four distinct readings held by hypotheses within a score margin of the best, two quarter notes after the moment, as a listener who has heard a little further might entertain them. The bench reports the mean number offered, so that coverage is read against how much is offered.
+- **Offered readings** are up to four distinct readings held by hypotheses within a score margin of the best, two quarter notes after the moment, as a listener who has heard a little further might entertain them. The hypotheses may be in the beam or held beside it at another level of detail ([search.md](search.md)); those beside the beam add offered readings but never change the top reading or the reading at the moment. The bench reports the mean number offered, so that coverage is read against how much is offered.
 
 ## Coverage by layer
 
@@ -93,7 +93,7 @@ Before benching a change, write down which `diagnose` error kind it targets and 
 | **Accuracy** | Full on `tune` improves and its 95% interval excludes zero, or the interval of the layer measure the change targets does. A change aimed at coverage passes instead when coverage at an equal number offered improves with an interval that excludes zero, and neither full nor full eq falls significantly: as with the other checks, a measure falls only when the 95% interval of its change lies entirely below zero |
 | **No corpus harmed** | no corpus loses more than about 1 full point |
 | **Coverage** | how often both readings are offered where analysts disagree does not fall: keys and chords as offered by layer, and full as offered in the joint list |
-| **Mechanism** | `diagnose` shows most of the gain coming from the targeted error kind |
+| **Mechanism** | `diagnose` shows most of the gain coming from the targeted error kind. A change that only adds offered readings, leaving the top reading unchanged, passes when its gain shows on the measure of the error it targets, even if the gain in coverage spreads across the classes of disagreement |
 | **Not a convention** | where a change is kept for its full gain, full eq improves too and its 95% interval excludes zero |
 | **Stability** | settled key changes per bar on `tune` move toward the analysts' rate, or do not move away from it, while the share of frames marked open does not rise by more than its gain in key now |
 
