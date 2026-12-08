@@ -520,7 +520,7 @@ BPS and the chorales: 0.000 in every figure for both forms.
 - **Mechanism:** the probe shows the 6 targeted labels gained and 1 lost, as written down before the bench; the larger part of the F1 gain is retyped false PACs, as described above. This is a judgment for the coordinator: the gain is real and comes from the rule as designed, but not mostly from the error kind named.
 - **Causality:** the melody is read within the same span as before, the arrival's segment up to two quarter notes; `HARMO_PREFIX_SET=tune cargo test --release --test prefix_invariance_test` passes.
 
-**Status.** M2 is recommended, and is the form on the branch. M1 is rejected: it hears more of the broken-chord and notation cases wrongly (K. 533/iii, K. 331/ii) and lowers MPS IAC F1 with an interval below zero, for a PAC gain within M2's interval.
+**Status.** M2 is merged in round 29. The coordinators counted the retyped false PACs under the mechanism, since they come from the same reading of the melody as the six labels gained. M1 is rejected: it hears more of the broken-chord and notation cases wrongly (K. 533/iii, K. 331/ii) and lowers MPS IAC F1 with an interval below zero, for a PAC gain within M2's interval.
 
 ## Phrase endings at second endings
 
