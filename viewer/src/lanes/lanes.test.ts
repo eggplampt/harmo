@@ -65,7 +65,7 @@ test("an open span and the readings that keep it open form one block", () => {
   expect(blocks).toEqual(["first", "middle", "last"]);
 });
 
-test("the question mark sits once on the block, on the top reading", () => {
+test("the question mark sits once on the block, on the final reading", () => {
   const marks = numeralsOf(document, undefined).rows.map(
     (row) => row.find((box) => box.start === 4)?.uncertain,
   );

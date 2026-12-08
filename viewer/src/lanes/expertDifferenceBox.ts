@@ -46,7 +46,7 @@ function longLabel(difference: Difference, kind: DifferenceKind): string {
 
 /** Names the two readings that a difference lies between. */
 function readings(difference: Difference, analyst: Analyst, document: AnalysisDocument): string {
-  const who = analyst.name === "main" ? "The expert" : `Analyst ${analyst.name}`;
+  const who = analyst.name === "main" ? "The expert" : `Expert ${analyst.name}`;
   const expert = segmentAt(analyst.labels, difference.start);
   const engine = segmentAt(document.segments, difference.start);
   const theirs = expert ? `reads ${readingInKey(expert.reading)}` : "gives a label";

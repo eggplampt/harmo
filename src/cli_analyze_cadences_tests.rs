@@ -58,11 +58,11 @@ fn a_determined_cadence_without_alternatives_names_only_its_chords() {
 #[test]
 fn a_cadence_revised_away_follows_the_top_reading_cadences() {
     let cadences = CadencesOutput { only_held_at_moment: vec![place_of("HC", "C", "23")], ..output(vec![]) };
-    assert_eq!(cadence_lines(&cadences)[1], "m23      44.00   HC in C: held at the moment, revised away");
+    assert_eq!(cadence_lines(&cadences)[1], "m23      44.00   HC in C: heard at the time, revised away");
 }
 
 #[test]
 fn a_cadence_revised_in_says_so() {
     let cadences = CadencesOutput { only_in_top: vec![place_of("IAC", "g", "46")], ..output(vec![]) };
-    assert_eq!(cadence_lines(&cadences)[1], "m46      44.00   IAC in g: not held at the moment, revised in");
+    assert_eq!(cadence_lines(&cadences)[1], "m46      44.00   IAC in g: not heard at the time, revised in");
 }

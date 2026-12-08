@@ -28,19 +28,19 @@ pub fn render_key_dependence(sets: &[&SetDiagnosis]) -> String {
     let header = [
         "set",
         "key right: frames",
-        "quality",
-        "inversion",
-        "root",
-        "chord",
+        "key right: quality",
+        "key right: inversion",
+        "key right: root",
+        "key right: chord",
         "key wrong: frames",
-        "quality",
-        "inversion",
-        "root",
-        "chord",
+        "key wrong: quality",
+        "key wrong: inversion",
+        "key wrong: root",
+        "key wrong: chord",
         "chord errors with the key right",
     ];
     format!(
-        "The frames of each set are split by whether the top reading's key is right. Each side gives its number of frames, then the percentage of them with the quality, inversion, root and whole chord right. The last column is the percentage of all chord-wrong frames whose key is right: where it is high, chord errors are not a side effect of key errors.\n\n{}",
+        "The frames of each set are split by whether the final reading's key is right. Each side gives its number of frames, then the percentage of them with the quality, inversion, root and whole chord right. The last column is the percentage of all chord-wrong frames whose key is right: where it is high, chord errors are not a side effect of key errors.\n\n{}",
         table(&header, &sets.iter().map(row).collect::<Vec<_>>())
     )
 }

@@ -16,10 +16,10 @@ A change to the engine is kept or rejected mainly by these figures, as [Keeping 
 ";
 
 const TUNE_INTRODUCTION: &str =
-    "Accuracy on `tune`, the percentage of frames whose top reading is right; higher is better.
+    "Accuracy on `tune`, the percentage of frames on which the final reading is right; higher is better.
 ";
 
-const COVERAGE_INTRODUCTION: &str = "On `agreement-tune`, the percentage of the frames where the two experts differ in a layer on which the engine offers both their readings; higher is better. Keys and chords are offered on their own, up to four of each (by layer), and full readings as a list of up to four whole readings (the joint list), as [Keys and chords offered on their own](#keys-and-chords-offered-on-their-own) explains. **Per frame** is the mean number offered in that list, since offering more makes the figure easier to raise.
+const COVERAGE_INTRODUCTION: &str = "On `agreement-tune`, the percentage of the frames where the two experts give different keys (or chords, or full labels) on which the engine offers both of theirs (**both offered**); higher is better. Keys and chords are offered on their own, up to four of each (**by layer**), and full labels as a list of up to four whole readings (the **joint list**), as [Keys and chords offered on their own](#keys-and-chords-offered-on-their-own) explains. **Per frame** is the mean number offered in that list, since offering more makes the figure easier to raise.
 ";
 
 pub fn render_summary(sets: &[SetRecord]) -> String {

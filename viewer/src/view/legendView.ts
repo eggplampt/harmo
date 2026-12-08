@@ -17,7 +17,7 @@ export function legendView(hasPlayhead: boolean, hasExpert = false): HTMLElement
       " a brief turn toward another key (a tonicization), inside the key around it",
     ]),
     hasPlayhead
-      ? el("span", "", [el("i", "swatch swatch-revised"), " held at the time, revised later"])
+      ? el("span", "", [el("i", "swatch swatch-revised"), " heard at the time, revised later"])
       : null,
     ...(hasExpert ? expertEntries() : []),
     el("span", "", keys),

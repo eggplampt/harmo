@@ -49,7 +49,7 @@ export function besideExpert(lanes: Lane[], expert: Lane[]): Lane[] {
 
 /** Names an analyst in the lane's note. */
 function analystWords(name: string): string {
-  return name === "main" ? "main analysis" : `analyst ${name}`;
+  return name === "main" ? "main analysis" : `expert ${name}`;
 }
 
 /** Names where an analyst's labels come from, to end a hover text. */

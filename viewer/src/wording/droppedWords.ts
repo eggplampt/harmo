@@ -11,7 +11,7 @@ export function droppedWords(left: LeftBeam): string {
   return `Dropped at m. ${left.measure}: ${CAUSE_WORDS[left.cause] ?? left.cause}.`;
 }
 
-/** Explains the rules listed for a reading that the listener held and later gave up. */
+/** Explains the rules listed for a reading heard at the time and later given up. */
 export function heldRulesNote(heardUpTo: string): string {
-  return `Each rule's share of this reading's score as the listener held it, having heard up to ${heardUpTo}: for it to the right, against it to the left. Open a rule for its source.`;
+  return `Each rule's share of this reading's score at the time, when the listener had heard up to ${heardUpTo}: for it to the right, against it to the left. Open a rule for its source.`;
 }

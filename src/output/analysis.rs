@@ -42,7 +42,7 @@ pub struct AnalysisOutput {
     pub segments: Vec<SegmentOutput>,
     pub cadences: CadencesOutput,
     pub phrases: PhrasesOutput,
-    /// Where the top reading changes key, each change with its pivot chord or the reason it has none.
+    /// Where the final reading changes key, each change with its pivot chord or the reason it has none.
     pub key_changes: KeyChangesOutput,
     /// The stretches that turn toward another key for a moment and are heard within the key around them,
     /// in the top reading and in the reading held after each slice.

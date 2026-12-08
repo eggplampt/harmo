@@ -23,13 +23,13 @@ const GROUPS: [&str; 9] = [
 
 const INTRODUCTION: &str = "## Where the errors are
 
-To show what to improve, `harmo diagnose` sorts every frame that the top reading gets wrong on `tune` and `agreement-tune` into exactly one kind of error:
-- **Where the experts agree, or there is only one,** a wrong key is classed by how the two keys relate, and as sustained or brief. With the key right, the error is in the root (a third, fifth or step away), the function (whether the chord is read as applied to another chord of the key, acting as its dominant or leading-tone chord as V/V does, or as a chord of the key itself), the quality (a seventh added or missing) or the inversion.
+To show what to improve, `harmo diagnose` sorts every frame that the final reading gets wrong on `tune` and `agreement-tune` into exactly one kind of error:
+- **Where the experts agree, or there is only one,** a wrong key is classed by how the engine's key relates to the expert's (its dominant, a fifth above; its subdominant, a fifth below; its relative or parallel key; or another), and as **sustained** when the two keys differ for at least two bars or **brief** otherwise. A key error is also classed as **expert tonicizes, engine modulates** where the expert writes an applied chord, such as V/V, and the engine reads the same music as a change into that chord's key, and the reverse. With the key right, the error is in the root (a third, fifth or step away), the function (whether the chord is read as applied to another chord of the key, acting as its dominant or leading-tone chord as V/V does, or as a chord of the key itself), the quality (a seventh added or missing) or the inversion.
 - **Unproducible** labels are ones the engine cannot produce at all, whatever it hears, either as written or as a label that full eq counts as the same wherever it stands, such as I in G for TAVERN's I/V in C. **Timing** means the label is right but its change falls up to a quarter note away from the expert's.
 - **Disagreement** frames are those where a piece's experts differ. They are set apart, since neither reading is wrong, and broken down at the end of this section.
 ";
 
-const GROUPS_INTRODUCTION: &str = "This table gives the percentage of each set's frames lost to each group of errors, so lower is better. With full, the share right, each row adds up to 100. Full eq, the share right when equivalent labels count, is given for comparison and is not part of that sum.
+const GROUPS_INTRODUCTION: &str = "This table gives the percentage of each set's frames lost to each group of errors, that is, frames on which the final reading is wrong in that way, so lower is better. **No reading** counts frames on which the engine gives no label at all. With full, the share right, each row adds up to 100. Full eq, the share right when equivalent labels count, is given for comparison and is not part of that sum.
 ";
 
 const KINDS_INTRODUCTION: &str = "The same errors on `tune`, divided into finer kinds and ranked by the frames they lose, with the most common pairs of the expert's and the engine's labels for each.

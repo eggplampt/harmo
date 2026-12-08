@@ -12,16 +12,16 @@ use crate::cadence::CadenceKind;
 
 const INTRODUCTION: &str = "## Cadences
 
-A cadence is the chord progression that closes a phrase, such as a dominant chord resolving to the tonic. The engine does not yet use cadences, but a **cadence detector** names the cadences that the engine's readings imply, and this section measures how well they match the cadences and phrase endings that experts label. The detector changes no reading or figure elsewhere in this document. [Cadence detection](docs/measures.md#cadence-detection) in docs/measures.md gives the details.
+A cadence is the chord progression that closes a phrase, such as a dominant chord resolving to the tonic. The engine does not yet use cadences, but a **cadence detector** names the cadences that the engine's readings imply, and this section measures how well they match the cadences and phrase endings that experts label. The detector changes no reading or figure elsewhere in this document. Tables name the types of cadence by their usual abbreviations: **PAC**, a perfect authentic cadence; **IAC**, an imperfect authentic cadence; **HC**, a half cadence; **DC**, a deceptive cadence; **EC**, an evaded cadence; and **PC**, a plagal cadence. Unless a table says otherwise, its figures are for the cadences of the readings at the time. [Cadence detection](docs/measures.md#cadence-detection) in docs/measures.md gives the details.
 ";
 
 const DEFINITIONS: &str = "The detector reads the key layer's readings after the search and names the cadences they imply, by the `cadence.*` rules that `harmo rules` lists with their sources. A root-position dominant that resolves to a root-position tonic makes an authentic cadence, perfect when the tonic degree is the highest note and imperfect otherwise, unless the dominant came straight from a root-position tonic, which it then only prolongs, or from a chord of another key. The tonic may arrive in the bass under suspensions, and the melody may reach the tonic triad through an appoggiatura or suspension; the note it resolves to then decides. A dominant that moves to the submediant instead makes a deceptive cadence. A root-position dominant triad makes a half cadence where it first sounds if, in what has been heard, it neither gains a seventh nor resolves to a tonic that could itself close a cadence; a tonic on a weaker beat than the dominant begins the next phrase instead, unless the dominant only decorates a tonic just before it. The final chord must fall on a strong beat or on a stronger beat than the chord before it (for an authentic or deceptive cadence, a beat as strong as the dominant's will do). No cadence is heard in the first two bars of a piece or within two bars of the last one, except that a perfect authentic cadence replaces an imperfect or deceptive one heard within those bars, and an authentic cadence a deceptive one. The detector names no evaded or plagal cadences.
 
-It reads the readings held at each moment, as **key now** does: at each slice, the best hypothesis of the beam two quarter notes later. Each detected cadence has the moment its final chord arrives, a type and the key it confirms.
+It reads the readings at the time, as **key at the time** does: at each slice, the best hypothesis of the beam two quarter notes later. Where a table says so, it reads the final reading instead. Each detected cadence has the moment its final chord arrives, a type and the key it confirms.
 
 The labels come from three kinds of source:
 - **DCML's cadence labels**, which follow Caplin's definitions: in the main analyses of Mozart's piano sonatas (MPS), and in DCML's analyses of 15 of the BPS first movements, which are not the analyses the rest of this document scores.
-- **Phrase endings** without a type: the fermatas of Bach's chorales and the phrase marks of TAVERN's first analyst. A phrase ending usually closes with a cadence, though not always.
+- **Phrase endings** without a type: the fermatas of Bach's chorales and the phrase marks of TAVERN's first expert. A phrase ending usually closes with a cadence, though not always.
 - **No labels** for the Well-Tempered Clavier, whose fugues are contrapuntal: there the table gives only how often the detector names a cadence.
 ";
 
@@ -31,8 +31,8 @@ pub fn render_cadences(groups: &[CadenceGroup], closure: &[ClosureTable]) -> Str
     let match_note = format!(
         "A detected cadence matches a label when its final chord arrives within {CADENCE_TOLERANCE} quarter note of the labeled chord's onset. Detections and labels are paired one to one, the closest first. **Precision** is the share of detected cadences of a type that match a label of that type, and **recall** the share of labels of a type that a detection of that type matches; higher is better for both. On DCML's labels (MPS and BPS together):\n"
     );
-    let corpus_note = "This table gives the same measures for each corpus, against DCML's cadence labels where there are some and against phrase endings otherwise. Against phrase endings, precision is the share of detected cadences at a phrase ending and recall the share of phrase endings with a detected cadence, of any type. **False** counts the detected cadences that match no label. **Key agrees** is the share of matched cadences whose key is the analyst's key at the label: the key that the chord tonicizes, if any, or else its key.\n";
-    let reading_note = "This table compares the cadences detected in the readings held at the moment with those detected in the top reading, traced back from the end of the piece, on DCML's labels:\n";
+    let corpus_note = "This table gives the same measures for each corpus, against DCML's cadence labels where there are some and against phrase endings otherwise. Against phrase endings, precision is the share of detected cadences at a phrase ending and recall the share of phrase endings with a detected cadence, of any type. **False** counts the detected cadences that match no label. **Key agrees** is the share of matched cadences whose key is the expert's key at the label: the key that the chord tonicizes, if any, or else its key.\n";
+    let reading_note = "This table compares the cadences detected in the readings at the time with those detected in the final reading, on DCML's labels:\n";
     [
         format!(
             "{INTRODUCTION}\n{}",
@@ -43,7 +43,7 @@ pub fn render_cadences(groups: &[CadenceGroup], closure: &[ClosureTable]) -> Str
         subsection("Which type is detected for each labeled type", &confusion_body(&dcml.now)),
         subsection("By corpus and texture", &format!("{corpus_note}\n{}", corpus_table(groups))),
         subsection(
-            "Held at the moment and top reading",
+            "Cadences at the time and in the final reading",
             &format!("{reading_note}\n{}", reading_table(&dcml)),
         ),
         subsection("Cadence readings offered", &offered_body(&dcml)),
@@ -154,16 +154,21 @@ fn reading_table(dcml: &CadenceGroup) -> String {
         ];
         [name.to_string(), detected.to_string()].into_iter().chain(cells).collect()
     };
-    table(&header, &[row(("held at the moment", &dcml.now)), row(("top", &dcml.top))])
+    table(&header, &[row(("at the time", &dcml.now)), row(("final reading", &dcml.top))])
 }
 
 fn offered_body(dcml: &CadenceGroup) -> String {
     let readings = dcml.offered.readings as f64 / dcml.offered.arrivals.max(1) as f64;
     let note = format!(
-        "Where the rules cannot decide, a cadence of the top reading comes with alternatives, as offered readings do. Its own key reading may be heard another way: a root-position dominant that goes on to its tonic may instead have ended a phrase with a half cadence, the tonic beginning the next phrase, and the rules rank that half cadence second. Other hypotheses of the beam may also imply another cadence, or none, for the same arrival, ranked by how far their scores fall below the best. This table gives the recall of each labeled type, on DCML's labels, when a label counts as found if the top reading's cadence or one of its alternatives has its type and arrives within {CADENCE_TOLERANCE} quarter note of it. The top reading's cadences carry {readings:.2} readings each on average, counting their own and no cadence.\n"
+        "Where the rules cannot decide, a cadence of the final reading comes with alternatives, as offered readings do. Its own key reading may be heard another way: a root-position dominant that goes on to its tonic may instead have ended a phrase with a half cadence, the tonic beginning the next phrase, and the rules rank that half cadence second. Other hypotheses of the beam may also imply another cadence, or none, for the same arrival, ranked by how far their scores fall below the best. This table gives the recall of each labeled type, on DCML's labels, when a label counts as found if the final reading's cadence or one of its alternatives has its type and arrives within {CADENCE_TOLERANCE} quarter note of it. The final reading's cadences carry {readings:.2} readings each on average, counting their own and no cadence.\n"
     );
-    let header =
-        ["type", "labels", "top reading", "with its own reading's alternatives", "with all alternatives"];
+    let header = [
+        "type",
+        "labels",
+        "final reading",
+        "with its own alternatives",
+        "with the alternatives of other hypotheses too",
+    ];
     let row = |kind: CadenceKind| {
         let k = kind as usize;
         let labels = dcml.top.labels[k];

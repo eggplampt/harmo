@@ -1,4 +1,4 @@
-//! The key changes of the analysis document: those of the top reading, each with its pivot chord
+//! The key changes of the analysis document: those of the final reading, each with its pivot chord
 //! or the reason it has none, and those of the readings held after each slice.
 
 use super::cadences::CadenceContext;
@@ -14,7 +14,7 @@ use serde::Serialize;
 
 #[derive(Serialize)]
 pub struct KeyChangesOutput {
-    /// The key changes of the top reading, in time order.
+    /// The key changes of the final reading, in time order.
     pub top: Vec<KeyChangeOutput>,
     /// Every key change that the reading held after some slice has, with the moments at which it is held.
     pub held: Vec<HeldKeyChangeOutput>,
@@ -77,7 +77,7 @@ impl KeyChangeReading {
     }
 }
 
-/// Describes the key changes of the top reading and those of the reading held after each slice.
+/// Describes the key changes of the final reading and those of the reading held after each slice.
 pub fn key_changes_output(context: &CadenceContext) -> KeyChangesOutput {
     let segments = best_segments(context.analysis, context.slices);
     let chords: Vec<Label> = segments.iter().map(|segment| segment.label).collect();

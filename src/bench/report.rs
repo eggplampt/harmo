@@ -259,22 +259,22 @@ pub fn print_agreement(sets: &[SetRecord]) {
             "\nexpert agreement: {} (mean offered readings per frame: {:.2})",
             set.name, summary.mean_offered
         );
-        println!("{:<40} {}", "", header(&agreement_features()));
+        println!("{:<46} {}", "", header(&agreement_features()));
         let now = summary.now_consensus_rate.as_deref().unwrap_or_default();
         let gap = summary.gap_to_analysts().unwrap_or_default();
         let rows: [(&str, &[f64]); 7] = [
-            ("analysts agree", &summary.analyst_agreement),
-            ("target: top gives the common reading", &summary.target_consensus_rate),
-            ("gap: analysts less top with one", &gap),
-            ("top matches consensus", &summary.consensus_rate),
-            ("now matches consensus", now),
+            ("experts agree", &summary.analyst_agreement),
+            ("target: a third expert gives their label", &summary.target_consensus_rate),
+            ("gap: points below the experts' agreement", &gap),
+            ("final reading matches where they agree", &summary.consensus_rate),
+            ("reading at the time matches where they agree", now),
             ("disagreements: both readings offered", &summary.disagreement_coverage),
-            ("disagreements: top matches either", &summary.disagreement_top_matches_either),
+            ("disagreements: final reading matches either", &summary.disagreement_top_matches_either),
         ];
         for (name, values) in rows {
-            println!("{name:<40} {}", percentages(values));
+            println!("{name:<46} {}", percentages(values));
         }
-        print_layers("offered by layer, at the moment", summary.layers.as_ref());
+        print_layers("offered by layer, at the time", summary.layers.as_ref());
         print_practice(summary.practice.as_ref());
         print_peer(summary.peer.as_ref());
     }
@@ -287,9 +287,9 @@ fn print_peer(summary: Option<&PeerSummary>) {
         return;
     };
     for (measure, rates) in PEER_MEASURES.iter().zip(&summary.rates) {
-        let title = format!("as a third analyst, {measure}");
+        let title = format!("as a third expert, {measure}");
         println!(
-            "{title:<40} analysts {:.1}  engine with each {:.1} {:.1}  gap {:.1}  either {:.1}  all three {:.1} (if independent {:.1})",
+            "{title:<40} experts {:.1}  engine with each {:.1} {:.1}  gap {:.1}  either {:.1}  all three {:.1} (if independent {:.1})",
             100.0 * rates.analysts,
             100.0 * rates.engine_first,
             100.0 * rates.engine_second,
@@ -300,7 +300,7 @@ fn print_peer(summary: Option<&PeerSummary>) {
         );
     }
     println!(
-        "{:<40} engine {:.1}  analysts {:.1}  shared with the other analyst {:.1}  beyond the analysts' rates {:.1}",
+        "{:<40} engine {:.1}  experts {:.1}  shared with the other expert {:.1}  beyond the experts' rates {:.1}",
         "departures under full eq",
         100.0 * summary.engine_departures(),
         100.0 * summary.analyst_departures(),
@@ -320,7 +320,7 @@ fn print_practice(summary: Option<&PracticeSummary>) {
         .iter()
         .map(|(name, frames)| format!("{name} {frames} ({:.1}%)", 100.0 * summary.share(name)))
         .collect();
-    let title = format!("analysts differ in {} frames, explained by", summary.disagreements);
+    let title = format!("experts differ in {} frames, explained by", summary.disagreements);
     println!("{title:<40} {}", explained.join("  "));
 }
 
@@ -344,7 +344,7 @@ fn print_layers(title: &str, summary: Option<&LayerSummary>) {
 /// and how often the key and chord change per bar.
 pub fn print_listener(sets: &[SetRecord]) {
     println!(
-        "\n{:<28} {:>9} {:>9}   changes per bar: key expert/now/top/settled, chord expert/now/top",
+        "\n{:<28} {:>9} {:>9}   changes per bar: key expert/at the time/final/settled, chord expert/at the time/final",
         "revision window (quarters)", "median", "90%"
     );
     for set in sets {

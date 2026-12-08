@@ -31,7 +31,7 @@ export function heldInspector(context: InspectorContext, moment: number, index: 
     el("h2", "", readingInKey(held.reading)),
     el("p", "insp-place", context.place({ time: held.start, measure: "" })),
     chordLine(held.reading),
-    el("p", "insp-status", `Held at the time, revised later. The listener heard this ${lasted}.`),
+    el("p", "insp-status", `Heard at the time, revised later. The listener heard this ${lasted}.`),
     section("What replaced it", [
       el(
         "p",

@@ -6,23 +6,23 @@ import { detailSentence, detailWords } from "./detailWords";
 type Segmentation = Detail["segmentation"];
 
 const ROLES: Record<Segmentation, string> = {
-  finer: "a shorter V (G) within the top reading's I (G) (passing: bass D between C and E)",
-  coarser: "I (G) over a longer span that takes in the top reading's V (G)",
-  other: "IV (G), with its boundaries placed apart from the top reading's ii (G)",
+  finer: "a shorter V (G) within the strongest reading's I (G) (passing: bass D between C and E)",
+  coarser: "I (G) over a longer span that takes in the strongest reading's V (G)",
+  other: "IV (G), with its boundaries placed apart from the strongest reading's ii (G)",
 };
 
 const SENTENCES: [Segmentation, string][] = [
   [
     "finer",
-    "This reading hears a shorter chord within the strongest reading's chord: a shorter V (G) within the top reading's I (G) (passing: bass D between C and E).",
+    "This reading hears a shorter chord within the strongest reading's chord: a shorter V (G) within the strongest reading's I (G) (passing: bass D between C and E).",
   ],
   [
     "coarser",
-    "This reading hears one longer chord that takes in the strongest reading's chord: I (G) over a longer span that takes in the top reading's V (G).",
+    "This reading hears one longer chord that takes in the strongest reading's chord: I (G) over a longer span that takes in the strongest reading's V (G).",
   ],
   [
     "other",
-    "This reading places the chord changes differently from the strongest reading: IV (G), with its boundaries placed apart from the top reading's ii (G).",
+    "This reading places the chord changes differently from the strongest reading: IV (G), with its boundaries placed apart from the strongest reading's ii (G).",
   ],
 ];
 

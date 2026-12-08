@@ -27,7 +27,7 @@ const GROUP_NAMES: [(&str, &str); 7] = [
 
 const INTRODUCTION: &str = "## Overview
 
-harmo analyses the harmony of a piece of music. For each chord in a score, it names the key the music is in and the chord's Roman numeral in that key, as a music theorist does in a written analysis. It reads the score once from beginning to end, as a listener hears it, and where more than one reading fits, it offers the others beside its main one.
+harmo analyses the harmony of a piece of music. For each chord in a score, it names the key the music is in and the chord's Roman numeral in that key, as a music theorist does in a written analysis. It reads the score once from beginning to end, as a listener hears it, and where more than one reading fits, it offers the others beside the one it prefers.
 
 To measure how well it does, its labels are compared with experts' analyses at every thirty-second note of each score, so each figure is a share of the music's duration. A label counts as right only when both its key and its Roman numeral match the expert's.
 ";
@@ -46,7 +46,7 @@ pub fn render_overview(record: &ResultsRecord) -> String {
 
 fn one_expert(sets: &[SetRecord], test: &SetRecord, tune: &SetRecord) -> String {
     format!(
-        "- **Against one expert:** the engine's main reading is right for {}% of the music in the {} test pieces. These are the pieces on which AugmentedNet, a neural network trained for the same task (Nápoles López, Gotham and Fujinaga 2021), reports its figures. {} On the other {} pieces, the `tune` set on which the engine is developed, it is right for {}%. Some of the remaining labels differ from the expert's only in how the same reading is written, and counting those as right too raises the two figures to {}% and {}%.",
+        "- **Against one expert:** the engine's final reading, its answer once it has heard the whole piece, is right for {}% of the music in the {} test pieces. These are the pieces on which AugmentedNet, a neural network trained for the same task (Nápoles López, Gotham and Fujinaga 2021), reports its figures. {} On the other {} pieces, the `tune` set on which the engine is developed, it is right for {}%. Some of the remaining labels differ from the expert's only in how the same reading is written, and counting those as right too raises the two figures to {}% and {}%.",
         rate(test, FULL),
         test.pieces,
         beside_augmentednet(sets),
@@ -82,7 +82,7 @@ fn two_experts(agreement: &SetRecord) -> Option<String> {
         format!(", {} points below the experts' agreement with each other", percent(g[FULL]))
     });
     Some(format!(
-        "- **Against two experts:** experts do not always agree with each other. On the {} pieces that two experts have analysed, the two give the same label for {}% of the music. Where they agree, the engine's main reading gives their common reading {}% of the time. If each expert gave the reading most experts give at a rate *p*, two experts would agree at about *p*², so another expert would give it about {}% of the time; that is an expert's rate, not a ceiling. Scored against one of the two, as in the other tables, the engine is right for {}% of the music in these pieces{gap}.",
+        "- **Against two experts:** experts do not always agree with each other. On the {} pieces that two experts have analysed, the two give the same label for {}% of the music. Where they agree, the engine's final reading gives the same label {}% of the time. If each expert independently gave the reading that most experts would give at some rate *p*, two experts would agree at about *p*², so a third expert would give the label the two agree on about {}% of the time. That is the rate expected of another expert, not a ceiling. Scored against one of the two, as in the other tables, the engine is right for {}% of the music in these pieces{gap}.",
         agreement.pieces,
         percent(summary.analyst_agreement[FULL]),
         percent(summary.consensus_rate[FULL]),

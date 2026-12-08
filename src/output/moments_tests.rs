@@ -17,7 +17,7 @@ fn cadence_moments() -> (Vec<Slice>, Analysis, Vec<MomentOutput>) {
 }
 
 /// The slices, analysis and moments of A minor, C, D7, G, in which the listener first hears
-/// a chord in a key that the top reading gives up.
+/// a chord in a key that the final reading gives up.
 fn revised_moments() -> (Vec<Slice>, Analysis, Vec<MomentOutput>) {
     let a_minor = [("A", 45), ("C", 64), ("E", 69)];
     let c = [("C", 48), ("E", 64), ("G", 67)];
@@ -35,7 +35,7 @@ fn moments_of(slices: Vec<Slice>) -> (Vec<Slice>, Analysis, Vec<MomentOutput>) {
     (slices, analysis, moments)
 }
 
-/// For each listed segment, whether the top reading keeps it and whether it has a trace.
+/// For each listed segment, whether the final reading keeps it and whether it has a trace.
 fn kept_and_traced(analysis: &Analysis, slices: &[Slice], moments: &[MomentOutput]) -> Vec<(bool, bool)> {
     let top = held_segments(&best_segments(analysis, slices));
     let is_kept = |held: &HeldSegmentOutput| {

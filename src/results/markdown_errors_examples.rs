@@ -11,7 +11,7 @@ const EXAMPLE_HEADER: [&str; 6] = ["kind", "piece", "measure", "quarter notes", 
 
 pub fn render_spans(set: &SetDiagnosis) -> String {
     format!(
-        "Each row is a run of consecutive wrong frames of one kind where the analysts agree, with the measure where it starts and its length in quarter notes.\n\n{}",
+        "Each row is a run of consecutive wrong frames of one kind where the experts agree, with the measure where it starts and its length in quarter notes.\n\n{}",
         spans_table(set)
     )
 }
@@ -28,7 +28,7 @@ fn spans_table(set: &SetDiagnosis) -> String {
 
 pub fn render_examples(set: &SetDiagnosis) -> String {
     format!(
-        "The longest spans of each of the largest error kinds and disagreement classes. For a disagreement, the expert column gives both analysts' labels.\n\n{}",
+        "The longest spans of each of the largest error kinds and disagreement classes. For a disagreement, the expert column gives both experts' labels.\n\n{}",
         examples_table(set)
     )
 }

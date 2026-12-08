@@ -96,7 +96,7 @@ export interface RankStep {
   left_beam?: LeftBeam;
 }
 
-/** How a reading held at another level of detail relates to the top reading's chord. */
+/** How a reading held at another level of detail relates to the chord of the reading that was strongest at the time. */
 export interface Detail {
   segmentation: "finer" | "coarser" | "other";
   role: string;
@@ -137,7 +137,7 @@ export interface PrunedAlternative {
   rank_history: RankStep[];
 }
 
-/** A span of the top reading: one chord in one key. */
+/** A span of the final reading: one chord in one key. */
 export interface Segment {
   start: number;
   end: number;

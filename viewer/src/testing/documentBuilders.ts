@@ -23,7 +23,7 @@ export function offer(
   return { reading: reading(key, figure), score_gap: gap, trace: [], rank_history: [], ...extra };
 }
 
-/** Builds a span of the top reading that offers its own reading and any others given. */
+/** Builds a span of the final reading that offers its own reading and any others given. */
 export function segment(
   start: number,
   end: number,

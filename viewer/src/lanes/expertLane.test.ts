@@ -34,12 +34,12 @@ function expert(extra: Partial<ExpertDocument> = {}): ExpertDocument {
 const rowLabels = (document_: ExpertDocument, row: number) =>
   expertLanes(document_, document)[0]!.rows[row]!.map((box) => box.label);
 
-test("there is one expert lane per analyst", () => {
+test("there is one lane per expert", () => {
   const second = { name: "BCMH", labels: [], differences: [] };
   const two = expert({ analysts: [...expert().analysts, second] });
   expect(expertLanes(two, document).map((lane) => lane.note?.split(" · ")[0])).toEqual([
     "main analysis",
-    "analyst BCMH",
+    "expert BCMH",
   ]);
 });
 
@@ -75,7 +75,7 @@ test("a difference in key says so where there is room", () => {
   expect(box.longLabel).toBe("≠ key");
 });
 
-test("the expert's cadences take the first row of the main analyst's lane", () => {
+test("the expert's cadences take the first row of the main expert's lane", () => {
   const labeled = expert({ cadences: { are_phrase_endings: false, labels: [cadence()] } });
   expect(rowLabels(labeled, 0)).toEqual(["PAC"]);
 });

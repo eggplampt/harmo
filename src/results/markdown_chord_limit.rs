@@ -12,26 +12,26 @@ const SETS: [&str; 3] = ["anet-test", "tune", "agreement-tune"];
 
 const HEADER: [&str; 11] = [
     "set",
-    "limit",
+    "limit on chord hypotheses",
     "full",
     "full eq",
     "key",
     "chord",
-    "key offered",
-    "chord offered",
-    "full offered",
-    "chord hypotheses",
-    "search",
+    "key: both offered",
+    "chord: both offered",
+    "full: both offered",
+    "chord hypotheses kept",
+    "search CPU seconds",
 ];
 
 /// The positions in `FEATURES` of full, full eq, key and chord.
 const TOP_READING_FEATURES: [usize; 4] = [5, 11, 0, 6];
 
 const INTRODUCTION: &str = "After each slice the beam keeps at most the number of chord hypotheses given under **About this run**, ranked by the best hypothesis that reads each one. A chord hypothesis below that rank is dropped with every hypothesis that reads it, even when the beam has room for them. `harmo results` always evaluates the sets a second time with no such limit (`--chord-hypotheses 0`) to write this table. In each pair of rows, the row with no limit shows the readings that the limit costs, and the search column shows the time that it saves. The limit also leaves the beam's room to readings of the chord hypotheses it keeps, often the same chords in other keys, so removing it can lower the key figures.
-- **Full, full eq, key, chord:** the engine's top reading, as in the accuracy tables.
-- **Key offered, chord offered:** keys and chords offered one layer at a time, as in the agreement section: the share of frames where the two analysts disagree on which both their readings are offered, with the mean number offered per frame in brackets. **Full offered** is the same for whole readings offered from the beam.
-- **Chord hypotheses:** the mean number of chord hypotheses kept after each slice.
-- **Search:** the search's CPU seconds, summed over the set's pieces.
+- **Full, full eq, key, chord:** the engine's final reading, as in the accuracy tables.
+- **Key: both offered, chord: both offered:** keys and chords offered one layer at a time, as in the agreement section: the share of frames where the two experts disagree on which both their readings are offered, with the mean number offered per frame in brackets. **Full: both offered** is the same for whole readings offered from the beam.
+- **Chord hypotheses kept:** the mean number of chord hypotheses kept after each slice.
+- **Search CPU seconds:** the search's CPU seconds, summed over the set's pieces.
 ";
 
 pub fn render_chord_limit(record: &ResultsRecord) -> String {

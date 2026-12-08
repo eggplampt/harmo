@@ -9,9 +9,9 @@ use super::report::SetRecord;
 pub fn print_key_status(sets: &[SetRecord]) {
     let margins: Vec<String> = KEY_STATUS_MARGINS.iter().map(|m| m.to_string()).collect();
     println!(
-        "\n{:<28} {:>8}  open at {}, key right open/settled, open where analysts' keys \
+        "\n{:<28} {:>8}  open at {}, key right open/settled, open where experts' keys \
          differ/tonicization/same chord/agree",
-        "key status at the moment (%)",
+        "key status at the time (%)",
         "frames",
         margins.join("/")
     );

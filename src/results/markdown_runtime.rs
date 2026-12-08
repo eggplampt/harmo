@@ -4,7 +4,7 @@ use super::markdown_table::{percent, table};
 use super::set_names::row_name;
 use super::set_runtime::SetRuntime;
 
-const HEADER: [&str; 6] = ["set", "pieces", "search", "chord layer", "key layer", "shared"];
+const HEADER: [&str; 6] = ["set", "pieces", "search CPU seconds", "chord layer", "key layer", "shared"];
 
 const INTRODUCTION: &str = "The CPU seconds that the search took, summed over a set's pieces, with each part's share of the search in brackets. The pieces are analyzed in parallel, so the sum is larger than the wall time given under **About this run**. Offering readings and scoring them against the experts are not included. The search's work at each slice is divided into three parts:
 - **Chord layer:** proposing chords and scoring them with the chord slice rules; for each chord hypothesis in the beam, scoring the end of its last segment and the change to each proposed chord (the chord close, rival and transition rules); and extending and opening chord hypotheses.

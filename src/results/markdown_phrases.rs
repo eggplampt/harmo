@@ -17,17 +17,17 @@ const DEFINITIONS: &str = "The reader's judgments are the `phrase.*` rules that 
 - **Fermatas:** a fermata favors an ending on the chord under it.
 - The last note of a piece always ends a phrase.
 
-The reader finds the best division into phrases left to right. The **reading held at the moment** keeps an ending when, two quarter notes after it, the best division heard so far ends a phrase there; the **top reading** is the best division of the whole piece, from the cadences of the top reading.
+The reader finds the best division into phrases left to right. **At the time**, an ending is kept when, two quarter notes after it, the best division heard so far ends a phrase there; the **final reading** is the best division of the whole piece, from the cadences of the final reading.
 
-The labels are the fermatas of Bach's chorales, the phrase marks of TAVERN's first analyst, and the phrase endings that DCML's annotators mark in the Mozart sonatas (MPS) and in 15 BPS first movements. Since the chorale labels are their fermatas, the reader without fermatas is the fair measure there.
+The labels are the fermatas of Bach's chorales, the phrase marks of TAVERN's first expert, and the phrase endings that DCML's annotators mark in the Mozart sonatas (MPS) and in 15 BPS first movements. Since the chorale labels are their fermatas, the reader without fermatas is the fair measure there.
 ";
 
 /// Renders the subsection from the corpus groups of the phrase summary.
 pub fn render_phrases(groups: &[PhraseGroup]) -> String {
     let note = format!(
-        "A placed ending matches a labeled one within {CADENCE_TOLERANCE} quarter note, paired one to one, the closest first. **Precision** is the share of placed endings that match a label and **recall** the share of labels matched; higher is better for both. **F1** is their harmonic mean, which is high only when both are. The table compares the reader, with and without fermatas, with a baseline that takes every detected cadence's arrival as a phrase ending, in the readings held at the moment:\n"
+        "A placed ending matches a labeled one within {CADENCE_TOLERANCE} quarter note, paired one to one, the closest first. **Precision** is the share of placed endings that match a label and **recall** the share of labels matched; higher is better for both. **F1** is their harmonic mean, which is high only when both are. The table compares the reader, with and without fermatas, with a baseline that takes every detected cadence's arrival as a phrase ending, in the readings at the time:\n"
     );
-    let ablation_note = "Each row adds a kind of evidence to the reader, beginning from the detected cadences alone (with the last note of the piece); figures are for the reading held at the moment, then the top reading.\n";
+    let ablation_note = "Each row adds a kind of evidence to the reader, beginning from the detected cadences alone (with the last note of the piece); figures are for the readings at the time, then for the final reading.\n";
     let body = format!(
         "{INTRODUCTION}\n{}\n{note}\n{}\n{}",
         details("How the reader works and where the labels come from", DEFINITIONS),
@@ -67,12 +67,12 @@ fn ablation_table(groups: &[PhraseGroup]) -> String {
         "corpus",
         "evidence",
         "labels",
-        "placed",
-        "precision",
-        "recall",
-        "placed, top",
-        "precision, top",
-        "recall, top",
+        "placed, at the time",
+        "precision, at the time",
+        "recall, at the time",
+        "placed, final reading",
+        "precision, final reading",
+        "recall, final reading",
     ];
     let row = |group: &PhraseGroup, index: usize, name: &str| {
         let corpus =

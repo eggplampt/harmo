@@ -16,7 +16,7 @@ import { rulesSection } from "./rulesSection";
 import { offeredSection } from "./offeredSection";
 import { tonicizationSection } from "./tonicizationInspector";
 
-/** Builds the inspector for a Roman-numeral reading of a span: the top reading's, or another one offered for the span. */
+/** Builds the inspector for a Roman-numeral reading of a span: the final reading's, or another one offered for the span. */
 export function numeralInspector(
   context: InspectorContext,
   span: number,

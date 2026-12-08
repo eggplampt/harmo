@@ -1,5 +1,5 @@
 //! Renders the measures of the engine as a listener: how soon it offers readings,
-//! how often its readings change, how often the key it holds is open between rival keys, how well its scores predict the analyst's reading,
+//! how often its readings change, how often its key at the time is open between rival keys, how well its scores predict the analyst's reading,
 //! how far back the search could still change its mind, and which spans it marks as open.
 
 use super::markdown_blocks::{details, named, subsection};
@@ -20,22 +20,22 @@ const INTRODUCTION: &str = "## The engine as a listener
 The engine is meant to model a listener who hears a piece once, from beginning to end. These figures describe it in that role: how soon it offers the expert's reading, how often it changes its mind, how sure it is of the key, how well its scores predict the expert's reading, and how long its reading stays open to revision. [Listener measures](docs/measures.md#listener-measures) in docs/measures.md defines them.
 ";
 
-const STABILITY_SUMMARY: &str = "This table gives how often the key and the chord change, per bar, in the main expert's labels, in the readings held at the moment and in the top reading. The engine's rates are best when close to the expert's. A rate in the readings held at the moment well above the expert's means that the engine changes its mind as it listens.
+const STABILITY_SUMMARY: &str = "This table gives how often the key and the chord change, per bar, in the main expert's labels, in the engine's readings at the time and in its final reading. The engine's rates are best when close to the expert's. A rate at the time well above the expert's means that the engine changes its mind as it listens.
 ";
 
-const STABILITY_DEFINITIONS: &str = "The chord is the root, quality and inversion, whatever the key. The readings held at the moment take the key of the best hypothesis and the chord of the best chord hypothesis. Only frames that the main analyst labels count, and a change is counted between two consecutive such frames that both have a reading and differ. A bar is a measure of the score. **Key: settled** counts the changes of the key held at the moment only between the frames where that key is settled, as defined in the next subsection, and passes over the frames where it is open: a key held that moves from C through frames open between C and G to a settled G changes once, and one that returns to a settled C does not change.
+const STABILITY_DEFINITIONS: &str = "The chord is the root, quality and inversion, whatever the key. The readings at the time take the key of the best hypothesis and the chord of the best chord hypothesis. Only frames that the main expert labels count, and a change is counted between two consecutive such frames that both have a reading and differ. A bar is a measure of the score. **Key: at the time, settled only** counts the changes of the key at the time only between the frames where that key is settled, as defined in the next subsection, and passes over the frames where it is open: a key at the time that moves from C through frames open between C and G to a settled G changes once, and one that returns to a settled C does not change.
 ";
 
-const NOW_KEY_SUMMARY: &str = "This table divides the changes of the key held at the moment, per bar, by how they arise: whether the engine's best hypothesis moves to a new key itself as the music goes on, or another hypothesis takes the lead, which revises what the engine heard. Changes that are soon undone are counted separately; fewer of them are better.
+const NOW_KEY_SUMMARY: &str = "This table divides the changes of the key at the time, per bar, by how they arise: whether the engine's best hypothesis moves to a new key itself as the music goes on, or another hypothesis becomes the best, which revises what the engine heard. Changes that are soon undone are counted separately; fewer of them are better.
 ";
 
-const NOW_KEY_DEFINITIONS: &str = "In a change **within one hypothesis**, the best hypothesis behind the later moment reads the moment before in the old key, so it changes key there itself. In a **change of best hypothesis**, it already reads the moment before in the new key: a different hypothesis has taken the lead, and the key held changes because the engine has revised what it heard. A change is **undone** when the key held returns to the key it left within four quarter notes, with no frame between them left without a key; the change away, any changes before the return and the return itself all count.
+const NOW_KEY_DEFINITIONS: &str = "In a change **within one hypothesis**, the best hypothesis behind the later moment reads the moment before in the old key, so it changes key there itself. In a **change of best hypothesis**, it already reads the moment before in the new key: a different hypothesis has become the best, and the key at the time changes because the engine has revised what it heard. A change is **undone** when the key at the time returns to the key it left within four quarter notes, with no frame between them left without a key; the change away, any changes before the return and the return itself all count.
 ";
 
-const WINDOW_SUMMARY: &str = "This table gives how far before the end of each piece the engine still holds competing accounts of what it heard, in quarter notes. Over that stretch, the end of the piece decides between them, so it shows how far back music heard later can still revise the engine's reading. The figures are quantiles over the pieces of each set.
+const WINDOW_SUMMARY: &str = "This table gives how far before the end of each piece the engine still keeps competing accounts of what it heard, in quarter notes. Over that stretch, the end of the piece decides between them, so it shows how far back music heard later can still revise the engine's reading. The figures are quantiles over the pieces of each set.
 ";
 
-const WINDOW_DEFINITIONS: &str = "Each hypothesis extends one hypothesis of the slice before. Following every hypothesis left at the end of the piece back slice by slice until they meet in one hypothesis gives their latest common ancestor. Every slice after it is still held by two or more of those hypotheses, which may read it differently: for that stretch the engine has not settled on one account of what it heard. The **revision window** is the time from the start of the first such slice to the end of the piece, in quarter notes. It is 0 when one hypothesis is left at the end, and the length of the piece when the hypotheses have no common ancestor. The quantiles are taken over the pieces of each set.
+const WINDOW_DEFINITIONS: &str = "Each hypothesis extends one hypothesis of the slice before. Following every hypothesis left at the end of the piece back slice by slice until they meet in one hypothesis gives their latest common ancestor. Every slice after it is still part of two or more of those hypotheses, which may read it differently: for that stretch the engine has not settled on one account of what it heard. The **revision window** is the time from the start of the first such slice to the end of the piece, in quarter notes. It is 0 when one hypothesis is left at the end, and the length of the piece when the hypotheses have no common ancestor. The quantiles are taken over the pieces of each set.
 ";
 
 /// Renders the section; `margins` are the offer margins of the joint list, the keys and the chords.
@@ -63,7 +63,8 @@ fn stability_body(sets: &[&SetRecord]) -> String {
 }
 
 fn now_key_table(sets: &[&SetRecord]) -> String {
-    let header = ["set", "key: now", "within one hypothesis", "change of best hypothesis", "undone"];
+    let header =
+        ["set", "key changes at the time", "within one hypothesis", "change of best hypothesis", "undone"];
     let row = |set: &&SetRecord| {
         let cells = set.stability.as_ref().map_or(vec![], now_key_cells);
         std::iter::once(row_name(&set.name)).chain(cells).collect()
@@ -114,13 +115,13 @@ fn stability_table(sets: &[&SetRecord]) -> String {
     let header = [
         "set",
         "bars",
-        "key: analyst",
-        "key: now",
-        "key: top",
-        "key: settled",
-        "chord: analyst",
-        "chord: now",
-        "chord: top",
+        "key: expert",
+        "key: at the time",
+        "key: final reading",
+        "key: at the time, settled only",
+        "chord: expert",
+        "chord: at the time",
+        "chord: final reading",
     ];
     let row = |set: &&SetRecord| {
         let cells = set.stability.as_ref().map_or(vec![], stability_cells);

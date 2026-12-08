@@ -18,7 +18,9 @@ export function rankSection(
   if (history.length === 0) return null;
   const timeOf = slices && ((slice: number) => slices[slice]?.start ?? slices.at(-1)!.end);
   const chart = rankChart(history, PLOT, timeOf);
-  const outcome = chart.dropped ? droppedWords(chart.dropped) : "Still held when the piece ends.";
+  const outcome = chart.dropped
+    ? droppedWords(chart.dropped)
+    : "Still kept in mind when the piece ends.";
   const note = `Its place among the readings the listener kept in mind, from m. ${startMeasure} on; 1 is the strongest reading.${slices ? " The line marks the playhead." : ""}`;
   return section(
     "How its rank moved",
