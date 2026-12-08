@@ -1,13 +1,11 @@
 //! Bootstrap intervals for the stability check: the change in settled key changes per bar
 //! and in the share of frames whose key is open, beside the change in key now.
 
-use super::bootstrap::{Interval, RESAMPLES, bootstrap_statistic};
+use super::bootstrap::{Interval, RESAMPLES, SEED, bootstrap_statistic};
 use super::report::{RunRecord, SetRecord};
 use super::runner::PieceResult;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-
-const SEED: u64 = 4;
 
 /// The index of "key now" in `FEATURES`.
 const KEY_NOW: usize = 9;

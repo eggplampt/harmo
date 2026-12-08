@@ -6,7 +6,8 @@ use super::runner::PieceResult;
 use std::collections::HashMap;
 
 pub const RESAMPLES: usize = 1000;
-const SEED: u64 = 1;
+/// The seed of the accuracy intervals, shared by the stability intervals so that both give key now alike.
+pub const SEED: u64 = 1;
 
 /// The frame-weighted features that get an interval, as indices into `FEATURES`:
 /// rn, key, chord, offered, key now, full now, full eq and full eq now.
