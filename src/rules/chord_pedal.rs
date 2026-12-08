@@ -75,7 +75,14 @@ mod tests {
     const TEST: PedalTest = PedalTest { discount: 1.0, from_chord_tone: true, root_test: true };
 
     fn note(name: &str, midi: i32) -> SliceNote {
-        SliceNote { tpc: tpc_from_name(name).unwrap(), midi, attacked: true, part: 0, onset_level: 0 }
+        SliceNote {
+            tpc: tpc_from_name(name).unwrap(),
+            midi,
+            attacked: true,
+            part: 0,
+            melody: false,
+            onset_level: 0,
+        }
     }
 
     /// A dominant seventh on F (A, E-flat, F) over a held B-flat.

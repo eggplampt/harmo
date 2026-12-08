@@ -245,6 +245,70 @@ With the fermata form, the F1 of the chorales' cadences of any type goes from 57
 
 **Status.** The fermata form is recommended for merging in round 28. sub, b4 and b4c are rejected.
 
+## Melodic closure read from the melody
+
+The fifth proposal was measured in round 29 on the branch `r29-melodic-closure`. `cadence.melodic_closure` tells a PAC from an IAC by the highest note sounding at the arrival. Where the melody rests on the tonic's downbeat and enters a moment later, the highest note is an accompaniment note, and an arrival whose melody closes on the tonic degree is heard as an IAC (S15).
+
+**What the sources say.** Kostka, Payne and Almén (2023, p. 145) define the PAC by "1̂ in the melody over the I chord", and Caplin (2024, p. 13) by "the tonic scale degree in the upper voice". Caplin also reads the melody apart from the notes above it: in Op. 31 No. 1/ii (p. 92) he hears "the actual melodic line moving to A♭, in an inner part, to effect a normal PAC", with the notes "lying above this melodic closure" as accompanimental voices. Melodic closure may come "somewhat after the final cadential harmony appears" (p. 31), which the rule already allows within what the listener hears ahead.
+
+**The melody.** The detector now reads the melody as the phrase reader does: the first voice of the first part, as the MusicXML numbers its voices (a chorale's soprano, a pianist's right hand, a quartet's first violin). Each sounding note of a slice records whether it belongs to that voice.
+
+**What was at stake.** `probe-cadences --set tune` on the final reading, before the change:
+- **MPS:** 13 of 464 labeled PACs are heard as IACs, and 2 of 62 labeled IACs as PACs; there are 118 false IACs and 79 false PACs. Of the 118 false IACs, 16 lie within a quarter note of another label (10 of them HCs) and 88 more than eight quarter notes from any label.
+- **BPS:** 4 of 108 labeled PACs heard as IACs, 1 of 65 IACs as a PAC; 23 false IACs and 17 false PACs.
+- **Chorales and TAVERN** have untyped phrase-ending labels, so the type of a cadence there changes only false detections of each type, not any-type or phrase-ending figures.
+
+Of the 13 MPS PACs heard as IACs, the melody voice shows:
+- **6 where the melody rests** on the tonic's onset and enters on 1̂ within half a beat (K. 280/iii mm. 72 and 184, K. 283/i mm. 38 and 106, K. 333/i mm. 46 and 143). These are the places the target names.
+- **6 where the melody is a broken chord** (K. 280/i mm. 12 and 94; K. 533/i mm. 95, 97, 233, 235): the right hand alone plays an arpeggio whose first note is 3̂ or 5̂ and whose upper line moves to 1̂. This is a compound melody, which neither the highest note nor the melody voice's first note reads.
+- **1 where the melody arrives on 3̂** and arpeggiates up to 1̂ (K. 330/iii m. 54).
+The 4 BPS places are a held 3̂ (Op. 10 No. 1/i m. 214) and three in Op. 49 No. 2/i where the melody arrives on 5̂ and runs down the scale to 1̂ two beats later; none has the melody resting.
+
+**Forms.** Two forms were fixed before any bench:
+- **M1:** the melody voice decides throughout. Its first pitch over the arrival, held or attacked, or its first entry within what the listener hears ahead where it rests, is read as the highest note was. Where the melody voice sounds nothing in that span, the highest note decides as before.
+- **M2:** the highest note decides as before, except where the melody voice rests at the arrival's onset and enters within what the listener hears ahead; then the melody decides.
+
+The probe with each form against the probe without it, on the final reading:
+
+| Form | Labels gained | Labels lost | Other changes |
+| --- | --- | --- | --- |
+| M1 | MPS: 6 PACs from IAC, 1 PAC from none (K. 331/ii m. 98) | MPS: 1 PAC to IAC (K. 309/ii m. 75), 1 IAC to PAC (K. 533/iii m. 139), 1 PAC to none (K. 331/ii m. 99); 1 IAC heard as a PAC is now missed (K. 331/ii m. 97) | MPS: 15 false PACs become false IACs; 2 labeled HCs heard as PACs are heard as IACs. TAVERN: 4 phrase endings and about 20 false detections change type, in both directions |
+| M2 | MPS: 6 PACs from IAC | MPS: 1 PAC to IAC (K. 309/ii m. 75) | MPS: the same 15 false PACs and 2 HCs as M1. TAVERN: 4 phrase endings and 14 false detections change type, 10 of these from PAC to IAC |
+
+BPS and the chorales change in neither form: in a chorale the soprano is the melody voice and almost always the highest note, and no BPS arrival at stake has a resting melody.
+
+**Results.** Changes in F1 on `tune` against `runs/round29/base.json`, with 95% intervals; the runs are in `runs/round29/melodic-closure/`. Every figure not listed changes by 0.000, and every harmonic figure is unchanged.
+
+| Figure | M1 | M2 |
+| --- | --- | --- |
+| MPS PAC, final reading | +2.179 [+0.948, +3.548] | **+2.092 [+0.861, +3.358]** |
+| MPS PAC, at the time | +2.309 [+1.094, +3.616] | **+2.130 [+0.913, +3.427]** |
+| MPS IAC, final reading | −1.820 [−3.723, −0.237] | −1.085 [−2.296, +0.094] |
+| MPS IAC, at the time | −1.174 [−3.137, +1.087] | −1.000 [−2.148, +0.114] |
+| MPS any type, final reading | −0.072 [−0.234, +0.000] | 0.000 |
+| MPS phrase endings, final reading | −0.071 [−0.234, +0.000] | 0.000 |
+| TAVERN any type, at the time | +0.025 [+0.000, +0.076] | +0.025 [+0.000, +0.076] |
+| TAVERN phrase endings, at the time | +0.021 [+0.000, +0.065] | +0.021 [+0.000, +0.065] |
+
+BPS and the chorales: 0.000 in every figure for both forms.
+
+**Where the gain comes from.** In M2 the PAC recall gain is the 6 labels (+1.078 points, interval [−0.209, +2.748]); the larger share of the F1 gain is precision (+3.434 [+1.656, +5.221]), from the 15 false PACs and the 2 PACs on labeled HCs that are now heard as IACs. Counted from the probe, the 6 labels alone would raise MPS PAC F1 by about 0.7 points and the false PACs that change type by about 1.4. Both come from the same reading: an arrival where the melody rests, typed by the note the melody enters on. They are different kinds of error in `probe-cadences` (a PAC heard as an IAC; a false PAC), so on the letter of the mechanism check most of the gain lies outside the targeted kind. The false PACs were not fixed by the change, only retyped, and each now counts against IAC precision instead, which is why MPS IAC F1 falls.
+
+**What the IACs show.** The melody reading does not explain the low IAC precision. Of the 118 false MPS IACs, 88 lie more than eight quarter notes from any label, and neither form removes any of them; M2 adds 15. The screenshots of the retyped false PACs show the same thing as the survey's grouping errors: at K. 279/iii m. 91 the bass sounds the tonic alone after a dominant that the expert labels a half cadence, and the right hand enters forte on the next eighth with a new phrase. The melody enters on 5̂, so M2 hears an IAC where the base heard a PAC, but neither is a cadence. A melody that rests at the tonic and then begins a new figure may be evidence that the tonic begins something, which is a question for the grouping rules, not for `cadence.melodic_closure`.
+
+**The viewer.** Screenshots before the change are in `runs/round29/melodic-closure/shots-before/` (A01–A17, the PACs heard as IACs in MPS and BPS; B01–B24, the places whose type the forms change), and after it, for six places, in `shots-after/`.
+- **The six gains are right.** At K. 283/i m. 38 (A05) the right hand's descending run ends on the downbeat of m. 37, rests for an eighth at m. 38 and enters piano on D5 over the left hand's D and F♯; the melody a listener follows is that right hand, and its closure is on 1̂. K. 280/iii mm. 72 and 184 and K. 333/i mm. 46 and 143 are the same: an eighth or sixteenth rest, then the tonic.
+- **The one loss is notation.** At K. 309/ii m. 75 (B24) the right hand's turn G–F–G resolves to F4 on the downbeat in a second voice of the right hand, and the first voice enters a sixteenth later with a chromatic descent from C5. The listener hears the melody close on F; the first voice of the part does not carry it at that moment.
+- **The unrepaired places are not rests.** Six of the remaining seven MPS places are broken-chord melodies (K. 280/i, K. 533/i), whose upper line reaches 1̂ while the first note of the figure is 3̂ or 5̂, and the BPS places reach 1̂ by a descending scale after arriving on 5̂ or holding 3̂. Neither form addresses them.
+
+**Verdicts by the cadence checks** of [measures.md](../measures.md#keeping-a-change):
+- **Accuracy:** MPS PAC F1 rises with an interval excluding zero in both forms, in the final reading and at the time.
+- **No corpus harmed:** in M2 no any-type or phrase-ending F1 changes except TAVERN at the time, which rises. In M1 MPS any type and phrase endings fall by 0.07 with intervals that reach zero, so M1 also passes, but its IAC F1 falls with an interval entirely below zero.
+- **Mechanism:** the probe shows the 6 targeted labels gained and 1 lost, as written down before the bench; the larger part of the F1 gain is retyped false PACs, as described above. This is a judgment for the coordinator: the gain is real and comes from the rule as designed, but not mostly from the error kind named.
+- **Causality:** the melody is read within the same span as before, the arrival's segment up to two quarter notes; `HARMO_PREFIX_SET=tune cargo test --release --test prefix_invariance_test` passes.
+
+**Status.** M2 is recommended, and is the form on the branch. M1 is rejected: it hears more of the broken-chord and notation cases wrongly (K. 533/iii, K. 331/ii) and lowers MPS IAC F1 with an interval below zero, for a PAC gain within M2's interval.
+
 ## Reproducing the survey
 
 ```

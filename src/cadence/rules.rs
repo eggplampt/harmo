@@ -74,9 +74,15 @@ pub const MELODIC_CLOSURE: CadenceRule = CadenceRule {
               tonic degree, and imperfect otherwise. The first pitch of the upper voice over the final \
               harmony decides when it belongs to the tonic triad. When it does not, as with an appoggiatura \
               or suspension in the melody, or when the upper voices arrive as suspensions over the tonic \
-              bass, the pitch on which they resolve within what the listener has heard ahead decides.",
+              bass, the pitch on which they resolve within what the listener has heard ahead decides. \
+              Where the melody rests as the tonic arrives and enters within what the listener has heard \
+              ahead, the notes above it accompany it, and the melody's pitches decide in the same way.",
     citations: &[
         Citation { source: CAPLIN_2024, locator: "p. 56 (the PAC is complete when the soprano reaches 1̂)" },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 92 (the actual melodic line closes on 1̂ in an inner part to make a PAC; the notes lying above this melodic closure are accompanimental voices)",
+        },
         Citation {
             source: CAPLIN_2024,
             locator: "p. 31 (melodic closure frequently occurs somewhat after the final cadential harmony appears, usually as a result of suspension resolutions)",

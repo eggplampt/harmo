@@ -13,6 +13,7 @@ fn slices(spec: &[(f64, &[&str])]) -> Vec<Slice> {
             attacked: true,
             onset_level: 0,
             part: 0,
+            melody: false,
         };
         let notes = names.iter().map(note).collect();
         built.push(Slice {
