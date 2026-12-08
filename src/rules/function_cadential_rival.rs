@@ -63,6 +63,7 @@ mod tests {
             attacked: true,
             onset_level: 0,
             part: 0,
+            melody: false,
         };
         let notes = names.iter().enumerate().map(note).collect();
         Slice {

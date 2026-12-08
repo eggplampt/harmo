@@ -17,6 +17,8 @@ pub struct SliceNote {
     pub onset_level: u8,
     /// The index of the note's part in score order, counted from the top of the score.
     pub part: u16,
+    /// True when the note belongs to the score's melody voice (see `Score::melody_voice`).
+    pub melody: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -84,12 +86,14 @@ fn breakpoints(score: &Score) -> Vec<Offset> {
 
 /// Returns each note as it sounds in the slice it starts, with `attacked` false for tied notes.
 fn annotate_notes(score: &Score) -> Vec<SliceNote> {
+    let melody_voice = score.melody_voice();
     let annotate = |n: &Note| SliceNote {
         tpc: n.tpc,
         midi: n.midi,
         attacked: !n.tied_from_previous,
         onset_level: level_at(&score.measures, n.onset),
         part: n.part,
+        melody: n.part == 0 && Some(n.voice) == melody_voice,
     };
     score.notes.iter().map(annotate).collect()
 }
@@ -132,6 +136,7 @@ mod tests {
             attacked: true,
             onset_level: 0,
             part: 0,
+            melody: false,
         };
         let notes = names.iter().map(note).collect();
         Slice {

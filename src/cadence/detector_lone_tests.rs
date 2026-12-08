@@ -46,6 +46,7 @@ fn slices() -> Vec<Slice> {
         midi,
         attacked: true,
         part: 0,
+        melody: false,
         onset_level: level,
     };
     let slice = |index: usize, level: u8, notes: Vec<SliceNote>| Slice {

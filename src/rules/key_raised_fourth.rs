@@ -126,8 +126,14 @@ mod tests {
 
     /// A one-beat slice starting at `start` that sounds the named pitches.
     fn slice(start: f64, names: &[&str]) -> Slice {
-        let note =
-            |name: &&str| SliceNote { tpc: tpc(name), midi: 60, attacked: true, part: 0, onset_level: 2 };
+        let note = |name: &&str| SliceNote {
+            tpc: tpc(name),
+            midi: 60,
+            attacked: true,
+            part: 0,
+            melody: false,
+            onset_level: 2,
+        };
         let notes = names.iter().map(note).collect();
         Slice { start, duration: 1.0, notes, measure: 0, metric_level: 2, phrase: 0, key_signature: None }
     }

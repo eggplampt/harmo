@@ -32,6 +32,7 @@ fn slices(levels: &[u8], soprano: &str) -> Vec<Slice> {
         midi,
         attacked: true,
         part: 0,
+        melody: false,
         onset_level: level,
     };
     let slice = |(index, level): (usize, &u8)| Slice {

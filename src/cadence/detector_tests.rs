@@ -37,6 +37,7 @@ fn slices(levels: &[u8], soprano: &str) -> Vec<Slice> {
         midi,
         attacked: true,
         part: 0,
+        melody: false,
         onset_level: level,
     };
     let slice = |(index, level): (usize, &u8)| Slice {
@@ -122,6 +123,7 @@ fn with_dominant_sounding(levels: &[u8], notes: &[(&str, i32)]) -> Vec<Slice> {
             midi,
             attacked: true,
             part: 0,
+            melody: false,
             onset_level: levels[1],
         })
         .collect();

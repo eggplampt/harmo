@@ -44,19 +44,29 @@ pub(super) fn is_perfect(slices: &[Slice], arrival: &KeySegment, key: Key) -> bo
     closing_soprano(slices, arrival, key) == Some(key.tonic)
 }
 
-/// Returns the melody's pitch over a tonic arrival: the highest note sounding as the segment begins when it
+/// Returns the melody's pitch over a tonic arrival: the upper voice's first pitch over the segment when it
 /// belongs to the tonic triad, or else, as with an appoggiatura or suspension in the melody, the first
-/// tonic-triad member that the highest note reaches within the segment and the resolution window.
+/// tonic-triad member that the upper voice reaches within the segment and the resolution window. The upper
+/// voice is the highest note sounding, except where the melody voice rests as the segment begins and enters
+/// within that window: the notes above it then accompany it, and the melody is read instead.
 pub(super) fn closing_soprano(slices: &[Slice], arrival: &KeySegment, key: Key) -> Option<Tpc> {
     let onset = arrival.heard.start as usize;
-    let first = soprano(&slices[onset])?;
+    let end = slices[onset].start + arrival.heard.duration.min(HEARD_AHEAD);
+    let window = || slices[onset..].iter().take_while(move |s| s.start < end - 1e-6);
+    let enters_late = melody(&slices[onset]).is_none() && window().any(|s| melody(s).is_some());
+    let voice: fn(&Slice) -> Option<Tpc> = if enters_late { melody } else { soprano };
+    let mut line = window().filter_map(voice);
+    let first = line.next()?;
     let triad = [1, 3, 5].map(|number| key.tpc_of(Degree { number, alteration: 0 }));
     if triad.contains(&first) {
         return Some(first);
     }
-    let end = slices[onset].start + arrival.heard.duration.min(HEARD_AHEAD);
-    let later = slices[onset + 1..].iter().take_while(|s| s.start < end - 1e-6);
-    later.filter_map(soprano).find(|tpc| triad.contains(tpc)).or(Some(first))
+    line.find(|tpc| triad.contains(tpc)).or(Some(first))
+}
+
+/// Returns the spelling of the highest note of the melody voice sounding in the slice.
+fn melody(slice: &Slice) -> Option<Tpc> {
+    slice.notes.iter().filter(|note| note.melody).max_by_key(|note| note.midi).map(|note| note.tpc)
 }
 
 /// Returns whether the segment sounds as a single voice, at most one note at a time, from its onset for as far
@@ -85,3 +95,7 @@ pub(super) fn dominant(key: Key) -> Tpc {
 pub(super) fn submediant(key: Key) -> Tpc {
     key.tpc_of(Degree { number: 6, alteration: 0 })
 }
+
+#[cfg(test)]
+#[path = "chords_tests.rs"]
+mod tests;

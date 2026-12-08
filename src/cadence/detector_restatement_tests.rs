@@ -41,7 +41,7 @@ fn slices(last: [i32; 4]) -> Vec<Slice> {
         2 => 3,
         _ => 2,
     };
-    let note = |midi: i32| SliceNote { tpc: 0, midi, attacked: true, part: 0, onset_level: 2 };
+    let note = |midi: i32| SliceNote { tpc: 0, midi, attacked: true, part: 0, melody: false, onset_level: 2 };
     let slice = |index: usize| {
         let melody = bars[index / 4][index % 4];
         Slice {

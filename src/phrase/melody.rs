@@ -9,14 +9,14 @@ pub struct MelodyNote {
     pub duration: f64,
 }
 
-/// Returns the melody of a score: the first voice of its first part, which in the corpora is the soprano
-/// of a chorale, the right hand's upper voice in piano music and the first violin in a quartet. Where the
+/// Returns the melody of a score, the notes of its melody voice (see `Score::melody_voice`). Where the
 /// voice sounds several notes at once, the melody takes the highest, held for the longest of them.
 pub fn melody_of(score: &Score) -> Vec<MelodyNote> {
-    let in_first_part = || score.notes.iter().filter(|note| note.part == 0);
-    let Some(voice) = in_first_part().map(|note| note.voice).min() else { return vec![] };
-    let mut notes: Vec<(f64, f64, i32)> = in_first_part()
-        .filter(|note| note.voice == voice && !note.tied_from_previous)
+    let Some(voice) = score.melody_voice() else { return vec![] };
+    let mut notes: Vec<(f64, f64, i32)> = score
+        .notes
+        .iter()
+        .filter(|note| note.part == 0 && note.voice == voice && !note.tied_from_previous)
         .map(|note| (note.onset, note.duration, note.midi))
         .collect();
     notes.sort_by(|a, b| a.0.total_cmp(&b.0).then(b.2.cmp(&a.2)));

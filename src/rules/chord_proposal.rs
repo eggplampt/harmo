@@ -93,7 +93,14 @@ mod tests {
     use crate::theory::chord::Quality;
 
     fn note(name: &str, midi: i32, attacked: bool) -> SliceNote {
-        SliceNote { tpc: tpc_from_name(name).unwrap(), midi, attacked, part: 0, onset_level: 0 }
+        SliceNote {
+            tpc: tpc_from_name(name).unwrap(),
+            midi,
+            attacked,
+            part: 0,
+            melody: false,
+            onset_level: 0,
+        }
     }
 
     fn slice(start: f64, notes: Vec<SliceNote>, metric_level: u8) -> Slice {

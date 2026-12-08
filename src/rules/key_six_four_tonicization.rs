@@ -84,7 +84,14 @@ mod tests {
     }
 
     fn slice(metric_level: u8, bass: &str) -> Slice {
-        let note = SliceNote { tpc: tpc(bass), midi: 50, attacked: true, part: 0, onset_level: metric_level };
+        let note = SliceNote {
+            tpc: tpc(bass),
+            midi: 50,
+            attacked: true,
+            part: 0,
+            melody: false,
+            onset_level: metric_level,
+        };
         Slice {
             start: 0.0,
             duration: 1.0,

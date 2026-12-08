@@ -61,4 +61,15 @@ impl Score {
     pub fn end(&self) -> Offset {
         self.measures.last().map(|m| m.start + m.duration).unwrap_or(0.0)
     }
+
+    /// Returns the voice that carries the melody: the first voice of the first part, which in the corpora is
+    /// the soprano of a chorale, the right hand's upper voice in piano music and the first violin in a quartet.
+    pub fn melody_voice(&self) -> Option<u16> {
+        self.notes.iter().filter(|note| note.part == 0).map(|note| note.voice).min()
+    }
+
+    /// Returns whether the note belongs to the melody (see `melody_voice`).
+    pub fn is_melody(&self, note: &Note) -> bool {
+        note.part == 0 && Some(note.voice) == self.melody_voice()
+    }
 }
