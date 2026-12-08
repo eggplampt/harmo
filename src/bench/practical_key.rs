@@ -2,6 +2,7 @@
 
 use super::equivalence::ExpertView;
 use super::equivalence_detail::JudgedReading;
+use super::practical::Category;
 use crate::pitch::pitch_class;
 use crate::theory::key::{Key, Mode};
 use crate::theory::label::Label;
@@ -58,6 +59,30 @@ pub fn key_verdict(view: &ExpertView, reading: &JudgedReading, frame: usize, rel
     } else {
         KeyVerdict::Unexplained
     }
+}
+
+/// Returns the category of the key alone of the reading's label at the frame, or `None` where the expert
+/// gives no label: right where it is the expert's key, written differently where key eq counts it as the
+/// expert's, defensible where it stands in one of the defensible relations whatever the chord, and
+/// unexplained otherwise or where the reading gives no label.
+pub fn key_category(
+    view: &ExpertView,
+    reading: &JudgedReading,
+    frame: usize,
+    related: bool,
+) -> Option<Category> {
+    let truth = view.labels.get(frame).copied().flatten()?;
+    let Some(label) = reading.labels[frame] else {
+        return Some(Category::Unexplained);
+    };
+    if label.key == truth.key {
+        return Some(Category::Right);
+    }
+    Some(match key_verdict(view, reading, frame, related) {
+        KeyVerdict::Same => Category::Rewritten,
+        KeyVerdict::Unexplained => Category::Unexplained,
+        _ => Category::Defensible,
+    })
 }
 
 /// Reports whether one key is the relative major or minor of the other.

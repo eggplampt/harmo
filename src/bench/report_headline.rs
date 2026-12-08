@@ -1,0 +1,171 @@
+//! Prints `bench`'s default output: the figures that decide whether a change is kept, those that must not
+//! get worse, and those given for information, each set's before and after with the change between them.
+
+use super::bootstrap_ratio::{Values, paired_values, values};
+use super::headline_collections::print_collections;
+use super::headline_figures::{Figure, Layer, PieceCounts, Ratio};
+use super::headline_table::{Table, interval_cell, value_cells};
+use super::practical::CATEGORIES;
+use super::report::RunRecord;
+use super::runner::PieceResult;
+use std::collections::HashMap;
+
+pub const NOTE: &str = "Brackets give the 95% interval of a change, from resampling the pieces: \
+if it stays on one side of zero, the change is unlikely to be chance.";
+pub const DETAIL: &str = "Full detail: harmo bench --detail";
+
+const BEST: &str =
+    "Is a good reading offered? For each moment, the best of the readings the engine offers there, by group.";
+const ALTERNATIVES: &str = "Are the offered readings good ones? Every alternative beside the engine's first choice, \
+judged on its own, by group; and the mean number of readings offered at each moment.";
+const BOTH: &str = "When experts disagree, are both views offered? Where two experts give different readings, \
+the share of the music where the engine offers both.";
+const LAYERS: &str =
+    "Key alone and chord alone: measures 1 and 2, judging only the key, then only the chord.";
+const ORDER: &str = "Order: the share of the music where the engine lists an unexplained reading ahead of one \
+that is right, written differently or defensible.";
+const KEY_CHANGES: &str = "Key changes: how often the settled key changes per bar, beside the experts' rate.";
+const AT_TIME: &str =
+    "The answer at the time: the reading the engine holds two quarter notes after each moment, by group.";
+
+/// The pieces evaluated now, the previous run's pieces by id, and the sets to report.
+pub struct Headline<'a> {
+    pub results: &'a [PieceResult],
+    pub previous: HashMap<&'a str, PieceCounts<'a>>,
+    /// The sets named on the command line, `tune` first, each with its collections.
+    pub sets: Vec<(String, Vec<String>)>,
+}
+
+impl<'a> Headline<'a> {
+    pub fn new(
+        results: &'a [PieceResult],
+        previous: Option<&'a RunRecord>,
+        sets: Vec<(String, Vec<String>)>,
+    ) -> Self {
+        let records = previous.map_or(&[][..], |run| run.pieces.as_slice());
+        let previous = records.iter().map(|p| (p.id.as_str(), PieceCounts::of_record(p))).collect();
+        Headline { results, previous, sets }
+    }
+
+    /// Returns the figure's values over the set's pieces: before and after over the pieces of both runs
+    /// where the previous run has the figure, and after alone otherwise.
+    pub fn values(&self, set: &str, figure: Figure) -> Option<Values> {
+        let members = self.results.iter().filter(|r| set == "all" || r.sets.iter().any(|s| s == set));
+        let now: Vec<(&str, Vec<Ratio>)> = members
+            .filter_map(|r| Some((r.id.as_str(), figure.ratios(&PieceCounts::of_result(r))?)))
+            .collect();
+        let before = |id: &str| figure.ratios(self.previous.get(id)?);
+        let paired: Vec<(Vec<Ratio>, Vec<Ratio>)> =
+            now.iter().filter_map(|(id, after)| Some((after.clone(), before(id)?))).collect();
+        if !paired.is_empty() {
+            return paired_values(&paired);
+        }
+        let after: Vec<Vec<Ratio>> = now.into_iter().map(|(_, ratios)| ratios).collect();
+        (!after.is_empty()).then(|| Values { before: None, after: values(&after), changes: None })
+    }
+
+    fn has_previous(&self) -> bool {
+        !self.previous.is_empty()
+    }
+}
+
+/// Prints the default output up to the figures given for information, which end with the cadences
+/// where they are measured and then `DETAIL`.
+pub fn print_headline(headline: &Headline) {
+    if headline.has_previous() {
+        println!("\n{NOTE}");
+    }
+    heading("Decides whether a change is kept");
+    let groups: Vec<&str> = CATEGORIES.iter().map(|c| c.name()).collect();
+    section(headline, BEST, &[(Figure::Best(Layer::Whole), &groups)]);
+    let mean: &[&str] = &["readings offered"];
+    section(
+        headline,
+        ALTERNATIVES,
+        &[(Figure::Alternatives(Layer::Whole), &groups), (Figure::MeanOffered, mean)],
+    );
+    section(headline, BOTH, &[(Figure::BothOffered, &["key", "chord", "key and chord"])]);
+    print_layers(headline, &groups);
+    heading("Must not get worse");
+    section(headline, ORDER, &[(Figure::Order, &["share"])]);
+    if headline.has_previous() {
+        print_collections(headline);
+    }
+    section(headline, KEY_CHANGES, &[(Figure::KeyChanges, &["engine", "experts"])]);
+    heading("For information only");
+    section(headline, AT_TIME, &[(Figure::AtTime, &groups)]);
+}
+
+fn heading(text: &str) {
+    println!("\n{text}\n{}", "-".repeat(text.len()));
+}
+
+/// Prints a section's sentence, then a table for each set with the figures side by side.
+fn section(headline: &Headline, sentence: &str, figures: &[(Figure, &[&str])]) {
+    println!("\n{sentence}");
+    for (set, _) in &headline.sets {
+        let parts: Option<Vec<Values>> = figures.iter().map(|(f, _)| headline.values(set, *f)).collect();
+        let Some(parts) = parts else {
+            continue;
+        };
+        let columns = figures.iter().flat_map(|(_, names)| names.iter().map(|n| n.to_string())).collect();
+        let mut table = Table::new(set, columns);
+        add_rows(&mut table, &joined(figures, &parts));
+        print!("\n{}", table.render());
+    }
+}
+
+/// Prints measures 1 and 2 with each layer judged alone.
+fn print_layers(headline: &Headline, groups: &[&str]) {
+    println!("\n{LAYERS}");
+    let figures = [
+        ("best offered, key", Figure::Best(Layer::Key)),
+        ("best offered, chord", Figure::Best(Layer::Chord)),
+        ("alternatives, key", Figure::Alternatives(Layer::Key)),
+        ("alternatives, chord", Figure::Alternatives(Layer::Chord)),
+    ];
+    for (set, _) in &headline.sets {
+        let mut table = Table::new(set, groups.iter().map(|g| g.to_string()).collect());
+        for (name, figure) in figures {
+            let Some(values) = headline.values(set, figure) else {
+                continue;
+            };
+            table.row(name, vec![]);
+            add_rows(&mut table, &(values, decimals(figure)));
+        }
+        print!("\n{}", table.render());
+    }
+}
+
+/// Joins the values of figures shown side by side, with the decimals of each column.
+fn joined(figures: &[(Figure, &[&str])], parts: &[Values]) -> (Values, Vec<usize>) {
+    let before = parts.iter().map(|v| v.before.clone()).collect::<Option<Vec<_>>>().map(|b| b.concat());
+    let changes = parts.iter().map(|v| v.changes.clone()).collect::<Option<Vec<_>>>().map(|c| c.concat());
+    let after = parts.iter().flat_map(|v| v.after.clone()).collect();
+    let decimals = figures
+        .iter()
+        .zip(parts)
+        .flat_map(|((figure, _), v)| std::iter::repeat_n(decimals(*figure)[0], v.after.len()));
+    (Values { before, after, changes }, decimals.collect())
+}
+
+/// Returns the number of decimals of each column of a figure.
+fn decimals(figure: Figure) -> Vec<usize> {
+    let decimals = match figure {
+        Figure::KeyChanges => 3,
+        Figure::MeanOffered => 2,
+        _ => 1,
+    };
+    vec![decimals; 4]
+}
+
+fn add_rows(table: &mut Table, (values, decimals): &(Values, Vec<usize>)) {
+    if let Some(before) = &values.before {
+        table.row("  before", value_cells(before, decimals));
+    }
+    table.row("  after", value_cells(&values.after, decimals));
+    if let Some(changes) = &values.changes {
+        let cells = changes.iter().zip(decimals).map(|(change, &d)| interval_cell(change, d)).collect();
+        table.row("  change", cells);
+    }
+}

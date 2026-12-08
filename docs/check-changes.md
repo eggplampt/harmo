@@ -2,6 +2,21 @@
 
 Each entry records a change to the acceptance checks of [measures.md](measures.md#keeping-a-change) or to the labels that a measure scores against: when, in which round, the wording or labels before and after, the reason, and the evidence. Figures before and after a label change are given apart from any engine change.
 
+## The checks judge the readings offered (2026-12-09, approved by the user)
+
+The checks that decide whether a change is kept were replaced. Before, a change had to raise the final reading's exact agreement with one expert ("full" on `tune`), with coverage, mechanism, second-expert, convention and stability checks beside it. Now a change is judged on the set of readings the engine offers, by the four groups of the practical measures: whether a good reading is offered, how good the alternatives are, whether both experts' views are offered where they disagree, and the same for the key alone and the chord alone. The order of the list, the collections, the rate of key changes and the cause of a gain must not get worse. The final reading's exact agreement with one expert, the answer at the time and the first choice on its own no longer decide anything; `bench --detail` still prints them.
+
+Why: the engine offers several readings, and the project holds that more than one reading can be right. A check that rewards matching one expert with one answer tunes the engine toward one expert's taste, and it cannot see a change that only improves the alternatives.
+
+The readings offered are judged two bars after each moment instead of two quarter notes. By then the engine has mostly settled: it offers 1.45 readings on average on `tune` instead of 3.05, and the best of them is right for 66.5% of the music instead of 75.9%. The fall is the engine settling, not a change to it: the alternatives it offers briefly are dropped within two bars. The trial check "Nothing made unexplained" is retired; its figure is part of the new checks.
+
+## Wording only: "full eq" becomes "full or written differently" (2026-12-08, after round 29)
+
+- **Before:** the checks of [Keeping a change](measures.md#keeping-a-change) named the measure that counts notational equivalents as right "full eq", and the key measure with the same allowance "key eq".
+- **After:** the checks call them "full or written differently" and "key or written differently", the terms RESULTS.md uses for these labels. `bench` output and the run's JSON keep the names `full eq` and `key eq`, and the checks name them in brackets where they read them.
+- **Reason:** RESULTS.md was restructured around the four categories (right, written differently, defensible, unexplained), and the old names were left undefined for a reader who has not used `bench`.
+- **Evidence:** none needed. No check, threshold or measured figure changes.
+
 ## A trial check: nothing made unexplained (2026-12-08, after round 30)
 
 - **Before:** no check looked at how a label that differs from the expert's stands against the expert's.

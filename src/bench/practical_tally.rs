@@ -3,9 +3,10 @@
 use super::equivalence::{Credit, ExpertView};
 use super::equivalence_detail::JudgedReading;
 use super::frames::LabelRuns;
-use super::practical::{ExpertRuns, Kind, ReadingRuns, Refinements, kind_against};
+use super::practical::{Category, ExpertRuns, Kind, ReadingRuns, Refinements, kind_against};
 use super::practical_chord::ChordPlace;
 use super::practical_counts::{DELAYS, FrameKinds, PracticalCounts};
+use super::practical_key::key_category;
 use super::runner::{BenchPiece, EvalConfig, now_frames};
 use crate::engine::search::Analysis;
 use crate::theory::label::Label;
@@ -83,6 +84,18 @@ impl<'a> PieceExperts<'a> {
         alone.chain([kind]).min_by_key(|kind| kind.category()).unwrap_or(kind)
     }
 
+    /// Returns the category of the key alone of the reading at each frame, the best against any expert,
+    /// or `None` where the main expert gives no label.
+    pub fn key_categories_of(&self, labels: &[Option<Label>]) -> Vec<Option<Category>> {
+        let reading = JudgedReading::new(labels);
+        let related = self.refinements.related_keys;
+        let at = |frame: usize| {
+            key_category(&self.views[0], &reading, frame, related)?;
+            self.views.iter().filter_map(|view| key_category(view, &reading, frame, related)).min()
+        };
+        (0..labels.len()).map(at).collect()
+    }
+
     /// Reports whether the main expert gives a label at the frame.
     pub fn is_labelled(&self, frame: usize) -> bool {
         self.views[0].labels.get(frame).is_some_and(Option::is_some)
@@ -109,6 +122,7 @@ pub fn practical_counts(
             counts.add_final(kinds, experts.is_offered(&offered[frame], frame));
         }
     }
+    experts.key_categories_of(top).into_iter().flatten().for_each(|category| counts.add_key(category));
     for (frame, kinds) in experts.offered_kinds(offered).iter().enumerate() {
         if experts.is_labelled(frame) {
             counts.add_offered(kinds);
@@ -127,3 +141,7 @@ pub fn practical_counts(
     }
     counts
 }
+
+#[path = "practical_tally_layers.rs"]
+mod layers;
+pub use layers::OfferedVerdict;
