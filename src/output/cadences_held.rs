@@ -19,7 +19,7 @@ pub struct HeldCadenceOutput {
 
 /// Lists every cadence of the readings held after each slice, given as `held_by_slice`, in order of arrival and then of the first
 /// moment at which it is held. A cadence counts from the last slice that begins within the offer lag of
-/// its arrival, so that it is judged on as much music as a cadence of the top reading.
+/// its arrival, so that it is judged on as much music as a cadence of the final reading.
 pub fn held_cadences(context: &CadenceContext, held_by_slice: &[Vec<Cadence>]) -> Vec<HeldCadenceOutput> {
     let mut held: Vec<(Cadence, Vec<(usize, usize)>)> = Vec::new();
     for (at, cadences) in held_by_slice.iter().enumerate() {

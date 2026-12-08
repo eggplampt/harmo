@@ -1,4 +1,4 @@
-//! The phrase endings of the analysis document: those of the top reading, with their traces and the
+//! The phrase endings of the analysis document: those of the final reading, with their traces and the
 //! other placements that score nearly as well, the endings that later music revised,
 //! and the endings held after each slice.
 
@@ -17,11 +17,11 @@ use serde::Serialize;
 
 #[derive(Serialize)]
 pub struct PhrasesOutput {
-    /// The phrase endings of the top reading, in time order.
+    /// The phrase endings of the final reading, in time order.
     pub top: Vec<PhraseEndingOutput>,
-    /// Endings that the readings held at the moment heard but the top reading does not: revised away.
+    /// Endings that the readings at the time heard but the final reading does not: revised away.
     pub only_held_at_moment: Vec<PlaceOutput>,
-    /// Endings of the top reading that the readings held at the moment did not hear: revised in.
+    /// Endings of the final reading that the readings at the time did not hear: revised in.
     pub only_in_top: Vec<PlaceOutput>,
     /// Every ending that the division held after some slice has, with the moments at which it is held.
     pub held: Vec<HeldEndingOutput>,
@@ -33,7 +33,7 @@ pub struct PhraseEndingOutput {
     pub place: PlaceOutput,
     /// Interpretive when another placement of the ending scores within the interpretive margin.
     pub status: Status,
-    /// The cadence of the top reading that arrives on the ending, if one does, as `cadences` gives it.
+    /// The cadence of the final reading that arrives on the ending, if one does, as `cadences` gives it.
     pub cadence: Option<CadenceReading>,
     /// Each `phrase.*` rule that weighed the ending and the phrase it closes, with its share of the score.
     pub trace: Vec<Finding>,
@@ -56,7 +56,7 @@ pub struct AlternativeOutput {
     pub score_gap: f32,
 }
 
-/// Describes the phrase endings of the top reading, those that later music revised, and those held after
+/// Describes the phrase endings of the final reading, those that later music revised, and those held after
 /// each slice, given the cadences of the reading held after each slice.
 pub fn phrases_output(context: &CadenceContext, cadences_held: &[Vec<Cadence>]) -> PhrasesOutput {
     let CadenceContext { score, slices, analysis, config } = *context;

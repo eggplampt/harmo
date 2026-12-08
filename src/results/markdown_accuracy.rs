@@ -12,7 +12,7 @@ const FEATURE_HEADER: [&str; 9] =
 
 const INTRODUCTION: &str = "## Accuracy against one expert
 
-These tables score the engine's top reading against one expert analysis of each piece, as AugmentedNet is scored. Each figure is the percentage of frames on which the top reading matches the expert's label in that part, so higher is better.
+These tables score the engine's final reading against one expert analysis of each piece, as AugmentedNet is scored. Each figure is the percentage of frames on which the final reading matches the expert's label in that part, so higher is better.
 ";
 
 const TEST_INTRODUCTION: &str = "AugmentedNet's published figure for the same pieces is in brackets after the engine's. It publishes none for MPS, for the test pieces as a whole, or for full eq and key eq.

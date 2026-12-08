@@ -321,7 +321,7 @@ fn lists_pieces_that_failed_to_load() {
 
 #[test]
 fn writes_agreement_rows_as_statements() {
-    assert!(document().contains("| The two analysts give the same label | 90.0 | 90.0 |"));
+    assert!(document().contains("| The two experts give the same label | 90.0 | 90.0 |"));
 }
 
 #[test]
@@ -359,7 +359,7 @@ fn gives_each_kind_of_departure_with_its_ratio_its_interval_and_shared_share() {
 #[test]
 fn gives_the_gap_to_the_analysts_agreement_beside_the_target() {
     assert!(document().contains(
-        "| Gap: the experts' agreement with each other less the engine's with one of them | 15.0 |"
+        "| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 15.0 |"
     ));
 }
 
@@ -411,8 +411,11 @@ fn gives_how_soon_readings_are_offered() {
 }
 
 #[test]
-fn gives_the_reading_held_at_the_moment_against_the_consensus() {
-    assert!(document().contains("| Where they agree, the reading held at the moment matches them | 80.0 |"));
+fn gives_the_reading_at_the_time_where_the_experts_agree() {
+    assert!(
+        document()
+            .contains("| Where they agree, the engine's reading at the time gives the same label | 80.0 |")
+    );
 }
 
 #[test]
@@ -449,7 +452,7 @@ fn gives_the_share_of_open_frames_where_the_analysts_keys_differ_and_agree() {
 fn places_the_key_status_after_the_changes_of_key_and_chord() {
     let text = document();
     let changes = text.find("### How often the key and the chord change").unwrap();
-    assert!(text.find("### How often the key held at the moment is open").is_some_and(|at| at > changes));
+    assert!(text.find("### How often the key at the time is open").is_some_and(|at| at > changes));
 }
 
 #[test]
@@ -509,26 +512,30 @@ fn collapses_the_figures_of_agreement_tune() {
 }
 
 #[test]
-fn gives_the_target_beside_the_top_reading_in_the_compact_agreement_table() {
-    let row = "| Top reading gives their common reading (target) | 90.0 (90.0) | 90.0 (90.0) |";
+fn gives_the_target_beside_the_final_reading_in_the_compact_agreement_table() {
+    let row =
+        "| Where they agree, the final reading gives the same label (target) | 90.0 (90.0) | 90.0 (90.0) |";
     assert!(section(COMPACT_TABLES).contains(row));
 }
 
 #[test]
 fn takes_keys_and_chords_by_layer_and_numerals_from_the_joint_list_in_the_compact_table() {
-    let row = "| Both offered where they differ | 50.0 | 25.0 | 90.0 | 90.0 |";
+    let row = "| Where they disagree, the engine offers both of their readings | 50.0 | 25.0 | 90.0 | 90.0 |";
     assert!(section(COMPACT_TABLES).contains(row));
 }
 
 #[test]
 fn gives_the_mean_offered_in_each_list_in_the_compact_table() {
-    let row = "| Readings offered per frame | 2.00 | 3.00 | 3.00 |  |";
+    let row = "| Readings offered per frame, on average | 2.00 | 3.00 | 3.00 |  |";
     assert!(section(COMPACT_TABLES).contains(row));
 }
 
 #[test]
 fn gives_the_full_agreement_tables_only_to_the_sets_with_two_analyses_throughout() {
-    assert!(!section(COMPACT_TABLES).contains("The two analysts give the same label"));
+    assert!(
+        !section(COMPACT_TABLES)
+            .contains("Where they agree, the engine's final reading gives the same label")
+    );
 }
 
 #[test]
@@ -548,11 +555,11 @@ fn collapses_the_revision_window_of_each_corpus() {
 }
 
 #[test]
-fn gives_what_later_listening_corrects_and_spoils() {
+fn gives_the_frames_corrected_or_made_wrong_later() {
     assert!(document().contains("| full | 62.5 | 12.5 | 12.5 | 12.5 |"));
 }
 
 #[test]
-fn gives_the_spoiled_frames_by_how_the_top_reading_differs() {
-    assert!(document().contains("| in the key: only the inversion | 12.50 |"));
+fn gives_the_frames_made_wrong_later_by_how_the_final_reading_differs() {
+    assert!(document().contains("| right key, only the inversion differs | 12.50 |"));
 }

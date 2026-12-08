@@ -1,4 +1,4 @@
-//! Gathers the alternatives of a cadence of the top reading: the cadences its own key reading may be heard
+//! Gathers the alternatives of a cadence of the final reading: the cadences its own key reading may be heard
 //! to make instead, and the cadence readings that the other hypotheses of the beam imply for its arrival.
 
 use super::cadence_alternatives::{CadenceReading, Ranked, Ranking, rank_alternatives, with_readings_within};
@@ -10,7 +10,7 @@ use crate::cadence::trace::{trace, trace_alternative};
 use crate::engine::search::Analysis;
 use crate::score::slicing::Slice;
 
-/// Ranks the alternatives of a cadence of the top reading. Those of its own key reading come first, at
+/// Ranks the alternatives of a cadence of the final reading. Those of its own key reading come first, at
 /// its own score gap, since the same hypothesis holds them; the beam's follow, ranked as offered readings are.
 pub fn rank_cadence(
     analysis: &Analysis,

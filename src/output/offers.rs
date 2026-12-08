@@ -69,7 +69,7 @@ pub struct JointOfferOutput {
     /// The rules behind the segment of that hypothesis that covers the slice.
     pub trace: Vec<Contribution>,
     pub rank_history: Vec<RankChangeOutput>,
-    /// For a reading held at another level of detail than the beam's, its role relative to the top reading.
+    /// For a reading held at another level of detail than the beam's, its role relative to the final reading.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<DetailOutput>,
 }
@@ -98,7 +98,7 @@ pub struct HolderOutput {
     pub held_by: ReadingOutput,
     /// The rules behind this hypothesis's segment that covers the slice.
     pub trace: Vec<Contribution>,
-    /// For a hypothesis held at another level of detail than the beam's, its role relative to the top reading.
+    /// For a hypothesis held at another level of detail than the beam's, its role relative to the final reading.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<DetailOutput>,
 }

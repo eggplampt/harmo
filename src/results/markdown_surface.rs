@@ -1,4 +1,4 @@
-//! Renders the surface split: the top reading's accuracy where the notes under the expert's label
+//! Renders the surface split: the final reading's accuracy where the notes under the expert's label
 //! spell its chord and where they do not, on `tune`, `agreement-tune` and the test pieces.
 
 use super::markdown_blocks::{details, named, subsection};
@@ -9,10 +9,10 @@ use crate::bench::surface_counts::{ClassCounts, REPORTED_CLASSES, SurfaceCounts}
 
 const SETS: [&str; 3] = ["tune", "agreement-tune", "anet-test"];
 
-const INTRODUCTION: &str = "Each span of the main expert's label is classed by how well the notes sounding in it fit the expert's chord, each pitch class weighted by how long it sounds there. The span is **clear** when the expert's chord fits strictly better than every chord on another root, and **hard** otherwise; [docs/measures.md](docs/measures.md#the-surface-split) gives the fit. The split is for reports only and no rule uses it. **Share** is the percentage of the set's labelled frames in the class; root, chord and full are the top reading's accuracy within the class.
+const INTRODUCTION: &str = "Each span of the main expert's label is classed by how well the notes sounding in it fit the expert's chord, each pitch class weighted by how long it sounds there. The span is **clear** when the expert's chord fits strictly better than every chord on another root, and **hard** otherwise; [docs/measures.md](docs/measures.md#the-surface-split) gives the fit. The split is for reports only and no rule uses it. **Share** is the percentage of the set's labelled frames in the class; root, chord and full are the final reading's accuracy within the class.
 ";
 
-const SHAPES_INTRODUCTION: &str = "The hard class divided into its shapes, checked in this order: **thin**, fewer than three of the chord's tones sound; **foreign**, tones outside the chord take more than a quarter of the sounding time; **third**, the best-fitting chord on another root lies a third away; and **other**. **Silent** spans have no sounding note. On pieces with two analyses, **agree** gives how often the analysts agree on the root and on the chord, and **top matches** how often the top reading has the root or chord where they agree on it.
+const SHAPES_INTRODUCTION: &str = "The hard class divided into its shapes, checked in this order: **thin**, fewer than three of the chord's tones sound; **foreign**, tones outside the chord take more than a quarter of the sounding time; **third**, the best-fitting chord on another root lies a third away; and **other**. **Silent** spans have no sounding note. On pieces with two analyses, **experts agree** gives how often the two experts agree on the root and on the chord, and **final reading matches** how often the final reading has the root or chord where they agree on it.
 ";
 
 pub fn render_surface(sets: &[SetRecord]) -> String {
@@ -26,14 +26,24 @@ pub fn render_surface(sets: &[SetRecord]) -> String {
     let body = format!(
         "{INTRODUCTION}\n{}\n{}",
         classes_table(&split),
-        details("The hard class by shape, with the analysts' agreement", &shapes)
+        details("The hard class by shape, with the experts' agreement", &shapes)
     );
     subsection("Where the notes spell the expert's chord", &body)
 }
 
 fn classes_table(split: &[(&str, &SurfaceCounts)]) -> String {
-    let header =
-        ["set", "frames", "clear share", "root", "chord", "full", "hard share", "root", "chord", "full"];
+    let header = [
+        "set",
+        "frames",
+        "clear: share",
+        "clear: root",
+        "clear: chord",
+        "clear: full",
+        "hard: share",
+        "hard: root",
+        "hard: chord",
+        "hard: full",
+    ];
     let row = |(name, counts): &(&str, &SurfaceCounts)| {
         let labelled = counts.labelled();
         let mut cells = vec![row_name(name), labelled.to_string()];
@@ -52,10 +62,10 @@ fn shapes_table(split: &[(&str, &SurfaceCounts)]) -> String {
         "root",
         "chord",
         "full",
-        "agree: root",
-        "chord",
-        "top matches: root",
-        "chord",
+        "experts agree: root",
+        "experts agree: chord",
+        "final reading matches: root",
+        "final reading matches: chord",
     ];
     let mut rows = Vec::new();
     for (name, counts) in split {

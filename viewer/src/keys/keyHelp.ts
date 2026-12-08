@@ -24,7 +24,10 @@ const PLAYHEAD: KeyHelpGroup = {
     { keys: ["Space"], does: "Play or pause, at the score's tempo" },
     { keys: ["m"], does: "Turn the sound of playing off or on" },
     { keys: ["l"], does: "Bring the playhead to the middle of the view" },
-    { keys: ["f"], does: "Show the final reading everywhere, or what had been heard" },
+    {
+      keys: ["f"],
+      does: "Show the final reading everywhere, or the reading as heard up to the playhead",
+    },
   ],
 };
 

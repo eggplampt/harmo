@@ -41,13 +41,21 @@ impl KeySplitKind {
         }
     }
 
+    /// Returns the name shown to readers. `name` stays as it is, since it keys the kinds in JSON output.
+    pub fn label(self) -> &'static str {
+        match self {
+            KeySplitKind::NoFooting => "key with no tonic chord",
+            kind => kind.name(),
+        }
+    }
+
     /// Returns a name of one word, for table columns.
     pub fn short_name(self) -> &'static str {
         match self {
             KeySplitKind::Pivot => "pivot",
             KeySplitKind::Applied => "applied",
             KeySplitKind::Parallel => "parallel",
-            KeySplitKind::NoFooting => "footless",
+            KeySplitKind::NoFooting => "no tonic",
             KeySplitKind::RestSameChord => "same",
             KeySplitKind::RestChordDiffers => "differs",
         }

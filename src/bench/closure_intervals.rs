@@ -52,9 +52,9 @@ impl Figure {
             Figure::Type(kind) => format!("{} cadences", kind.abbreviation()),
             Figure::AnyType => "cadences of any type".into(),
             Figure::Phrases => "phrase endings".into(),
-            Figure::PhrasesWithoutFermatas => "phrase endings, fermatas not weighed".into(),
-            Figure::SecondAnalyst => "phrase endings against analyst B".into(),
-            Figure::Analysts => "analyst B against analyst A".into(),
+            Figure::PhrasesWithoutFermatas => "phrase endings, reader without fermatas".into(),
+            Figure::SecondAnalyst => "phrase endings against the second analyst".into(),
+            Figure::Analysts => "second analyst against the first".into(),
         }
     }
 

@@ -1,17 +1,17 @@
-//! The lines that `analyze` prints after the spans: the top reading's cadences and those later music revised.
+//! The lines that `analyze` prints after the spans: the final reading's cadences and those later music revised.
 
 use crate::output::analysis::Status;
 use crate::output::cadence_alternatives::Ranked;
 use crate::output::cadences::{CadenceOutput, CadencePlaceOutput, CadencesOutput};
 
-/// Returns the cadence section: a line per cadence of the top reading, then a line per revised cadence.
+/// Returns the cadence section: a line per cadence of the final reading, then a line per revised cadence.
 pub fn cadence_lines(cadences: &CadencesOutput) -> Vec<String> {
     let mut lines = vec!["cadences:".to_string()];
     lines.extend(cadences.top.iter().map(cadence_line));
     let revised_away =
-        cadences.only_held_at_moment.iter().map(|c| revised_line(c, "held at the moment, revised away"));
+        cadences.only_held_at_moment.iter().map(|c| revised_line(c, "heard at the time, revised away"));
     let revised_in =
-        cadences.only_in_top.iter().map(|c| revised_line(c, "not held at the moment, revised in"));
+        cadences.only_in_top.iter().map(|c| revised_line(c, "not heard at the time, revised in"));
     lines.extend(revised_away.chain(revised_in));
     lines
 }

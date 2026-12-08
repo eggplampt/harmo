@@ -43,7 +43,7 @@ pub fn print_key_split(set: &SetDiagnosis) {
         let c = counts(set, kind.name());
         println!(
             "  {:<30} {:>8} {:>6.2} {:>8} {:>8} {:>8} {:>6.2}",
-            kind.name(),
+            kind.label(),
             c.frames,
             percent(c.frames, set.frames),
             c.key_credited,
@@ -54,7 +54,7 @@ pub fn print_key_split(set: &SetDiagnosis) {
     }
     let f = &set.key_split.footing;
     println!(
-        "  key areas of the top reading: {} without a tonic, {:.2}% of frames, key right {:.1}%; {} with one, key right {:.1}%",
+        "  key areas of the final reading: {} without a tonic, {:.2}% of frames, key right {:.1}%; {} with one, key right {:.1}%",
         f.areas_without_tonic,
         percent(f.frames_without_tonic, set.frames),
         percent(f.right_without_tonic, f.frames_without_tonic),
@@ -66,7 +66,7 @@ pub fn print_key_split(set: &SetDiagnosis) {
         for e in &counts(set, kind.name()).examples {
             println!(
                 "    {}: {:>5} {} m. {}: {} | engine {}",
-                kind.name(),
+                kind.label(),
                 e.frames,
                 e.piece,
                 e.measure,
@@ -93,7 +93,7 @@ fn print_error_detail(set: &SetDiagnosis) {
             .collect();
         println!(
             "  {} error: same root {:.2}%; by key relation: {}",
-            kind.name(),
+            kind.label(),
             percent(c.error_same_root, set.frames),
             top.join(" · ")
         );

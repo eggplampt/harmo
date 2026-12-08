@@ -24,7 +24,7 @@ pub struct HeldSegmentOutput {
     pub start: f64,
     pub end: f64,
     pub reading: ReadingOutput,
-    /// For a segment that the top reading does not keep, each rule's share of its score as held then.
+    /// For a segment that the final reading does not keep, each rule's share of its score as held then.
     /// Rules whose share is zero are left out.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trace: Option<Vec<RuleShareOutput>>,
@@ -41,7 +41,7 @@ pub struct RuleShareOutput {
 pub struct MomentContext<'a> {
     pub slices: &'a [Slice],
     pub rules: &'a RuleSet,
-    /// The segments of the top reading.
+    /// The segments of the final reading.
     pub top: &'a [SegmentReading],
 }
 
@@ -61,7 +61,7 @@ pub fn moments_output(analysis: &Analysis, context: &MomentContext) -> Vec<Momen
     moments
 }
 
-/// Describes a held segment, with its trace when the top reading does not keep it.
+/// Describes a held segment, with its trace when the final reading does not keep it.
 fn traced_held_segment(
     analysis: &Analysis,
     context: &MomentContext,
@@ -73,7 +73,7 @@ fn traced_held_segment(
     HeldSegmentOutput { trace, ..held_segment(segment) }
 }
 
-/// Reports whether a segment of the top reading keeps a held one:
+/// Reports whether a segment of the final reading keeps a held one:
 /// the same reading begun at the same place, lasting at least as long.
 fn keeps(top: &SegmentReading, held: &SegmentReading) -> bool {
     top.start == held.start && top.label == held.label && top.end >= held.end
@@ -94,7 +94,7 @@ fn shares_by_rule(trace: &[Contribution]) -> Vec<RuleShareOutput> {
 }
 
 /// Returns the hypothesis whose reading is held after slice `at`: the best of the beam after it,
-/// or after the last slice the best final hypothesis, which gives the top reading.
+/// or after the last slice the best final hypothesis, which gives the final reading.
 pub fn best_hypothesis_after(analysis: &Analysis, slices: &[Slice], at: usize) -> Option<KeyHypothesisId> {
     let is_last = at + 1 == slices.len();
     let top = analysis.ranking.first().map(|&(hypothesis, _)| hypothesis).filter(|_| is_last);

@@ -9,7 +9,7 @@ use crate::bench::report::SetRecord;
 const HEADER: [&str; 7] =
     ["set", "labels", "median delay", "within a beat", "within a bar", "within two bars", "not offered"];
 
-const SUMMARY: &str = "These tables give how soon after each expert label begins the engine first offers its reading, in full, as a key and as a chord. Sooner is better: a short median delay and high shares within a beat and a bar, with few labels not offered at all.
+const SUMMARY: &str = "These tables give how soon after each expert label begins the engine first offers the expert's reading: the whole label, its key, and its chord. Sooner is better: a short median delay and high shares within a beat and a bar, with few labels not offered at all.
 ";
 
 const DEFINITIONS: &str = "Each label counts once, from its first frame to its last, and every analyst's labels count, so a piece with two analyses counts twice.
@@ -32,7 +32,7 @@ pub fn render_offer_delays(sets: &[&SetRecord]) -> String {
 
 fn title(layer: &str) -> &'static str {
     match layer {
-        "full" => "full, on the joint list",
+        "full" => "Full, on the joint list",
         "key" => "Key, by layer",
         _ => "Chord (root, quality and inversion, whatever the key), by layer",
     }

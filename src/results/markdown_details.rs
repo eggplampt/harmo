@@ -53,9 +53,15 @@ fn diagnosis_blocks(sets: &[SetDiagnosis]) -> Vec<String> {
         .push(details("Chord accuracy with the key right and wrong", &render_key_dependence(&ordered(sets))));
     blocks.extend(diagnosed(sets).map(|s| details(&titled("The longest wrong spans", s), &render_spans(s))));
     blocks.push(details("Chord changes and the beam", &render_beam(&ordered(sets))));
-    blocks.push(details("What later listening corrects and spoils", &render_flows(&ordered(sets))));
+    blocks.push(details(
+        "Readings at the time that the final reading corrects or makes wrong",
+        &render_flows(&ordered(sets)),
+    ));
     blocks.extend(diagnosed(sets).map(|s| {
-        details(&titled("What later listening spoils and corrects, by kind", s), &render_flow_kinds(s))
+        details(
+            &titled("Readings at the time that the final reading corrects or makes wrong, by kind", s),
+            &render_flow_kinds(s),
+        )
     }));
     blocks
 }

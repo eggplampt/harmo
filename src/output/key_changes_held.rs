@@ -42,7 +42,7 @@ fn key_changes_held_after(context: &CadenceContext, at: usize) -> Vec<KeyChangeR
     hypothesis.map_or(vec![], |held| key_change_readings(context, &segments_of(analysis, slices, held)))
 }
 
-/// Returns the first slice after which the reading held has a key change of the top reading:
+/// Returns the first slice after which the reading held has a key change of the final reading:
 /// the same passage between the same keys, wherever the reading held then begins the new key.
 pub fn first_heard(
     context: &CadenceContext,

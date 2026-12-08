@@ -13,7 +13,7 @@ export function legendView(hasPlayhead: boolean, hasExpert = false): HTMLElement
     el("span", "", [el("span", "q-tab q-tab-legend", "?"), " open to interpretation"]),
     el("span", "", [el("i", "swatch swatch-hatched"), " key open between two keys"]),
     hasPlayhead
-      ? el("span", "", [el("i", "swatch swatch-revised"), " held at the time, revised later"])
+      ? el("span", "", [el("i", "swatch swatch-revised"), " heard at the time, revised later"])
       : null,
     ...(hasExpert ? expertEntries() : []),
     el("span", "", keys),

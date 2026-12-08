@@ -1,5 +1,5 @@
 //! Renders the further measures of the test split and of `tune`:
-//! the chord, numeral given key, the offered readings and the readings held at the moment.
+//! the chord, numeral given key, the offered readings and the readings at the time.
 
 use super::markdown_accuracy::rate;
 use super::markdown_blocks::subsection;
@@ -13,18 +13,18 @@ const HEADER: [&str; 10] = [
     "numeral given key",
     "offered",
     "per frame",
-    "key now",
-    "full now",
-    "full eq now",
+    "key at the time",
+    "full at the time",
+    "full eq at the time",
     "pieces",
     "frames",
 ];
 
-const INTRODUCTION: &str = "These figures separate the chord from the key, and score the readings the engine offers and the readings it holds while it listens. AugmentedNet reports nothing comparable. Each column is a percentage of frames, where higher is better, except **per frame**, **pieces** and **frames**, which are counts.
+const INTRODUCTION: &str = "These figures separate the chord from the key, and score the readings the engine offers and its readings at the time, as it listens. AugmentedNet reports nothing comparable. Each column is a percentage of frames, where higher is better, except **per frame**, **pieces** and **frames**, which are counts.
 - **Chord:** the expert's root, quality and inversion, whatever the key.
 - **Numeral given key:** full, counting only the frames where the key is right, so it measures the Roman numeral alone.
 - **Offered:** the expert's full label is among the readings the engine offers. **Per frame** is how many it offers on average.
-- **Key now, full now:** key and full for the reading held at the moment, rather than the top reading. The gap between full and full now shows how much the engine relies on later music to revise earlier labels. **Full eq now** is full now with equivalent labels counted as right.
+- **Key at the time, full at the time:** key and full for the reading at the time, rather than the final reading. The difference between full and full at the time shows how much the engine relies on later music to revise earlier labels. **Full eq at the time** is full at the time with equivalent labels counted as right.
 - **Pieces** and **frames** give the size of each collection.
 ";
 
@@ -34,7 +34,7 @@ pub fn render_further(test: &[&SetRecord], tune: &[&SetRecord]) -> String {
         further_table(test),
         further_table(tune)
     );
-    subsection("Chords, offered readings and the readings held at the moment", &body)
+    subsection("Chords, offered readings and the readings at the time", &body)
 }
 
 fn further_table(sets: &[&SetRecord]) -> String {

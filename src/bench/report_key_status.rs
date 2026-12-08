@@ -11,7 +11,7 @@ pub fn print_key_status(sets: &[SetRecord]) {
     println!(
         "\n{:<28} {:>8}  open at {}, key right open/settled, open where analysts' keys \
          differ/tonicization/same chord/agree",
-        "key status at the moment (%)",
+        "key status at the time (%)",
         "frames",
         margins.join("/")
     );

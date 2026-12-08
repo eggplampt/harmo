@@ -145,7 +145,7 @@ pub fn print_rules() {
             println!("    - {} {}", citation.source, citation.locator);
         }
     }
-    println!("\nkey changes (read from the finished reading after the search; these score nothing):");
+    println!("\nkey changes (read from the final reading after the search; these score nothing):");
     for rule in crate::modulation::rules::MODULATION_RULES {
         println!("{}", rule.id);
         println!("    {}", rule.summary);
