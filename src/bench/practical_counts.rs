@@ -1,6 +1,6 @@
 //! Counts of frames by practical verdict, for the final reading and for the reading at several delays.
 
-use super::practical::{CATEGORIES, KINDS, Kind};
+use super::practical::{CATEGORIES, Category, KINDS, Kind};
 use serde::{Deserialize, Serialize};
 
 /// The delays, in quarter notes, at which the reading at the time is judged.
@@ -42,6 +42,9 @@ pub struct PracticalCounts {
     pub peer_frames: u64,
     /// The second expert's labels on those frames, judged against the main expert's as a reading is.
     pub peer: KindCounts,
+    /// The key alone of the final reading, by category, against every expert, each frame taking its best.
+    #[serde(default)]
+    pub key: CategoryCounts,
 }
 
 impl PracticalCounts {
@@ -75,8 +78,16 @@ impl PracticalCounts {
         self.peer[kinds.main.index()] += 1;
     }
 
+    /// Adds the category of the key alone of a frame of the final reading.
+    pub fn add_key(&mut self, category: Category) {
+        self.key[category as usize] += 1;
+    }
+
     pub fn merge(&mut self, other: &PracticalCounts) {
         self.frames += other.frames;
+        for (count, extra) in self.key.iter_mut().zip(&other.key) {
+            *count += extra;
+        }
         self.peer_frames += other.peer_frames;
         add(&mut self.peer, &other.peer);
         add(&mut self.main, &other.main);

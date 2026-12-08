@@ -4,9 +4,9 @@
 //! For real pieces from each corpus, the engine runs on the piece and again on the piece cut off at
 //! several barlines. Everything the analysis reports as heard at a moment (the reading held, the
 //! cadences, phrase endings and key changes held, the cadences and phrase endings heard at the moment,
-//! the readings offered, the chords offered with the figures heard at the beat, the key status and the committed key,
-//! and the cadence readings the beam implies) is listed by the
-//! slice whose beam it is read from. Wherever that slice ends at least the offer lag before the cut, the
+//! the readings offered, and the same once settled as `bench` judges them,
+//! the chords offered with the figures heard at the beat, the key status and the committed key,
+//! and the cadence readings the beam implies) is listed by the slice whose beam it is read from. Wherever that slice ends at least the offer lag before the cut, the
 //! two runs must list the same. A difference means some post-pass used music that had not been heard.
 //!
 //! The pieces come from `data/`, which `tools/prepare_corpus.py` writes. Without it the test does nothing.
@@ -15,7 +15,8 @@ use harmo::bench::committed_key::{KEY_BELIEFS, committed_keys};
 use harmo::bench::figure_offers::FigureOffers;
 use harmo::bench::layer_frames::layer_offers_at;
 use harmo::bench::manifest::Manifest;
-use harmo::bench::runner::{EvalConfig, lagged_slice};
+use harmo::bench::offer_pool::OfferPool;
+use harmo::bench::runner::{EvalConfig, lagged_slice, offered_from};
 use harmo::cadence::reader::cadences_now;
 use harmo::engine::history::ReadingHistory;
 use harmo::engine::path::segments_of;
@@ -153,6 +154,7 @@ fn heard(score: &Score) -> Run {
     let run = Context { score, slices: &slices, analysis: &analysis, rules: &rules, config: &config };
     held(&run, &mut heard);
     offered(&run, &mut heard);
+    settled_offers(&run, &mut heard);
     figure_offers(&run, &mut heard);
     committed(&run, &mut heard);
     heard_now(&run, &mut heard);
@@ -218,6 +220,18 @@ fn offered(run: &Context, heard: &mut Heard) {
         heard.insert((beam, slice_kind("key status", at)), status.to_string());
         let cadences = readings_in_beam(run.analysis, run.slices, run.config, at);
         heard.insert((beam, slice_kind("cadence readings in the beam", at)), format!("{cadences:?}"));
+    }
+}
+
+/// The readings offered for each slice once settled, as `bench` judges them,
+/// read from the beam the settled lag after the slice.
+fn settled_offers(run: &Context, heard: &mut Heard) {
+    let lag = run.config.settled_lag;
+    for at in 0..run.slices.len() {
+        let beam = lagged_slice(run.slices, at, lag);
+        let offered = OfferPool::after(run.analysis, beam)
+            .map(|pool| offered_from(run.analysis, &pool, at, run.config));
+        heard.insert((beam, slice_kind("settled offers", at)), format!("{offered:?}"));
     }
 }
 
