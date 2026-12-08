@@ -230,6 +230,8 @@ Ordered by how clean the target is and how much it could gain. The frames given 
 
 **How this differs.** Round 14 tested expectations of chord succession and found that they reward having a change and not the right one. This removes a reward where the notes contradict it and adds no new expectation. Round 14's heavier charge for a struck bass outside the chord works on the chord layer and is outweighed here by the function layer (0.61 against 0.75 in D01). Round 21's `function.applied_resolution` widened what counts as resolved; this narrows it.
 
+**Done in round 28.** The narrow form, applied to both rules, was kept: full +0.02, chord +0.04, and D01 to D03 now read as the experts read them. [earned-resolution.md](earned-resolution.md) records it and the forms rejected.
+
 ### 2. A chromatic tone that rises a semitone belongs to the chord
 
 **The problem.** A tone outside the key that moves up a semitone to a member of the next chord is a leading tone, and the experts read the chord that holds it. The engine may count it as an ornament of the chord before.
