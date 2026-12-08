@@ -1,6 +1,7 @@
 import type { AnalysisDocument, JointOffer } from "../analysisDocument";
 import { el } from "../dom/element";
 import type { Selection } from "../selection";
+import { chordSymbol } from "../wording/chordSymbol";
 import { gapWords, isSameReading, readingInKey } from "../wording/readingWords";
 import type { InspectorContext } from "./inspectorContext";
 import { section } from "./parts";
@@ -38,7 +39,7 @@ export function offeredSection(
 
 function offeredNote(document: AnalysisDocument): string {
   const lag = document.offer_settings.lag;
-  return `As they stood ${lag} quarter notes after the chord began, the strongest first, with how far each stood behind it.`;
+  return `As they stood ${lag} quarter notes after the chord began, the strongest first, each with its chord and how far it stood behind.`;
 }
 
 function offerRow(
@@ -53,6 +54,9 @@ function offerRow(
     [
       el("span", "name", [
         readingInKey(offer.reading),
+        offer.reading.root === undefined
+          ? null
+          : el("span", "offer-chord", chordSymbol(offer.reading)),
         isFinal ? el("span", "tag", "final reading") : null,
       ]),
       el("span", "value", gapWords(offer.score_gap)),

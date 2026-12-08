@@ -7,9 +7,9 @@ import type {
   Segment,
 } from "../analysisDocument";
 
-/** Builds a reading from a key and a Roman numeral, for tests. */
-export function reading(key: string, figure: string): Reading {
-  return { key, figure, chord: `${key}:${figure}`, inversion: 0 };
+/** Builds a reading from a key and a Roman numeral, for tests. Its chord is a stand-in named after both. */
+export function reading(key: string, figure: string, chord: Partial<Reading> = {}): Reading {
+  return { key, figure, chord: `${key}:${figure}`, inversion: 0, ...chord };
 }
 
 export function offer(

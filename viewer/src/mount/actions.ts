@@ -1,9 +1,11 @@
-import { clampPosition } from "../listening/playheadSteps";
+import { audioSink } from "../audio/noteSink";
+import { type Playback, playback } from "../audio/playback";
+import { clampPosition, timeOfPosition } from "../listening/playheadSteps";
 import { xAtTime } from "../timeAxis";
-import { type Playback, playback } from "../view/playback";
 import { centreOn, showLanes, showPlayhead } from "./drawing";
 import { changingLanes } from "./selecting";
-import { type Viewer, isAtEnd, playheadTime } from "./viewer";
+import type { Piece } from "./piece";
+import { type Viewer, isAtEnd, playheadTime, positionAt } from "./viewer";
 
 /** Moves the playhead to a position and shows what the listener held there. */
 export function movePlayhead(viewer: Viewer, target: number, reveal: boolean): void {
@@ -40,14 +42,34 @@ export function togglePlaying(viewer: Viewer): void {
   viewer.player.start();
 }
 
-/** Builds what moves the playhead on by one slice at a time, each for as long as it sounds. */
-export function playerOf(viewer: () => Viewer): Playback {
-  const advance = () => {
-    const { piece, state } = viewer();
-    if (isAtEnd(viewer())) return null;
-    movePlayhead(viewer(), state.position + 1, true);
-    const slice = piece.listening?.slices[state.position];
-    return slice ? slice.end - slice.start : null;
-  };
-  return playback(advance, (playing) => viewer().parts.transport.setPlaying(playing));
+/** Builds what plays the piece: it sounds the notes at the score's tempo and keeps the playhead with them. */
+export function playerOf(piece: Piece, viewer: () => Viewer): Playback {
+  return playback({
+    tempo: piece.tempo,
+    notes: piece.outline?.notes ?? [],
+    sink: audioSink(),
+    now: () => performance.now() / 1000,
+    playheadTime: () => playheadTime(viewer()),
+    moveTo: (time) => followMusic(viewer(), time),
+    onChange: (playing) => viewer().parts.transport.setPlaying(playing),
+  });
+}
+
+/**
+ * Brings the playhead to the music sounding at a time.
+ * Returns when the next change in the notes begins, or null at the end of the piece.
+ */
+function followMusic(viewer: Viewer, time: number): number | null {
+  const { piece, state } = viewer;
+  const position = positionAt(piece, time);
+  if (position !== state.position) movePlayhead(viewer, position, true);
+  if (!piece.listening || isAtEnd(viewer)) return null;
+  return timeOfPosition(piece.listening, state.position + 1);
+}
+
+/** Turns the sound of playing on or off. */
+export function setSound(viewer: Viewer, on: boolean): void {
+  viewer.state.hasSound = on;
+  viewer.parts.transport.setSound(on);
+  viewer.player.setSound(on);
 }

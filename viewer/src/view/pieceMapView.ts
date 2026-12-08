@@ -33,10 +33,7 @@ export function fillPieceMap(map: HTMLElement, lanes: Lane[], axis: TimeAxis): v
     const space = next
       ? ((share(next.mark!) - share(box.mark!)) / 100) * map.clientWidth
       : Infinity;
-    const label = el("span", "map-cadence-label", [
-      box.label,
-      box.uncertain ? el("span", "q", " ?") : null,
-    ]);
+    const label = el("span", "map-cadence-label", box.label);
     const className = box.uncertain ? "map-cadence uncertain" : "map-cadence";
     return el("div", className, [el("i"), space > LABEL_ROOM + 16 ? label : null], {
       style: `left:${share(box.mark!)}%`,

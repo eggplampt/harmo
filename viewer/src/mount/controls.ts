@@ -3,7 +3,7 @@ import { type Direction, neighbourSelection } from "../lanes/neighbourSelection"
 import { endPosition } from "../listening/playheadSteps";
 import type { Selection } from "../selection";
 import { timeAtX } from "../timeAxis";
-import { locatePlayhead, movePlayhead, showFinalReading, togglePlaying } from "./actions";
+import { locatePlayhead, movePlayhead, setSound, showFinalReading, togglePlaying } from "./actions";
 import { stopAfterStep } from "./playheadStops";
 import { type Viewer, boxOf, positionAt, selectionAtPlayhead } from "./viewer";
 
@@ -51,6 +51,7 @@ function run(viewer: Viewer, command: Command): void {
   else if (command.kind === "letGo") viewer.select(null);
   else if (command.kind === "playPause") togglePlaying(viewer);
   else if (command.kind === "toggleFinal") showFinalReading(viewer, !showsFinal);
+  else if (command.kind === "toggleSound") setSound(viewer, !viewer.state.hasSound);
   else if (command.kind === "locate") locatePlayhead(viewer);
   else viewer.parts.keysHelp.toggle();
 }

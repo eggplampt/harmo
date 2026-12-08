@@ -8,7 +8,7 @@ export function legendView(hasPlayhead: boolean): HTMLElement {
   return el("p", "legend", [
     el("span", "", [
       el("i", "swatch swatch-block"),
-      " readings joined in one block: open to interpretation between them",
+      " chords or readings joined in one block: open to interpretation between them",
     ]),
     el("span", "", [el("span", "q-tab q-tab-legend", "?"), " open to interpretation"]),
     el("span", "", [el("i", "swatch swatch-hatched"), " key open between two keys"]),

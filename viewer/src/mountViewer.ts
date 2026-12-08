@@ -1,7 +1,7 @@
 import { catalogOf } from "./catalog";
 import { laneContentsAt } from "./lanes/laneContentsAt";
 import { centreOn, redraw, showMapWindow, showPieceMap } from "./mount/drawing";
-import { movePlayhead, playerOf, showFinalReading, togglePlaying } from "./mount/actions";
+import { movePlayhead, playerOf, setSound, showFinalReading, togglePlaying } from "./mount/actions";
 import { onKey, onScorePointer } from "./mount/controls";
 import { type Piece, pieceOf, placeIn } from "./mount/piece";
 import { showScore } from "./mount/scoreLoading";
@@ -9,7 +9,9 @@ import { select } from "./mount/selecting";
 import { type Viewer, type ViewerState, positionAt } from "./mount/viewer";
 import { viewerParts } from "./mount/viewerParts";
 import { plainPixelsPerQuarter } from "./score/scoreAnchors";
-import { proportionalAxis } from "./timeAxis";
+import { roomyAxis, widestRooms } from "./score/labelRoom";
+import { type TimeAxis, proportionalAxis } from "./timeAxis";
+import { measureLabelNeeds } from "./view/labelWidths";
 import type { ViewerHandle, ViewerInput } from "./viewerInput";
 
 export type { ViewerHandle, ViewerInput } from "./viewerInput";
@@ -24,6 +26,8 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
       onCentre: (share) => centreOn(viewer, share),
       onPlayPause: () => togglePlaying(viewer),
       onFinal: (final) => showFinalReading(viewer, final),
+      onSound: (on) => setSound(viewer, on),
+      onSpeed: (speed) => viewer.player.setSpeed(speed),
     }),
     context: {
       document: piece.analysis,
@@ -32,10 +36,11 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
       place: (timed) => placeIn(piece, timed),
       select: (target) => select(viewer, target),
     },
-    player: playerOf(() => viewer),
+    player: playerOf(piece, () => viewer),
     select: (target) => select(viewer, target),
   };
   container.replaceChildren(viewer.parts.root);
+  viewer.state.axis = plainAxis(viewer);
   const stopListening = listen(viewer);
   redraw(viewer);
   return {
@@ -49,6 +54,7 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
     handleKey: (event) => onKey(viewer, event),
     ready: drawGivenScore(viewer, input),
     drawnScore: () => viewer.state.drawn,
+    soundedNotes: () => viewer.player.soundedNotes(),
     destroy: () => {
       viewer.player.stop();
       stopListening();
@@ -62,15 +68,24 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
  * A piece without a playhead starts with the final reading.
  */
 function initialState(piece: Piece): ViewerState {
-  const pixelsPerQuarter = plainPixelsPerQuarter(piece.spanDurations, piece.labelNeeds);
   const { listening } = piece;
   return {
-    axis: proportionalAxis(piece.end, pixelsPerQuarter),
+    axis: proportionalAxis(piece.end, plainPixelsPerQuarter(piece.spanDurations)),
     lanes: listening ? laneContentsAt(piece.analysis, { listening, slice: 0 }) : piece.finalLanes,
     selection: null,
     position: 0,
     showsFinal: false,
+    hasSound: true,
   };
+}
+
+/**
+ * Returns the plain time axis, widened wherever a label needs more room than its chord takes.
+ * The labels are measured in the page, so the viewer must be part of it.
+ */
+function plainAxis({ piece, parts }: Viewer): TimeAxis {
+  const needs = measureLabelNeeds(parts.strip.lanesHost, piece.finalLanes);
+  return roomyAxis(piece.end, plainPixelsPerQuarter(piece.spanDurations), widestRooms(needs));
 }
 
 /** Connects the viewer's keys and the strip's pointer, scrolling and resizing; returns what disconnects the resizing. */

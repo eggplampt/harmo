@@ -1,3 +1,4 @@
+import { tempoAt } from "../audio/tempoMap";
 import { placeRankMarkers } from "../inspector/inspectorView";
 import { laneContentsAt } from "../lanes/laneContentsAt";
 import { selectionKey } from "../selection";
@@ -50,6 +51,7 @@ export function showPlayhead(viewer: Viewer, reveal: boolean): void {
   placeMapPlayhead(parts.map, line / state.axis.width);
   const readout = isAtEnd(viewer) ? "the end" : placeIn(piece, { time, measure: "" });
   parts.transport.setReadout(readout);
+  parts.transport.setTempo(tempoAt(piece.tempo, time), (piece.outline?.tempos ?? []).length > 0);
   placeRankMarkers(parts.panel, time);
   if (reveal) revealRange(parts.strip, { left: line, right: unheardFrom ?? line });
 }

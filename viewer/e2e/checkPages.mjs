@@ -1,7 +1,8 @@
 // Checks pages written by `harmo view` in a real browser:
 //   HARMO_BROWSER=/path/to/chrome node e2e/checkPages.mjs PAGE.html...
 // For each page: it loads without console errors and opens with the playhead at the start, the main view shows no engine terms,
-// every key does what the list of keys says, stepping the playhead is quick, and every label starts at the notes that begin at its time.
+// every key does what the list of keys says, stepping the playhead is quick, playing sounds the notes at the score's tempo,
+// no label of the chords and Roman numerals is cut short, and every label starts at the notes that begin at its time.
 import { statSync } from "node:fs";
 import { basename } from "node:path";
 import { launchBrowser, openPage } from "./browser.mjs";
@@ -10,6 +11,8 @@ import {
   findEngineTerms,
   flashOnStep,
   measureAlignment,
+  cutLabels,
+  playFromStart,
   readLanes,
   timeSteps,
 } from "./pageChecks.mjs";
@@ -28,6 +31,9 @@ const failedNames = (checks) =>
 /** A page whose score could not be loaded says so on the console, which is expected of it. */
 const isAboutMissingScore = (problem) =>
   /Failed to load resource|ERR_FILE_NOT_FOUND|Verovio|verovio/.test(problem);
+
+/** The engraver remarks on notation in the score file that it reads loosely, which is not a fault of the page. */
+const isEngraverRemark = (problem) => problem.startsWith("warning: [Warning]");
 
 /** Checks that every label starts at its notes and lies under its own measure, and returns a summary. */
 async function checkAlignment(page, failures) {
@@ -69,6 +75,20 @@ async function checkFlash(page, failures) {
   return `flash on a revising step: ${flashes ? "runs" : "missing"}; with reduced motion: ${flashesWhenReduced ? "runs" : "absent"}`;
 }
 
+/** How long the check plays each piece, in milliseconds. */
+const PLAYING_TIME = 1500;
+
+/** Checks that playing sounds the notes and moves the playhead at the score's tempo. */
+async function checkPlaying(page, failures) {
+  const played = await playFromStart(page, PLAYING_TIME);
+  if (!played.isPlaying || !played.isPaused) failures.push("Play does not start and pause");
+  if (played.notes > 0 && played.sounded === 0) failures.push("playing sounds no notes");
+  if (played.time === null || played.time <= 0) failures.push("playing does not move the playhead");
+  if (played.time > played.expected + 0.5)
+    failures.push(`playing runs ahead of the tempo: at ${played.time} after ${played.expected}`);
+  return `played ${PLAYING_TIME} ms at ${played.tempo} quarter notes a minute: playhead at ${played.time}, ${played.sounded} notes sounded`;
+}
+
 async function checkPage(browser, file) {
   const { page, problems, milliseconds } = await openPage(browser, file);
   const failures = [];
@@ -81,11 +101,14 @@ async function checkPage(browser, file) {
   const alignment = hasScore
     ? await checkAlignment(page, failures)
     : "no score drawn, labels on a plain time axis";
+  const cut = await cutLabels(page);
+  if (cut.length > 0)
+    failures.push(`${cut.length} labels are cut short (${cut.slice(0, 3).join("; ")})`);
   const stepping = await checkPlayhead(page, failures);
   const flash = await checkFlash(page, failures);
-  const unexpected = hasScore
-    ? problems
-    : problems.filter((problem) => !isAboutMissingScore(problem));
+  const playing = await checkPlaying(page, failures);
+  const ours = problems.filter((problem) => !isEngraverRemark(problem));
+  const unexpected = hasScore ? ours : ours.filter((problem) => !isAboutMissingScore(problem));
   failures.push(...unexpected.map((problem) => `console ${problem}`));
   await page.close();
   const megabytes = (statSync(file).size / 1e6).toFixed(1);
@@ -93,6 +116,7 @@ async function checkPage(browser, file) {
     `${basename(file)}: ${megabytes} MB, interactive after ${milliseconds} ms, ${alignment}`,
   );
   console.log(`  ${stepping}`);
+  console.log(`  ${playing}`);
   console.log(`  ${flash}`);
   for (const failure of failures) console.log(`  FAILED: ${failure}`);
   return failures.length === 0;

@@ -8,7 +8,7 @@ import type { LaneBox } from "./lane";
 const LEVEL_GAP = 0.1;
 
 /** What the hover text of every reading in a block adds. */
-const OPEN_NOTE = " (open to interpretation: these readings are close)";
+export const OPEN_NOTE = " (open to interpretation: these readings are close)";
 
 /** The reading at the top of a stack, with what selecting it shows. */
 export interface StackTop {
@@ -68,6 +68,7 @@ export function boxesUnder(
       strength: behind <= LEVEL_GAP && isClose ? "level" : isClose ? "close" : "far",
       block: isJoined ? (other === joined.at(-1) ? "last" : "middle") : undefined,
       selection: { kind: "reading", span: spanIndex, offer: other.index },
+      reading: other.offer.reading,
     };
   };
   return [...joined.map((other) => box(other, true)), ...apart.map((other) => box(other, false))];
@@ -95,5 +96,6 @@ export function topBox(top: StackTop, isOpen: boolean, isJoined: boolean): LaneB
     block: isOpen ? (isJoined ? "first" : "only") : undefined,
     revised: top.revised,
     selection: top.selection,
+    reading: top.segment.reading,
   };
 }

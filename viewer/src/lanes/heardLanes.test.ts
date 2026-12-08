@@ -50,12 +50,32 @@ test("a cadence is shown from the moment the listener holds it", () => {
   expect([49, 50].map((slice) => rowsOf(slice, "cadences").flat().length)).toEqual([1, 2]);
 });
 
-test("the phrase endings shown are those heard so far", () => {
-  expect(rowsOf(51, "phrases")[0]?.length).toBe(4);
+const endingMarks = (slice: number) =>
+  rowsOf(slice, "phrases")[0]!.flatMap((box) => box.mark ?? []);
+
+test("the phrase endings shown are those of the division held at the moment", () => {
+  expect(endingMarks(51)).toEqual([10, 19, 28, 40]);
 });
 
-test("an ending heard at the time and given up is shown as a trace", () => {
-  expect(rowsOf(51, "phrases")[1]).toMatchObject([{ mark: 37, ghost: true }]);
+test("an ending held for a while and given up is marked as revised while it is held", () => {
+  expect(rowsOf(50, "phrases")[0]?.find((box) => box.mark === 37)).toMatchObject({
+    label: "ends here",
+    revised: true,
+    selection: { kind: "heldPhrase" },
+  });
+});
+
+test("an ending is not shown before the listener holds it", () => {
+  expect(endingMarks(49)).toEqual([10, 19, 28]);
+});
+
+test("the phrase that has not ended yet stays open", () => {
+  expect(rowsOf(30, "phrases")[0]?.at(-1)).toMatchObject({ start: 20, open: true });
+});
+
+test("the final view keeps a trace of an ending that was held and given up", () => {
+  const final = laneContentsAt(chorale001, undefined).find((lane) => lane.id === "phrases")!;
+  expect(final.rows[1]).toMatchObject([{ mark: 37, ghost: true }]);
 });
 
 test("after the last slice the first row is the final reading", () => {

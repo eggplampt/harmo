@@ -59,9 +59,15 @@ function updateRow(row: HTMLElement, boxes: LaneBox[], drawing: LaneDrawing): vo
 /** Names what a box shows. Its end is left out, so a chord that only grows keeps its box. */
 function boxKey(box: LaneBox): string {
   const selection = box.selection ? selectionKey(box.selection) : "";
-  const look = [box.texture, box.strength, box.block, box.revised, box.ghost, box.uncertain].join(
-    ",",
-  );
+  const look = [
+    box.texture,
+    box.strength,
+    box.block,
+    box.revised,
+    box.ghost,
+    box.uncertain,
+    box.open,
+  ].join(",");
   return `${box.start}|${box.label}|${look}|${selection}`;
 }
 

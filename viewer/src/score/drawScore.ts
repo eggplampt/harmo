@@ -7,13 +7,9 @@ import {
   engraveScore,
   loadScore,
 } from "./engraveScore";
-import {
-  type LabelNeed,
-  limitedSpacing,
-  scoreAnchors,
-  spacingForLabels,
-  wideningForLabels,
-} from "./scoreAnchors";
+import { type LabelNeed, widestRooms } from "./labelRoom";
+import { roomMarks } from "./roomMarks";
+import { entryTimes, limitedSpacing, scoreAnchors, spacingForLabels } from "./scoreAnchors";
 import type { VerovioToolkit } from "./verovio";
 
 /** What drawing the score needs to know about the piece. */
@@ -34,7 +30,10 @@ export interface DrawnScore {
 /** The distance by which a box starts before the left edge of its notes. */
 const LEAD = 3;
 
-/** Draws the score into a host element, widening it when the labels would not fit under it. */
+/**
+ * Draws the score into a host element. The music is widened as a whole until a typical chord has room for its label,
+ * and then wherever a label still needs more room than its chord takes.
+ */
 export function drawScore(
   host: HTMLElement,
   toolkit: VerovioToolkit,
@@ -46,13 +45,15 @@ export function drawScore(
   const pixelsPerQuarter =
     (xAtTime(first.axis, context.end) - xAtTime(first.axis, 0)) / context.end;
   const typical = spacingForLabels(context.spanDurations, pixelsPerQuarter, DEFAULT_SPACING);
-  const widened = typical / DEFAULT_SPACING;
-  const widthThen = (start: number, end: number) =>
-    (xAtTime(first.axis, end) - xAtTime(first.axis, start)) * widened;
-  const forBlocks = typical * wideningForLabels(context.labelNeeds, widthThen);
-  const spacing = limitedSpacing(forBlocks, DEFAULT_SPACING);
-  if (spacing < DEFAULT_SPACING * 1.1) return first;
-  return place(host, engraveScore(toolkit, spacing), context);
+  const spacing = limitedSpacing(typical, DEFAULT_SPACING);
+  const times = entryTimes(first.engraved.timemap, measureStarts(context));
+  const marks = roomMarks(first.engraved.timemap, times, widestRooms(context.labelNeeds));
+  if (spacing < DEFAULT_SPACING * 1.1 && marks.length === 0) return first;
+  return place(host, engraveScore(toolkit, spacing, marks), context);
+}
+
+function measureStarts(context: ScoreContext): number[] {
+  return context.outline?.measures.map((measure) => measure.start) ?? [];
 }
 
 function place(host: HTMLElement, engraved: EngravedScore, context: ScoreContext): DrawnScore {
@@ -64,8 +65,7 @@ function place(host: HTMLElement, engraved: EngravedScore, context: ScoreContext
     const left = leftOf(element?.querySelector(".notehead") ?? element);
     return left === undefined ? undefined : left - origin - LEAD;
   };
-  const starts = context.outline?.measures.map((measure) => measure.start);
-  const anchors = scoreAnchors(engraved.timemap, positionOf, starts);
+  const anchors = scoreAnchors(engraved.timemap, positionOf, measureStarts(context));
   const width = host.firstElementChild?.getBoundingClientRect().width ?? 0;
   const lastMeasure = [...host.querySelectorAll(".measure")].at(-1)?.getBoundingClientRect();
   const end = { time: context.end, x: lastMeasure ? lastMeasure.right - origin : width };

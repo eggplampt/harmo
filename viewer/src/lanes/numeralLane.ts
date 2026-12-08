@@ -3,28 +3,28 @@ import { segmentAt } from "../listening/listening";
 import { isKept } from "../listening/revision";
 import { isSameReading, readingInKey } from "../wording/readingWords";
 import { type Heard, heardUntil } from "./heard";
-import type { Lane, LaneBox } from "./lane";
+import { type Lane, type LaneBox, rowsOfStacks } from "./lane";
 import { placeLabel } from "./placeLabel";
 import { boxesUnder, topBox } from "./numeralStack";
 import { revisedHint } from "./revisedHint";
 
 const LANE = { id: "numerals", name: "Roman numerals", note: "best first" } as const;
 
+/** Builds the lane of Roman numerals from its stacks: the best reading of each in the first row. */
+export function numeralLane(stacks: LaneBox[][]): Lane {
+  return { ...LANE, rows: rowsOfStacks(stacks) };
+}
+
 /**
- * Builds the lane of Roman numerals: for each span one stack of Roman-numeral readings (a key and a Roman numeral), the best in the first row.
- * For the final reading the first row holds its spans.
- * For the listener at a moment it holds the segments held then, with the readings
+ * Returns for each span one stack of Roman-numeral readings (a key and a Roman numeral), the best first.
+ * For the final reading the first of each stack is a span of it.
+ * For the listener at a moment it is a segment held then, with the readings
  * that had been offered by then stacked under the music they were offered for.
  */
-export function numeralLane(document: AnalysisDocument, heard: Heard): Lane {
-  const stacks = heard
+export function numeralStacks(document: AnalysisDocument, heard: Heard): LaneBox[][] {
+  return heard
     ? heardStacks(document, heard)
     : document.segments.map((span, index) => finalStack(document, span, index));
-  const depth = Math.max(1, ...stacks.map((stack) => stack.length));
-  const rows = Array.from({ length: depth }, (_, row) =>
-    stacks.flatMap((stack) => stack[row] ?? []).filter((box) => box.label !== ""),
-  );
-  return { ...LANE, rows };
 }
 
 function finalStack(document: AnalysisDocument, span: Segment, index: number): LaneBox[] {

@@ -1,6 +1,7 @@
 import { drawScore } from "../score/drawScore";
 import type { ScoreFile } from "../score/engraveScore";
 import { loadVerovio } from "../score/verovio";
+import { measureLabelNeeds } from "../view/labelWidths";
 import { redraw } from "./drawing";
 import type { Viewer } from "./viewer";
 
@@ -15,7 +16,8 @@ export async function showScore(
   parts.root.classList.add("loading");
   try {
     const toolkit = await loadVerovio(verovioUrl);
-    state.drawn = drawScore(parts.strip.scoreHost, toolkit, score, piece);
+    const labelNeeds = measureLabelNeeds(parts.strip.lanesHost, piece.finalLanes);
+    state.drawn = drawScore(parts.strip.scoreHost, toolkit, score, { ...piece, labelNeeds });
     state.axis = state.drawn.axis;
     parts.notice.textContent = "";
   } catch (error) {

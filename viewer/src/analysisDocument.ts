@@ -5,7 +5,7 @@ export interface AnalysisDocument {
   rules: Rule[];
   segments: Segment[];
   cadences: Revisable<Cadence, CadencePlace> & { held?: HeldCadence[] };
-  phrases: Revisable<PhraseEnding, Place>;
+  phrases: Revisable<PhraseEnding, Place> & { held?: HeldPlace[] };
   /** The stretches in which no note starts or stops. Every slice index in the document is a position here. */
   slices?: Slice[];
   /** For each slice, the segments of the reading held after it, from the first that changed. */
@@ -62,6 +62,9 @@ export interface Reading {
   key: string;
   figure: string;
   chord: string;
+  /** The chord's root as the score spells it, such as "F#", and its quality, such as "Mm7". */
+  root?: string;
+  quality?: string;
   inversion: number;
 }
 
@@ -143,6 +146,11 @@ export interface Place {
   slice: number;
   time: number;
   measure: string;
+}
+
+/** A phrase ending with the runs of slices, first to last, after which the division held has it. */
+export interface HeldPlace extends Place {
+  moments: [number, number][];
 }
 
 export interface Revisable<Top, Revised> {

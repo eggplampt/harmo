@@ -3,13 +3,19 @@ import type { Lane, LaneBox } from "./lane";
 
 export type Direction = "left" | "right" | "up" | "down";
 
-/** Returns the selection that an arrow key moves to from the current one, if there is one. */
+/**
+ * Returns the selection that an arrow key moves to from the current one, if there is one.
+ * The chords are passed over: each shows a reading that the Roman numerals also show.
+ */
 export function neighbourSelection(
   lanes: Lane[],
   current: Selection,
   direction: Direction,
 ): Selection | undefined {
-  const rows = lanes.flatMap((lane) => lane.rows).map((row) => row.filter((box) => box.selection));
+  const rows = lanes
+    .filter((lane) => lane.id !== "chords")
+    .flatMap((lane) => lane.rows)
+    .map((row) => row.filter((box) => box.selection));
   const key = selectionKey(current);
   const rowIndex = rows.findLastIndex((row) => row.some((box) => isSelected(box, key)));
   const row = rows[rowIndex];

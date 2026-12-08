@@ -8,7 +8,9 @@ export type Command =
   | { kind: "step"; unit: StepUnit; direction: 1 | -1 }
   | { kind: "edge"; edge: "start" | "end" }
   | { kind: "neighbour"; direction: Direction }
-  | { kind: "inspect" | "letGo" | "playPause" | "toggleFinal" | "locate" | "help" };
+  | {
+      kind: "inspect" | "letGo" | "playPause" | "toggleFinal" | "toggleSound" | "locate" | "help";
+    };
 
 export type KeyPress = Pick<KeyboardEvent, "key" | "shiftKey" | "ctrlKey" | "metaKey" | "altKey">;
 
@@ -44,6 +46,7 @@ const SIMPLE_KEYS: Record<string, Command> = {
   " ": { kind: "playPause" },
   f: { kind: "toggleFinal" },
   l: { kind: "locate" },
+  m: { kind: "toggleSound" },
 };
 
 /**

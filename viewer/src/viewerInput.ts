@@ -7,7 +7,10 @@ import type { Selection } from "./selection";
 /** What the viewer shows: an analysis document and, optionally, the score it analyses. */
 export interface ViewerInput {
   analysis: AnalysisDocument;
-  /** The measure layout of the score, for naming beats and for the ruler shown without a score. */
+  /**
+   * The measure layout of the score, for naming beats and for the ruler shown without a score,
+   * and its notes and tempos, for playing it.
+   */
   outline?: ScoreOutline;
   score?: ScoreFile;
   /** The address of Verovio's script (verovio-toolkit-wasm.js). Without it the score is not drawn. */
@@ -31,5 +34,7 @@ export interface ViewerHandle {
   ready: Promise<void>;
   /** The drawn score, for tests that check the alignment of the lanes. */
   drawnScore(): DrawnScore | undefined;
+  /** The number of notes that playing has sounded so far, for tests. */
+  soundedNotes(): number;
   destroy(): void;
 }

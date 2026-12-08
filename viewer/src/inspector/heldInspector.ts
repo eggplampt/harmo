@@ -11,7 +11,7 @@ import {
   readingInKey,
 } from "../wording/readingWords";
 import type { InspectorContext } from "./inspectorContext";
-import { section } from "./parts";
+import { chordLine, section } from "./parts";
 
 const NO_RULES =
   "The analysis lists rules only for the readings offered for the final reading's spans, so there is no list of rules for this one.";
@@ -30,6 +30,7 @@ export function heldInspector(context: InspectorContext, moment: number, index: 
   return [
     el("h2", "", readingInKey(held.reading)),
     el("p", "insp-place", context.place({ time: held.start, measure: "" })),
+    chordLine(held.reading),
     el("p", "insp-status", `Held at the time, revised later. The listener heard this ${lasted}.`),
     section("What replaced it", [
       el(
