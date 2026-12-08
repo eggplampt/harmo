@@ -21,3 +21,18 @@ pub fn load_phrase_ends(
         harmonies.iter().filter(|h| h.is_phrase_end || h.is_dcml_phrase_end).map(|h| h.time).collect();
     Ok((!times.is_empty()).then_some(times))
 }
+
+/// Loads the times of the phrase endings that a second analyst marks, from the first analysis named under
+/// the piece's cadences other than the main and DCML analyses: TAVERN's second analyst.
+/// Returns `None` when there is no such analysis or it marks no endings.
+pub fn load_second_phrase_ends(
+    root: &Path,
+    entry: &ManifestPiece,
+    score: &Score,
+) -> Result<Option<Vec<Offset>>, String> {
+    let second = entry.cadences.iter().find(|(analyst, _)| !["main", "DCML"].contains(&analyst.as_str()));
+    let Some((_, path)) = second else { return Ok(None) };
+    let harmonies = load_harmonies(&root.join(path), score)?;
+    let times: Vec<Offset> = harmonies.iter().filter(|h| h.is_phrase_end).map(|h| h.time).collect();
+    Ok((!times.is_empty()).then_some(times))
+}

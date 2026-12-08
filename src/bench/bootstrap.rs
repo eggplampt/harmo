@@ -111,7 +111,13 @@ pub fn bootstrap_statistic(
         .collect()
 }
 
+/// Returns the interval from the resampled values, leaving out those that are undefined (NaN), as a share
+/// is in a resample with nothing to divide.
 fn percentile_interval(change: f64, mut samples: Vec<f64>) -> Interval {
+    samples.retain(|v| !v.is_nan());
+    if samples.is_empty() {
+        return Interval { change, low: f64::NAN, high: f64::NAN };
+    }
     samples.sort_by(f64::total_cmp);
     let index = |q: f64| ((q * samples.len() as f64) as usize).min(samples.len() - 1);
     Interval { change, low: samples[index(0.025)], high: samples[index(0.975).saturating_sub(1)] }

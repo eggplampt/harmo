@@ -57,6 +57,7 @@ mod tests {
             interpretive_spans: None,
             cadences: None,
             phrases: None,
+            closure: None,
             surface: Default::default(),
             timing: Timing { search_parts, chord_hypotheses: 6, ..Timing::default() },
         }

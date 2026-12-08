@@ -11,6 +11,8 @@ pub mod cadence_match;
 pub mod cadence_offered;
 pub mod cadence_summary;
 pub mod calibration;
+pub mod closure_counts;
+pub mod closure_intervals;
 pub mod equivalence;
 mod equivalence_bass;
 pub mod equivalence_detail;

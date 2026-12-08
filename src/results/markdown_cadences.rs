@@ -2,10 +2,12 @@
 //! compare with the cadences and phrase endings that analysts label.
 
 use super::markdown_blocks::{details, subsection};
+use super::markdown_closure::render_closure;
 use super::markdown_table::{share, table};
 use crate::bench::cadence_labels::CadenceSource;
 use crate::bench::cadence_match::{CADENCE_TOLERANCE, CadenceCounts};
 use crate::bench::cadence_summary::CadenceGroup;
+use crate::bench::closure_intervals::ClosureTable;
 use crate::cadence::CadenceKind;
 
 const INTRODUCTION: &str = "## Cadences
@@ -24,7 +26,7 @@ The labels come from three kinds of source:
 ";
 
 /// Renders the section from the corpus groups of the cadence summary.
-pub fn render_cadences(groups: &[CadenceGroup]) -> String {
+pub fn render_cadences(groups: &[CadenceGroup], closure: &[ClosureTable]) -> String {
     let dcml = combined(groups, CadenceSource::Dcml);
     let match_note = format!(
         "A detected cadence matches a label when its final chord arrives within {CADENCE_TOLERANCE} quarter note of the labeled chord's onset. Detections and labels are paired one to one, the closest first. **Precision** is the share of detected cadences of a type that match a label of that type, and **recall** the share of labels of a type that a detection of that type matches; higher is better for both. On DCML's labels (MPS and BPS together):\n"
@@ -36,6 +38,7 @@ pub fn render_cadences(groups: &[CadenceGroup]) -> String {
             "{INTRODUCTION}\n{}",
             details("How the detector works and where the labels come from", DEFINITIONS)
         ),
+        render_closure(closure),
         subsection("Precision and recall by type", &format!("{match_note}\n{}", type_table(&dcml.now))),
         subsection("Which type is detected for each labeled type", &confusion_body(&dcml.now)),
         subsection("By corpus and texture", &format!("{corpus_note}\n{}", corpus_table(groups))),

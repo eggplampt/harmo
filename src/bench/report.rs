@@ -4,6 +4,7 @@ use super::bootstrap_delay::PieceDelays;
 use super::bootstrap_peer::{PiecePeer, ratio_intervals};
 use super::bootstrap_stability::PieceStability;
 use super::calibration::Calibration;
+use super::closure_counts::PieceClosure;
 use super::equivalence::EQUIVALENCES;
 use super::interpretive_spans::InterpretiveSpans;
 use super::key_status_counts::KeyStatusCounts;
@@ -102,6 +103,9 @@ pub struct PieceRecord {
     /// Older runs lack them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offer_delays: Option<Vec<PieceDelays>>,
+    /// The counts behind the piece's cadence and phrase figures, when measured. Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closure: Option<PieceClosure>,
 }
 
 /// Counts behind the "both readings offered" rates of one piece,
@@ -218,6 +222,7 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
         stability: Some(PieceStability::of(r)),
         peer: r.agreement.as_ref().and_then(|a| PiecePeer::of(&a.peer)),
         offer_delays: r.offer_delays.as_ref().map(|d| d.iter().map(PieceDelays::of).collect()),
+        closure: r.closure,
     };
     results.iter().map(record).collect()
 }

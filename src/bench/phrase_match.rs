@@ -3,6 +3,7 @@
 
 use super::cadence_labels::CadenceLabel;
 use super::cadence_match::match_pairs;
+use super::closure_counts::{Matches, SecondAnalyst};
 use crate::cadence::Cadence;
 use crate::phrase::Evidence;
 use crate::phrase::reader::{Music, ending_slices};
@@ -57,6 +58,25 @@ pub fn piece_phrases(music: &Music, labels: &[f64], cadences: &HeardCadences, ba
         phrases.top[row + 1] = count(ending_slices(music, cadences.top, *evidence, true));
     }
     phrases
+}
+
+/// Compares a second analyst's phrase endings with the first's, and the reader's endings, with all its
+/// evidence, with the second analyst's.
+pub fn second_analyst(
+    music: &Music,
+    (first, second): (&[f64], &[f64]),
+    cadences: &HeardCadences,
+) -> SecondAnalyst {
+    let reader = |cadences: &[Cadence], is_top: bool| {
+        let found = ending_slices(music, cadences, Evidence::ALL, is_top);
+        let times: Vec<f64> = found.iter().map(|&slice| music.slices[slice].start).collect();
+        Matches::of(&count_phrases(second, &times))
+    };
+    SecondAnalyst {
+        analysts: Matches::of(&count_phrases(first, second)),
+        now: reader(cadences.now, false),
+        top: reader(cadences.top, true),
+    }
 }
 
 /// Counts detected phrase endings against labeled ones, paired one to one within the cadence tolerance.
