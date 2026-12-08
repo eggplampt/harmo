@@ -95,7 +95,7 @@ Two further corrections concern what the rule reports, not what it hears. The pr
 - **The causal form,** the fifth with the two leaks fixed. Against the prototype on round 28's base it differs in one chorale, by +0.02 [+0.00, +0.06] in the chorales' phrase endings held at the moment; every other cadence figure is unchanged.
 - **Two relaxations,** each fixed before measuring and measured against the causal form, aimed at the half cadences that the offline count put within reach. Sharing 50% of the onsets in place of 60%, for consequents varied beyond the threshold (S03), changed MPS half cadences by +0.23 [−1.41, +1.91] and BPS cadences of any type by −0.31 [−0.98, +0.00]. Letting the earlier music begin within eight quarter notes after a cadence in place of four, for antecedents that begin later than a bar after one (S20), changed MPS half cadences by +0.23 [+0.00, +0.64] and BPS half cadences by −0.24 [−0.68, +0.00]. Neither gains anything that the intervals can show, and both are rejected. The half cadences that the offline count found but the rule misses are mostly restatements that the conditions on the earlier music exclude, and those conditions are what keeps the cadences of repeated passages.
 
-**Result.** Changes in F1 on `tune` against round 28's base (`runs/round28/base.json`), with 95% intervals, for the causal form (`runs/1796752719-r28-restated-causal.json` in the round's worktree):
+**Result.** Changes in F1 on `tune` against round 28's base (`runs/round28/base.json`), with 95% intervals, for the causal form (`runs/round28/restated-beginning/1796752719-r28-restated-causal.json`, with the runs of the other round 28 forms beside it):
 
 | Corpus | Figure | Top reading | Held at the moment |
 | --- | --- | --- | --- |
