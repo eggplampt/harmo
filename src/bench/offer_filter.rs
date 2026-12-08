@@ -1,5 +1,5 @@
 //! Forms of a rule, tried in round 31, that leaves out of the readings offered
-//! an alternative that does not fit the music heard by the time it is offered. `UnheardRootOrSeventh` is the default.
+//! an alternative that does not fit the music heard by the time it is offered. None is the default: under the checks of round 31's end, every form worsens the key-alone figures of the alternatives.
 //! Only what is offered changes: the search, the final reading and the reading at the time stay the same.
 
 use crate::engine::history::segment_at;
