@@ -16,13 +16,18 @@ pub(super) const GOAL_BARS: usize = 2;
 /// Returns the cadences in the readings held at each moment: at each slice, the reading of the best
 /// hypothesis of the beam `lag` quarter notes later, as the benchmark reads key now and full now.
 pub fn cadences_now(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cadence> {
-    let at_slice = |at: usize| {
+    let at_slice = |at: usize, heard_until: f64, endings: &[f64]| {
         let best = analysis.layers.key.ranking(lagged_slice(slices, at, lag))?.first()?;
         let segments = recent_segments(analysis, best, at);
         let index = segments.iter().position(|s| s.heard.start as usize == at)?;
-        detect(&Moment { segments: &segments, index, slices })
+        detect(&Moment { segments: &segments, index, slices, heard_until, endings })
     };
-    goals_of_passages((0..slices.len()).filter_map(at_slice), slices).iter().map(Judgment::cadence).collect()
+    let heard = |heard_until: &dyn Fn(usize) -> f64, endings: &[f64]| {
+        let judged = (0..slices.len()).filter_map(|at| at_slice(at, heard_until(at), endings));
+        goals_of_passages(judged, slices)
+    };
+    let endings = arrival_times(&heard(&|_| NOTHING_HEARD, &[]), slices);
+    heard(&|at| slices[at].start + lag, &endings).iter().map(Judgment::cadence).collect()
 }
 
 /// Returns the cadences in the top reading, each judged on the segments that begin by `lag` quarter notes
@@ -63,13 +68,27 @@ pub fn judgments_of(
 }
 
 pub(super) fn judgments_in(segments: &[KeySegment], slices: &[Slice], lag: f64) -> Vec<Judgment> {
-    let at_segment = |index: usize| {
+    let at_segment = |index: usize, heard_until: f64, endings: &[f64]| {
         let at = segments[index].heard.start as usize;
         let horizon = lagged_slice(slices, at, lag);
         let heard = segments.partition_point(|s| s.heard.start as usize <= horizon);
-        detect(&Moment { segments: &segments[..heard], index, slices })
+        detect(&Moment { segments: &segments[..heard], index, slices, heard_until, endings })
     };
-    goals_of_passages((0..segments.len()).filter_map(at_segment), slices)
+    let heard = |heard_until: f64, endings: &[f64]| {
+        let judged = (0..segments.len()).filter_map(|index| at_segment(index, heard_until, endings));
+        goals_of_passages(judged, slices)
+    };
+    let endings = arrival_times(&heard(NOTHING_HEARD, &[]), slices);
+    heard(f64::INFINITY, &endings)
+}
+
+/// A time before any music, at which no restatement has been heard: the cadences judged with it are those
+/// heard before `cadence.restated_beginning` is applied.
+const NOTHING_HEARD: f64 = f64::NEG_INFINITY;
+
+/// Returns the times at which cadences arrive, in order.
+fn arrival_times(judgments: &[Judgment], slices: &[Slice]) -> Vec<f64> {
+    judgments.iter().map(|judgment| slices[judgment.cadence().slice].start).collect()
 }
 
 /// Returns the segments of the hypothesis ending at `last` in time order, from the third segment before

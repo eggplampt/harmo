@@ -7,6 +7,7 @@ use super::chords::{
 };
 use super::detector::Moment;
 use super::judgment::{Judgment, Role};
+use super::restatement::begins_restatement;
 use super::rules::{ARRIVAL_METER, HALF_ARRIVAL};
 use super::trace::{Finding, describe};
 use crate::engine::model::KeySegment;
@@ -44,7 +45,7 @@ pub(super) fn half(
     }
     let is_neighbor = before.last().is_some_and(|s| s.function.key == key && is_root_triad(s, key.tonic));
     let later = &moment.segments[moment.index + 1..];
-    if let Some(found) = continuation(moment.slices, (arrival, is_neighbor), later) {
+    if let Some(found) = continuation(moment, (arrival, is_neighbor), later) {
         return Err(rejected(&found));
     }
     let (onset, preceding, six_four) = onset(before, arrival, key).ok_or(None)?;
@@ -114,17 +115,21 @@ fn is_dominant_harmony(segment: &KeySegment, key: Key) -> bool {
 /// Describes how the segments heard after a dominant show it to continue: resolving to the tonic or the
 /// submediant on a beat where an authentic or deceptive cadence could arrive, so that it is penultimate, or
 /// gaining a seventh, a dominant arrival. A tonic on a weaker beat than the dominant, and not on a strong
-/// beat, cannot be a cadential arrival, so it begins the next group rather than closing this one.
+/// beat, cannot be a cadential arrival, so it begins the next group rather than closing this one, and so
+/// does a tonic on which earlier music returns (`cadence.restated_beginning`).
 fn continuation(
-    slices: &[Slice],
+    moment: &Moment,
     (dominant_segment, is_neighbor): (&KeySegment, bool),
     later: &[KeySegment],
 ) -> Option<String> {
+    let slices = moment.slices;
     let key = dominant_segment.function.key;
+    let restates = |s: &KeySegment| begins_restatement(moment, s.heard.start as usize);
     later.iter().filter(|s| s.function.key == key).find_map(|segment| {
         let chord = segment.heard.chord;
         let resolves = is_root_triad(segment, key.tonic) || is_root_triad(segment, submediant(key));
-        if resolves && (is_neighbor || is_authentic_meter(slices, segment, dominant_segment)) {
+        let begins = is_root_triad(segment, key.tonic) && restates(segment);
+        if resolves && !begins && (is_neighbor || is_authentic_meter(slices, segment, dominant_segment)) {
             Some(format!("resolves to {} within what is heard, so it is penultimate", describe(segment)))
         } else if chord.root == dominant(key) && chord.quality == Quality::DominantSeventh {
             Some(format!("gains a seventh in {} within what is heard, a dominant arrival", describe(segment)))
