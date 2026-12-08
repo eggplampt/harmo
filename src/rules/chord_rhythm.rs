@@ -85,17 +85,8 @@ fn harmonic_variance(context: &ChordTransitionContext, params: &[f64]) -> f32 {
         return 0.0;
     };
     let cap = MAX_DISTANCE.read(params) as i32;
-    let distance = (harmonic_root(previous.chord) - harmonic_root(context.next)).abs();
+    let distance = (previous.chord.root - context.next.root).abs();
     -(distance.min(cap) as f32) / cap as f32
-}
-
-/// Returns the root a chord stands on for harmonic variance:
-/// a diminished seventh chord counts as a dominant ninth without its root, a major third below.
-fn harmonic_root(chord: crate::theory::chord::Chord) -> crate::pitch::Tpc {
-    match chord.quality {
-        crate::theory::chord::Quality::DiminishedSeventh => chord.root - 4,
-        _ => chord.root,
-    }
 }
 
 fn thin_texture_rhythm(context: &ChordTransitionContext, params: &[f64]) -> f32 {
@@ -170,12 +161,6 @@ mod tests {
     #[test]
     fn a_change_on_a_beat_in_a_thin_texture_costs_nothing() {
         assert_eq!(change_on(&["D"], 2), 0.0);
-    }
-
-    #[test]
-    fn a_diminished_seventh_moving_to_its_dominant_keeps_the_root() {
-        let seventh = Chord::new(tpc_from_name("B").unwrap(), Quality::DiminishedSeventh);
-        assert_eq!(harmonic_root(seventh), tpc_from_name("G").unwrap());
     }
 
     #[test]
