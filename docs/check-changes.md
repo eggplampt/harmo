@@ -1,0 +1,73 @@
+# Changes to the checks and to the reference labels
+
+Each entry records a change to the acceptance checks of [measures.md](measures.md#keeping-a-change) or to the labels that a measure scores against: when, in which round, the wording or labels before and after, the reason, and the evidence. Figures before and after a label change are given apart from any engine change.
+
+## Cadence and phrase-ending labels (2026-12-08, round 28)
+
+The cadence survey ([cadence-survey.md](design/cadence-survey.md)) reported 46 of 1,141 typed cadence labels in MPS and BPS on a chord that cannot end the cadence, and 48 false detections on the last chord of a Bach chorale, where the corpus had no phrase ending. Each was traced to the source data or to how `tools/prepare_corpus_cadences.py` reads it, on `tune` only.
+
+### What the survey's count measured
+
+The survey compared each label with the chord of the piece's benchmark analysis. In BPS that analysis is not the one that carries the labels: the labels come from DCML's table and the chords from the BPS functional-harmony analysis, which often reads the same chord in another key (an HC on A: V that BPS calls E: I) or places it half a beat away. Against the labels' own numerals, 42 of 1,216 typed labels on `tune` do not fit their type. Twenty-eight of those are a cadence in a tonicized key on the right chord (a PAC on I/V, an HC on V/vi or on the I of a local key that is the home key's dominant). Of the other 14, twelve lie in K. 310/ii and K. 570/iii and two in Beethoven's Op. 2 No. 2/i. Reading those two Mozart movements whole found three more labels on the wrong chord (an EC on a six-four, a PAC on I6, an HC on V6).
+
+### Labels in first and second endings (reading)
+
+- **Before:** a DCML label was placed by measure number and onset alone. DCML numbers both endings of a repeat with the same measure number, so a label of the second ending landed on the first ending's harmony, and the second ending lost its label.
+- **After:** a label in an ending (DCML's `volta` column) goes to the analysis's bar of that ending (`m12a`, `m12b`) where the analysis has one. In the Rust loaders, a label that lands twice at one time counts once: BPS scores write some repeated endings only once, so both endings fall on one bar.
+- **Evidence:** the change adds 11 PACs and 10 phrase endings of second endings in MPS (K. 283/ii, K. 310/iii, K. 331/i, ii and iii, K. 333/ii, K. 533/iii, K. 570/ii) and 2 of each in BPS (Op. 2 No. 3/i, Op. 10 No. 2/i), each on the tonic that ends its ending. No other label moves, and on the published data the change in the Rust loaders alone leaves every figure as it was.
+
+### Chorale phrase endings at the last chord and at repeat signs (reading)
+
+- **Before:** a chorale phrase ended only where the analysis writes `||` after a chord.
+- **After:** in an analysis that marks its phrases, the chord before a repeat sign `:||` and the last chord also end phrases.
+- **Reason:** the chorales' phrase endings are their fermatas (Burstein 2014, p. 122; Schultz et al. 2018, p. 69, take a phrase ending wherever all voices reach a fermata). All 368 `tune` chorales end under a fermata; 274 analyses mark that chord with `||` and 94 leave it unmarked. Where a fermata closes a repeated section, the analysts write `:||` in place of `||`: of the 192 fermatas at a repeat's end, 3 carried a label exactly and 178 had none within four quarter notes.
+- **Evidence:** compared with the soprano's fermatas in the scores, labels at a fermata rise from 1,890 to 2,103 of 2,331, fermatas with no label within four quarter notes fall from 305 to 89 (none at the last chord), and no new label falls away from a fermata (two labels, as before, lie more than two quarter notes from one). The second analysis of the chorales (BCMH), which marks no phrases, stays without labels.
+- **Left alone:** 57 fermatas at a repeat's end that the analysis marks neither way, and 108 labels one or two quarter notes before their fermata, where the analysis writes one harmony for the whole bar and the fermata chord repeats it. These need a judgment per place.
+
+### Labels on the wrong chord (corrections in `CADENCE_CORRECTIONS`)
+
+In K. 310/ii and K. 570/iii, DCML's annotators write the cadence label on a chord of the cadential progression, in 14 of 15 cases exactly one bar before the arrival, while their own phrase ending (`}`) sits on the arrival. The music confirms the arrival in each case. Caplin defines the arrival of an authentic cadence as its final tonic in root position (2024, pp. 13, 56, 60), of a half cadence as the root-position dominant at the moment of arrival, which a cadential six-four may embellish (pp. 23, 56), of a deceptive cadence as the harmony replacing that tonic (p. 23), and places an evaded cadence on the initiating harmony, most often I6, that stands in place of the tonic (pp. 169–170). A half cadence is moved to the dominant after its six-four, as the same annotators place it in K. 310/ii mm. 4 and 14.
+
+| Piece | Before | After | The music |
+| --- | --- | --- | --- |
+| K. 310/ii | m34 EC on V(64) | m35 on I6 | V7 → I6 over E in the bass, then the cadence restarts |
+| K. 310/ii | m36 PAC on ii6 | m37 on i | ii6–V(64)–V7 → C in the bass and C5 in the melody |
+| K. 310/ii | m42 HC on Ger6 | m43 on V | the German sixth resolves to A–C♯ over A |
+| K. 310/ii | m50 HC on I | m51 beat 1½ on V | V(64) over C, then C–E–G |
+| K. 310/ii | m56 HC on ii7 | m57 beat 2 on V | as above |
+| K. 310/ii | m60 PAC on I6 | m61 on I | I6–IV–V(64)–V → F in the bass |
+| K. 310/ii | m66 HC on ii6 | m67 beat 2 on V | as above |
+| K. 310/ii | m83 PAC on viio7/V | m84 on I | V7 → F–A–F |
+| K. 570/iii | m47 PAC on II | m48 beat 3 on I | V with 4–3 → B♭ in both hands |
+| K. 570/iii | m51 HC on E♭: I | m52 on V | the bass falls chromatically to B♭ under viio7/V–V |
+| K. 570/iii | m55 PAC on II | m56 beat 3 on I | as m48, in E♭ |
+| K. 570/iii | m65 HC on V6 | m66 beat 4 on V | ii6–V(64)–V; mm. 68–70 restate mm. 64–66 and close with the PAC of m70 |
+| K. 570/iii | m69 PAC on ii6 | m70 beat 3 on I | V(64)–V7 → I |
+| K. 570/iii | m77 DC on I64 | m78 beat 4 on vi | V–viio7/vi → G minor |
+| K. 570/iii | m84 PAC on V7 | m85 on I | V7 → B♭ in the bass |
+| Op. 2 No. 2/i | m113 PAC of the first ending, on I6 | removed | the BPS score has no first ending, and When in Rome merges it into m113; the second ending's PAC (m114) stays |
+
+### Labels left alone
+
+- **K. 310/ii m52 HC** (on V, within the standing on the dominant), **m76 and m79 EC** (on a I over a rising bass and on I6; Caplin allows either as the initiating harmony, pp. 170, 173), and **K. 570/iii m42 PAC** (a beat after the arrival with suspensions): each sits on a chord that can carry its type. The phrase endings at K. 310/ii mm. 77 and 80, which close the repetitions after those evaded cadences, have no cadence label; adding one would be a new judgment, not a correction.
+- **Op. 2 No. 2/i mm. 75 and 294, HC on viio65:** the dominant arrives as a diminished seventh over F♯ that is held for nine bars; no root-position V follows except a passing one before I6. By Caplin's definition this is not a half cadence (p. 23), but the label sits where the same annotators end the phrase, so it records their reading of a dominant arrival, not a slip. It is left as published.
+- **Cadences in a tonicized key** (27 on `tune`), such as a PAC on I/V or an HC on the I of the local key that is the home key's dominant (K. 281/i m16, K. 281/ii mm. 21 and 23): the chord is right for the cadence in the key it confirms.
+
+### Figures before and after
+
+Round 28's head (ec42ee1) scored on the published labels (`runs/round28/base3.json`) and on the corrected ones (`runs/round28/cadence-labels.json`), F1 of the top reading on `tune`, with the change's 95% interval. Every harmonic figure is unchanged.
+
+| Corpus | Figure | Before | After | Change |
+| --- | --- | ---: | ---: | --- |
+| MPS | PAC | 71.4 | 71.9 | +0.47 [−0.94, +2.40] |
+| MPS | HC | 51.5 | 52.4 | +0.92 [+0.00, +2.48] |
+| MPS | any type | 61.7 | 62.3 | +0.58 [−0.36, +2.00] |
+| MPS | phrase endings | 56.2 | 55.9 | −0.27 [−0.52, −0.08] |
+| BPS | any type | 51.5 | 51.7 | +0.11 [+0.00, +0.30] |
+| BPS | phrase endings | 45.5 | 45.5 | +0.00 |
+| Bach chorales | any type | 55.8 | 57.7 | +1.85 [+0.97, +2.80] |
+| Bach chorales | phrase endings | 88.5 | 93.7 | +5.22 [+4.55, +5.92] |
+| Bach chorales | phrase endings, fermatas not weighed | 60.2 | 64.0 | +3.84 [+2.93, +4.74] |
+| TAVERN | any type, phrase endings | | | +0.00 |
+
+The fall in MPS phrase endings comes from the ten endings of second endings that the reader now has to find and mostly does not. The chorales gain because the final chord, where the reader and the detector already placed an ending, now has its label.

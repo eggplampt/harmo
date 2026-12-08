@@ -3,7 +3,7 @@
 
 use super::bass::{Bass, BassNote};
 use super::layer_history::History;
-use super::model::ChordSegment;
+use super::model::{ChordSegment, HeldBass};
 use crate::score::slicing::Slice;
 use crate::theory::chord::Chord;
 
@@ -68,13 +68,20 @@ pub struct ChordSliceContext<'a> {
     pub chord: Chord,
     /// True when the slice opens the segment.
     pub is_opening: bool,
+    /// The lowest note held on from the segment before while the chord above it changed, if any.
+    pub held_bass: Option<HeldBass>,
 }
 
 impl<'a> ChordSliceContext<'a> {
     /// Returns the context for scoring slice `index` of the score against a chord.
     pub fn at(slices: &'a [Slice], index: usize, chord: Chord, is_opening: bool) -> ChordSliceContext<'a> {
         let (slice, next_slice) = (&slices[index], slices.get(index + 1));
-        ChordSliceContext { slice, next_slice, slices, index, chord, is_opening }
+        ChordSliceContext { slice, next_slice, slices, index, chord, is_opening, held_bass: None }
+    }
+
+    /// Returns the context for a slice of a segment that a held bass lies under.
+    pub fn over(self, held_bass: Option<HeldBass>) -> ChordSliceContext<'a> {
+        ChordSliceContext { held_bass, ..self }
     }
 }
 

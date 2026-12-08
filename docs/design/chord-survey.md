@@ -258,6 +258,8 @@ Ordered by how clean the target is and how much it could gain. The frames given 
 
 **How this differs.** Round 22's held dominant is a rule of the key layer for a dominant held at length. Round 24's `chord.bass_restruck` asked which of two chord tones is the bass. Round 20's retained tones kept released notes as evidence and broke more than it fixed. None gave the chord layer a note that is in the texture and outside the chord for a stretch.
 
+**Tried in round 28 and rejected.** Five forms, none passing the accuracy check; see [pedal.md](pedal.md).
+
 ### 4. A seventh or a bass that enters inside a span changes the figure from there
 
 **The problem.** A span has one figure, so a seventh or a lower chord tone that enters late renames the music before it, and one that has gone stays in the label.
@@ -326,6 +328,7 @@ uv run tools/chord_survey/patterns.py WORK              # the music at stake by 
 uv run tools/chord_survey/bass.py WORK                  # inversions by where each bass sounds; grace-note basses
 uv run tools/chord_survey/resolution.py WORK            # tonics read after their dominant, by the arrival
 uv run tools/chord_survey/context.py WORK               # applied chords, pedals, how often each chord is read
+uv run tools/chord_survey/pedal.py WORK                 # round 28: the cheap test of setting a held bass aside
 uv run tools/chord_survey/leading_tones.py WORK         # chromatic tones that rise a semitone, by which chord holds them
 uv run tools/chord_survey/sample.py WORK > places.json  # the 40 places
 uv run tools/chord_survey/pages.py tools/chord_survey/places.json runs/chord-survey/pages
