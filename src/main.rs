@@ -41,6 +41,7 @@ const USAGE: &str = "usage:
   harmo probe-splice [--set NAME]... [--json]
   harmo probe-dominant [--set NAME]...
   harmo probe-runs [--set NAME]...
+  harmo probe-nested-keys [--set NAME]...
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
@@ -104,6 +105,7 @@ fn main() {
         Some("probe-splice") => probe_splice(&args),
         Some("probe-dominant") => probe_dominant(&args),
         Some("probe-runs") => probe_runs(&args),
+        Some("probe-nested-keys") => probe_nested_keys(&args),
         Some("probe-cadences") => probe_cadences(&args),
         Some("probe-key-timing") => probe_key_timing(&args),
         Some("probe-area-evidence") => probe_area_evidence(&args),
@@ -368,6 +370,15 @@ fn probe_runs(args: &Args) -> Result<(), String> {
     for record in harmo::diagnose::label_runs_probe::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
     }
+    Ok(())
+}
+
+fn probe_nested_keys(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["agreement-tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let pieces = load(args, &sets)?;
+    use harmo::diagnose::nested_keys_probe::{print, probe};
+    print(&probe(&pieces, &rules, &eval_config(args)?));
     Ok(())
 }
 
