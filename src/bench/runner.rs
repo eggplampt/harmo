@@ -402,6 +402,7 @@ fn agreement(
                 };
                 let (top, now) = (top[frame].as_ref(), now[frame].as_ref());
                 agreement.add_frame((top, now), &offered[frame], (a, b), equivalents);
+                agreement.peer.add_frame(top, (a, b), equivalents);
                 agreement.layers.add_frame(&layers[frame], (a, b));
                 agreement
                     .practice

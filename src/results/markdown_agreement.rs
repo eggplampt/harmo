@@ -3,6 +3,7 @@
 
 use super::markdown_agreement_compact::render_compact;
 use super::markdown_blocks::{details, named, subsection};
+use super::markdown_peer::render_peer;
 use super::markdown_table::{percent, table};
 use super::set_names::row_name;
 use crate::bench::layer_coverage::LAYERS;
@@ -48,6 +49,7 @@ pub fn render_agreement(sets: &[SetRecord]) -> String {
     let compact: Vec<String> = rest.filter_map(render_compact).collect();
     let compact_body = format!("{COMPACT_INTRODUCTION}\n{}", compact.join("\n"));
     sections.push(details("The same figures for the other sets with two analyses", &compact_body));
+    sections.push(render_peer(sets));
     sections.join("\n")
 }
 

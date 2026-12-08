@@ -35,6 +35,8 @@ pub mod oracle_boundary;
 pub mod oracle_boundary_tally;
 pub mod oracle_retrospection;
 pub mod oracle_role;
+pub mod peer_agreement;
+pub mod peer_departures;
 pub mod phrase_labels;
 pub mod phrase_match;
 pub mod phrase_summary;

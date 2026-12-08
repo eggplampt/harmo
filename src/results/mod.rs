@@ -23,6 +23,7 @@ mod markdown_kinds;
 mod markdown_listener;
 mod markdown_offer_delays;
 mod markdown_overview;
+mod markdown_peer;
 mod markdown_phrases;
 mod markdown_practice;
 mod markdown_runtime;

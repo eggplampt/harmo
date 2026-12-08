@@ -2,6 +2,7 @@
 
 use super::equivalence::{Credit, EQUIVALENCES};
 use super::layer_coverage::{LayerCoverage, LayerSummary};
+use super::peer_agreement::{PeerCounts, PeerSummary};
 use super::practice_explained::{PracticeExplained, PracticeSummary};
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
@@ -177,6 +178,8 @@ pub struct Agreement {
     pub layers: LayerCoverage,
     /// How much of the analysts' disagreement the practice equivalences explain.
     pub practice: PracticeExplained,
+    /// The engine compared with each analyst as one more analyst of the piece.
+    pub peer: PeerCounts,
 }
 
 /// How the labels of one frame match under the equivalents measure, for a pair of analysts.
@@ -225,6 +228,7 @@ impl Agreement {
         self.offered_readings += other.offered_readings;
         self.layers.merge(&other.layers);
         self.practice.merge(&other.practice);
+        self.peer.merge(&other.peer);
         let pairs = [
             (&mut self.analysts_agree, &other.analysts_agree),
             (&mut self.top_matches_consensus, &other.top_matches_consensus),
@@ -261,6 +265,7 @@ impl Agreement {
             mean_offered: ratio(self.offered_readings, self.frames),
             layers: Some(self.layers.summary()),
             practice: Some(self.practice.summary()),
+            peer: Some(self.peer.summary()),
         }
     }
 }
@@ -284,6 +289,9 @@ pub struct AgreementSummary {
     /// How much of the analysts' disagreement the practice equivalences explain. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub practice: Option<PracticeSummary>,
+    /// The engine compared with each analyst as one more analyst. Older runs lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peer: Option<PeerSummary>,
 }
 
 fn add_where_counts<const N: usize>(counts: &mut [u64; N], other: &[u64; N]) {
