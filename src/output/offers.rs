@@ -7,6 +7,7 @@ use super::rank_history::{HistoryContext, RankChangeOutput};
 use crate::bench::layer_frames::{layer_candidates, layer_offers_at};
 use crate::bench::layer_offers::ChordName;
 use crate::bench::offer_pool::OfferPool;
+use crate::bench::probe_figures_reading::triad_of;
 use crate::bench::runner::{EvalConfig, lagged_slice, offered_holders, reading_at};
 use crate::engine::history::ReadingHistory;
 use crate::engine::model::KeyHypothesisId;
@@ -85,6 +86,9 @@ pub struct KeyOfferOutput {
 pub struct ChordOfferOutput {
     pub chord: String,
     pub inversion: u8,
+    /// Whether the chord is the figure heard at the beat inside a held harmony,
+    /// which no hypothesis holds in this figure; its holder then holds the harmony.
+    pub heard_at_beat: bool,
     #[serde(flatten)]
     pub holder: HolderOutput,
 }
@@ -146,7 +150,7 @@ fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
     let keys = layer_offers_at(analysis, slices, at, context.config).keys;
     let offer = |key: Key| KeyOfferOutput {
         key: key.name(),
-        holder: holder_output(context, &|label| label.key == key),
+        holder: holder_output(context, &|label| label.key == key).expect("an offered key has a holder"),
     };
     keys.into_iter().map(offer).collect()
 }
@@ -154,17 +158,25 @@ fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
 fn chord_offers(context: &OfferContext) -> Vec<ChordOfferOutput> {
     let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
     let chords = layer_offers_at(analysis, slices, at, context.config).chords;
-    let offer = |chord: ChordName| ChordOfferOutput {
-        chord: format!("{}{}", tpc_name(chord.root), chord.quality.label()),
-        inversion: chord.inversion,
-        holder: holder_output(context, &|label| ChordName::of(label) == chord),
+    let offer = |chord: ChordName| {
+        let held = holder_output(context, &|label| ChordName::of(label) == chord);
+        let in_harmony =
+            |label: &Label| label.root == chord.root && triad_of(label.quality) == triad_of(chord.quality);
+        ChordOfferOutput {
+            chord: format!("{}{}", tpc_name(chord.root), chord.quality.label()),
+            inversion: chord.inversion,
+            heard_at_beat: held.is_none(),
+            holder: held
+                .or_else(|| holder_output(context, &in_harmony))
+                .expect("an offered chord has a holder"),
+        }
     };
     chords.into_iter().map(offer).collect()
 }
 
-/// Describes the best hypothesis, among those offered by layer, whose reading `holds` accepts.
-/// The bench offers a key or chord only when some such hypothesis holds it.
-fn holder_output(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> HolderOutput {
+/// Describes the best hypothesis, among those offered by layer, whose reading `holds` accepts, if any.
+/// The bench offers a key, or a chord other than a figure heard at the beat, only when some such hypothesis holds it.
+fn holder_output(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Option<HolderOutput> {
     let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
     let (best, candidates) =
         layer_candidates(analysis, slices, at, context.config).expect("an offered reading has a beam");
@@ -173,15 +185,14 @@ fn holder_output(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Hold
     let holder = candidates
         .into_iter()
         .filter(is_holder)
-        .reduce(|kept, n| if score(n) > score(kept) { n } else { kept })
-        .expect("an offered reading has a holder");
+        .reduce(|kept, n| if score(n) > score(kept) { n } else { kept })?;
     let segment = covering(context, holder);
-    HolderOutput {
+    Some(HolderOutput {
         shortfall: best - score(holder),
         held_by: reading_output(&segment.label, segment.reading.function.category),
         trace: trace_segment(analysis, slices, context.rules, &segment),
         detail: detail_output(analysis, slices, (beam_slice(context), at), holder),
-    }
+    })
 }
 
 /// Returns the slice whose beam offers the readings of the context's slice.

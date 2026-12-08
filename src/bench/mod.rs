@@ -23,6 +23,7 @@ pub mod equivalence_pivot;
 pub mod equivalence_rules;
 mod equivalence_six_four;
 pub mod equivalence_tonicization;
+pub mod figure_offers;
 pub mod fit_totals;
 pub mod frames;
 pub mod groundtruth;

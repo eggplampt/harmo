@@ -8,6 +8,7 @@
 //! to the start of the first slice whose beam offers the label's reading in either of those.
 //! The search ends two bars after the onset or at the end of the label, whichever is later.
 
+use super::figure_offers::{Moment, add_figures};
 use super::frames::{FRAME, frame_slices, label_runs_by};
 use super::layer_frames::layer_offers_from;
 use super::layer_offers::LayerOffers;
@@ -170,10 +171,14 @@ impl DelaySearch<'_> {
     }
 
     fn by_layer(&mut self, heard: usize, at: usize) -> &LayerOffers {
-        let (analysis, config) = (self.analysis, self.config);
+        let (analysis, config, slices) = (self.analysis, self.config, self.slices);
         self.by_layer.entry((heard, at)).or_insert_with(|| {
-            OfferPool::after(analysis, heard)
-                .map_or_else(LayerOffers::default, |pool| layer_offers_from(analysis, &pool, at, config))
+            let Some(pool) = OfferPool::after(analysis, heard) else {
+                return LayerOffers::default();
+            };
+            let mut offers = layer_offers_from(analysis, &pool, at, config);
+            add_figures(&mut offers, (analysis, &pool), &Moment { slices, at, heard }, config);
+            offers
         })
     }
 }

@@ -124,6 +124,14 @@ fn frames_in(start: Offset, end: Offset) -> std::ops::Range<usize> {
     first..last
 }
 
+/// Returns the figure of a harmony heard between two times, with the seventh read in that span alone:
+/// the lowest chord tone sounding at the onset, or else the first struck before the end,
+/// and the label's own bass if none sounds.
+pub fn figure_between(slices: &[Slice], label: Label, (onset, end): (Offset, Offset)) -> Label {
+    let span = HarmonySpan { slices, label, start: onset };
+    span.figure_at((onset, end), label.bass(), SeventhReading::EachBeat)
+}
+
 /// One harmony of the final reading, as its frames are re-read.
 struct HarmonySpan<'a> {
     slices: &'a [Slice],
