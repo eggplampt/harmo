@@ -104,7 +104,7 @@ fn departures_table(peer: &PeerSummary) -> String {
         .iter()
         .map(|d| {
             vec![
-                d.kind.clone(),
+                d.kind.replace("analyst", "expert"),
                 format!("{:.2}", 100.0 * d.engine),
                 format!("{:.2}", 100.0 * d.analysts),
                 ratio(d.engine, d.analysts),
