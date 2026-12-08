@@ -4,7 +4,7 @@ This record describes how the engine hears a chord's bass, why it gets inversion
 
 ## How the bass is decided
 
-`chord.bass_note` takes the lowest chord tone heard anywhere in a segment as its bass, except an unaccented fifth below an accented root within an octave. `chord.bass_change` charges a segment whose bass moves to another chord tone on a beat and holds there, so such a move usually opens a new segment. `chord.bass_rivals` holds the chord tone struck with the chord as a rival bass, at a cost of 1.
+`chord.bass_note` takes the lowest chord tone heard anywhere in a segment as its bass, except an unaccented fifth below an accented root within an octave. `chord.bass_change` charges a segment whose bass moves to another chord tone on a beat and holds there, so such a move usually opens a new segment. `chord.bass_rivals` holds the chord tone struck with the chord as a rival bass, at a cost of 1. Since round 24, `chord.cadential_bass` charges a triad carried across a six-four on its fifth that is held into a new chord over the same bass ([below](#a-six-four-held-into-the-dominant-round-24)).
 
 ## The errors
 
@@ -49,3 +49,42 @@ Round 23 tried the first lead above, on branch `r23-bass-part` against round 23'
 - **Stability.** Settled key changes per bar move toward the analysts' rate (−0.0001, −0.0002 to +0.0000), and the open share falls 0.01.
 
 It was not kept. Holding the bass part's note as a rival is not enough for the top reading to follow it, and the measure that would show a coverage gain has no pieces of this texture. The parameter stays, off.
+
+## A six-four held into the dominant (round 24)
+
+The inspection found a six-four that the engine reads as the tonic before it ([inspection.md](inspection.md), R16: Beethoven, WoO 73, m. 163). Over a B-flat chord with B-flat1 in the bass, F3 enters on the second beat under B-flat and D, and the F7 chord follows on the fourth beat over the same F. Both analysts call the bar V7. The engine keeps one segment of I from m. 162 to the F7 chord. The inspection blamed the fifth exception of `chord.bass_note`, but that exception does not apply here: the B-flat1 struck before is lower than the F, so the F is never the segment's lowest note. `chord.bass_change` does not charge the move either, because the F lies a twelfth above B-flat1, beyond its register of an octave. Nothing in the rules marks the six-four as a chord of its own.
+
+### Frames at stake
+
+Measured before the change with `harmo probe-syntax --set tune`, which now gives for each cadential six-four of the main analyst whether the top reading's label continues from the frame before, the metric level at its onset, whether the dominant is the lowest note there, and whether it stays lowest into the frame after the six-four. The six-fours are those the analyst writes as I64 followed by a root-position V or V7, or as a V whose first frames sound a six-four over the dominant.
+
+- **All the analyst's cadential six-fours** hold 40.7k frames. The top reading gives a tonic that is not a six-four (I or I6, in either mode) on 3,325 of them: 3,274 written I64 and 51 written V.
+- **Where its tonic began before the six-four**, the six-four starts on a beat and the dominant is the lowest note there, the top reading holds such a tonic on 897 frames in 82 six-fours: 864 written I64 and 33 written V. These are the frames the rule aims at.
+- **Where the dominant also stays the bass until the resolution**, 293 frames in 26 six-fours (272 written I64, 204 of them read as root-position I; 21 written V). In many of the others the six-four is a single line or an arpeggio in one hand, as in Mozart's K. 265, m. 129.
+
+The frames written I64 fall in `diagnose`'s kind **inversion** (I against I64), and those written V in **root: fifth** (I against V). Both kinds are larger by far (78.0k and 38.5k frames on `tune`), so the target is under 0.1% of `tune` and the gain can only be small. R16 itself is not among them, because the analyst's V7 begins on the downbeat with F5 alone, before the six-four sounds.
+
+### The rule
+
+`chord.cadential_bass` charges, at its close, a major or minor triad whose bass is not its fifth when:
+- the fifth became the bass after another pitch class, and stays the lowest note (held, restruck or over rests) to the segment's end, with the root sounding over it;
+- it arrives, where it is first struck at its lowest, on a beat, and on a beat at least as strong as the next chord's;
+- the next chord's first slice keeps the fifth in the bass and drops the root.
+
+Kostka, Payne and Almén say the cadential six-four "does not represent a tonic triad" and that reading I–ii–I64–V–I as I–ii–I–V–I is wrong (2023, p. 135); it falls on a stronger beat than the V, or a stronger part of the beat, and its root and third move down by step over the held bass (p. 135). Burstein and Straus describe it as accented embellishing tones over a root-position V on the same bass, on a stronger beat than the V (2016, pp. 224, 231), and Caplin as an embellishment of the dominant proper whose six and four act as suspensions (*Cadence*, pp. 23, 59). The charge falls on the reading that carries the earlier triad across the six-four, so a hypothesis that opens a new segment where the fifth arrives, as a six-four or as the dominant, gains on it. It is causal: it is scored when the next chord opens, from the slices already heard, and until then the beam holds both readings.
+
+A variant also counted the third as an upper note of the six-four and required the next chord to drop both the root and the third. It reached more segments and gained less: full +18 frames, full eq +55, while root fell 53 frames, with Beethoven's Op. 130/vi losing 28 frames. Requiring the root, the fourth above the bass that defines the six-four, was kept. A weight of 3 instead of 1 gives full +72 frames and full eq +95, close to weight 1; the weight was left at 1.
+
+### Judged
+
+Against round 24's base (commit 8c34a24), `bench --set tune --set agreement-tune`. Intervals below are from 1000 paired resamples of the pieces, unrounded.
+- **Accuracy.** Full +0.0045 points (+0.0009 to +0.0093), 60 frames. Full eq +0.0062 (+0.0025 to +0.0107), 83 frames. Key eq unchanged. Passes, barely.
+- **Mechanism.** `diagnose` counts 60 fewer wrong frames: root: fifth −42 (V against I −24, V7 against I −8), inversion −28, root: step −6, against timing +10 and seventh added +8. Inversion's I against I64 rises by 16 frames, false six-fours. Over the analyst's cadential six-fours, the frames read as a tonic that is not a six-four fall by 48 (3,274 to 3,242 written I64, 51 to 35 written V), and R16 gains 8 more. Most of the gain is in the targeted six-fours. Within the narrowest class, where the dominant stays the bass until the resolution, only 40 frames turn, all of them I6 readings; the 204 root-position frames stay, mostly single lines and arpeggios in which the fifth is not first struck at its lowest on the beat.
+- **No corpus harmed.** No piece loses more than 4 frames.
+- **Coverage.** On `agreement-tune` by layer, keys and chords +0.00 at equal means (2.106 and 3.004), and full on the joint list +0.01 (+0.00 to +0.05) at 2.906. Passes.
+- **Not a convention.** Full eq rises with full, interval above zero.
+- **Second analyst.** The kinds hit are inversion (ratio 2.3, 1.8 to 3.1) and root: a fifth away (3.8, 2.9 to 5.0), so the check does not apply. Agreement with the main and the second analyst both rise 0.01 under full eq, main less second +0.00.
+- **Stability.** Settled key changes per bar −0.0000 (−0.0001 to +0.0000), open share −0.00 (−0.01 to +0.01). Passes.
+- **At the moment.** Full now falls 74 frames (−0.0055, −0.0113 to −0.0000): until the dominant arrives, the hypothesis that continues the tonic still leads. This is the cost of letting the dominant decide, and no check uses it.
+
+It passes every check and is kept, on by default. Its gain is small because the class is small, and the narrowest cases, where a melodic bass reaches the fifth before the six-four's beat, stay wrong.

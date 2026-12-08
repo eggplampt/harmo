@@ -29,6 +29,14 @@ pub struct SixFourEvent {
     pub other_reads: BTreeMap<&'static str, usize>,
     /// The other side's figures over its frames, in frames.
     pub other_figures: BTreeMap<String, usize>,
+    /// Whether the other side's label at the six-four's first frame continues from the frame before.
+    pub other_continues: bool,
+    /// The metric level of the slice sounding at the six-four's first frame.
+    pub onset_level: u8,
+    /// Whether the dominant is the lowest note at the six-four's first frame.
+    pub dominant_lowest: bool,
+    /// Whether the dominant stays the lowest note through the six-four and into the frame after it.
+    pub dominant_held: bool,
 }
 
 pub fn six_four_events(piece: &BenchPiece, top: &[Option<Label>]) -> Vec<SixFourEvent> {
@@ -77,7 +85,10 @@ fn event(
         *other_reads.entry(reading_kind(&label, reading)).or_insert(0) += 1;
         *other_figures.entry(reading.map_or("-".into(), |l| l.figure())).or_insert(0) += 1;
     }
-    let measure = measure_at(&piece.measures, start as f64 * super::frames::FRAME);
+    let time = start as f64 * super::frames::FRAME + 1e-6;
+    let measure = measure_at(&piece.measures, time);
+    let onset = piece.slices.iter().take_while(|s| s.start <= time).last();
+    let dominant = pitch_class(label.reference_key().tpc_of(Degree { number: 5, alteration: 0 }));
     SixFourEvent {
         piece: piece.id.clone(),
         corpus: corpus_of(piece),
@@ -87,6 +98,10 @@ fn event(
         frames: end - start,
         other_reads,
         other_figures,
+        other_continues: start > 0 && other.get(start - 1) == other.get(start),
+        onset_level: onset.map_or(0, |s| s.metric_level),
+        dominant_lowest: piece.sounds.lowest.get(start) == Some(&Some(dominant)),
+        dominant_held: (start..=end).all(|f| piece.sounds.lowest.get(f) == Some(&Some(dominant))),
     }
 }
 
