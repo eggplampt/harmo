@@ -6,8 +6,8 @@ use super::key_dependence::{KeyDependence, tally_key_dependence};
 use super::key_onset::{OnsetTally, tally_key_onsets};
 use super::key_split_tally::{KeySplitTally, tally_key_split};
 use super::key_survival::{SurvivalTally, tally_key_survival};
+use super::line_tally::{LineTally, tally_lines};
 use super::missed_chord_tally::{MissedTally, tally_missed_chords};
-use super::monophony::MonophonyTally;
 use super::piece_context::PieceContext;
 use super::piece_disagreements::tally_disagreements;
 use super::piece_errors::{frame_kinds, tally_errors};
@@ -31,6 +31,7 @@ pub struct PieceDiagnosis {
     pub missed_chords: MissedTally,
     pub surface: SurfaceTally,
     pub key_split: KeySplitTally,
+    pub lines: LineTally,
     pub flows: FlowTally,
 }
 
@@ -53,7 +54,8 @@ pub struct SetDiagnosis {
     pub disagreements: Vec<(String, ClassTally)>,
     pub beam: BeamTally,
     pub key_dependence: KeyDependence,
-    pub monophony: MonophonyTally,
+    /// Music where one pitch class sounds, by texture.
+    pub lines: LineTally,
     /// Whether a hypothesis holding the analyst's key survived, on frames with the key wrong.
     pub key_survival: SurvivalTally,
     /// How soon the analyst's new key is heard where the analyst changes key.
@@ -83,6 +85,7 @@ pub fn diagnose_pieces(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConf
             missed_chords: tally_missed_chords(&context, &kinds, rules, config),
             surface: tally_surface(&context, &kinds),
             key_split: tally_key_split(&context, &kinds),
+            lines: tally_lines(&context, &kinds, config),
             flows: tally_flows(&context, config),
         }
     };
@@ -106,10 +109,12 @@ fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
     let mut missed_chords = MissedTally::default();
     let mut surface = SurfaceTally::default();
     let mut key_split = KeySplitTally::default();
+    let mut lines = LineTally::default();
     let mut flows = FlowTally::default();
     for member in &members {
         surface.merge(&member.surface);
         key_split.merge(&member.key_split);
+        lines.merge(&member.lines);
         flows.merge(&member.flows);
         errors.merge(&member.errors);
         for (class, tally) in &member.disagreements {
@@ -142,7 +147,7 @@ fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
         disagreements: ranked(disagreements, |t| t.frames),
         beam,
         key_dependence,
-        monophony: errors.monophony.clone(),
+        lines,
         key_survival,
         key_onsets,
         missed_chords,

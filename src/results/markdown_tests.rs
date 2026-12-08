@@ -194,7 +194,7 @@ fn diagnosis() -> SetDiagnosis {
         disagreements: vec![("seventh vs triad".into(), class)],
         beam: BeamTally { slices: 2, readings: 6, chord_keys: 5, keys: 4, chords: 3, chord_hypotheses: 8 },
         key_dependence: Default::default(),
-        monophony: Default::default(),
+        lines: Default::default(),
         key_survival: Default::default(),
         key_onsets: Default::default(),
         missed_chords: Default::default(),

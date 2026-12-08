@@ -93,6 +93,31 @@ struct SplitFrame {
 }
 
 pub fn tally_key_split(context: &PieceContext, kinds: &[Option<ErrorKind>]) -> KeySplitTally {
+    let frames = split_frames(context, kinds);
+    let mut tally =
+        KeySplitTally { footing: tally_footing(context.main_frames(), &context.top), ..Default::default() };
+    for item in frames.iter().flatten() {
+        let counts = tally.kinds.entry(item.kind.name().to_string()).or_default();
+        counts.frames += 1;
+        counts.key_credited += item.is_key_credited as u64;
+        counts.same_chord += (!item.is_key_credited && item.is_same_chord) as u64;
+        if is_error(item) {
+            counts.error += 1;
+            counts.error_same_root += item.is_same_root as u64;
+            *counts.error_relations.entry(item.relation.clone()).or_default() += 1;
+        }
+    }
+    add_examples(&mut tally, context, &frames);
+    tally
+}
+
+/// Marks the frames that the key split counts as error: key-wrong frames that are neither
+/// credited by key eq nor labelled with the identical chord.
+pub fn key_error_frames(context: &PieceContext, kinds: &[Option<ErrorKind>]) -> Vec<bool> {
+    split_frames(context, kinds).iter().map(|item| item.as_ref().is_some_and(is_error)).collect()
+}
+
+fn split_frames(context: &PieceContext, kinds: &[Option<ErrorKind>]) -> Vec<Option<SplitFrame>> {
     let main = context.main_frames();
     let without_tonic = areas_without_tonic(&context.top);
     let view = context.piece.expert_view(0, context.judging);
@@ -115,21 +140,7 @@ pub fn tally_key_split(context: &PieceContext, kinds: &[Option<ErrorKind>]) -> K
             relation: error_kind.name().trim_start_matches("key: ").to_string(),
         })
     };
-    let frames: Vec<Option<SplitFrame>> = (0..main.len()).map(split_frame).collect();
-    let mut tally = KeySplitTally { footing: tally_footing(main, &context.top), ..Default::default() };
-    for item in frames.iter().flatten() {
-        let counts = tally.kinds.entry(item.kind.name().to_string()).or_default();
-        counts.frames += 1;
-        counts.key_credited += item.is_key_credited as u64;
-        counts.same_chord += (!item.is_key_credited && item.is_same_chord) as u64;
-        if is_error(item) {
-            counts.error += 1;
-            counts.error_same_root += item.is_same_root as u64;
-            *counts.error_relations.entry(item.relation.clone()).or_default() += 1;
-        }
-    }
-    add_examples(&mut tally, context, &frames);
-    tally
+    (0..main.len()).map(split_frame).collect()
 }
 
 fn is_error(item: &SplitFrame) -> bool {
