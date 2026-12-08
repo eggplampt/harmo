@@ -54,6 +54,7 @@ Design records explain past decisions and the measurements behind them:
 - [cadence-layer.md](docs/design/cadence-layer.md): a layer for cadences (the chord progressions that close a phrase) that was designed and not built.
 - [missed-chords.md](docs/design/missed-chords.md): why the engine misses brief chords that experts hear, and what was tested about it.
 - [defensible-readings.md](docs/design/defensible-readings.md): how to tell a reading that a competent teacher would accept from an error where the engine differs from the expert, what the second analyses and a blind review show, and what was tested about the two-expert target.
+- [cognitive-review.md](docs/design/cognitive-review.md): how the engine's architecture compares with what is known about how listeners hear harmony, and which changes of architecture that comparison suggests.
 
 ## Development
 
