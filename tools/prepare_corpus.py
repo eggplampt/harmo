@@ -40,6 +40,7 @@ from prepare_corpus_cadences import (
     phrase_end_rule,
     phrase_marks,
 )
+from prepare_corpus_scores import corrected_score
 
 SOURCES = {
     "When-in-Rome": (
@@ -321,6 +322,29 @@ KEY_CORRECTIONS = {
         ("m297 iv6\n", "m297 iv6\nm298 bII6\nm299 bII\n"),
         ("m314 IV b1.67 V65/V\n", "m314 IV b1.67 V65/V\nm315 I64\n"),
     ],
+    # Bach chorales, Monteverdi madrigals and lieder: chords that the notes contradict, found while checking
+    # the inversion list of `harmo labelfit`.
+    # m8 b4 sounds B-D#-F#: the major tonic I6 that the main analysis writes.
+    ("early-choral-bach-johann-sebastian-chorales-043", "BCMH"): [
+        ("m8 b2 i6 b3 B: V2 b4 i6", "m8 b2 i6 b3 B: V2 b4 I6")
+    ],
+    # m1 b3 sounds A2 (bass), C4, E-flat4 and F4: the IV65 of the main analysis. No F# sounds.
+    ("early-choral-bach-johann-sebastian-chorales-100", "BCMH"): [
+        ("m1 i b2 i6 b3 V65/V b4 V6", "m1 i b2 i6 b3 IV65 b4 V6")
+    ],
+    # m61 b2: the basso enters on F3 under A3 and C4. b4 sounds E3 (basso), G3 and C4: V6 of F, not I6.
+    ("early-choral-monteverdi-claudio-madrigals-book-3-12", "main"): [
+        ("m61 iii b2 I6 b4 I6", "m61 iii b2 I b4 V6")
+    ],
+    # "m32-33 = m30-31" copies m31, whose b3 has B3 in the basso; m33 has the basso on E3, C3 and G3 under C-E-G.
+    ("early-choral-monteverdi-claudio-madrigals-book-4-11", "main"): [
+        ("m32-33 = m30-31", "m32 = m30\nm33 I b3 V")
+    ],
+    # m15 b3 sounds E3 in the left hand under C4 and G4 with C natural: the Neapolitan sixth before I64, not
+    # iio64. "m91-102 = m5-16" carries the correction to m101.
+    ("openscore-liedercorpus-wolf-hugo-eichendorff-lieder-20-waldmadchen", "main"): [
+        ("m15 I b3 iio64", "m15 I b3 bII6")
+    ],
 }
 # Labels lost in the conversion of both TAVERN analyses of a piece (see above), read from the notes:
 # - six-fours over the dominant (I64) after vii°7/V, V7 and V65/V, and a tonic D-F#-A (WoO 65 m374);
@@ -386,6 +410,239 @@ INVERSION_CORRECTIONS = {
         ("m22 IV b3 iii", "m22 IV6 b3 iii6"),
         ("m23 ii b3 I", "m23 ii6 b3 I6"),
         ("m24 V b2 I b3 ii b4 V7/V", "m24 V64 b2 I b3 ii6 b4 V65/V"),
+    ],
+    # Bach chorales, Monteverdi madrigals and lieder. In the chorales the bass part is the bass; where the
+    # madrigals' basso rests or crosses above another voice, the lowest sounding voice is.
+    # Bach chorales. Most corrections below follow the other analyst, whose figure fits the bass part.
+    # The bass part plays C#3 under B-flat3, E4 and G4.
+    ("early-choral-bach-johann-sebastian-chorales-021", "BCMH"): [
+        ("m1 i6 b2 viio6/iv b3 iv", "m1 i6 b2 viio/iv b3 iv")
+    ],
+    # The bass part plays G3 under B-flat3, E-flat4 and G4.
+    ("early-choral-bach-johann-sebastian-chorales-027", "BCMH"): [("m9 I b2 IV b3 V7", "m9 I b2 IV6 b3 V7")],
+    # The bass part plays B2 under A3, D4 and F#4: B-D-F#-A in root position.
+    ("early-choral-bach-johann-sebastian-chorales-052", "BCMH"): [("m4 ii65 b2 V7", "m4 ii7 b2 V7")],
+    # The bass part holds D4 over the beat and resolves to C#4 under E4 and A4.
+    ("early-choral-bach-johann-sebastian-chorales-078", "BCMH"): [
+        ("m5 IV6 b2 V65 b3 V b4", "m5 IV6 b2 V65 b3 V6 b4")
+    ],
+    # The bass part plays A3 under F4: D-F-A over its fifth.
+    ("early-choral-bach-johann-sebastian-chorales-079", "BCMH"): [
+        ("m14 V b2 V6 b3 a: iv6", "m14 V b2 V6 b3 a: iv64")
+    ],
+    # The bass part plays G3 (then F#3) under B3 and D4.
+    ("early-choral-bach-johann-sebastian-chorales-080", "BCMH"): [
+        ("m5 D: viio6 b2 I6 b3 IV6 b4", "m5 D: viio6 b2 I6 b3 IV b4")
+    ],
+    # The bass part plays G#3 under B3 and D4 or B4 at m3 b3.5 and m9 b4.5.
+    ("early-choral-bach-johann-sebastian-chorales-083", "BCMH"): [
+        ("m3 IV b2 iii6 b3 IV65 b3.5 viio6", "m3 IV b2 iii6 b3 IV65 b3.5 viio"),
+        ("b4 A: IV6 b4.5 viio6", "b4 A: IV6 b4.5 viio"),
+    ],
+    # The bass part plays G#3 under B3 and B4 at b2.5.
+    ("early-choral-bach-johann-sebastian-chorales-084", "BCMH"): [
+        ("b2 IV65 b2.5 viio6 b3 I b4 E: ii43", "b2 IV65 b2.5 viio b3 I b4 E: ii43")
+    ],
+    # The bass part plays A#3 under C#4: F#-A#-C# over its third.
+    ("early-choral-bach-johann-sebastian-chorales-085", "BCMH"): [("m2 IV b4 V/V", "m2 IV b4 V6/V")],
+    # The bass part plays C#3 under E4 at b3.5.
+    ("early-choral-bach-johann-sebastian-chorales-086", "BCMH"): [
+        ("b3 D: IV65 b3.5 viio6 b4 I", "b3 D: IV65 b3.5 viio b4 I")
+    ],
+    # A bare "N" is read as N6; the bass part plays G3 under B3 and D4 (m3 b2, chorale 58; m9 b3, chorale 360).
+    ("early-choral-bach-johann-sebastian-chorales-058", "main"): [("m3 i b2 N b3", "m3 i b2 bII b3")],
+    ("early-choral-bach-johann-sebastian-chorales-360", "main"): [("b2.5 VI b3 N b4", "b2.5 VI b3 bII b4")],
+    # The bass part plays G2 under E4 and F4 (or D4): G-B-D-F in root position.
+    ("early-choral-bach-johann-sebastian-chorales-337", "main"): [("b1.5 V6/5/V b2 V", "b1.5 V7/V b2 V")],
+    # The bass part plays A2 under E4 and A4 at b4 (score m9, after the folded repeat).
+    ("early-choral-bach-johann-sebastian-chorales-333", "main"): [
+        ("m8 I6 b2 ii b2.5 viio6 b3 I || b4 V6", "m8 I6 b2 ii b2.5 viio6 b3 I || b4 V")
+    ],
+    # The bass part plays E3 under G#3 at m8 b4.
+    ("early-choral-bach-johann-sebastian-chorales-259", "main"): [
+        ("m8 VI b2 iv b3 i || b4 A: V6", "m8 VI b2 iv b3 i || b4 A: V")
+    ],
+    # The bass part plays A3, G#3, A3 under the dominant at m6 b4.5: its third is lowest.
+    ("early-choral-bach-johann-sebastian-chorales-046", "main"): [
+        (
+            "m6 IV6 b1.5 I64 b2 ii6/5 b2.5 V b3 I || b4 ii b4.5 V7",
+            "m6 IV6 b1.5 I64 b2 ii6/5 b2.5 V b3 I || b4 ii b4.5 V65",
+        )
+    ],
+    ("early-choral-bach-johann-sebastian-chorales-046", "BCMH"): [
+        (
+            "m6 IV6 b1.5 I64 b2 ii65 b2.5 V b3 I b4 ii b4.5 V7",
+            "m6 IV6 b1.5 I64 b2 ii65 b2.5 V b3 I b4 ii b4.5 V65",
+        )
+    ],
+    # m6 (score m7): the bass part plays G3, G2, C3, B2, A2, G2; F and E never sound in it. m7: F2, then D2.
+    ("early-choral-bach-johann-sebastian-chorales-339", "main"): [
+        ("b2.5 V2 b3 I6 b4 I b4.5 V7/IV", "b2.5 V7 b3 I b4 I b4.5 V43/IV"),
+        ("m7 ii b1.5 ii6", "m7 ii6 b1.5 ii"),
+    ],
+    # The bass part plays F3 under C-F-A at m4 b4; A sounds only in the soprano.
+    ("early-choral-bach-johann-sebastian-chorales-006", "main"): [
+        ("m4 I || b4 I6 C: IV6", "m4 I || b4 I C: IV")
+    ],
+    ("early-choral-bach-johann-sebastian-chorales-006", "BCMH"): [("m4 I b4 C: IV6", "m4 I b4 C: IV")],
+    # The bass part plays F#3 under A3 in the tenor: B-D-F#-A over its fifth.
+    ("early-choral-bach-johann-sebastian-chorales-017", "main"): [("m2 ii2", "m2 ii43")],
+    ("early-choral-bach-johann-sebastian-chorales-017", "BCMH"): [("m2 A: ii2", "m2 A: ii43")],
+    # The bass part plays A2 at m3 b3 and D under B-flat-D-F# at m7 b3, as the main analysis has them.
+    ("early-choral-bach-johann-sebastian-chorales-026", "BCMH"): [
+        ("b3 iii6 b4 vi7", "b3 iii b4 vi7"),
+        ("m7 viio b2 g: iiø43 b3 III+ b4", "m7 viio b2 g: iiø43 b3 III+6 b4"),
+    ],
+    # The bass part plays B-flat2 for two beats, with B-flat3 in the tenor and G and D above.
+    ("early-choral-bach-johann-sebastian-chorales-218", "main"): [("m3 i :||", "m3 i6 :||")],
+    # The bass part plays C3 at m8 b2.
+    ("early-choral-bach-johann-sebastian-chorales-289", "main"): [("m8 iv b2 viio6/5", "m8 iv b2 viio4/3")],
+    # The bass part plays G3 under B3, C#4 and A#3 (score m11).
+    ("early-choral-bach-johann-sebastian-chorales-290", "main"): [("m10 viio7/V b2 V", "m10 viio42/V b2 V")],
+    # The bass part plays E3, then D3, under the label; no B or F sounds below it.
+    ("early-choral-bach-johann-sebastian-chorales-029", "BCMH"): [("m7 I b2 V65/IV", "m7 I b2 V64/IV")],
+    # The bass part plays G3 under the tonic at m7 b1.
+    ("early-choral-bach-johann-sebastian-chorales-362", "main"): [("m7 I6 b2 iii", "m7 I b2 iii")],
+    # Monteverdi madrigals. Where no voice is named, the basso is the lowest voice.
+    # The basso plays E3 under the tenor's G3 at m8 b2.
+    ("early-choral-monteverdi-claudio-madrigals-book-3-04", "main"): [
+        ("m8 V b2 I64 b2.5", "m8 V b2 I6 b2.5")
+    ],
+    # The basso plays E3 under the tenor's C4 at m93 b1.
+    ("early-choral-monteverdi-claudio-madrigals-book-3-05", "main"): [("m93 IV b2 V6", "m93 IV6 b2 V6")],
+    # m54: the basso and alto rest and the canto's D4 is lowest. m9 b2: the tenor's C4 is lowest under A4 and C5.
+    ("early-choral-monteverdi-claudio-madrigals-book-3-06", "main"): [
+        ("m54 V6 b3 I", "m54 V b3 I"),
+        ("m9 VI b2 iio64 b3 V", "m9 VI b2 iio6 b3 V"),
+    ],
+    # The basso rests; the quinto's F3 is lowest under D4 and F4 at m78 b4.
+    ("early-choral-monteverdi-claudio-madrigals-book-3-07", "main"): [
+        ("m78 i6 b3 v b4 i", "m78 i6 b3 v b4 i6")
+    ],
+    # The basso rests; the alto's A3 is lowest under F4, A4 and C5 at m51 b3.
+    ("early-choral-monteverdi-claudio-madrigals-book-3-11", "main"): [("m51 V b3 I b4", "m51 V b3 I6 b4")],
+    # The basso rests; the tenor's B-flat3 is lowest under G4, B-flat4 and D5 at m54 b4.
+    ("early-choral-monteverdi-claudio-madrigals-book-3-18", "main"): [("m54 V b4 i", "m54 V b4 i6")],
+    # The basso plays F#3 for two beats under the tenor's D4.
+    ("early-choral-monteverdi-claudio-madrigals-book-3-19", "main"): [("m16 b3 V", "m16 b3 V6")],
+    # m10 b4: the basso rests and the tenor's B-flat3 is lowest under D4, F4 and D5. m35 b4: three voices, with
+    # the tenor's C4 and B-flat3 under G4 and B-flat4.
+    ("early-choral-monteverdi-claudio-madrigals-book-4-06", "main"): [
+        ("m10 V || b4 III6 ", "m10 V || b4 III "),
+        ("m35 b4 i64", "m35 b4 i6"),
+    ],
+    # m5 b3: three voices; the alto's B-flat3 is lowest under G4 and D4. m55: the basso plays F#3 for two beats.
+    ("early-choral-monteverdi-claudio-madrigals-book-4-07", "main"): [
+        ("m5 b2.5 IV b3 i", "m5 b2.5 IV b3 i6"),
+        ("m55 V7 b3 vio6 d: iio6", "m55 V65 b3 vio6 d: iio6"),
+    ],
+    # The basso plays D3 under F3 and A3 at m55 b1.
+    ("early-choral-monteverdi-claudio-madrigals-book-4-09", "main"): [("m55 iv6 b2 i6", "m55 iv b2 i6")],
+    # The basso plays B2 for two beats, then A2 under viio6 and G2.
+    ("early-choral-monteverdi-claudio-madrigals-book-4-10", "main"): [
+        ("m37 b2 IV b3 G: I", "m37 b2 IV b3 G: I6")
+    ],
+    # Three voices in parallel sixth chords; the alto's B-flat3 is lowest at b3 of m45 and m54.
+    ("early-choral-monteverdi-claudio-madrigals-book-4-14", "main"): [
+        ("m45 III6 b2.5 ii6 b3 i b4 VII6", "m45 III6 b2.5 ii6 b3 i6 b4 VII6"),
+        ("m54 III6 b2.5 ii6 b3 i b4 VII6", "m54 III6 b2.5 ii6 b3 i6 b4 VII6"),
+    ],
+    # The basso plays C#3 under the tenor's E3 and the alto's A3.
+    ("early-choral-monteverdi-claudio-madrigals-book-4-18", "main"): [("m3 b3 V", "m3 b3 V6")],
+    # The basso rests; the tenor holds F3 for the whole bar under A3 and C4.
+    ("early-choral-monteverdi-claudio-madrigals-book-4-19", "main"): [("m55 I6", "m55 I")],
+    # m29: three voices, the tenor's D4 lowest. m41: the tenor and quinto sound G4 under the canto's B-flat4.
+    ("early-choral-monteverdi-claudio-madrigals-book-5-06", "main"): [
+        ("m29 v b3 VI", "m29 v b3 VI6"),
+        ("m41 b2 iv6 b3 III", "m41 b2 iv b3 III"),
+    ],
+    # Lieder. The piano's left hand holds the bass in each.
+    # The analyst's own "#5-6" and "7-6" are figures over C, the left hand's note; "m31-60 = m1-30" carries the
+    # correction to mm. 36-37.
+    (
+        "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-2-when-i-am-dead-my-dearest",
+        "main",
+    ): [
+        ("m6 ii\n", "m6 ii6\n"),
+        ("m7 ii\n", "m7 ii6\n"),
+    ],
+    # The left hand plays A3 and C4 under D#, F# and A.
+    ("openscore-liedercorpus-schumann-robert-dichterliebe-op-48-15-aus-alten-marchen-winkt-es", "main"): [
+        ("m98 viio7", "m98 viio43")
+    ],
+    # The left hand plays F2 under C-flat3, A-flat3 and D5: F-A-flat-C-flat-D in root position.
+    ("openscore-liedercorpus-schumann-robert-dichterliebe-op-48-11-ein-jungling-liebt-ein-madchen", "main"): [
+        ("m31 Eb: iio65", "m31 Eb: iio7")
+    ],
+    # The left hand plays B3 under D4, G4 and B4 at m11 b1.5.
+    ("openscore-liedercorpus-schumann-robert-dichterliebe-op-48-03-die-rose-die-lilie", "main"): [
+        ("m11 b1.5 I64 b2 V43", "m11 b1.5 I6 b2 V43")
+    ],
+    # The left hand rises B-flat2, C3, C#3, D3; it plays D3, F3 and D4 under the tonic.
+    ("openscore-liedercorpus-schubert-franz-schwanengesang-d-957-03-fruhlingssehnsucht", "main"): [
+        ("m8 viio7/iii b2 I", "m8 viio7/iii b2 I6")
+    ],
+    # mm. 23 and 27: the left hand plays F3 under the tonic, then C#3. m26: C3, B-flat2, A2 under I, iv6 and V7.
+    ("openscore-liedercorpus-schubert-franz-schwanengesang-d-957-01-liebesbotschaft", "main"): [
+        ("m23 i b1.5 V65", "m23 i6 b1.5 V65"),
+        ("m27 i b1.5 V65", "m27 i6 b1.5 V65"),
+        ("m26 I6 b1.5", "m26 I b1.5"),
+    ],
+    # The left hand plays G1 and G2 under the C pedal at m15 b1.5, between A and F.
+    ("openscore-liedercorpus-schubert-franz-die-schone-mullerin-d-795-01-das-wandern", "main"): [
+        ("b1.5 V65[no3] b2 I", "b1.5 V43[no3] b2 I")
+    ],
+    # The left hand plays B2 and F#3 under B3 and F#4 at m41 b3.
+    ("openscore-liedercorpus-schubert-franz-winterreise-d-911-05-der-lindenbaum", "main"): [
+        ("m41 V b1.67 I b2 ii b3 V65", "m41 V b1.67 I b2 ii b3 V7")
+    ],
+    # The left hand plays C5 and then C-flat5 under the right hand's E-flat5 and A-flat5.
+    ("openscore-liedercorpus-schubert-franz-winterreise-d-911-15-die-kraehe", "main"): [
+        ("b2 I6 b2.5 IV b2.75 iv", "b2 I6 b2.5 IV6 b2.75 iv6")
+    ],
+    # m13: the left hand plays A1 and A2, then C2 and C3, after G1 and A-flat1 in m12. m19: C4 under E-flat4,
+    # F#4 and A4.
+    ("openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-3-abendbild", "main"): [
+        ("m13 viio65/V b2 viio43/V", "m13 viio7/V b2 viio65/V"),
+        ("m19 i b2 viio7", "m19 i b2 viio43"),
+    ],
+    # m4: the left hand descends E4, D4, C#4, B3, a step a beat. m9: F#3, E3, D#3.
+    ("openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-2-vorwurf", "main"): [
+        ("m4 i b2 viio43/VI b3 VI b4 viio43/iv", "m4 i6 b2 viio43/VI b3 VI6 b4 viio43/iv"),
+        ("m9 c#: viio43 b2 i b3 V9/V", "m9 c#: viio43 b2 i6 b3 V9/V"),
+    ],
+    # The left hand plays F2 and F3 under C-flat4, E-flat4 and A-flat4.
+    ("openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-4-im-herbste", "main"): [
+        ("m13 i6 b3 iiø6 b4 V", "m13 i6 b3 iiø7 b4 V")
+    ],
+    # The left hand plays B3 under F#4 and A4; D does not sound. "m3" is copied to mm. 20, 44 and 61.
+    ("openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-5-bergeslust", "main"): [
+        ("m3 I b2 IV b2.67 ii65", "m3 I b2 IV b2.67 ii7")
+    ],
+    # The left hand plays E-flat2 and E-flat3 for a beat and a half under C4 and G4; "m28-35 = m2-9" carries
+    # the correction to m30.
+    ("openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-1-1-schwanenlied", "main"): [
+        ("m4 iv b2 iiø65", "m4 iv6 b2 iiø65")
+    ],
+    # The left hand plays B-flat2 and B-flat3 under the tonic, then A2, G2 and F#2.
+    ("openscore-liedercorpus-hensel-fanny-mendelssohn-3-lieder-2-verlust", "main"): [
+        ("m35 i b2 V64", "m35 i6 b2 V64")
+    ],
+    # The left hand plays D3 and E3 under G#3, B3 and E4 at m28 b3.
+    ("openscore-liedercorpus-hensel-fanny-mendelssohn-3-lieder-3-die-nonne", "main"): [
+        ("m28 V7[no3] b2 Cad64 b3 V7", "m28 V7[no3] b2 Cad64 b3 V42")
+    ],
+    # The left hand plays C4 under the voice's A-flat4 in the upbeat.
+    ("openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-9-5-der-maiabend", "main"): [
+        ("m0 b3.67 Ab: I", "m0 b3.67 Ab: I6")
+    ],
+    # The left hand plays F3 under D4, G4 and B4.
+    ("openscore-liedercorpus-reichardt-louise-zwolf-gesange-op-3-07-die-wiese", "main"): [
+        ("b2.67 C: V43", "b2.67 C: V42")
+    ],
+    # The left hand plays C4 under E-flat4, A-flat4 and C5 at m23 b3.
+    ("openscore-liedercorpus-wolf-hugo-eichendorff-lieder-20-waldmadchen", "main"): [
+        ("m23 I64 b2 I b3 bII", "m23 I64 b2 I b3 bII6")
     ],
 }
 # The Op. 20 analyses write German sixths as "Ger7", whose figures put the raised fourth degree in the bass.
@@ -560,8 +817,9 @@ def find_chorale_score(url_path):
 def copy_into_data(source, name):
     target = DATA / "scores" / name
     target.parent.mkdir(parents=True, exist_ok=True)
-    if not target.exists():
-        target.write_bytes(source.read_bytes())
+    data = corrected_score(name, source.read_bytes())
+    if not target.exists() or target.read_bytes() != data:
+        target.write_bytes(data)
     return target
 
 
