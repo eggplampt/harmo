@@ -3,6 +3,7 @@
 pub mod chord_attack;
 pub mod chord_augmented_sixth;
 pub mod chord_bass;
+pub mod chord_bass_arrival;
 pub mod chord_bass_note;
 pub mod chord_bass_rivals;
 pub mod chord_cadential_dominant;

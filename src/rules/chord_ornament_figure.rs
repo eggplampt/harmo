@@ -4,7 +4,7 @@
 use crate::score::slicing::{Slice, SliceNote};
 
 /// How far past the start of the slice the judgement may look for a note's resolution, in quarter notes.
-const LOOK_AHEAD: f64 = 2.0;
+pub const LOOK_AHEAD: f64 = 2.0;
 
 /// The ornamental figures a sounding note can be judged to make without naming a chord.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,14 +39,25 @@ pub fn ornament_figure(slices: &[Slice], index: usize, note: &SliceNote) -> Opti
 /// Returns the slice where this note is released and the signed step, in semitones, to a note attacked there,
 /// if the release falls within the look-ahead and such a note lies one or two semitones away.
 fn resolution_step<'a>(slices: &'a [Slice], index: usize, note: &SliceNote) -> Option<(&'a Slice, i32)> {
+    resolution(slices, index, note).map(|(release, to)| (release, to.midi - note.midi))
+}
+
+/// Returns the slice where this note is released and the nearest note attacked there one or two semitones away,
+/// if the release falls within the look-ahead and there is such a note.
+pub fn resolution<'a>(
+    slices: &'a [Slice],
+    index: usize,
+    note: &SliceNote,
+) -> Option<(&'a Slice, &'a SliceNote)> {
     let limit = slices[index].start + LOOK_AHEAD;
     let release = slices[index + 1..]
         .iter()
         .take_while(|s| s.start <= limit)
         .find(|s| !s.notes.iter().any(|n| n.midi == note.midi && !n.attacked))?;
-    let steps = release.notes.iter().filter(|n| n.attacked).map(|n| n.midi - note.midi);
-    let step = steps.filter(|step| (1..=2).contains(&step.abs())).min_by_key(|step| step.abs())?;
-    Some((release, step))
+    let distance = |n: &&SliceNote| (n.midi - note.midi).abs();
+    let to =
+        release.notes.iter().filter(|n| n.attacked && (1..=2).contains(&distance(n))).min_by_key(distance)?;
+    Some((release, to))
 }
 
 /// Returns whether an upper note struck on a beat repeats a note struck on a weaker position just before,
