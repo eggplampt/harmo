@@ -68,12 +68,7 @@ pub fn continuations(
         let key_fit = *key_fits.entry(reading).or_insert_with(|| {
             rules.key.score_slice(&KeySliceContext::at(moment.slices, moment.index, &reading, false))
         });
-        let segment = moment.layers.chord.get(hypothesis.reads).unit;
-        let previous_key = (hypothesis.previous != KeyHypothesisId::NONE)
-            .then(|| moment.layers.key.get(hypothesis.previous).unit.key);
-        let held = held_dominant_probe(moment, &segment, &reading, previous_key);
-        let (previous, unit, score) =
-            (hypothesis.previous, hypothesis.unit, hypothesis.score + key_fit + held);
+        let (previous, unit, score) = (hypothesis.previous, hypothesis.unit, hypothesis.score + key_fit);
         for (reads, level) in all_reads {
             pending.at(level).add(Hypothesis { parent, previous, reads, unit, score });
         }
@@ -123,42 +118,4 @@ impl Extension<'_> {
             rules.chord.score_slice(&ChordSliceContext::at(moment.slices, moment.index, chord, false))
         })
     }
-}
-
-/// A probe, not a rule: with `HARMO_HELD_DOMINANT=L,W[,home]` set, rewards a hypothesis reading its
-/// chord as V, V7 or I64 of its own key, applied to nothing, by W per quarter note of each slice heard
-/// once the chord has lasted L quarter notes. With `home`, only when the segment before was in the same key.
-fn held_dominant_probe(
-    moment: &Moment,
-    segment: &ChordSegment,
-    reading: &Reading,
-    previous_key: Option<crate::theory::key::Key>,
-) -> f32 {
-    static SETTING: std::sync::OnceLock<Option<(f64, f32, bool)>> = std::sync::OnceLock::new();
-    let setting = SETTING.get_or_init(|| {
-        let text = std::env::var("HARMO_HELD_DOMINANT").ok()?;
-        let parts: Vec<&str> = text.split(',').collect();
-        Some((parts[0].parse().ok()?, parts[1].parse().ok()?, parts.get(2) == Some(&"home")))
-    });
-    let Some((length, weight, home)) = *setting else { return 0.0 };
-    let function = reading.function;
-    if function.tonicized.is_some() {
-        return 0.0;
-    }
-    let (key, chord) = (function.key, reading.chord);
-    use crate::theory::chord::Quality;
-    let dominant =
-        chord.root == key.tonic + 1 && matches!(chord.quality, Quality::Major | Quality::DominantSeventh);
-    let six_four = chord.root == key.tonic
-        && matches!(chord.quality, Quality::Major | Quality::Minor)
-        && chord.inversion(segment.bass_tpc()) == 2;
-    if !(dominant || six_four) || (home && previous_key.is_some_and(|k| k != key)) {
-        return 0.0;
-    }
-    let slice = moment.slice();
-    let elapsed = slice.start - moment.slices[segment.start as usize].start;
-    if elapsed < length {
-        return 0.0;
-    }
-    weight * slice.duration as f32
 }
