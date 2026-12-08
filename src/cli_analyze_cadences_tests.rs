@@ -32,7 +32,7 @@ fn pac(status: Status, alternatives: Vec<Ranked>) -> CadenceOutput {
 }
 
 fn output(top: Vec<CadenceOutput>) -> CadencesOutput {
-    CadencesOutput { top, only_held_at_moment: vec![], only_in_top: vec![] }
+    CadencesOutput { top, only_held_at_moment: vec![], only_in_top: vec![], held: vec![] }
 }
 
 #[test]

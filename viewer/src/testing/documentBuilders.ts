@@ -1,0 +1,97 @@
+import type {
+  AnalysisDocument,
+  Cadence,
+  JointOffer,
+  PhraseEnding,
+  Reading,
+  Segment,
+} from "../analysisDocument";
+
+/** Builds a reading from a key and a Roman numeral, for tests. */
+export function reading(key: string, figure: string): Reading {
+  return { key, figure, chord: `${key}:${figure}`, inversion: 0 };
+}
+
+export function offer(
+  key: string,
+  figure: string,
+  gap: number,
+  extra: Partial<JointOffer> = {},
+): JointOffer {
+  return { reading: reading(key, figure), score_gap: gap, trace: [], rank_history: [], ...extra };
+}
+
+/** Builds a span of the top reading that offers its own reading and any others given. */
+export function segment(
+  start: number,
+  end: number,
+  figure: string,
+  extra: Partial<Segment> = {},
+): Segment {
+  const own = extra.reading ?? reading("G", figure);
+  return {
+    start,
+    end,
+    measure: String(Math.floor(start / 4) + 1),
+    reading: own,
+    status: "Determined",
+    offered: {
+      beam_slice: 0,
+      joint: [{ reading: own, score_gap: 0, trace: [], rank_history: [] }],
+    },
+    key_status: null,
+    trace: [],
+    rank_history: [],
+    pruned_alternatives: [],
+    ...extra,
+  };
+}
+
+export function cadence(time: number, firstChord: number, extra: Partial<Cadence> = {}): Cadence {
+  const chords = [{ role: "dominant", time: firstChord, chord: "DM", figure: "V", key: "G" }];
+  const place = { kind: "PAC", key: "G", slice: 0, time, measure: "1" };
+  return {
+    ...place,
+    status: "Determined",
+    chords,
+    trace: [],
+    score_gap: 0,
+    alternatives: [],
+    ...extra,
+  };
+}
+
+export function phraseEnding(time: number, extra: Partial<PhraseEnding> = {}): PhraseEnding {
+  return {
+    slice: 0,
+    time,
+    measure: "1",
+    status: "Determined",
+    cadence: null,
+    trace: [],
+    alternatives: [],
+    ...extra,
+  };
+}
+
+export function analysis(
+  segments: Segment[],
+  extra: Partial<AnalysisDocument> = {},
+): AnalysisDocument {
+  return {
+    offer_settings: {
+      count: 4,
+      margin: 2,
+      lag: 2,
+      key_margin: 2.5,
+      chord_margin: 2.5,
+      interpretive_margin: 1,
+    },
+    sources: [],
+    rules: [],
+    segments,
+    cadences: { top: [], only_held_at_moment: [], only_in_top: [] },
+    phrases: { top: [], only_held_at_moment: [], only_in_top: [] },
+    ...extra,
+  };
+}

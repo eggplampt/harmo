@@ -1,0 +1,68 @@
+import type { TimemapEntry, VerovioToolkit } from "./verovio";
+
+/** A score file as the page carries it: base64 of a compressed MusicXML file, or of MusicXML text in UTF-8. */
+export interface ScoreFile {
+  base64: string;
+  compressed: boolean;
+}
+
+/** A score engraved as one unbroken system. */
+export interface EngravedScore {
+  svg: string;
+  timemap: TimemapEntry[];
+  /** The written number of each measure, by the id of its element in the drawing. */
+  measureNumbers: Map<string, string>;
+}
+
+/** Verovio's default share of horizontal space that grows in proportion to duration. */
+export const DEFAULT_SPACING = 0.25;
+
+const STAFF_SCALE = 42;
+
+/**
+ * Loads a score into the toolkit, without the chord symbols and analysis labels the file may carry:
+ * the page shows harmo's reading, and labels printed in the score would be mistaken for it.
+ */
+export function loadScore(toolkit: VerovioToolkit, file: ScoreFile): void {
+  toolkit.setOptions(engravingOptions(DEFAULT_SPACING));
+  const loaded = file.compressed
+    ? toolkit.loadZipDataBase64(file.base64)
+    : toolkit.loadData(decodeText(file.base64));
+  if (!loaded) throw new Error("Verovio could not read the score");
+  const mei = toolkit.getMEI();
+  if (mei.includes("<harm "))
+    toolkit.loadData(mei.replace(/<harm [^>]*?(\/>|>[\s\S]*?<\/harm>)/g, ""));
+}
+
+/** Engraves the loaded score with a given spacing. Repeats are drawn as written, not played out. */
+export function engraveScore(toolkit: VerovioToolkit, spacing: number): EngravedScore {
+  toolkit.setOptions(engravingOptions(spacing));
+  toolkit.loadData(toolkit.getMEI());
+  const svg = toolkit.renderToSVG(1);
+  const timemap = toolkit.renderToTimemap({ includeMeasures: true, includeRests: true });
+  const measureIds = timemap.flatMap((entry) => entry.measureOn ?? []);
+  const numberOf = (id: string): [string, string] => [id, toolkit.getElementAttr(id).n ?? ""];
+  return { svg, timemap, measureNumbers: new Map(measureIds.map(numberOf)) };
+}
+
+function engravingOptions(spacing: number): Record<string, unknown> {
+  return {
+    breaks: "none",
+    expandNever: true,
+    scale: STAFF_SCALE,
+    spacingLinear: spacing,
+    adjustPageWidth: true,
+    adjustPageHeight: true,
+    header: "none",
+    footer: "none",
+    pageMarginLeft: 0,
+    pageMarginRight: 20,
+    pageMarginTop: 30,
+    pageMarginBottom: 20,
+  };
+}
+
+function decodeText(base64: string): string {
+  const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}

@@ -6,6 +6,7 @@ cargo build --release
 
 ./target/release/harmo analyze score.mxl          # readings, with "?" marking interpretive spans
 ./target/release/harmo analyze score.mxl --json   # full document: offered readings, traces, rank histories
+./target/release/harmo view score.mxl --out page.html   # a page that shows the score with its analysis
 ./target/release/harmo inspect k282-3             # ground truth beside the engine's reading
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
 ./target/release/harmo bench --set tune --label my-change
@@ -86,6 +87,7 @@ Last, under `cadences`, the document gives the cadences that the cadence detecto
   - `status` is `Interpretive` when the cadence has an alternative of its own reading or another hypothesis's reading within the interpretive margin;
   - `status`: `Interpretive` when an alternative lies within the interpretive margin, otherwise `Determined`.
 - **`only_held_at_moment`** and **`only_in_top`:** the cadences that later music revised, each with its kind, key and arrival. The first lists those that the reading held at the moment heard and the top reading does not; the second, those of the top reading that the reading held at the moment did not hear.
+- **`held`:** every cadence that the reading held after some slice has (see `moments` below), in order of arrival, each with its kind, key and arrival and its `moments`: the runs of slices after which the reading held has it, each run given by the indices of its first and last slice. For example, `"moments": [[315, 319]]` is a cadence that the reading has after slices 315 to 319 and no longer has from slice 320 on. A cadence of the top reading has a run that ends with the last slice. The cadences of each reading are found as those of the top reading are, and a cadence counts only from the last slice that begins within `--offer-lag` of its arrival, so that it is judged on as much music as the lists above judge it on. A cadence of `only_held_at_moment` therefore has, as a rule, a run that begins with that slice. The two can differ in one way: no cadence is heard within two bars of the one before (`cadence.goal_of_passage`), and here the one before is that of the same reading, where the lists above take the one last heard at its own moment.
 
 **How alternatives are found.** Cadences are read from the same beams as offered readings. Each hypothesis of the beam `--offer-lag` quarter notes after the arrival (with those held beside it at another level of detail) implies its own cadence reading there: the detector judges that hypothesis's reading exactly as it judges the top reading, and the reading is no cadence when it finds none arriving on that slice. Each reading is listed once, at the gap of its best hypothesis below the best of the beam, smallest gap first, and at most `--offer-count` readings are listed counting the top reading's own. Only hypotheses within the key margin (`--key-offer-margin`) are read. Cadence readings differ mainly by how a hypothesis reads the key and the chords around the arrival: a half cadence in the home key against an authentic cadence in the dominant key, or a cadence against none when the dominant is read in another key. Key readings are offered within the key margin, so it is the margin that fits; the margin of the joint list is meant for whole readings of a single slice and is narrower.
 
@@ -99,7 +101,99 @@ Under `phrases`, the document gives the phrase endings that the phrase reader pl
   - `status`: `Interpretive` when there are alternatives, otherwise `Determined`.
 - **`only_held_at_moment`** and **`only_in_top`:** the endings that later music revised, as for cadences.
 
-The cadences take little room in the document: about 15 KB of 9 MB for K. 279/i.
+Last come two lists that place the rest of the document in time and say what the listener held as the piece went on:
+
+- **`slices`:** each slice's `start` and `end`, in quarter notes from the start of the piece, and the `measure` it begins in. A slice index anywhere in the document (`beam_slice`, a rank history's `slice`, a cadence's or ending's `slice`) is a position in this list, counted from 0.
+- **`moments`:** one entry per slice, giving the reading held after that slice: the segments of the best hypothesis of the beam after it, which cover the music from the beginning of the piece to the end of the slice. After the last slice it is the top reading, from the best final hypothesis. Each segment has its `start`, its `end` and its `reading`, as a span has. To keep the document small, an entry lists under `segments` only the segments from the first one that differs, in start, end or reading, from the reading held after the slice before. The segments before it are unchanged. To rebuild the reading held after slice *i*, begin with no segments and go through the entries 0 to *i* in order: at each, drop the segments that start at or after the start of the first segment listed, then add the listed ones. The last entry rebuilds the spans of the top reading.
+
+  For example, in Bach's chorale no. 1 the entries of slices 12 and 13 list segments with these starts, ends and figures in G:
+
+  ```
+  12:  6.0–9.0 IV2
+  13:  6.0–7.0 vi,  7.0–8.5 IV,  8.5–9.0 viio6,  9.0–10.0 I
+  ```
+
+  After slice 12 the listener holds one chord from 6.0 to 9.0. The tonic that slice 13 brings makes the reading that divides the same music into three chords the best one, so the entry lists it from 6.0, and the segments before 6.0 stay as they were.
+
+  Most entries list one segment, the last one grown by a slice. An entry that lists several is a moment at which later music revised the reading of earlier music.
+
+  This is not delayed: the reading held after a slice has heard nothing beyond it. The **reading at the moment** of [Search](search.md#readings-reported), which the bench scores as `key now` and `full now`, is read from it `--offer-lag` quarter notes later. For a span, it is the reading that the entry of its `offered.beam_slice`, once rebuilt, gives the span's start, and it is the span's `key_status.leading_reading`. There is one exception. When `beam_slice` is the last slice, `leading_reading` comes from the best hypothesis of the last beam before the close rules score its last segment, and the last entry from the best final hypothesis, which can be another.
+
+The document holds no phrase endings by moment. The phrase reader hears each ending once, a fixed time after it, and divides the whole piece once for the top reading, so it has no division held after each slice.
+
+The cadences and these lists take little room in the document. For K. 279/i, of 19 MB, `slices` takes about 0.1 MB, `moments` about 0.6 MB and the cadences about 35 KB.
+
+## view
+
+`view` writes one page that shows a score with its analysis, for reading in a browser:
+
+```sh
+./target/release/harmo view score.mxl --out page.html
+```
+
+It runs the same analysis as `analyze` and takes the same offer settings. The page holds everything it needs except the music engraver: the analysis document exactly as `analyze --json` writes it (without the line breaks), the score file, the measure layout and title of the score, and the viewer's code and styles. `--title TEXT` replaces the title read from the score.
+
+The score is drawn in the browser by [Verovio](https://www.verovio.org), which the page loads from a public address (jsDelivr) at the version harmo is tested with. `--verovio PATH|URL` names another place to load `verovio-toolkit-wasm.js` from, and is written into the page as given, so a path is read relative to the page. To read a page without a network connection, put a copy of that file beside it:
+
+```sh
+./target/release/harmo view score.mxl --out out/page.html --verovio verovio-toolkit-wasm.js
+```
+
+When Verovio cannot be loaded, the page says so and shows the analysis on a plain time axis with measure numbers.
+
+The page has five parts:
+
+- **The map of the whole piece** shows the key areas, hatched where the key is open, the cadences and the phrase endings. A window marks the part in view; drag it or click the map to move.
+- **The strip** shows the score as one unbroken system that scrolls sideways. Repeats are drawn as written and not played out, as the analysis reads them. Chord symbols and analysis labels that the score file carries are left out, so that they are not mistaken for harmo's reading.
+- **The lanes** under the score are aligned to its notes, one for each layer of the analysis:
+  - **Phrases:** a bracket for each phrase, saying what favours its ending.
+  - **Cadences:** a box from the first chord the detector read to the arrival, which a line marks.
+  - **Key:** a band for each stretch in one key and, where the key is open, the rival key hatched beneath it.
+  - **Roman numerals:** for each span one stack of Roman-numeral readings (a key and a Roman numeral, from the joint list), the best first. A reading level with the best one is printed as boldly, one within the interpretive margin in normal type, and one further behind small and grey; the exact gap is given on hover. Where the span is open to interpretation, the best reading and the readings that keep it open are joined in one block with a heavier outline. A reading that places the chord changes differently never keeps a span open, so it stays outside the block, in a dashed box. A reading in another key shows the key first (`C: V7`). The score is spaced so that the readings in a block can be read in full where that is possible; in a narrow block their type shrinks before a reading is cut short.
+
+  A cadence or phrase ending that is open to interpretation carries a `?` on the corner of its box.
+- **The playhead** shows what the listener held as the piece went on, from `slices`, `moments` and `cadences.held`. It starts at the end of the piece, where the lanes show the final reading. Click or drag on the score to move it, or use the keys below; Play moves it at a steady pace, without sound. With the playhead on a slice:
+  - the music after that slice is dimmed and the lanes are empty there;
+  - the first row of Roman numerals and the Key lane show the segments held after that slice, and the rows beneath show the readings offered for the top reading's spans by then, under the music they were offered for;
+  - Cadences shows the cadences held after that slice;
+  - a segment or cadence that the top reading does not keep has a folded corner and a dashed underline, and says on hover when it was revised and what replaced it;
+  - what replaces an earlier hearing flashes briefly as the playhead moves, unless the browser asks for reduced motion.
+
+  The document has no phrase endings by moment, so Phrases shows the top reading's endings heard so far. In both views a dashed box marks an ending or cadence that was heard at the time and revised later. **Final reading** shows the top reading in every lane wherever the playhead stands.
+- **The inspector** opens when a label is selected, by a click or with Enter for the reading at the playhead. While it shows the reading at the playhead it follows the playhead, so stepping through the piece shows each chord as the listener held it; on any other label it stays where it is while the playhead moves. For a reading it says whether the span is settled or which readings it is open between, then gives the readings offered there, the rules on each side when the key is open, the rules behind the reading with their summaries and sources, and how its rank moved, with the playhead marked. For a cadence it gives the chords, what each rule found and the other ways to hear the arrival. For a phrase ending it gives what each rule found and the other ways to divide the phrases. For a segment or cadence that was held and revised it says how long it was held and what replaced it; the document lists no rules for these.
+
+The keys work wherever the focus is in the page. **Keys** in the top bar, or `?`, lists them:
+
+| Key | What it does |
+| --- | --- |
+| `←` `→` | Move the playhead back or on by one change in the notes |
+| `B` `b` | Back or on by a beat |
+| `,` `.` | Back or on by a chord of the final reading |
+| `Shift ←` `Shift →` | Back or on by a bar |
+| `C` `c` | To the cadence before or after |
+| `P` `p` | To the phrase ending before or after |
+| `O` `o` | To the place open to interpretation before or after: an open cadence or phrase ending, or the first chord of a run of open chords |
+| `Home` `End` | To the start or the end of the piece |
+| `Space` | Play or pause |
+| `l` | Bring the playhead to the middle of the view |
+| `f` | Switch **Final reading** on or off |
+| `Enter` | Inspect the Roman numeral at the playhead |
+| `↑` `↓` | With the inspector open, move to the other readings and labels at the same place |
+| `Esc` | Close the inspector |
+
+A capital letter is its key pressed with Shift. A step by hand ends playing. With the inspector open, a step to a cadence, a phrase ending or an open place shows it in the inspector. A cadence is placed where it arrives, and the listener hears it as one a little later, so the Cadences lane may not show it there until the playhead moves on or **Final reading** is on. Keys pressed with Ctrl, Alt or the command key are left to the browser, as are Enter and Space on a button or a switch. A document without `moments` has no playhead: there the arrow keys move between labels once one is selected.
+
+The viewer's code is in `viewer/` (TypeScript). Its bundle, `viewer/dist/`, is committed and compiled into the binary, so building harmo needs no Node. After changing the viewer, rebuild the bundle and then harmo:
+
+```sh
+cd viewer
+npm ci
+npm run check    # lint, type check, unit tests, and the bundle
+```
+
+Other tools can embed the viewer: the bundle defines `HarmoViewer.mount(container, { analysis, outline, score, verovioUrl })`, where `analysis` is the `analyze --json` document and the rest is optional. The viewer answers the keys pressed while the focus is inside it; the handle that `mount` returns has `handleKey(event)` for a page that wants to pass it other key presses.
+
+`npm run e2e -- page.html...` opens pages in a browser, named by the `HARMO_BROWSER` environment variable (the path of a Chrome or Chromium executable). It checks that each page loads without errors, that every key does what the list above says (also before anything has the focus), that the lanes at the end of the piece are those of the final reading, that a step of the playhead takes under 50 ms, that a label replacing an earlier hearing flashes unless reduced motion is asked for, and that every label starts within a few pixels of the notes that begin at its time. A page whose score could not be drawn is checked in every respect but the last. The pages must load Verovio from a file: write them with `--verovio` pointing at `viewer/node_modules/verovio/dist/verovio-toolkit-wasm.js`.
 
 ## labelfit
 

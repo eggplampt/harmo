@@ -1,4 +1,4 @@
-//! Command-line entry point: `harmo analyze | bench | diagnose | results | sweep | inspect | labelfit | rules`.
+//! Command-line entry point: `harmo analyze | view | bench | diagnose | results | sweep | inspect | labelfit | rules`.
 
 use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
 use harmo::bench::manifest::Manifest;
@@ -27,6 +27,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
+  harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT]
   harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences]
   harmo diagnose [--set NAME]... [--json] [--limit N]
   harmo results [--out FILE] [--limit N] [--uncorrected-data DIR]
@@ -74,6 +75,7 @@ fn main() {
     }
     let result = match args.command() {
         Some("analyze") => harmo::cli_analyze::run(&args),
+        Some("view") => harmo::cli_view::run(&args),
         Some("bench") => bench(&args),
         Some("diagnose") => diagnose(&args),
         Some("probe-bass") => probe_bass(&args),

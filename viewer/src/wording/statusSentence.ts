@@ -1,0 +1,32 @@
+import type { AnalysisDocument, Cadence, PhraseEnding, Segment } from "../analysisDocument";
+import { keepsOpen, offersBeside } from "../lanes/numeralStack";
+import { cadenceWords, readingInKey } from "./readingWords";
+
+/** Says whether a span is settled, and if not, which readings it is open between. */
+export function readingStatusSentence(document: AnalysisDocument, segment: Segment): string {
+  if (segment.status === "Determined")
+    return "Settled: no other Roman-numeral reading comes close.";
+  const close = offersBeside(segment, segment).filter(({ offer }) => keepsOpen(document, offer));
+  const names = [segment.reading, ...close.map(({ offer }) => offer.reading)].map(readingInKey);
+  return `Open to interpretation: these Roman-numeral readings are close: ${names.join(", ")}.`;
+}
+
+/** Says how an offered reading that is not the final one relates to the final one. */
+export function otherReadingSentence(segment: Segment): string {
+  return `One of the other Roman-numeral readings offered here. The final reading is ${readingInKey(segment.reading)}.`;
+}
+
+/** Says whether a cadence is settled, and if not, how else its arrival may be heard. */
+export function cadenceStatusSentence(cadence: Cadence): string {
+  if (cadence.status === "Determined")
+    return "Settled: no other reading of this cadence comes close.";
+  const other = cadence.alternatives[0]?.cadence;
+  return `Open to interpretation: another reading of this arrival is ${other ? `a ${cadenceWords(other)}` : "no cadence"}.`;
+}
+
+/** Says whether a phrase ending is settled, and if not, that it could be placed otherwise. */
+export function phraseStatusSentence(ending: PhraseEnding): string {
+  if (ending.status === "Determined")
+    return "Settled: no other reading of this phrase ending comes close.";
+  return "Open to interpretation: another reading of where the phrase ends is nearly as good.";
+}
