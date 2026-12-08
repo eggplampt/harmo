@@ -1,5 +1,6 @@
 //! Measures how well each ground-truth label's chord tones fit the notes sounding while it is in force.
 
+use super::bass_line::BassLine;
 use super::sounding::{Fit, PitchClassSet, Sounding, pitch_class_set};
 use crate::bench::frames::FRAME;
 use crate::bench::groundtruth::PlacedHarmony;
@@ -38,6 +39,7 @@ pub struct PieceFit {
     pub sets: Vec<String>,
     pub measures: Vec<Measure>,
     pub sounding: Sounding,
+    pub bass_line: BassLine,
     /// The labels that are neither excluded nor undecodable, in time order.
     pub spans: Vec<LabelSpan>,
     /// How many labels the analysis places past the end of their bar in the score.
@@ -50,7 +52,9 @@ impl PieceFit {
         score: &Score,
         harmonies: &[PlacedHarmony],
     ) -> PieceFit {
-        let sounding = Sounding::new(&crate::score::slicing::slice_score(score));
+        let slices = crate::score::slicing::slice_score(score);
+        let sounding = Sounding::new(&slices);
+        let bass_line = BassLine::new(score, &slices);
         let ends = harmonies.iter().skip(1).map(|h| h.time).chain([score.end()]);
         let to_span = |(harmony, end): (&PlacedHarmony, Offset)| {
             let label = harmony.label.filter(|_| !harmony.is_excluded)?;
@@ -69,7 +73,8 @@ impl PieceFit {
         let spans = harmonies.iter().zip(ends).filter_map(to_span).filter(|s| s.end > s.start).collect();
         let (id, analyst, sets) = identity;
         let labels_beyond_bar = harmonies.iter().filter(|h| h.is_beyond_bar).count();
-        PieceFit { id, analyst, sets, measures: score.measures.clone(), sounding, spans, labels_beyond_bar }
+        let measures = score.measures.clone();
+        PieceFit { id, analyst, sets, measures, sounding, bass_line, spans, labels_beyond_bar }
     }
 
     pub fn total_fit(&self) -> Fit {
