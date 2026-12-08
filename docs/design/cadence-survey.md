@@ -245,6 +245,66 @@ With the fermata form, the F1 of the chorales' cadences of any type goes from 57
 
 **Status.** The fermata form is recommended for merging in round 28. sub, b4 and b4c are rejected.
 
+## A half cadence on a dominant whose seventh is brief
+
+The fourth proposal was measured in round 29 on the branch `r29-hc-brief-seventh`. It asked whether a dominant that the reading hears with a seventh, from its arrival or soon after, still makes a half cadence when the seventh is only a passing or ornamental note. Every form measured lowers the half cadences in MPS, so the proposal is rejected and the branch keeps only this record.
+
+**What the sources say.** Caplin (2024, p. 102) asks that a half cadence's dominant be a root-position consonant triad, and notes (p. 102, n. 141) that the penultimate dominant of an authentic cadence "typically includes a dissonant seventh precisely to emphasize the harmony's need for tonic resolution". A seventh added after the arrival does not weaken the half cadence (p. 23, n. 70), and a "passing seventh" is "frequently found following the dominant triad of an HC" (p. 191); where the seventh is heard as passing, "the implied dominant triad on the downbeat would project a classical HC" (p. 437, n. 22). Kostka, Payne and Almén (2023, p. 219) say that where "the 7th of a chord occupies only a portion of the chord's duration", the chord may be labeled "either as a 7th chord or as a triad with an NCT", and that the seventh "originated in music as a downward-resolving suspension or descending passing tone".
+
+**What was at stake.** `probe-cadences --set tune`, on the final reading before any change, lists 51 labeled half cadences in MPS that `cadence.half_arrival` rejects for a seventh (39 because the dominant is read with one as it arrives, 12 because it gains one within two quarter notes), and 9 in BPS. The notes under these 60 sonata labels show where the seventh actually sounds (`runs/round29/hc-brief-seventh/sevenths-at-missed-labels.txt`):
+- **28** have no seventh at all in the two quarter notes after the arrival; the reading takes it from later in the bar. These are the dominants that gain a seventh after arriving, the case of Caplin's note 70, and the form of [cadence-accuracy.md](cadence-accuracy.md) that counted such a dominant as a triad was rejected for the false half cadences it added.
+- **22** have a seventh that sounds and stops within the two quarter notes: in 12 it then stays away for two quarter notes, in 10 it returns, as in a figuration that passes through it on every beat.
+- **3** have a seventh still sounding two quarter notes after the arrival, and **7** have no root-position dominant seventh at the label (an inverted dominant, or another chord).
+
+So the brief seventh this proposal is about stands behind at most 22 of the labels, and 12 in the form that the seventh then stays away.
+
+**Forms.** All are causal in the same way as `cadence.restated_beginning`: the seventh must stop within the two quarter notes heard after the arrival, and the time it is then heard to stay away runs two quarter notes from where it stops, or only as far as the moment is heard in the reading at the time. Three forms were fixed and counted with the probe, and counted again with their condition on the bass relaxed; after the places were looked at, three revised forms were fixed and benched. Nine forms were counted in all and three were benched.
+- **The first three, counted only** (one as described, one asking that the seventh sound a quarter note at most, one only for a dominant read with its seventh as it arrives), asked that after the seventh stops (or from the arrival, where no seventh sounds) the bass stay on a member of the dominant triad for two quarter notes. The probe showed the bass condition failing on lower neighbors in the bass, such as G♯ under an A-major dominant (K. 284/i, m. 16), and on dominants whose seventh enters only after two quarter notes. With the bass relaxed to "not the tonic or the submediant", the form gained 12 labeled half cadences in MPS for 28 false ones, and 3 in BPS for 21.
+- **A,** benched: the seventh sounds within the two quarter notes after the arrival, stops before their end and does not sound again for two quarter notes; the dominant is then judged as a triad by the rest of `cadence.half_arrival`. A dominant on which no seventh sounds in that time is left as before, since that is the rejected form.
+- **B,** benched: A, and the bass reaches neither the tonic nor the submediant while the seventh stays away.
+- **C,** benched: A, and the seventh sounds for no more than a quarter note in all.
+
+**Counts.** The probe with each benched form against the probe without it, on the final reading:
+
+| Form | MPS labels gained | MPS false half cadences added | BPS | TAVERN | Chorales |
+| --- | --- | --- | --- | --- | --- |
+| A | 7 HC, 6 PAC heard as HC, 2 EC | 49 (8 false IACs and PACs removed) | 1 HC gained, 15 false added | 6 endings gained, 44 false added | 51 endings gained, 17 false added |
+| B | 1 HC, 2 EC | 20 | 1 gained, 11 false added | 3 gained, 29 false added | none gained, 4 false added |
+| C | as A | 37 | 1 gained, 14 false added | as A, 39 false added | as A |
+
+**Results.** Changes in F1 on `tune` against round 29's base (`runs/round29/base.json`), with 95% intervals; the runs are in `runs/round29/hc-brief-seventh/`. "Final" is the final reading, "at the time" the reading at the time.
+
+| Corpus | Figure | A, final | A, at the time | B, final | B, at the time | C, final | C, at the time |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| MPS | HC | −2.79 [−5.87, +0.06] | **−4.91 [−8.04, −1.21]** | **−1.52 [−3.05, −0.37]** | −2.52 [−5.33, +0.55] | −1.93 [−4.25, +0.55] | **−4.11 [−6.88, −0.67]** |
+| MPS | any type | −0.41 [−1.61, +0.84] | −0.99 [−2.62, +0.82] | −0.45 [−0.99, +0.15] | −1.18 [−2.40, +0.06] | −0.02 [−0.93, +1.05] | −0.68 [−2.24, +1.07] |
+| MPS | phrase endings | **−0.73 [−1.54, −0.03]** | −1.43 [−3.01, +0.23] | **−0.45 [−0.84, −0.09]** | **−1.21 [−2.10, −0.41]** | −0.42 [−0.98, +0.16] | −0.90 [−2.14, +0.48] |
+| BPS | HC | −2.39 [−6.91, +1.82] | −0.52 [−6.89, +5.19] | −1.70 [−5.78, +2.22] | +0.19 [−5.59, +5.47] | −2.16 [−6.76, +2.00] | +0.37 [−5.16, +5.49] |
+| BPS | any type | −1.32 [−2.78, +0.33] | −1.27 [−3.87, +1.55] | −1.00 [−2.41, +0.56] | −0.88 [−3.33, +1.82] | −1.21 [−2.76, +0.44] | −0.47 [−2.63, +2.20] |
+| BPS | phrase endings | −0.20 [−1.13, +0.67] | −1.25 [−2.91, +0.15] | −0.04 [−0.80, +0.75] | −1.10 [−2.78, +0.28] | −0.20 [−1.13, +0.67] | −0.62 [−1.81, +0.45] |
+| Bach chorales | any type | +1.40 [+0.86, +2.01] | +1.04 [+0.37, +1.72] | **−0.15 [−0.33, −0.02]** | **−0.22 [−0.43, −0.05]** | +1.40 [+0.86, +2.01] | +1.04 [+0.37, +1.72] |
+| Bach chorales | phrase endings | **−0.11 [−0.25, −0.02]** | **−1.56 [−1.88, −1.24]** | +0.00 | **−0.11 [−0.21, −0.04]** | **−0.11 [−0.25, −0.02]** | **−1.56 [−1.88, −1.24]** |
+| TAVERN | any type | −0.71 [−1.63, +0.04] | **−2.00 [−3.13, −0.98]** | **−0.55 [−1.13, −0.04]** | **−1.57 [−2.55, −0.73]** | −0.59 [−1.44, +0.11] | **−1.71 [−2.75, −0.82]** |
+| TAVERN | phrase endings | −0.68 [−1.75, +0.08] | **−2.07 [−3.22, −1.06]** | −0.59 [−1.44, +0.04] | **−1.49 [−2.51, −0.62]** | −0.64 [−1.69, +0.15] | **−1.86 [−2.85, −0.96]** |
+
+Bold marks a change whose interval excludes zero. Every harmonic figure is unchanged (`change vs previous` is +0.000 throughout), since the forms read the search's result and change nothing in it.
+
+**The checks.** All three forms fail.
+- **Accuracy:** the targeted figure, MPS half cadences, falls in every form and both readings; in A and C at the time, and in B in the final reading, the whole interval lies below zero. Recall rises (A: +2.0 [+0.3, +4.6] in the final reading) but precision falls further (A: −8.0 [−13.0, −3.6]).
+- **No corpus harmed:** every form lowers some corpus's cadences of any type or phrase endings with an interval wholly below zero: TAVERN in the reading at the time in all three, MPS phrase endings in A and B, the chorales' phrase endings in all three.
+- **Mechanism:** the labels gained are those written for (seven in MPS, listed under the viewer below), but they are few beside the false half cadences; A also hears a half cadence within a quarter note of 6 labeled PACs, which count as the wrong type.
+
+**The viewer** (form A, screenshots in `runs/round29/hc-brief-seventh/shots/`; the score was not drawn for these pages, so the analysis is shown on a time axis).
+- **S19 (B2, K. 570/ii, m. 2):** the dominant lasts one beat, with the seventh in a turn of the melody, and I6 on the next downbeat begins the consequent; both experts write V. Form A hears the seventh as brief, but `cadence.goal_of_passage` hears no cadence in the first two bars, so the place itself is not gained. The same music in mm. 9, 29 and 45 is gained, and these are three of the seven half cadences A gains in MPS (with K. 311/i, mm. 19 and 81, K. 332/i, m. 122, and K. 284/iii, m. 259). Here the grouping makes the half cadence: the dominant lasts a beat and does not hold.
+- **Not gained (B1, K. 330/ii, m. 13):** a dominant triad that both experts write V, with V7 in the next bar. The seventh enters exactly two quarter notes after the arrival, so it is a seventh added after the arrival, Caplin's note 70, not a brief one.
+- **False (B3, Op. 31 No. 3/i, m. 26):** I and V7 alternate a bar each within the theme; the seventh comes and goes in the figuration, and the form hears a half cadence on each V7 after a root-position tonic. The expert hears a prolonged tonic and a PAC in m. 27. The trace also says "neither resolved nor given a seventh", which is not what the rule heard.
+- **False at the time (B4, K. 533/i, m. 81):** G7 is a pivot toward G major in a transition, not the end of a group. Form A hears a half cadence there in the reading at the time, and the final reading revises it away.
+- **S33 (K. 279/i, m. 67) and S52 (K. 455, m. 147),** read from the survey's screenshots: in S33 the seventh returns in the bass figuration every half bar of a standing on the dominant, and the two experts disagree (main V, then V7; DT V7). In S52 the V7 lasts one beat and the tonic follows on the second, so the dominant does not hold.
+
+**Why it fails.** A seventh that sounds at all, however briefly, is far more often the mark of a penultimate dominant than of a half cadence, as Caplin's note 141 says of the authentic cadence's dominant. Of the 64 half cadences that A adds in MPS, 7 match a half-cadence label, against 57% of the half cadences the final reading hears without it. What the label cases have and the false ones lack is the grouping after the dominant, a new phrase or a standing on the dominant, and the seventh's length does not show it. In the chorales, form A finds 51 labeled phrase endings on a dominant with a passing seventh under the fermata (the case of Kostka, Payne and Almén, p. 219), but in the reading at the time it adds half cadences that the phrase reader turns into false endings.
+
+**Status.** Rejected in all forms. Two leads remain. In the chorales, a dominant with a passing seventh that ends under a fermata could be heard as a half cadence, since the fermata supplies the grouping; it would need to keep the phrase endings at the time from falling. The larger group of missed labels, 28 dominants whose seventh enters only after two quarter notes, is the case that `cadence.restated_beginning` and `cadence.standing_on_dominant` already approach through grouping: a half cadence on such a dominant could be heard by revision when a standing on the dominant or a restated beginning follows it.
+
 ## Reproducing the survey
 
 ```
