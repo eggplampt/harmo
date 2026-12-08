@@ -26,7 +26,7 @@ const ORDER: &str = "Order: the share of the music where the engine lists an une
 that is right, written differently or defensible.";
 const KEY_CHANGES: &str = "Key changes: how often the settled key changes per bar, beside the experts' rate.";
 const AT_TIME: &str =
-    "The answer at the time: the reading the engine holds two beats after each moment, by group.";
+    "The answer at the time: the reading the engine holds two quarter notes after each moment, by group.";
 
 /// The pieces evaluated now, the previous run's pieces by id, and the sets to report.
 pub struct Headline<'a> {
