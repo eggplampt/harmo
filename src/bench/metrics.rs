@@ -15,8 +15,9 @@ use serde::{Deserialize, Serialize};
 /// "key now" and "full now" score the reading held at the moment rather than the one traced back
 /// from the end of the piece.
 /// "full eq" and "full eq now" are rn and full now with notational equivalents counted
-/// as matches (see `equivalence`).
-pub const FEATURES: [&str; 13] = [
+/// as matches (see `equivalence`), and "key eq" is key with the keys of the frames that full eq credits,
+/// and of a tonicization against a short modulation, counted as matches.
+pub const FEATURES: [&str; 14] = [
     "key",
     "degree",
     "quality",
@@ -30,6 +31,7 @@ pub const FEATURES: [&str; 13] = [
     "full now",
     "full eq",
     "full eq now",
+    "key eq",
 ];
 
 /// The number of leading features that AugmentedNet reports.
@@ -95,6 +97,8 @@ pub struct Accuracy {
     pub equivalent: u64,
     /// Frames whose in-the-moment reading matches under the equivalents measure.
     pub now_equivalent: u64,
+    /// Frames whose top reading's key counts as the expert's under the equivalents measure.
+    pub key_equivalent: u64,
     /// Frames that the equivalents measure credits but the exact one does not,
     /// for each of `EQUIVALENCES`.
     pub credits: [u64; EQUIVALENCES.len()],
@@ -115,8 +119,10 @@ impl Accuracy {
     }
 
     /// Adds how the top reading and the in-the-moment reading
-    /// of the frame last added match under the equivalents measure.
-    pub fn add_equivalence(&mut self, top: Option<Credit>, now: Option<Credit>) {
+    /// of the frame last added match under the equivalents measure,
+    /// and whether the top reading's key counts as the expert's there.
+    pub fn add_equivalence(&mut self, top: Option<Credit>, now: Option<Credit>, is_key_credited: bool) {
+        self.key_equivalent += is_key_credited as u64;
         self.equivalent += top.is_some() as u64;
         self.now_equivalent += now.is_some() as u64;
         if let Some(index) = top.and_then(|credit| EQUIVALENCES.iter().position(|&e| e == credit)) {
@@ -130,6 +136,7 @@ impl Accuracy {
         add_where_counts(&mut self.credits, &other.credits);
         self.equivalent += other.equivalent;
         self.now_equivalent += other.now_equivalent;
+        self.key_equivalent += other.key_equivalent;
         self.offered += other.offered;
         self.offered_readings += other.offered_readings;
         self.now_key += other.now_key;
@@ -145,6 +152,7 @@ impl Accuracy {
         rates.push(ratio(self.now_rn, self.frames));
         rates.push(ratio(self.equivalent, self.frames));
         rates.push(ratio(self.now_equivalent, self.frames));
+        rates.push(ratio(self.key_equivalent, self.frames));
         rates
     }
 
@@ -178,7 +186,7 @@ pub struct Agreement {
     pub offered_readings: u64,
     /// Coverage with keys, chords and numerals offered one layer at a time.
     pub layers: LayerCoverage,
-    /// How much of the analysts' disagreement bass practice, level of detail, the cadential six-four and the dominant explain.
+    /// How much of the analysts' disagreement bass practice, level of detail, the cadential six-four, the dominant and tonicization explain.
     pub practice: PracticeExplained,
     /// The engine compared with each analyst as one more analyst of the piece.
     pub peer: PeerCounts,
@@ -299,7 +307,7 @@ pub struct AgreementSummary {
     /// Coverage with each layer offered on its own. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layers: Option<LayerSummary>,
-    /// How much of the analysts' disagreement bass practice, level of detail, the cadential six-four and the dominant explain. Older runs lack it.
+    /// How much of the analysts' disagreement bass practice, level of detail, the cadential six-four, the dominant and tonicization explain. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub practice: Option<PracticeSummary>,
     /// The engine compared with each analyst as one more analyst. Older runs lack it.

@@ -280,7 +280,8 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         if let Some(truth) = truth {
             accuracy.add_frame(top[frame].as_ref(), &offered[frame], now[frame].as_ref(), truth);
             let credit = |reading: &JudgedReading| main.credit_in(reading, frame);
-            accuracy.add_equivalence(credit(&top_reading), credit(&now_reading));
+            let is_key_credited = main.is_key_credited_in(&top_reading, frame);
+            accuracy.add_equivalence(credit(&top_reading), credit(&now_reading), is_key_credited);
         }
     }
     let layers_started = Instant::now();

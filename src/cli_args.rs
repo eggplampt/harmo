@@ -13,6 +13,7 @@ const SWITCHES: &[&str] = &[
     "defer-departures",
     "embellish",
     "substitute",
+    "second",
 ];
 
 pub struct Args {

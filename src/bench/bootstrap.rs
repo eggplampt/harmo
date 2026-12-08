@@ -10,8 +10,8 @@ pub const RESAMPLES: usize = 1000;
 pub const SEED: u64 = 1;
 
 /// The frame-weighted features that get an interval, as indices into `FEATURES`:
-/// rn, key, chord, offered, key now, full now, full eq and full eq now.
-const COLUMNS: [usize; 8] = [5, 0, 6, 8, 9, 10, 11, 12];
+/// rn, key, chord, offered, key now, full now, full eq, full eq now and key eq.
+const COLUMNS: [usize; 9] = [5, 0, 6, 8, 9, 10, 11, 12, 13];
 
 /// A piece present in both runs.
 #[derive(Clone, Debug, PartialEq)]

@@ -25,7 +25,7 @@ pub fn render_details(record: &ResultsRecord) -> String {
     blocks.extend([
         details("What each equivalence credits, by corpus", &render_equivalent_credits(&record.accuracy)),
         details(
-            "How much of the analysts' disagreement bass practice, level of detail, the cadential six-four and the dominant explain",
+            "How much of the analysts' disagreement bass practice, level of detail, the cadential six-four, the dominant and tonicization explain",
             &render_practice_explained(&record.accuracy),
         ),
         details("The revision window, by corpus", &render_window_by_corpus(&record.accuracy)),
