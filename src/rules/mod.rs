@@ -9,6 +9,7 @@ pub mod chord_cadential_dominant;
 pub mod chord_completeness;
 pub mod chord_fit;
 pub mod chord_implied_harmony;
+pub mod chord_ornament_figure;
 pub mod chord_proposal;
 pub mod chord_rhythm;
 pub mod chord_segmentation_rival;

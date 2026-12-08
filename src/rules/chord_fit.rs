@@ -1,5 +1,6 @@
 //! Scores how well the notes of a slice fit the chord of a reading.
 
+use super::chord_ornament_figure::{OrnamentFigure, ornament_figure};
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::chord_hooks::{ChordHook, ChordSliceContext};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
@@ -11,12 +12,33 @@ pub const RULES: &[Rule] = &[
         topic: Topic::Chord,
         summary: "Prefer chords whose members account for the sounding notes, valuing chord members in \
                   the order root, fifth, third, seventh. Each slice scores the mean value of its chord \
-                  tones, times its duration.",
-        citations: &[Citation {
-            source: TEMPERLEY_2001, locator: "pp. 149–154 (HPR 1, Compatibility Rule)"
-        }],
+                  tones, times its duration. A note that makes a passing or neighboring figure off the \
+                  beat, or a suspension, judged from its own line and the metre before any chord is \
+                  named, counts for less in that mean whatever the chord, so no chord gains by taking \
+                  it in as a chord tone.",
+        citations: &[
+            Citation { source: TEMPERLEY_2001, locator: "pp. 149–154 (HPR 1, Compatibility Rule)" },
+            Citation {
+                source: TEMPERLEY_2001,
+                locator: "pp. 153–154 (HPR 4: ornamental tones are preferably metrically weak and followed by a step)",
+            },
+            Citation {
+                source: KOSTKA_PAYNE_ALMEN_2023,
+                locator: "p. 186 (nonchord tones classed by how they are approached and left); p. 187 (a passing \
+                          tone fills the space between two tones by step); p. 195 (a neighboring tone \
+                          embellishes the tone heard before and after it); pp. 195–196 (a suspension is \
+                          held from its preparation and resolves a second below)",
+            },
+        ],
         default_weight: 1.0,
-        params: &[THIRD_VALUE, FIFTH_VALUE, SEVENTH_VALUE, ENHARMONIC_SHARE],
+        params: &[
+            THIRD_VALUE,
+            FIFTH_VALUE,
+            SEVENTH_VALUE,
+            ENHARMONIC_SHARE,
+            PASSING_DISCOUNT,
+            SUSPENSION_DISCOUNT,
+        ],
         hooks: &[Hook::Chord(ChordHook::Slice(compatibility))],
     },
     Rule {
@@ -97,8 +119,49 @@ fn compatibility(context: &ChordSliceContext, params: &[f64]) -> f32 {
             (None, Some(member)) => member_values[member] * enharmonic_share,
             (None, None) => 0.0,
         };
-    notes.iter().map(value).sum::<f32>() / notes.len() as f32 * context.slice.duration as f32
+    let discounts = (PASSING_DISCOUNT.read(params), SUSPENSION_DISCOUNT.read(params));
+    let weights: Vec<f32> = notes.iter().map(|n| structural_weight(context, n, discounts)).collect();
+    let total: f32 = weights.iter().sum();
+    if total <= 0.0 {
+        return notes.iter().map(value).sum::<f32>() / notes.len() as f32 * context.slice.duration as f32;
+    }
+    notes.iter().zip(&weights).map(|(n, w)| value(n) * w).sum::<f32>() / total * context.slice.duration as f32
 }
+
+/// Returns how much a note counts as evidence for any chord: 1 less the discount of the ornamental figure
+/// it makes in its own melodic context, or 1 if it makes none.
+fn structural_weight(
+    context: &ChordSliceContext,
+    note: &SliceNote,
+    (passing, suspension): (f64, f64),
+) -> f32 {
+    if passing == 0.0 && suspension == 0.0 {
+        return 1.0;
+    }
+    match ornament_figure(context.slices, context.index, note) {
+        Some(OrnamentFigure::Passing) => 1.0 - passing as f32,
+        Some(OrnamentFigure::Suspension) => 1.0 - suspension as f32,
+        None => 1.0,
+    }
+}
+
+/// The share of a note's evidence removed when it is judged a passing or neighbor tone
+/// from its own melodic context, before any chord is named.
+const PASSING_DISCOUNT: Param = Param {
+    index: 4,
+    name: "passing_discount",
+    default: 0.3,
+    unit: "ratio",
+    provenance: "measured: r20-structural, round 20 (at suspension_discount 1, 0.3 / 0.4 / 0.5 / 0.6: tune full +0.06 / +0.05 / +0.05 / +0.06, chord +0.09 / +0.08 / +0.09 / +0.08, hard-class root +0.30 / +0.32 / +0.34 / +0.35 against runs/round20/base.json; 0.3 kept for its full interval, +0.01 to +0.12)",
+};
+/// The share of a note's evidence removed when it is judged a suspension from its own context.
+const SUSPENSION_DISCOUNT: Param = Param {
+    index: 5,
+    name: "suspension_discount",
+    default: 1.0,
+    unit: "ratio",
+    provenance: "measured: r20-structural, round 20 (at passing_discount 0.4, 0.75 / 1: tune full +0.05 / +0.05, chord +0.08 / +0.08, hard-class root +0.28 / +0.32; alone, 0.5 / 1: hard-class root +0.01 / +0.12, against runs/round20/base.json; 1 kept)",
+};
 
 /// Returns minus the mean cost of the slice's non-chord tones, times the slice's duration.
 /// The mean is taken over at least `MIN_NOTES` notes.
