@@ -398,6 +398,66 @@ Screenshots before the change are in `runs/round29/late-arrivals/before/` (place
 
 **Status.** The fermata form is recommended for merging in round 29. held, compound, cadenza and cadenza + dim7 are rejected.
 
+## Authentic cadences in single lines
+
+Round 26 found that authentic cadences whose arrival lies in a single-line stretch, where one pitch class sounds at a time and `probe-cadences --lone` names the texture "single line", match a label less often than others ([cadence-accuracy.md](cadence-accuracy.md#round-26-cadences-and-phrase-endings-on-lone-notes)). Round 29 read them in the viewer, counted them by kind, and measured three forms of a rule on branch `r29-single-line`. One form, `cadence.lone_arrival`, passes the cadence checks.
+
+**What was at stake.** On `tune`, in the final reading of round 29's base (`runs/round29/base.json`), 53 of the 87 PACs on a single line match a label in MPS, BPS and TAVERN (61%), against 606 of 837 elsewhere (72%). In MPS alone it is 25 of 41. In the reading at the time, 52 of 92 match (57%).
+
+**What the 34 that match no label are.** All 34 were read beside the experts' labels, 21 of them in the viewer (`runs/round29/single-line/shots/`, named `u-PIECE-mMEASURE.png`) and the other 13 from the probe's chords and nearest labels. No label was judged wrong.
+
+| Kind | MPS | TAVERN and BPS | What happens |
+|---|---:|---:|---|
+| The expert ends the phrase on the dominant | 8 | 5 | The dominant triad ends a phrase, in 5 MPS places with a labeled half cadence on it. The lone tonic after it begins the next phrase or leads into it, as in K. 280/iii, mm. 8–9 and 115–116, K. 310/ii, mm. 67–68, K. 533/ii, mm. 90–91, and the recapitulation of K. 533/i, m. 147. |
+| A V–I inside a phrase | 5 | 8 | An arpeggiated tonic whose fifth is read as the dominant (K. 570/i, three times), a sequence (K. 279/iii, m. 65), a codetta after a cadence (K. 311/iii, m. 83), and in the variations a dominant between tonics or hands that alternate. |
+| The cadence comes earlier or later | 1 | 3 | In K. 284/iii, m. 196 the expert's PAC is in A three quarter notes before, and the lone run after it leads back to D. |
+| The expert reads another key | 0 | 2 | |
+| The expert reads an evaded cadence | 2 | 0 | K. 310/ii, mm. 77 and 80: a lone bass tonic, after which the cadential idea starts again. |
+
+The first kind is the largest, and the viewer shows what sets it apart: in every place the dominant is a triad, and the tonic after it is a lone melody or a lone line running into the next phrase. Of the 6 labeled PACs that a lone voice completes, 5 follow a dominant seventh, as in K. 457/i, m. 118 and Beethoven's WoO 68, m. 153 (`runs/round29/single-line/shots/T-k457-1-m117.png`, `T-woo-68-m152.png`).
+
+**What the sources say.**
+- Caplin (*Cadence*, pp. 114–115): a PAC "with only a single voice being expressed" is possible, but "that voice would need to be a bass, otherwise, we would not be able [to] differentiate a prolongational situation from a cadential one". `cadence.half_arrival` already applies this to the dominant of a half cadence (round 26).
+- Caplin (p. 139) notes "the tendency for monophonic passages to express the local sense of initiation", and asks that a cadence on a lone pitch have its harmonic and melodic content "present or clearly implied".
+- Caplin (p. 102): the dominant of a half cadence is a root-position triad, heard as the final event of a group, while the penultimate dominant of an authentic cadence typically has a seventh.
+- Kostka, Payne and Almén (p. 213): the harmonies implied by an unaccompanied melody allow more than one interpretation. Burstein and Straus (p. 125) read an arpeggiation as the chord it outlines, which the chord layer already does; it is the second kind, where the chord layer reads a dominant in an arpeggiated tonic, and no detector rule addresses it.
+
+**Forms, fixed before benching.** A chord "sounds as a single voice" when at most one note sounds at a time from its onset for the two quarter notes the listener hears ahead, the test that `cadence.half_arrival` already uses.
+- **F1:** a tonic or submediant that sounds as a single voice completes no authentic or deceptive cadence. The dominant before it no longer counts as resolved by it, so it may make a half cadence.
+- **F2:** a dominant that sounds as a single voice makes no authentic or deceptive cadence, as `cadence.half_arrival` holds for half cadences.
+- **F3:** F1, only after a dominant triad. This form was added after the viewer showed K. 457/i, m. 118 and before any result was read.
+
+F1 and F2 together were also benched. A first run of every form read the lone voice only as far as the reading had heard, which in the detector's first pass is nothing beyond the onset, and so it also removed cadences whose other voices enter a moment after the arrival (K. 457/i, m. 178). That was an error in the implementation, and every form was rerun with the test as `cadence.half_arrival` applies it. The runs are in `runs/round29/single-line/`, `g1` to `g4` (F1, F2, F1 with F2, F3), and `lone-arrival` for the rule as committed, whose figures are identical to `g4`.
+
+**Results.** Changes in F1 against `runs/round29/base.json`, with 95% intervals. Every harmonic figure is unchanged (all changes are zero). BPS, where only figures at the time change, rises by at most 0.21 in any form, and no chorale figure changes.
+
+| Corpus | Figure | F1 | F2 | F1 with F2 | F3 (kept) |
+|---|---|---|---|---|---|
+| MPS | PAC, final | +0.524 [−0.067, +1.205] | +0.123 [−0.538, +0.808] | +0.652 [−0.260, +1.593] | **+0.502 [+0.081, +1.092]** |
+| MPS | PAC, at the time | +0.507 [−0.788, +1.456] | −0.209 [−0.712, +0.177] | +0.296 [−1.041, +1.361] | +0.481 [−0.495, +1.335] |
+| MPS | HC, final | +1.128 [+0.213, +2.375] | −0.082 [−0.264, +0.000] | +1.046 [+0.054, +2.297] | +1.128 [+0.213, +2.375] |
+| MPS | HC, at the time | +1.603 [+0.235, +3.194] | −0.074 [−0.239, +0.000] | +1.528 [+0.150, +3.074] | +1.603 [+0.235, +3.194] |
+| MPS | any type, final | +0.476 [+0.021, +1.077] | +0.221 [−0.195, +0.689] | +0.668 [+0.006, +1.373] | +0.414 [+0.034, +0.973] |
+| MPS | any type, at the time | +0.694 [−0.300, +1.550] | +0.013 [−0.359, +0.417] | +0.678 [−0.375, +1.559] | +0.670 [−0.142, +1.466] |
+| MPS | phrase endings, final | +0.813 [+0.190, +1.577] | +0.193 [−0.255, +0.630] | +1.009 [+0.256, +1.869] | +0.827 [+0.220, +1.594] |
+| MPS | phrase endings, at the time | +0.548 [−0.150, +1.197] | −0.118 [−0.420, +0.078] | +0.404 [−0.346, +1.117] | +0.567 [+0.027, +1.160] |
+| TAVERN | any type, final | **−0.347 [−0.771, −0.002]** | −0.165 [−0.448, +0.030] | **−0.354 [−0.778, −0.003]** | −0.054 [−0.303, +0.139] |
+| TAVERN | any type, at the time | −0.166 [−1.012, +0.455] | −0.172 [−0.463, +0.097] | −0.283 [−1.172, +0.394] | +0.160 [−0.528, +0.624] |
+| TAVERN | phrase endings, final | **−0.355 [−0.727, −0.068]** | +0.001 [−0.352, +0.341] | −0.260 [−0.722, +0.153] | −0.118 [−0.380, +0.042] |
+| TAVERN | phrase endings, at the time | −0.162 [−0.871, +0.390] | −0.013 [−0.307, +0.234] | −0.197 [−1.172, +0.416] | +0.140 [−0.475, +0.549] |
+
+**The checks.**
+- **F3 passes.** Accuracy: the MPS PAC F1 of the final reading rises by 0.50 [+0.08, +1.09]; at the time its interval reaches below zero. No corpus harmed: no F1 of any type or of phrase endings has an interval wholly below zero. Mechanism: comparing `probe-cadences --lone` before and after, every authentic cadence removed in the final reading of a labeled corpus is one whose arrival is a lone voice after a dominant triad: 6 unmatched PACs and 2 IACs on labeled half cadences in MPS (K. 282/ii, m. 19, K. 333/iii, m. 90), and 3 unmatched and 1 matched PAC in TAVERN (WoO 80, m. 150). The cadences added are 5 half cadences on the dominant before, all matching MPS labels, and 2 unmatched half cadences in K. 25. The PACs on a single line now match 52 of 78 times (67%) in the final reading and 50 of 76 (66%) at the time, against 61% and 57% before; in MPS, 25 of 35.
+- **F1 fails** on TAVERN: its F1 of any type and of phrase endings fall in the final reading, with intervals wholly below zero. It also removes the PACs that a lone melody completes after a dominant seventh, such as K. 457/i, m. 118.
+- **F2 fails** on accuracy: no figure rises with an interval that excludes zero. Most lone dominants in these corpora are completed by a chordal tonic, and their cadences match labels as often as others do.
+- **F1 with F2** fails on TAVERN, as F1 does.
+
+**The rule.** `cadence.lone_arrival` (in `src/cadence/rules.rs`) rejects an authentic or deceptive arrival that sounds as a single voice after a dominant triad, and lets the dominant make a half cadence, with the lone chord as the one that begins the next phrase. The traces name it in both places. It reads only the two quarter notes after the arrival that the listener hears ahead, as `cadence.half_arrival` does, and the prefix-invariance test passes on `tune`.
+
+**The viewer.** In K. 280/iii the PAC at m. 9 has become the expert's half cadence at m. 8, and the phrase ending moves with it ([before](../../runs/round29/single-line/shots/before-k280-3-m9.png), [after](../../runs/round29/single-line/shots/after-k280-3-m9.png); runs/ is not in git).
+
+**Left for later.** The second kind, a dominant read inside an arpeggiated tonic or a sequence in a lone line, is a chord-layer reading (Burstein and Straus, p. 125); the detector cannot tell it apart without the formal context that Caplin asks for. In K. 310/ii, mm. 67–68, where the expert hears a half cadence, the PAC stays, since the other hand enters within two quarter notes of the lone bass.
+
 ## Reproducing the survey
 
 ```

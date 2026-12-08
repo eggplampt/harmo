@@ -43,6 +43,9 @@ pub struct LoneSite {
     /// For a cadence of the top reading, whether at most one note sounds at a time in the arrival's first
     /// two quarter notes.
     pub single_voice: Option<bool>,
+    /// For an authentic or deceptive cadence of the top reading, whether at most one note sounds at a time in
+    /// its dominant's first two quarter notes.
+    pub dominant_single_voice: Option<bool>,
     /// For a phrase ending in music of one pitch class, whether another part continues the line before the
     /// melody's next note, within two quarter notes.
     pub line_continues: Option<bool>,
@@ -79,6 +82,7 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
         single_voice: None,
         fermata: None,
         chord: None,
+        dominant_single_voice: None,
     };
     let labels = piece.cadence_labels.as_ref().map(|l| l.labels.as_slice());
     let top = judgments_top(&analysis, slices, config.offer_lag);
@@ -93,6 +97,7 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
             arrival_members: Some(members_sounding(slices, judgment.arrival(), LOOK_AHEAD)),
             dominant_members: Some(members_sounding(slices, dominant, f64::INFINITY)),
             single_voice: Some(is_single_voice(slices, judgment.arrival())),
+            dominant_single_voice: judgment.chord(Role::Dominant).map(|d| is_single_voice(slices, d)),
             ..site("cadence", "top", judgment.cadence().slice, matched)
         });
     }
