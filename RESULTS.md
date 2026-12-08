@@ -37,13 +37,15 @@ AugmentedNet, a neural network trained for the same task, reports exact matches 
 
 | Collection | harmo | AugmentedNet |
 |---|---:|---:|
-| WiR | 61% | 56% |
-| ABC | 51% | 44% |
-| MPS | 66% | – |
-| WTC | 51% | 46% |
-| HaydnSun | 48% | 49% |
-| TAVERN | 62% | 43% |
-| BPS | 59% | 45% |
+| Songs, chorales and madrigals | 61% | 56% |
+| Beethoven string quartets | 51% | 44% |
+| Mozart piano sonatas | 66% | – |
+| Bach, The Well-Tempered Clavier | 51% | 46% |
+| Haydn string quartets, Op. 20 | 48% | 49% |
+| Mozart and Beethoven variations | 62% | 43% |
+| Beethoven piano sonatas, first movements | 59% | 45% |
+
+A dash means AugmentedNet reports no figure for that collection.
 
 ## How these figures are made
 
