@@ -112,6 +112,7 @@ mod tests {
             attacked: true,
             onset_level: 0,
             part: 0,
+            melody: false,
         });
         let slice = Slice {
             start: 0.0,
@@ -121,6 +122,7 @@ mod tests {
             metric_level: 0,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         let chord = Chord::new(tpc("D"), Quality::DominantSeventh);
         let key = Key::new(tpc("C"), Mode::Major);

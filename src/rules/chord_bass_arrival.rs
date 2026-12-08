@@ -54,11 +54,27 @@ mod tests {
     use crate::pitch::tpc_from_name;
 
     fn note(name: &str, midi: i32, attacked: bool) -> SliceNote {
-        SliceNote { tpc: tpc_from_name(name).unwrap(), midi, attacked, part: 0, onset_level: 0 }
+        SliceNote {
+            tpc: tpc_from_name(name).unwrap(),
+            midi,
+            attacked,
+            part: 0,
+            melody: false,
+            onset_level: 0,
+        }
     }
 
     fn slice(start: f64, notes: Vec<SliceNote>, metric_level: u8) -> Slice {
-        Slice { start, duration: 0.5, notes, measure: 0, metric_level, phrase: 0, key_signature: None }
+        Slice {
+            start,
+            duration: 0.5,
+            notes,
+            measure: 0,
+            metric_level,
+            phrase: 0,
+            key_signature: None,
+            replaces_ending: None,
+        }
     }
 
     /// F over G, then a downbeat where the bass leaps to C under the held F, which falls to E a beat later.

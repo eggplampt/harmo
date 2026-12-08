@@ -157,6 +157,7 @@ mod tests {
             attacked: true,
             onset_level: 0,
             part: 0,
+            melody: false,
         };
         let slice = Slice {
             start: 0.0,
@@ -166,6 +167,7 @@ mod tests {
             metric_level,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         let previous = ChordSegment { members_heard: 0b111, ..chord_segment(major("C")) };
         let context = ChordTransitionContext {

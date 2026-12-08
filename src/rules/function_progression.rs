@@ -263,6 +263,7 @@ mod tests {
             metric_level: 0,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         let history = history_after(&path, &[]);
         let previous = path.segment(history.last);
@@ -310,6 +311,7 @@ mod tests {
             attacked: true,
             onset_level: 4,
             part: index as u16,
+            melody: false,
         };
         let notes = names.iter().enumerate().map(note).collect();
         Slice {
@@ -320,6 +322,7 @@ mod tests {
             metric_level: 4,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

@@ -37,7 +37,7 @@ pub fn print_intervals(sets: &[SetRecord], results: &[PieceResult], previous: &R
         previous.pieces.iter().map(|p| (p.id.as_str(), p.rates.as_slice())).collect();
     let is_in_previous = |c: &&usize| previous.pieces.iter().all(|p| p.rates.len() > **c);
     let columns: Vec<usize> = COLUMNS.iter().filter(is_in_previous).copied().collect();
-    let header: String = columns.iter().map(|&c| format!("{:>20}", FEATURES[c])).collect();
+    let header: String = columns.iter().map(|&c| format!("{:>23}", FEATURES[c])).collect();
     println!("\n{:<28} {:>6}{header}", "bootstrap 95% vs previous", "pieces");
     for set in sets {
         let members = results.iter().filter(|r| set.name == "all" || r.sets.contains(&set.name));
@@ -124,8 +124,8 @@ fn percentile_interval(change: f64, mut samples: Vec<f64>) -> Interval {
 }
 
 fn format_interval(interval: &Interval) -> String {
-    let text = format!("{:+.2} [{:+.2},{:+.2}]", interval.change, interval.low, interval.high);
-    format!("{text:>20}")
+    let text = format!("{:+.3} [{:+.3},{:+.3}]", interval.change, interval.low, interval.high);
+    format!("{text:>23}")
 }
 
 /// The SplitMix64 generator (Steele, Lea and Flood 2014), which is enough for resampling.

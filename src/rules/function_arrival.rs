@@ -53,6 +53,7 @@ mod tests {
                 attacked: !(held_bass && index == 0),
                 onset_level: 4,
                 part: (names.len() - index) as u16,
+                melody: false,
             })
             .collect();
         Slice {
@@ -63,6 +64,7 @@ mod tests {
             metric_level: 4,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

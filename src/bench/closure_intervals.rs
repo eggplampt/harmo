@@ -278,9 +278,9 @@ fn rate_changes(sums: &[f64]) -> Vec<f64> {
 
 fn format_change(interval: &Interval) -> String {
     if interval.change.is_nan() {
-        return format!("{:>22}", "-");
+        return format!("{:>25}", "-");
     }
-    format!("{:>+6.2} [{:>+6.2},{:>+6.2}]", interval.change, interval.low, interval.high)
+    format!("{:>+7.3} [{:>+7.3},{:>+7.3}]", interval.change, interval.low, interval.high)
 }
 
 #[cfg(test)]

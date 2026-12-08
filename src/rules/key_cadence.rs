@@ -125,8 +125,14 @@ mod tests {
         let dominant = reading("G", Quality::DominantSeventh);
         let segment = key_segment(dominant);
         let previous = KeySegment { heard: ChordSegment { bass, ..segment.heard }, ..segment };
-        let note =
-            SliceNote { tpc: tpc(tonic_bass), midi: 48, attacked: true, part: 0, onset_level: metric_level };
+        let note = SliceNote {
+            tpc: tpc(tonic_bass),
+            midi: 48,
+            attacked: true,
+            part: 0,
+            melody: false,
+            onset_level: metric_level,
+        };
         let slice = Slice {
             start: 1.0,
             duration: 1.0,
@@ -135,6 +141,7 @@ mod tests {
             metric_level,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         let next = reading("C", Quality::Major);
         let history = KeyHistory::empty(&[]);

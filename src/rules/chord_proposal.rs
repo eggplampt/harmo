@@ -93,11 +93,27 @@ mod tests {
     use crate::theory::chord::Quality;
 
     fn note(name: &str, midi: i32, attacked: bool) -> SliceNote {
-        SliceNote { tpc: tpc_from_name(name).unwrap(), midi, attacked, part: 0, onset_level: 0 }
+        SliceNote {
+            tpc: tpc_from_name(name).unwrap(),
+            midi,
+            attacked,
+            part: 0,
+            melody: false,
+            onset_level: 0,
+        }
     }
 
     fn slice(start: f64, notes: Vec<SliceNote>, metric_level: u8) -> Slice {
-        Slice { start, duration: 0.5, notes, measure: 0, metric_level, phrase: 0, key_signature: None }
+        Slice {
+            start,
+            duration: 0.5,
+            notes,
+            measure: 0,
+            metric_level,
+            phrase: 0,
+            key_signature: None,
+            replaces_ending: None,
+        }
     }
 
     /// Eb under Ab, D and F on a downbeat, which move to G, Eb and G a beat later, as in Mozart's K. 333/ii, m. 75.

@@ -14,7 +14,7 @@ cargo build --release
 ./target/release/harmo bench --set test --set agreement --label my-change
 ./target/release/harmo bench --set tune --cadences   # also detect cadences and phrase endings and compare them with the labels, with the labels the cadences and their alternatives offer, and precision, recall and F1 by corpus with 95% intervals
 ./target/release/harmo probe-cadences --set tune-mps  # one JSON line per labeled cadence and per detection that matches no label, with the chords around it and the rule that rejected a missed cadence
-./target/release/harmo probe-cadences --set tune --lone  # one JSON line per cadence and phrase ending of the final reading and the reading at the time, with whether it matches a label, the texture of one pitch class around it and how many of its chords' members sound
+./target/release/harmo probe-cadences --set tune --lone  # one JSON line per cadence and phrase ending of the final reading and the reading at the time, with whether it matches a label, the texture of one pitch class around it and how many of its chords' members sound, and one line per fermata with the final reading's chord under it and whether a phrase label lies there
 ./target/release/harmo diagnose --set tune --set agreement-tune   # wrong frames by kind, ranked
 ./target/release/harmo sweep sweeps/key-area.json
 ./target/release/harmo results                    # regenerate RESULTS.md
@@ -201,7 +201,7 @@ When Verovio cannot be loaded, the page says so and shows the analysis on a plai
 The page has five parts:
 
 - **The map of the whole piece** shows the key areas, with the tonicizations as small boxes inside them and hatched where the key is open, the cadences and the phrase endings. Like the lanes, it shows the music heard up to the playhead as the listener holds it there, and the whole piece with the **Final reading** switch on. A cadence label in brackets, in the final reading, is one heard at the time and revised later. A window marks the part in view; drag it or click the map to move.
-- **The strip** shows the score as one unbroken system that scrolls sideways. Repeats are drawn as written and not played out, as the analysis reads them. Chord symbols and analysis labels that the score file carries are left out, so that they are not mistaken for harmo's reading.
+- **The strip** shows the score as one unbroken system that scrolls sideways. Repeats are drawn as written and not played out, as the analysis reads them. The cadence detector and the phrase reader hear a second ending after the music before the first ending, so a cadence in a second ending may be drawn from chords before the first ending. Chord symbols and analysis labels that the score file carries are left out, so that they are not mistaken for harmo's reading.
 - **The lanes** under the score are aligned to its notes, one for each layer of the analysis:
   - **Phrases:** a bracket for each phrase, saying what favours its ending. The phrase that has not ended yet is drawn with a dashed line up to the playhead.
   - **Cadences:** a box from the first chord the detector read to the arrival, which a line marks.

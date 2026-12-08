@@ -129,12 +129,20 @@ mod tests {
             start: (measure * 4 + beat) as f64,
             duration: 1.0,
             notes: [midi - 12, midi]
-                .map(|midi| SliceNote { tpc: 0, midi, attacked: true, onset_level: 4, part: 0 })
+                .map(|midi| SliceNote {
+                    tpc: 0,
+                    midi,
+                    attacked: true,
+                    onset_level: 4,
+                    part: 0,
+                    melody: false,
+                })
                 .to_vec(),
             measure,
             metric_level: 4,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         let bar = |(measure, bar): (usize, [i32; 4])| (0..4).map(move |i| beat(measure, i, bar[i]));
         pitches.iter().copied().enumerate().flat_map(bar).collect()

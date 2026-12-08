@@ -35,7 +35,8 @@ fn slices() -> Vec<Slice> {
         2 => 3,
         _ => 2,
     };
-    let note = |midi: i32| SliceNote { tpc: tpc("C"), midi, attacked: true, part: 0, onset_level: 2 };
+    let note =
+        |midi: i32| SliceNote { tpc: tpc("C"), midi, attacked: true, part: 0, melody: false, onset_level: 2 };
     let slice = |index: usize| Slice {
         start: index as f64,
         duration: 1.0,
@@ -44,6 +45,7 @@ fn slices() -> Vec<Slice> {
         metric_level: level(index % 4),
         phrase: 0,
         key_signature: None,
+        replaces_ending: None,
     };
     (0..17).map(slice).collect()
 }

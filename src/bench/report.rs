@@ -442,7 +442,7 @@ fn percentages(values: &[f64]) -> String {
 /// Formats each change in percentage points, leaving blank the features the old run lacks.
 fn differences(values: &[f64], old: &[f64]) -> String {
     let difference = |(i, v): (usize, &f64)| match old.get(i) {
-        Some(o) => format!("{:>+9.1}", (v - o) * 100.0),
+        Some(o) => format!("{:>+9.3}", (v - o) * 100.0),
         None => format!("{:>9}", ""),
     };
     values.iter().enumerate().map(difference).collect()
@@ -504,6 +504,6 @@ mod tests {
 
     #[test]
     fn differences_leave_features_missing_from_the_old_run_blank() {
-        assert_eq!(differences(&[0.5, 0.25], &[0.4]), format!("{:>9}{:>9}", "+10.0", ""));
+        assert_eq!(differences(&[0.5, 0.25], &[0.4]), format!("{:>9}{:>9}", "+10.000", ""));
     }
 }

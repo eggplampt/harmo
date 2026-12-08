@@ -9,7 +9,7 @@ fn tpc(name: &str) -> Tpc {
 }
 
 fn note(name: &str, midi: i32) -> SliceNote {
-    SliceNote { tpc: tpc(name), midi, attacked: true, onset_level: 2, part: 0 }
+    SliceNote { tpc: tpc(name), midi, attacked: true, onset_level: 2, part: 0, melody: false }
 }
 
 /// One slice per quarter note of a bar of 4/4, each sounding the given notes.
@@ -22,6 +22,7 @@ fn slices(beats: &[Vec<SliceNote>]) -> Vec<Slice> {
         metric_level: 2,
         phrase: 0,
         key_signature: None,
+        replaces_ending: None,
     };
     beats.iter().enumerate().map(slice).collect()
 }

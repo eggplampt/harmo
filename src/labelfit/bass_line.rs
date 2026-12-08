@@ -115,12 +115,7 @@ impl BassLine {
     pub fn new(score: &Score, slices: &[Slice]) -> BassLine {
         let bottom = score.notes.iter().map(|n| n.part).max();
         let notes = score.notes.iter().filter(|n| Some(n.part) == bottom).cloned().collect();
-        let bottom_score = Score {
-            notes,
-            measures: score.measures.clone(),
-            fermata_ends: Vec::new(),
-            key_signatures: Vec::new(),
-        };
+        let bottom_score = Score { notes, measures: score.measures.clone(), ..Score::default() };
         BassLine {
             all_parts: LowestLine::new(slices),
             bottom_part: LowestLine::new(&slice_score(&bottom_score)),

@@ -55,11 +55,34 @@ pub struct Score {
     pub fermata_ends: Vec<Offset>,
     /// The key signatures of the first part, in order of time.
     pub key_signatures: Vec<KeySignature>,
+    /// The second and later endings of repeats, in order of time.
+    pub later_endings: Vec<LaterEnding>,
+}
+
+/// A second or later ending of a repeat. In performance it follows the repeated music in place of the
+/// first ending, so the music heard just before it is the music heard just before the first ending.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct LaterEnding {
+    /// When the first ending of the same repeat begins.
+    pub first_start: Offset,
+    /// When this ending begins.
+    pub start: Offset,
 }
 
 impl Score {
     pub fn end(&self) -> Offset {
         self.measures.last().map(|m| m.start + m.duration).unwrap_or(0.0)
+    }
+
+    /// Returns the voice that carries the melody: the first voice of the first part, which in the corpora is
+    /// the soprano of a chorale, the right hand's upper voice in piano music and the first violin in a quartet.
+    pub fn melody_voice(&self) -> Option<u16> {
+        self.notes.iter().filter(|note| note.part == 0).map(|note| note.voice).min()
+    }
+
+    /// Returns whether the note belongs to the melody (see `melody_voice`).
+    pub fn is_melody(&self, note: &Note) -> bool {
+        note.part == 0 && Some(note.voice) == self.melody_voice()
     }
 
     /// Returns the score as heard up to `time`: the notes begun by then, cut off there, and the bars begun by then.
@@ -72,6 +95,7 @@ impl Score {
             measures: self.measures.iter().filter(|m| begun(m.start)).cloned().collect(),
             fermata_ends: self.fermata_ends.iter().copied().filter(|&end| end <= time + EPSILON).collect(),
             key_signatures: self.key_signatures.iter().copied().filter(|k| begun(k.start)).collect(),
+            later_endings: self.later_endings.iter().copied().filter(|e| begun(e.start)).collect(),
         }
     }
 

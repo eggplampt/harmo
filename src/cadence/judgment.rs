@@ -40,7 +40,8 @@ pub enum Role {
     Arrival,
     /// The root-position tonic triad to which tones held over the arrival's tonic bass resolve.
     Resolution,
-    /// The tonic after a half cadence's dominant on which earlier music returns, beginning the next phrase.
+    /// The chord after a half cadence's dominant that begins the next phrase: a tonic on which earlier music
+    /// returns, or a tonic or submediant heard only as a single voice.
     Beginning,
 }
 

@@ -74,9 +74,15 @@ pub const MELODIC_CLOSURE: CadenceRule = CadenceRule {
               tonic degree, and imperfect otherwise. The first pitch of the upper voice over the final \
               harmony decides when it belongs to the tonic triad. When it does not, as with an appoggiatura \
               or suspension in the melody, or when the upper voices arrive as suspensions over the tonic \
-              bass, the pitch on which they resolve within what the listener has heard ahead decides.",
+              bass, the pitch on which they resolve within what the listener has heard ahead decides. \
+              Where the melody rests as the tonic arrives and enters within what the listener has heard \
+              ahead, the notes above it accompany it, and the melody's pitches decide in the same way.",
     citations: &[
         Citation { source: CAPLIN_2024, locator: "p. 56 (the PAC is complete when the soprano reaches 1̂)" },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 92 (the actual melodic line closes on 1̂ in an inner part to make a PAC; the notes lying above this melodic closure are accompanimental voices)",
+        },
         Citation {
             source: CAPLIN_2024,
             locator: "p. 31 (melodic closure frequently occurs somewhat after the final cadential harmony appears, usually as a result of suspension resolutions)",
@@ -212,17 +218,56 @@ pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
     ],
 };
 
+pub const LONE_ARRIVAL: CadenceRule = CadenceRule {
+    id: "cadence.lone_arrival",
+    summary: "A tonic or submediant that follows a dominant triad and sounds only as a single voice, one note \
+              at a time from its arrival for as far as the listener hears ahead, completes no authentic or \
+              deceptive cadence. A lone voice cannot show itself to be a bass rather than a melody, so it \
+              cannot show a cadential progression, and a lone line after the dominant more often begins the \
+              next group, as a new phrase or a lead-in to one, than closes this one. The dominant triad may \
+              then make a half cadence. After a dominant seventh, which asks to be resolved, a lone tonic \
+              still completes the cadence.",
+    citations: &[
+        Citation {
+            source: CAPLIN_2024,
+            locator: "pp. 114–115 (a cadence in a single voice needs that voice to be a bass, or a prolongation cannot be told from a cadence)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 139 (monophonic passages tend to express the local sense of initiation; a cadence on a lone pitch needs its harmonic and melodic content present or clearly implied)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 102 (the dominant of a half cadence is a root-position consonant triad, heard as the final event of a group; the penultimate dominant of an authentic cadence typically has a seventh)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 213 (the harmonies implied by an unaccompanied melody allow more than one interpretation)",
+        },
+    ],
+};
+
 pub const ARRIVAL_METER: CadenceRule = CadenceRule {
     id: "cadence.arrival_meter",
     summary: "The final chord of a cadence falls on a strong beat (a downbeat, or the middle of a bar in \
               duple meter) or on a stronger beat than the chord before it. The tonic or submediant of an \
               authentic or deceptive cadence may also fall on a beat as strong as its dominant's, as in a \
-              cadence closing on a weak beat after a six-four on the downbeat. A cadential six-four and \
-              the dominant it delays count as one chord, from the six-four's onset.",
+              cadence closing on a weak beat after a six-four on the downbeat, or on any beat when a \
+              fermata ends within what the listener hears ahead of it, since the fermata takes it out of \
+              the meter and marks it as an end. A cadential six-four and the dominant it delays count as \
+              one chord, from the six-four's onset.",
     citations: &[
         Citation {
             source: CAPLIN_2024,
             locator: "p. 130 (a cadence may occur on a weak beat, as in the so-called feminine cadence)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 191 (a fermata pulls the arrival out of the ongoing stream of pulses and enforces hearing it as a genuine end)",
+        },
+        Citation {
+            source: TEMPERLEY_2001,
+            locator: "p. 335 (the V of a perfect cadence usually begins on a weaker beat than the I, though it need not)",
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -325,8 +370,33 @@ pub const GOAL_OF_PASSAGE: CadenceRule = CadenceRule {
     ],
 };
 
+pub const LATER_ENDING: CadenceRule = CadenceRule {
+    id: "cadence.later_ending",
+    summary: "A second or later ending of a repeat follows, in performance, the repeated music in place of \
+              the first ending, which led back to the repeat. At a later ending the detector reads the chords \
+              heard before the first ending as the chords before it, so that a chord the reading holds from \
+              the first ending into the later one arrives anew where the later ending begins, as the first \
+              ending's chord arrived after the same music. `cadence.goal_of_passage` then counts the bars and \
+              the cadences before the later ending without the first ending.",
+    citations: &[
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 331 (repetition does not usually change the formal analysis: a form is the same whether both, one or no repeats are taken)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 408 (the first ending of a repeated exposition leads back to the key of the repeat)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 31 (the cadential arrival is where the final harmony of the cadential progression first appears)",
+        },
+    ],
+};
+
 /// The detector's rules, in the order it applies them.
 pub const CADENCE_RULES: &[CadenceRule] = &[
+    LATER_ENDING,
     CADENTIAL_DOMINANT,
     PROLONGED_TONIC,
     APPROACH_IN_KEY,
@@ -337,6 +407,7 @@ pub const CADENCE_RULES: &[CadenceRule] = &[
     HALF_ARRIVAL,
     ARRIVAL_METER,
     RESTATED_BEGINNING,
+    LONE_ARRIVAL,
     STANDING_ON_DOMINANT,
     GOAL_OF_PASSAGE,
 ];

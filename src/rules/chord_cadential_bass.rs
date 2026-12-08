@@ -107,6 +107,7 @@ mod tests {
             attacked: true,
             onset_level: metric_level,
             part: 0,
+            melody: false,
         };
         Slice {
             start: 0.0,
@@ -116,6 +117,7 @@ mod tests {
             metric_level,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

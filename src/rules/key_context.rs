@@ -185,6 +185,7 @@ mod tests {
                 attacked: true,
                 onset_level: 0,
                 part: 0,
+                melody: false,
             })
             .collect();
         Slice {
@@ -195,6 +196,7 @@ mod tests {
             metric_level: 0,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

@@ -94,11 +94,20 @@ mod tests {
     use super::*;
 
     fn note(midi: i32, attacked: bool, onset_level: u8) -> SliceNote {
-        SliceNote { tpc: 0, midi, attacked, part: 0, onset_level }
+        SliceNote { tpc: 0, midi, attacked, part: 0, melody: false, onset_level }
     }
 
     fn slice(start: f64, notes: Vec<SliceNote>, metric_level: u8) -> Slice {
-        Slice { start, duration: 0.5, notes, measure: 0, metric_level, phrase: 0, key_signature: None }
+        Slice {
+            start,
+            duration: 0.5,
+            notes,
+            measure: 0,
+            metric_level,
+            phrase: 0,
+            key_signature: None,
+            replaces_ending: None,
+        }
     }
 
     /// C, D, E in eighth notes over a held bass, with D off the beat.

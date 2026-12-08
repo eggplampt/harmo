@@ -192,7 +192,14 @@ mod tests {
     fn slice(start: f64, duration: f64, names: &[&str]) -> Slice {
         let notes = names
             .iter()
-            .map(|name| SliceNote { tpc: tpc(name), midi: 60, attacked: true, part: 0, onset_level: 0 })
+            .map(|name| SliceNote {
+                tpc: tpc(name),
+                midi: 60,
+                attacked: true,
+                part: 0,
+                melody: false,
+                onset_level: 0,
+            })
             .collect();
         Slice {
             start,
@@ -202,6 +209,7 @@ mod tests {
             metric_level: 0,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

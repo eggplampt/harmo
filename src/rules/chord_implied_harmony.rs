@@ -110,6 +110,7 @@ mod tests {
             attacked: true,
             onset_level: 2,
             part: 0,
+            melody: false,
         };
         let slice = |(i, names): (usize, &&[&str])| Slice {
             start: i as f64,
@@ -119,6 +120,7 @@ mod tests {
             metric_level: 2,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         beats.iter().enumerate().map(slice).collect()
     }

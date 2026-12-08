@@ -86,6 +86,7 @@ mod tests {
             attacked,
             onset_level: 2,
             part: 0,
+            melody: false,
         };
         let notes = [("C", true), ("E", true), ("G", is_struck_together)];
         Slice {
@@ -96,6 +97,7 @@ mod tests {
             metric_level: 2,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

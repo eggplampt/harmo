@@ -1,11 +1,15 @@
 //! The trace of a cadence: the `cadence.*` rules that decided it, each with what it found.
 
 use super::CadenceKind;
-use super::chords::{STRONG_BEAT, closing_soprano, is_perfect, level};
+use super::chords::{begins_alone, closing_soprano, is_perfect};
+use super::detector::LONE_BEGINNING;
 use super::judgment::{Judgment, Role};
+use super::meter::{ArrivalMeter, STRONG_BEAT, authentic_meter, level};
+use super::repeats::{bars_between, first_endings, is_replaced, replaced_by};
 use super::rules::{
     APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, DECEPTIVE_ARRIVAL,
-    GOAL_OF_PASSAGE, HALF_ARRIVAL, MELODIC_CLOSURE, PROLONGED_TONIC, RESTATED_BEGINNING, SUSPENDED_ARRIVAL,
+    GOAL_OF_PASSAGE, HALF_ARRIVAL, LATER_ENDING, LONE_ARRIVAL, MELODIC_CLOSURE, PROLONGED_TONIC,
+    RESTATED_BEGINNING, SUSPENDED_ARRIVAL,
 };
 use crate::engine::model::KeySegment;
 use crate::pitch::tpc_name;
@@ -27,12 +31,17 @@ impl Finding {
 
 /// Returns the trace of each cadence of a reading, given in time order as the reader keeps them,
 /// ending with what `cadence.goal_of_passage` found since the cadence before.
+/// The cadence before is the last one heard before it: one in a first ending that a later ending has
+/// replaced does not count, nor do the bars of that first ending.
 pub fn trace_cadences(judgments: &[Judgment], slices: &[Slice]) -> Vec<Vec<Finding>> {
-    let measure = |judgment: &Judgment| slices[judgment.cadence().slice].measure;
+    let first_endings = first_endings(slices);
+    let slice = |judgment: &Judgment| judgment.cadence().slice;
     let traced = |(index, judgment): (usize, &Judgment)| {
-        let since = index.checked_sub(1).map(|before| measure(judgment) - measure(&judgments[before]));
+        let replaced = replaced_by(&first_endings, slice(judgment));
+        let before = judgments[..index].iter().rev().find(|j| !is_replaced(replaced, slice(j)));
+        let since = before.map(|before| bars_between(slices, replaced, slice(before), slice(judgment)));
         let mut findings = trace(judgment, slices);
-        findings.push(goal_of_passage(since, measure(judgment)));
+        findings.push(goal_of_passage(since, slices[slice(judgment)].measure));
         findings
     };
     judgments.iter().enumerate().map(traced).collect()
@@ -40,6 +49,27 @@ pub fn trace_cadences(judgments: &[Judgment], slices: &[Slice]) -> Vec<Vec<Findi
 
 /// Returns what each rule that decided the judgment found, in the order the detector applies them.
 pub fn trace(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
+    let mut findings: Vec<Finding> = later_ending(judgment, slices).into_iter().collect();
+    findings.extend(trace_rules(judgment, slices));
+    findings
+}
+
+/// What `cadence.later_ending` finds when the judgment read chords from before a first ending that the
+/// arrival's later ending replaces.
+fn later_ending(judgment: &Judgment, slices: &[Slice]) -> Option<Finding> {
+    let first_endings = first_endings(slices);
+    let arrival = judgment.arrival().heard.start as usize;
+    let earliest = judgment.chords.iter().map(|chord| chord.segment.heard.start as usize).min()?;
+    let replaced = replaced_by(&first_endings, arrival);
+    let crossed = replaced.iter().rev().find(|ending| earliest < ending.start)?;
+    let found = format!(
+        "the ending at {:.2} follows the music before the first ending at {:.2}, in place of it",
+        slices[crossed.end].start, slices[crossed.start].start
+    );
+    Some(finding(LATER_ENDING.id, found))
+}
+
+fn trace_rules(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
     let arrival = judgment.arrival();
     let Some(dominant) = judgment.chord(Role::Dominant) else {
         return half(judgment, slices, "neither resolved nor given a seventh in what is heard");
@@ -66,9 +96,18 @@ pub fn trace(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
         findings.push(finding(AUTHENTIC_ARRIVAL.id, describe(arrival)));
         findings.push(finding(MELODIC_CLOSURE.id, melodic_closure(judgment, slices)));
     }
+    findings.push(finding(ARRIVAL_METER.id, arrival_meter(slices, arrival, dominant)));
     findings
-        .push(finding(ARRIVAL_METER.id, meter(slices, (arrival, "the arrival"), (dominant, "the dominant"))));
-    findings
+}
+
+/// Describes why the meter allows an authentic or deceptive cadence's arrival after its dominant.
+fn arrival_meter(slices: &[Slice], arrival: &KeySegment, dominant: &KeySegment) -> String {
+    match authentic_meter(slices, arrival, dominant) {
+        Some(ArrivalMeter::Fermata) => {
+            "the arrival is under a fermata, which takes it out of the meter".into()
+        }
+        _ => meter(slices, (arrival, "the arrival"), (dominant, "the dominant")),
+    }
 }
 
 /// Describes the chord from which the dominant (or its six-four) is approached.
@@ -100,13 +139,19 @@ fn half(judgment: &Judgment, slices: &[Slice], how: &str) -> Vec<Finding> {
             finding(ARRIVAL_METER.id, meter(slices, onset, (before, "the chord before it"))),
         ];
     };
-    let restated = format!("{}, after the dominant, restates music that began a phrase", describe(beginning));
+    let begun = if begins_alone(slices, arrival, beginning) {
+        finding(LONE_ARRIVAL.id, format!("{}, after the dominant: {LONE_BEGINNING}", describe(beginning)))
+    } else {
+        let restated =
+            format!("{}, after the dominant, restates music that began a phrase", describe(beginning));
+        finding(RESTATED_BEGINNING.id, restated)
+    };
     vec![
         finding(
             HALF_ARRIVAL.id,
-            format!("{}, going on in what is heard to a tonic that begins a phrase", describe(arrival)),
+            format!("{}, going on in what is heard to a chord that begins a phrase", describe(arrival)),
         ),
-        finding(RESTATED_BEGINNING.id, restated),
+        begun,
         finding(ARRIVAL_METER.id, meter(slices, onset, (before, "the chord before it"))),
     ]
 }

@@ -61,6 +61,7 @@ mod tests {
             attacked: true,
             onset_level: 0,
             part: 0,
+            melody: false,
         };
         let notes = names.iter().enumerate().map(note).collect();
         Slice {
@@ -71,6 +72,7 @@ mod tests {
             metric_level: 4,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

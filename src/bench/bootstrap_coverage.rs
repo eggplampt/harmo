@@ -30,7 +30,7 @@ pub fn print_coverage_intervals(sets: &[SetRecord], results: &[PieceResult], pre
                     return None;
                 }
                 let interval = bootstrap(&pieces, RESAMPLES, SEED).into_iter().next()?;
-                Some(format!("{name} {:+.2} [{:+.2},{:+.2}]", interval.change, interval.low, interval.high))
+                Some(format!("{name} {:+.3} [{:+.3},{:+.3}]", interval.change, interval.low, interval.high))
             })
             .collect();
         if cells.is_empty() {
@@ -76,7 +76,7 @@ pub fn print_layer_coverage_intervals(sets: &[SetRecord], results: &[PieceResult
                 }
                 let interval = bootstrap(&pieces, RESAMPLES, SEED).into_iter().next()?;
                 Some(format!(
-                    "{name} {:+.2} [{:+.2},{:+.2}] at n {:.3} (previous {:.3})",
+                    "{name} {:+.3} [{:+.3},{:+.3}] at n {:.3} (previous {:.3})",
                     interval.change, interval.low, interval.high, now[layer], before[layer]
                 ))
             })

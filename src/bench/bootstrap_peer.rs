@@ -97,7 +97,7 @@ pub fn paired_piece(
 }
 
 fn format(interval: &Interval) -> String {
-    format!("{:+.2} [{:+.2},{:+.2}]", interval.change, interval.low, interval.high)
+    format!("{:+.3} [{:+.3},{:+.3}]", interval.change, interval.low, interval.high)
 }
 
 #[cfg(test)]
