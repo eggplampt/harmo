@@ -7,7 +7,8 @@ use super::model::ChordSegment;
 use crate::score::slicing::Slice;
 use crate::theory::chord::Chord;
 
-pub type ProposeChordsFn = fn(&Slice) -> Vec<Chord>;
+/// Proposers receive every slice of the score and the index of the slice where a segment would open.
+pub type ProposeChordsFn = fn(&[Slice], usize) -> Vec<Chord>;
 /// Scoring hooks receive the context and the values of their rule's parameters.
 pub type ChordSliceFn = fn(&ChordSliceContext, &[f64]) -> f32;
 pub type ChordTransitionFn = fn(&ChordTransitionContext, &[f64]) -> f32;
