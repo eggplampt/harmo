@@ -72,6 +72,17 @@ pub fn frame_kinds(context: &PieceContext) -> Vec<Option<ErrorKind>> {
 }
 
 fn classify_frame(context: &PieceContext, frame: usize, expert: &Label, engine: Option<&Label>) -> ErrorKind {
+    classify_reading(context, (&context.top, &context.key_runs), frame, (expert, engine))
+}
+
+/// Classifies a wrong label of some reading of the piece, such as the reading held at the moment,
+/// given the reading's labels and the lengths of its runs of key pairs with the main analyst.
+pub fn classify_reading(
+    context: &PieceContext,
+    (frames, key_runs): (&[Option<Label>], &[usize]),
+    frame: usize,
+    (expert, engine): (&Label, Option<&Label>),
+) -> ErrorKind {
     let reach = (TIMING_REACH / FRAME).round() as usize;
     if context.is_disagreement(frame) {
         return ErrorKind::Disagreement;
@@ -79,12 +90,12 @@ fn classify_frame(context: &PieceContext, frame: usize, expert: &Label, engine: 
     let Some(engine) = engine else {
         return ErrorKind::NoReading;
     };
-    if is_shifted(context.main_frames(), &context.top, frame, reach) {
+    if is_shifted(context.main_frames(), frames, frame, reach) {
         ErrorKind::Timing
     } else if let Some(gap) = context.gaps[0][frame].joint_or_equivalent {
         ErrorKind::Unproducible(gap)
     } else {
-        classify_difference(expert, engine, context.key_runs[frame] >= context.sustained_frames)
+        classify_difference(expert, engine, key_runs[frame] >= context.sustained_frames)
     }
 }
 

@@ -1,6 +1,7 @@
 //! Diagnoses pieces in parallel and merges the results by benchmark set, ranked by frames lost.
 
 use super::beam_diversity::{BeamTally, tally_beam};
+use super::flows::{FlowTally, tally_flows};
 use super::key_dependence::{KeyDependence, tally_key_dependence};
 use super::key_onset::{OnsetTally, tally_key_onsets};
 use super::key_split_tally::{KeySplitTally, tally_key_split};
@@ -30,6 +31,7 @@ pub struct PieceDiagnosis {
     pub missed_chords: MissedTally,
     pub surface: SurfaceTally,
     pub key_split: KeySplitTally,
+    pub flows: FlowTally,
 }
 
 /// A set's merged diagnosis. Kinds, groups and classes are listed by frames, most first.
@@ -62,6 +64,8 @@ pub struct SetDiagnosis {
     pub surface: SurfaceTally,
     /// Key-error frames by kind of key difference, and how much of each is labelling practice.
     pub key_split: KeySplitTally,
+    /// What later listening corrects and spoils: the reading held at the moment against the top reading.
+    pub flows: FlowTally,
 }
 
 pub fn diagnose_pieces(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec<PieceDiagnosis> {
@@ -79,6 +83,7 @@ pub fn diagnose_pieces(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConf
             missed_chords: tally_missed_chords(&context, &kinds, rules, config),
             surface: tally_surface(&context, &kinds),
             key_split: tally_key_split(&context, &kinds),
+            flows: tally_flows(&context, config),
         }
     };
     pieces.par_iter().map(diagnose).collect()
@@ -101,9 +106,11 @@ fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
     let mut missed_chords = MissedTally::default();
     let mut surface = SurfaceTally::default();
     let mut key_split = KeySplitTally::default();
+    let mut flows = FlowTally::default();
     for member in &members {
         surface.merge(&member.surface);
         key_split.merge(&member.key_split);
+        flows.merge(&member.flows);
         errors.merge(&member.errors);
         for (class, tally) in &member.disagreements {
             disagreements.entry(class.clone()).or_insert_with(ClassTally::default).merge(tally);
@@ -141,6 +148,7 @@ fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
         missed_chords,
         surface,
         key_split,
+        flows,
     }
 }
 

@@ -2,6 +2,7 @@
 
 use super::key_dependence::ChordLayerCounts;
 use super::report_text_detail::print_detail;
+use super::report_text_flows::{print_flow_kinds, print_flows_overview};
 use super::report_text_key_split::{print_key_split, print_key_split_overview};
 use super::report_text_missed::print_missed_overview;
 use super::report_text_surface::{print_hard_runs, print_surface_kinds, print_surface_overview};
@@ -28,9 +29,11 @@ pub fn print_report(sets: &[SetDiagnosis]) {
         print_detail(set);
         print_surface_kinds(set);
         print_key_split(set);
+        print_flow_kinds(set);
     }
     print_surface_overview(sets);
     print_key_split_overview(sets);
+    print_flows_overview(sets);
     sets.iter().for_each(print_hard_runs);
 }
 

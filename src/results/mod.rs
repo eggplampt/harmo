@@ -18,6 +18,7 @@ mod markdown_disagreements;
 mod markdown_equivalents;
 mod markdown_errors;
 mod markdown_errors_examples;
+mod markdown_flows;
 mod markdown_header;
 mod markdown_key_split;
 mod markdown_key_status;

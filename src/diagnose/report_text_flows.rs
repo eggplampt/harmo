@@ -1,0 +1,53 @@
+//! Prints what later listening corrects and spoils on each set: the reading held at the moment
+//! against the top reading, and the kinds of the frames that change between them.
+
+use super::flows::{FlowTally, Flows};
+use super::report_text::percent;
+use super::summary::SetDiagnosis;
+use std::collections::BTreeMap;
+
+/// How many error kinds each list shows.
+const KIND_LIMIT: usize = 10;
+
+/// Prints the four flows under full and full eq for every set.
+pub fn print_flows_overview(sets: &[SetDiagnosis]) {
+    println!("\nthe reading held at the moment against the top reading (% of frames)");
+    let header = format!("{:>8} {:>8} {:>8} {:>8}", "both", "correct", "spoil", "neither");
+    println!("{:<28} {:<7} {header}", "set", "measure");
+    for set in sets {
+        for (measure, flows) in [("full", &set.flows.full), ("full eq", &set.flows.full_eq)] {
+            println!("{:<28} {measure:<7} {}", set.name, flow_cells(flows, set.frames));
+        }
+    }
+}
+
+/// Prints the spoiled and the corrected frames of one set by error kind and by shape.
+pub fn print_flow_kinds(set: &SetDiagnosis) {
+    let FlowTally { spoiled_kinds, corrected_kinds, spoiled_shapes, corrected_shapes, .. } = &set.flows;
+    let lists = [
+        ("spoiled, by the top reading's error kind", spoiled_kinds),
+        ("spoiled, by how the top reading differs", spoiled_shapes),
+        ("corrected, by the moment's error kind", corrected_kinds),
+        ("corrected, by how the moment's reading differs", corrected_shapes),
+    ];
+    println!("\nwhat later listening spoils and corrects on {} (% of frames)", set.name);
+    for (title, counts) in lists {
+        println!("  {title}");
+        for (name, frames) in largest(counts).into_iter().take(KIND_LIMIT) {
+            println!("    {:>6.2}  {name}", percent(frames, set.frames));
+        }
+    }
+}
+
+fn flow_cells(flows: &Flows, frames: u64) -> String {
+    let cells = [flows.both_right, flows.corrected, flows.spoiled, flows.both_wrong];
+    cells.iter().map(|&count| format!("{:>8.2}", percent(count, frames))).collect::<Vec<_>>().join(" ")
+}
+
+/// Returns the entries of a tally, most frames first.
+pub fn largest(counts: &BTreeMap<String, u64>) -> Vec<(&str, u64)> {
+    let mut entries: Vec<(&str, u64)> =
+        counts.iter().map(|(name, &frames)| (name.as_str(), frames)).collect();
+    entries.sort_by_key(|&(_, frames)| std::cmp::Reverse(frames));
+    entries
+}
