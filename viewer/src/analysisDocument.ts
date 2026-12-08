@@ -23,6 +23,8 @@ export interface HeldSegment {
   start: number;
   end: number;
   reading: Reading;
+  /** For a segment that the final reading does not keep, each rule's share of its score as held then. */
+  trace?: TraceEntry[];
 }
 
 export interface Moment {

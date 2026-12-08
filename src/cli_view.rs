@@ -1,9 +1,10 @@
 //! The `view` command: writes a page that shows a score with its analysis.
 
-use crate::bench::manifest::Manifest;
+use crate::bench::manifest::{Manifest, ManifestPiece};
 use crate::cli_analyze::search_score;
 use crate::cli_args::Args;
 use crate::score::musicxml::{is_compressed, parse_musicxml, read_musicxml_text};
+use crate::view::corpus_title::corpus_title;
 use crate::view::expert::{EngineReading, ExpertOutput, load_expert, piece_of_score};
 use crate::view::outline::{outline, title_of};
 use crate::view::page::{EmbeddedScore, PageAnalyses, default_verovio_url, render_page};
@@ -20,9 +21,11 @@ pub fn run(args: &Args) -> Result<(), String> {
     let phrase_ends: Vec<f64> = analysis.phrases.top.iter().map(|ending| ending.place.time).collect();
     let engine =
         EngineReading { analysis: &search.analysis, config: &search.config, phrase_ends: &phrase_ends };
-    let expert = if args.has("expert") { Some(expert_of(args, path, &engine)?) } else { None };
-    let title =
-        args.value("title").map(String::from).or_else(|| title_of(&text)).unwrap_or_else(|| file_stem(path));
+    let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")));
+    let piece = manifest.as_ref().ok().and_then(|manifest| piece_of_score(manifest, path));
+    let expert = if args.has("expert") { Some(expert_of(&manifest, piece, path, &engine)?) } else { None };
+    let title = args.value("title").map(String::from).or_else(|| piece.and_then(corpus_title));
+    let title = title.or_else(|| title_of(&text)).unwrap_or_else(|| file_stem(path));
     let outline = outline(&score, title, tempos_of(&text, &score.measures));
     let compressed = is_compressed(path);
     let bytes = if compressed { read_bytes(path)? } else { text.into_bytes() };
@@ -33,17 +36,23 @@ pub fn run(args: &Args) -> Result<(), String> {
     std::fs::write(out, page).map_err(|e| format!("{out}: {e}"))
 }
 
-/// Loads the expert analyses of the corpus piece whose score is at `path` and compares the engine's reading with them.
-fn expert_of(args: &Args, path: &Path, engine: &EngineReading) -> Result<ExpertOutput, String> {
-    let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
-    let entry = piece_of_score(&manifest, path).ok_or_else(|| {
+/// Loads the expert analyses of the corpus piece whose score is at `path`, found as `piece` in the manifest,
+/// and compares the engine's reading with them.
+fn expert_of(
+    manifest: &Result<Manifest, String>,
+    piece: Option<&ManifestPiece>,
+    path: &Path,
+    engine: &EngineReading,
+) -> Result<ExpertOutput, String> {
+    let manifest = manifest.as_ref().map_err(String::clone)?;
+    let entry = piece.ok_or_else(|| {
         format!(
             "--expert: {} is not the score of a piece in {}/manifest.json",
             path.display(),
             manifest.root.display()
         )
     })?;
-    load_expert(&manifest, entry, engine)
+    load_expert(manifest, entry, engine)
 }
 
 fn read_bytes(path: &Path) -> Result<Vec<u8>, String> {
