@@ -65,7 +65,7 @@ The first ten settings can be changed on the command line of `bench`, `diagnose`
 | other level of detail | 64 hypotheses, 32 chord hypotheses | `--detail`, `--detail-chords` (0: none, and the rivals join the beam) | how many hypotheses are held beside the beam at the other level of detail | round 15: quotas of 4 to 32 offer about the same chords; round 16: the parents in another key need 32 |
 | keys | all 44 | the rule `key.propose_all` | which keys every slice considers, B𝄫 to B♯ | round 4 (f8acf4e) |
 
-The margins are read from the calibration in RESULTS.md, which gives how often a reading turns out to be an expert's by how far it falls below the best. A reading counts as an expert's when it is either expert's on a piece with two analyses, so that the second expert's readings, which the offered lists exist to include, are not counted as wrong. The offer margins end at the largest gap where readings still match at least one time in fifty (2%), and the interpretive margin at one time in twenty (5%), so that `?` marks only spans with a strong alternative.
+The margins are read from the calibration that `harmo bench --calibration` saves in the run's JSON (`calibration` in each set of `runs/latest.json`), which gives how often a reading turns out to be an expert's by how far it falls below the best. A reading counts as an expert's when it is either expert's on a piece with two analyses, so that the second expert's readings, which the offered lists exist to include, are not counted as wrong. The offer margins end at the largest gap where readings still match at least one time in fifty (2%), and the interpretive margin at one time in twenty (5%), so that `?` marks only spans with a strong alternative.
 
 ### How each value was set
 

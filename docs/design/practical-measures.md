@@ -1,6 +1,6 @@
 # Practical measures: how right the analysis is
 
-Exact match against one expert treats every difference alike. This document sets out a headline that sorts the differences, the rules that decide it with their sources, and the judged samples that check those rules. The figures are in [RESULTS.md](../../RESULTS.md#how-right-the-analysis-is-in-practice), which `harmo results` generates; the ones quoted here are those of branch `practical-measures` (from main at 93c368c) and are given to explain the measure.
+Exact match against one expert treats every difference alike. This document sets out a headline that sorts the differences, the rules that decide it with their sources, and the judged samples that check those rules. The figures are in [RESULTS.md](../../RESULTS.md#how-often-it-is-right), which `harmo results` generates; the ones quoted here are those of branch `practical-measures` (from main at 93c368c) and are given to explain the measure.
 
 Four terms are used throughout. An **expert** is the analyst whose labels a piece comes with; some pieces come with two. The **final reading** is the engine's analysis once it has heard the whole piece. The **reading at the time** is what the engine holds about a moment two quarter notes after it sounds, before the music that follows. A **frame** is a thirty-second note, the unit in which labels are compared, so every share is a share of the music's duration.
 
@@ -39,13 +39,13 @@ Each frame that an expert labels gets one verdict. Where a piece has two experts
 | category | the label | decided by |
 |---|---|---|
 | **Right** | is exactly an expert's label: key and Roman numeral | the labels |
-| **Written differently** | names what an expert's label names, written another way | the labels, by the equivalences of full eq, or the expert's chord in the expert's key under another numeral |
+| **Written differently** | names what an expert's label names, written another way | the labels, by the equivalences listed in measures.md, or the expert's chord in the expert's key under another numeral |
 | **Defensible** | differs from every expert's in a way that the sources leave open | the labels and the notes, by the rules below |
 | **Unexplained** | differs in none of these ways | nothing: it is what is left |
 
 ### Written differently
 
-These are the equivalences of full eq, each with its conditions and sources in [measures.md](../measures.md#full-eq): a seventh or an inversion that the expert writes on one side of a chord and the engine on the other, an applied chord against the same chord in the key it is applied to, a tonicization against a short modulation, a change of key placed at another shared chord, V7 against viio over the same bass, a cadential six-four, and the rest. One relation is added: the expert's chord in the expert's key under another numeral, such as II against V/V.
+These are the equivalences, each with its conditions and sources in [measures.md](../measures.md#full-eq): a seventh or an inversion that the expert writes on one side of a chord and the engine on the other, an applied chord against the same chord in the key it is applied to, a tonicization against a short modulation, a change of key placed at another shared chord, V7 against viio over the same bass, a cadential six-four, and the rest. One relation is added: the expert's chord in the expert's key under another numeral, such as II against V/V.
 
 ### Defensible
 
@@ -63,7 +63,7 @@ A label is defensible when either its key or its chord is the expert's and the o
 | chord | V against vii | the dominant against the leading-tone chord of the same tonic | Kostka, Payne and Almén (2023, p. 102): the two share the dominant function |
 | chord | another chord that fits the notes as well | the label's chord fits the sounding notes at least as well as the expert's, both over the span that the two labels share and at the moment itself, and its bass is the lowest note sounding or the expert's bass | a count of the notes inside and outside each chord, in the manner of Pardo and Birmingham (2002) |
 
-Eight quarter notes is the reach that full eq already uses for a change of key placed elsewhere. The last chord rule is the widest and the least like a rule of labelling: it says only that the notes do not decide between the two chords. It uses the notes of the score and not the engine's own preference for a chord.
+Eight quarter notes is the reach that the equivalences already use for a change of key placed elsewhere. The last chord rule is the widest and the least like a rule of labelling: it says only that the notes do not decide between the two chords. It uses the notes of the score and not the engine's own preference for a chord.
 
 ### Unexplained
 
@@ -241,7 +241,7 @@ The same fresh round judged a few readings offered after the first: `harmo pract
 
 ## Using the measures
 
-**As the headline.** RESULTS.md gives the four shares for the final reading, the reading at the time and the best of the readings offered, with the judges' estimate of what is wrong, in its overview and under [How right the analysis is in practice](../../RESULTS.md#how-right-the-analysis-is-in-practice). The exact-match figures stay beside them.
+**As the headline.** RESULTS.md gives the four shares for the final reading, the reading at the time and the best of the readings offered, with the judges' estimate of what is wrong, under [How often it is right](../../RESULTS.md#how-often-it-is-right). The exact-match figures stay beside them.
 
 **As a check, on trial.** One check stands beside those of [Keeping a change](../measures.md#keeping-a-change) for the next round:
 
@@ -249,7 +249,7 @@ The same fresh round judged a few readings offered after the first: `harmo pract
 
 It guards something the other checks do not: a change that gains exact matches in one place while pushing labels elsewhere out of every defensible relation. During the trial a failure is recorded with the change and does not by itself reject it. [check-changes.md](../check-changes.md) records the trial.
 
-**What stays for comparison with published systems.** AugmentedNet and its successors report exact match on their test split: key, degree, quality, inversion, root, and all together as Roman numeral accuracy. These are the columns of [Accuracy against one expert](../../RESULTS.md#accuracy-against-one-expert) on `test`, and they stay as they are. No published system reports defensible alternatives, so the four shares compare the engine with experts and with itself over time, not with those systems.
+**What stays for comparison with published systems.** AugmentedNet and its successors report exact match on their test split: key, degree, quality, inversion, root, and all together as Roman numeral accuracy. `harmo bench --set test` gives these columns, and RESULTS.md gives the full figure beside AugmentedNet's under [Compared with other systems](../../RESULTS.md#compared-with-other-systems). No published system reports defensible alternatives, so the four shares compare the engine with experts and with itself over time, not with those systems.
 
 **As a judged sample each round.** At the end of a round the first sample is looked at again, for drift only:
 
