@@ -7,6 +7,10 @@ use std::path::{Path, PathBuf};
 #[derive(Clone, Debug, Deserialize)]
 pub struct ManifestPiece {
     pub id: String,
+    /// The piece's place in the corpus: collection, composer filed by surname, work and movement or number,
+    /// such as "Quartets/Beethoven,_Ludwig_van/Op131/5".
+    #[serde(default)]
+    pub wir_path: Option<String>,
     pub score: String,
     pub sets: Vec<String>,
     /// Ground-truth files by analyst; "main" is the corpus's primary analysis.
