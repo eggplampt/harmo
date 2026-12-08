@@ -10,7 +10,7 @@ use harmo::bench::{
     bootstrap, bootstrap_coverage, bootstrap_delay, bootstrap_peer, bootstrap_stability, bootstrap_surface,
     cadence_summary, closure_intervals, phrase_summary,
 };
-use harmo::bench::{report_key_status, report_offer_delay};
+use harmo::bench::{report_committed_key, report_key_status, report_offer_delay};
 use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
 use harmo::diagnose::report_text::print_report;
@@ -145,6 +145,7 @@ fn bench(args: &Args) -> Result<(), String> {
     report::print_listener(&sets_summary);
     report_offer_delay::print_offer_delays(&sets_summary);
     report_key_status::print_key_status(&sets_summary);
+    report_committed_key::print_committed_keys(&sets_summary, &results);
     print_surface(&sets_summary);
     if config.measure_cadences {
         cadence_summary::print_cadences(&cadence_summary::summarize_cadences(&results));

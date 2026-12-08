@@ -5,6 +5,7 @@ use super::cadence_match::{PieceCadences, count_cadences};
 use super::cadence_offered::count_offered;
 use super::calibration::{Calibration, calibration};
 use super::closure_counts::PieceClosure;
+use super::committed_key_counts::{CommittedKeyCounts, committed_key_counts};
 use super::equivalence::{Equivalences, ExpertEquivalents, ExpertView, FrameSounds, Judging};
 use super::equivalence_detail::JudgedReading;
 use super::frames::{FRAME, frame_labels, frame_slices};
@@ -191,6 +192,9 @@ pub struct PieceResult {
     pub stability: Stability,
     /// How often the key held at the moment is open, and how often it is right when open and when settled.
     pub key_status: KeyStatusCounts,
+    /// The committed key at the time beside the key at the time of the best hypothesis.
+    #[serde(skip)]
+    pub committed_key: CommittedKeyCounts,
     /// How often readings at each score gap match the main analyst, when measured.
     #[serde(skip)]
     pub calibration: Option<Calibration>,
@@ -331,6 +335,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         revision_window: revision_window(&analysis, &piece.slices),
         stability: stability(&analysis, piece, &sources, config),
         key_status: piece_key_status(piece, &now, &key_status, config.interpretive_margin),
+        committed_key: committed_key_counts(&analysis, piece, &now, config),
         calibration: config.measure_calibration.then(|| calibration(&analysis, piece, config)),
         interpretive_spans: config
             .measure_calibration

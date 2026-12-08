@@ -57,13 +57,13 @@ pub fn now_key_changes(
     }
 }
 
-fn is_change(keys: &[Option<Key>], frame: usize) -> bool {
+pub(super) fn is_change(keys: &[Option<Key>], frame: usize) -> bool {
     matches!((keys[frame - 1], keys[frame]), (Some(a), Some(b)) if a != b)
 }
 
 /// Counts the changes that belong to an excursion the keys return from within `UNDONE_WITHIN`.
 /// An excursion runs on consecutive frames that all have a key.
-fn undone_changes(keys: &[Option<Key>], changes: &[usize]) -> u64 {
+pub(super) fn undone_changes(keys: &[Option<Key>], changes: &[usize]) -> u64 {
     let reach = (UNDONE_WITHIN / FRAME).round() as usize;
     let mut undone = vec![false; keys.len()];
     for &start in changes {
