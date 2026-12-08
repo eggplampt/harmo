@@ -8,7 +8,7 @@ harmo analyses the harmony of a piece of music. For each chord in a score, it na
 
 To measure how well it does, its labels are compared with experts' analyses at every thirty-second note of each score, so each figure is a share of the music's duration. A label counts as right only when both its key and its Roman numeral match the expert's.
 
-- **Against one expert:** the engine's main reading is right for 57.0% of the music in the 60 test pieces. These are the pieces on which AugmentedNet, a neural network trained for the same task (Nápoles López, Gotham and Fujinaga 2021), reports its figures. AugmentedNet publishes this figure for 6 of the 7 collections in the test pieces, and the engine's is higher on 6 of them. On the other 975 pieces, the `tune` set on which the engine is developed, it is right for 59.9%. Some of the remaining labels differ from the expert's only in how the same reading is written, and counting those as right too raises the two figures to 71.1% and 73.2%.
+- **Against one expert:** the engine's main reading is right for 57.0% of the music in the 60 test pieces. These are the pieces on which AugmentedNet, a neural network trained for the same task (Nápoles López, Gotham and Fujinaga 2021), reports its figures. AugmentedNet publishes this figure for 6 of the 7 collections in the test pieces, and the engine's is higher on 6 of them. On the other 975 pieces, the `tune` set on which the engine is developed, it is right for 59.9%. Some of the remaining labels differ from the expert's only in how the same reading is written, and counting those as right too raises the two figures to 71.4% and 73.6%.
 - **Against two experts:** experts do not always agree with each other. On the 150 pieces that two experts have analysed, the two give the same label for 82.2% of the music. Where they agree, the engine's main reading gives their common reading 75.3% of the time. If each expert gave the reading most experts give at a rate *p*, two experts would agree at about *p*², so another expert would give it about 90.7% of the time; that is an expert's rate, not a ceiling. Scored against one of the two, as in the other tables, the engine is right for 67.5% of the music in these pieces, 14.8 points below the experts' agreement with each other.
 - **Where it falls shortest:** on `tune`, the errors that lose the most are in the key (15.3% of the music), the chord's root (8.7%) and which note of the chord is in the bass (5.8%). On the music where two experts disagree, the engine offers both of their readings only 28.6% of the time. [Where the errors are](#where-the-errors-are) breaks the errors down further.
 
@@ -30,7 +30,7 @@ Accuracy on `tune`, the percentage of frames whose top reading is right; higher 
 
 | set | full | full eq |
 |---|---:|---:|
-| all of tune | 59.9 | 73.2 |
+| all of tune | 59.9 | 73.6 |
 
 On `agreement-tune`, the percentage of the frames where the two experts differ in a layer on which the engine offers both their readings; higher is better. Keys and chords are offered on their own, up to four of each (by layer), and full readings as a list of up to four whole readings (the joint list), as [Keys and chords offered on their own](#keys-and-chords-offered-on-their-own) explains. **Per frame** is the mean number offered in that list, since offering more makes the figure easier to raise.
 
@@ -52,14 +52,14 @@ Each of the engine's labels names one chord in one key, so a label that is right
 
 | corpus | key | degree | quality | inversion | root | full | full eq | key eq |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| WiR | 79.4 (81.8) | 72.4 (69.2) | 83.4 (85.9) | 88.4 (90.3) | 90.3 (90.3) | 61.5 (56.4) | 71.1 | 82.8 |
-| ABC | 82.7 (83.6) | 66.5 (65.6) | 75.5 (78.0) | 71.8 (76.9) | 78.5 (78.9) | 50.4 (44.5) | 65.6 | 86.7 |
-| MPS | 91.2 | 79.5 | 80.4 | 80.5 | 85.0 | 65.4 | 76.7 | 92.9 |
-| WTC | 78.5 (77.2) | 65.5 (69.7) | 69.8 (75.0) | 77.3 (74.4) | 81.2 (82.7) | 51.5 (46.2) | 64.4 | 81.8 |
+| WiR | 79.4 (81.8) | 72.4 (69.2) | 83.4 (85.9) | 88.4 (90.3) | 90.3 (90.3) | 61.5 (56.4) | 71.9 | 83.7 |
+| ABC | 82.7 (83.6) | 66.5 (65.6) | 75.5 (78.0) | 71.8 (76.9) | 78.5 (78.9) | 50.4 (44.5) | 65.6 | 86.8 |
+| MPS | 91.2 | 79.5 | 80.4 | 80.5 | 85.0 | 65.4 | 77.1 | 93.3 |
+| WTC | 78.5 (77.2) | 65.5 (69.7) | 69.8 (75.0) | 77.3 (74.4) | 81.2 (82.7) | 51.5 (46.2) | 64.7 | 82.1 |
 | HaydnSun | 73.0 (81.2) | 60.9 (62.9) | 76.9 (80.2) | 80.6 (82.7) | 83.9 (86.5) | 48.8 (48.6) | 66.7 | 83.4 |
-| TAVERN | 89.3 (88.7) | 71.9 (60.0) | 79.6 (77.4) | 79.3 (78.8) | 81.9 (81.5) | 61.7 (42.6) | 79.4 | 97.2 |
-| BPS | 83.3 (85.0) | 74.2 (73.4) | 81.6 (79.0) | 79.2 (73.4) | 85.5 (84.4) | 58.7 (45.4) | 73.5 | 86.7 |
-| all of test | 83.6 | 71.2 | 79.0 | 78.3 | 83.3 | 57.0 | 71.1 | 87.8 |
+| TAVERN | 89.3 (88.7) | 71.9 (60.0) | 79.6 (77.4) | 79.3 (78.8) | 81.9 (81.5) | 61.7 (42.6) | 79.5 | 97.4 |
+| BPS | 83.3 (85.0) | 74.2 (73.4) | 81.6 (79.0) | 79.2 (73.4) | 85.5 (84.4) | 58.7 (45.4) | 73.8 | 87.0 |
+| all of test | 83.6 | 71.2 | 79.0 | 78.3 | 83.3 | 57.0 | 71.4 | 88.1 |
 
 **Corrected labels.** The engine is scored on labels that are corrected in 21 test pieces where they contradict the score, while AugmentedNet's figures were scored on the labels as published. In 17 of these pieces the corrections change labels that AugmentedNet was scored against.
 
@@ -86,19 +86,19 @@ The corrections in 17 pieces change labels that AugmentedNet was scored against.
 
 | corpus | key | degree | quality | inversion | root | full | full eq | key eq |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| WiR | 80.7 | 72.7 | 82.4 | 85.4 | 87.6 | 62.2 | 71.9 | 83.4 |
-| ABC | 84.3 | 70.7 | 78.3 | 73.9 | 81.9 | 53.9 | 70.1 | 88.3 |
-| MPS | 90.3 | 77.3 | 81.9 | 80.9 | 84.9 | 65.8 | 78.8 | 92.9 |
-| WTC | 78.2 | 60.5 | 66.8 | 75.4 | 78.2 | 47.6 | 65.7 | 84.0 |
+| WiR | 80.7 | 72.7 | 82.4 | 85.4 | 87.6 | 62.2 | 72.6 | 84.1 |
+| ABC | 84.3 | 70.7 | 78.3 | 73.9 | 81.9 | 53.9 | 70.3 | 88.5 |
+| MPS | 90.3 | 77.3 | 81.9 | 80.9 | 84.9 | 65.8 | 79.1 | 93.2 |
+| WTC | 78.2 | 60.5 | 66.8 | 75.4 | 78.2 | 47.6 | 65.8 | 84.1 |
 | HaydnSun | 72.2 | 62.0 | 78.9 | 78.1 | 83.0 | 48.5 | 64.5 | 82.5 |
 | TAVERN | 90.1 | 74.3 | 81.3 | 81.7 | 84.0 | 62.6 | 78.7 | 95.9 |
-| BPS | 81.7 | 70.5 | 78.8 | 78.1 | 83.1 | 56.0 | 68.9 | 85.0 |
-| Early choral | 79.3 | 74.0 | 86.4 | 88.3 | 91.5 | 65.2 | 75.9 | 83.0 |
+| BPS | 81.7 | 70.5 | 78.8 | 78.1 | 83.1 | 56.0 | 69.3 | 85.4 |
+| Early choral | 79.3 | 74.0 | 86.4 | 88.3 | 91.5 | 65.2 | 77.0 | 84.0 |
 | Other keyboard | 86.9 | 72.0 | 74.2 | 81.4 | 83.8 | 59.0 | 74.1 | 90.9 |
-| OpenScore Lieder | 83.6 | 75.3 | 82.3 | 85.4 | 87.1 | 65.3 | 75.9 | 86.5 |
-| Textbooks | 75.1 | 74.0 | 93.3 | 96.3 | 96.5 | 69.1 | 82.0 | 85.3 |
+| OpenScore Lieder | 83.6 | 75.3 | 82.3 | 85.4 | 87.1 | 65.3 | 76.1 | 86.7 |
+| Textbooks | 75.1 | 74.0 | 93.3 | 96.3 | 96.5 | 69.1 | 83.1 | 86.4 |
 | Variations and grounds | 96.6 | 72.4 | 66.0 | 76.0 | 78.3 | 55.3 | 69.2 | 96.9 |
-| all of tune | 83.3 | 72.4 | 81.2 | 81.1 | 85.4 | 59.9 | 73.2 | 87.3 |
+| all of tune | 83.3 | 72.4 | 81.2 | 81.1 | 85.4 | 59.9 | 73.6 | 87.7 |
 
 ### Chords, offered readings and the readings held at the moment
 
@@ -113,32 +113,32 @@ These figures separate the chord from the key, and score the readings the engine
 
 | corpus | chord | numeral given key | offered | per frame | key now | full now | full eq now | pieces | frames |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| WiR | 78.4 | 77.5 | 76.3 | 3.1 | 75.8 | 57.7 | 68.4 | 21 | 24746 |
+| WiR | 78.4 | 77.5 | 76.3 | 3.1 | 75.8 | 57.7 | 69.4 | 21 | 24746 |
 | ABC | 60.6 | 61.0 | 66.1 | 3.2 | 79.0 | 46.1 | 61.5 | 10 | 60210 |
-| MPS | 71.1 | 71.8 | 81.0 | 3.1 | 86.7 | 59.8 | 73.0 | 8 | 27798 |
-| WTC | 64.2 | 65.6 | 69.9 | 3.0 | 76.5 | 48.8 | 61.2 | 6 | 6753 |
-| HaydnSun | 67.9 | 66.8 | 62.6 | 2.9 | 72.6 | 45.5 | 62.9 | 4 | 10429 |
-| TAVERN | 69.3 | 69.1 | 74.2 | 2.8 | 87.7 | 58.7 | 75.9 | 4 | 19192 |
-| BPS | 69.5 | 70.4 | 72.8 | 3.3 | 78.0 | 52.8 | 68.0 | 7 | 49758 |
-| all of test | 67.9 | 68.2 | 71.9 | 3.1 | 79.8 | 52.4 | 67.0 | 60 | 198886 |
+| MPS | 71.1 | 71.8 | 81.0 | 3.1 | 86.7 | 59.8 | 73.3 | 8 | 27798 |
+| WTC | 64.2 | 65.6 | 69.9 | 3.0 | 76.5 | 48.8 | 61.4 | 6 | 6753 |
+| HaydnSun | 67.9 | 66.8 | 62.6 | 2.9 | 72.6 | 45.5 | 63.2 | 4 | 10429 |
+| TAVERN | 69.3 | 69.1 | 74.2 | 2.8 | 87.7 | 58.7 | 76.0 | 4 | 19192 |
+| BPS | 69.5 | 70.4 | 72.8 | 3.3 | 78.0 | 52.8 | 68.3 | 7 | 49758 |
+| all of test | 67.9 | 68.2 | 71.9 | 3.1 | 79.8 | 52.4 | 67.3 | 60 | 198886 |
 
 **`tune`**
 
 | corpus | chord | numeral given key | offered | per frame | key now | full now | full eq now | pieces | frames |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| WiR | 77.1 | 77.2 | 77.6 | 3.1 | 76.8 | 58.0 | 68.4 | 127 | 191440 |
-| ABC | 63.3 | 63.9 | 68.6 | 3.1 | 79.4 | 48.7 | 66.1 | 60 | 321505 |
-| MPS | 72.4 | 72.9 | 79.2 | 3.0 | 86.4 | 60.4 | 74.7 | 45 | 150278 |
-| WTC | 61.0 | 60.8 | 66.5 | 3.3 | 76.8 | 46.2 | 64.1 | 18 | 18589 |
-| HaydnSun | 66.7 | 67.2 | 63.0 | 3.1 | 70.1 | 44.8 | 61.5 | 20 | 62576 |
+| WiR | 77.1 | 77.2 | 77.6 | 3.1 | 76.8 | 58.0 | 69.3 | 127 | 191440 |
+| ABC | 63.3 | 64.0 | 68.6 | 3.1 | 79.4 | 48.7 | 66.4 | 60 | 321409 |
+| MPS | 72.4 | 72.9 | 79.2 | 3.0 | 86.4 | 60.4 | 74.8 | 45 | 150278 |
+| WTC | 61.0 | 60.8 | 66.5 | 3.3 | 76.8 | 46.2 | 64.5 | 18 | 18589 |
+| HaydnSun | 66.7 | 67.2 | 63.0 | 3.1 | 70.1 | 44.8 | 61.7 | 20 | 62576 |
 | TAVERN | 70.6 | 69.5 | 75.7 | 2.9 | 87.9 | 58.6 | 76.1 | 23 | 145193 |
-| BPS | 67.2 | 68.6 | 71.8 | 3.2 | 76.9 | 52.2 | 65.3 | 25 | 138656 |
-| Early choral | 81.9 | 82.2 | 81.4 | 2.9 | 76.7 | 61.7 | 73.0 | 381 | 220392 |
+| BPS | 67.2 | 68.6 | 71.8 | 3.2 | 76.9 | 52.2 | 65.7 | 25 | 138656 |
+| Early choral | 81.9 | 82.2 | 81.4 | 2.9 | 76.7 | 61.7 | 75.0 | 381 | 220392 |
 | Other keyboard | 68.6 | 67.9 | 75.2 | 3.3 | 84.5 | 56.3 | 68.5 | 3 | 5633 |
-| OpenScore Lieder | 76.7 | 78.1 | 79.0 | 3.0 | 80.2 | 60.9 | 72.5 | 71 | 64207 |
-| Textbooks | 90.4 | 92.0 | 81.4 | 3.1 | 71.7 | 65.5 | 78.7 | 201 | 17637 |
+| OpenScore Lieder | 76.7 | 78.1 | 79.0 | 3.0 | 80.2 | 60.9 | 73.5 | 71 | 64207 |
+| Textbooks | 90.4 | 92.0 | 81.4 | 3.1 | 71.7 | 65.5 | 79.8 | 201 | 17637 |
 | Variations and grounds | 58.2 | 57.3 | 71.0 | 3.2 | 93.4 | 52.3 | 65.6 | 1 | 6160 |
-| all of tune | 71.6 | 71.9 | 74.7 | 3.0 | 79.6 | 55.6 | 69.8 | 975 | 1342266 |
+| all of tune | 71.6 | 71.9 | 74.7 | 3.0 | 79.6 | 55.6 | 70.4 | 975 | 1342170 |
 
 ## Agreement with two experts
 
@@ -157,12 +157,12 @@ Experts do not always agree, so a single expert's analysis is not the only right
 
 |  | key | degree | quality | inversion | root | full | chord | full eq |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| The two analysts give the same label | 94.0 | 89.6 | 92.0 | 92.1 | 94.3 | 82.2 | 87.3 | 91.1 |
-| Where they agree, the engine's top reading matches them | 92.9 | 83.2 | 86.7 | 85.9 | 89.2 | 75.3 | 80.1 | 83.8 |
-| Where they agree, the reading held at the moment matches them | 89.6 | 79.5 | 83.9 | 84.1 | 87.9 | 70.1 | 77.2 | 80.1 |
-| Target: how often another expert would give their common reading | 97.0 | 94.7 | 95.9 | 96.0 | 97.1 | 90.7 | 93.4 | 95.4 |
-| Gap: the experts' agreement with each other less the engine's with one of them | 4.0 | 11.2 | 9.0 | 9.6 | 7.8 | 14.8 | 13.0 | 11.3 |
-| Where they disagree, the top reading matches one of them | 88.9 | 75.0 | 81.9 | 84.9 | 83.2 | 62.2 | 69.5 | 71.8 |
+| The two analysts give the same label | 94.0 | 89.6 | 92.0 | 92.1 | 94.3 | 82.2 | 87.3 | 91.3 |
+| Where they agree, the engine's top reading matches them | 92.9 | 83.2 | 86.7 | 85.9 | 89.2 | 75.3 | 80.1 | 84.2 |
+| Where they agree, the reading held at the moment matches them | 89.6 | 79.5 | 83.9 | 84.1 | 87.9 | 70.1 | 77.2 | 80.6 |
+| Target: how often another expert would give their common reading | 97.0 | 94.7 | 95.9 | 96.0 | 97.1 | 90.7 | 93.4 | 95.5 |
+| Gap: the experts' agreement with each other less the engine's with one of them | 4.0 | 11.2 | 9.0 | 9.6 | 7.8 | 14.8 | 13.0 | 11.1 |
+| Where they disagree, the top reading matches one of them | 88.9 | 75.0 | 81.9 | 84.9 | 83.2 | 62.2 | 69.5 | 71.7 |
 | Where they disagree, both readings are among those offered | 52.4 | 41.2 | 48.4 | 43.1 | 38.5 | 28.6 | 29.0 | 41.1 |
 
 The engine offers 2.93 whole readings per frame on average here.
@@ -186,12 +186,12 @@ This table gives, for each layer, the percentage of the frames where the two exp
 
 |  | key | degree | quality | inversion | root | full | chord | full eq |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| The two analysts give the same label | 94.1 | 89.8 | 92.3 | 92.5 | 94.4 | 82.7 | 87.7 | 91.5 |
-| Where they agree, the engine's top reading matches them | 92.7 | 83.0 | 86.9 | 86.1 | 89.4 | 75.5 | 80.4 | 84.1 |
-| Where they agree, the reading held at the moment matches them | 89.5 | 79.6 | 84.3 | 84.4 | 88.2 | 70.6 | 77.7 | 80.5 |
-| Target: how often another expert would give their common reading | 97.0 | 94.8 | 96.1 | 96.2 | 97.2 | 90.9 | 93.6 | 95.7 |
-| Gap: the experts' agreement with each other less the engine's with one of them | 4.3 | 11.5 | 9.0 | 9.6 | 7.7 | 14.9 | 12.9 | 11.4 |
-| Where they disagree, the top reading matches one of them | 89.8 | 75.1 | 80.9 | 85.5 | 82.8 | 62.4 | 69.7 | 72.7 |
+| The two analysts give the same label | 94.1 | 89.8 | 92.3 | 92.5 | 94.4 | 82.7 | 87.7 | 91.7 |
+| Where they agree, the engine's top reading matches them | 92.7 | 83.0 | 86.9 | 86.1 | 89.4 | 75.5 | 80.4 | 84.4 |
+| Where they agree, the reading held at the moment matches them | 89.5 | 79.6 | 84.3 | 84.4 | 88.2 | 70.6 | 77.7 | 81.0 |
+| Target: how often another expert would give their common reading | 97.0 | 94.8 | 96.1 | 96.2 | 97.2 | 90.9 | 93.6 | 95.8 |
+| Gap: the experts' agreement with each other less the engine's with one of them | 4.3 | 11.5 | 9.0 | 9.6 | 7.7 | 14.9 | 12.9 | 11.1 |
+| Where they disagree, the top reading matches one of them | 89.8 | 75.1 | 80.9 | 85.5 | 82.8 | 62.4 | 69.7 | 72.8 |
 | Where they disagree, both readings are among those offered | 52.8 | 40.4 | 47.0 | 42.5 | 36.5 | 28.0 | 28.6 | 41.8 |
 
 The engine offers 2.91 whole readings per frame on average here.
@@ -215,10 +215,10 @@ Other sets include some pieces with two analyses, and these tables cover only th
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 96.3 | 89.1 | 85.9 | 92.4 |
-| Top reading gives their common reading (target) | 92.3 (98.1) | 74.6 (94.4) | 68.9 (92.7) | 81.3 (96.1) |
-| Gap to the analysts' agreement | 5.9 | 18.9 | 22.4 | 14.3 |
-| Reading held at the moment matches them | 89.0 | 71.4 | 63.9 | 77.3 |
+| Analysts agree | 96.3 | 89.1 | 85.9 | 92.6 |
+| Top reading gives their common reading (target) | 92.3 (98.1) | 74.6 (94.4) | 68.9 (92.7) | 81.5 (96.2) |
+| Gap to the analysts' agreement | 5.9 | 18.9 | 22.4 | 14.2 |
+| Reading held at the moment matches them | 89.0 | 71.4 | 63.9 | 77.5 |
 | Both offered where they differ | 73.5 | 37.0 | 32.0 | 38.4 |
 | Readings offered per frame | 2.06 | 3.05 | 2.96 |  |
 
@@ -227,9 +227,9 @@ Other sets include some pieces with two analyses, and these tables cover only th
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
 | Analysts agree | 93.8 | 96.5 | 89.8 | 95.3 |
-| Top reading gives their common reading (target) | 81.7 (96.8) | 89.5 (98.2) | 72.6 (94.8) | 82.4 (97.6) |
-| Gap to the analysts' agreement | 14.1 | 8.4 | 20.1 | 14.5 |
-| Reading held at the moment matches them | 85.4 | 87.9 | 75.2 | 84.4 |
+| Top reading gives their common reading (target) | 81.7 (96.8) | 89.5 (98.2) | 72.6 (94.8) | 83.2 (97.6) |
+| Gap to the analysts' agreement | 14.1 | 8.4 | 20.1 | 13.7 |
+| Reading held at the moment matches them | 85.4 | 87.9 | 75.2 | 85.2 |
 | Both offered where they differ | 100.0 | 44.4 | 57.7 | 91.7 |
 | Readings offered per frame | 2.64 | 2.77 | 2.78 |  |
 
@@ -237,10 +237,10 @@ Other sets include some pieces with two analyses, and these tables cover only th
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 93.9 | 84.5 | 79.2 | 87.9 |
-| Top reading gives their common reading (target) | 94.9 (96.9) | 77.5 (91.9) | 74.2 (89.0) | 82.4 (93.7) |
-| Gap to the analysts' agreement | 2.2 | 13.7 | 14.2 | 10.8 |
-| Reading held at the moment matches them | 90.1 | 73.5 | 67.2 | 77.8 |
+| Analysts agree | 93.9 | 84.5 | 79.2 | 88.2 |
+| Top reading gives their common reading (target) | 94.9 (96.9) | 77.5 (91.9) | 74.2 (89.0) | 82.6 (93.9) |
+| Gap to the analysts' agreement | 2.2 | 13.7 | 14.2 | 10.7 |
+| Reading held at the moment matches them | 90.1 | 73.5 | 67.2 | 77.9 |
 | Both offered where they differ | 72.5 | 36.2 | 31.6 | 37.4 |
 | Readings offered per frame | 2.20 | 3.15 | 3.11 |  |
 
@@ -249,9 +249,9 @@ Other sets include some pieces with two analyses, and these tables cover only th
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
 | Analysts agree | 100.0 | 95.4 | 95.4 | 98.8 |
-| Top reading gives their common reading (target) | 89.3 (100.0) | 70.1 (97.7) | 62.2 (97.7) | 79.9 (99.4) |
-| Gap to the analysts' agreement | 10.7 | 26.9 | 34.4 | 19.4 |
-| Reading held at the moment matches them | 87.7 | 67.9 | 59.4 | 76.4 |
+| Top reading gives their common reading (target) | 89.3 (100.0) | 70.1 (97.7) | 62.2 (97.7) | 80.1 (99.4) |
+| Gap to the analysts' agreement | 10.7 | 26.9 | 34.4 | 19.3 |
+| Reading held at the moment matches them | 87.7 | 67.9 | 59.4 | 76.5 |
 | Both offered where they differ | 0.0 | 40.2 | 31.6 | 40.6 |
 | Readings offered per frame | 1.82 | 2.91 | 2.75 |  |
 
@@ -259,33 +259,33 @@ Other sets include some pieces with two analyses, and these tables cover only th
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 96.6 | 88.2 | 84.6 | 92.5 |
-| Top reading gives their common reading (target) | 92.0 (98.3) | 77.9 (93.9) | 72.3 (92.0) | 82.7 (96.2) |
-| Gap to the analysts' agreement | 6.2 | 15.3 | 18.8 | 12.9 |
-| Reading held at the moment matches them | 89.3 | 75.2 | 67.6 | 79.6 |
-| Both offered where they differ | 72.6 | 33.7 | 26.6 | 41.9 |
+| Analysts agree | 96.6 | 88.2 | 84.6 | 92.6 |
+| Top reading gives their common reading (target) | 92.0 (98.3) | 77.9 (93.9) | 72.3 (92.0) | 82.9 (96.2) |
+| Gap to the analysts' agreement | 6.2 | 15.3 | 18.8 | 12.8 |
+| Reading held at the moment matches them | 89.3 | 75.2 | 67.6 | 79.9 |
+| Both offered where they differ | 72.6 | 33.7 | 26.6 | 42.0 |
 | Readings offered per frame | 2.03 | 3.00 | 2.89 |  |
 
 **`tune-wir` (WiR)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 98.4 | 94.1 | 92.7 | 98.2 |
-| Top reading gives their common reading (target) | 90.9 (99.2) | 85.5 (97.0) | 78.2 (96.3) | 86.0 (99.1) |
-| Gap to the analysts' agreement | 8.1 | 10.9 | 17.0 | 13.2 |
-| Reading held at the moment matches them | 87.5 | 85.5 | 75.2 | 84.0 |
-| Both offered where they differ | 89.7 | 59.9 | 46.7 | 51.6 |
+| Analysts agree | 98.4 | 94.1 | 92.7 | 98.4 |
+| Top reading gives their common reading (target) | 90.9 (99.2) | 85.5 (97.0) | 78.2 (96.3) | 87.1 (99.2) |
+| Gap to the analysts' agreement | 8.1 | 10.9 | 17.0 | 12.3 |
+| Reading held at the moment matches them | 87.5 | 85.5 | 75.2 | 86.3 |
+| Both offered where they differ | 89.7 | 59.9 | 46.7 | 50.0 |
 | Readings offered per frame | 2.29 | 2.68 | 2.61 |  |
 
 **`tune-mps` (MPS)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 92.8 | 86.1 | 80.0 | 89.6 |
-| Top reading gives their common reading (target) | 94.0 (96.3) | 79.1 (92.8) | 75.4 (89.5) | 83.8 (94.7) |
-| Gap to the analysts' agreement | 2.3 | 13.3 | 13.6 | 10.5 |
+| Analysts agree | 92.8 | 86.1 | 80.0 | 89.8 |
+| Top reading gives their common reading (target) | 94.0 (96.3) | 79.1 (92.8) | 75.4 (89.5) | 84.0 (94.7) |
+| Gap to the analysts' agreement | 2.3 | 13.3 | 13.6 | 10.4 |
 | Reading held at the moment matches them | 90.6 | 75.6 | 69.8 | 79.9 |
-| Both offered where they differ | 72.3 | 29.9 | 26.5 | 41.9 |
+| Both offered where they differ | 72.3 | 29.9 | 26.5 | 42.2 |
 | Readings offered per frame | 2.08 | 3.10 | 2.99 |  |
 
 **`tune-tavern` (TAVERN)**
@@ -303,11 +303,11 @@ Other sets include some pieces with two analyses, and these tables cover only th
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 98.5 | 92.5 | 91.4 | 98.0 |
-| Top reading gives their common reading (target) | 87.8 (99.2) | 84.2 (96.2) | 75.2 (95.6) | 84.5 (99.0) |
-| Gap to the analysts' agreement | 11.3 | 11.4 | 19.4 | 14.5 |
-| Reading held at the moment matches them | 85.8 | 83.7 | 72.2 | 82.0 |
-| Both offered where they differ | 74.8 | 48.7 | 38.0 | 36.3 |
+| Analysts agree | 98.5 | 92.5 | 91.4 | 98.2 |
+| Top reading gives their common reading (target) | 87.8 (99.2) | 84.2 (96.2) | 75.2 (95.6) | 85.3 (99.1) |
+| Gap to the analysts' agreement | 11.3 | 11.4 | 19.4 | 13.8 |
+| Reading held at the moment matches them | 85.8 | 83.7 | 72.2 | 84.0 |
+| Both offered where they differ | 74.8 | 48.7 | 38.0 | 31.4 |
 | Readings offered per frame | 2.18 | 2.70 | 2.62 |  |
 
 </details>
@@ -321,13 +321,13 @@ The figures above ask whether the engine gives the experts' reading. These ask w
 
 | set | frames | experts with each other | engine with the main expert | engine with the second | gap | either |
 |---|---:|---:|---:|---:|---:|---:|
-| `agreement` | 202679 | 91.1 | 79.9 | 79.6 | 11.3 | 83.9 |
-| `agreement-tune` | 173857 | 91.5 | 80.4 | 79.9 | 11.4 | 84.2 |
-| `tune` (all of tune) | 313418 | 92.5 | 79.6 | 79.7 | 12.9 | 83.2 |
-| `tune-early_choral` (Early choral) | 33104 | 98.0 | 83.7 | 83.3 | 14.5 | 84.8 |
-| `tune-mps` (MPS) | 133681 | 89.6 | 79.4 | 78.8 | 10.5 | 83.9 |
+| `agreement` | 202679 | 91.3 | 80.4 | 79.9 | 11.1 | 84.2 |
+| `agreement-tune` | 173857 | 91.7 | 80.9 | 80.3 | 11.1 | 84.5 |
+| `tune` (all of tune) | 313418 | 92.6 | 79.8 | 79.9 | 12.8 | 83.4 |
+| `tune-early_choral` (Early choral) | 33104 | 98.2 | 84.6 | 84.1 | 13.8 | 85.7 |
+| `tune-mps` (MPS) | 133681 | 89.8 | 79.7 | 79.0 | 10.4 | 84.1 |
 | `tune-tavern` (TAVERN) | 139561 | 93.8 | 78.5 | 79.4 | 14.8 | 82.0 |
-| `anet-test` (all of test) | 48014 | 92.4 | 77.9 | 78.3 | 14.3 | 81.3 |
+| `anet-test` (all of test) | 48014 | 92.6 | 78.2 | 78.5 | 14.2 | 81.5 |
 
 <details>
 <summary>The same figures under full</summary>
@@ -351,19 +351,19 @@ The target for the frames where two experts agree, the rate at which another exp
 | set | measure | all three agree | predicted |
 |---|---|---:|---:|
 | `agreement` | full | 61.9 | 61.2 |
-| `agreement` | full eq | 75.2 | 76.1 |
+| `agreement` | full eq | 75.6 | 76.6 |
 | `agreement-tune` | full | 62.4 | 61.7 |
-| `agreement-tune` | full eq | 75.8 | 76.7 |
+| `agreement-tune` | full eq | 76.2 | 77.2 |
 | `tune` (all of tune) | full | 61.2 | 60.6 |
-| `tune` (all of tune) | full eq | 75.5 | 76.6 |
+| `tune` (all of tune) | full eq | 75.7 | 76.9 |
 | `tune-early_choral` (Early choral) | full | 68.7 | 68.8 |
-| `tune-early_choral` (Early choral) | full eq | 82.1 | 82.6 |
+| `tune-early_choral` (Early choral) | full eq | 82.9 | 83.6 |
 | `tune-mps` (MPS) | full | 60.3 | 59.4 |
-| `tune-mps` (MPS) | full eq | 73.8 | 74.9 |
+| `tune-mps` (MPS) | full eq | 74.1 | 75.2 |
 | `tune-tavern` (TAVERN) | full | 59.7 | 59.1 |
-| `tune-tavern` (TAVERN) | full eq | 75.2 | 76.4 |
+| `tune-tavern` (TAVERN) | full eq | 75.2 | 76.5 |
 | `anet-test` (all of test) | full | 59.1 | 58.8 |
-| `anet-test` (all of test) | full eq | 74.7 | 75.1 |
+| `anet-test` (all of test) | full eq | 74.9 | 75.4 |
 
 A **departure** is a frame where one reading differs from an expert's label beyond what full eq allows. Each departure is sorted by its kind as the errors are under [Where the errors are](#where-the-errors-are): by the key first, then the root, whether the chord is applied, the quality and the inversion. The kinds are named for what the departing reading does. Each frame is compared with each of its two experts, so the rates are percentages of twice the frames.
 
@@ -377,24 +377,24 @@ On `agreement`:
 | kind | engine | experts | ratio | 95% | shared |
 |---|---:|---:|---:|---:|---:|
 | root: a third away | 4.03 | 1.32 | 3.1 | 2.6 to 3.7 | 15.1 |
-| key: a fifth below | 2.44 | 0.72 | 3.4 | 2.4 to 4.8 | 13.5 |
 | root: a fifth away | 2.43 | 0.91 | 2.7 | 2.0 to 3.7 | 19.8 |
-| inversion | 2.35 | 1.22 | 1.9 | 1.3 to 3.1 | 29.4 |
-| key: relative | 1.60 | 0.48 | 3.4 | 2.1 to 6.8 | 16.4 |
+| inversion | 2.35 | 1.22 | 1.9 | 1.3 to 3.1 | 29.5 |
+| key: a fifth below | 2.35 | 0.66 | 3.5 | 2.5 to 5.3 | 12.5 |
+| key: relative | 1.42 | 0.45 | 3.2 | 1.9 to 6.8 | 17.5 |
 | root: a step away | 1.16 | 0.16 | 7.4 | 5.2 to 11.7 | 10.3 |
-| key: a fifth above | 1.15 | 0.72 | 1.6 | 1.1 to 2.4 | 24.4 |
-| key: other | 0.95 | 0.55 | 1.7 | 1.2 to 2.7 | 22.9 |
+| key: a fifth above | 1.09 | 0.66 | 1.6 | 1.1 to 2.6 | 26.1 |
 | key: parallel | 0.90 | 1.43 | 0.6 | 0.5 to 0.9 | 53.9 |
+| key: other | 0.89 | 0.50 | 1.8 | 1.2 to 3.0 | 22.6 |
 | quality: seventh added | 0.87 | 0.25 | 3.5 | 2.7 to 4.6 | 16.8 |
 | function: applied or not | 0.56 | 0.41 | 1.4 | 0.9 to 2.3 | 19.3 |
 | root: other | 0.48 | 0.08 | 6.0 | 3.5 to 26.2 | 8.5 |
 | key: a tonicization where the analyst changes key | 0.46 | 0.14 | 3.3 | 1.8 to 6.9 | 25.8 |
 | key: a change of key where the analyst tonicizes | 0.34 | 0.14 | 2.5 | 1.3 to 4.9 | 23.0 |
 | quality: seventh left out | 0.33 | 0.25 | 1.3 | 0.9 to 1.8 | 37.7 |
-| quality: other | 0.21 | 0.16 | 1.3 | 0.9 to 2.3 | 22.8 |
-| all | 20.24 | 8.95 | 2.3 |  | 20.4 |
+| quality: other | 0.21 | 0.16 | 1.3 | 0.9 to 2.3 | 25.6 |
+| all | 19.85 | 8.75 | 2.3 |  | 20.6 |
 
-Counting each kind up to the rate at which the experts depart from each other in the same way, 8.4 points of the engine's 20.2 are within the experts' own rates and 11.8 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+Counting each kind up to the rate at which the experts depart from each other in the same way, 8.2 points of the engine's 19.8 are within the experts' own rates and 11.6 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
 
 <details>
 <summary>Departures by kind on the other sets</summary>
@@ -404,13 +404,13 @@ On `agreement-tune`:
 | kind | engine | experts | ratio | 95% | shared |
 |---|---:|---:|---:|---:|---:|
 | root: a third away | 3.94 | 1.23 | 3.2 | 2.7 to 4.0 | 14.6 |
-| key: a fifth below | 2.52 | 0.69 | 3.7 | 2.7 to 5.3 | 13.0 |
+| key: a fifth below | 2.43 | 0.63 | 3.9 | 2.7 to 5.9 | 12.1 |
 | root: a fifth away | 2.35 | 0.90 | 2.6 | 1.9 to 4.0 | 22.2 |
-| inversion | 2.14 | 0.95 | 2.2 | 1.6 to 3.4 | 25.5 |
-| key: relative | 1.71 | 0.50 | 3.4 | 2.1 to 7.1 | 16.4 |
+| inversion | 2.14 | 0.95 | 2.2 | 1.6 to 3.4 | 25.7 |
+| key: relative | 1.50 | 0.48 | 3.1 | 1.8 to 7.1 | 17.6 |
 | root: a step away | 1.17 | 0.17 | 7.0 | 5.0 to 11.2 | 10.9 |
-| key: a fifth above | 1.15 | 0.69 | 1.7 | 1.1 to 2.8 | 22.7 |
-| key: other | 0.95 | 0.55 | 1.7 | 1.2 to 2.8 | 24.8 |
+| key: a fifth above | 1.09 | 0.63 | 1.7 | 1.1 to 2.9 | 24.3 |
+| key: other | 0.89 | 0.50 | 1.8 | 1.1 to 3.1 | 25.2 |
 | quality: seventh added | 0.85 | 0.21 | 4.0 | 2.9 to 5.3 | 15.6 |
 | key: parallel | 0.82 | 1.47 | 0.6 | 0.5 to 0.7 | 61.2 |
 | function: applied or not | 0.59 | 0.39 | 1.5 | 1.0 to 2.7 | 14.4 |
@@ -418,10 +418,10 @@ On `agreement-tune`:
 | root: other | 0.38 | 0.04 | 9.7 | 4.6 to 51.5 | 9.4 |
 | quality: seventh left out | 0.29 | 0.21 | 1.4 | 0.9 to 2.0 | 41.4 |
 | key: a change of key where the analyst tonicizes | 0.27 | 0.15 | 1.9 | 1.1 to 3.6 | 29.4 |
-| quality: other | 0.19 | 0.18 | 1.1 | 0.6 to 2.0 | 28.6 |
-| all | 19.83 | 8.46 | 2.3 |  | 20.2 |
+| quality: other | 0.19 | 0.18 | 1.1 | 0.6 to 2.0 | 32.1 |
+| all | 19.42 | 8.28 | 2.3 |  | 20.4 |
 
-Counting each kind up to the rate at which the experts depart from each other in the same way, 7.8 points of the engine's 19.8 are within the experts' own rates and 12.0 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+Counting each kind up to the rate at which the experts depart from each other in the same way, 7.6 points of the engine's 19.4 are within the experts' own rates and 11.8 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
 
 On `tune` (all of tune):
 
@@ -429,33 +429,33 @@ On `tune` (all of tune):
 |---|---:|---:|---:|---:|---:|
 | root: a third away | 3.59 | 1.02 | 3.5 | 2.8 to 4.7 | 12.6 |
 | root: a fifth away | 3.46 | 0.92 | 3.8 | 2.9 to 5.0 | 15.4 |
-| inversion | 2.31 | 1.01 | 2.3 | 1.8 to 3.0 | 24.5 |
-| key: a fifth below | 1.53 | 0.38 | 4.0 | 2.8 to 5.7 | 12.1 |
+| inversion | 2.31 | 1.01 | 2.3 | 1.8 to 3.0 | 24.6 |
+| key: a fifth below | 1.48 | 0.35 | 4.3 | 2.9 to 6.3 | 11.2 |
 | root: a step away | 1.35 | 0.21 | 6.4 | 4.5 to 10.2 | 9.0 |
-| key: a fifth above | 1.17 | 0.38 | 3.1 | 1.5 to 6.1 | 26.6 |
 | function: applied or not | 1.14 | 1.08 | 1.1 | 0.5 to 3.3 | 18.4 |
-| key: relative | 1.04 | 0.35 | 3.0 | 2.0 to 5.8 | 16.4 |
+| key: a fifth above | 1.13 | 0.35 | 3.3 | 1.5 to 6.7 | 27.6 |
 | quality: seventh added | 0.94 | 0.32 | 2.9 | 2.2 to 4.1 | 18.5 |
 | key: parallel | 0.93 | 0.82 | 1.1 | 0.7 to 2.3 | 29.6 |
-| key: other | 0.86 | 0.30 | 2.9 | 1.7 to 5.0 | 16.7 |
+| key: relative | 0.93 | 0.34 | 2.7 | 1.7 to 5.5 | 17.6 |
+| key: other | 0.83 | 0.28 | 3.0 | 1.7 to 5.7 | 16.6 |
 | key: a change of key where the analyst tonicizes | 0.78 | 0.08 | 9.5 | 3.7 to 22.7 | 18.6 |
 | quality: seventh left out | 0.40 | 0.32 | 1.3 | 0.9 to 2.0 | 37.5 |
 | root: other | 0.35 | 0.06 | 5.7 | 3.7 to 12.4 | 9.6 |
 | key: a tonicization where the analyst changes key | 0.30 | 0.08 | 3.6 | 2.0 to 7.9 | 22.9 |
-| quality: other | 0.22 | 0.16 | 1.4 | 0.9 to 2.2 | 25.4 |
-| all | 20.37 | 7.48 | 2.7 |  | 17.6 |
+| quality: other | 0.22 | 0.16 | 1.4 | 0.9 to 2.2 | 27.2 |
+| all | 20.14 | 7.37 | 2.7 |  | 17.7 |
 
-Counting each kind up to the rate at which the experts depart from each other in the same way, 7.5 points of the engine's 20.4 are within the experts' own rates and 12.9 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+Counting each kind up to the rate at which the experts depart from each other in the same way, 7.4 points of the engine's 20.1 are within the experts' own rates and 12.8 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
 
 On `tune-early_choral` (Early choral):
 
 | kind | engine | experts | ratio | 95% | shared |
 |---|---:|---:|---:|---|---:|
-| key: relative | 3.84 | 0.18 | 21.2 | 10.8 to 65.1 | 2.8 |
+| key: relative | 3.47 | 0.07 | 47.9 | 22.0 to ∞ | 2.8 |
 | root: a third away | 3.26 | 0.13 | 24.5 | 13.0 to 83.6 | 2.7 |
-| key: a fifth above | 2.02 | 0.28 | 7.1 | 3.6 to 16.8 | 8.1 |
-| key: a fifth below | 1.91 | 0.28 | 6.7 | 3.5 to 17.1 | 6.6 |
-| key: other | 1.47 | 0.13 | 11.1 | 4.1 to 135.0 | 2.9 |
+| key: a fifth above | 1.85 | 0.27 | 7.0 | 3.3 to 18.8 | 9.5 |
+| key: a fifth below | 1.79 | 0.27 | 6.7 | 3.3 to 19.7 | 7.8 |
+| key: other | 1.26 | 0.10 | 13.0 | 4.0 to ∞ | 2.4 |
 | root: a fifth away | 0.69 | 0.16 | 4.4 | 2.2 to 20.5 | 17.5 |
 | function: applied or not | 0.57 | 0.04 | 15.7 | 5.5 to ∞ | 2.1 |
 | inversion | 0.53 | 0.07 | 7.3 | 2.8 to ∞ | 20.5 |
@@ -467,9 +467,9 @@ On `tune-early_choral` (Early choral):
 | key: a change of key where the analyst tonicizes | 0.27 | 0.06 | 4.4 | 1.6 to ∞ | 25.0 |
 | key: parallel | 0.12 | 0.19 | 0.6 | 0.5 to ∞ | 75.0 |
 | quality: other | 0.11 | 0.16 | 0.7 | 0.4 to 2.2 | 57.9 |
-| all | 16.53 | 2.03 | 8.1 |  | 8.0 |
+| all | 15.66 | 1.85 | 8.5 |  | 8.5 |
 
-Counting each kind up to the rate at which the experts depart from each other in the same way, 1.9 points of the engine's 16.5 are within the experts' own rates and 14.6 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+Counting each kind up to the rate at which the experts depart from each other in the same way, 1.7 points of the engine's 15.7 are within the experts' own rates and 13.9 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
 
 On `tune-mps` (MPS):
 
@@ -477,23 +477,23 @@ On `tune-mps` (MPS):
 |---|---:|---:|---:|---:|---:|
 | root: a third away | 4.13 | 1.56 | 2.7 | 2.3 to 3.2 | 17.4 |
 | root: a fifth away | 2.85 | 1.13 | 2.5 | 1.8 to 3.9 | 22.7 |
-| key: a fifth below | 2.74 | 0.80 | 3.4 | 2.4 to 5.2 | 13.8 |
-| inversion | 2.63 | 1.22 | 2.2 | 1.5 to 3.2 | 25.9 |
+| key: a fifth below | 2.66 | 0.73 | 3.6 | 2.4 to 5.9 | 12.6 |
+| inversion | 2.63 | 1.22 | 2.2 | 1.5 to 3.2 | 26.1 |
 | root: a step away | 1.45 | 0.22 | 6.7 | 4.7 to 10.8 | 11.1 |
-| key: relative | 1.09 | 0.61 | 1.8 | 1.0 to 3.8 | 31.1 |
 | key: parallel | 1.02 | 1.84 | 0.6 | 0.5 to 0.7 | 60.3 |
 | quality: seventh added | 0.97 | 0.24 | 4.0 | 2.9 to 5.5 | 14.6 |
-| key: a fifth above | 0.93 | 0.80 | 1.2 | 0.7 to 2.2 | 32.3 |
-| key: other | 0.82 | 0.68 | 1.2 | 0.7 to 2.2 | 36.1 |
+| key: relative | 0.92 | 0.61 | 1.5 | 0.8 to 3.3 | 34.5 |
+| key: a fifth above | 0.91 | 0.73 | 1.2 | 0.7 to 2.4 | 32.9 |
+| key: other | 0.80 | 0.63 | 1.3 | 0.7 to 2.4 | 35.1 |
 | function: applied or not | 0.60 | 0.50 | 1.2 | 0.8 to 2.1 | 17.6 |
 | key: a tonicization where the analyst changes key | 0.55 | 0.18 | 3.1 | 1.5 to 7.3 | 23.0 |
 | root: other | 0.40 | 0.05 | 8.3 | 4.1 to 76.3 | 11.6 |
 | key: a change of key where the analyst tonicizes | 0.28 | 0.18 | 1.6 | 0.9 to 3.4 | 31.6 |
 | quality: seventh left out | 0.25 | 0.24 | 1.0 | 0.6 to 1.6 | 51.6 |
-| quality: other | 0.21 | 0.18 | 1.2 | 0.6 to 2.4 | 23.4 |
-| all | 20.91 | 10.41 | 2.0 |  | 23.0 |
+| quality: other | 0.21 | 0.18 | 1.2 | 0.6 to 2.4 | 27.7 |
+| all | 20.64 | 10.23 | 2.0 |  | 23.1 |
 
-Counting each kind up to the rate at which the experts depart from each other in the same way, 9.6 points of the engine's 20.9 are within the experts' own rates and 11.3 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+Counting each kind up to the rate at which the experts depart from each other in the same way, 9.4 points of the engine's 20.6 are within the experts' own rates and 11.2 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
 
 On `tune-tavern` (TAVERN):
 
@@ -513,9 +513,9 @@ On `tune-tavern` (TAVERN):
 | root: other | 0.31 | 0.09 | 3.5 | 2.2 to 7.4 | 10.0 |
 | key: a fifth below | 0.29 | 0.00 |  | ∞ to ∞ | 2.0 |
 | quality: other | 0.24 | 0.13 | 1.8 | 0.9 to 4.9 | 22.3 |
-| key: relative | 0.21 | 0.15 | 1.4 | 0.3 to ∞ | 16.8 |
+| key: relative | 0.20 | 0.15 | 1.3 | 0.3 to ∞ | 17.5 |
 | key: a tonicization where the analyst changes key | 0.03 | 0.00 |  | ∞ to ∞ | 0.0 |
-| all | 21.05 | 6.24 | 3.4 |  | 14.6 |
+| all | 21.04 | 6.24 | 3.4 |  | 14.7 |
 
 Counting each kind up to the rate at which the experts depart from each other in the same way, 6.1 points of the engine's 21.0 are within the experts' own rates and 14.9 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
 
@@ -527,21 +527,21 @@ On `anet-test` (all of test):
 | root: a fifth away | 3.59 | 0.71 | 5.1 | 3.0 to 10.3 | 5.4 |
 | inversion | 3.22 | 1.79 | 1.8 | 1.0 to 11.0 | 31.0 |
 | root: a step away | 1.34 | 0.13 | 10.1 | 4.7 to 26.4 | 4.0 |
-| key: a fifth below | 1.18 | 0.57 | 2.1 | 1.2 to 5.3 | 17.3 |
-| key: a fifth above | 1.08 | 0.57 | 1.9 | 0.8 to 8.8 | 21.9 |
+| key: a fifth below | 1.09 | 0.53 | 2.0 | 1.1 to 8.4 | 16.0 |
+| key: a fifth above | 1.02 | 0.53 | 1.9 | 0.8 to 10.9 | 22.9 |
 | key: parallel | 1.01 | 0.73 | 1.4 | 0.6 to ∞ | 24.4 |
 | quality: seventh added | 1.01 | 0.31 | 3.2 | 1.9 to 7.4 | 15.5 |
 | key: a change of key where the analyst tonicizes | 1.00 | 0.05 | 20.1 | 3.2 to ∞ | 4.6 |
 | root: other | 0.94 | 0.20 | 4.7 | 2.4 to 72.0 | 6.3 |
-| key: relative | 0.87 | 0.18 | 4.8 | 1.5 to ∞ | 10.5 |
-| key: other | 0.82 | 0.34 | 2.4 | 1.3 to 8.9 | 9.6 |
+| key: relative | 0.80 | 0.15 | 5.3 | 1.7 to ∞ | 11.5 |
+| key: other | 0.80 | 0.29 | 2.7 | 1.3 to 16.2 | 6.8 |
 | function: applied or not | 0.63 | 0.37 | 1.7 | 0.8 to 7.5 | 24.5 |
 | quality: seventh left out | 0.54 | 0.31 | 1.7 | 0.9 to 4.5 | 26.8 |
 | quality: other | 0.33 | 0.10 | 3.3 | 0.7 to 36.0 | 1.3 |
 | key: a tonicization where the analyst changes key | 0.10 | 0.05 | 1.9 | 0.5 to ∞ | 56.5 |
-| all | 21.91 | 7.60 | 2.9 |  | 14.7 |
+| all | 21.66 | 7.43 | 2.9 |  | 14.6 |
 
-Counting each kind up to the rate at which the experts depart from each other in the same way, 7.6 points of the engine's 21.9 are within the experts' own rates and 14.3 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
+Counting each kind up to the rate at which the experts depart from each other in the same way, 7.4 points of the engine's 21.7 are within the experts' own rates and 14.2 are beyond them. A departure within those rates is not thereby a defensible reading, and one beyond them is not thereby an error: the figures compare how often, not which.
 
 </details>
 
@@ -558,20 +558,20 @@ This table gives the percentage of each set's frames lost to each group of error
 
 | set | frames | full | full eq | key | root | quality | inversion | function | unproducible | timing | disagreement | no reading |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| WiR | 191440 | 62.2 | 71.9 | 18.5 | 7.5 | 3.9 | 3.5 | 0.7 | 1.9 | 1.5 | 0.2 | 0.0 |
-| ABC | 321505 | 53.9 | 70.1 | 14.7 | 11.8 | 3.9 | 10.5 | 0.9 | 2.0 | 2.2 | 0.0 | 0.0 |
-| MPS | 150278 | 65.8 | 78.8 | 5.5 | 7.2 | 2.4 | 4.3 | 0.4 | 0.2 | 1.6 | 12.5 | 0.0 |
-| WTC | 18589 | 47.6 | 65.7 | 21.0 | 13.7 | 7.3 | 4.8 | 1.3 | 2.4 | 1.8 | 0.0 | 0.0 |
+| WiR | 191440 | 62.2 | 72.6 | 18.5 | 7.5 | 3.9 | 3.5 | 0.7 | 1.9 | 1.5 | 0.2 | 0.0 |
+| ABC | 321409 | 53.9 | 70.3 | 14.7 | 11.8 | 3.9 | 10.5 | 0.9 | 2.0 | 2.2 | 0.0 | 0.0 |
+| MPS | 150278 | 65.8 | 79.1 | 5.5 | 7.2 | 2.4 | 4.3 | 0.4 | 0.2 | 1.6 | 12.5 | 0.0 |
+| WTC | 18589 | 47.6 | 65.8 | 21.0 | 13.7 | 7.3 | 4.8 | 1.3 | 2.4 | 1.8 | 0.0 | 0.0 |
 | HaydnSun | 62576 | 48.5 | 64.5 | 26.3 | 10.1 | 3.4 | 6.5 | 0.9 | 2.4 | 1.9 | 0.0 | 0.0 |
 | TAVERN | 145193 | 62.6 | 78.7 | 7.4 | 8.8 | 2.9 | 4.2 | 1.4 | 0.4 | 3.0 | 9.3 | 0.0 |
-| BPS | 138656 | 56.0 | 68.9 | 18.0 | 10.6 | 3.9 | 7.9 | 0.9 | 0.7 | 2.1 | 0.0 | 0.0 |
-| Early choral | 220392 | 65.2 | 75.9 | 20.0 | 4.7 | 3.5 | 2.8 | 1.0 | 0.7 | 1.3 | 0.8 | 0.0 |
+| BPS | 138656 | 56.0 | 69.3 | 18.0 | 10.6 | 3.9 | 7.9 | 0.9 | 0.7 | 2.1 | 0.0 | 0.0 |
+| Early choral | 220392 | 65.2 | 77.0 | 20.0 | 4.7 | 3.5 | 2.8 | 1.0 | 0.7 | 1.3 | 0.8 | 0.0 |
 | Other keyboard | 5633 | 59.0 | 74.1 | 12.6 | 9.5 | 6.7 | 3.6 | 2.0 | 6.4 | 0.4 | 0.0 | 0.0 |
-| OpenScore Lieder | 64207 | 65.3 | 75.9 | 15.4 | 7.4 | 3.5 | 3.3 | 0.6 | 2.2 | 2.2 | 0.0 | 0.0 |
-| Textbooks | 17637 | 69.1 | 82.0 | 23.4 | 1.3 | 2.6 | 0.5 | 1.2 | 1.4 | 0.5 | 0.0 | 0.1 |
+| OpenScore Lieder | 64207 | 65.3 | 76.1 | 15.4 | 7.4 | 3.5 | 3.3 | 0.6 | 2.2 | 2.2 | 0.0 | 0.0 |
+| Textbooks | 17637 | 69.1 | 83.1 | 23.4 | 1.3 | 2.6 | 0.5 | 1.2 | 1.4 | 0.5 | 0.0 | 0.1 |
 | Variations and grounds | 6160 | 55.3 | 69.2 | 3.4 | 16.7 | 9.4 | 5.1 | 4.0 | 4.2 | 1.8 | 0.0 | 0.0 |
-| all of tune | 1342266 | 59.9 | 73.2 | 15.3 | 8.7 | 3.6 | 5.8 | 0.9 | 1.3 | 1.9 | 2.6 | 0.0 |
-| agreement-tune | 173883 | 67.8 | 80.4 | 5.8 | 6.2 | 2.2 | 3.9 | 0.5 | 0.2 | 1.5 | 12.0 | 0.0 |
+| all of tune | 1342170 | 59.9 | 73.6 | 15.3 | 8.7 | 3.6 | 5.8 | 0.9 | 1.3 | 1.9 | 2.6 | 0.0 |
+| agreement-tune | 173883 | 67.8 | 80.9 | 5.8 | 6.2 | 2.2 | 3.9 | 0.5 | 0.2 | 1.5 | 12.0 | 0.0 |
 
 ### Error kinds on `tune`, by frames lost
 
@@ -582,27 +582,27 @@ The share is of all the set's frames. **Full eq** is the percentage of the kind'
 | kind | % of frames | frames | full eq | most common (expert vs engine) |
 |---|---:|---:|---:|---|
 | inversion | 5.8 | 78040 | 64.7 | I6 vs I (10724), I vs I6 (5516), I vs I64 (4059) |
-| root: third | 4.2 | 56094 | 21.9 | viio vs V7 (3270), V7 vs viio (2760), vi vs I (2418) |
-| root: fifth | 2.9 | 38326 | 31.4 | V7 vs I (4272), I vs V7 (3936), V vs I (3838) |
-| disagreement | 2.6 | 34349 | 41.0 |  |
+| root: third | 4.2 | 56058 | 21.9 | viio vs V7 (3270), V7 vs viio (2760), vi vs I (2418) |
+| root: fifth | 2.9 | 38322 | 31.4 | V7 vs I (4272), I vs V7 (3936), V vs I (3838) |
+| disagreement | 2.6 | 34349 | 41.8 |  |
 | key: expert tonicizes, engine modulates, sustained | 2.0 | 27192 | 63.9 | M:V7/V vs M:V7 (2198), M:V7/IV vs M:V7 (1668), M:V/vi vs m:V (1442) |
-| key: subdominant, sustained | 1.9 | 25842 | 4.0 | M:I vs M:V (5632), M:IV vs M:I (3477), m:iv vs m:i (1614) |
-| timing | 1.9 | 25697 | 40.7 |  |
+| key: subdominant, sustained | 1.9 | 25842 | 4.3 | M:I vs M:V (5632), M:IV vs M:I (3477), m:iv vs m:i (1614) |
+| timing | 1.9 | 25681 | 41.5 |  |
 | quality: extra seventh | 1.9 | 24999 | 63.1 | V vs V7 (19713), ii vs ii7 (687), V/V vs V7/V (674) |
-| key: relative, sustained | 1.8 | 24157 | 4.6 | m:i vs M:vi (3415), m:III vs M:I (2664), M:vi vs m:i (1792) |
-| key: other, sustained | 1.6 | 21154 | 4.1 | M:ii vs m:i (1856), m:i vs M:ii (1730), m:VII vs M:I (1112) |
-| key: dominant, sustained | 1.5 | 20308 | 8.0 | M:V vs M:I (5140), M:I vs M:IV (2298), m:i vs m:iv (2208) |
+| key: relative, sustained | 1.8 | 24157 | 5.5 | m:i vs M:vi (3415), m:III vs M:I (2664), M:vi vs m:i (1792) |
+| key: other, sustained | 1.6 | 21154 | 4.2 | M:ii vs m:i (1856), m:i vs M:ii (1730), m:VII vs M:I (1112) |
+| key: dominant, sustained | 1.5 | 20308 | 8.9 | M:V vs M:I (5140), M:I vs M:IV (2298), m:i vs m:iv (2208) |
 | key: parallel, sustained | 1.5 | 20139 | 0.3 | m:I vs M:I (2321), m:V7 vs M:V7 (2208), M:i vs m:i (1575) |
 | quality: missing seventh | 1.4 | 18892 | 67.6 | V7 vs V (11503), ii7 vs ii (1650), vi7 vs vi (780) |
-| root: step | 1.2 | 16251 | 27.0 | V7 vs IV (912), I vs viio (886), I vs ii7 (788) |
+| root: step | 1.2 | 16235 | 27.0 | V7 vs IV (896), I vs viio (886), I vs ii7 (788) |
 | key: engine tonicizes, expert modulates, sustained | 1.0 | 12755 | 65.7 | M:V7 vs M:V7/V (1290), m:V7 vs M:V7/vi (1040), m:V vs M:V/vi (808) |
 | function | 0.9 | 12190 | 13.3 | V7/IV vs I (2113), I vs V7/IV (1302), I vs V/iv (1172) |
-| key: relative, brief | 0.9 | 11714 | 5.6 | m:i vs M:vi (2170), M:I vs m:III (1320), M:vi vs m:i (976) |
-| key: other, brief | 0.8 | 11192 | 7.0 | m:i vs M:ii (1354), M:ii vs m:i (560), M:I vs m:VI (384) |
-| unproducible: chord not in the key's vocabulary | 0.8 | 10256 | 9.1 | viø7 (520), iio65 (396), IV65 (356) |
-| key: subdominant, brief | 0.6 | 8672 | 11.9 | M:I vs M:V (2584), M:IV vs M:I (1156), m:iv vs m:i (548) |
-| key: dominant, brief | 0.6 | 8120 | 7.5 | M:V vs M:I (1298), M:I vs M:IV (1284), m:i vs m:iv (896) |
-| key: engine tonicizes, expert modulates, brief | 0.5 | 6534 | 69.8 | m:V vs M:V/vi (814), M:V7 vs M:V7/V (644), m:V7 vs M:V7/vi (452) |
+| key: relative, brief | 0.9 | 11714 | 19.1 | m:i vs M:vi (2170), M:I vs m:III (1320), M:vi vs m:i (976) |
+| key: other, brief | 0.8 | 11192 | 15.9 | m:i vs M:ii (1354), M:ii vs m:i (560), M:I vs m:VI (384) |
+| unproducible: chord not in the key's vocabulary | 0.8 | 10256 | 9.4 | viø7 (520), iio65 (396), IV65 (356) |
+| key: subdominant, brief | 0.6 | 8672 | 25.1 | M:I vs M:V (2584), M:IV vs M:I (1156), m:iv vs m:i (548) |
+| key: dominant, brief | 0.6 | 8120 | 17.1 | M:V vs M:I (1298), M:I vs M:IV (1284), m:i vs m:iv (896) |
+| key: engine tonicizes, expert modulates, brief | 0.5 | 6534 | 70.1 | m:V vs M:V/vi (814), M:V7 vs M:V7/V (644), m:V7 vs M:V7/vi (452) |
 | root: other | 0.4 | 5758 | 20.4 | viio7/V vs i (1060), viio7 vs iv (792), viio/V vs I (308) |
 | key: expert tonicizes, engine modulates, brief | 0.4 | 4871 | 63.2 | M:V7/V vs M:V7 (356), M:V7/IV vs M:V7 (274), m:viio7/V vs m:viio7 (223) |
 | unproducible: chord not proposed from the notes | 0.3 | 4215 | 16.5 | V (564), I (300), V7 (224) |
@@ -627,13 +627,13 @@ A frame is **practice** when key eq counts its key as the expert's or when the t
 
 | kind | frames | % of tune | key eq | same chord | error |
 |---|---:|---:|---:|---:|---:|
-| pivot placement | 56567 | 4.21 | 1.06 | 3.15 | 0.00 |
+| pivot placement | 56567 | 4.21 | 1.44 | 2.78 | 0.00 |
 | applied chord against a key | 22858 | 1.70 | 1.49 | 0.22 | 0.00 |
 | parallel mode | 20155 | 1.50 | 0.01 | 0.94 | 0.55 |
 | key with no footing | 7149 | 0.53 | 0.08 | 0.15 | 0.30 |
 | other, same chord | 47655 | 3.55 | 0.28 | 3.27 | 0.00 |
 | other, chord differs | 51604 | 3.84 | 0.85 | 0.00 | 3.00 |
-| all | 205988 | 15.35 | 3.77 | 7.73 | 3.85 |
+| all | 205988 | 15.35 | 4.14 | 7.36 | 3.85 |
 
 The top reading has 249 key areas without a tonic on `tune`, holding 2.08% of its frames; the key is right in 45.1% of them, against 84.1% in the 5724 areas with one.
 
@@ -706,7 +706,7 @@ Each span of the main expert's label is classed by how well the notes sounding i
 
 | set | frames | clear share | root | chord | full | hard share | root | chord | full |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all of tune | 1342266 | 71.1 | 93.3 | 80.7 | 67.5 | 28.9 | 66.1 | 49.4 | 41.1 |
+| all of tune | 1342170 | 71.1 | 93.3 | 80.7 | 67.5 | 28.9 | 66.1 | 49.4 | 41.1 |
 | agreement-tune | 173883 | 70.8 | 92.8 | 81.7 | 74.3 | 29.2 | 72.1 | 57.7 | 52.0 |
 | all of test | 198886 | 68.5 | 92.1 | 77.7 | 65.5 | 31.5 | 64.3 | 46.5 | 38.6 |
 
@@ -765,7 +765,7 @@ The beam after each slice is read for the label's first slice and for the latest
 | set | labels | median delay | within a beat | within a bar | within two bars | not offered |
 |---|---:|---:|---:|---:|---:|---:|
 | all of test | 14581 | 0.00 | 77.7 | 82.2 | 83.0 | 17.0 |
-| all of tune | 122402 | 0.00 | 80.7 | 84.3 | 84.8 | 15.2 |
+| all of tune | 122399 | 0.00 | 80.7 | 84.3 | 84.8 | 15.2 |
 | agreement | 35318 | 0.00 | 86.4 | 89.1 | 89.4 | 10.6 |
 | agreement-tune | 31495 | 0.00 | 86.6 | 89.2 | 89.5 | 10.5 |
 
@@ -774,7 +774,7 @@ The beam after each slice is read for the label's first slice and for the latest
 | set | labels | median delay | within a beat | within a bar | within two bars | not offered |
 |---|---:|---:|---:|---:|---:|---:|
 | all of test | 672 | 0.00 | 90.0 | 97.6 | 99.3 | 0.1 |
-| all of tune | 7693 | 0.00 | 93.4 | 97.0 | 98.3 | 0.9 |
+| all of tune | 7695 | 0.00 | 93.4 | 97.0 | 98.3 | 0.9 |
 | agreement | 2015 | 0.00 | 96.7 | 99.2 | 99.9 | 0.0 |
 | agreement-tune | 1848 | 0.00 | 97.2 | 99.4 | 99.9 | 0.0 |
 
@@ -783,7 +783,7 @@ The beam after each slice is read for the label's first slice and for the latest
 | set | labels | median delay | within a beat | within a bar | within two bars | not offered |
 |---|---:|---:|---:|---:|---:|---:|
 | all of test | 14558 | 0.00 | 87.2 | 90.2 | 90.5 | 9.5 |
-| all of tune | 122058 | 0.00 | 90.6 | 92.6 | 92.8 | 7.2 |
+| all of tune | 122055 | 0.00 | 90.6 | 92.6 | 92.8 | 7.2 |
 | agreement | 35263 | 0.00 | 92.5 | 94.1 | 94.2 | 5.8 |
 | agreement-tune | 31446 | 0.00 | 92.8 | 94.4 | 94.5 | 5.5 |
 
@@ -801,7 +801,7 @@ The chord is the root, quality and inversion, whatever the key. The readings hel
 | set | bars | key: analyst | key: now | key: top | key: settled | chord: analyst | chord: now | chord: top |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | all of test | 7676 | 0.07 | 0.19 | 0.07 | 0.08 | 1.44 | 1.68 | 1.47 |
-| all of tune | 54028 | 0.10 | 0.22 | 0.09 | 0.09 | 1.79 | 1.81 | 1.64 |
+| all of tune | 54028 | 0.10 | 0.21 | 0.09 | 0.09 | 1.79 | 1.81 | 1.64 |
 | agreement | 8377 | 0.09 | 0.19 | 0.08 | 0.08 | 2.14 | 2.03 | 1.84 |
 | agreement-tune | 7298 | 0.10 | 0.19 | 0.08 | 0.08 | 2.20 | 2.05 | 1.87 |
 
@@ -817,7 +817,7 @@ In a change **within one hypothesis**, the best hypothesis behind the later mome
 | set | key: now | within one hypothesis | change of best hypothesis | undone |
 |---|---:|---:|---:|---:|
 | all of test | 0.19 | 0.03 | 0.16 | 0.09 |
-| all of tune | 0.22 | 0.05 | 0.16 | 0.10 |
+| all of tune | 0.21 | 0.05 | 0.16 | 0.10 |
 | agreement | 0.19 | 0.05 | 0.14 | 0.10 |
 | agreement-tune | 0.19 | 0.05 | 0.14 | 0.10 |
 
@@ -837,7 +837,7 @@ The beam two quarter notes after a moment usually holds hypotheses in more than 
 | set | frames | open at margin 0.5 | open at margin 1 | open at margin 2 | right when open | right when settled |
 |---|---:|---:|---:|---:|---:|---:|
 | all of test | 198880 | 14.0 | 25.9 | 49.6 | 53.9 | 88.9 |
-| all of tune | 1342142 | 15.0 | 27.8 | 49.5 | 53.8 | 89.5 |
+| all of tune | 1342046 | 15.0 | 27.8 | 49.5 | 53.8 | 89.5 |
 | agreement | 202705 | 12.2 | 22.8 | 42.4 | 61.5 | 94.1 |
 | agreement-tune | 173883 | 12.3 | 23.1 | 42.1 | 61.2 | 94.3 |
 
@@ -875,7 +875,7 @@ For every frame that the main analyst labels, these tables take the distinct rea
 | 0 | yes | 1.07 | 53.6 | 1.00 | 80.0 | 1.07 | 66.4 |
 | 0–0.25 | yes | 0.26 | 20.5 | 0.08 | 35.5 | 0.18 | 24.2 |
 | 0.25–0.5 | yes | 0.31 | 12.9 | 0.10 | 27.4 | 0.21 | 13.9 |
-| 0.5–0.75 | yes | 0.35 | 8.8 | 0.10 | 22.0 | 0.23 | 9.0 |
+| 0.5–0.75 | yes | 0.35 | 8.8 | 0.10 | 22.1 | 0.23 | 9.0 |
 | 0.75–1 | yes | 0.47 | 6.0 | 0.11 | 16.3 | 0.32 | 6.4 |
 | 1–1.25 | yes | 0.54 | 3.9 | 0.13 | 11.8 | 0.34 | 3.8 |
 | 1.25–1.5 | yes | 0.73 | 2.4 | 0.15 | 8.1 | 0.47 | 2.4 |
@@ -1142,22 +1142,22 @@ The share is of all the set's frames. **Full eq** is the percentage of the kind'
 
 | kind | % of frames | frames | full eq | most common (expert vs engine) |
 |---|---:|---:|---:|---|
-| disagreement | 12.0 | 20801 | 40.8 |  |
+| disagreement | 12.0 | 20801 | 42.0 |  |
 | inversion | 3.9 | 6843 | 62.5 | I6 vs I (1176), I vs I6 (778), I vs I64 (488) |
 | root: third | 3.4 | 5919 | 22.9 | vi vs I (434), ii vs IV (410), I vs vi (338) |
 | root: fifth | 1.8 | 3051 | 38.1 | I vs V7 (436), I vs V (392), ii vs V7 (368) |
-| timing | 1.5 | 2538 | 39.7 |  |
+| timing | 1.5 | 2538 | 40.8 |  |
 | key: subdominant, sustained | 1.4 | 2370 | 8.9 | M:I vs M:V (1212), M:IV vs M:I (342), M:ii vs M:vi (168) |
 | quality: extra seventh | 1.3 | 2188 | 52.7 | V vs V7 (2080), V/ii vs V7/ii (32), V/vi vs V7/vi (24) |
 | quality: missing seventh | 0.9 | 1530 | 88.9 | V7 vs V (854), ii7 vs ii (224), vi7 vs vi (88) |
-| key: relative, brief | 0.8 | 1460 | 4.7 | m:i vs M:vi (280), M:I vs m:III (192), m:iv vs M:ii (128) |
+| key: relative, brief | 0.8 | 1460 | 21.4 | m:i vs M:vi (280), M:I vs m:III (192), m:iv vs M:ii (128) |
 | root: step | 0.8 | 1349 | 23.3 | I vs ii7 (124), V7 vs IV (122), Ger7 vs VI (120) |
 | key: engine tonicizes, expert modulates, sustained | 0.7 | 1186 | 70.8 | M:V7 vs M:V7/V (530), M:V vs M:V/V (116), M:viio vs M:viio/V (116) |
-| key: subdominant, brief | 0.5 | 948 | 20.3 | M:I vs M:V (480), M:IV vs M:I (140), M:ii vs M:vi (56) |
-| key: dominant, brief | 0.5 | 840 | 5.2 | M:V vs M:I (192), M:I vs M:IV (188), m:i vs m:iv (84) |
+| key: subdominant, brief | 0.5 | 948 | 26.2 | M:I vs M:V (480), M:IV vs M:I (140), M:ii vs M:vi (56) |
+| key: dominant, brief | 0.5 | 840 | 12.4 | M:V vs M:I (192), M:I vs M:IV (188), m:i vs m:iv (84) |
 | function | 0.5 | 832 | 31.4 | V7/IV vs I (282), I vs V7/IV (154), V/III vs VII (56) |
-| key: relative, sustained | 0.5 | 832 | 9.6 | m:i vs M:vi (152), m:III vs M:I (96), M:IV vs m:VI (84) |
-| key: other, brief | 0.3 | 604 | 6.6 | m:i vs M:ii (108), M:IV vs m:III (60), M:I vs m:VII (48) |
+| key: relative, sustained | 0.5 | 832 | 16.8 | m:i vs M:vi (152), m:III vs M:I (96), M:IV vs m:VI (84) |
+| key: other, brief | 0.3 | 604 | 19.9 | m:i vs M:ii (108), M:IV vs m:III (60), M:I vs m:VII (48) |
 | key: engine tonicizes, expert modulates, brief | 0.3 | 512 | 81.6 | M:V7 vs M:V7/V (102), m:V vs M:V/vi (80), M:V7 vs m:V7/III (44) |
 | key: expert tonicizes, engine modulates, sustained | 0.3 | 488 | 83.6 | M:V7/IV vs M:V7 (164), M:viio7/ii vs m:viio7 (48), m:V7/bII vs M:V7 (48) |
 | root: other | 0.2 | 432 | 27.8 | viio7/V vs i (88), viio/V vs I (48), viio7 vs iv (48) |
@@ -1224,7 +1224,7 @@ The frames of each set are split by whether the top reading's key is right. Each
 | set | key right: frames | quality | inversion | root | chord | key wrong: frames | quality | inversion | root | chord | chord errors with the key right |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | WiR | 154398 | 83.4 | 86.0 | 88.7 | 77.9 | 37030 | 78.1 | 83.2 | 83.3 | 73.6 | 77.8 |
-| ABC | 270910 | 79.6 | 74.1 | 83.1 | 64.4 | 50563 | 71.3 | 72.8 | 75.8 | 57.7 | 81.9 |
+| ABC | 270814 | 79.7 | 74.2 | 83.1 | 64.4 | 50563 | 71.3 | 72.8 | 75.8 | 57.7 | 81.9 |
 | MPS | 135702 | 82.7 | 81.4 | 85.5 | 73.2 | 14576 | 74.6 | 76.5 | 78.8 | 64.2 | 87.5 |
 | WTC | 14541 | 68.2 | 76.1 | 79.3 | 62.2 | 4048 | 61.7 | 72.6 | 74.5 | 56.6 | 75.8 |
 | HaydnSun | 45198 | 79.8 | 78.3 | 83.4 | 67.6 | 17374 | 76.5 | 77.4 | 82.0 | 64.1 | 70.1 |
@@ -1235,7 +1235,7 @@ The frames of each set are split by whether the top reading's key is right. Each
 | OpenScore Lieder | 53668 | 84.3 | 86.2 | 88.2 | 78.7 | 10535 | 72.4 | 81.4 | 81.3 | 66.6 | 76.5 |
 | Textbooks | 13245 | 94.4 | 97.7 | 97.9 | 93.0 | 4368 | 90.4 | 92.6 | 92.9 | 82.9 | 55.3 |
 | Variations and grounds | 5952 | 67.1 | 76.9 | 79.1 | 59.3 | 208 | 34.6 | 50.0 | 55.8 | 26.9 | 94.1 |
-| all of tune | 1117514 | 82.3 | 81.4 | 86.3 | 72.6 | 224628 | 75.9 | 79.3 | 81.2 | 67.0 | 80.5 |
+| all of tune | 1117418 | 82.3 | 81.5 | 86.3 | 72.6 | 224628 | 75.9 | 79.3 | 81.2 | 67.0 | 80.5 |
 | agreement-tune | 156827 | 84.1 | 83.0 | 87.3 | 75.4 | 17056 | 76.4 | 79.1 | 81.7 | 67.5 | 87.4 |
 
 </details>
@@ -1312,33 +1312,33 @@ The reading held at the moment (the one behind `full now`) against the top readi
 | set | measure | right in both | corrected | spoiled | wrong in both |
 |---|---|---:|---:|---:|---:|
 | WiR | full | 54.5 | 7.8 | 3.5 | 34.2 |
-| WiR | full eq | 65.0 | 6.9 | 3.4 | 24.7 |
+| WiR | full eq | 65.8 | 6.8 | 3.5 | 23.9 |
 | ABC | full | 45.5 | 8.4 | 3.2 | 42.9 |
-| ABC | full eq | 62.7 | 7.4 | 3.4 | 26.5 |
+| ABC | full eq | 62.9 | 7.4 | 3.5 | 26.2 |
 | MPS | full | 58.3 | 7.5 | 2.2 | 32.0 |
-| MPS | full eq | 72.3 | 6.4 | 2.4 | 18.9 |
+| MPS | full eq | 72.5 | 6.6 | 2.4 | 18.6 |
 | WTC | full | 42.2 | 5.4 | 4.0 | 48.4 |
-| WTC | full eq | 59.8 | 5.9 | 4.3 | 30.0 |
+| WTC | full eq | 60.0 | 5.8 | 4.5 | 29.7 |
 | HaydnSun | full | 42.0 | 6.5 | 2.8 | 48.7 |
-| HaydnSun | full eq | 58.5 | 6.0 | 3.0 | 32.5 |
+| HaydnSun | full eq | 58.6 | 5.8 | 3.1 | 32.5 |
 | TAVERN | full | 56.8 | 5.8 | 1.8 | 35.6 |
-| TAVERN | full eq | 74.0 | 4.8 | 2.1 | 19.2 |
+| TAVERN | full eq | 74.0 | 4.7 | 2.1 | 19.2 |
 | BPS | full | 48.0 | 8.0 | 4.2 | 39.8 |
-| BPS | full eq | 61.4 | 7.6 | 3.9 | 27.2 |
+| BPS | full eq | 61.8 | 7.5 | 4.0 | 26.8 |
 | Early choral | full | 57.9 | 7.4 | 3.9 | 30.9 |
-| Early choral | full eq | 69.4 | 6.5 | 3.6 | 20.5 |
+| Early choral | full eq | 71.0 | 6.0 | 4.0 | 19.0 |
 | Other keyboard | full | 52.3 | 6.7 | 4.0 | 37.0 |
 | Other keyboard | full eq | 66.6 | 7.5 | 1.9 | 24.0 |
 | OpenScore Lieder | full | 58.0 | 7.3 | 2.9 | 31.8 |
-| OpenScore Lieder | full eq | 69.8 | 6.1 | 2.8 | 21.4 |
+| OpenScore Lieder | full eq | 70.6 | 5.5 | 3.0 | 21.0 |
 | Textbooks | full | 62.2 | 6.9 | 3.3 | 27.6 |
-| Textbooks | full eq | 75.5 | 6.5 | 3.2 | 14.8 |
+| Textbooks | full eq | 76.6 | 6.5 | 3.2 | 13.7 |
 | Variations and grounds | full | 49.7 | 5.7 | 2.7 | 42.0 |
 | Variations and grounds | full eq | 63.9 | 5.3 | 1.7 | 29.1 |
-| all of tune | full | 52.4 | 7.5 | 3.2 | 37.0 |
-| all of tune | full eq | 66.6 | 6.6 | 3.2 | 23.6 |
+| all of tune | full | 52.4 | 7.5 | 3.2 | 36.9 |
+| all of tune | full eq | 67.1 | 6.5 | 3.3 | 23.1 |
 | agreement-tune | full | 60.4 | 7.3 | 2.5 | 29.7 |
-| agreement-tune | full eq | 74.2 | 6.3 | 2.5 | 17.0 |
+| agreement-tune | full eq | 74.7 | 6.2 | 2.6 | 16.5 |
 
 </details>
 
@@ -1350,7 +1350,7 @@ The spoiled frames by the `diagnose` error kind of the top reading, and the corr
 | spoiled: kind | % | corrected: kind | % |
 |---|---:|---|---:|
 | inversion | 0.47 | timing | 1.10 |
-| key: relative, sustained | 0.22 | inversion | 0.68 |
+| key: relative, sustained | 0.22 | inversion | 0.69 |
 | key: subdominant, sustained | 0.21 | quality: extra seventh | 0.68 |
 | root: third | 0.20 | key: relative, brief | 0.52 |
 | key: relative, brief | 0.19 | key: other, brief | 0.38 |
@@ -1360,7 +1360,7 @@ The spoiled frames by the `diagnose` error kind of the top reading, and the corr
 
 | spoiled: kind | % | corrected: kind | % |
 |---|---:|---|---:|
-| in the key: another chord | 0.73 | key: another key | 2.37 |
+| in the key: another chord | 0.73 | key: another key | 2.38 |
 | key: another key | 0.63 | in the key: another chord | 2.12 |
 | key: the next key, taken early | 0.56 | key: the previous key, kept late | 1.32 |
 | in the key: only the inversion | 0.52 | in the key: only the inversion | 0.88 |
@@ -1401,50 +1401,50 @@ The spoiled frames by the `diagnose` error kind of the top reading, and the corr
 
 Each figure is the percentage of the set's frames that the equivalence credits and full does not. A frame that several equivalences credit is given to the first in the order listed, and timing comes last, so it counts only frames that no other equivalence credits at the frame itself.
 
-| set | full | full eq | seventh | inversion | applied | tonicization | rootless | pedal | bass | detail | six-four | dominant | timing |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| WiR (test) | 61.5 | 71.1 | 2.7 | 0.8 | 2.2 | 0.4 | 0.1 | 0.5 | 0.3 | 0.5 | 0.2 | 0.0 | 1.9 |
-| ABC (test) | 50.4 | 65.6 | 1.8 | 3.1 | 2.4 | 0.6 | 0.4 | 2.1 | 1.4 | 0.8 | 0.2 | 0.3 | 2.0 |
-| MPS (test) | 65.4 | 76.7 | 2.9 | 2.0 | 1.2 | 0.1 | 0.5 | 0.3 | 1.3 | 0.7 | 0.1 | 0.2 | 2.1 |
-| WTC (test) | 51.5 | 64.4 | 3.6 | 0.6 | 2.3 | 0.1 | 0.3 | 0.4 | 1.6 | 0.1 | 0.0 | 0.7 | 3.3 |
-| HaydnSun (test) | 48.8 | 66.7 | 3.3 | 0.8 | 6.0 | 2.1 | 0.1 | 0.3 | 2.1 | 0.7 | 0.2 | 0.1 | 2.2 |
-| TAVERN (test) | 61.7 | 79.4 | 2.1 | 1.2 | 4.1 | 2.0 | 0.5 | 0.7 | 1.3 | 0.9 | 1.5 | 0.0 | 3.4 |
-| BPS (test) | 58.7 | 73.5 | 2.7 | 0.8 | 2.1 | 0.4 | 1.0 | 2.4 | 3.4 | 0.8 | 0.1 | 0.4 | 0.8 |
-| all of test | 57.0 | 71.1 | 2.5 | 1.7 | 2.5 | 0.6 | 0.5 | 1.5 | 1.8 | 0.7 | 0.3 | 0.3 | 1.9 |
-| WiR (tune) | 62.2 | 71.9 | 2.3 | 1.3 | 2.0 | 0.3 | 0.2 | 0.8 | 0.5 | 0.5 | 0.2 | 0.1 | 1.6 |
-| ABC (tune) | 53.9 | 70.1 | 1.9 | 3.8 | 2.2 | 0.4 | 0.8 | 2.0 | 1.6 | 0.7 | 0.1 | 0.1 | 2.5 |
-| MPS (tune) | 65.8 | 78.8 | 2.2 | 2.4 | 1.7 | 0.2 | 0.7 | 0.7 | 0.6 | 1.0 | 0.2 | 0.1 | 3.0 |
-| WTC (tune) | 47.6 | 65.7 | 5.4 | 0.8 | 4.8 | 0.1 | 1.1 | 0.9 | 1.2 | 0.2 | 0.1 | 0.4 | 3.1 |
-| HaydnSun (tune) | 48.5 | 64.5 | 1.4 | 1.1 | 5.8 | 1.6 | 0.4 | 1.2 | 1.4 | 1.1 | 0.2 | 0.1 | 1.9 |
-| TAVERN (tune) | 62.6 | 78.7 | 2.8 | 1.7 | 3.7 | 0.6 | 0.4 | 0.8 | 1.2 | 1.0 | 1.4 | 0.0 | 2.6 |
-| BPS (tune) | 56.0 | 68.9 | 2.5 | 1.1 | 2.3 | 0.3 | 0.6 | 1.2 | 2.5 | 0.5 | 0.1 | 0.2 | 1.7 |
-| Early choral (tune) | 65.2 | 75.9 | 2.5 | 2.1 | 2.2 | 0.5 | 0.2 | 0.2 | 0.2 | 0.3 | 0.1 | 0.0 | 2.5 |
-| Other keyboard (tune) | 59.0 | 74.1 | 5.6 | 0.0 | 3.8 | 0.1 | 0.5 | 1.5 | 1.3 | 0.0 | 1.1 | 0.0 | 1.2 |
-| OpenScore Lieder (tune) | 65.3 | 75.9 | 2.2 | 1.0 | 2.1 | 0.3 | 0.2 | 1.6 | 0.5 | 0.6 | 0.2 | 0.1 | 1.8 |
-| Textbooks (tune) | 69.1 | 82.0 | 1.5 | 0.3 | 9.2 | 0.0 | 0.0 | 0.4 | 0.0 | 0.0 | 0.0 | 0.0 | 1.4 |
-| Variations and grounds (tune) | 55.3 | 69.2 | 5.7 | 0.6 | 0.3 | 0.0 | 0.9 | 0.1 | 1.2 | 0.2 | 0.0 | 0.1 | 4.7 |
-| all of tune | 59.9 | 73.2 | 2.3 | 2.1 | 2.6 | 0.4 | 0.5 | 1.1 | 1.1 | 0.6 | 0.3 | 0.1 | 2.3 |
+| set | full | full eq | seventh | inversion | applied | tonicization | pivot | rootless | pedal | bass | detail | six-four | dominant | timing |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| WiR (test) | 61.5 | 71.9 | 2.7 | 0.8 | 2.2 | 0.4 | 0.9 | 0.1 | 0.5 | 0.3 | 0.5 | 0.2 | 0.0 | 1.9 |
+| ABC (test) | 50.4 | 65.6 | 1.8 | 3.1 | 2.4 | 0.6 | 0.1 | 0.4 | 2.1 | 1.4 | 0.8 | 0.2 | 0.3 | 2.0 |
+| MPS (test) | 65.4 | 77.1 | 2.9 | 2.0 | 1.2 | 0.1 | 0.4 | 0.5 | 0.3 | 1.3 | 0.7 | 0.1 | 0.2 | 2.1 |
+| WTC (test) | 51.5 | 64.7 | 3.6 | 0.6 | 2.3 | 0.1 | 0.3 | 0.3 | 0.4 | 1.6 | 0.1 | 0.0 | 0.7 | 3.3 |
+| HaydnSun (test) | 48.8 | 66.7 | 3.3 | 0.8 | 6.0 | 2.1 | 0.0 | 0.1 | 0.3 | 2.1 | 0.7 | 0.2 | 0.1 | 2.2 |
+| TAVERN (test) | 61.7 | 79.5 | 2.1 | 1.2 | 4.1 | 2.0 | 0.1 | 0.5 | 0.7 | 1.3 | 0.9 | 1.5 | 0.0 | 3.4 |
+| BPS (test) | 58.7 | 73.8 | 2.7 | 0.8 | 2.1 | 0.4 | 0.3 | 1.0 | 2.4 | 3.4 | 0.8 | 0.1 | 0.4 | 0.8 |
+| all of test | 57.0 | 71.4 | 2.5 | 1.7 | 2.5 | 0.6 | 0.3 | 0.5 | 1.5 | 1.8 | 0.7 | 0.3 | 0.3 | 1.9 |
+| WiR (tune) | 62.2 | 72.6 | 2.3 | 1.3 | 2.0 | 0.3 | 0.7 | 0.2 | 0.8 | 0.5 | 0.5 | 0.2 | 0.1 | 1.6 |
+| ABC (tune) | 53.9 | 70.3 | 1.9 | 3.8 | 2.2 | 0.4 | 0.2 | 0.8 | 2.0 | 1.6 | 0.7 | 0.1 | 0.1 | 2.5 |
+| MPS (tune) | 65.8 | 79.1 | 2.2 | 2.4 | 1.7 | 0.2 | 0.3 | 0.7 | 0.7 | 0.6 | 1.0 | 0.2 | 0.1 | 3.0 |
+| WTC (tune) | 47.6 | 65.8 | 5.4 | 0.8 | 4.8 | 0.1 | 0.1 | 1.1 | 0.9 | 1.2 | 0.2 | 0.1 | 0.4 | 3.1 |
+| HaydnSun (tune) | 48.5 | 64.5 | 1.4 | 1.1 | 5.8 | 1.6 | 0.0 | 0.4 | 1.2 | 1.4 | 1.1 | 0.2 | 0.1 | 1.9 |
+| TAVERN (tune) | 62.6 | 78.7 | 2.8 | 1.7 | 3.7 | 0.6 | 0.0 | 0.4 | 0.8 | 1.2 | 1.0 | 1.4 | 0.0 | 2.6 |
+| BPS (tune) | 56.0 | 69.3 | 2.5 | 1.1 | 2.3 | 0.3 | 0.3 | 0.6 | 1.2 | 2.5 | 0.5 | 0.1 | 0.2 | 1.7 |
+| Early choral (tune) | 65.2 | 77.0 | 2.5 | 2.1 | 2.2 | 0.5 | 1.0 | 0.2 | 0.2 | 0.2 | 0.3 | 0.1 | 0.0 | 2.5 |
+| Other keyboard (tune) | 59.0 | 74.1 | 5.6 | 0.0 | 3.8 | 0.1 | 0.0 | 0.5 | 1.5 | 1.3 | 0.0 | 1.1 | 0.0 | 1.2 |
+| OpenScore Lieder (tune) | 65.3 | 76.1 | 2.2 | 1.0 | 2.1 | 0.3 | 0.2 | 0.2 | 1.6 | 0.5 | 0.6 | 0.2 | 0.1 | 1.8 |
+| Textbooks (tune) | 69.1 | 83.1 | 1.5 | 0.3 | 9.2 | 0.0 | 1.1 | 0.0 | 0.4 | 0.0 | 0.0 | 0.0 | 0.0 | 1.4 |
+| Variations and grounds (tune) | 55.3 | 69.2 | 5.7 | 0.6 | 0.3 | 0.0 | 0.0 | 0.9 | 0.1 | 1.2 | 0.2 | 0.0 | 0.1 | 4.7 |
+| all of tune | 59.9 | 73.6 | 2.3 | 2.1 | 2.6 | 0.4 | 0.4 | 0.5 | 1.1 | 1.1 | 0.6 | 0.3 | 0.1 | 2.3 |
 
 </details>
 
 <details>
-<summary>How much of the analysts' disagreement bass practice, level of detail, the cadential six-four, the dominant and tonicization explain</summary>
+<summary>How much of the analysts' disagreement bass practice, level of detail, the cadential six-four, the dominant, tonicization and pivot placement explain</summary>
 
-Five of the equivalences record choices on which analysts differ in practice rather than in how they write a label. **Bass** (bass practice) counts a chord's inversion as right when one label takes the lowest chord tone sounding under the chord and the other the chord tone struck at its start. **Detail** (level of detail) counts a brief chord between two statements of another chord as right whether it is labelled or left inside the chord it embellishes. **Six-four** (the cadential six-four) counts I64 and V as the same where a tonic six-four over the dominant in the bass resolves to V over the same bass. **Dominant** counts V or V7 and a leading-tone chord of the same key as the same where one analysis labels them in succession, two spellings of one dominant. **Tonicization** counts a chord that one reading writes relative to a key it briefly tonicizes, such as V/V or the V it resolves to in C, as the same as that chord read in the tonicized key as a short modulation, such as V or I in G, unless the modulation is confirmed by a cadence in the new key with more music in that key after it. All five apply between two analysts as well, so they raise the target too. The table shows, on pieces with two analyses, the frames where the analysts differ under every other equivalence, and the share of those that each of the five explains, a frame going to the first that explains it.
+Six of the equivalences record choices on which analysts differ in practice rather than in how they write a label. **Bass** (bass practice) counts a chord's inversion as right when one label takes the lowest chord tone sounding under the chord and the other the chord tone struck at its start. **Detail** (level of detail) counts a brief chord between two statements of another chord as right whether it is labelled or left inside the chord it embellishes. **Six-four** (the cadential six-four) counts I64 and V as the same where a tonic six-four over the dominant in the bass resolves to V over the same bass. **Dominant** counts V or V7 and a leading-tone chord of the same key as the same where one analysis labels them in succession, two spellings of one dominant. **Tonicization** counts a chord that one reading writes relative to a key it briefly tonicizes, such as V/V or the V it resolves to in C, as the same as that chord read in the tonicized key as a short modulation, such as V or I in G, unless the modulation is confirmed by a cadence in the new key with more music in that key after it. **Pivot** counts a chord common to two keys as right in either key where both readings make the same change between them and write it at different common chords. All six apply between two analysts as well, so they raise the target too. The table shows, on pieces with two analyses, the frames where the analysts differ under every other equivalence, and the share of those that each of the six explains, a frame going to the first that explains it.
 
-| set | frames where the analysts differ | bass | detail | six-four | dominant | tonicization |
-|---|---:|---:|---:|---:|---:|---:|
-| `anet-test` | 3977 | 6.3 | 0.3 | 0.8 | 0.3 | 0.6 |
-| `anet-test-wir` | 48 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| `anet-test-mps` | 3524 | 2.3 | 0.3 | 0.7 | 0.3 | 0.7 |
-| `anet-test-tavern` | 405 | 41.5 | 0.0 | 2.0 | 0.0 | 0.0 |
-| `agreement` | 19671 | 3.4 | 0.8 | 0.8 | 0.6 | 2.2 |
-| `tune` | 26176 | 6.6 | 1.1 | 0.8 | 0.5 | 1.6 |
-| `tune-wir` | 140 | 0.0 | 0.0 | 11.4 | 0.0 | 0.0 |
-| `tune-mps` | 15251 | 3.8 | 0.9 | 0.7 | 0.7 | 2.7 |
-| `tune-tavern` | 10077 | 11.2 | 1.6 | 0.6 | 0.2 | 0.0 |
-| `tune-early_choral` | 708 | 2.3 | 0.0 | 2.8 | 0.0 | 0.0 |
-| `agreement-tune` | 16099 | 3.7 | 0.8 | 0.9 | 0.7 | 2.5 |
+| set | frames where the analysts differ | bass | detail | six-four | dominant | tonicization | pivot |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `anet-test` | 3977 | 6.3 | 0.3 | 0.8 | 0.3 | 0.6 | 2.0 |
+| `anet-test-wir` | 48 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| `anet-test-mps` | 3524 | 2.3 | 0.3 | 0.7 | 0.3 | 0.7 | 2.3 |
+| `anet-test-tavern` | 405 | 41.5 | 0.0 | 2.0 | 0.0 | 0.0 | 0.0 |
+| `agreement` | 19671 | 3.4 | 0.8 | 0.8 | 0.6 | 2.2 | 2.0 |
+| `tune` | 26176 | 6.6 | 1.1 | 0.8 | 0.5 | 1.6 | 1.2 |
+| `tune-wir` | 140 | 0.0 | 0.0 | 11.4 | 0.0 | 0.0 | 8.6 |
+| `tune-mps` | 15251 | 3.8 | 0.9 | 0.7 | 0.7 | 2.7 | 1.6 |
+| `tune-tavern` | 10077 | 11.2 | 1.6 | 0.6 | 0.2 | 0.0 | 0.0 |
+| `tune-early_choral` | 708 | 2.3 | 0.0 | 2.8 | 0.0 | 0.0 | 8.5 |
+| `agreement-tune` | 16099 | 3.7 | 0.8 | 0.9 | 0.7 | 2.5 | 2.0 |
 
 </details>
 
@@ -1490,7 +1490,7 @@ Changes per bar in each corpus of `tune`, as defined under **The engine as a lis
 | OpenScore Lieder | 2770 | 0.10 | 0.20 | 0.07 | 0.07 | 1.53 | 1.59 | 1.50 |
 | Textbooks | 580 | 0.61 | 0.56 | 0.45 | 0.22 | 2.15 | 1.94 | 1.93 |
 | Variations and grounds | 257 | 0.05 | 0.10 | 0.01 | 0.02 | 2.02 | 2.25 | 1.65 |
-| all of tune | 54028 | 0.10 | 0.22 | 0.09 | 0.09 | 1.79 | 1.81 | 1.64 |
+| all of tune | 54028 | 0.10 | 0.21 | 0.09 | 0.09 | 1.79 | 1.81 | 1.64 |
 
 </details>
 
@@ -1504,11 +1504,11 @@ The CPU seconds that the search took, summed over a set's pieces, with each part
 
 | set | pieces | search | chord layer | key layer | shared |
 |---|---:|---:|---:|---:|---:|
-| all of test | 60 | 20.9 | 4.1 (19.6%) | 15.9 (76.0%) | 0.9 (4.4%) |
-| all of tune | 975 | 140.8 | 27.6 (19.6%) | 107.1 (76.1%) | 6.1 (4.3%) |
-| agreement | 150 | 24.6 | 4.6 (18.7%) | 18.9 (76.8%) | 1.1 (4.4%) |
-| agreement-tune | 139 | 21.1 | 4.0 (18.7%) | 16.2 (76.8%) | 0.9 (4.5%) |
-| all | 1035 | 161.8 | 31.7 (19.6%) | 123.1 (76.1%) | 7.0 (4.3%) |
+| all of test | 60 | 53.1 | 10.6 (20.0%) | 40.1 (75.5%) | 2.4 (4.4%) |
+| all of tune | 975 | 426.7 | 83.9 (19.7%) | 324.3 (76.0%) | 18.6 (4.4%) |
+| agreement | 150 | 75.4 | 13.8 (18.2%) | 58.2 (77.2%) | 3.4 (4.6%) |
+| agreement-tune | 139 | 67.4 | 12.6 (18.6%) | 51.8 (76.9%) | 3.0 (4.5%) |
+| all | 1035 | 479.8 | 94.5 (19.7%) | 364.4 (75.9%) | 21.0 (4.4%) |
 
 </details>
 
@@ -1523,12 +1523,12 @@ After each slice the beam keeps at most the number of chord hypotheses given und
 
 | set | limit | full | full eq | key | chord | key offered | chord offered | full offered | chord hypotheses | search |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all of test | 40 | 57.0 | 71.1 | 83.6 | 67.9 | 73.5 (2.06) | 37.0 (3.05) | 32.0 (2.96) | 69.6 | 20.9 |
-| all of test | none | 57.0 | 71.2 | 83.3 | 67.9 | 75.2 (2.02) | 37.0 (3.20) | 32.0 (3.02) | 83.7 | 21.6 |
-| all of tune | 40 | 59.9 | 73.2 | 83.3 | 71.6 | 72.6 (2.03) | 33.7 (3.00) | 26.6 (2.89) | 68.9 | 140.8 |
-| all of tune | none | 59.8 | 73.2 | 83.2 | 71.6 | 73.4 (1.98) | 34.3 (3.15) | 26.7 (2.94) | 82.2 | 144.6 |
-| agreement-tune | 40 | 67.8 | 80.4 | 90.2 | 74.7 | 72.7 (2.11) | 32.7 (3.00) | 28.0 (2.91) | 69.7 | 21.1 |
-| agreement-tune | none | 67.6 | 80.3 | 90.0 | 74.7 | 73.5 (2.08) | 33.1 (3.14) | 27.9 (2.95) | 83.3 | 21.6 |
+| all of test | 40 | 57.0 | 71.4 | 83.6 | 67.9 | 73.5 (2.06) | 37.0 (3.05) | 32.0 (2.96) | 69.6 | 53.1 |
+| all of test | none | 57.0 | 71.5 | 83.3 | 67.9 | 75.2 (2.02) | 37.0 (3.20) | 32.0 (3.02) | 83.7 | 29.5 |
+| all of tune | 40 | 59.9 | 73.6 | 83.3 | 71.6 | 72.6 (2.03) | 33.7 (3.00) | 26.6 (2.89) | 68.9 | 426.7 |
+| all of tune | none | 59.8 | 73.6 | 83.2 | 71.6 | 73.4 (1.98) | 34.3 (3.15) | 26.7 (2.94) | 82.2 | 193.0 |
+| agreement-tune | 40 | 67.8 | 80.9 | 90.2 | 74.7 | 72.7 (2.11) | 32.7 (3.00) | 28.0 (2.91) | 69.7 | 67.4 |
+| agreement-tune | none | 67.6 | 80.7 | 90.0 | 74.7 | 73.5 (2.08) | 33.1 (3.14) | 27.9 (2.95) | 83.3 | 29.6 |
 
 </details>
 
@@ -1652,10 +1652,10 @@ The longest spans of each of the largest error kinds and disagreement classes. F
 
 The search settings are explained in [docs/search.md](docs/search.md#settings).
 
-- **Engine:** commit `1851213`, with weights from the defaults
-- **Generated:** 2026-12-08 15:57 UTC
-- **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2.5, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5, full eq level-of-detail limit in quarter notes 1
-- **Runtime:** 30.0 s in all on 18 threads: 10.4 s for the benchmark, 9.3 s for the diagnosis and 10.1 s for the evaluations set beside the benchmark
+- **Engine:** commit `3defffd`, with weights from the defaults
+- **Generated:** 2026-12-08 16:24 UTC
+- **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2.5, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5, full eq level-of-detail limit in quarter notes 1, full eq pivot limit in quarter notes 8
+- **Runtime:** 63.6 s in all on 18 threads: 29.9 s for the benchmark, 19.8 s for the diagnosis and 13.4 s for the evaluations set beside the benchmark
 - **Pieces:** 1035 evaluated; left out because they could not be loaded: `piano-sonatas-mozart-wolfgang-amadeus-k311-2` (no main analysis)
 
 ## What this document leaves out
