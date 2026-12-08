@@ -25,7 +25,11 @@ pub fn segments_of(
     slices: &[Slice],
     hypothesis: KeyHypothesisId,
 ) -> Vec<SegmentReading> {
-    let layers = &analysis.layers;
+    segments_in(&analysis.layers, slices, hypothesis)
+}
+
+/// Returns the segments of the hypothesis of `layers` ending at `hypothesis`, in chronological order.
+pub fn segments_in(layers: &Layers, slices: &[Slice], hypothesis: KeyHypothesisId) -> Vec<SegmentReading> {
     let mut segments: Vec<SegmentReading> =
         layers.key.path_back(hypothesis).map(|last| segment_reading(layers, slices, last)).collect();
     segments.reverse();

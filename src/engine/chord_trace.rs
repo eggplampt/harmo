@@ -57,6 +57,14 @@ impl<'a> ChordTrace<'a> {
         })
     }
 
+    /// Returns a slice hook's unweighted evidence at each slice of the segment, or `None` for another hook.
+    pub fn raw_by_slice(&self, hook: ChordHook, params: &[f64]) -> Option<Vec<f32>> {
+        let ChordHook::Slice(f) = hook else { return None };
+        let (first, end) = self.span;
+        let context = |i: usize| ChordSliceContext::at(self.slices, i, self.segment.chord, i == first);
+        Some((first..end).map(|i| f(&context(i), params)).collect())
+    }
+
     fn slice_sum(&self, f: ChordSliceFn, params: &[f64]) -> f32 {
         let (first, end) = self.span;
         let context = |i: usize| ChordSliceContext::at(self.slices, i, self.segment.chord, i == first);
