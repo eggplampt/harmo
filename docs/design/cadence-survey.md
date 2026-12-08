@@ -305,6 +305,99 @@ Bold marks a change whose interval excludes zero. Every harmonic figure is uncha
 
 **Status.** Rejected in all forms. Two leads remain. In the chorales, a dominant with a passing seventh that ends under a fermata could be heard as a half cadence, since the fermata supplies the grouping; it would need to keep the phrase endings at the time from falling. The larger group of missed labels, 28 dominants whose seventh enters only after two quarter notes, is the case that `cadence.restated_beginning` and `cadence.standing_on_dominant` already approach through grouping: a half cadence on such a dominant could be heard by revision when a standing on the dominant or a restated beginning follows it.
 
+## Late arrivals and fermatas inside a cadenza
+
+Round 29 measured proposals 6 and 8 on the branch `r29-late-arrivals`, as two parts judged separately: tonics that arrive after the beat, which `cadence.arrival_meter` rejects, and fermatas inside a cadenza, which the phrase reader takes as phrase endings. Every form leaves the harmonic figures unchanged. The runs, probes and screenshots are in `runs/round29/late-arrivals/`, measured against `runs/round29/base.json`.
+
+### What the sources say
+
+- **Meter is a tendency, not a condition.** Caplin (2024, p. 130) finds that most classical cadences fall on a strong beat but that a cadence "may occur on a weak beat", the feminine cadence. Temperley (2001, p. 335) notes that in perfect cadences the V usually begins on a weaker beat than the I, "though not a necessary one".
+- **Compound meter.** Caplin (2024, p. 130): a 4/4 bar is often heard as two bars of 2/4, so a cadence on its third beat is on a strong beat, and "a similar situation holds for 6/8 meter as a compounding of two 3/8 meters, thus allowing a cadential placement on the fourth eighth-note of a 6/8 bar". The detector already counts the middle of a 4/4 bar as strong, but not the middle of a 6/8 bar.
+- **A dominant held over the bar line.** Caplin (2024, p. 132): where the penultimate dominant is syncopated over the bar line and the tonic arrives on the second beat, or where the bass reaches the tonic on the downbeat under suspensions, "the sense of cadential arrival occurs on the downbeat of the bar". Where the downbeat holds a dominant that the pre-dominant led to in the bar before, the cadence is genuinely weak.
+- **A fermata.** Caplin (2024, p. 191) says a fermata over a dominant arrival "pulls it out of the ongoing stream of pulses that underly the meter", and makes the listener hear it as a genuine end. Schultz et al. (2018, p. 69) take a chorale's phrases to end at its fermatas.
+- **The cadenza.** Caplin (2024, p. 164): the cadential six-four "announces the pianist's cadenza" and "links up, as notated, with the penultimate dominant of the PAC closing the cadenza". A fermata over that six-four, or inside the cadenza, comes before the cadence and ends nothing. On pp. 191–193 a fermata over a dominant seventh still marks a dominant arrival as an end, so a fermata over a dissonant chord is not in itself a sign of a cadenza.
+
+### What was at stake
+
+`probe-cadences --set tune` on the base, top reading. `cadence.arrival_meter` rejects these labels:
+- **MPS:** 9 PACs, 2 IACs, 2 DCs and 18 HCs. Two of the PACs (K. 332/iii, mm. 13 and 160 in harmo's count) arrive on the second dotted quarter of a 6/8 bar; four (K. 330/ii) arrive on an eighth-note subdivision after a dominant on the beat.
+- **BPS:** 2 IACs and 1 EC.
+- **TAVERN:** 16 phrase endings.
+- **Chorales:** 163 phrase endings, nearly all a root-position tonic on the second or fourth beat after its dominant on the first or third.
+
+The error kind for part (a) is a labeled cadence that the probe shows rejected by `cadence.arrival_meter`. For part (b), the lone probe now lists every fermata, the chord under it and whether a phrase label lies there. On `tune`, in the top reading:
+- **Piano music** has few fermatas: MPS 10 (5 at a labeled ending), BPS 19 in pieces with phrase labels (3 labeled), TAVERN 73 (27 labeled).
+- **Over a six-four or a diminished seventh,** the reader ends a phrase at 17 unlabeled fermatas (BPS 8, MPS 2, TAVERN 6, chorales 1) and 6 labeled ones (MPS 1, TAVERN 1, chorales 4). S30 (K. 333/iii, m. 198, harmo's count) is one of the MPS pair, over viio7/V inside the written-out cadenza; S30's neighbor at m. 170, a fermata over the cadenza's six-four, carries a phrase label.
+- **A cadence beside the fermata does not tell the two apart.** In the piano corpora most labeled fermatas have no detected cadence within a quarter note (MPS 4 of 5, TAVERN 19 of 27), and in the chorales 795 of the 1,701 labeled fermatas have none. A fermata weight that depends on an accompanying cadence would lose more labeled endings than false ones, so it was not measured.
+
+### The forms
+
+Fixed before benching, at most three per part, each measured alone against the base:
+- **held** (part a): a tonic on a weaker beat than its dominant is allowed when the dominant's bass was reached before the last strong beat ahead of the tonic and the dominant sounds on that beat (Caplin, p. 132).
+- **compound** (part a): the middle of a bar whose half is a dotted value, as in 6/8, counts as a strong beat, for every cadence type; the bar's length is read from the bar before, which the listener has heard (Caplin, p. 130).
+- **fermata** (part a): a tonic or submediant on a weaker beat than its dominant is allowed when a fermata ends within two quarter notes of its arrival (Caplin, p. 191).
+- **cadenza** (part b): `phrase.fermata` weighs nothing where the sonority under the fermata is a triad in second inversion (Caplin, p. 164).
+- **cadenza + dim7** (part b): the same, and also over a diminished seventh chord.
+
+### Results
+
+Changes in F1 on `tune`, final reading ("top") and reading at the time ("now"), with 95% intervals; bold marks an interval entirely below zero.
+
+| Corpus | Figure | held | compound | fermata |
+| --- | --- | --- | --- | --- |
+| MPS | PAC, top | −0.08 [−0.27, +0.00] | +0.38 [+0.00, +1.03] | +0.00 |
+| MPS | any type, top | **−0.34 [−0.70, −0.07]** | +0.12 [−0.14, +0.61] | +0.00 |
+| MPS | any type, now | **−0.23 [−0.51, −0.03]** | +0.19 [−0.14, +0.85] | +0.00 |
+| MPS | phrase endings, top / now | −0.45 [−1.43, +0.09] / −0.01 | +0.09 / +0.14 | +0.00 / +0.00 |
+| BPS | any type, top / now | +0.09 / +0.12 | +0.00 / +0.00 | +0.00 / +0.00 |
+| BPS | phrase endings, top / now | +0.26 / +0.18 | +0.00 / +0.00 | +0.00 / +0.00 |
+| TAVERN | any type, top | **−0.48 [−1.07, −0.07]** | −0.52 [−1.60, +0.00] | −0.03 [−0.09, +0.00] |
+| TAVERN | any type, now | **−0.37 [−0.73, −0.08]** | −0.26 [−0.93, +0.07] | −0.03 [−0.08, +0.00] |
+| TAVERN | phrase endings, top | **−0.68 [−1.27, −0.20]** | −0.45 [−1.74, +0.22] | +0.00 |
+| TAVERN | phrase endings, now | **−0.62 [−1.07, −0.20]** | −0.16 [−0.58, +0.06] | +0.00 |
+| Chorales | any type, top | +1.04 [+0.66, +1.47] | +0.00 | +1.72 [+1.22, +2.27] |
+| Chorales | any type, now | +0.92 [+0.58, +1.30] | +0.00 | +1.63 [+1.16, +2.16] |
+| Chorales | phrase endings, top / now | +0.00 / −0.02 [−0.07, +0.00] | +0.00 / +0.00 | +0.02 [−0.06, +0.14] / +0.23 [+0.08, +0.42] |
+| Chorales | phrase endings, fermatas not weighed, top / now | +0.48 / +0.37 | +0.00 / +0.00 | +1.70 [+1.19, +2.22] / +1.46 [+1.03, +1.95] |
+
+| Corpus | Figure | cadenza | cadenza + dim7 |
+| --- | --- | --- | --- |
+| MPS | phrase endings, top / now | −0.04 [−0.14, +0.00] / −0.07 [−0.24, +0.00] | the same |
+| BPS | phrase endings, top / now | +0.48 [+0.00, +1.37] / +0.29 [+0.00, +0.87] | the same |
+| TAVERN | phrase endings, top / now | +0.02 [+0.00, +0.07] / +0.06 [+0.00, +0.13] | +0.14 [+0.00, +0.40] / +0.11 [+0.02, +0.21] |
+| Chorales | phrase endings, top | −0.10 [−0.26, +0.02] | −0.14 [−0.32, +0.01] |
+| Chorales | phrase endings, now | **−0.09 [−0.19, −0.02]** | **−0.14 [−0.28, −0.05]** |
+
+Cadences of any type do not change under the cadenza forms.
+
+**held is rejected.** It fails the check that no corpus is harmed: cadences of any type fall in MPS and TAVERN, and TAVERN's phrase endings fall, each with an interval entirely below zero. The probe shows why. It gains 28 labels (25 chorale PACs, 1 BPS EC, 1 TAVERN ending, 1 chorale IAC) and loses 3, but adds 14 false authentic and deceptive cadences in MPS (5 false half cadences become 7 IACs, 5 DCs and 1 PAC) and 17 in TAVERN. In piano music a dominant restruck or held over the bar is as often an expanded dominant, followed by a weak-beat tonic that begins the next idea, as a delayed cadence. Caplin's criterion asks what the composer implied (p. 132), which the bass alone does not show.
+
+**compound is rejected.** It gains the two 6/8 PACs of K. 332/iii, S13 among them, but MPS PAC changes by +0.38 [+0.00, +1.03], an interval that does not exclude zero, so it fails the accuracy check. The music it targets is rare in `tune`.
+
+**fermata passes the cadence checks.**
+- **Accuracy:** the chorales' cadences of any type, whose labels are the phrase endings at fermatas, rise from 62.4 to 64.1 F1 in the final reading (+1.72 [+1.22, +2.27]) and from 61.9 to 63.5 at the time (+1.63 [+1.16, +2.16]).
+- **No corpus harmed:** no figure falls with an interval entirely below zero. TAVERN's cadences of any type change by −0.03 [−0.09, +0.00], from one false PAC (K. 25, m. 56 in harmo's count) two quarter notes from a labeled phrase ending.
+- **Mechanism:** the probe gains 47 chorale labels and loses none; 45 of the 47 were rejected by `cadence.arrival_meter`, and the other two become IACs. False detections in the chorales change by +3 (6 more PACs and 1 more IAC, 2 fewer HCs and 2 fewer DCs), and in TAVERN by +1.
+
+Of the 163 chorale labels the rule rejected, the fermata form recovers 47. Of the rest, 83 are tonics after a dominant on a stronger beat with no fermata ending within two quarter notes: 78 are the last chord of a piece, whose fermata ends with the music, so no later moment shows it ending. Another 22 are half cadences on a weak beat, which the form, written for authentic and deceptive arrivals, leaves to `cadence.half_arrival`'s own meter.
+
+**cadenza and cadenza + dim7 are rejected.** Both fail the check that no corpus is harmed: the chorales' phrase endings at the time fall with intervals entirely below zero, from the four labeled chorale fermatas over a six-four or diminished seventh. Neither improves its targeted figure, the phrase endings of the piano corpora, with an interval that excludes zero: BPS's +0.48 [+0.00, +1.37] is the largest.
+
+### The viewer
+
+Screenshots before the change are in `runs/round29/late-arrivals/before/` (places in `places.json`); those with the fermata form are in `runs/round29/late-arrivals/after/`.
+- **L01 (K. 332/i, m. 148 in the score):** the dominant is restruck as repeated chords through m. 147 into the downbeat of m. 148, and the tonic arrives on beat 2, as in S22. Caplin's syncopated dominant fits, but so does the expanded dominant of a closing section, and the held form could not tell them apart.
+- **L02 (K. 332/iii, m. 161 in harmo's count):** V7 on the downbeat of a 6/8 bar, the tonic on its second dotted quarter. The compound form hears this PAC.
+- **L04 (chorale 297, m. 2):** the soprano's fermata falls on beat 4 over the tonic after V7 on beat 3; the expert marks a phrase ending. With the fermata form the PAC passes `cadence.arrival_meter`, though `cadence.goal_of_passage` still leaves out a cadence in the first two bars.
+- **L05 (chorale 145, m. 10, S48):** i64, V7 and a major tonic on the last beat of the piece. The final chord's fermata ends with the music, so the fermata form does not reach it, and it stays rejected.
+- **L11 (chorale 2, the first phrase's end):** IV6, ii65, I64, V7 and I under the fermata, the tonic on a weaker beat than V7 in harmo's meter, which counts the bar as incomplete. With the fermata form the PAC is heard, matches the expert's phrase ending, and its trace names the fermata under `cadence.arrival_meter`.
+- **L07 and L08 (K. 333/iii):** the fermata over the cadenza's six-four (m. 170 in harmo's count) carries DCML's phrase label, while the fermatas over viio7/V inside the cadenza (mm. 197–198) do not. The labels themselves treat the two alike, which leaves a rule based on the chord under a fermata little to gain.
+- **L09 and L10 (Op. 2 No. 3/i, m. 232; Op. 31 No. 2/i, m. 97):** the reader ends a phrase at a fermata over I64 before a cadenza; the expert's ending follows at the IAC after it. These are the places the cadenza form corrects.
+
+**Causality.** The fermata form reads the fermata as `cadence.prolonged_tonic`'s fermata exemption does: it must end within two quarter notes of the arrival, the look-ahead that every judgment of an arrival already has. The prefix-invariance test passes on `tune`.
+
+**Status.** The fermata form is recommended for merging in round 29. held, compound, cadenza and cadenza + dim7 are rejected.
+
 ## Reproducing the survey
 
 ```

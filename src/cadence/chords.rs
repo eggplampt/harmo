@@ -1,14 +1,11 @@
 //! What the cadence rules ask of single chords: whether a segment is a dominant, a tonic, a cadential
-//! six-four, and where it falls in the meter.
+//! six-four, and what the melody does over it.
 
 use crate::engine::model::KeySegment;
 use crate::pitch::Tpc;
 use crate::score::slicing::Slice;
 use crate::theory::chord::Quality;
 use crate::theory::key::{Degree, Key};
-
-/// The weakest metric level that counts as a strong beat: a downbeat, or the middle of a bar in duple meter.
-pub(super) const STRONG_BEAT: u8 = 3;
 
 /// Returns the key of which the segment is a cadential dominant: a root-position major triad or
 /// dominant seventh chord on the key's fifth degree, not heard as an applied chord.
@@ -36,21 +33,6 @@ pub(super) fn is_cadential_six_four(segment: &KeySegment, key: Key) -> bool {
         && chord.root == key.tonic
         && matches!(chord.quality, Quality::Major | Quality::Minor)
         && segment.heard.bass_tpc() == dominant(key)
-}
-
-/// Returns whether `last` begins on a strong beat, or on a stronger beat than `before`.
-pub(super) fn is_strong_arrival(slices: &[Slice], last: &KeySegment, before: &KeySegment) -> bool {
-    level(slices, last) >= STRONG_BEAT || level(slices, last) > level(slices, before)
-}
-
-/// Returns whether an authentic or deceptive arrival begins on a strong beat, or on a beat at least as
-/// strong as its dominant's.
-pub(super) fn is_authentic_meter(slices: &[Slice], arrival: &KeySegment, dominant: &KeySegment) -> bool {
-    level(slices, arrival) >= STRONG_BEAT || level(slices, arrival) >= level(slices, dominant)
-}
-
-pub(super) fn level(slices: &[Slice], segment: &KeySegment) -> u8 {
-    slices[segment.heard.start as usize].metric_level
 }
 
 /// How far past an arrival, in quarter notes, the listener hears what it brings: the melody's resolution onto

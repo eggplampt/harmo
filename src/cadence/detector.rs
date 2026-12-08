@@ -1,11 +1,10 @@
 //! Judges whether a key segment that opens completes a cadence, by the rules in `rules`.
 
 use super::CadenceKind;
-use super::chords::{
-    cadential_dominant_key, is_authentic_meter, is_cadential_six_four, is_perfect, is_root_triad, submediant,
-};
+use super::chords::{cadential_dominant_key, is_cadential_six_four, is_perfect, is_root_triad, submediant};
 use super::half::{closing_dominant, half};
 use super::judgment::{Judgment, Role};
+use super::meter::authentic_meter;
 use super::reader::Arrival;
 use super::restatement::{begins_restatement, ends_under_fermata};
 use super::rules::{
@@ -80,7 +79,7 @@ fn authentic_or_deceptive(
             format!("{} before the dominant: the dominant prolongs it", describe(tonic)),
         );
     }
-    if !is_authentic_meter(moment.slices, arrival, dominant) {
+    if authentic_meter(moment.slices, arrival, dominant).is_none() {
         return reject(ARRIVAL_METER.id, "the arrival begins on a weaker beat than the dominant".into());
     }
     if arrival.function.key != key || arrival.function.tonicized.is_some() {
