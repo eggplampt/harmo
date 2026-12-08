@@ -8,8 +8,8 @@ use crate::bench::peer_agreement::{PEER_MEASURES, PeerRates, PeerSummary};
 use crate::bench::report::SetRecord;
 
 /// The sets shown, the first with its departures by kind in full view.
-const SETS: [&str; 6] =
-    ["agreement", "agreement-tune", "tune-early_choral", "tune-mps", "tune-tavern", "anet-test"];
+const SETS: [&str; 7] =
+    ["agreement", "agreement-tune", "tune", "tune-early_choral", "tune-mps", "tune-tavern", "anet-test"];
 
 const INTRODUCTION: &str = "The figures above ask whether the engine gives the experts' reading. These ask whether it reads as one of them would. Two experts who analyse the same piece agree with each other at some rate, and that rate is what a further analyst of the same standing would be expected to reach with either of them, without assuming that one ideal analysis exists. The engine's top reading is therefore compared with each expert in turn, and its rate set beside theirs. Every figure counts labels that full eq treats as the same as matching, and is a percentage of the frames that both experts label. [The engine as a third analyst](docs/measures.md#the-engine-as-a-third-analyst) defines the figures, and [docs/design/defensible-readings.md](docs/design/defensible-readings.md) records what they can and cannot say about whether a reading is defensible.
 
@@ -17,13 +17,14 @@ const INTRODUCTION: &str = "The figures above ask whether the engine gives the e
 - **Either** is how often the top reading is one that an expert gives for the piece. It is the share of the music where the reading is known to be acceptable, since an expert wrote it.
 ";
 
-const CHECK_INTRODUCTION: &str = "The target for the frames where two experts agree assumes that each analyst matches one ideal analysis independently of the others, and that two analysts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates.
+const CHECK_INTRODUCTION: &str = "The target for the frames where two experts agree, the rate at which another expert would give their common reading, assumes that each analyst matches one ideal analysis independently of the others, and that two analysts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates.
 ";
 
 const DEPARTURES_INTRODUCTION: &str = "A **departure** is a frame where one reading differs from an expert's label beyond what full eq allows. Each departure is sorted by its kind as the errors are under [Where the errors are](#where-the-errors-are): by the key first, then the root, whether the chord is applied, the quality and the inversion. The kinds are named for what the departing reading does. Each frame is compared with each of its two experts, so the rates are percentages of twice the frames.
 
 - **Engine** and **experts** give how often the top reading departs from an expert in that way, and how often one expert departs from the other.
 - **Ratio** is the first divided by the second. Near 1, the engine departs in that way about as often as experts do from each other.
+- **95%** is an interval for the ratio, from resampling the set's pieces 1000 times. Where it reaches down to 1 or below, the figures cannot show that the engine departs in that way more often than experts do, and [Keeping a change](docs/measures.md#keeping-a-change) then asks a change aimed at that kind to gain against the second expert as well as the main one. The kinds on `tune` decide that check, since changes are judged on `tune`.
 - **Shared** is the percentage of the engine's departures of that kind on which it matches the piece's other expert, so that an expert is known to read the music as the engine does.
 ";
 
@@ -89,7 +90,7 @@ fn check_table(shown: &[(&SetRecord, &PeerSummary)]) -> String {
 }
 
 fn departures_table(peer: &PeerSummary) -> String {
-    let header = ["kind", "engine", "experts", "ratio", "shared"];
+    let header = ["kind", "engine", "experts", "ratio", "95%", "shared"];
     let mut kinds: Vec<_> = peer.departures.iter().filter(|d| d.engine > 0.0 || d.analysts > 0.0).collect();
     kinds.sort_by(|a, b| b.engine.total_cmp(&a.engine));
     let ratio = |engine: f64, analysts: f64| {
@@ -104,6 +105,7 @@ fn departures_table(peer: &PeerSummary) -> String {
                 format!("{:.2}", 100.0 * d.engine),
                 format!("{:.2}", 100.0 * d.analysts),
                 ratio(d.engine, d.analysts),
+                d.ratio_interval.map_or(String::new(), interval),
                 shared(d.engine_shared, d.engine),
             ]
         })
@@ -114,9 +116,15 @@ fn departures_table(peer: &PeerSummary) -> String {
         format!("{:.2}", 100.0 * engine),
         format!("{:.2}", 100.0 * analysts),
         ratio(engine, analysts),
+        String::new(),
         percent(peer.shared_share()),
     ]);
     table(&header, &rows)
+}
+
+fn interval([low, high]: [Option<f64>; 2]) -> String {
+    let bound = |v: Option<f64>| v.map_or("∞".to_string(), |v| format!("{v:.1}"));
+    format!("{} to {}", bound(low), bound(high))
 }
 
 fn departures_summary(peer: &PeerSummary) -> String {

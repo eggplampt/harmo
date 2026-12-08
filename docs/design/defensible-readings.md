@@ -58,7 +58,7 @@ The engine's own score gap, which marks a span as open to interpretation, was no
 
 The remaining evidence is a judge. `harmo review` writes a blind sheet ([measures.md](../measures.md#blind-review)): the engine's readings where it departs from the experts, mixed with experts' own readings, which a sound judge accepts, and with labels moved from another bar, which a sound judge rejects.
 
-No teacher was available, so the sheets were first read by language-model judges told to judge as a teacher of harmony would. That tests the method and gives a first figure. It does not stand in for a teacher, and the figures below are not in RESULTS.md because no command can reproduce a judge. Two sheets were written with seed 1 from `tune`: one from the pieces with two analyses, and one from five corpora with one analysis each (the Beethoven quartets and sonatas, Haydn's quartets, the lieder and the Well-Tempered Clavier).
+No teacher was available, so the sheets were first read by language-model judges told to judge as a teacher of harmony would. That tests the method and gives a first figure. It is not a teacher's judgment, and the figures below are not in RESULTS.md because no command can reproduce a judge. Two sheets were written with seed 1 from `tune`: one from the pieces with two analyses, and one from five corpora with one analysis each (the Beethoven quartets and sonatas, Haydn's quartets, the lieder and the Well-Tempered Clavier).
 
 | readings accepted | two analyses, one judge | one analysis, first judge | one analysis, second judge |
 |---|---:|---:|---:|
@@ -77,9 +77,19 @@ The judges being language models of one family is the main weakness. The sheet a
 
 ## What follows
 
-- **Report, alongside accuracy, the gap to the experts' own agreement and the kinds of departure against theirs.** They are now in `bench` and RESULTS.md, for reports only.
+- **Report, alongside accuracy, the gap to the experts' own agreement and the kinds of departure against theirs.** They are in `bench` and RESULTS.md. The gap now also stands beside the target in the expert agreement tables.
 - **Blind review is the measure of defensibility,** and the only one that reaches pieces with one analysis. It needs a judge and gives a rate for a sample, so it suits the end of a round, not each change.
-- **No check in [Keeping a change](../measures.md#keeping-a-change) was altered.** Three changes to how a change is judged would follow from the evidence, and are proposals:
-  1. Keep the square-root target, and describe it as the rate of giving the common reading, a floor that the measured unevenness raises by under half a point. The gap to the experts' own agreement says the same thing without the assumption of one ideal analysis and could be reported in its place.
-  2. Before keeping a change that is aimed at one kind of difference from the main analyst, look at that kind's ratio in the departures table. Where the engine already departs about as often as experts do from each other, a gain against the main analyst that is not matched against the second analyst is fitting one analyst.
-  3. At the end of a round, have a teacher judge a sheet, and report the engine's acceptance rate beside the controls'. A change that lowers accuracy while the acceptance rate holds has traded one defensible reading for another, which no present check can see.
+- **Three changes to how a change is judged were proposed.** The first two were adopted and the third was replaced:
+  1. **The square-root target is kept, and described as the rate at which another expert gives the experts' common reading,** an expert's rate and not a ceiling, which the measured unevenness of difficulty raises by under half a point. The gap to the experts' own agreement, which says the same without that assumption, is reported beside it ([measures.md](../measures.md#expert-agreement)).
+  2. **A change aimed at a kind of departure that the engine already makes about as often as experts do must also gain against the second analyst** ([Keeping a change](../measures.md#keeping-a-change)). "About as often" is read from the departures table's own uncertainty: the kind's ratio has a 95% interval, from resampling the pieces, that reaches 1 or lies below it. No fixed tolerance was chosen, since none could be justified apart from how often the kind occurs and how it is spread over the pieces.
+  3. **A teacher's review at the end of each round was proposed, but no teacher is available.** It is replaced by language-model judges, used only as a stand-in and kept out of the checks, as set out below.
+
+### A language-model judge in place of a teacher
+
+The stand-in is cheap: `harmo review` already writes the sheet and scores the verdicts, a sheet takes one prompt per judge, and the trial above shows the method working. It is sound only within limits, and these decide how it is used:
+- **The controls are the evidence that the judge reads music,** and they show only that it rejects plainly misplaced labels and accepts most experts' readings. They cannot show whether it catches a wrong reading that fits most of the notes, which is the kind of error the engine makes. Its acceptance rate is therefore a measure of how tenable the engine's departures look, not of whether a teacher would mark them right.
+- **The judges share the blind spots of their family,** which may also be the family of the agent that develops the engine. A change could please both for the same wrong reason, so a judge's verdict must never decide whether a change is kept.
+- **A sheet is small.** With 36 of the engine's readings, a difference in acceptance of under about 20 points between two rounds is within chance, so only a large shift means anything.
+- **No command reproduces a verdict,** so the figures cannot enter RESULTS.md, which holds only what `harmo results` computes.
+
+The stand-in is therefore used as follows. At the end of a round, two judges of different model families, where available, read the sheets of seed 1 from `tune`, one from the pieces with two analyses and one from the corpora with one analysis, as in the trial above. The engine's acceptance rate is recorded beside the controls' in the round's notes, labelled as the verdict of language-model judges standing in for a teacher. It is void for the round if the controls do not separate, that is, if the judges reject most experts' readings or accept more than a few misplaced labels. It is read only for large shifts between rounds, and never enters [Keeping a change](../measures.md#keeping-a-change). The sheets stay plain files, so that a teacher's verdicts can replace the stand-in's whenever one is available.

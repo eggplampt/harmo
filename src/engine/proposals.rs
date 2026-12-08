@@ -54,7 +54,7 @@ pub struct Proposals {
 /// Proposes chords for a segment opening on the moment's slice, in order and without repeats.
 pub fn propose_chords(moment: &Moment, rules: &RuleSet) -> Vec<ProposedChord> {
     let propose = |chord| propose_chord(chord, moment, rules);
-    rules.chord.propose(moment.slice()).into_iter().map(propose).collect()
+    rules.chord.propose(moment.slices, moment.index).into_iter().map(propose).collect()
 }
 
 /// Proposes new readings of the proposed chords for a segment opening on the moment's slice,

@@ -72,7 +72,7 @@ pub fn fate(analysis: &Analysis, (slices, rules): (&[Slice], &RuleSet), analyst:
     if cut.is_some_and(|cut| cut.drops(|reading| reading.chord == analyst.chord)) {
         Fate::CutAtProposal
     } else {
-        let proposed = rules.chord.propose(&slices[first]).contains(&analyst.chord);
+        let proposed = rules.chord.propose(slices, first).contains(&analyst.chord);
         let opens_in_span = |segment: &ChordSegment| {
             segment.chord == analyst.chord && (first..end).contains(&(segment.start as usize))
         };

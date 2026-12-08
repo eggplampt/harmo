@@ -34,10 +34,11 @@ impl ChordRules {
         }
     }
 
-    /// Returns every chord that some proposer offers for a segment opening on the slice,
+    /// Returns every chord that some proposer offers for a segment opening on slice `index`,
     /// in order and without repeats.
-    pub fn propose(&self, slice: &Slice) -> Vec<Chord> {
-        let mut chords: Vec<Chord> = self.proposers.iter().flat_map(|propose| propose(slice)).collect();
+    pub fn propose(&self, slices: &[Slice], index: usize) -> Vec<Chord> {
+        let mut chords: Vec<Chord> =
+            self.proposers.iter().flat_map(|propose| propose(slices, index)).collect();
         chords.sort();
         chords.dedup();
         chords

@@ -7,6 +7,7 @@
 //! the music the engine's way, and the kinds of departure can be compared with the analysts' own.
 //! Nothing here reads the engine's scores or rules, and no other figure depends on it.
 
+use super::bootstrap::Interval;
 use super::metrics::{EquivalentMatches, is_rn_match};
 use super::peer_departures::{DepartureCounts, KINDS, departure_kind};
 use crate::theory::label::Label;
@@ -28,7 +29,7 @@ pub struct PeerCounts {
 }
 
 /// How often the three readings of a frame match one another under one measure.
-#[derive(Clone, Copy, Debug, Default, Serialize)]
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct PeerMatches {
     pub analysts: u64,
     pub engine_first: u64,
@@ -127,6 +128,7 @@ impl PeerCounts {
             engine: counts.engine as f64 / comparisons,
             analysts: counts.analysts as f64 / comparisons,
             engine_shared: counts.engine_shared as f64 / comparisons,
+            ratio_interval: None,
         };
         PeerSummary {
             frames: self.frames,
@@ -187,9 +189,23 @@ pub struct DepartureRates {
     pub analysts: f64,
     /// The engine departs from an analyst in this way and matches the other analyst.
     pub engine_shared: f64,
+    /// A 95% interval for `engine` divided by `analysts`, from resampling the set's pieces.
+    /// A bound is none where it is infinite, as when the analysts never depart in this way.
+    /// Older runs lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ratio_interval: Option<[Option<f64>; 2]>,
 }
 
 impl PeerSummary {
+    /// Sets each kind's interval for the ratio of the engine's departures to the analysts',
+    /// given in the order of the kinds.
+    pub fn set_ratio_intervals(&mut self, intervals: &[Interval]) {
+        for (departure, interval) in self.departures.iter_mut().zip(intervals) {
+            let bound = |v: f64| v.is_finite().then_some(v);
+            departure.ratio_interval = Some([bound(interval.low), bound(interval.high)]);
+        }
+    }
+
     /// Returns the rates under full eq.
     pub fn full_eq(&self) -> Option<&PeerRates> {
         self.rates.get(FULL_EQ)

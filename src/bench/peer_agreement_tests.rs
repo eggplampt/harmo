@@ -89,3 +89,12 @@ fn merging_adds_frames_and_departures() {
     merged.merge(&counts());
     assert_eq!(merged.summary().frames, 4);
 }
+
+#[test]
+fn an_infinite_ratio_bound_survives_saving_and_loading() {
+    let mut summary = PeerCounts::default().summary();
+    summary.set_ratio_intervals(&[Interval { change: 1.0, low: 0.5, high: f64::INFINITY }]);
+    let json = serde_json::to_string(&summary).unwrap();
+    let loaded: PeerSummary = serde_json::from_str(&json).unwrap();
+    assert_eq!(loaded.departures[0].ratio_interval, Some([Some(0.5), None]));
+}

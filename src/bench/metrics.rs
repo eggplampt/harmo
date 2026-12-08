@@ -156,10 +156,10 @@ impl Accuracy {
 
 /// Counts comparing the engine with a pair of analysts, frame by frame.
 ///
-/// Where the analysts agree,
-/// the engine's top reading should match them about as often as a third expert would,
-/// estimated as the square root of the analysts' agreement rate.
-/// How often the in-the-moment reading matches them is counted beside it.
+/// Where the analysts agree, the engine's top reading should give their common reading
+/// about as often as an expert would, estimated as the square root of the analysts' agreement rate.
+/// How often the in-the-moment reading matches them is counted beside it,
+/// and so is how often the top reading matches each analyst, whether or not they agree.
 /// Where they disagree, the engine's offered readings should include both analysts' readings.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Agreement {
@@ -172,11 +172,13 @@ pub struct Agreement {
     pub offered_second_analyst: AgreementCounts,
     pub offered_both: AgreementCounts,
     pub top_matches_either: AgreementCounts,
+    /// Frames where the top reading matches the first analyst of the pair, and the second.
+    pub top_matches_each: [AgreementCounts; 2],
     /// Sum over frames of the number of distinct full readings offered.
     pub offered_readings: u64,
     /// Coverage with keys, chords and numerals offered one layer at a time.
     pub layers: LayerCoverage,
-    /// How much of the analysts' disagreement bass practice, level of detail and the cadential six-four explain.
+    /// How much of the analysts' disagreement bass practice, level of detail, the cadential six-four and the dominant explain.
     pub practice: PracticeExplained,
     /// The engine compared with each analyst as one more analyst of the piece.
     pub peer: PeerCounts,
@@ -221,6 +223,8 @@ impl Agreement {
         add_where(&mut self.offered_second_analyst, and(disagree, offers_second));
         add_where(&mut self.offered_both, and(disagree, and(offers_first, offers_second)));
         add_where(&mut self.top_matches_either, and(disagree, or(top_first, top_second)));
+        add_where(&mut self.top_matches_each[0], top_first);
+        add_where(&mut self.top_matches_each[1], top_second);
     }
 
     pub fn merge(&mut self, other: &Agreement) {
@@ -239,6 +243,9 @@ impl Agreement {
             (&mut self.top_matches_either, &other.top_matches_either),
         ];
         for (mine, theirs) in pairs {
+            add_where_counts(mine, theirs);
+        }
+        for (mine, theirs) in self.top_matches_each.iter_mut().zip(&other.top_matches_each) {
             add_where_counts(mine, theirs);
         }
     }
@@ -262,6 +269,9 @@ impl Agreement {
             disagreement_top_matches_either: per_feature(&|i| {
                 ratio(self.top_matches_either[i], disagreements(i))
             }),
+            engine_agreement: Some(per_feature(&|i| {
+                ratio(self.top_matches_each[0][i] + self.top_matches_each[1][i], 2 * self.frames)
+            })),
             mean_offered: ratio(self.offered_readings, self.frames),
             layers: Some(self.layers.summary()),
             practice: Some(self.practice.summary()),
@@ -282,16 +292,28 @@ pub struct AgreementSummary {
     pub now_consensus_rate: Option<Vec<f64>>,
     pub disagreement_coverage: Vec<f64>,
     pub disagreement_top_matches_either: Vec<f64>,
+    /// How often the top reading matches one analyst, averaged over the two. Older runs lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engine_agreement: Option<Vec<f64>>,
     pub mean_offered: f64,
     /// Coverage with each layer offered on its own. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layers: Option<LayerSummary>,
-    /// How much of the analysts' disagreement bass practice, level of detail and the cadential six-four explain. Older runs lack it.
+    /// How much of the analysts' disagreement bass practice, level of detail, the cadential six-four and the dominant explain. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub practice: Option<PracticeSummary>,
     /// The engine compared with each analyst as one more analyst. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub peer: Option<PeerSummary>,
+}
+
+impl AgreementSummary {
+    /// Returns, for each feature, the analysts' agreement with each other
+    /// less the top reading's mean agreement with one of them.
+    pub fn gap_to_analysts(&self) -> Option<Vec<f64>> {
+        let engine = self.engine_agreement.as_ref()?;
+        Some(self.analyst_agreement.iter().zip(engine).map(|(a, e)| a - e).collect())
+    }
 }
 
 fn add_where_counts<const N: usize>(counts: &mut [u64; N], other: &[u64; N]) {

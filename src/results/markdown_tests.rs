@@ -124,6 +124,7 @@ fn agreement() -> AgreementSummary {
         now_consensus_rate: Some(vec![0.8; 8]),
         disagreement_coverage: rates.clone(),
         disagreement_top_matches_either: rates,
+        engine_agreement: Some(vec![0.75; 8]),
         mean_offered: 3.0,
         layers: Some(LayerSummary { coverage: vec![0.5, 0.25, 0.125], mean_offered: vec![2.0, 3.0, 4.0] }),
         practice: Some(PracticeSummary {
@@ -145,6 +146,7 @@ fn peer() -> PeerSummary {
         engine: 0.2,
         analysts: 0.05,
         engine_shared: 0.02,
+        ratio_interval: Some([Some(3.0), Some(5.0)]),
     };
     PeerSummary { frames: 100, rates: vec![rates, rates], departures: vec![thirds] }
 }
@@ -311,10 +313,9 @@ fn ranks_error_kinds_with_their_share_and_pairs() {
 
 #[test]
 fn gives_the_share_of_frames_each_equivalence_credits() {
-    assert!(
-        document()
-            .contains("| WiR (test) | 50.0 | 50.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 25.0 |")
-    );
+    assert!(document().contains(
+        "| WiR (test) | 50.0 | 50.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 25.0 |"
+    ));
 }
 
 #[test]
@@ -328,8 +329,15 @@ fn sets_the_engines_agreement_with_each_analyst_beside_the_analysts_own() {
 }
 
 #[test]
-fn gives_each_kind_of_departure_with_its_ratio_and_shared_share() {
-    assert!(document().contains("| root: a third away | 20.00 | 5.00 | 4.0 | 10.0 |"));
+fn gives_each_kind_of_departure_with_its_ratio_its_interval_and_shared_share() {
+    assert!(document().contains("| root: a third away | 20.00 | 5.00 | 4.0 | 3.0 to 5.0 | 10.0 |"));
+}
+
+#[test]
+fn gives_the_gap_to_the_analysts_agreement_beside_the_target() {
+    assert!(document().contains(
+        "| Gap: the experts' agreement with each other less the engine's with one of them | 15.0 |"
+    ));
 }
 
 #[test]
@@ -479,7 +487,7 @@ fn collapses_the_figures_of_agreement_tune() {
 
 #[test]
 fn gives_the_target_beside_the_top_reading_in_the_compact_agreement_table() {
-    let row = "| Top reading matches them (target) | 90.0 (90.0) | 90.0 (90.0) |";
+    let row = "| Top reading gives their common reading (target) | 90.0 (90.0) | 90.0 (90.0) |";
     assert!(section(COMPACT_TABLES).contains(row));
 }
 

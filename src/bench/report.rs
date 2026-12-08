@@ -1,5 +1,6 @@
 //! Summarizes evaluation results by benchmark set, prints them, and saves them as run records.
 
+use super::bootstrap_peer::{PiecePeer, ratio_intervals};
 use super::bootstrap_stability::PieceStability;
 use super::calibration::Calibration;
 use super::equivalence::EQUIVALENCES;
@@ -8,7 +9,7 @@ use super::key_status_counts::KeyStatusCounts;
 use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
 use super::metrics::{Accuracy, Agreement, AgreementSummary, FEATURES, MATCHED_FEATURES};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
-use super::peer_agreement::{PEER_MEASURES, PeerSummary};
+use super::peer_agreement::{PEER_MEASURES, PeerCounts, PeerSummary};
 use super::practice_explained::PracticeSummary;
 use super::quantiles::{Quantiles, quantiles};
 use super::runner::PieceResult;
@@ -92,6 +93,10 @@ pub struct PieceRecord {
     /// Older runs lack them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stability: Option<PieceStability>,
+    /// The counts behind the piece's agreement with each of two analysts. Older runs lack them,
+    /// and so do pieces with one analysis.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peer: Option<PiecePeer>,
 }
 
 /// Counts behind the "both readings offered" rates of one piece,
@@ -165,7 +170,7 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
         frames: accuracy.frames,
         rates: accuracy.rates(),
         mean_offered: Some(accuracy.mean_offered()),
-        agreement: agreement.map(|a| a.summary()),
+        agreement: agreement.map(|a| summarize_agreement(&a, &members)),
         equivalence_credits: Some(credits_by_name(&accuracy)),
         offer_delays: delays
             .map(|d| d.iter().zip(DELAY_LAYERS).map(|(l, layer)| l.summary(layer.feature())).collect()),
@@ -176,6 +181,17 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
         key_status: Some(key_status),
         surface: Some(surface),
     }
+}
+
+/// Summarizes the agreement of a set's pieces, with each kind of departure's ratio
+/// given an interval from resampling the pieces.
+fn summarize_agreement(agreement: &Agreement, members: &[&PieceResult]) -> AgreementSummary {
+    let mut summary = agreement.summary();
+    let peers: Vec<&PeerCounts> = members.iter().filter_map(|r| Some(&r.agreement.as_ref()?.peer)).collect();
+    if let Some(peer) = summary.peer.as_mut() {
+        peer.set_ratio_intervals(&ratio_intervals(&peers));
+    }
+    summary
 }
 
 fn credits_by_name(accuracy: &Accuracy) -> BTreeMap<String, u64> {
@@ -195,6 +211,7 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
         }),
         surface: Some(r.surface.clone()),
         stability: Some(PieceStability::of(r)),
+        peer: r.agreement.as_ref().and_then(|a| PiecePeer::of(&a.peer)),
     };
     results.iter().map(record).collect()
 }
@@ -233,9 +250,11 @@ pub fn print_agreement(sets: &[SetRecord]) {
         );
         println!("{:<40} {}", "", header(&agreement_features()));
         let now = summary.now_consensus_rate.as_deref().unwrap_or_default();
-        let rows: [(&str, &[f64]); 6] = [
+        let gap = summary.gap_to_analysts().unwrap_or_default();
+        let rows: [(&str, &[f64]); 7] = [
             ("analysts agree", &summary.analyst_agreement),
-            ("target: top matches consensus", &summary.target_consensus_rate),
+            ("target: top gives the common reading", &summary.target_consensus_rate),
+            ("gap: analysts less top with one", &gap),
             ("top matches consensus", &summary.consensus_rate),
             ("now matches consensus", now),
             ("disagreements: both readings offered", &summary.disagreement_coverage),
@@ -280,7 +299,7 @@ fn print_peer(summary: Option<&PeerSummary>) {
 }
 
 /// Prints how many of the frames where the analysts disagree under the other equivalences
-/// bass practice, level of detail and the cadential six-four each explain.
+/// bass practice, level of detail, the cadential six-four and the dominant each explain.
 fn print_practice(summary: Option<&PracticeSummary>) {
     let Some(summary) = summary else {
         return;

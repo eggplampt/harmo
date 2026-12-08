@@ -52,8 +52,8 @@ fn chord_gap(rules: &RuleSet, label: &Label, slices: &[Slice]) -> Option<Gap> {
         return Some(Gap::UnknownQuality);
     }
     let chord = Chord::new(label.root, label.quality);
-    let is_proposed = |slice: &Slice| rules.chord.propose(slice).contains(&chord);
-    (!slices.iter().any(is_proposed)).then_some(Gap::NotProposed)
+    let is_proposed = |index: usize| rules.chord.propose(slices, index).contains(&chord);
+    (!(0..slices.len()).any(is_proposed)).then_some(Gap::NotProposed)
 }
 
 #[cfg(test)]
