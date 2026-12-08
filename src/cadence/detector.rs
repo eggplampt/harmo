@@ -7,7 +7,7 @@ use super::chords::{
 use super::half::{closing_dominant, half};
 use super::judgment::{Judgment, Role};
 use super::reader::Arrival;
-use super::restatement::begins_restatement;
+use super::restatement::{begins_restatement, ends_under_fermata};
 use super::rules::{
     APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, PROLONGED_TONIC,
     RESTATED_BEGINNING, STANDING_ON_DOMINANT,
@@ -18,6 +18,9 @@ use crate::engine::model::KeySegment;
 use crate::score::slicing::Slice;
 use crate::theory::chord::Quality;
 use crate::theory::key::Key;
+
+/// How far past an arrival the listener hears a fermata end, in quarter notes.
+const HEARD_AHEAD: f64 = 2.0;
 
 /// A moment at which a segment opens, in a reading's segments as heard by the time the reading is read.
 pub struct Moment<'a> {
@@ -68,7 +71,10 @@ fn authentic_or_deceptive(
     let (dominant, earlier) = before.split_last().ok_or(None)?;
     let key = cadential_dominant_key(dominant).ok_or(None)?;
     let reject = |rule: &'static str, found: String| Err(Some(Finding::new(rule, found)));
-    if let Some(tonic) = earlier.last().filter(|s| s.function.key == key && is_root_triad(s, key.tonic)) {
+    let prolongs = |s: &&KeySegment| s.function.key == key && is_root_triad(s, key.tonic);
+    if let Some(tonic) =
+        earlier.last().filter(prolongs).filter(|_| !closes_under_fermata(moment, arrival, key))
+    {
         return reject(
             PROLONGED_TONIC.id,
             format!("{} before the dominant: the dominant prolongs it", describe(tonic)),
@@ -143,6 +149,14 @@ fn no_candidate(before: Option<&KeySegment>, arrival: &KeySegment) -> Finding {
         describe(arrival)
     );
     Finding::new(CADENTIAL_DOMINANT.id, found)
+}
+
+/// Returns whether the arrival is the root-position tonic and a fermata ends within what the listener hears
+/// ahead of it: the arrival ends a phrase, so the dominant before it is cadential even after a root-position
+/// tonic (`cadence.prolonged_tonic`).
+fn closes_under_fermata(moment: &Moment, arrival: &KeySegment, key: Key) -> bool {
+    let at = arrival.heard.start as usize;
+    is_root_triad(arrival, key.tonic) && ends_under_fermata(moment.slices, at, HEARD_AHEAD)
 }
 
 /// Returns whether the arrival begins a restatement of earlier music after a dominant triad, which then
