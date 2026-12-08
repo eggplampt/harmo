@@ -1,9 +1,10 @@
 use super::*;
+use crate::cadence::trace::Finding;
 use crate::engine::bass::Bass;
 use crate::engine::model::{ChordSegment, Function};
-use crate::pitch::tpc_from_name;
+use crate::pitch::{Tpc, tpc_from_name};
 use crate::score::slicing::SliceNote;
-use crate::theory::chord::Chord;
+use crate::theory::chord::{Chord, Quality};
 use crate::theory::key::Mode;
 
 fn tpc(name: &str) -> Tpc {
@@ -169,4 +170,63 @@ fn a_suspended_arrival_is_perfect_by_the_pitch_its_suspensions_resolve_to() {
     levels[3].notes[0].tpc = tpc("E");
     let judgment = detect(&Moment { segments: &suspended(), index: 2, slices: &levels }).unwrap();
     assert_eq!(judgment.kind, CadenceKind::Iac);
+}
+
+fn judge_at(segments: &[KeySegment], index: usize, levels: &[u8]) -> Result<Judgment, Finding> {
+    let slices = slices(levels, "C");
+    judge(&Moment { segments, index, slices: &slices })
+}
+
+#[test]
+fn a_rejected_arrival_names_the_rule_that_rejected_it() {
+    let segments = [
+        segment(0, "C", Quality::Major, "C"),
+        segment(1, "G", Quality::Major, "G"),
+        segment(2, "C", Quality::Major, "C"),
+    ];
+    assert_eq!(judge_at(&segments, 2, &[4, 2, 4]).unwrap_err().rule, "cadence.prolonged_tonic");
+}
+
+#[test]
+fn a_dominant_that_resolves_is_rejected_by_the_half_arrival() {
+    let segments = [ii6(), segment(1, "G", Quality::Major, "G"), segment(2, "C", Quality::Major, "C")];
+    assert_eq!(judge_at(&segments, 1, &[2, 4, 2]).unwrap_err().rule, "cadence.half_arrival");
+}
+
+#[test]
+fn a_chord_with_no_dominant_before_or_on_it_is_no_candidate() {
+    let segments = [ii6(), segment(1, "F", Quality::Major, "F")];
+    assert_eq!(judge_at(&segments, 1, &[2, 4]).unwrap_err().rule, "cadence.cadential_dominant");
+}
+
+#[test]
+fn a_dominant_triad_on_a_strong_beat_before_its_tonic_may_be_a_half_cadence() {
+    let segments = [ii6(), segment(1, "G", Quality::Major, "G"), segment(2, "C", Quality::Major, "C")];
+    let judgment = judge_at(&segments, 2, &[2, 4, 4]).unwrap();
+    assert_eq!(judgment.alternatives[0].kind, CadenceKind::Half);
+}
+
+#[test]
+fn a_seventh_added_after_the_dominant_arrives_keeps_the_half_cadence_alternative() {
+    let segments = [
+        ii6(),
+        segment(1, "G", Quality::Major, "G"),
+        segment(2, "G", Quality::DominantSeventh, "G"),
+        segment(3, "C", Quality::Major, "C"),
+    ];
+    let judgment = judge_at(&segments, 3, &[2, 4, 1, 4]).unwrap();
+    assert_eq!(judgment.alternatives[0].arrival().heard.start, 1);
+}
+
+#[test]
+fn a_dominant_seventh_from_its_onset_offers_no_half_cadence() {
+    let segments =
+        [ii6(), segment(1, "G", Quality::DominantSeventh, "G"), segment(2, "C", Quality::Major, "C")];
+    assert!(judge_at(&segments, 2, &[2, 4, 4]).unwrap().alternatives.is_empty());
+}
+
+#[test]
+fn a_dominant_on_a_weak_beat_offers_no_half_cadence() {
+    let segments = [ii6(), segment(1, "G", Quality::Major, "G"), segment(2, "C", Quality::Major, "C")];
+    assert!(judge_at(&segments, 2, &[2, 1, 4]).unwrap().alternatives.is_empty());
 }

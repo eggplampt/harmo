@@ -2,6 +2,7 @@
 
 use super::cadence_labels::{CadenceLabels, load_cadence_labels};
 use super::cadence_match::{PieceCadences, count_cadences};
+use super::cadence_offered::count_offered;
 use super::calibration::{Calibration, calibration};
 use super::equivalence::{ExpertEquivalents, ExpertView, FrameSounds};
 use super::frames::{FRAME, frame_labels, frame_slices};
@@ -274,6 +275,7 @@ fn piece_cadences(analysis: &Analysis, piece: &BenchPiece, config: &EvalConfig) 
         source: labels.map(|l| l.source),
         now: count(&cadences_now(analysis, &piece.slices, config.offer_lag)),
         top: count(&cadences_top(analysis, &piece.slices, config.offer_lag)),
+        offered: count_offered(analysis, &piece.slices, config, labels),
     }
 }
 

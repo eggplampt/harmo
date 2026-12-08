@@ -1,0 +1,66 @@
+//! What the cadence rules ask of single chords: whether a segment is a dominant, a tonic, a cadential
+//! six-four, and where it falls in the meter.
+
+use crate::engine::model::KeySegment;
+use crate::pitch::Tpc;
+use crate::score::slicing::Slice;
+use crate::theory::chord::Quality;
+use crate::theory::key::{Degree, Key};
+
+/// The weakest metric level that counts as a strong beat: a downbeat, or the middle of a bar in duple meter.
+pub(super) const STRONG_BEAT: u8 = 3;
+
+/// Returns the key of which the segment is a cadential dominant: a root-position major triad or
+/// dominant seventh chord on the key's fifth degree, not heard as an applied chord.
+pub(super) fn cadential_dominant_key(segment: &KeySegment) -> Option<Key> {
+    let (chord, function) = (segment.heard.chord, segment.function);
+    let is_dominant = function.tonicized.is_none()
+        && chord.root == dominant(function.key)
+        && matches!(chord.quality, Quality::Major | Quality::DominantSeventh)
+        && segment.heard.bass_tpc() == chord.root;
+    is_dominant.then_some(function.key)
+}
+
+/// Returns whether the segment is a major or minor triad on `root`, in root position.
+pub(super) fn is_root_triad(segment: &KeySegment, root: Tpc) -> bool {
+    let chord = segment.heard.chord;
+    chord.root == root
+        && matches!(chord.quality, Quality::Major | Quality::Minor)
+        && segment.heard.bass_tpc() == root
+}
+
+/// Returns whether the segment is the key's tonic triad over its fifth, as a cadential six-four.
+pub(super) fn is_cadential_six_four(segment: &KeySegment, key: Key) -> bool {
+    let chord = segment.heard.chord;
+    segment.function.key == key
+        && chord.root == key.tonic
+        && matches!(chord.quality, Quality::Major | Quality::Minor)
+        && segment.heard.bass_tpc() == dominant(key)
+}
+
+/// Returns whether `last` begins on a strong beat, or on a stronger beat than `before`.
+pub(super) fn is_strong_arrival(slices: &[Slice], last: &KeySegment, before: &KeySegment) -> bool {
+    level(slices, last) >= STRONG_BEAT || level(slices, last) > level(slices, before)
+}
+
+pub(super) fn level(slices: &[Slice], segment: &KeySegment) -> u8 {
+    slices[segment.heard.start as usize].metric_level
+}
+
+/// Returns whether the highest note sounding as the segment begins is the key's tonic.
+pub(super) fn is_perfect(slices: &[Slice], arrival: &KeySegment, key: Key) -> bool {
+    soprano(&slices[arrival.heard.start as usize]) == Some(key.tonic)
+}
+
+/// Returns the spelling of the highest note sounding in the slice.
+pub(super) fn soprano(slice: &Slice) -> Option<Tpc> {
+    slice.notes.iter().max_by_key(|note| note.midi).map(|note| note.tpc)
+}
+
+pub(super) fn dominant(key: Key) -> Tpc {
+    key.tonic + 1
+}
+
+pub(super) fn submediant(key: Key) -> Tpc {
+    key.tpc_of(Degree { number: 6, alteration: 0 })
+}

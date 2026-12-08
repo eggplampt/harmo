@@ -38,8 +38,8 @@ fn output(top: Vec<CadenceOutput>) -> CadencesOutput {
 #[test]
 fn an_interpretive_cadence_names_its_chords_and_alternatives() {
     let alternatives = vec![
-        Ranked { cadence: Some(CadenceReading { kind: "HC", key: "G".into() }), score_gap: 0.62 },
-        Ranked { cadence: None, score_gap: 1.4 },
+        Ranked::implied(Some(CadenceReading { kind: "HC", key: "G".into() }), 0.62, vec![]),
+        Ranked::implied(None, 1.4, vec![]),
     ];
     assert_eq!(
         cadence_lines(&output(vec![pac(Status::Interpretive, alternatives)]))[1],

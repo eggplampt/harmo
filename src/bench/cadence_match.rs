@@ -2,6 +2,7 @@
 //! and the counts from which precision, recall, confusion between types and key agreement follow.
 
 use super::cadence_labels::{CadenceLabel, CadenceLabels, CadenceSource};
+use super::cadence_offered::OfferedCadences;
 use crate::cadence::{Cadence, CadenceKind};
 use crate::score::slicing::Slice;
 
@@ -37,6 +38,8 @@ pub struct PieceCadences {
     pub source: Option<CadenceSource>,
     pub now: CadenceCounts,
     pub top: CadenceCounts,
+    /// The labels that the top reading's cadences offer with their alternatives.
+    pub offered: OfferedCadences,
 }
 
 impl CadenceCounts {

@@ -143,7 +143,12 @@ pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
               chord, makes a half cadence unless, within what the listener has heard ahead, it resolves to \
               the tonic or the submediant of the key in root position or gains a seventh. A dominant that \
               resolves is penultimate, not final, and one that gains a seventh is a dominant arrival rather \
-              than a half cadence.",
+              than a half cadence. Which of these the music makes depends on its grouping, which the \
+              listener cannot yet hear: the dominant may end a phrase, with a new phrase beginning on the \
+              tonic, and a seventh added after the dominant arrives does not undo a half cadence. So when \
+              a root-position dominant triad, arriving as this rule asks, goes on to an authentic \
+              cadence, with or without a seventh added on the way, the half cadence on that triad is held \
+              as an alternative of the same reading, ranked below the authentic cadence.",
     citations: &[
         Citation {
             source: CAPLIN_2024,
@@ -152,6 +157,10 @@ pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
         Citation {
             source: CAPLIN_2024,
             locator: "p. 187 (a half-cadential dominant rendered unstable by an added seventh gives a dominant arrival)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 23, n. 70 (the dominant of a half cadence may acquire a seventh after the cadential arrival without weakening the cadence); p. 191 (a passing seventh often follows the dominant triad of a half cadence)",
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,

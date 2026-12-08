@@ -3,12 +3,12 @@
 //! and the cadences that later music revised.
 
 use super::analysis::Status;
-use super::cadence_alternatives::{CadenceReading, Ranked, rank_alternatives};
-use crate::bench::offer_pool::OfferPool;
-use crate::bench::runner::{EvalConfig, lagged_slice};
+use super::cadence_alternatives::{CadenceReading, Ranked};
+use super::cadence_offers::rank_cadence;
+use crate::bench::runner::EvalConfig;
 use crate::cadence::Cadence;
 use crate::cadence::judgment::{Judgment, Role};
-use crate::cadence::reader::{cadences_now, judgments_of, judgments_top};
+use crate::cadence::reader::{cadences_now, judgments_top};
 use crate::cadence::trace::{Finding, trace_cadences};
 use crate::engine::model::KeySegment;
 use crate::engine::search::Analysis;
@@ -31,7 +31,8 @@ pub struct CadencesOutput {
 pub struct CadenceOutput {
     #[serde(flatten)]
     pub place: CadencePlaceOutput,
-    /// Interpretive when another cadence reading of the arrival lies within the interpretive margin.
+    /// Interpretive when its own key reading may make another cadence, or another hypothesis's cadence
+    /// reading of the arrival lies within the interpretive margin.
     pub status: Status,
     /// The chords the detector read, earliest first, ending with the arrival.
     pub chords: Vec<CadenceChordOutput>,
@@ -39,7 +40,8 @@ pub struct CadenceOutput {
     /// How far the best hypothesis of the beam implying this cadence falls below the beam's best,
     /// or `None` when no hypothesis within the key margin implies it.
     pub score_gap: Option<f32>,
-    /// The other cadence readings of the arrival, best first; a `cadence` of `None` is no cadence.
+    /// The other cadence readings of the arrival, best first: those its own key reading may make, then
+    /// those the beam's other hypotheses imply. A `cadence` of `None` is no cadence.
     pub alternatives: Vec<Ranked>,
 }
 
@@ -89,12 +91,9 @@ pub fn cadences_output(context: &CadenceContext) -> CadencesOutput {
 
 fn cadence_output(context: &CadenceContext, judgment: &Judgment, trace: Vec<Finding>) -> CadenceOutput {
     let cadence = judgment.cadence();
-    let ranked = rank_alternatives(
-        &readings_in_beam(context, cadence.slice),
-        Some(CadenceReading::of(&cadence)),
-        context.config.offer_count,
-    );
-    let is_open = ranked.alternatives.iter().any(|a| a.score_gap <= context.config.interpretive_margin);
+    let ranked = rank_cadence(context.analysis, context.slices, context.config, judgment);
+    let is_close = |a: &Ranked| a.within_reading || a.score_gap <= context.config.interpretive_margin;
+    let is_open = ranked.alternatives.iter().any(is_close);
     CadenceOutput {
         place: place(context, &cadence),
         status: if is_open { Status::Interpretive } else { Status::Determined },
@@ -107,22 +106,6 @@ fn cadence_output(context: &CadenceContext, judgment: &Judgment, trace: Vec<Find
         score_gap: ranked.own_gap,
         alternatives: ranked.alternatives,
     }
-}
-
-/// Returns the cadence reading that each hypothesis of the beam `lag` quarter notes after slice `at`
-/// implies for that slice, with its score gap below the best of the beam, best first,
-/// for the hypotheses within the key margin.
-fn readings_in_beam(context: &CadenceContext, at: usize) -> Vec<(Option<CadenceReading>, f32)> {
-    let (analysis, slices, config) = (context.analysis, context.slices, context.config);
-    let Some(pool) = OfferPool::after(analysis, lagged_slice(slices, at, config.offer_lag)) else {
-        return vec![];
-    };
-    let reading = |hypothesis| {
-        let judgments = judgments_of(analysis, slices, hypothesis, config.offer_lag);
-        let cadence = judgments.iter().map(Judgment::cadence).find(|cadence| cadence.slice == at);
-        (cadence.as_ref().map(CadenceReading::of), pool.best - analysis.layers.score(hypothesis))
-    };
-    pool.within(analysis, config.key_offer_margin).map(reading).collect()
 }
 
 fn chord_output(segment: &KeySegment, role: Role, context: &CadenceContext) -> CadenceChordOutput {

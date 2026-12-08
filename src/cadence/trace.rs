@@ -1,7 +1,7 @@
 //! The trace of a cadence: the `cadence.*` rules that decided it, each with what it found.
 
 use super::CadenceKind;
-use super::detector::{STRONG_BEAT, is_perfect, level, soprano};
+use super::chords::{STRONG_BEAT, is_perfect, level, soprano};
 use super::judgment::{Judgment, Role};
 use super::rules::{
     APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, DECEPTIVE_ARRIVAL,
@@ -17,6 +17,12 @@ use serde::Serialize;
 pub struct Finding {
     pub rule: &'static str,
     pub found: String,
+}
+
+impl Finding {
+    pub fn new(rule: &'static str, found: String) -> Finding {
+        Finding { rule, found }
+    }
 }
 
 /// Returns the trace of each cadence of a reading, given in time order as the reader keeps them,
@@ -36,7 +42,7 @@ pub fn trace_cadences(judgments: &[Judgment], slices: &[Slice]) -> Vec<Vec<Findi
 pub fn trace(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
     let arrival = judgment.arrival();
     let Some(dominant) = judgment.chord(Role::Dominant) else {
-        return half(judgment, slices);
+        return half(judgment, slices, "neither resolved nor given a seventh in what is heard");
     };
     let key = judgment.key.name();
     let six_four = judgment.chord(Role::CadentialSixFour);
@@ -77,14 +83,19 @@ fn approach(judgment: &Judgment) -> String {
     }
 }
 
-fn half(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
+/// Returns the trace of a cadence that a judgment's key reading may make in its place: a half cadence on
+/// the dominant of an authentic cadence, which the rules rank below the authentic cadence.
+pub fn trace_alternative(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
+    half(judgment, slices, "which may end a phrase before the music goes on, in what is heard, to its tonic")
+}
+
+fn half(judgment: &Judgment, slices: &[Slice], how: &str) -> Vec<Finding> {
     let arrival = judgment.arrival();
     let onset =
         judgment.chord(Role::CadentialSixFour).map_or((arrival, "the arrival"), |s| (s, "the six-four"));
     let before = judgment.chord(Role::Preceding).expect("a half cadence reads the chord before it");
-    let unresolved = "neither resolved nor given a seventh in what is heard";
     vec![
-        finding(HALF_ARRIVAL.id, format!("{}, {unresolved}", describe(arrival))),
+        finding(HALF_ARRIVAL.id, format!("{}, {how}", describe(arrival))),
         finding(ARRIVAL_METER.id, meter(slices, onset, (before, "the chord before it"))),
     ]
 }
