@@ -5,6 +5,6 @@ pub mod judged;
 pub mod markdown;
 mod markdown_text;
 pub mod record;
-mod set_names;
+pub mod set_names;
 #[cfg(test)]
 mod tests;

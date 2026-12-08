@@ -3,7 +3,9 @@
 use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
 use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
+use harmo::bench::report_headline::{DETAIL, Headline, print_headline};
 use harmo::bench::report_surface::print_surface;
+use harmo::bench::runner::PieceResult;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
 use harmo::bench::{
@@ -28,7 +30,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
   harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT] [--expert] [--bars N]
-  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration]
+  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail]
   harmo diagnose [--set NAME]... [--json] [--limit N]
   harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
@@ -55,12 +57,14 @@ common options: --data DIR (default: data) --pieces FILE (only the pieces whose 
   --beam N --chord-hypotheses N --candidates N
   --key-parents N (new segments also open after the best hypothesis in up to N - 1 other keys)
   --key-parent-detail 0|1 (whether those segments are held beside the beam at another level of detail)
-  --detail N --detail-chords N --detail-nested 0|1 (hypotheses held beside the beam at another level
+  --detail-width N --detail-chords N --detail-nested 0|1 (hypotheses held beside the beam at another level
     of detail, the chord hypotheses they may read, and whether they open after their own rivals)
   --key-reserve 0|1|2 [--key-reserve-margin X] (round 22 probe: also hold beside the beam the best
     hypothesis in each key, within X of the best, or at any gap if X is 0; 2 also lets those compete in the final ranking)
   --detail-ranked 0|1 (whether those hypotheses also compete in the final ranking at the piece's end)
   --offer-count N --offer-margin X --offer-lag QUARTERS
+  --settled-lag QUARTERS (bench: how long after each moment the readings offered are judged for the
+    figures that decide whether a change is kept, 8 by default)
   --figure-offers 0|1|2|3 (round 30: add to the chords offered the figure heard at the beat inside
     the leading harmony, the default 1; 0 none; 2 inside the two best harmonies; 3 the leader's within
     the limit on chords)
@@ -147,39 +151,19 @@ fn bench(args: &Args) -> Result<(), String> {
     let previous_path =
         args.value("compare").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("runs/latest.json"));
     let previous = report::load(&previous_path).ok();
-    report::print_accuracy(&sets_summary, previous.as_ref());
-    report::print_equivalence_credits(&sets_summary);
-    if let Some(previous) = &previous {
-        bootstrap::print_intervals(&sets_summary, &results, previous);
-    }
-    report::print_agreement(&sets_summary);
-    report::print_listener(&sets_summary);
-    report_offer_delay::print_offer_delays(&sets_summary);
-    report_key_status::print_key_status(&sets_summary);
-    report_committed_key::print_committed_keys(&sets_summary, &results);
-    print_surface(&sets_summary);
-    harmo::bench::report_practical::print_practical(&sets_summary);
+    let headline = Headline::new(&results, previous.as_ref(), headline_sets(&args.values("set"), &sets));
+    print_headline(&headline);
     if config.measure_cadences {
-        cadence_summary::print_cadences(&cadence_summary::summarize_cadences(&results));
-        phrase_summary::print_phrases(&phrase_summary::summarize_phrases(&results));
-        closure_intervals::print_closure(&closure_intervals::closure_tables(&results));
+        print_cadences(&results, previous.as_ref());
     }
-    if let Some(previous) = &previous {
-        if config.measure_cadences {
-            closure_intervals::print_closure_changes(&results, previous);
-        }
-        println!();
-        bootstrap_coverage::print_coverage_intervals(&sets_summary, &results, previous);
-        bootstrap_coverage::print_layer_coverage_intervals(&sets_summary, &results, previous);
-        bootstrap_surface::print_surface_intervals(&sets_summary, &results, previous);
-        harmo::bench::bootstrap_practical::print_practical_intervals(&sets_summary, &results, previous);
-        bootstrap_stability::print_stability_intervals(&sets_summary, &results, previous);
-        bootstrap_peer::print_peer_intervals(&sets_summary, &results, previous);
-        bootstrap_delay::print_delay_intervals(&sets_summary, &results, previous);
+    if args.has("detail") {
+        print_detail(&sets_summary, &results, previous.as_ref());
+        let slices: usize = results.iter().map(|r| r.slices).sum();
+        println!("\nanalyzed {} pieces ({slices} slices) in {seconds:.2}s", results.len());
+        report::print_timing(&results);
+    } else {
+        println!("\n{DETAIL}");
     }
-    let slices: usize = results.iter().map(|r| r.slices).sum();
-    println!("\nanalyzed {} pieces ({slices} slices) in {seconds:.2}s", results.len());
-    report::print_timing(&results);
     let record = RunRecord {
         label: args.value("label").unwrap_or("run").to_string(),
         timestamp: now(),
@@ -195,6 +179,64 @@ fn bench(args: &Args) -> Result<(), String> {
     report::save(&record, Path::new("runs/latest.json"))?;
     println!("saved {}", path.display());
     Ok(())
+}
+
+/// Prints the cadence and phrase figures, with their changes from the previous run.
+fn print_cadences(results: &[PieceResult], previous: Option<&RunRecord>) {
+    cadence_summary::print_cadences(&cadence_summary::summarize_cadences(results));
+    phrase_summary::print_phrases(&phrase_summary::summarize_phrases(results));
+    closure_intervals::print_closure(&closure_intervals::closure_tables(results));
+    if let Some(previous) = previous {
+        closure_intervals::print_closure_changes(results, previous);
+    }
+}
+
+/// Prints every figure of `bench` in full: exact match, expert agreement, the listener's figures,
+/// and the practical verdicts, with their changes from the previous run.
+fn print_detail(sets_summary: &[report::SetRecord], results: &[PieceResult], previous: Option<&RunRecord>) {
+    report::print_accuracy(sets_summary, previous);
+    report::print_equivalence_credits(sets_summary);
+    if let Some(previous) = previous {
+        bootstrap::print_intervals(sets_summary, results, previous);
+    }
+    report::print_agreement(sets_summary);
+    report::print_listener(sets_summary);
+    report_offer_delay::print_offer_delays(sets_summary);
+    report_key_status::print_key_status(sets_summary);
+    report_committed_key::print_committed_keys(sets_summary, results);
+    print_surface(sets_summary);
+    harmo::bench::report_practical::print_practical(sets_summary);
+    if let Some(previous) = previous {
+        println!();
+        bootstrap_coverage::print_coverage_intervals(sets_summary, results, previous);
+        bootstrap_coverage::print_layer_coverage_intervals(sets_summary, results, previous);
+        bootstrap_surface::print_surface_intervals(sets_summary, results, previous);
+        harmo::bench::bootstrap_practical::print_practical_intervals(sets_summary, results, previous);
+        bootstrap_stability::print_stability_intervals(sets_summary, results, previous);
+        bootstrap_peer::print_peer_intervals(sets_summary, results, previous);
+        bootstrap_delay::print_delay_intervals(sets_summary, results, previous);
+    }
+}
+
+/// Returns the sets that `bench` reports on, as named on the command line with `tune` first,
+/// each with its collections among the sets evaluated.
+fn headline_sets(named: &[String], evaluated: &[String]) -> Vec<(String, Vec<String>)> {
+    let parent = |name: &str| match name {
+        "test" => "anet-test".to_string(),
+        "dev" => "anet-validation".to_string(),
+        other => other.to_string(),
+    };
+    let mut sets: Vec<String> = if named.is_empty() {
+        vec!["anet-test".to_string()]
+    } else {
+        named.iter().map(|n| parent(n)).collect()
+    };
+    sets.sort_by_key(|set| set != "tune");
+    let collections = |set: &String| {
+        let prefix = format!("{set}-");
+        evaluated.iter().filter(|name| name.starts_with(&prefix)).cloned().collect()
+    };
+    sets.iter().map(|set| (set.clone(), collections(set))).collect()
 }
 
 /// Returns the default rules, with the oracle probe added when `--oracle MODE` is given.
@@ -660,6 +702,9 @@ fn expand_sets(names: &[String], default: &[&str]) -> Vec<String> {
 }
 
 fn eval_config(args: &Args) -> Result<EvalConfig, String> {
+    if args.has("detail") && args.positional(0).is_some_and(|value| value.parse::<f64>().is_ok()) {
+        return Err("--detail takes no value; the hypotheses held at another level of detail are now set by --detail-width N".into());
+    }
     let defaults = EvalConfig::default();
     let number = |name: &str, default: f64| args.number(name).map(|n| n.unwrap_or(default));
     let offer_margin = number("offer-margin", defaults.offer_margin as f64)?;
@@ -680,7 +725,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 departures: args.has("defer-departures"),
             },
             detail: harmo::engine::search::DetailConfig {
-                width: number("detail", defaults.engine.detail.width as f64)? as usize,
+                width: number("detail-width", defaults.engine.detail.width as f64)? as usize,
                 chord_width: number("detail-chords", defaults.engine.detail.chord_width as f64)? as usize,
                 nested: number("detail-nested", defaults.engine.detail.nested as u8 as f64)? != 0.0,
                 ranked: number("detail-ranked", defaults.engine.detail.ranked as u8 as f64)? != 0.0,
@@ -703,6 +748,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
             .map_or(Ok(defaults.figure_offers), harmo::bench::figure_offers::FigureOffers::parse)?,
         offer_margin: offer_margin as f32,
         offer_lag: number("offer-lag", defaults.offer_lag)?,
+        settled_lag: number("settled-lag", defaults.settled_lag)?,
         timing_tolerance: number("timing-tolerance", defaults.timing_tolerance)?,
         detail_limit: number("detail-limit", defaults.detail_limit)?,
         pivot_limit: number("pivot-limit", defaults.pivot_limit)?,
@@ -759,6 +805,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("offer_count", config.offer_count as f64),
         ("offer_margin", config.offer_margin as f64),
         ("offer_lag", config.offer_lag),
+        ("settled_lag", config.settled_lag),
         ("key_offer_margin", config.key_offer_margin as f64),
         ("chord_offer_margin", config.chord_offer_margin as f64),
         ("numeral_offer_margin", config.numeral_offer_margin as f64),
