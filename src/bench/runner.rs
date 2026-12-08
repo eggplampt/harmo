@@ -2,6 +2,7 @@
 
 use super::cadence_labels::{CadenceLabels, load_cadence_labels};
 use super::cadence_match::{PieceCadences, count_cadences};
+use super::cadence_offered::count_offered;
 use super::calibration::{Calibration, calibration};
 use super::equivalence::{ExpertEquivalents, ExpertView, FrameSounds};
 use super::frames::{FRAME, frame_labels, frame_slices};
@@ -290,8 +291,9 @@ fn piece_cadences(
     let now = cadences_now(analysis, &piece.slices, config.offer_lag);
     let top = cadences_top(analysis, &piece.slices, config.offer_lag);
     let bars = piece.measures.len() as u64;
+    let offered = count_offered(analysis, &piece.slices, config, labels);
     let cadences =
-        PieceCadences { bars, source: labels.map(|l| l.source), now: count(&now), top: count(&top) };
+        PieceCadences { bars, source: labels.map(|l| l.source), now: count(&now), top: count(&top), offered };
     let heard = HeardCadences { now: &now, top: &top };
     let phrases = piece.phrase_ends.as_ref().map(|ends| piece_phrases(&piece.slices, ends, &heard, bars));
     (Some(cadences), phrases)

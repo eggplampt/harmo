@@ -1,0 +1,107 @@
+//! Judges half cadences, and the half cadence that a dominant resolving to its tonic may also be heard to make.
+
+use super::CadenceKind;
+use super::chords::{
+    cadential_dominant_key, dominant, is_cadential_six_four, is_root_triad, is_strong_arrival, submediant,
+};
+use super::detector::Moment;
+use super::judgment::{Judgment, Role};
+use super::rules::{ARRIVAL_METER, HALF_ARRIVAL};
+use super::trace::{Finding, describe};
+use crate::engine::model::KeySegment;
+use crate::score::slicing::Slice;
+use crate::theory::chord::Quality;
+use crate::theory::key::Key;
+
+/// `cadence.half_arrival` and `cadence.arrival_meter`. Fails with `None` when the arrival is no dominant
+/// of its key at all, and otherwise with what the rule that rejected it found.
+pub(super) fn half(
+    moment: &Moment,
+    arrival: &KeySegment,
+    before: &[KeySegment],
+) -> Result<Judgment, Option<Finding>> {
+    let key = arrival.function.key;
+    if arrival.function.tonicized.is_some() || arrival.heard.chord.root != dominant(key) {
+        return Err(None);
+    }
+    let rejected =
+        |found: &str| Some(Finding::new(HALF_ARRIVAL.id, format!("{}: {found}", describe(arrival))));
+    match arrival.heard.chord.quality {
+        Quality::Major => {}
+        Quality::DominantSeventh => return Err(rejected("a seventh as it arrives, a dominant arrival")),
+        _ => return Err(rejected("not a major triad")),
+    }
+    if arrival.heard.bass_tpc() != arrival.heard.chord.root {
+        return Err(rejected("inverted"));
+    }
+    if let Some(found) = continuation(&moment.segments[moment.index + 1..], key) {
+        return Err(rejected(&found));
+    }
+    let (onset, preceding, six_four) = onset(before, arrival, key).ok_or(None)?;
+    if !is_strong_arrival(moment.slices, onset, preceding) {
+        let name = if six_four.is_some() { "the six-four" } else { "the arrival" };
+        let found = format!("{name} begins on a beat no stronger than the chord before it");
+        return Err(Some(Finding::new(ARRIVAL_METER.id, found)));
+    }
+    Ok(half_judgment(key, preceding, six_four, arrival))
+}
+
+/// Returns the half cadence that the dominant of an authentic cadence may instead have made, given the
+/// segments before the authentic cadence's arrival: when the dominant first sounded as a root-position
+/// triad on a strong enough beat, before resolving or gaining a seventh, it may have ended a phrase,
+/// with a new phrase beginning on the tonic.
+pub(super) fn closing_dominant(slices: &[Slice], before: &[KeySegment], key: Key) -> Option<Judgment> {
+    let group = before.iter().rev().take_while(|s| cadential_dominant_key(s) == Some(key)).count();
+    let start = before.len().checked_sub(group)?;
+    let first = before.get(start)?;
+    if first.heard.chord.quality != Quality::Major {
+        return None;
+    }
+    let (onset, preceding, six_four) = onset(&before[..start], first, key)?;
+    is_strong_arrival(slices, onset, preceding).then(|| half_judgment(key, preceding, six_four, first))
+}
+
+/// Returns where a half cadence on `arrival` begins in the meter (the cadential six-four, if one delays
+/// it), the chord before that, and the six-four.
+fn onset<'a>(
+    before: &'a [KeySegment],
+    arrival: &'a KeySegment,
+    key: Key,
+) -> Option<(&'a KeySegment, &'a KeySegment, Option<&'a KeySegment>)> {
+    match before {
+        [.., preceding, six_four] if is_cadential_six_four(six_four, key) => {
+            Some((six_four, preceding, Some(six_four)))
+        }
+        [.., preceding] => Some((arrival, preceding, None)),
+        [] => None,
+    }
+}
+
+fn half_judgment(
+    key: Key,
+    preceding: &KeySegment,
+    six_four: Option<&KeySegment>,
+    arrival: &KeySegment,
+) -> Judgment {
+    let read = [
+        (Role::Preceding, Some(preceding)),
+        (Role::CadentialSixFour, six_four),
+        (Role::Arrival, Some(arrival)),
+    ];
+    Judgment::new(CadenceKind::Half, key, &read)
+}
+
+/// Describes how the segments heard after a dominant of `key` show it to continue: resolving to the
+/// tonic or the submediant, so that it is penultimate, or gaining a seventh, a dominant arrival.
+fn continuation(later: &[KeySegment], key: Key) -> Option<String> {
+    later.iter().filter(|s| s.function.key == key).find_map(|segment| {
+        let chord = segment.heard.chord;
+        if is_root_triad(segment, key.tonic) || is_root_triad(segment, submediant(key)) {
+            Some(format!("resolves to {} within what is heard, so it is penultimate", describe(segment)))
+        } else if chord.root == dominant(key) && chord.quality == Quality::DominantSeventh {
+            Some(format!("gains a seventh in {} within what is heard, a dominant arrival", describe(segment)))
+        } else {
+            None
+        }
+    })
+}

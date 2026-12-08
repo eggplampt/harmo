@@ -4,6 +4,7 @@ pub mod bootstrap;
 pub mod bootstrap_coverage;
 pub mod cadence_labels;
 pub mod cadence_match;
+pub mod cadence_offered;
 pub mod cadence_summary;
 pub mod calibration;
 pub mod equivalence;

@@ -11,7 +11,7 @@ use crate::score::slicing::Slice;
 
 /// The fewest bars from the start of the piece, and from the last cadence heard, to a cadence
 /// (`cadence.goal_of_passage`).
-const GOAL_BARS: usize = 2;
+pub(super) const GOAL_BARS: usize = 2;
 
 /// Returns the cadences in the readings held at each moment: at each slice, the reading of the best
 /// hypothesis of the beam `lag` quarter notes later, as the benchmark reads key now and full now.
@@ -62,7 +62,7 @@ pub fn judgments_of(
     judgments_in(&segments, slices, lag)
 }
 
-fn judgments_in(segments: &[KeySegment], slices: &[Slice], lag: f64) -> Vec<Judgment> {
+pub(super) fn judgments_in(segments: &[KeySegment], slices: &[Slice], lag: f64) -> Vec<Judgment> {
     let at_segment = |index: usize| {
         let at = segments[index].heard.start as usize;
         let horizon = lagged_slice(slices, at, lag);

@@ -1,0 +1,104 @@
+//! What one key reading hears at one moment: the cadence it keeps there, or the finding of the rule
+//! that kept it from hearing one.
+
+use super::detector::{Moment, judge};
+use super::judgment::Judgment;
+use super::reader::{GOAL_BARS, judgments_in};
+use super::rules::{AUTHENTIC_ARRIVAL, GOAL_OF_PASSAGE};
+use super::trace::{Finding, describe};
+use crate::bench::runner::lagged_slice;
+use crate::engine::model::{KeyHypothesisId, KeySegment};
+use crate::engine::path::segments_of;
+use crate::engine::search::Analysis;
+use crate::score::slicing::Slice;
+
+/// Returns the cadence that the reading of `hypothesis` keeps arriving at slice `at`, judged as
+/// `judgments_of` judges it, or else what the rule that rejected a cadence there found.
+pub fn hearing_at(
+    analysis: &Analysis,
+    slices: &[Slice],
+    hypothesis: KeyHypothesisId,
+    at: usize,
+    lag: f64,
+) -> Result<Judgment, Finding> {
+    let horizon = lagged_slice(slices, at, lag);
+    let recent = recent_segments(analysis, slices, hypothesis, at);
+    let heard = recent.partition_point(|s| s.heard.start as usize <= horizon);
+    let Some(index) = recent.iter().position(|s| s.heard.start as usize == at) else {
+        return Err(no_onset(&recent, slices, at));
+    };
+    let judgment = judge(&Moment { segments: &recent[..heard], index, slices })?;
+    let earlier_in_window = |i: usize| {
+        let start = recent[i].heard.start as usize;
+        let heard = recent.partition_point(|s| s.heard.start as usize <= lagged_slice(slices, start, lag));
+        slices[at].measure - slices[start].measure < GOAL_BARS
+            && judge(&Moment { segments: &recent[..heard], index: i, slices }).is_ok()
+    };
+    if !(0..index).any(earlier_in_window) {
+        let is_late_enough = slices[at].measure >= GOAL_BARS;
+        return if is_late_enough { Ok(judgment) } else { Err(too_soon(&[], slices, at)) };
+    }
+    let segments: Vec<KeySegment> = segments_of(analysis, slices, hypothesis)
+        .iter()
+        .map(|s| analysis.layers.segment(s.hypothesis))
+        .take_while(|s| s.heard.start as usize <= horizon)
+        .collect();
+    let kept = judgments_in(&segments, slices, lag);
+    if kept.iter().any(|j| j.cadence().slice == at) {
+        return Ok(judgment);
+    }
+    Err(too_soon(&kept, slices, at))
+}
+
+/// Returns the hypothesis's segments in time order, back from its latest to three segments before the
+/// bars within which `cadence.goal_of_passage` lets an earlier cadence keep one at slice `at` from being heard.
+/// The earlier cadences there decide whether one at `at` is heard, and the three segments before them
+/// are as many as a judgment reads before its arrival.
+fn recent_segments(
+    analysis: &Analysis,
+    slices: &[Slice],
+    hypothesis: KeyHypothesisId,
+    at: usize,
+) -> Vec<KeySegment> {
+    let window = (slices[at].measure + 1).saturating_sub(GOAL_BARS);
+    let mut segments = Vec::new();
+    let mut before_window = 0;
+    for last in analysis.layers.key.path_back(hypothesis) {
+        let segment = analysis.layers.segment(last);
+        before_window += usize::from(slices[segment.heard.start as usize].measure < window);
+        segments.push(segment);
+        if before_window == 3 {
+            break;
+        }
+    }
+    segments.reverse();
+    segments
+}
+
+/// What `cadence.authentic_arrival` finds when no chord begins at the moment in the reading: a cadence
+/// arrives where its final chord first appears.
+fn no_onset(segments: &[KeySegment], slices: &[Slice], at: usize) -> Finding {
+    let sounding = segments.iter().rev().find(|s| s.heard.start as usize <= at);
+    let found = match sounding {
+        Some(segment) => {
+            let begun = slices[segment.heard.start as usize].start;
+            format!("no chord begins here; {}, begun at {begun:.2}, sounds on", describe(segment))
+        }
+        None => "no chord begins here".into(),
+    };
+    Finding::new(AUTHENTIC_ARRIVAL.id, found)
+}
+
+/// What `cadence.goal_of_passage` finds when it drops a cadence that the rules hear at slice `at`.
+fn too_soon(kept: &[Judgment], slices: &[Slice], at: usize) -> Finding {
+    let measure = slices[at].measure;
+    let last = kept.iter().map(|j| j.cadence().slice).take_while(|&slice| slice < at).last();
+    let found = match last {
+        Some(slice) => format!(
+            "{} bars after the cadence before, fewer than {GOAL_BARS}",
+            measure - slices[slice].measure
+        ),
+        None => format!("{measure} bars into the piece, fewer than {GOAL_BARS}"),
+    };
+    Finding::new(GOAL_OF_PASSAGE.id, found)
+}

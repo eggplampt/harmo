@@ -10,7 +10,7 @@ cargo build --release
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
 ./target/release/harmo bench --set tune --label my-change
 ./target/release/harmo bench --set test --set agreement --label my-change
-./target/release/harmo bench --set tune --cadences   # also detect cadences and phrase endings and compare them with the labels
+./target/release/harmo bench --set tune --cadences   # also detect cadences and phrase endings and compare them with the labels, with the labels the cadences and their alternatives offer
 ./target/release/harmo diagnose --set tune --set agreement-tune   # wrong frames by kind, ranked
 ./target/release/harmo sweep sweeps/key-area.json
 ./target/release/harmo results                    # regenerate RESULTS.md
@@ -30,16 +30,14 @@ After the spans comes a list of the top reading's cadences, one line each, then 
 
 ```
 cadences:
-m12      46.00 ? PAC in C: I64 V7 I; or no cadence (-0.1)
-m15      56.00   IAC in C: I64 V I
-m46     182.00   IAC in g: iv6 V7 i; or no cadence (-1.1)
+m12      46.00 ? PAC in C: IV I64 V7 I; or no cadence (-0.1, cadence.authentic_arrival)
+m15      56.00 ? IAC in C: viio6 I64 V I; or HC in C at 55.00 (same reading)
+m46     182.00   IAC in g: iv6 V7 i; or no cadence (-1.1, cadence.half_arrival)
 ...
-m45     178.00   IAC in a: held at the moment, revised away
-m47     186.00   IAC in F: held at the moment, revised away
-m46     182.00   IAC in g: not held at the moment, revised in
+m23      88.00   HC in C: held at the moment, revised away
 ```
 
-Each cadence line gives the arrival's measure and time, a `?` when the cadence is interpretive, its type and key, and the chords the detector read, as Roman numerals in the cadence's key (a chord in another key is followed by `in` and its key). The first chord is the one before the dominant (or before a half cadence's arrival or six-four), which the detector reads but does not require to be a pre-dominant. After `or` come the other cadence readings of the same arrival, each with its score gap. The last lines list the cadences that the reading held at the moment heard but the top reading does not (revised away), and those of the top reading that it did not hear (revised in). Here later music revised the cadences heard in A minor at m45 and in F major at m47 into one in G minor at m46.
+Each cadence line gives the arrival's measure and time, a `?` when the cadence is interpretive, its type and key, and the chords the detector read, as Roman numerals in the cadence's key (a chord in another key is followed by `in` and its key). The first chord is the one before the dominant (or before a half cadence's arrival or six-four), which the detector reads but does not require to be a pre-dominant. After `or` come the cadence's alternatives. First come those of its own key reading, marked `same reading`: where a root-position dominant triad arrives on a strong enough beat and then goes on to its tonic, it may have ended a phrase with a half cadence, the tonic beginning the next phrase, so the half cadence on the dominant is listed with the time it arrives (here at 55.00, a quarter note before the tonic). The rules rank it below the authentic cadence, and its presence makes the cadence interpretive. Then come the readings that other hypotheses imply for the same arrival, each with its score gap; for no cadence, the gap is followed by the rule that rejected a cadence in that hypothesis's reading. The last lines list the cadences that the reading held at the moment heard but the top reading does not (revised away), and those of the top reading that it did not hear (revised in).
 
 Then come the top reading's phrase endings, one line each, then those that later music revised:
 
@@ -81,8 +79,9 @@ Last, under `cadences`, the document gives the cadences that the cadence detecto
   - its `kind` (`PAC`, `IAC`, `HC` or `DC`), `key`, and the arrival's `slice`, `time` and `measure`;
   - `chords`: the segments the detector read, earliest first, each with its `role` (`preceding`, `cadential_six_four`, `dominant`, `arrival` or `resolution`, the tonic triad on which suspensions over an arrival's tonic bass resolve), `time`, `chord`, `figure` and `key`;
   - `trace`: each `cadence.*` rule that decided the cadence, in the order the detector applies them, with what it `found`, such as `{"rule": "cadence.melodic_closure", "found": "soprano C, the tonic: perfect"}`. The rules' summaries and citations are in `rules`;
-  - `alternatives`: the other cadence readings of the same arrival, best first, each a `cadence` (its `kind` and `key`, or `null` for no cadence) with its `score_gap`;
-  - `score_gap`: the gap of the top reading's own cadence among the same readings, or `null` when no hypothesis within the margin implies it;
+  - `alternatives`: the other cadence readings, best first. Each has a `cadence` (its `kind` and `key`, or `null` for no cadence), its `score_gap`, `within_reading` and a `trace`. Those with `within_reading` true come first: cadences that the top reading itself may be heard to make in place of this one, which its rules rank below it, at the same score gap (`null` when the cadence's own gap is `null`) and with the `time` they arrive. The others are those that other hypotheses imply for the same arrival. The `trace` gives the rules that decided a cadence, or, for no cadence, the rule that rejected one in that hypothesis's reading and what it found: the dominant inverted, the arrival on a weak beat, a cadence within two bars of the one before (`cadence.goal_of_passage`), or no chord beginning at the arrival (`cadence.authentic_arrival`);
+  - `score_gap`: the gap of the top reading's own cadence among the readings of other hypotheses, or `null` when no hypothesis within the margin implies it;
+  - `status` is `Interpretive` when the cadence has an alternative of its own reading or another hypothesis's reading within the interpretive margin;
   - `status`: `Interpretive` when an alternative lies within the interpretive margin, otherwise `Determined`.
 - **`only_held_at_moment`** and **`only_in_top`:** the cadences that later music revised, each with its kind, key and arrival. The first lists those that the reading held at the moment heard and the top reading does not; the second, those of the top reading that the reading held at the moment did not hear.
 

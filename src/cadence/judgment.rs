@@ -13,6 +13,9 @@ pub struct Judgment {
     pub key: Key,
     /// The segments that the judgment read, earliest first.
     pub chords: Vec<CadenceChord>,
+    /// Other cadences that the same key reading may be heard to make in place of this one, which the
+    /// rules rank below it: the half cadence that the dominant of an authentic cadence may have made.
+    pub alternatives: Vec<Judgment>,
 }
 
 /// A segment that a judgment read, with the part it plays in the cadence.
@@ -45,7 +48,7 @@ impl Judgment {
         let chord = |&(role, segment): &(Role, Option<&KeySegment>)| {
             segment.map(|&segment| CadenceChord { role, segment })
         };
-        Judgment { kind, key, chords: read.iter().filter_map(chord).collect() }
+        Judgment { kind, key, chords: read.iter().filter_map(chord).collect(), alternatives: vec![] }
     }
 
     /// Returns the segment on which the cadence arrives.

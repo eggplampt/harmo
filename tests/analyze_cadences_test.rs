@@ -75,3 +75,10 @@ fn no_cadence_is_offered_as_an_alternative_below_the_cadence() {
     let alternative = &first_cadence(&document)["alternatives"][0];
     assert!(alternative["cadence"].is_null() && alternative["score_gap"].as_f64().unwrap() > 0.0);
 }
+
+#[test]
+fn no_cadence_carries_the_finding_of_the_rule_that_rejected_one() {
+    let (document, _) = analyze_cadence();
+    let alternative = &first_cadence(&document)["alternatives"][0];
+    assert!(alternative["trace"][0]["rule"].as_str().unwrap().starts_with("cadence."));
+}

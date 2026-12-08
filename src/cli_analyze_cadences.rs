@@ -34,9 +34,18 @@ fn revised_line(cadence: &CadencePlaceOutput, how: &str) -> String {
     format!("{}   {}: {how}", place(cadence), name(cadence))
 }
 
+/// Formats an alternative: a cadence its own reading may make, with where it arrives, or another
+/// hypothesis's reading with its score gap and, for no cadence, the rule that rejected one.
 fn alternative(ranked: &Ranked) -> String {
     let name = ranked.cadence.as_ref().map_or("no cadence".into(), |c| format!("{} in {}", c.kind, c.key));
-    format!("{name} (-{:.1})", ranked.score_gap)
+    if ranked.within_reading {
+        let time = ranked.time.map_or(String::new(), |t| format!(" at {t:.2}"));
+        return format!("{name}{time} (same reading)");
+    }
+    match (&ranked.cadence, ranked.trace.first()) {
+        (None, Some(why)) => format!("{name} (-{:.1}, {})", ranked.score_gap, why.rule),
+        _ => format!("{name} (-{:.1})", ranked.score_gap),
+    }
 }
 
 fn place(cadence: &CadencePlaceOutput) -> String {
