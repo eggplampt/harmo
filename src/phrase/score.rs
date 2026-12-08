@@ -46,18 +46,12 @@ pub fn ending_scores(candidates: &[Candidate], evidence: Evidence, weights: &Wei
     let last = candidates.len().saturating_sub(1);
     let score = |(index, candidate): (usize, &Candidate)| {
         let cadence = cadence_score(candidate, evidence, weights);
-        let fermata = fermata_score(candidate, evidence, weights);
+        let fermata =
+            if evidence.fermatas && candidate.fermata_end.is_some() { weights.fermata } else { 0.0 };
         let piece_end = if index == last { PIECE_END } else { 0.0 };
         cadence + fermata + piece_end + gap_score(candidate, evidence, weights)
     };
     candidates.iter().enumerate().map(score).collect()
-}
-
-/// `phrase.fermata`: the score of a fermata over the candidate, if one ends there and it is not over a chord
-/// inside a cadenza.
-pub fn fermata_score(candidate: &Candidate, evidence: Evidence, weights: &Weights) -> f32 {
-    let in_cadenza = candidate.in_cadenza && super::cadenza_form("cadenza");
-    if evidence.fermatas && candidate.fermata_end.is_some() && !in_cadenza { weights.fermata } else { 0.0 }
 }
 
 /// `phrase.cadence`: the score of the cadence that arrives at the candidate, if any.

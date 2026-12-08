@@ -9,7 +9,6 @@ fn quarters(count: usize) -> Vec<Candidate> {
         gap: None,
         cadence: None,
         fermata_end: None,
-        in_cadenza: false,
         before_barline: 4.0,
     };
     (0..count).map(candidate).collect()

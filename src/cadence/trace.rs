@@ -74,10 +74,6 @@ pub fn trace(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
 /// Describes why the meter allows an authentic or deceptive cadence's arrival after its dominant.
 fn arrival_meter(slices: &[Slice], arrival: &KeySegment, dominant: &KeySegment) -> String {
     match authentic_meter(slices, arrival, dominant) {
-        Some(ArrivalMeter::HeldDominant) => {
-            "the arrival comes after a strong beat over which the dominant holds, and belongs to that beat"
-                .into()
-        }
         Some(ArrivalMeter::Fermata) => {
             "the arrival is under a fermata, which takes it out of the meter".into()
         }

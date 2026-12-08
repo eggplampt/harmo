@@ -369,3 +369,35 @@ fn a_tonic_under_a_fermata_after_i_v_ends_a_cadence() {
 fn a_fermata_beyond_what_is_heard_of_the_arrival_leaves_the_tonic_prolonged() {
     assert_eq!(judge_before_fermata(5).unwrap_err().rule, "cadence.prolonged_tonic");
 }
+
+/// Slices for ii6–V7–I with the tonic on a weaker beat than its dominant, and a fermata ending as slice
+/// `after_fermata` begins.
+fn weak_tonic_slices(after_fermata: usize) -> Vec<Slice> {
+    let mut slices = slices(&[2, 3, 2, 4, 4, 4], "C");
+    slices[after_fermata..].iter_mut().for_each(|slice| slice.phrase = 1);
+    slices
+}
+
+fn judge_weak_tonic(slices: &[Slice]) -> Result<Judgment, Finding> {
+    let segments =
+        [ii6(), segment(1, "G", Quality::DominantSeventh, "G"), segment(2, "C", Quality::Major, "C")];
+    judge(&Moment { segments: &segments, index: 2, slices, heard_until: f64::INFINITY, endings: &[] })
+}
+
+#[test]
+fn a_tonic_under_a_fermata_may_arrive_on_a_weaker_beat_than_its_dominant() {
+    assert_eq!(judge_weak_tonic(&weak_tonic_slices(3)).unwrap().kind, CadenceKind::Pac);
+}
+
+#[test]
+fn a_fermata_beyond_what_is_heard_leaves_a_weak_beat_tonic_rejected() {
+    assert_eq!(judge_weak_tonic(&weak_tonic_slices(5)).unwrap_err().rule, "cadence.arrival_meter");
+}
+
+#[test]
+fn a_weak_beat_tonic_under_a_fermata_is_traced_to_the_fermata() {
+    let slices = weak_tonic_slices(3);
+    let judgment = judge_weak_tonic(&slices).unwrap();
+    let meter = crate::cadence::trace::trace(&judgment, &slices).pop().unwrap();
+    assert!(meter.found.contains("fermata"));
+}

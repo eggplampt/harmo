@@ -18,8 +18,6 @@ pub struct Candidate {
     /// When the fermata ends, if the melody note that begins here is the last before a fermata ends.
     /// The listener hears the fermata only then, when the held note or rest gives way.
     pub fermata_end: Option<f64>,
-    /// Whether the fermata holds a six-four or a diminished seventh chord, as one inside a cadenza does.
-    pub in_cadenza: bool,
     /// The time from here to the next barline, which places a phrase that begins here in the bar.
     pub before_barline: f64,
 }
@@ -60,7 +58,6 @@ pub fn candidates(slices: &[Slice], melody: &[MelodyNote], cadences: &[Cadence])
             gap: note.flatten(),
             cadence: cadences.iter().find(|c| c.slice == index).copied(),
             fermata_end: None,
-            in_cadenza: false,
             before_barline: barlines[index] - slices[index].start,
         }
     };
@@ -112,25 +109,11 @@ fn mark_fermatas(found: &mut [Candidate], slices: &[Slice]) {
     for index in 1..slices.len() {
         if slices[index].phrase > slices[index - 1].phrase {
             let before = found.partition_point(|c| c.slice < index);
-            let candidate = before.checked_sub(1).map(|last| &mut found[last]);
-            if let Some(candidate) = candidate.filter(|c| c.fermata_end.is_none()) {
-                candidate.fermata_end = Some(slices[index].start);
-                candidate.in_cadenza = is_cadenza_chord(&slices[candidate.slice]);
+            if let Some(candidate) = before.checked_sub(1).map(|last| &mut found[last]) {
+                candidate.fermata_end.get_or_insert(slices[index].start);
             }
         }
     }
-}
-
-/// Returns whether the slice sounds a triad in second inversion or a diminished seventh chord, counting
-/// pitch classes above the bass in semitones.
-fn is_cadenza_chord(slice: &Slice) -> bool {
-    let Some(bass) = slice.bass() else { return false };
-    let mut above: Vec<i32> = slice.notes.iter().map(|note| (note.midi - bass.midi).rem_euclid(12)).collect();
-    above.sort_unstable();
-    above.dedup();
-    let six_four = matches!(above.as_slice(), [0, 5, 8] | [0, 5, 9]);
-    let diminished_seventh = above == [0, 3, 6, 9] && super::cadenza_form("dim7");
-    six_four || diminished_seventh
 }
 
 #[cfg(test)]

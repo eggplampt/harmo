@@ -22,12 +22,6 @@ use serde::Serialize;
 /// The furthest, in quarter notes, that the reader hears past a phrase ending before judging it.
 pub const LOOK_AHEAD: f64 = 2.0;
 
-/// Returns whether a form of the cadenza rule being measured is switched on (round 29 measurement only).
-pub(crate) fn cadenza_form(name: &str) -> bool {
-    static FORMS: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    FORMS.get_or_init(|| std::env::var("HARMO_R29_FORMS").unwrap_or_default()).split(',').any(|f| f == name)
-}
-
 /// Which kinds of evidence the reader weighs. Leaving some out measures what each contributes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Evidence {

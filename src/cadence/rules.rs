@@ -217,12 +217,22 @@ pub const ARRIVAL_METER: CadenceRule = CadenceRule {
     summary: "The final chord of a cadence falls on a strong beat (a downbeat, or the middle of a bar in \
               duple meter) or on a stronger beat than the chord before it. The tonic or submediant of an \
               authentic or deceptive cadence may also fall on a beat as strong as its dominant's, as in a \
-              cadence closing on a weak beat after a six-four on the downbeat. A cadential six-four and \
-              the dominant it delays count as one chord, from the six-four's onset.",
+              cadence closing on a weak beat after a six-four on the downbeat, or on any beat when a \
+              fermata ends within what the listener hears ahead of it, since the fermata takes it out of \
+              the meter and marks it as an end. A cadential six-four and the dominant it delays count as \
+              one chord, from the six-four's onset.",
     citations: &[
         Citation {
             source: CAPLIN_2024,
             locator: "p. 130 (a cadence may occur on a weak beat, as in the so-called feminine cadence)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 191 (a fermata pulls the arrival out of the ongoing stream of pulses and enforces hearing it as a genuine end)",
+        },
+        Citation {
+            source: TEMPERLEY_2001,
+            locator: "p. 335 (the V of a perfect cadence usually begins on a weaker beat than the I, though it need not)",
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
