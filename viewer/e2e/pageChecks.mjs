@@ -52,16 +52,18 @@ export function measureAlignment(page) {
     };
     const measureUnder = (left) =>
       measures.find((m) => m.left - 1 <= left + 4 && left + 4 < m.right)?.number;
-    const spans = [...document.querySelectorAll(".lane-reading .box")].map((box, index) => {
-      const left = box.getBoundingClientRect().left;
-      const segment = analysis.segments[index];
-      return {
-        time: segment.start,
-        measure: segment.measure,
-        drawnMeasure: measureUnder(left),
-        deviation: deviation(left, segment.start),
-      };
-    });
+    const spans = [...document.querySelectorAll(".lane-numerals .lane-row:first-child .box")].map(
+      (box, index) => {
+        const left = box.getBoundingClientRect().left;
+        const segment = analysis.segments[index];
+        return {
+          time: segment.start,
+          measure: segment.measure,
+          drawnMeasure: measureUnder(left),
+          deviation: deviation(left, segment.start),
+        };
+      },
+    );
     const marks = (lane) =>
       [...document.querySelectorAll(`.lane-${lane} .box-mark`)].map((mark) => {
         const time = Number(mark.dataset.time);
@@ -76,18 +78,88 @@ export function measureAlignment(page) {
   });
 }
 
-/** Moves through the labels with the keyboard and reports what was selected. */
+/** Moves the playhead and then the selection with the keyboard, and reports what happened. */
 export async function useKeyboard(page) {
+  const readout = () =>
+    page.evaluate(() => document.querySelector(".transport-readout")?.textContent ?? null);
   await page.focus(".strip");
+  await page.keyboard.press("Home");
+  const atStart = await readout();
   await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
-  const second = await page.evaluate(() => ({
-    selected: document.querySelector(".lane-reading .box.selected")?.dataset.start,
-    expected: document.querySelectorAll(".lane-reading .box")[1]?.dataset.start,
+  const afterStep = await readout();
+  await page.keyboard.press("Enter");
+  const afterEnter = await page.evaluate(() => ({
+    selected: document.querySelector(".lane-numerals .box.selected") !== null,
     focused: document.activeElement?.classList.contains("selected") ?? false,
     inspectorOpen: !document.querySelector(".inspector").hidden,
   }));
   await page.keyboard.press("Escape");
-  const closed = await page.evaluate(() => document.querySelector(".inspector").hidden);
-  return { ...second, closedByEscape: closed };
+  const closedByEscape = await page.evaluate(() => document.querySelector(".inspector").hidden);
+  await page.keyboard.press("End");
+  const atEnd = (await readout()) === "the end";
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowLeft");
+  const movedBetweenLabels = await page.evaluate(() => {
+    const boxes = [...document.querySelectorAll(".lane-numerals .lane-row:first-child .box")];
+    return boxes.length < 2 || boxes.at(-2).classList.contains("selected");
+  });
+  await page.keyboard.press("Escape");
+  return {
+    ...afterEnter,
+    closedByEscape,
+    playheadMoved: atStart !== afterStep,
+    atEnd,
+    movedBetweenLabels,
+  };
+}
+
+/** Lists what the lanes show, box by box. */
+export function readLanes(page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll(".lane .lane-row")].flatMap((row, index) =>
+      row.hidden
+        ? []
+        : [...row.querySelectorAll(".box")]
+            .map((box) =>
+              [
+                index,
+                box.dataset.start,
+                box.dataset.end,
+                box.textContent,
+                box.className.replace(/ ?(selected|box-flash)/g, ""),
+              ].join("|"),
+            )
+            .sort(),
+    ),
+  );
+}
+
+/** Describes the boxes of the first row of the readings lane that sound within a stretch of time. */
+export function readingsBetween(page, from, to) {
+  return page.evaluate(
+    ([start, end]) =>
+      [...document.querySelectorAll(".lane-numerals .lane-row:first-child .box")]
+        .filter((box) => Number(box.dataset.end) > start && Number(box.dataset.start) < end)
+        .map((box) => `${box.dataset.start}-${box.dataset.end}: ${box.title}`),
+    [from, to],
+  );
+}
+
+/** Steps the playhead from the start of the piece and returns the time each step took, redrawing included. */
+export function timeSteps(page, steps) {
+  return page.evaluate((count) => {
+    const viewer = window.harmoViewer;
+    viewer.setPlayhead(0);
+    const times = [];
+    let position = 0;
+    for (let step = 0; step < count; step += 1) {
+      const started = performance.now();
+      const next = viewer.stepPlayhead(1);
+      document.querySelector(".strip").getBoundingClientRect();
+      times.push(performance.now() - started);
+      if (next === position) break;
+      position = next;
+    }
+    return times;
+  }, steps);
 }

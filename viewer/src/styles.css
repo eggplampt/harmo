@@ -11,6 +11,7 @@
   --q-bg: #fdf1dc;
   --sel: #1d4ed8;
   --sel-bg: #dfe8ff;
+  --play: #c2255c;
   --gutter: 116px;
   color: var(--ink);
   background: var(--bg);
@@ -39,6 +40,7 @@
     --q-bg: #3a2c14;
     --sel: #8fb3ff;
     --sel-bg: #1d2b4d;
+    --play: #ff7aa8;
   }
 }
 html:has(> body > #harmo-viewer),
@@ -245,13 +247,13 @@ body:has(> #harmo-viewer) {
 .harmo-viewer .lane .lane-name {
   position: sticky;
   left: 0;
-  z-index: 3;
+  z-index: 5;
   background: var(--panel);
   border-right: 1px solid var(--line);
   padding-top: 7px;
 }
 .harmo-viewer .lane-rows {
-  padding: 3px 0;
+  padding: 8px 0 3px;
 }
 .harmo-viewer .score-host {
   color: var(--ink);
@@ -357,31 +359,216 @@ body:has(> #harmo-viewer) {
   border-left: 2px solid var(--ink);
   pointer-events: none;
 }
-.harmo-viewer .lane-reading .lane-row {
-  height: 30px;
+.harmo-viewer .lane-note {
+  display: block;
+  text-transform: none;
+  letter-spacing: 0;
 }
-.harmo-viewer .lane-reading .box {
+.harmo-viewer .lane-numerals .lane-rows {
+  padding: 6px 0 5px;
+}
+.harmo-viewer .lane-numerals .lane-row {
+  height: 25px;
+  margin: 0;
+}
+.harmo-viewer .lane-numerals .box {
   font:
     15.5px Georgia,
     "Times New Roman",
     serif;
-  padding: 0 3px;
+  padding: 0 4px;
   background: var(--panel);
   border-color: var(--faint);
 }
-.harmo-viewer .lane-reading .box.selected {
-  background: var(--sel-bg);
-  border-color: var(--sel);
+.harmo-viewer .lane-numerals .box-level {
+  font-weight: 700;
 }
-.harmo-viewer .lane-others .box {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 13.5px;
+.harmo-viewer .lane-numerals .box-far {
+  top: 3px;
+  bottom: 3px;
+  font-size: 12px;
+  color: var(--mut);
+  border-color: var(--line);
   background: transparent;
-  color: color-mix(in srgb, var(--ink) calc(55% + 45% * var(--closeness, 1)), var(--panel));
 }
-.harmo-viewer .lane-others .box.selected {
+.harmo-viewer .lane-numerals .box-far.box-dashed {
+  border-style: dashed;
+  border-color: var(--faint);
+}
+.harmo-viewer .lane-numerals .block {
+  background: var(--q-bg);
+  border: 0 solid var(--q);
+  border-width: 0 2px;
+  border-radius: 0;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--q) 30%, transparent);
+}
+.harmo-viewer .lane-numerals .block-first,
+.harmo-viewer .lane-numerals .block-only {
+  border-top-width: 2px;
+  border-radius: 3px 3px 0 0;
+  box-shadow: none;
+}
+.harmo-viewer .lane-numerals .block-last,
+.harmo-viewer .lane-numerals .block-only {
+  border-bottom-width: 2px;
+  border-radius: 0 0 3px 3px;
+}
+.harmo-viewer .lane-numerals .block-only {
+  border-radius: 3px;
+}
+.harmo-viewer .q-tab {
+  position: absolute;
+  top: -8px;
+  z-index: 2;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--q);
+  border-radius: 8px;
+  background: var(--q-bg);
+  color: var(--q);
+  font:
+    700 11px/12px system-ui,
+    sans-serif;
+  text-align: center;
+  cursor: default;
+}
+.harmo-viewer .lane-numerals .box.selected {
   background: var(--sel-bg);
+  box-shadow: inset 0 0 0 1.5px var(--sel);
   color: var(--ink);
+}
+.harmo-viewer .box-revised .box-label {
+  text-decoration: underline dashed;
+  text-underline-offset: 3px;
+}
+.harmo-viewer .box-revised::after,
+.harmo-viewer .swatch-revised::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 5px solid var(--mut);
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+}
+.harmo-viewer .swatch-revised {
+  position: relative;
+  border: 1px solid var(--faint);
+}
+.harmo-viewer .box-ghost {
+  background: transparent;
+  border-style: dashed;
+  color: var(--mut);
+  font-style: italic;
+}
+.harmo-viewer .lane-phrases .box-ghost {
+  border-width: 1px;
+  border-radius: 3px;
+  top: 2px;
+  bottom: 2px;
+}
+.harmo-viewer .lane-phrases .box-ghost .box-label {
+  position: static;
+  color: var(--mut);
+}
+@keyframes harmo-flash {
+  from {
+    box-shadow: 0 0 0 3px var(--sel);
+    background: var(--sel-bg);
+  }
+}
+.harmo-viewer .box-flash {
+  animation: harmo-flash 1.1s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .harmo-viewer .box-flash {
+    animation: none;
+  }
+}
+.harmo-viewer .playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--play);
+  pointer-events: none;
+}
+.harmo-viewer .unheard {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  pointer-events: none;
+}
+.harmo-viewer .score-host {
+  cursor: text;
+}
+.harmo-viewer .map-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--play);
+  pointer-events: none;
+}
+.harmo-viewer .transport {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.harmo-viewer .transport-play {
+  min-width: 58px;
+  padding: 3px 10px;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.harmo-viewer .transport-play:hover {
+  border-color: var(--mut);
+}
+.harmo-viewer .transport-heard {
+  color: var(--mut);
+}
+.harmo-viewer .transport-readout {
+  min-width: 104px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.harmo-viewer .transport-final {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.harmo-viewer button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sel);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.harmo-viewer .rank-playhead {
+  stroke: var(--play);
+  stroke-width: 1.5;
+}
+.harmo-viewer .rank-time {
+  fill: var(--mut);
+  font-size: 9.5px;
+}
+.harmo-viewer .rank-time-end {
+  text-anchor: end;
 }
 .harmo-viewer .lane-key .box {
   background: var(--key);
@@ -397,14 +584,10 @@ body:has(> #harmo-viewer) {
   );
   border-left-color: var(--q);
 }
-.harmo-viewer .lane-key .box-hatched .box-label,
-.harmo-viewer .lane-key .box-hatched .q {
+.harmo-viewer .lane-key .box-hatched .box-label {
   background: var(--q-bg);
   padding: 0 3px;
   border-radius: 2px;
-}
-.harmo-viewer .lane-key .box-hatched .q {
-  margin-left: -5px;
 }
 .harmo-viewer .lane-phrases .box {
   background: transparent;
@@ -445,9 +628,6 @@ body:has(> #harmo-viewer) {
   height: 10px;
   vertical-align: -1px;
   border-radius: 2px;
-}
-.harmo-viewer .swatch-dashed {
-  border: 1px dashed var(--mut);
 }
 
 /* The inspector. */
@@ -697,4 +877,13 @@ body:has(> #harmo-viewer) {
   fill: var(--panel);
   stroke: var(--ink);
   stroke-width: 1.5;
+}
+.harmo-viewer .q-tab-legend {
+  position: static;
+  display: inline-block;
+  vertical-align: -2px;
+}
+.harmo-viewer .swatch-block {
+  border: 2px solid var(--q);
+  background: var(--q-bg);
 }

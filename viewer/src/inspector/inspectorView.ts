@@ -1,9 +1,10 @@
 import { el } from "../dom/element";
 import type { Selection } from "../selection";
 import { cadenceInspector } from "./cadenceInspector";
+import { heldCadenceInspector, heldInspector } from "./heldInspector";
 import type { InspectorContext } from "./inspectorContext";
 import { phraseInspector } from "./phraseInspector";
-import { readingInspector } from "./readingInspector";
+import { numeralInspector } from "./numeralInspector";
 
 /** Fills the inspector panel for a selection, or hides it when nothing is selected. */
 export function showInspector(
@@ -25,7 +26,11 @@ export function showInspector(
 
 function sectionsFor(context: InspectorContext, selection: Selection): Node[] {
   if (selection.kind === "reading")
-    return readingInspector(context, selection.span, selection.offer);
+    return numeralInspector(context, selection.span, selection.offer);
   if (selection.kind === "cadence") return cadenceInspector(context, selection.cadence);
-  return phraseInspector(context, selection.phrase);
+  if (selection.kind === "phrase") return phraseInspector(context, selection.phrase);
+  if (selection.kind === "held") return heldInspector(context, selection.moment, selection.index);
+  return heldCadenceInspector(context, selection.cadence);
 }
+
+export { placeRankMarkers } from "./rankSection";

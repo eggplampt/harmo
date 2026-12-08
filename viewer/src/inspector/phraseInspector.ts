@@ -9,13 +9,12 @@ import { section, signed } from "./parts";
 /** Builds the inspector for a phrase ending: what each rule found and where else it could fall. */
 export function phraseInspector(context: InspectorContext, index: number): Node[] {
   const ending = context.document.phrases.top[index]!;
-  const isOpen = ending.status === "Interpretive";
   const findings = ending.trace.map((finding) =>
     findingEntry(context, finding, signed(finding.score ?? 0)),
   );
   const note = "Positive scores favour an ending here; negative ones count against it.";
   return [
-    el("h2", "", ["Phrase ending", isOpen ? el("span", "q", " ?") : null]),
+    el("h2", "", "Phrase ending"),
     el("p", "insp-place", `${context.place(ending)}, favoured by ${phraseFavourWords(ending)}`),
     el("p", "insp-status", phraseStatusSentence(ending)),
     section("What each rule found", findings, note),
@@ -36,7 +35,7 @@ function alternativesSection(
     return el("div", "offer static", [el("span", "name", name), gap]);
   });
   return section(
-    "Other ways to divide the phrases",
+    "Other readings of this phrase ending",
     rows,
     "The nearest first, with how far each stands behind.",
   );

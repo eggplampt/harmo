@@ -1,11 +1,17 @@
 // Checks pages written by `harmo view` in a real browser:
 //   HARMO_BROWSER=/path/to/chrome node e2e/checkPages.mjs PAGE.html...
 // For each page: it loads without console errors, the main view shows no engine terms,
-// the keyboard moves between labels, and every label starts at the notes that begin at its time.
+// the keyboard moves the playhead and the selection, stepping the playhead is quick, and every label starts at the notes that begin at its time.
 import { statSync } from "node:fs";
 import { basename } from "node:path";
 import { launchBrowser, openPage } from "./browser.mjs";
-import { findEngineTerms, measureAlignment, useKeyboard } from "./pageChecks.mjs";
+import {
+  findEngineTerms,
+  measureAlignment,
+  readLanes,
+  timeSteps,
+  useKeyboard,
+} from "./pageChecks.mjs";
 
 /** The farthest, in pixels, that a label may start from the nearest note beginning at its time. */
 const TOLERANCE = 4;
@@ -15,15 +21,11 @@ const unmatched = (items) => items.filter((item) => item.deviation === null).len
 
 async function checkPage(browser, file) {
   const { page, problems, milliseconds } = await openPage(browser, file);
-  const failures = problems.map((problem) => `console ${problem}`);
+  const failures = [];
   const terms = await findEngineTerms(page);
   if (terms.length > 0) failures.push(`engine terms in the main view: ${JSON.stringify(terms)}`);
   const keyboard = await useKeyboard(page);
-  const keyboardWorks =
-    keyboard.selected === keyboard.expected &&
-    keyboard.focused &&
-    keyboard.inspectorOpen &&
-    keyboard.closedByEscape;
+  const keyboardWorks = Object.values(keyboard).every(Boolean);
   if (!keyboardWorks) failures.push(`keyboard: ${JSON.stringify(keyboard)}`);
   const alignment = await measureAlignment(page);
   const groups = {
@@ -44,6 +46,8 @@ async function checkPage(browser, file) {
       .map((span) => `${span.time}: m${span.measure} under m${span.drawnMeasure}`);
     failures.push(`${misplaced.length} spans lie under another measure (${examples.join("; ")})`);
   }
+  const stepping = await checkPlayhead(page, failures);
+  failures.push(...problems.map((problem) => `console ${problem}`));
   await page.close();
   const megabytes = (statSync(file).size / 1e6).toFixed(1);
   console.log(
@@ -52,8 +56,27 @@ async function checkPage(browser, file) {
       `${alignment.cadences.length} cadences (worst ${worst(alignment.cadences).toFixed(1)} px), ` +
       `${alignment.phrases.length} phrase endings (worst ${worst(alignment.phrases).toFixed(1)} px)`,
   );
+  console.log(`  ${stepping}`);
   for (const failure of failures) console.log(`  FAILED: ${failure}`);
   return failures.length === 0;
+}
+
+/** The longest a step of the playhead may take on average, in milliseconds. */
+const STEP_BUDGET = 50;
+
+/** Checks that the end of the piece shows the final reading, then steps through the piece and times it. */
+async function checkPlayhead(page, failures) {
+  const atEnd = await readLanes(page);
+  await page.evaluate(() => window.harmoViewer.showFinalReading(true));
+  const final = await readLanes(page);
+  await page.evaluate(() => window.harmoViewer.showFinalReading(false));
+  if (JSON.stringify(atEnd) !== JSON.stringify(final))
+    failures.push("the lanes at the end of the piece differ from the final reading");
+  const times = await timeSteps(page, Number(process.env.HARMO_STEPS ?? 400));
+  const mean = times.reduce((sum, time) => sum + time, 0) / Math.max(1, times.length);
+  if (mean > STEP_BUDGET)
+    failures.push(`a step of the playhead takes ${mean.toFixed(1)} ms on average`);
+  return `${times.length} steps of the playhead: ${mean.toFixed(1)} ms on average, ${Math.max(0, ...times).toFixed(1)} ms at most`;
 }
 
 const files = process.argv.slice(2);

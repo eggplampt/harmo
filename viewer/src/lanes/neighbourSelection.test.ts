@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
 import { analysis, offer, segment } from "../testing/documentBuilders";
-import { END_OF_PIECE, laneContentsAt } from "./laneContentsAt";
+import { laneContentsAt } from "./laneContentsAt";
 import { neighbourSelection } from "./neighbourSelection";
 
 const joint = [offer("G", "V", 0), offer("G", "iii", 0.4)];
 const lanes = laneContentsAt(
   analysis([segment(0, 2, "I"), segment(2, 4, "V", { offered: { beam_slice: 0, joint } })]),
-  END_OF_PIECE,
+  undefined,
 );
 const second = { kind: "reading", span: 1, offer: null } as const;
 

@@ -16,13 +16,30 @@ const SCHEMES = ["light", "dark"];
 /** Selects the reading of the span that starts at a time, as a reader would by clicking it. */
 async function selectSpanAt(page, time) {
   await page.evaluate((start) => {
-    const box = document.querySelector(`.lane-reading .box[data-start="${start}"]`);
+    const box = document.querySelector(
+      `.lane-numerals .lane-row:first-child .box[data-start="${start}"]`,
+    );
     box.click();
   }, time);
   await page.waitForTimeout(100);
 }
 
+/** Puts the playhead on the slice sounding at a time. */
+async function playheadAt(page, time) {
+  await page.evaluate((at) => window.harmoViewer.setPlayhead(at), time);
+  await page.waitForTimeout(1300);
+}
+
 const SHOTS = [
+  { name: "chorale-heard-m15", file: "chorale.html", prepare: (page) => playheadAt(page, 40) },
+  {
+    name: "chorale-heard-m15-inspector",
+    file: "chorale.html",
+    prepare: async (page) => {
+      await playheadAt(page, 40);
+      await selectSpanAt(page, 39);
+    },
+  },
   { name: "chorale-m14", file: "chorale.html", prepare: (page) => selectSpanAt(page, 39) },
   { name: "sonata-start", file: "sonata.html", prepare: async () => {} },
   {

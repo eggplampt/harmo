@@ -17,10 +17,9 @@ const ROLE_WORDS: Record<string, string> = {
 /** Builds the inspector for a cadence: its chords, what each rule found, and how else it may be heard. */
 export function cadenceInspector(context: InspectorContext, index: number): Node[] {
   const cadence = context.document.cadences.top[index]!;
-  const isOpen = cadence.status === "Interpretive";
   const kind = cadenceKindWords(cadence.kind);
   return [
-    el("h2", "", [cadenceWords(cadence), isOpen ? el("span", "q", " ?") : null]),
+    el("h2", "", cadenceWords(cadence)),
     el("p", "insp-place", `${capitalize(kind)}, arriving at ${context.place(cadence)}`),
     el("p", "insp-status", cadenceStatusSentence(cadence)),
     section("Chords", [
@@ -65,7 +64,7 @@ function alternativesSection(context: InspectorContext, cadence: Cadence): HTMLE
   if (cadence.alternatives.length === 0) return null;
   const entries = cadence.alternatives.map((alternative) => alternativeEntry(context, alternative));
   return section(
-    "Other ways to hear it",
+    "Other readings of this cadence",
     entries,
     "The nearest first, with how far each stands behind.",
   );

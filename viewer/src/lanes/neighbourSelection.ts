@@ -11,7 +11,7 @@ export function neighbourSelection(
 ): Selection | undefined {
   const rows = lanes.flatMap((lane) => lane.rows).map((row) => row.filter((box) => box.selection));
   const key = selectionKey(current);
-  const rowIndex = rows.findIndex((row) => row.some((box) => isSelected(box, key)));
+  const rowIndex = rows.findLastIndex((row) => row.some((box) => isSelected(box, key)));
   const row = rows[rowIndex];
   if (!row) return undefined;
   const boxIndex = row.findIndex((box) => isSelected(box, key));
@@ -19,7 +19,7 @@ export function neighbourSelection(
   if (direction === "right") return row[boxIndex + 1]?.selection;
   const candidates =
     direction === "up" ? rows.slice(0, rowIndex).reverse() : rows.slice(rowIndex + 1);
-  return boxAcross(candidates, row[boxIndex]!)?.selection;
+  return boxAcross(candidates, row[boxIndex]!, key)?.selection;
 }
 
 function isSelected(box: LaneBox, key: string): boolean {
@@ -27,10 +27,10 @@ function isSelected(box: LaneBox, key: string): boolean {
 }
 
 /** Finds, in the nearest row that has one, the box sounding where another box starts. */
-function boxAcross(rows: LaneBox[][], from: LaneBox): LaneBox | undefined {
+function boxAcross(rows: LaneBox[][], from: LaneBox, key: string): LaneBox | undefined {
   const time = from.mark ?? from.start;
   for (const row of rows) {
-    const found = row.find((box) => box.start <= time && time < box.end);
+    const found = row.find((box) => box.start <= time && time < box.end && !isSelected(box, key));
     if (found) return found;
   }
   return undefined;

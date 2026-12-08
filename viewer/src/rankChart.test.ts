@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { rankChart, stepPath } from "./rankChart";
+import { chartX, rankChart, stepPath } from "./rankChart";
 
 const size = { width: 100, height: 30 };
 const left_beam = { time: 43, measure: "16", last_rank: 8, cause: "beam_width" as const };
@@ -31,13 +31,51 @@ test("a reading still held runs to the right edge", () => {
   ).toBe(100);
 });
 
-test("a dropped reading ends where it was dropped", () => {
+test("a dropped reading's chart ends where it was dropped", () => {
   const history = [
     { slice: 0, rank: 1 },
     { slice: 2, rank: 8 },
     { slice: 4, rank: null, left_beam },
   ];
-  expect(rankChart(history, size)).toMatchObject({ endX: 100, dropped: left_beam });
+  expect(rankChart(history, size)).toMatchObject({
+    domain: { from: 0, to: 4 },
+    dropped: left_beam,
+  });
+});
+
+test("with slice times the steps are placed by time", () => {
+  const times = [0, 1, 4];
+  const chart = rankChart(
+    [
+      { slice: 0, rank: 2 },
+      { slice: 2, rank: 1 },
+    ],
+    size,
+    (slice) => times[slice]!,
+  );
+  expect(chart.points.map((point) => point.x)).toEqual([0, 50]);
+});
+
+test("a time inside the chart's stretch has a place across it", () => {
+  const chart = rankChart(
+    [
+      { slice: 0, rank: 2 },
+      { slice: 4, rank: null, left_beam },
+    ],
+    size,
+  );
+  expect(chartX(chart, size, 1)).toBe(25);
+});
+
+test("a time outside the chart's stretch has no place", () => {
+  const chart = rankChart(
+    [
+      { slice: 0, rank: 2 },
+      { slice: 4, rank: null, left_beam },
+    ],
+    size,
+  );
+  expect(chartX(chart, size, 9)).toBeUndefined();
 });
 
 test("the step line moves across before it moves up or down", () => {

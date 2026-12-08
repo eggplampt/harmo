@@ -10,19 +10,27 @@ export interface LaneBox {
   /** True when the label is open to interpretation; the view adds a "?" to it. */
   uncertain: boolean;
   texture: "plain" | "hatched" | "dashed";
-  /** From 1, as strong as the strongest reading, down to 0 at the edge of what is offered. */
-  closeness?: number;
+  /** How a reading stands beside the best one: level with it, close to it, or further behind. */
+  strength?: "level" | "close" | "far";
+  /** The box's place in a block of readings that together keep a span open to interpretation. */
+  block?: "first" | "middle" | "last" | "only";
+  /** True for something the listener held at the time and the final reading does not keep. */
+  revised?: boolean;
+  /** True for something shown only as a trace: held at the time and given up, in the final view. */
+  ghost?: boolean;
   /** The time inside the box that the label is about, such as a cadence's arrival. */
   mark?: number;
   selection?: Selection;
 }
 
-export type LaneId = "phrases" | "cadences" | "key" | "reading" | "others";
+export type LaneId = "phrases" | "cadences" | "key" | "numerals";
 
 /** A named layer of the analysis, drawn as one or more rows of boxes under the score. */
 export interface Lane {
   id: LaneId;
   name: string;
+  /** A few words under the name that say how the lane is ordered. */
+  note?: string;
   rows: LaneBox[][];
 }
 

@@ -65,7 +65,8 @@ export function pieceMapView(onMove: (share: number) => void): HTMLElement {
   const viewport = el("div", "map-window", [], {
     title: "The part of the piece in view. Drag to move.",
   });
-  const track = el("div", "map-track", [el("div", "map-content"), viewport]);
+  const playhead = el("i", "map-playhead", [], { hidden: "" });
+  const track = el("div", "map-track", [el("div", "map-content"), playhead, viewport]);
   const moveTo = (event: PointerEvent) => {
     const bounds = track.getBoundingClientRect();
     onMove((event.clientX - bounds.left) / bounds.width);
@@ -85,4 +86,11 @@ export function placeMapWindow(map: HTMLElement, window: MapWindow): void {
   const viewport = map.querySelector<HTMLElement>(".map-window")!;
   viewport.style.left = `${window.start * 100}%`;
   viewport.style.width = `${Math.min(1, window.width) * 100}%`;
+}
+
+/** Shows the playhead on the map at a share of the strip's width. */
+export function placeMapPlayhead(map: HTMLElement, share: number): void {
+  const playhead = map.querySelector<HTMLElement>(".map-playhead")!;
+  playhead.hidden = false;
+  playhead.style.left = `${share * 100}%`;
 }

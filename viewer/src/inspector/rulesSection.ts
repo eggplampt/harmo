@@ -17,7 +17,7 @@ export function rulesSection(catalog: Catalog, trace: TraceEntry[]): HTMLElement
   const note =
     "Each rule's share of this reading's score: for it to the right, against it to the left. Open a rule for its source.";
   return section(
-    "Rules behind this reading",
+    "Rules behind this Roman-numeral reading",
     [
       ...entries.slice(0, SHOWN_AT_FIRST),
       entries.length > SHOWN_AT_FIRST ? moreRules(entries.slice(SHOWN_AT_FIRST)) : null,

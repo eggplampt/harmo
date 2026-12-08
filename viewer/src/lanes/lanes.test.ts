@@ -10,10 +10,10 @@ import {
 import { cadenceLane } from "./cadenceLane";
 import { keyLane, keyWords } from "./keyLane";
 import { mergeAdjacent, packRows } from "./lane";
-import { END_OF_PIECE, laneContentsAt } from "./laneContentsAt";
-import { otherReadingsLane } from "./otherReadingsLane";
+import type { Heard } from "./heard";
+import { laneContentsAt } from "./laneContentsAt";
 import { phraseLane } from "./phraseLane";
-import { readingLane } from "./readingLane";
+import { numeralLane } from "./numeralLane";
 
 const open = {
   open: true,
@@ -42,49 +42,84 @@ const document = analysis([segment(0, 4, "I"), contested, segment(5, 8, "IV")], 
   phrases: { top: [phraseEnding(5), phraseEnding(7)], only_held_at_moment: [], only_in_top: [] },
 });
 
-test("the reading lane has a box per span, labelled with its Roman numeral", () => {
-  expect(readingLane(document).rows[0]?.map((box) => box.label)).toEqual(["I", "V7/IV", "IV"]);
+const readings = (heard?: Heard) =>
+  numeralLane(document, heard).rows.map((row) => row.map((box) => box.label));
+
+test("the first row of the readings lane has each span's Roman numeral", () => {
+  expect(readings()[0]).toEqual(["I", "V7/IV", "IV"]);
 });
 
-test("an interpretive span is marked uncertain", () => {
-  expect(readingLane(document).rows[0]?.map((box) => box.uncertain)).toEqual([false, true, false]);
+test("the other readings are stacked under the span, naming the key when it differs", () => {
+  expect(readings().slice(1)).toEqual([["C: V7"], ["I"]]);
 });
 
-test("other readings leave out the span's own and name the key when it differs", () => {
-  const labels = otherReadingsLane(document).rows.map((row) => row.map((box) => box.label));
-  expect(labels).toEqual([["C: V7"], ["I"]]);
+test("an open span and the readings that keep it open form one block", () => {
+  const blocks = numeralLane(document, undefined).rows.map(
+    (row) => row.find((box) => box.start === 4)?.block,
+  );
+  expect(blocks).toEqual(["first", "middle", "last"]);
 });
 
-test("another reading is fainter the further behind it stands", () => {
-  const closeness = otherReadingsLane(document).rows.map((row) => row[0]?.closeness);
-  expect(closeness).toEqual([1, 0.65]);
+test("the question mark sits once on the block, on the top reading", () => {
+  const marks = numeralLane(document, undefined).rows.map(
+    (row) => row.find((box) => box.start === 4)?.uncertain,
+  );
+  expect(marks).toEqual([true, false, false]);
+});
+
+test("a reading level with the best is as strong as it, and one behind it is close", () => {
+  const strengths = numeralLane(document, undefined).rows.map(
+    (row) => row.find((box) => box.start === 4)?.strength,
+  );
+  expect(strengths).toEqual(["level", "level", "close"]);
+});
+
+test("the exact gap is given on hover", () => {
+  expect(numeralLane(document, undefined).rows[2]?.[0]?.hint).toBe(
+    "I in G, 0.6 behind the best reading (open to interpretation: these readings are close)",
+  );
 });
 
 test("another reading selects its place among the readings offered", () => {
-  expect(otherReadingsLane(document).rows[1]?.[0]?.selection).toEqual({
+  expect(numeralLane(document, undefined).rows[2]?.[0]?.selection).toEqual({
     kind: "reading",
     span: 1,
     offer: 2,
   });
 });
 
-test("a reading that divides the music differently is dashed and says so in plain words", () => {
-  const detail = { segmentation: "coarser" as const, role: "" };
+test("a reading beyond the interpretive margin stays outside the block, small and grey", () => {
   const spans = [
-    segment(0, 1, "I", { offered: { beam_slice: 0, joint: [offer("G", "V", 0.5, { detail })] } }),
+    segment(0, 1, "I", {
+      offered: { beam_slice: 0, joint: [offer("G", "I", 0), offer("G", "vi", 1.4)] },
+    }),
   ];
-  expect(otherReadingsLane(analysis(spans)).rows[0]?.[0]).toMatchObject({
+  expect(numeralLane(analysis(spans), undefined).rows[1]?.[0]).toMatchObject({
+    strength: "far",
+    block: undefined,
+  });
+});
+
+test("a reading that divides the music differently is outside the block and says so in plain words", () => {
+  const detail = { segmentation: "coarser" as const, role: "" };
+  const joint = [offer("G", "I", 0), offer("G", "V", 0.5, { detail })];
+  const spans = [segment(0, 1, "I", { status: "Interpretive", offered: { beam_slice: 0, joint } })];
+  expect(numeralLane(analysis(spans), undefined).rows[1]?.[0]).toMatchObject({
+    block: undefined,
+    strength: "far",
     texture: "dashed",
-    hint: "V in G, 0.5 behind, heard as one longer chord that takes in this one",
+    hint: "V in G, 0.5 behind the best reading, heard as one longer chord that takes in this one",
   });
 });
 
 test("consecutive spans in one key make one band", () => {
-  expect(keyLane(document).rows[0]).toMatchObject([{ start: 0, end: 8, label: "G major" }]);
+  expect(keyLane(document, undefined).rows[0]).toMatchObject([
+    { start: 0, end: 8, label: "G major" },
+  ]);
 });
 
 test("where the key is open the rival key is shown hatched beside it", () => {
-  expect(keyLane(document).rows[1]).toMatchObject([
+  expect(keyLane(document, undefined).rows[1]).toMatchObject([
     { start: 4, end: 5, label: "or C", texture: "hatched", uncertain: true },
   ]);
 });
@@ -94,38 +129,31 @@ test("a lower-case key name is a minor key", () => {
 });
 
 test("a cadence runs from its first chord through the chord it arrives on", () => {
-  expect(cadenceLane(document).rows[0]).toMatchObject([
+  expect(cadenceLane(document, undefined).rows[0]).toMatchObject([
     { start: 0, end: 6, mark: 5, label: "PAC in G" },
   ]);
 });
 
 test("a phrase runs from the end of the phrase before it to the end of its last chord", () => {
-  const boxes = phraseLane(document).rows[0]?.map((box) => [box.start, box.end, box.mark]);
+  const boxes = phraseLane(document, undefined).rows[0]?.map((box) => [
+    box.start,
+    box.end,
+    box.mark,
+  ]);
   expect(boxes).toEqual([
     [0, 6, 5],
     [6, 8, 7],
   ]);
 });
 
-test("at the end of the piece every lane shows all its boxes", () => {
-  const counts = laneContentsAt(document, END_OF_PIECE).map((lane) => lane.rows.flat().length);
-  expect(counts).toEqual([2, 1, 2, 3, 2]);
+test("the lanes are named after their layers", () => {
+  const names = laneContentsAt(document, undefined).map((lane) => lane.name);
+  expect(names).toEqual(["Phrases", "Cadences", "Key", "Roman numerals"]);
 });
 
-test("before the playhead reaches a span, the span is not shown", () => {
-  const readings = laneContentsAt(document, 4.5).find((lane) => lane.id === "reading");
-  expect(readings?.rows[0]?.map((box) => [box.label, box.end])).toEqual([
-    ["I", 4],
-    ["V7/IV", 4.5],
-  ]);
-});
-
-test("a cadence is not shown before its arrival is heard", () => {
-  expect(
-    laneContentsAt(document, 4.5)
-      .find((lane) => lane.id === "cadences")
-      ?.rows.flat(),
-  ).toEqual([]);
+test("the final view has every lane's boxes", () => {
+  const counts = laneContentsAt(document, undefined).map((lane) => lane.rows.flat().length);
+  expect(counts).toEqual([2, 1, 2, 5]);
 });
 
 test("overlapping boxes are packed into separate rows", () => {

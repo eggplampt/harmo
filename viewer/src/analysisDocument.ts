@@ -4,8 +4,29 @@ export interface AnalysisDocument {
   sources: Source[];
   rules: Rule[];
   segments: Segment[];
-  cadences: Revisable<Cadence, CadencePlace>;
+  cadences: Revisable<Cadence, CadencePlace> & { held?: HeldCadence[] };
   phrases: Revisable<PhraseEnding, Place>;
+  /** The stretches in which no note starts or stops. Every slice index in the document is a position here. */
+  slices?: Slice[];
+  /** For each slice, the segments of the reading held after it, from the first that changed. */
+  moments?: Moment[];
+}
+
+export interface Slice {
+  start: number;
+  end: number;
+  measure: string;
+}
+
+/** A chord in a key over a stretch of music, as some reading has it. */
+export interface HeldSegment {
+  start: number;
+  end: number;
+  reading: Reading;
+}
+
+export interface Moment {
+  segments: HeldSegment[];
 }
 
 export interface OfferSettings {
@@ -136,6 +157,11 @@ export interface CadenceName {
 }
 
 export interface CadencePlace extends CadenceName, Place {}
+
+/** A cadence with the runs of slices, first to last, after which the reading held has it. */
+export interface HeldCadence extends CadencePlace {
+  moments: [number, number][];
+}
 
 export interface CadenceChord {
   role: string;
