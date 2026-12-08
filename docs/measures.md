@@ -172,6 +172,13 @@ Before benching a change, write down which `diagnose` error kind it targets and 
 
 **Side effects.** A gain that shows up mostly outside the targeted error kind is a side effect. Report it, but do not accept the change as a fix for that kind.
 
+**Cadences and phrase endings.** The checks above judge changes to the harmonic search. A change to the cadence detector or the phrase reader that leaves the search untouched leaves every harmonic figure unchanged, and is judged instead on the figures of [Cadence detection](#cadence-detection) and [Phrase endings](#phrase-endings), read from `bench --cadences --compare FILE` on `tune`:
+- **Accuracy:** the F1 of the cadence type or of the phrase endings that the change targets improves, and the 95% interval of its change excludes zero.
+- **No corpus harmed:** in no labeled corpus does the F1 of cadences of any type, or of phrase endings, fall: a figure falls only when the 95% interval of its change lies entirely below zero.
+- **Mechanism:** most of the gain comes from the kind of error the change targets, as `harmo probe-cadences` lists them.
+
+A change that also touches the harmonic search must pass the checks above as well. No corpus here has a second, independent analysis of cadences or phrases, so these figures have no expert target and no second-analyst check.
+
 ## Runtime
 
 Runtime splits the search's CPU time between the chord layer (proposing chords and the chord rules), the key layer (proposing readings in keys and the key rules) and the work they share (pruning, storing and the final ranking). `bench` prints it after each run. `harmo results` also runs the sets a second time with no limit on chord hypotheses (`--chord-hypotheses 0`), to show what the limit costs in accuracy and coverage and what it saves in time.
