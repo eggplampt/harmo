@@ -18,7 +18,7 @@ pub const RULES: &[Rule] = &[Rule {
     citations: &[
         Citation {
             source: TEMPERLEY_2001,
-            locator: "pp. 158–159 (an unaccompanied melody implies harmonies that it does not fully \
+            locator: "pp. 159–160 (an unaccompanied melody implies harmonies that it does not fully \
                       state; the notes of a line fit several chords, so context decides)",
         },
         Citation {
