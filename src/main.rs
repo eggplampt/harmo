@@ -41,6 +41,7 @@ const USAGE: &str = "usage:
   harmo probe-splice [--set NAME]... [--json]
   harmo probe-dominant [--set NAME]...
   harmo probe-runs [--set NAME]...
+  harmo probe-cadences [--set NAME]...
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
   harmo review [--set NAME]... --out DIR [--seed N] [--items N]
@@ -100,6 +101,7 @@ fn main() {
         Some("probe-splice") => probe_splice(&args),
         Some("probe-dominant") => probe_dominant(&args),
         Some("probe-runs") => probe_runs(&args),
+        Some("probe-cadences") => probe_cadences(&args),
         Some("probe-key-timing") => probe_key_timing(&args),
         Some("probe-area-evidence") => probe_area_evidence(&args),
         Some("results") => results(&args),
@@ -321,6 +323,17 @@ fn probe_dominant(args: &Args) -> Result<(), String> {
     }
     for record in harmo::diagnose::dominant_probe::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
+    }
+    Ok(())
+}
+
+fn probe_cadences(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    for site in harmo::bench::probe_cadences::probe(&pieces, &rules, &config) {
+        println!("{}", serde_json::to_string(&site).map_err(|e| e.to_string())?);
     }
     Ok(())
 }

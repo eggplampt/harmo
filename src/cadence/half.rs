@@ -2,7 +2,8 @@
 
 use super::CadenceKind;
 use super::chords::{
-    cadential_dominant_key, dominant, is_cadential_six_four, is_root_triad, is_strong_arrival, submediant,
+    cadential_dominant_key, dominant, is_authentic_meter, is_cadential_six_four, is_root_triad,
+    is_strong_arrival, submediant,
 };
 use super::detector::Moment;
 use super::judgment::{Judgment, Role};
@@ -34,7 +35,13 @@ pub(super) fn half(
     if arrival.heard.bass_tpc() != arrival.heard.chord.root {
         return Err(rejected("inverted"));
     }
-    if let Some(found) = continuation(&moment.segments[moment.index + 1..], key) {
+    if let Some(earlier) = before.last().filter(|s| is_dominant_harmony(s, key)) {
+        let found = format!("the dominant already sounds before it, in {}", describe(earlier));
+        return Err(rejected(&found));
+    }
+    let is_neighbor = before.last().is_some_and(|s| s.function.key == key && is_root_triad(s, key.tonic));
+    let later = &moment.segments[moment.index + 1..];
+    if let Some(found) = continuation(moment.slices, (arrival, is_neighbor), later) {
         return Err(rejected(&found));
     }
     let (onset, preceding, six_four) = onset(before, arrival, key).ok_or(None)?;
@@ -91,12 +98,30 @@ fn half_judgment(
     Judgment::new(CadenceKind::Half, key, &read)
 }
 
-/// Describes how the segments heard after a dominant of `key` show it to continue: resolving to the
-/// tonic or the submediant, so that it is penultimate, or gaining a seventh, a dominant arrival.
-fn continuation(later: &[KeySegment], key: Key) -> Option<String> {
+/// Returns whether the segment is the dominant triad or seventh chord of `key`, in any inversion and not
+/// heard as an applied chord.
+fn is_dominant_harmony(segment: &KeySegment, key: Key) -> bool {
+    let chord = segment.heard.chord;
+    segment.function.key == key
+        && segment.function.tonicized.is_none()
+        && chord.root == dominant(key)
+        && matches!(chord.quality, Quality::Major | Quality::DominantSeventh)
+}
+
+/// Describes how the segments heard after a dominant show it to continue: resolving to the tonic or the
+/// submediant on a beat where an authentic or deceptive cadence could arrive, so that it is penultimate, or
+/// gaining a seventh, a dominant arrival. A tonic on a weaker beat than the dominant, and not on a strong
+/// beat, cannot be a cadential arrival, so it begins the next group rather than closing this one.
+fn continuation(
+    slices: &[Slice],
+    (dominant_segment, is_neighbor): (&KeySegment, bool),
+    later: &[KeySegment],
+) -> Option<String> {
+    let key = dominant_segment.function.key;
     later.iter().filter(|s| s.function.key == key).find_map(|segment| {
         let chord = segment.heard.chord;
-        if is_root_triad(segment, key.tonic) || is_root_triad(segment, submediant(key)) {
+        let resolves = is_root_triad(segment, key.tonic) || is_root_triad(segment, submediant(key));
+        if resolves && (is_neighbor || is_authentic_meter(slices, segment, dominant_segment)) {
             Some(format!("resolves to {} within what is heard, so it is penultimate", describe(segment)))
         } else if chord.root == dominant(key) && chord.quality == Quality::DominantSeventh {
             Some(format!("gains a seventh in {} within what is heard, a dominant arrival", describe(segment)))

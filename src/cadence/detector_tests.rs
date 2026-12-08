@@ -100,7 +100,43 @@ fn a_dominant_triad_that_has_not_resolved_is_a_half_cadence() {
 #[test]
 fn a_dominant_that_resolves_within_the_lag_is_no_half_cadence() {
     let segments = [ii6(), segment(1, "G", Quality::Major, "G"), segment(2, "C", Quality::Major, "C")];
+    assert_eq!(detect_at(&segments, 1, &[2, 4, 4], "D"), None);
+}
+
+#[test]
+fn a_dominant_whose_tonic_arrives_on_a_weaker_beat_is_a_half_cadence() {
+    let segments = [ii6(), segment(1, "G", Quality::Major, "G"), segment(2, "C", Quality::Major, "C")];
+    assert_eq!(detect_at(&segments, 1, &[2, 4, 2], "D"), Some(CadenceKind::Half));
+}
+
+#[test]
+fn a_neighboring_dominant_between_tonics_is_no_half_cadence() {
+    let tonic = |start| segment(start, "C", Quality::Major, "C");
+    let segments = [tonic(0), segment(1, "G", Quality::Major, "G"), tonic(2)];
     assert_eq!(detect_at(&segments, 1, &[2, 4, 2], "D"), None);
+}
+
+#[test]
+fn a_dominant_already_sounding_before_is_no_half_cadence() {
+    let segments =
+        [ii6(), segment(1, "G", Quality::DominantSeventh, "F"), segment(2, "G", Quality::Major, "G")];
+    assert_eq!(detect_at(&segments, 2, &[2, 2, 4], "D"), None);
+}
+
+#[test]
+fn a_melodic_appoggiatura_over_the_tonic_is_judged_by_its_resolution() {
+    let segments = [
+        ii6(),
+        segment(1, "G", Quality::DominantSeventh, "G"),
+        KeySegment {
+            heard: ChordSegment { duration: 2.0, ..segment(2, "C", Quality::Major, "C").heard },
+            ..segment(2, "C", Quality::Major, "C")
+        },
+    ];
+    let mut levels = slices(&[2, 2, 4, 2], "D");
+    levels[3].notes[0].tpc = tpc("C");
+    let judgment = detect(&Moment { segments: &segments, index: 2, slices: &levels }).unwrap();
+    assert_eq!(judgment.kind, CadenceKind::Pac);
 }
 
 #[test]
@@ -190,7 +226,7 @@ fn a_rejected_arrival_names_the_rule_that_rejected_it() {
 #[test]
 fn a_dominant_that_resolves_is_rejected_by_the_half_arrival() {
     let segments = [ii6(), segment(1, "G", Quality::Major, "G"), segment(2, "C", Quality::Major, "C")];
-    assert_eq!(judge_at(&segments, 1, &[2, 4, 2]).unwrap_err().rule, "cadence.half_arrival");
+    assert_eq!(judge_at(&segments, 1, &[2, 4, 4]).unwrap_err().rule, "cadence.half_arrival");
 }
 
 #[test]
