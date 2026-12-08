@@ -16,6 +16,7 @@ use harmo::cli_overrides::load_overrides;
 use harmo::diagnose::report_text::print_report;
 use harmo::diagnose::summary as diagnosis;
 use harmo::engine::chord_hooks::RivalKind;
+use harmo::engine::key_reserve::{KeyReserve, ReserveMode};
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::Config;
 use harmo::results::comparison_runs::{RUNTIME_SETS, evaluate_data, evaluate_sets, without_chord_limit};
@@ -48,10 +49,13 @@ common options: --data DIR (default: data) --beam N --chord-hypotheses N --candi
   --key-parent-detail 0|1 (whether those segments are held beside the beam at another level of detail)
   --detail N --detail-chords N --detail-nested 0|1 (hypotheses held beside the beam at another level
     of detail, the chord hypotheses they may read, and whether they open after their own rivals)
+  --key-reserve 0|1|2 [--key-reserve-margin X] (round 22 probe: also hold beside the beam the best
+    hypothesis in each key, within X of the best, or at any gap if X is 0; 2 also lets those compete in the final ranking)
   --offer-count N --offer-margin X --offer-lag QUARTERS
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)
+  --offer-delays (bench: also measure how soon each expert reading is first offered, saved in the run)
   --timing-tolerance QUARTERS (how far the full eq measure looks for a shifted label)
   --detail-limit QUARTERS (the longest brief chord that full eq's level-of-detail equivalence credits)
   --without-equivalence NAME (repeatable: leave one of full eq's equivalences out, such as bass)
@@ -504,6 +508,17 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 chord_width: number("detail-chords", defaults.engine.detail.chord_width as f64)? as usize,
                 nested: number("detail-nested", defaults.engine.detail.nested as u8 as f64)? != 0.0,
             },
+            key_reserve: KeyReserve {
+                mode: match number("key-reserve", 0.0)? {
+                    0.0 => ReserveMode::Off,
+                    1.0 => ReserveMode::Beside,
+                    _ => ReserveMode::Final,
+                },
+                margin: match number("key-reserve-margin", 0.0)? {
+                    0.0 => f32::INFINITY,
+                    margin => margin as f32,
+                },
+            },
         },
         offer_count: number("offer-count", defaults.offer_count as f64)? as usize,
         offer_margin: offer_margin as f32,
@@ -511,7 +526,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         timing_tolerance: number("timing-tolerance", defaults.timing_tolerance)?,
         detail_limit: number("detail-limit", defaults.detail_limit)?,
         equivalences: equivalences(args)?,
-        measure_offer_delays: false,
+        measure_offer_delays: args.has("offer-delays"),
         key_offer_margin: number("key-offer-margin", defaults.key_offer_margin as f64)? as f32,
         chord_offer_margin: number("chord-offer-margin", defaults.chord_offer_margin as f64)? as f32,
         numeral_offer_margin: number("numeral-offer-margin", defaults.numeral_offer_margin as f64)? as f32,
@@ -529,6 +544,20 @@ fn equivalences(args: &Args) -> Result<Equivalences, String> {
         Ok(set.without(credit))
     };
     args.values("without-equivalence").iter().try_fold(Equivalences::ALL, without)
+}
+
+/// Returns the key reserve's mode as the command line gives it.
+fn reserve_mode_number(mode: ReserveMode) -> f64 {
+    match mode {
+        ReserveMode::Off => 0.0,
+        ReserveMode::Beside => 1.0,
+        ReserveMode::Final => 2.0,
+    }
+}
+
+/// Returns the key reserve's margin as the command line gives it, zero for none.
+fn reserve_margin_number(margin: f32) -> f64 {
+    if margin.is_finite() { margin as f64 } else { 0.0 }
 }
 
 /// Returns 1 for the `Detail` kind and 0 for the `Reading` kind, as the command line and runs give it.
@@ -555,6 +584,8 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("timing_tolerance", config.timing_tolerance),
         ("detail_limit", config.detail_limit),
         ("defer_change", config.engine.deferred_charge.horizon),
+        ("key_reserve", reserve_mode_number(config.engine.key_reserve.mode)),
+        ("key_reserve_margin", reserve_margin_number(config.engine.key_reserve.margin)),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))

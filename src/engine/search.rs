@@ -19,9 +19,11 @@ use super::chord_hooks::{ChordHistory, RivalKind};
 use super::deferred_charge::{DeferredCharge, deferred_charges};
 use super::exits::{chord_close, key_close};
 use super::key_contexts::KeyHistory;
+use super::key_reserve::{KeyReserve, ReserveMode, hypotheses_at, select_reserve};
 use super::layers::Layers;
 use super::model::KeyHypothesisId;
 use super::moment::Moment;
+use super::parents::Level;
 use super::pending::commit;
 use super::pruning::{Pruned, prune_deferring, prune_detail};
 use super::rule::Layer;
@@ -54,6 +56,8 @@ pub struct Config {
     pub deferred_charge: DeferredCharge,
     /// How many hypotheses are held at another level of detail than the beam's.
     pub detail: DetailConfig,
+    /// Whether the best hypothesis in each key is also held beside the beam, off by default.
+    pub key_reserve: KeyReserve,
 }
 
 /// The hypotheses held beside the beam at another level of detail:
@@ -101,6 +105,7 @@ impl Default for Config {
             key_parent_kind: RivalKind::Detail,
             deferred_charge: DeferredCharge::default(),
             detail: DetailConfig { width: 64, chord_width: 32, nested: false },
+            key_reserve: KeyReserve::OFF,
         }
     }
 }
@@ -125,6 +130,7 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     let mut search = Search { rules, config, stopwatch: Stopwatch::start() };
     let mut layers = Layers::default();
     let (mut beam, mut detail): (Vec<KeyHypothesisId>, Vec<KeyHypothesisId>) = (Vec::new(), Vec::new());
+    let mut reserve_count = 0;
     let (mut pruned, mut candidate_cuts) = (Vec::new(), Vec::new());
     for index in 0..slices.len() {
         let (pending, cut) = search.step(&Moment { slices, index, layers: &layers }, &beam, &detail);
@@ -135,7 +141,12 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
             Vec::new()
         };
         let (kept, dropped) = prune_deferring(&pending, config, &deferred);
-        let kept_detail = prune_detail(&pending, config);
+        let reserve = select_reserve(&pending, &kept, config.key_reserve);
+        let reserved: Vec<usize> =
+            reserve.iter().filter(|(level, _)| *level == Level::Detail).map(|&(_, index)| index).collect();
+        let mut kept_detail = prune_detail(&pending, config, &reserved);
+        kept_detail.extend(hypotheses_at(&pending, &reserve));
+        reserve_count = reserve.len();
         (beam, detail) = commit(&mut layers, &pending.chord, kept, kept_detail);
         if config.record_pruning {
             pruned.push(dropped);
@@ -143,7 +154,11 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
         }
         search.stopwatch.lap(SearchPart::Shared);
     }
-    let ranking = rank_final(slices, &layers, &beam, rules);
+    let finalists: Vec<KeyHypothesisId> = match config.key_reserve.mode {
+        ReserveMode::Final => beam.iter().chain(&detail[detail.len() - reserve_count..]).copied().collect(),
+        _ => beam,
+    };
+    let ranking = rank_final(slices, &layers, &finalists, rules);
     search.stopwatch.lap(SearchPart::Shared);
     Analysis { layers, ranking, pruned, candidate_cuts, timing: search.stopwatch.timing() }
 }
