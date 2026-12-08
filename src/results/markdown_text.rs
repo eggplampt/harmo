@@ -59,6 +59,8 @@ AugmentedNet, a neural network trained for the same task, reports exact matches 
 |---|---:|---:|
 {}
 
+A dash means AugmentedNet reports no figure for that collection.
+
 ## How these figures are made
 
 The expert analyses come from published collections: Bach's chorales, the piano sonatas of Mozart and Beethoven, string quartets, songs, and others. We compare the engine's label with the expert's at every thirty-second note, so a chord that lasts longer counts for more. The rules that decide what counts as written differently or defensible, and the sources behind each, are in [How we measure](docs/measures.md).
