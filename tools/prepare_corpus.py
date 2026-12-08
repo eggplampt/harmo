@@ -285,7 +285,14 @@ KEY_CORRECTIONS = {
         ("m27 i b2 VI b2.5 ii6", "m27 i b2 VI b2.5 iio6"),
     ],
     ("textbooks-reger-max-modulation-35", "main"): [("b3 ii6 b4 V", "b3 iio6 b4 V")],
-    ("variations-and-grounds-mozart-wolfgang-amadeus-k613", "B"): [("m321 ii6", "m321 iio6")],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k613", "B"): [
+        ("m321 ii6", "m321 iio6"),
+        # Round 18 variations check; the same corrections for the main analysis, with the reasons, are in the
+        # block for variations, keyboard, orchestral and textbook pieces at the end of this table.
+        ("m134 ii65 b1.5 V65/V b2 V", "m134 I64 b2 ii65 b2.5 V65/V b3 V"),
+        ("m344 V b3 viiø7", "m344 V b3 viiø7/V"),
+        ("m370 IV b1.5 viio43 b2.5 viio7/V", "m370 IV b1.5 V7 b2.5 vi"),
+    ],
     # The same reading of "vi" in minor gives B-D-F# in D minor, where the passage sounds B-flat-D (VI).
     ("textbooks-kostka-stefan-tonal-harmony-ex18-6", "main"): [("m5 vi b3", "m5 VI b3")],
     # Lowercase numerals that contradict the notes: the opening tonic of this B-flat-major example is
@@ -314,6 +321,9 @@ KEY_CORRECTIONS = {
         ("m216 V65/V/vi", "m216 V65/vi"),
         ("m217 V65/V/vi", "m217 V65/vi"),
         ("m218 V65/V/vi", "m218 V65/vi"),
+        # Round 18 variations check: in m363 the left hand plays F#3-C4 under A4-E-flat5 in the right, the
+        # vii°7/vi (F#-A-C-E-flat) that the B analysis writes; D, the root of V/vi, never sounds.
+        ("m363 V b4 V/vi", "m363 V b4 viio7/vi"),
     ],
     # mm. 48-49 tonicize C, as in the main analysis (vi/V, ii6/V, V7/V); written in F, the figures sound
     # D-F-A, B-flat-D-G and C-E-G-B-flat over C-E-G, A-C-F and D-G-B-F (0.34 -> 0.90).
@@ -342,13 +352,20 @@ KEY_CORRECTIONS = {
     # over C and then A-flat, the Neapolitan of G, and mm. 315 (both) and 270 (B, as in the main analysis) sound
     # D-G-B over D, the I64 before V7.
     ("variations-and-grounds-beethoven-ludwig-van-woo-68", "main"): [
-        ("m258 ii65\n", "m258 ii65\nm260 I64\n")
+        ("m258 ii65\n", "m258 ii65\nm260 I64\n"),
+        # Round 18 variations check: in m121 the bass climbs D3-E-flat3-F3 under B3, F4 and A-flat4, with G
+        # only as a melody note, so the chord is vii°65 (B-D-F-A-flat over D), not V9 (G-B-D-F-A-flat over G).
+        ("m121 V9", "m121 viio65"),
     ],
     ("variations-and-grounds-mozart-wolfgang-amadeus-k455", "main"): [
+        # Round 18 variations check: m284 sounds D4-G4 over B3 in the left hand, B natural, so I6 of G major.
+        ("m284 i6", "m284 I6"),
         ("m297 iv6\n", "m297 iv6\nm298 bII6\nm299 bII\n"),
         ("m314 IV b1.67 V65/V\n", "m314 IV b1.67 V65/V\nm315 I64\n"),
     ],
     ("variations-and-grounds-mozart-wolfgang-amadeus-k455", "B"): [
+        # Round 18 variations check: m284 sounds D4-G4 over B3 in the left hand, B natural, so I6 of G major.
+        ("m284 i6", "m284 I6"),
         ("m269 V7\n", "m269 V7\nm270 I64\n"),
         ("m297 iv6\n", "m297 iv6\nm298 bII6\nm299 bII\n"),
         ("m314 IV b1.67 V65/V\n", "m314 IV b1.67 V65/V\nm315 I64\n"),
@@ -433,11 +450,70 @@ KEY_CORRECTIONS = {
     # Op. 95/i mm. 62-63 sound A-C-E-flat-G-flat over the cello's E-flat3, vii°43 of B-flat minor (iv);
     # "#viio43/vi" reads as G-B-flat-C#-E.
     ("quartets-beethoven-ludwig-van-op095-1", "main"): [("m62 #viio43/vi", "m62 viio43/iv")],
+    # Variations, keyboard, orchestral and textbook pieces (round 18 check of the inversion candidates of
+    # `harmo labelfit`): chords, modes and timing that the notes contradict.
+    # WoO 68 m122 (B): the left hand holds E-flat3 under C4 and G, the i6 of C minor; E natural never sounds.
+    ("variations-and-grounds-beethoven-ludwig-van-woo-68", "B"): [("m122 I", "m122 i6")],
+    # WoO 72 m171: the left hand plays F#3-A3 under a C#6-D6 trill, V6/V (D-F#-A over F#); no C sounds, so
+    # the chord is not vii°6/V (F#-A-C).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-72", "main"): [
+        ("m171 viio6/V b3 i/V", "m171 V6/V b3 i/V")
+    ],
+    # WoO 71 mm. 73, 74 and 82: the left hand plays B2-D3-F3 under G#, F natural and not F#, so the chord is
+    # vii°65 (G#-B-D-F over B), not ii6 (B-D-F#); in m74 it then moves to D3 under F-G#-B, vii°43.
+    ("variations-and-grounds-beethoven-ludwig-van-woo-71", "main"): [
+        ("m73 iv b2 ii6", "m73 iv b2 viio65"),
+        ("m74 ii6 b2 viio65 b2.5 viio7/V", "m74 viio65 b2 viio43 b2.5 viio7/V"),
+        ("m82 iv b2 ii6", "m82 iv b2 viio65"),
+    ],
+    # WoO 66 m164 (main): the left hand moves from G#3 to E3 on beat 2, not on beat 2.5, so the root-position
+    # V starts there.
+    ("variations-and-grounds-beethoven-ludwig-van-woo-66", "main"): [("m164 V6 b2.5 V", "m164 V6 b2 V")],
+    # K. 613 (main; the B analysis has the same corrections): in m134 the labels sit a beat early, as the bass
+    # plays B-flat2 (I64) on beat 2, B2 (V65/V) on beat 2.5 and C3 (V) on beat 3. In m344 the left hand plays
+    # B2-D3-F3 under A4, vii°7/V with B natural (vii°7 of F would be E-G-B-flat-D). In m370 the labels are
+    # those of the minore's m423, but the left hand plays B-flat2-C3-D3 under G-B-flat-E and F-A-F: V7 and vi.
+    # m424 lost its label in the conversion: C4-C5 under F5-A-flat5, the i64 that the B analysis writes.
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k613", "main"): [
+        ("m134 ii65 b1.5 V65/V b2 V", "m134 I64 b2 ii65 b2.5 V65/V b3 V"),
+        ("m344 V b3 viiø7", "m344 V b3 viiø7/V"),
+        ("m370 IV b1.5 viio43 b2.5 viio7/V", "m370 IV b1.5 V7 b2.5 vi"),
+        ("m423 IV b1.5 viio43 b2.5 viio7/V\n", "m423 IV b1.5 viio43 b2.5 viio7/V\nm424 i64 ||\n"),
+    ],
+    # K. 353 m115: the left hand plays C-flat2-C-flat3 under E-flat, G-flat and A, the German sixth of E-flat
+    # minor; vii°65/V names C natural, which never sounds.
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k353", "main"): [
+        ("m115 b1 viio65/V ||", "m115 b1 Ger65 ||")
+    ],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k353", "B"): [
+        ("m115 b1 viio65/V ||", "m115 b1 Ger65 ||")
+    ],
+    # K. 398 m165 (main): the left hand plays A2-F3 under A4 and F5, I6 as in the B analysis; D never sounds.
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k398", "main"): [
+        ("m165 b1 vi b2 ii6 b3 V7", "m165 b1 I6 b2 ii6 b3 V7")
+    ],
+    # K. 179 m136: the left hand arpeggiates G3-B3-D4 through the bar and F is gone by beat 3, so V7 runs on;
+    # no V42 sounds. In m156 (main) "V43M9" is unreadable; the left hand plays D3-C4-A3 under F5-A5, the ii7
+    # that the B analysis writes. In m41 (B) the right hand arpeggiates F5-B4-D5 over D3 with no A: vii°6.
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k179", "main"): [
+        ("m136 V7 b3 V42", "m136 V7"),
+        ("m156 V43M9 b3 V7", "m156 ii7 b3 V7"),
+    ],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k179", "B"): [
+        ("m136 V7 b3 V42", "m136 V7"),
+        ("m41 I6 b2 viiø7 b3 I ||", "m41 I6 b2 viio6 b3 I ||"),
+    ],
+    # Chacony m72: on beat 3.5 the cello plays C3 under E-flat4, C5 and A5, the ii°6 of G minor; "iiø64" names
+    # a seventh (G) that is gone and puts E-flat in the bass.
+    ("variations-and-grounds-purcell-henry-chacony-z730", "main"): [
+        ("m72 i b2 VI b3.5 iiø64", "m72 i b2 VI b3.5 iio6")
+    ],
 }
 # Labels lost in the conversion of both TAVERN analyses of a piece (see above), read from the notes:
 # - six-fours over the dominant (I64) after vii°7/V, V7 and V65/V, and a tonic D-F#-A (WoO 65 m374);
 # - augmented sixths: A-flat-C-E-flat-F# over A-flat (Ger65) and A-flat-C-F# (It6) in the bar before each
 #   variation's six-four of C minor (WoO 80), G-flat-B-flat-D-flat-E (Ger65) before I64 of B-flat (WoO 73 m326);
+# - six-fours over F in WoO 73 (mm. 205 and 209: B-flat-D-F over F3 or F4 in the left hand, between I and V7);
 # - Neapolitans: E-flat-G-B-flat over G in D minor (bII6, K. 573), A-flat-C-E-flat in G (K. 455 mm. 298-299);
 # - vii°7/iii in C (D#-F#-A-C over D#, WoO 80 m101).
 TAVERN_LOST_LABELS = {
@@ -457,6 +533,8 @@ TAVERN_LOST_LABELS = {
     "variations-and-grounds-beethoven-ludwig-van-woo-73": [
         ("\nm325 i\n", "\nm325 i\nm326 Ger65\nm327 I64\n"),
         ("m365 V65/V\n", "m365 V65/V\nm366 I64\n"),
+        ("m204 I\n\nm206 V7", "m204 I\nm205 I64\nm206 V7"),
+        ("m208 I\n\nm210 V7", "m208 I\nm209 I64\nm210 V7"),
     ],
     "variations-and-grounds-beethoven-ludwig-van-woo-76": [("m312 ii6\n", "m312 ii6\nm313 I64\n")],
     "variations-and-grounds-beethoven-ludwig-van-woo-80": [
@@ -477,10 +555,11 @@ TAVERN_LOST_LABELS = {
 for _piece, _corrections in TAVERN_LOST_LABELS.items():
     for _analyst in ("main", "B"):
         KEY_CORRECTIONS.setdefault((_piece, _analyst), []).extend(_corrections)
-# WoO 71 writes ii6 in A minor (B-D-F# by music21's reading) where the notes sound B-D-F: m69 in the main
-# analysis and m146 in both.
+# WoO 71 writes ii6 in A minor (B-D-F# by music21's reading) where the notes sound B-D-F: m146 in both
+# analyses. In m69 of the main analysis the left hand alternates B3 and C4 under D-F-G# and E-A, so the
+# chord is vii°65 (G#-B-D-F over B), as the B analysis writes.
 KEY_CORRECTIONS[("variations-and-grounds-beethoven-ludwig-van-woo-71", "main")].append(
-    ("m69 ii6", "m69 iio6")
+    ("m69 ii6", "m69 viio65")
 )
 for _analyst in ("main", "B"):
     KEY_CORRECTIONS[("variations-and-grounds-beethoven-ludwig-van-woo-71", _analyst)].append(
@@ -1004,6 +1083,250 @@ INVERSION_CORRECTIONS = {
         ("m86 #viio7/ii", "m86 #viio65/ii"),
         ("b3 #viio65 b3.5", "b3 #viio43 b3.5"),
         ("m230 b3 iiø7", "m230 b3 iiø65"),
+    ],
+    # Variations, keyboard, orchestral and textbook pieces (round 18). Unless a comment says otherwise, the
+    # bass named is the left hand's lowest note (the cello's in the Chacony), the right hand stays above it,
+    # and where the other analysis of a TAVERN piece writes the corrected figure the comment says so.
+    # WoO 68: m122 sounds C4-E-flat-G over E-flat3 (i6) after the vii°65 of m121; in the B analysis m121 has
+    # B3-F-A-flat over D3 (V65), m150 climbs F2-G2-A2 under D-F-A (ii6), and m248 sounds A3-C-E over C3 (vi6).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-68", "main"): [("m122 i64", "m122 i6")],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-68", "B"): [
+        ("m121 V7", "m121 V65"),
+        ("m150 ii b4 V65/V", "m150 ii6 b4 V65/V"),
+        ("m248 vi", "m248 vi6"),
+    ],
+    # WoO 72 (main; B puts the same note in the bass): the bass is F#4-A4 in m43 (V6/V), A-flat3 in m148 (iv6),
+    # B3-D4 in mm. 176-177 (V6), and C#4-A4 in mm. 306-307 (V6/V/V). In m254 the right hand's G3-D4-F4 lie below the
+    # left hand's G pedal, so V7 is in root position. In m248 (both) the bass descends G2-F#2-F2-E2 from
+    # beat 3, under C-G (I6).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-72", "main"): [
+        ("m43 V/V", "m43 V6/V"),
+        ("m148 iv", "m148 iv6"),
+        ("m176 I/V b3 V\nm177 V", "m176 I/V b3 V6\nm177 V6"),
+        ("m248 V b3 I", "m248 V b3 I6"),
+        ("m254 V65", "m254 V7"),
+        ("m306 V/V/V\nm307 V/V/V", "m306 V6/V/V\nm307 V6/V/V"),
+    ],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-72", "B"): [("m248 V b3 I", "m248 V b3 I6")],
+    # WoO 65: m276 (main) breaks F#2-A2 under D in the right hand (I6, as B). In the B analysis (main agrees):
+    # C#2-E2-A2 in m43 (V6); B2 under A-D#-F# with no E in m71 (V43/V); B1 then G#1 resolving to A in m87
+    # (V6/V); F#3-A3 in both hands in m100 (I6); D2 struck on beat 2 of m130 (I); C#2 then D2 in m132 (V65, I);
+    # G2 then F#2 in m133 (V42, I6); A#3-C#4 in m245 (V65/vi).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-65", "main"): [("m276 I", "m276 I6")],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-65", "B"): [
+        ("m43 V b2 V42", "m43 V6 b2 V42"),
+        ("m71 I b2.5 V7/V ||", "m71 I b2.5 V43/V ||"),
+        ("m87 I b2 V/V ||", "m87 I b2 V6/V ||"),
+        ("m100 IV b2.5 I", "m100 IV b2.5 I6"),
+        ("m130 V7 b2 I64", "m130 V7 b2 I"),
+        ("m132 V7 b2 I6", "m132 V65 b2 I"),
+        ("m133 V43 b2 I", "m133 V42 b2 I6"),
+        ("m245 I b1.67 V7/vi", "m245 I b1.67 V65/vi"),
+    ],
+    # WoO 71: m18 has D3 under B-F# (ii6); m108 F#1-F#2 under D#-A-B (V43/V); mm. 150 and 159 arpeggiate the
+    # dominant from G#3 or G#4 (V65); m194 has the right hand's E4 lowest, under F#-F-E in the melody, with the
+    # left hand above (I64); m210 B3-D4-G#4 (V43); m292 holds B1-B2 through the bar (ii° in root position).
+    # In the B analysis (the main analysis writes these figures): D4-A4 in m28 (ii65), D3-F3-G#3 on beat 2 of
+    # m74 (vii°43), A3-C4-F4 in mm. 143 and 148 (VI6), B2-D3-G#3 in m212 (V43), G#4 in m216 (V6), F#2 in
+    # m255 (ii64).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-71", "main"): [
+        ("m18 ii b2 V ||", "m18 ii6 b2 V ||"),
+        ("m108 I b2 V65/V ||", "m108 I b2 V43/V ||"),
+        ("m150 viio65/V b1.5 V7 b2.5 i", "m150 viio65/V b1.5 V65 b2.5 i"),
+        ("m159 viio65/V b1.5 V7 b2.5 i", "m159 viio65/V b1.5 V65 b2.5 i"),
+        ("m194 I6 b2 I64", "m194 I64 b2 I64"),
+        ("m210 V6 b2 I", "m210 V43 b2 I"),
+        ("m292 iio6", "m292 iio"),
+    ],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-71", "B"): [
+        ("m18 ii b2 V ||", "m18 ii6 b2 V ||"),
+        ("m28 IV6 b1.5 I64 b2 ii7 b2.5 V ||", "m28 IV6 b1.5 I64 b2 ii65 b2.5 V ||"),
+        ("m74 viio65 b1.5 i6 b2 viio65 b2.5 viio7/V", "m74 viio65 b1.5 i6 b2 viio43 b2.5 viio7/V"),
+        ("m108 I b2 V65/V ||", "m108 I b2 V43/V ||"),
+        ("m143 VI b2 i", "m143 VI6 b2 i"),
+        ("m148 i b1.5 VI b2.5 i", "m148 i b1.5 VI6 b2.5 i"),
+        ("m150 viio65/V b1.5 V7 b2.5 i", "m150 viio65/V b1.5 V65 b2.5 i"),
+        ("m159 viio65/V b1.5 V7 b2.5 i", "m159 viio65/V b1.5 V65 b2.5 i"),
+        ("m194 I6 b2 V", "m194 I64 b2 V"),
+        ("m210 V6 b2 I", "m210 V43 b2 I"),
+        ("m212 V65 b2 I ||", "m212 V43 b2 I ||"),
+        ("m216 I b1.5 V b2 I b2.5 V", "m216 I b1.5 V b2 I b2.5 V6"),
+        ("m255 ii6 b1.67", "m255 ii64 b1.67"),
+        ("m292 iio6", "m292 iio"),
+    ],
+    # WoO 66 (the B analysis mostly agrees): G#3-B3 in m20 (V6); D#4 on beat 2.5 of m94 with A only in the right
+    # hand (vii°/V); F#4-A4 in m95 (V64/V); A3-F#3 in m109 with D only above (IV6); G#3 on beat 2 of m137 and of
+    # mm. 114 and 118 in B (vii°); E3 on the downbeat of m125 (V); G#3 held under B3-D4 in m142 (V65); G#3 then
+    # E3 in m168 (V6, then V); A3 under D5 in m176 (IV64); G#3 or G#2 on the downbeats of mm. 187 and 191 (V6);
+    # G#3 in m324 (V65); E3, B2 and D3 with G# only above in mm. 438 and 440 (V43); C#4 under E5 in m523 (I6);
+    # A#2 under G3 and E4 in m242, the raised fourth degree in the bass (Ger7/v). In mm. 369 and 371 the left
+    # hand starts on E and descends through D and C# to B, and A never sounds in the bass: the tonic before
+    # V is a six-four.
+    ("variations-and-grounds-beethoven-ludwig-van-woo-66", "main"): [
+        ("m20 V b2 V65/V", "m20 V6 b2 V65/V"),
+        ("m94 V6 b2 viio64/V", "m94 V6 b2 viio/V"),
+        ("m95 V b2 V/V", "m95 V b2 V64/V"),
+        ("m109 I b1.5 IV b2 I6 b2.5 IV", "m109 I b1.5 IV b2 I6 b2.5 IV6"),
+        ("m125 V6 b2.5 V6", "m125 V b2.5 V6"),
+        ("m137 I b2 viio6 b2.5 I ||", "m137 I b2 viio b2.5 I ||"),
+        ("m142 V7", "m142 V65"),
+        ("m168 V b1.5 V6 b2 V65/V", "m168 V6 b1.5 V b2 V65/V"),
+        ("m176 I b1.5 V b2 I6 b2.5 IV", "m176 I b1.5 V b2 I6 b2.5 IV64"),
+        ("m187 V b2.5 V7", "m187 V6 b2.5 V7"),
+        ("m191 V b2.5 V7", "m191 V6 b2.5 V7"),
+        ("m242 Ger/v b2 V7/v", "m242 Ger7/v b2 V7/v"),
+        ("m324 I b2 V43 b2.5 I ||", "m324 I b2 V65 b2.5 I ||"),
+        ("m369 I b2.5 V", "m369 I64 b2.5 V"),
+        ("m371 I b2.5 V ||", "m371 I64 b2.5 V ||"),
+        ("m438 V65", "m438 V43"),
+        ("m440 V65", "m440 V43"),
+        ("m523 V b4 I", "m523 V b4 I6"),
+    ],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-66", "B"): [
+        ("m114 I b2 viio6 b2.5 I ||", "m114 I b2 viio b2.5 I ||"),
+        ("m118 I b2 viio6 b2.5 I ||", "m118 I b2 viio b2.5 I ||"),
+    ],
+    # WoO 69 (the other analysis writes these figures unless noted): main B3-C#4 in m149 (vii°6), E4 or E3
+    # under C# on the downbeats of mm. 177 and 185 (I64), A2 under B#-C#-D on beat 2.5 of m248 (i6 of F#
+    # minor, an inversion neither analysis writes). In B: G#3-E4 through m60 (V65), C#3 in m63 (I6), F3-A-flat3
+    # in m110 (vii°43), A3 on beat 2 of m149 (I), E4 under C#5 in m163 (I64), A#3-E4 in m223 (V6/V/V).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-69", "main"): [
+        ("m149 viio64 b2 I", "m149 viio6 b2 I"),
+        ("m177 I b2.5 viio/ii", "m177 I64 b2.5 viio/ii"),
+        ("m185 I b2.5 viio/ii", "m185 I64 b2.5 viio/ii"),
+        ("m248 I b2.5 f#: i", "m248 I b2.5 f#: i6"),
+    ],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-69", "B"): [
+        ("m60 V43", "m60 V65"),
+        ("m63 I64 b2 V7 ||", "m63 I6 b2 V7 ||"),
+        ("m110 viio7 b2 viio7/V", "m110 viio43 b2 viio7/V"),
+        ("m149 V43 b2 I6 b2.25 IV6", "m149 V43 b2 I b2.25 IV6"),
+        ("m163 I", "m163 I64"),
+        ("m223 Cad64/V b2 V/V/V b3 V/V ||", "m223 Cad64/V b2 V6/V/V b3 V/V ||"),
+    ],
+    # K. 613 m462: on beat 3 the left hand plays F4-C5 under B-flat5 and A5, root-position I.
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k613", "main"): [("m462 V6 b3 I6", "m462 V6 b3 I")],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k613", "B"): [("m462 V6 b3 I6", "m462 V6 b3 I")],
+    # WoO 73: m104 (both) holds D4-F4 under B-flat (I6). In the main analysis (B writes these figures) the left
+    # hand's chromatic climb settles on F4 with its lower neighbour E4 under A4-E-flat5 in m26 (V7 of B-flat in
+    # root position); D3-E-flat3-E3 under B-flat4 in m60 (V65/V); D3 under F3 in m100 (I6); A3-F4 on the
+    # downbeat of m105 (V6). In m232 of B the right hand's A3 and the left hand's A1 are the bass (V7/iii in
+    # root position, as the main analysis writes).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-73", "main"): [
+        ("m26 V65", "m26 V7"),
+        ("m60 V/V b3 V ||", "m60 V65/V b3 V ||"),
+        ("m100 I b3 ii", "m100 I6 b3 ii"),
+        ("m104 I", "m104 I6"),
+        ("m105 V b2 I b3 V b4 I ||", "m105 V6 b2 I b3 V b4 I ||"),
+    ],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-73", "B"): [
+        ("m104 I", "m104 I6"),
+        ("m232 V43/iii", "m232 V7/iii"),
+    ],
+    # Op. 34: on beat 2.5 of m44 (both) the left hand plays D3-F3 and no B-flat sounds (I6 of B-flat); in m80
+    # (main) C4 sounds below D on the offbeat (V42, as B).
+    ("variations-and-grounds-beethoven-ludwig-van-op34", "main"): [
+        ("m44 I b2.5 Bb: I ||", "m44 I b2.5 Bb: I6 ||"),
+        ("m80 I/V b2 V b3 V7", "m80 I/V b2 V b3 V42"),
+    ],
+    ("variations-and-grounds-beethoven-ludwig-van-op34", "B"): [
+        ("m44 I b2 I b2.5 Bb: I ||", "m44 I b2 I b2.5 Bb: I6 ||")
+    ],
+    # WoO 76 (main; B writes these figures): B-flat4-F5 then A4-F5 in mm. 106 and 108 (IV, then I6); G3-E3 in
+    # m133 (V42); G-B-flat and E-G figures with C only in the right hand's C6 in mm. 187-188 (V43). In m267
+    # (both) F#3-A3-D4 is the lowest line, as the right hand leaves the bass for C5-A4 (V6/ii).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-76", "main"): [
+        ("m106 IV6 b1.67 I64", "m106 IV b1.67 I6"),
+        ("m108 IV6 b1.67 I64", "m108 IV b1.67 I6"),
+        ("m133 V7", "m133 V42"),
+        ("m187 V7", "m187 V43"),
+        ("m188 V7", "m188 V43"),
+        ("m267 V/ii", "m267 V6/ii"),
+    ],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-76", "B"): [("m267 V/ii", "m267 V6/ii")],
+    # K. 573 m226 (main): C#2-C#3 in the left hand (V65, as B).
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k573", "main"): [("m226 V7", "m226 V65")],
+    # K. 501: C3 under E-A in m7 (ii6, as B); in m93 of B the bass E2-G2-F#2 under G-A-C# (V43/V, as main).
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k501", "main"): [
+        ("m7 ii64 b2 V b2.5 V7 ||", "m7 ii6 b2 V b2.5 V7 ||")
+    ],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k501", "B"): [("m93 V b2 V7/V ||", "m93 V b2 V43/V ||")],
+    # K. 455 m131: the left hand descends D4-C#4-C4 under A-C-E (ii6) and C4-B3 under G-B-D (I6).
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k455", "main"): [
+        ("m131 ii b1.75 V b2 I b2.5 vi ||", "m131 ii6 b1.75 V b2 I6 b2.5 vi ||")
+    ],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k455", "B"): [
+        ("m131 ii b1.75 V b2 I b2.5 vi ||", "m131 ii6 b1.75 V b2 I6 b2.5 vi ||")
+    ],
+    # K. 398 (main; B writes these figures): B-flat3-A3-G#3-A3 in m60 (I6); A4-C5 under the held F5 in m116
+    # (I6) and C4-A4 under it in mm. 118-119 (I64). In m163 (both) F4-F5 under A5 (root-position I).
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k398", "main"): [
+        ("m60 b1 I", "m60 b1 I6"),
+        ("m116 b1 F: I", "m116 b1 F: I6"),
+        ("m118 b1 I\nm119 b1 I", "m118 b1 I64\nm119 b1 I64"),
+        ("m163 b1 I6 b2 ii6 b3 V7", "m163 b1 I b2 ii6 b3 V7"),
+    ],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k398", "B"): [
+        ("m163 b1 I6 b2 ii6 b3 V7", "m163 b1 I b2 ii6 b3 V7")
+    ],
+    # K. 354 mm. 71-72 (B): A-flat4-B-flat4 in the left hand under D (V42, as main).
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k354", "B"): [
+        ("m71 Eb: I6 b2 V7", "m71 Eb: I6 b2 V42"),
+        ("m72 I6 b2 V7", "m72 I6 b2 V42"),
+    ],
+    # K. 265 m15 (B): C4 under E5 after V7, root-position I (as main).
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k265", "B"): [("m15 I64 ||", "m15 I ||")],
+    # K. 179: E2-E3 on the downbeat of m97 and E3 under C4 on beat 3 (I6 through the bar); C4 alone under
+    # beat 1 of m274 in B (I, as main).
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k179", "main"): [("m97 I b3 I6", "m97 I6")],
+    ("variations-and-grounds-mozart-wolfgang-amadeus-k179", "B"): [
+        ("m97 I b3 I6", "m97 I6"),
+        ("m274 I6 b2 V ||", "m274 I b2 V ||"),
+    ],
+    # Op. 76 m111 (main): octave E3-E4 rising chromatically to A under the right hand's E-D-C#-B; C# is never in
+    # the bass, which starts on the fifth (V64; B reads V43).
+    ("variations-and-grounds-beethoven-ludwig-van-op76", "main"): [("m111 V6 b3 V ||", "m111 V64 b3 V ||")],
+    # WoO 64 m41 (B): G3 under E4-C4 on beat 4 (V64 of F minor, as main).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-64", "B"): [
+        ("m41 iv6 b2 V43/iv b3 iv b4 V", "m41 iv6 b2 V43/iv b3 iv b4 V64")
+    ],
+    # WoO 63 m47 (main): F3-A-flat3 on beat 2 (root-position iv, as B).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-63", "main"): [
+        ("m47 i6 b2 iv6 b3 V ||", "m47 i6 b2 iv b3 V ||")
+    ],
+    # Modulation examples: the chord after V2 has its third in the bass (C3 in Tchaikovsky 173h, F3 in
+    # Rimsky-Korsakov 14c), as do V/V over F3 (Reger 19), V over F (Reger 20, 21) and V over B-flat3 (Reger
+    # 46a, 46b). Reger 33 has A2 under D-F#-C (V43); Reger 43a and 43b C3 under C-G-E-flat (iii of A-flat in
+    # root position); Rimsky-Korsakov 17b B-flat3 under C-E-G (V42/IV); Aldwell 4b C3 under E-flat-A-flat-C
+    # (I6); Tchaikovsky 185a G3 under G-B-D with no E (i65). music21 reads "N" as bII6, but in Reger 08, 74,
+    # 75, 76, 77 and Tchaikovsky 189 the first Neapolitan has its root in the bass (A2, E3, E3, B2, B2, A-flat2)
+    # before the N6 or V that follows, so it is bII.
+    ("textbooks-tchaikovsky-piotr-ilyich-guide-to-the-practical-study-of-harmony-173h", "main"): [
+        ("m2 Ab: I", "m2 Ab: I6")
+    ],
+    ("textbooks-rimsky-korsakov-nicolai-practical-manual-of-harmony-14c", "main"): [("m2 d: i", "m2 d: i6")],
+    ("textbooks-reger-max-modulation-19", "main"): [("Cb: V/V", "Cb: V6/V")],
+    ("textbooks-reger-max-modulation-20", "main"): [("gb: V", "gb: V6")],
+    ("textbooks-reger-max-modulation-21", "main"): [("b2 Gb: V b3", "b2 Gb: V6 b3")],
+    ("textbooks-reger-max-modulation-46a", "main"): [("Cb: V", "Cb: V6")],
+    ("textbooks-reger-max-modulation-46b", "main"): [("cb: V", "cb: V6")],
+    ("textbooks-reger-max-modulation-33", "main"): [("g: V b3", "g: V43 b3")],
+    ("textbooks-reger-max-modulation-43a", "main"): [("Ab: iii6", "Ab: iii")],
+    ("textbooks-reger-max-modulation-43b", "main"): [("Ab: iii6", "Ab: iii")],
+    ("textbooks-rimsky-korsakov-nicolai-practical-manual-of-harmony-17b", "main"): [
+        ("m3 V/IV b2 V7/IV", "m3 V/IV b2 V42/IV")
+    ],
+    ("textbooks-aldwell-edward-harmony-and-voice-leading-4b", "main"): [("b4 I64 b4.5", "b4 I6 b4.5")],
+    ("textbooks-tchaikovsky-piotr-ilyich-guide-to-the-practical-study-of-harmony-185a", "main"): [
+        ("e: im7", "e: i65")
+    ],
+    ("textbooks-reger-max-modulation-08", "main"): [("G#: N b4", "G#: bII b4")],
+    ("textbooks-reger-max-modulation-74", "main"): [("D#: N b2.5", "D#: bII b2.5")],
+    ("textbooks-reger-max-modulation-75", "main"): [("D#: N b2.5", "D#: bII b2.5")],
+    ("textbooks-reger-max-modulation-76", "main"): [("A#: N b3.5", "A#: bII b3.5")],
+    ("textbooks-reger-max-modulation-77", "main"): [("A#: N b3.5", "A#: bII b3.5")],
+    ("textbooks-tchaikovsky-piotr-ilyich-guide-to-the-practical-study-of-harmony-189", "main"): [
+        ("G: N b4", "G: bII b4")
     ],
 }
 # The Op. 20 analyses write German sixths as "Ger7", whose figures put the raised fourth degree in the bass.
