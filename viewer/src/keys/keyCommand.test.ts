@@ -86,3 +86,12 @@ test("without a playhead the arrows move between labels", () => {
 test("without a playhead the keys that move it do nothing", () => {
   expect(keyCommand(press("c"), withoutPlayhead)).toBeUndefined();
 });
+
+test("k moves the playhead on to the next key change, and back with Shift", () => {
+  expect(
+    [press("k"), press("K", { shiftKey: true })].map((key) => keyCommand(key, listening)),
+  ).toEqual([
+    { kind: "step", unit: "keyChange", direction: 1 },
+    { kind: "step", unit: "keyChange", direction: -1 },
+  ]);
+});

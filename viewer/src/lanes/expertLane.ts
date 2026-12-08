@@ -2,7 +2,7 @@ import type { AnalysisDocument } from "../analysisDocument";
 import type { Analyst, ExpertDocument, ExpertLabel } from "../expertDocument";
 import { expertCadenceBoxes } from "./expertCadenceBoxes";
 import { differenceBox } from "./expertDifferenceBox";
-import { keyWords } from "./keyLane";
+import { keyWords } from "../wording/keyWords";
 import { type Lane, type LaneBox, mergeAdjacent } from "./lane";
 
 /**

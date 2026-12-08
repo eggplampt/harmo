@@ -2,6 +2,7 @@ import type {
   AnalysisDocument,
   Cadence,
   JointOffer,
+  KeyChange,
   PhraseEnding,
   Reading,
   Segment,
@@ -70,6 +71,41 @@ export function phraseEnding(time: number, extra: Partial<PhraseEnding> = {}): P
     cadence: null,
     trace: [],
     alternatives: [],
+    ...extra,
+  };
+}
+
+/**
+ * Builds a key change of the final reading between two keys, whose new key begins at a time.
+ * Given a time and the chord's Roman numeral in each key, it passes through a pivot chord there.
+ */
+export function keyChange(
+  [from, to]: [string, string],
+  time: number,
+  pivot?: [number, string, string],
+  extra: Partial<KeyChange> = {},
+): KeyChange {
+  const [start = 0, fromFigure = "", toFigure = ""] = pivot ?? [];
+  return {
+    time,
+    measure: String(Math.floor(time / 4) + 1),
+    from,
+    to,
+    passage: pivot ? "pivot" : "no_common_chord",
+    pivot: pivot
+      ? {
+          time: start,
+          measure: String(Math.floor(start / 4) + 1),
+          chord: "CM",
+          from_figure: fromFigure,
+          to_figure: toFigure,
+          label: `${from}: ${fromFigure} = ${to}: ${toFigure}`,
+        }
+      : null,
+    span: 0,
+    pivot_span: pivot ? 0 : null,
+    trace: [],
+    heard: null,
     ...extra,
   };
 }

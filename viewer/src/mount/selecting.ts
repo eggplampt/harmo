@@ -65,5 +65,6 @@ function followPlayhead(viewer: Viewer): void {
 /** Lets go of a selection that exists only at the moment the lanes are about to leave. */
 function dropHeldSelection(viewer: Viewer): void {
   const kind = viewer.state.selection?.kind;
-  if (kind === "held" || kind === "heldCadence" || kind === "heldPhrase") select(viewer, null);
+  const kinds = ["held", "heldCadence", "heldPhrase", "heldPivot"];
+  if (kind && kinds.includes(kind)) select(viewer, null);
 }

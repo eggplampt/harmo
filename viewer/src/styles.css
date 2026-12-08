@@ -691,6 +691,21 @@ body:has(> #harmo-viewer) {
   padding: 0 3px;
   border-radius: 2px;
 }
+.harmo-viewer .lane-key .look-pivot {
+  padding: 0 8px;
+  background: var(--panel);
+  border: 1px solid var(--mut);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.harmo-viewer .lane-key .look-pivot .box-label {
+  position: static;
+}
+.harmo-viewer .lane-key .look-pivot.selected {
+  border-color: var(--sel);
+  background: var(--sel-bg);
+}
 .harmo-viewer .lane-phrases .box {
   background: transparent;
   border-width: 2px 2px 0 2px;

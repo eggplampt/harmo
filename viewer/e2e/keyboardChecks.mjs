@@ -13,6 +13,9 @@ function readState(page) {
     return {
       cadenceMarks: marksShown("cadences"),
       phraseMarks: marksShown("phrases"),
+      pivotsShown: [...document.querySelectorAll(".lane-key .look-pivot")].map(
+        (box) => box.dataset.key,
+      ),
       position,
       time: analysis.slices[position]?.start ?? null,
       readout: document.querySelector(".transport-readout")?.textContent ?? null,
@@ -34,14 +37,18 @@ function readState(page) {
 
 /**
  * Lists the times of the final reading that the keys jump to.
- * A cadence or a phrase ending is listed with the time at which the playhead stops for it:
+ * A cadence, a phrase ending or a key change is listed with the time at which the playhead stops for it:
  * the start of the moment at which the listener first held it, or its arrival when it was only found later.
  */
 function readLandmarks(page) {
   return page.evaluate(() => {
-    const { segments, cadences, phrases, slices } = JSON.parse(
-      document.getElementById("harmo-analysis").textContent,
-    );
+    const analysis = JSON.parse(document.getElementById("harmo-analysis").textContent);
+    const { segments, cadences, phrases, slices } = analysis;
+    const keyChanges = (analysis.key_changes?.top ?? []).map((change, index) => ({
+      stop: change.heard ? slices[change.heard.slice].start : change.time,
+      pivot: change.pivot ? `pivot-${index}` : null,
+      label: change.pivot?.label ?? null,
+    }));
     const isOpen = (item) => item.status === "Interpretive";
     const openChords = segments.filter(
       (span, index) => isOpen(span) && !isOpen(segments[index - 1] ?? {}),
@@ -73,6 +80,7 @@ function readLandmarks(page) {
       chords: segments.map((span) => span.start),
       cadences: cadenceStops,
       phrases: phraseStops,
+      keyChanges,
       open: [
         ...openChords.map((span) => span.start),
         ...phraseStops.filter((ending) => ending.isOpen).map((ending) => ending.stop),
@@ -106,11 +114,14 @@ async function movePlayhead(page) {
   const cadence = await after(page, "Home", "c");
   const phrase = await after(page, "Home", "p");
   const open = await after(page, "Home", "o");
+  const keyChange = await after(page, "Home", "k");
+  const beforeKeyChange = await after(page, "ArrowLeft");
   const end = await after(page, "End");
   const pastEnd = await after(page, "ArrowRight");
   const lands = (state, times) => state.time === (first(times, start.time) ?? start.time);
   const reached = marks.cadences.find((mark) => mark.stop === cadence.time && mark.isHeard);
   const ending = marks.phrases.find((mark) => mark.stop === phrase.time);
+  const turn = marks.keyChanges.find((mark) => mark.stop === keyChange.time && mark.pivot);
   return {
     opensAtStart: opening.position === 0 && opening.readout !== "the end",
     keysWorkUnfocused: start.position === 0 && stepped.position === 1,
@@ -130,6 +141,12 @@ async function movePlayhead(page) {
     ),
     phraseShownWhereStopped: !ending || phrase.phraseMarks.includes(ending.time),
     openStep: lands(open, marks.open),
+    keyChangeStep: lands(
+      keyChange,
+      marks.keyChanges.map((mark) => mark.stop),
+    ),
+    pivotShownWhereStopped: !turn || keyChange.pivotsShown.includes(turn.pivot),
+    pivotNotShownBefore: !turn || !beforeKeyChange.pivotsShown.includes(turn.pivot),
     atEnd: end.readout === "the end",
     rightArrowAtEndStays: pastEnd.position === end.position && pastEnd.readout === "the end",
   };
@@ -143,8 +160,13 @@ async function inspect(page) {
     selected !== null && selected.start <= time && time < selected.end;
   const cadence = await after(page, "Home", "Enter", "c");
   const hasCadence = cadence.position > 0;
+  const keyChange = await after(page, "Home", "Enter", "k");
+  const pivot = (await readLandmarks(page)).keyChanges.find(
+    (mark) => mark.stop === keyChange.time && mark.pivot,
+  );
   const closed = await after(page, "Escape");
   return {
+    pivotInspected: !pivot || keyChange.inspectorTitle === pivot.label,
     selected: opened.selected !== null,
     focused: opened.selectedHasFocus,
     inspectorOpen: opened.inspectorOpen,

@@ -6,6 +6,8 @@ export interface AnalysisDocument {
   segments: Segment[];
   cadences: Revisable<Cadence, CadencePlace> & { held?: HeldCadence[] };
   phrases: Revisable<PhraseEnding, Place> & { held?: HeldPlace[] };
+  /** Where the final reading changes key, and the key changes of the readings held after each slice. */
+  key_changes?: { top: KeyChange[]; held: HeldKeyChange[] };
   /** The stretches in which no note starts or stops. Every slice index in the document is a position here. */
   slices?: Slice[];
   /** For each slice, the segments of the reading held after it, from the first that changed. */
@@ -211,4 +213,41 @@ export interface PhraseEnding extends Place {
   cadence: CadenceName | null;
   trace: Finding[];
   alternatives: PhraseAlternative[];
+}
+
+/** A chord that belongs to both keys of a key change, with its Roman numeral in each. */
+export interface Pivot {
+  /** Where the chord begins. */
+  time: number;
+  measure: string;
+  chord: string;
+  from_figure: string;
+  to_figure: string;
+  /** The double label, such as "C: IV = G: I". */
+  label: string;
+}
+
+/** A key change as one reading has it: where its new key begins, and how it passes into that key. */
+export interface KeyChangeReading {
+  time: number;
+  measure: string;
+  from: string;
+  to: string;
+  passage: "pivot" | "no_common_chord" | "change_of_mode";
+  pivot: Pivot | null;
+}
+
+/** A key change of the final reading. */
+export interface KeyChange extends KeyChangeReading {
+  /** The index of the first span in the new key. */
+  span: number;
+  pivot_span: number | null;
+  trace: Finding[];
+  /** The slice after which the listener first held this key change. */
+  heard: Place | null;
+}
+
+/** A key change with the runs of slices, first to last, after which the reading held has it. */
+export interface HeldKeyChange extends KeyChangeReading {
+  moments: [number, number][];
 }
