@@ -112,7 +112,7 @@ Before benching a change, write down which `diagnose` error kind it targets and 
 | **Not a convention** | where a change is kept for its full gain, full eq improves too and its 95% interval excludes zero |
 | **Stability** | settled key changes per bar on `tune` move toward the analysts' rate, or do not move away from it, while the share of frames marked open does not rise by more than its gain in key now |
 
-**Intervals.** `bench --compare` resamples the pieces of each set with replacement, 1000 times and paired by piece, and prints a 95% interval for every change. This includes the change in coverage for each set with two analyses.
+**Intervals.** `bench --compare` resamples the pieces of each set with replacement, 1000 times and paired by piece, and prints a 95% interval for every change. This includes the change in coverage for each set with two analyses, and the figures of the stability check: settled key changes per bar, their distance from the analysts' rate, and the share of frames open at the interpretive margin.
 
 **Coverage.**
 - Judge keys and chords by layer, and full on the joint list. Keys and chords are offered on their own in coverage by layer (see [Coverage by layer](#coverage-by-layer)), so a rival reading in one layer takes no offered place from the other, and the key and chord lines of `by layer` decide the check. Full coverage is read from the joint list of offered readings. The key and chord columns of the joint list are still reported, but a fall in them alone does not fail a change.
