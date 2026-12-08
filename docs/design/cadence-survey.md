@@ -71,6 +71,8 @@ Each change is stated as what the listener should hear, with its source and with
 
 Two matters concern the data and not the listener: the 46 misaligned cadence labels in four movements, and the missing phrase label on the last chord of the chorales. Correcting or excluding them would move the figures by more than several of the changes above, and would make the false-detection counts easier to read.
 
+Round 28 traced both ([check-changes.md](../check-changes.md)). The count of 46 compared BPS's labels with another analyst's chords; against the labels' own numerals, 15 labels in K. 310/ii and K. 570/iii sat on a chord of the cadential progression, mostly a bar before the arrival, and were moved to it, and one first-ending label that the score lacks was removed. Labels in second endings had been read onto the first ending's chord, and the chorale analyses leave the phrase ending unmarked at the last chord and write `:||` in its place at a repeat; both are now read.
+
 ## The rule `cadence.restated_beginning`
 
 The first proposal was prototyped on the branch `cadence-survey`, then reviewed, corrected and measured again in round 28 on the branch `r28-restated-beginning`. It lives in `src/cadence/restatement.rs`, with its text and citations in `src/cadence/rules.rs`.
