@@ -3,4 +3,5 @@
 pub mod meter;
 pub mod model;
 pub mod musicxml;
+pub mod retention;
 pub mod slicing;
