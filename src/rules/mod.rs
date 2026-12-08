@@ -28,6 +28,7 @@ pub mod key_absent_tonic;
 pub mod key_cadence;
 pub mod key_confirmation;
 pub mod key_context;
+pub mod key_held_dominant;
 pub mod key_modal_minor;
 pub mod key_modulation;
 pub mod key_opening_tonic;
@@ -70,6 +71,7 @@ pub fn default_rules() -> Vec<Rule> {
         key_pivot::RULES,
         key_cadence::RULES,
         key_six_four_tonicization::RULES,
+        key_held_dominant::RULES,
         key_raised_fourth::RULES,
         key_confirmation::RULES,
         key_absent_tonic::RULES,
