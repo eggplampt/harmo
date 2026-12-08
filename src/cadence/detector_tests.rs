@@ -341,3 +341,31 @@ fn a_dominant_on_a_weak_beat_offers_no_half_cadence() {
     let segments = [ii6(), segment(1, "G", Quality::Major, "G"), segment(2, "C", Quality::Major, "C")];
     assert!(judge_at(&segments, 2, &[2, 1, 4]).unwrap().alternatives.is_empty());
 }
+
+/// Judges I–V–I in C major, the arrival on slice 2, with a fermata ending as slice `after_fermata` begins.
+fn judge_before_fermata(after_fermata: usize) -> Result<Judgment, Finding> {
+    let segments = [
+        segment(0, "C", Quality::Major, "C"),
+        segment(1, "G", Quality::Major, "G"),
+        segment(2, "C", Quality::Major, "C"),
+    ];
+    let mut slices = slices(&[4, 2, 4, 4, 4, 4], "C");
+    slices[after_fermata..].iter_mut().for_each(|slice| slice.phrase = 1);
+    judge(&Moment {
+        segments: &segments,
+        index: 2,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+}
+
+#[test]
+fn a_tonic_under_a_fermata_after_i_v_ends_a_cadence() {
+    assert_eq!(judge_before_fermata(3).unwrap().kind, CadenceKind::Pac);
+}
+
+#[test]
+fn a_fermata_beyond_what_is_heard_of_the_arrival_leaves_the_tonic_prolonged() {
+    assert_eq!(judge_before_fermata(5).unwrap_err().rule, "cadence.prolonged_tonic");
+}

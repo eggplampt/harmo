@@ -180,6 +180,71 @@ With form A, the F1 of MPS IACs in the top reading becomes 26.8 [17.4, 35.0], an
 
 **Status.** Form A is recommended for merging in round 28.
 
+## A narrower `cadence.prolonged_tonic`
+
+The third proposal was measured in round 28 on the branch `r28-prolonged-tonic`. The rule rejects a cadence when its dominant follows the root-position tonic, since I–V–I is then a neighboring dominant within a prolonged tonic. It exists to keep the detector from hearing a cadence inside a basic idea, and [cadence-accuracy.md](cadence-accuracy.md) records forms of other rules that failed when they let I–V–I through.
+
+**What the sources say.** Caplin (2024, p. 24) calls I–V–I ambiguous between an incomplete cadential progression and a prolongation, and lets the formal context decide: at the end of a thematic unit, "in conjunction with an appropriately closing melodic configuration", it is likely heard as cadential; at the beginning of one, as prolongational. On p. 23 a root-position tonic "is normally prolonged from the very beginning of a thematic unit". The deceptive progression replaces the final tonic, most often by VI (p. 23), so the ambiguity of p. 24 concerns I–V–I only. Schultz et al. (2018, p. 69) take a phrase of a Bach chorale to end where the voices reach a fermata.
+
+**What was at stake.** `probe-cadences --set tune`, on the top reading against `runs/round28/base4.json`, lists the labels that the rule rejects:
+- **MPS:** 33 (24 PACs and 9 IACs);
+- **BPS:** 27 (19 of them PACs);
+- **TAVERN:** 67 phrase endings, 1 of them on the submediant;
+- **Chorales:** 211 phrase endings, 10 of them on the submediant.
+
+The chorales hold more than before the survey because round 28 began to read their final chords and second endings ([check-changes.md](../check-changes.md)).
+
+**Forms.** Four forms were fixed before any count or bench, and combinations of the forms that passed were to follow.
+- **sub:** an arrival on the root-position submediant is exempt, and makes a deceptive cadence (S46).
+- **b4:** I–V–I is exempt when the arrival lies at least four bars after the last cadence heard by then, or after the first bar of the piece (S40). The cadences are those the reading hears before `cadence.restated_beginning` applies, kept as `cadence.goal_of_passage` keeps them when only they have been heard; the pass that first finds them applies the rule unchanged, so the exemption reads no cadence of its own making.
+- **b4c:** b4, when the melody also closes on the tonic degree, after Caplin's "closing melodic configuration".
+- **fermata:** I–V–I is exempt when a fermata ends within two quarter notes of the arrival.
+
+**Counts.** The probe with each form against the probe without it, on the top reading:
+
+| Form | Labels gained | Labels lost | False detections added |
+| --- | --- | --- | --- |
+| sub | 4 (3 chorales, 1 TAVERN) | 1 | 19 (chorales 17, MPS 1, TAVERN 1) |
+| b4 | 112 (MPS 15, BPS 12, TAVERN 40, chorales 45) | 16 | 251 (MPS 66, BPS 43, TAVERN 126, chorales 16) |
+| b4c | 91 (MPS 8, BPS 12, TAVERN 34, chorales 37) | 9 | 143 (MPS 30, BPS 33, TAVERN 75, chorales 5) |
+| fermata | 112, all chorales | 2 | −13 (chorales −15, TAVERN 2) |
+
+**Results.** Changes in F1 on `tune`, with 95% intervals. sub, b4 and b4c were measured against `runs/round28/base4.json`. The fermata form was measured against base4 and again, after `cadence.standing_on_dominant` was merged, against `runs/round28/base5.json`; the two differ by at most 0.01, and the table gives the second. The runs are in `runs/round28/prolonged-tonic/`.
+
+| Corpus | Figure | fermata, top | fermata, now | sub, top | b4, top | b4c, top |
+| --- | --- | --- | --- | --- | --- | --- |
+| MPS | PAC | +0.00 | +0.00 | +0.00 | −1.45 [−2.89, +0.18] | −1.38 [−2.88, +0.26] |
+| MPS | any type | +0.00 | +0.00 | −0.03 [−0.10, +0.00] | **−1.36 [−2.34, −0.31]** | −0.46 [−1.10, +0.28] |
+| MPS | phrase endings | +0.00 | +0.00 | +0.00 | −0.37 [−1.37, +0.68] | +0.02 [−0.76, +0.91] |
+| BPS | PAC | +0.00 | +0.00 | +0.00 | −2.99 [−11.16, +5.17] | −2.99 [−11.16, +5.17] |
+| BPS | any type | +0.00 | +0.00 | +0.00 | −1.37 [−6.03, +3.07] | −0.14 [−3.26, +3.36] |
+| BPS | phrase endings | +0.00 | +0.00 | +0.00 | +0.23 [−3.46, +3.73] | +0.52 [−2.04, +3.36] |
+| Bach chorales | any type | **+4.59 [+3.65, +5.53]** | **+4.77 [+3.82, +5.74]** | −0.20 [−0.42, +0.01] | +1.34 [+0.73, +1.98] | +1.25 [+0.69, +1.78] |
+| Bach chorales | phrase endings | −0.03 [−0.14, +0.09] | +0.46 [+0.26, +0.68] | +0.04 [+0.00, +0.18] | **−0.13 [−0.28, −0.01]** | **−0.09 [−0.18, −0.02]** |
+| Bach chorales | phrase endings, fermatas not weighed | +4.16 [+3.31, +5.01] | +4.31 [+3.43, +5.17] | −0.00 [−0.10, +0.07] | +0.59 [+0.06, +1.13] | +0.64 [+0.21, +1.06] |
+| TAVERN | any type | −0.05 [−0.12, +0.00] | −0.05 [−0.11, +0.00] | +0.05 [+0.00, +0.17] | −0.26 [−1.69, +1.71] | +0.55 [−1.00, +2.57] |
+| TAVERN | phrase endings | +0.09 [+0.00, +0.30] | −0.07 [−0.23, +0.00] | +0.00 [−0.06, +0.07] | −0.37 [−1.59, +1.09] | +0.18 [−1.02, +1.77] |
+
+With the fermata form, the F1 of the chorales' cadences of any type goes from 57.8 to 62.4 [60.3, 64.6] in the top reading and to 62.6 [60.4, 64.8] held at the moment. Every harmonic figure is identical to the base's.
+
+**Why sub, b4 and b4c fail.**
+- **sub** adds 17 false deceptive cadences in the chorales for 3 labels. In a chorale, i–V–VI is mostly a passing motion within a line.
+- **b4** lowers MPS cadences of any type and the chorales' phrase endings. Four bars without a cadence do not show that a thematic unit is ending: most of what it adds are I–V–I alternations later in a theme or in a transition, and in BPS it adds 34 false PACs for 11 labels.
+- **b4c** asks for the closing melody too, which removes the false IACs but not the false PACs, and still lowers the chorales' phrase endings in the top reading. Neither form can tell the end of a thematic unit from its middle, which is the distinction Caplin draws, from what has been heard alone.
+
+**The fermata form passes the cadence checks** of [measures.md](../measures.md#keeping-a-change).
+- **Accuracy:** the chorales' F1 of any type rises by 4.6 points in the top reading and 4.8 held at the moment, with intervals that exclude zero.
+- **No corpus harmed:** no interval lies entirely below zero. The TAVERN figures that decline, −0.05 of any type and −0.07 of phrase endings held at the moment, have intervals that reach zero; they come from two PACs heard at fermatas in variation sets (K. 354, m. 263; K. 398, m. 85), whose labeled phrase endings lie two and six quarter notes away. The chorales' phrase endings in the top reading change by −0.03 [−0.14, +0.09], because the phrase reader already weighs the fermata.
+- **Mechanism:** the probe shows the gain where the form was written for. In the chorales 112 phrase endings that the rule rejected are now cadences (95 PACs, 16 IACs and 1 HC), 2 labeled half cadences are lost, and false detections fall by 15: 11 more PACs, but 26 fewer half, imperfect and deceptive cadences near the fermatas. The chorales' labels that the rule still rejects fall from 211 to 73.
+
+**Causality.** The fermata is part of the arrival's notation, and the form asks only that it end within two quarter notes of the arrival, the look-ahead that every judgment of an arrival already has. It reads the same fermatas as the phrase reader's `phrase.fermata`.
+
+**Of the three places.** S40 (Op. 31 No. 3/i, m. 26) is not corrected; it needs the end of a thematic unit to be told from its middle, which b4 and b4c failed to do. S46 (chorale 241, m. 21) is not corrected, since sub was rejected. S47 (chorale 170, m. 1) is no longer rejected by `cadence.prolonged_tonic`, but falls within the first two bars of the piece, where `cadence.goal_of_passage` hears none.
+
+**The viewer.** No Chromium binary was available in the worktree's environment, so no screenshots were taken.
+
+**Status.** The fermata form is recommended for merging in round 28. sub, b4 and b4c are rejected.
+
 ## Reproducing the survey
 
 ```

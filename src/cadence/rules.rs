@@ -3,7 +3,7 @@
 //! These rules read the key layer's hypotheses after the search and add nothing to any score.
 
 use crate::engine::rule::Citation;
-use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
+use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018, TEMPERLEY_2001};
 
 /// A judgment of the cadence detector, documented with its sources.
 pub struct CadenceRule {
@@ -117,7 +117,8 @@ pub const PROLONGED_TONIC: CadenceRule = CadenceRule {
     summary: "A cadential dominant that follows the root-position tonic triad of its key is a neighboring \
               chord within a prolonged tonic, not part of a cadence, so I–V–I with both tonics in root \
               position makes no cadence. A cadential progression usually opens with the tonic in first \
-              inversion, or with a pre-dominant.",
+              inversion, or with a pre-dominant. Where a fermata ends within what is heard of the arrival, \
+              the arrival ends a phrase, and I–V–I is heard as a cadence.",
     citations: &[
         Citation {
             source: CAPLIN_2024,
@@ -126,6 +127,14 @@ pub const PROLONGED_TONIC: CadenceRule = CadenceRule {
         Citation {
             source: CAPLIN_2024,
             locator: "p. 23 (the initial cadential tonic usually appears in first inversion; a root-position tonic is normally prolonged from the beginning of a thematic unit)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 24 (I–V–I at the end of a thematic unit, with a closing melody, is likely heard as cadential; at its beginning, as prolongational)",
+        },
+        Citation {
+            source: SCHULTZ_ET_AL_2018,
+            locator: "p. 69 (a phrase of a Bach chorale ends where the voices reach a fermata)",
         },
     ],
 };

@@ -73,8 +73,8 @@ fn is_recognizable(heard: &[Onset]) -> bool {
 }
 
 /// Returns whether a fermata ends within the `length` quarter notes heard from slice `at`: the music there
-/// is marked as the end of a phrase, so it begins none.
-fn ends_under_fermata(slices: &[Slice], at: usize, length: f64) -> bool {
+/// is marked as the end of a phrase.
+pub(super) fn ends_under_fermata(slices: &[Slice], at: usize, length: f64) -> bool {
     let end = slices[at].start + length + 1e-6;
     slices[at..].iter().take_while(|s| s.start <= end).any(|s| s.phrase > slices[at].phrase)
 }
