@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { chorale001 } from "../testing/chorale001";
 import { finalWords } from "../lanes/revisedHint";
 import { readingInKey } from "../wording/readingWords";
-import { cadencesHeldAt, finalCadenceOf, givenUpAfter } from "./heldCadences";
+import { cadencesHeldAt, finalCadenceOf, firstHeldAfter, givenUpAfter } from "./heldCadences";
 import { listeningOf, segmentAt, sliceAt } from "./listening";
 import { barStep, endPosition, nearestStop, timeOfPosition } from "./playheadSteps";
 import { isKept, revisionOf } from "./revision";
@@ -68,6 +68,15 @@ test("a cadence is held from the slice that confirms it", () => {
 
 test("a held cadence of the final reading is found among its cadences", () => {
   expect(finalCadenceOf(chorale001, chorale001.cadences.held![1]!)?.index).toBe(1);
+});
+
+test("a cadence of the final reading is first held after the slice that confirms it", () => {
+  expect(firstHeldAfter(chorale001, chorale001.cadences.top[1]!)).toBe(50);
+});
+
+test("a cadence that was only found later was never first held", () => {
+  const later = { ...chorale001.cadences.top[1]!, kind: "HC" };
+  expect(firstHeldAfter(chorale001, later)).toBeUndefined();
 });
 
 test("a cadence held to the end was never given up", () => {

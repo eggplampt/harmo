@@ -1,5 +1,5 @@
 import { catalogOf } from "./catalog";
-import { endPosition } from "./listening/playheadSteps";
+import { laneContentsAt } from "./lanes/laneContentsAt";
 import { centreOn, redraw, showMapWindow, showPieceMap } from "./mount/drawing";
 import { movePlayhead, playerOf, showFinalReading, togglePlaying } from "./mount/actions";
 import { onKey, onScorePointer } from "./mount/controls";
@@ -57,14 +57,18 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
   };
 }
 
-/** The viewer starts at the end of the piece, on a plain time axis, with the final reading. */
+/**
+ * The viewer starts on a plain time axis with the playhead at the start of the piece, which is the part in view.
+ * A piece without a playhead starts with the final reading.
+ */
 function initialState(piece: Piece): ViewerState {
   const pixelsPerQuarter = plainPixelsPerQuarter(piece.spanDurations, piece.labelNeeds);
+  const { listening } = piece;
   return {
     axis: proportionalAxis(piece.end, pixelsPerQuarter),
-    lanes: piece.finalLanes,
+    lanes: listening ? laneContentsAt(piece.analysis, { listening, slice: 0 }) : piece.finalLanes,
     selection: null,
-    position: piece.listening ? endPosition(piece.listening) : 0,
+    position: 0,
     showsFinal: false,
   };
 }
