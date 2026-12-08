@@ -212,6 +212,35 @@ pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
     ],
 };
 
+pub const LONE_ARRIVAL: CadenceRule = CadenceRule {
+    id: "cadence.lone_arrival",
+    summary: "A tonic or submediant that follows a dominant triad and sounds only as a single voice, one note \
+              at a time from its arrival for as far as the listener hears ahead, completes no authentic or \
+              deceptive cadence. A lone voice cannot show itself to be a bass rather than a melody, so it \
+              cannot show a cadential progression, and a lone line after the dominant more often begins the \
+              next group, as a new phrase or a lead-in to one, than closes this one. The dominant triad may \
+              then make a half cadence. After a dominant seventh, which asks to be resolved, a lone tonic \
+              still completes the cadence.",
+    citations: &[
+        Citation {
+            source: CAPLIN_2024,
+            locator: "pp. 114–115 (a cadence in a single voice needs that voice to be a bass, or a prolongation cannot be told from a cadence)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 139 (monophonic passages tend to express the local sense of initiation; a cadence on a lone pitch needs its harmonic and melodic content present or clearly implied)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 102 (the dominant of a half cadence is a root-position consonant triad, heard as the final event of a group; the penultimate dominant of an authentic cadence typically has a seventh)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 213 (the harmonies implied by an unaccompanied melody allow more than one interpretation)",
+        },
+    ],
+};
+
 pub const ARRIVAL_METER: CadenceRule = CadenceRule {
     id: "cadence.arrival_meter",
     summary: "The final chord of a cadence falls on a strong beat (a downbeat, or the middle of a bar in \
@@ -337,6 +366,7 @@ pub const CADENCE_RULES: &[CadenceRule] = &[
     HALF_ARRIVAL,
     ARRIVAL_METER,
     RESTATED_BEGINNING,
+    LONE_ARRIVAL,
     STANDING_ON_DOMINANT,
     GOAL_OF_PASSAGE,
 ];

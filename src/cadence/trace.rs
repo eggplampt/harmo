@@ -1,11 +1,13 @@
 //! The trace of a cadence: the `cadence.*` rules that decided it, each with what it found.
 
 use super::CadenceKind;
-use super::chords::{STRONG_BEAT, closing_soprano, is_perfect, level};
+use super::chords::{STRONG_BEAT, begins_alone, closing_soprano, is_perfect, level};
+use super::detector::LONE_BEGINNING;
 use super::judgment::{Judgment, Role};
 use super::rules::{
     APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, DECEPTIVE_ARRIVAL,
-    GOAL_OF_PASSAGE, HALF_ARRIVAL, MELODIC_CLOSURE, PROLONGED_TONIC, RESTATED_BEGINNING, SUSPENDED_ARRIVAL,
+    GOAL_OF_PASSAGE, HALF_ARRIVAL, LONE_ARRIVAL, MELODIC_CLOSURE, PROLONGED_TONIC, RESTATED_BEGINNING,
+    SUSPENDED_ARRIVAL,
 };
 use crate::engine::model::KeySegment;
 use crate::pitch::tpc_name;
@@ -100,13 +102,19 @@ fn half(judgment: &Judgment, slices: &[Slice], how: &str) -> Vec<Finding> {
             finding(ARRIVAL_METER.id, meter(slices, onset, (before, "the chord before it"))),
         ];
     };
-    let restated = format!("{}, after the dominant, restates music that began a phrase", describe(beginning));
+    let begun = if begins_alone(slices, arrival, beginning) {
+        finding(LONE_ARRIVAL.id, format!("{}, after the dominant: {LONE_BEGINNING}", describe(beginning)))
+    } else {
+        let restated =
+            format!("{}, after the dominant, restates music that began a phrase", describe(beginning));
+        finding(RESTATED_BEGINNING.id, restated)
+    };
     vec![
         finding(
             HALF_ARRIVAL.id,
-            format!("{}, going on in what is heard to a tonic that begins a phrase", describe(arrival)),
+            format!("{}, going on in what is heard to a chord that begins a phrase", describe(arrival)),
         ),
-        finding(RESTATED_BEGINNING.id, restated),
+        begun,
         finding(ARRIVAL_METER.id, meter(slices, onset, (before, "the chord before it"))),
     ]
 }

@@ -85,6 +85,12 @@ pub(super) fn is_single_voice(slices: &[Slice], segment: &KeySegment) -> bool {
     slices[onset..].iter().take_while(|s| s.start < end - 1e-6).all(|s| s.notes.len() <= 1)
 }
 
+/// Returns whether a chord that follows a dominant triad sounds only as a single voice, so that it begins
+/// the next group rather than completing a cadence (`cadence.lone_arrival`).
+pub(super) fn begins_alone(slices: &[Slice], dominant: &KeySegment, arrival: &KeySegment) -> bool {
+    dominant.heard.chord.quality == Quality::Major && is_single_voice(slices, arrival)
+}
+
 /// Returns the spelling of the highest note sounding in the slice.
 pub(super) fn soprano(slice: &Slice) -> Option<Tpc> {
     slice.notes.iter().max_by_key(|note| note.midi).map(|note| note.tpc)

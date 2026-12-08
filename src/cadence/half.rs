@@ -2,7 +2,7 @@
 
 use super::CadenceKind;
 use super::chords::{
-    cadential_dominant_key, dominant, is_authentic_meter, is_cadential_six_four, is_root_triad,
+    begins_alone, cadential_dominant_key, dominant, is_authentic_meter, is_cadential_six_four, is_root_triad,
     is_single_voice, is_strong_arrival, submediant,
 };
 use super::detector::Moment;
@@ -121,8 +121,9 @@ fn is_dominant_harmony(segment: &KeySegment, key: Key) -> bool {
 /// submediant on a beat where an authentic or deceptive cadence could arrive, so that it is penultimate, or
 /// gaining a seventh, a dominant arrival. A tonic on a weaker beat than the dominant, and not on a strong
 /// beat, cannot be a cadential arrival, so it begins the next group rather than closing this one. So does
-/// a tonic on which earlier music returns (`cadence.restated_beginning`): when the dominant does not
-/// otherwise continue, the first such tonic is returned.
+/// a tonic on which earlier music returns (`cadence.restated_beginning`), and a tonic or submediant heard
+/// only as a single voice (`cadence.lone_arrival`): when the dominant does not otherwise continue, the
+/// first such chord is returned.
 fn continuation<'a>(
     moment: &Moment,
     (dominant_segment, is_neighbor): (&KeySegment, bool),
@@ -136,7 +137,9 @@ fn continuation<'a>(
         let is_tonic = is_root_triad(segment, key.tonic);
         let resolves = is_tonic || is_root_triad(segment, submediant(key));
         if resolves && (is_neighbor || is_authentic_meter(slices, segment, dominant_segment)) {
-            if !(is_tonic && begins_restatement(moment, segment.heard.start as usize)) {
+            let begins = begins_alone(slices, dominant_segment, segment)
+                || (is_tonic && begins_restatement(moment, segment.heard.start as usize));
+            if !begins {
                 return Err(format!(
                     "resolves to {} within what is heard, so it is penultimate",
                     describe(segment)

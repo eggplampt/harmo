@@ -2,14 +2,15 @@
 
 use super::CadenceKind;
 use super::chords::{
-    cadential_dominant_key, is_authentic_meter, is_cadential_six_four, is_perfect, is_root_triad, submediant,
+    begins_alone, cadential_dominant_key, is_authentic_meter, is_cadential_six_four, is_perfect,
+    is_root_triad, submediant,
 };
 use super::half::{closing_dominant, half};
 use super::judgment::{Judgment, Role};
 use super::reader::Arrival;
 use super::restatement::{begins_restatement, ends_under_fermata};
 use super::rules::{
-    APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, PROLONGED_TONIC,
+    APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, LONE_ARRIVAL, PROLONGED_TONIC,
     RESTATED_BEGINNING, STANDING_ON_DOMINANT,
 };
 use super::standing::stands_on_dominant;
@@ -21,6 +22,9 @@ use crate::theory::key::Key;
 
 /// How far past an arrival the listener hears a fermata end, in quarter notes.
 const HEARD_AHEAD: f64 = 2.0;
+
+/// What `cadence.lone_arrival` finds of a chord after a dominant triad that sounds as a single voice.
+pub(super) const LONE_BEGINNING: &str = "a single voice, one note at a time, which begins the next group";
 
 /// A moment at which a segment opens, in a reading's segments as heard by the time the reading is read.
 pub struct Moment<'a> {
@@ -60,7 +64,7 @@ pub fn judge(moment: &Moment) -> Result<Judgment, Finding> {
 }
 
 /// `cadence.cadential_dominant`, `cadence.prolonged_tonic`, `cadence.approach_in_key`,
-/// `cadence.authentic_arrival`, `cadence.suspended_arrival`, `cadence.melodic_closure`,
+/// `cadence.lone_arrival`, `cadence.authentic_arrival`, `cadence.suspended_arrival`, `cadence.melodic_closure`,
 /// `cadence.deceptive_arrival` and `cadence.arrival_meter`. Fails with `None` when no cadential dominant
 /// precedes the arrival, and otherwise with what the rule that rejected it found.
 fn authentic_or_deceptive(
@@ -86,6 +90,10 @@ fn authentic_or_deceptive(
     if arrival.function.key != key || arrival.function.tonicized.is_some() {
         let found = format!("{}, not in {} as its dominant is", describe(arrival), key.name());
         return reject(AUTHENTIC_ARRIVAL.id, found);
+    }
+    if begins_alone(moment.slices, dominant, arrival) {
+        let found = format!("{}, after a dominant triad: {LONE_BEGINNING}", describe(arrival));
+        return reject(LONE_ARRIVAL.id, found);
     }
     if stands_on_dominant(moment, moment.index - 1, key) {
         let found = format!("{}: its dominant prolongs a half cadence heard before", describe(arrival));
@@ -176,3 +184,7 @@ mod restatement_tests;
 #[cfg(test)]
 #[path = "detector_standing_tests.rs"]
 mod standing_tests;
+
+#[cfg(test)]
+#[path = "detector_lone_tests.rs"]
+mod lone_tests;
