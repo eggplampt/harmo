@@ -9,6 +9,7 @@ harmo analyses the harmony of a piece of music. For each chord in a score, it na
 To measure how well it does, its labels are compared with experts' analyses at every thirty-second note of each score, so each figure is a share of the music's duration. A label counts as right only when both its key and its Roman numeral match the expert's.
 
 - **Against one expert:** the engine's final reading, its answer once it has heard the whole piece, is right for 57.1% of the music in the 60 test pieces. These are the pieces on which AugmentedNet, a neural network trained for the same task (Nápoles López, Gotham and Fujinaga 2021), reports its figures. AugmentedNet publishes this figure for 6 of the 7 collections in the test pieces, and the engine's is higher on 5 of them: all but HaydnSun. On the other 975 pieces, the `tune` set on which the engine is developed, it is right for 59.9%. Some of the remaining labels differ from the expert's only in how the same reading is written, and counting those as right too raises the two figures to 71.8% and 73.7%.
+- **In practice:** a label that differs from the expert's is not always wrong. Sorting every label by how it stands against the experts, by rules taken from the textbooks ([How right the analysis is in practice](#how-right-the-analysis-is-in-practice)), the final reading on `tune` is right for 61.1% of the music, right but written differently for 13.9%, a defensible alternative for 14.6% and unexplained for 10.4%; on the test pieces it is right for 58.0% of the music, right but written differently for 14.7%, a defensible alternative for 14.7% and unexplained for 12.6%. Unexplained means that no rule accounts for the difference, which is a ceiling on what is wrong and not a count of errors. The engine offers 3.05 readings at each moment on average, and the best of them on `tune` is right for 75.9% of the music, right but written differently for 10.7%, a defensible alternative for 9.3% and unexplained for 4.1%. **Estimated wrong: 2.9% [0.9, 5.4]** of the final reading's labels on `tune`, from a judged sample of 96 places (AI judges reading each place in the score as a musician would; an estimate, not a measurement). The same judges called wrong 8 of 17 places that this project's earlier surveys had called wrong, and were milder mostly about which note is the bass. By those surveys' stricter standard the estimate is about 6%.
 - **Against two experts:** experts do not always agree with each other. On the 150 pieces that two experts have analysed, the two give the same label for 82.2% of the music. Where they agree, the engine's final reading gives the same label 75.7% of the time. If each expert independently gave the reading that most experts would give at some rate *p*, two experts would agree at about *p*², so a third expert would give the label the two agree on about 90.7% of the time. That is the rate expected of another expert, not a ceiling. Scored against one of the two, as in the other tables, the engine is right for 67.8% of the music in these pieces, 14.4 points below the experts' agreement with each other.
 - **Where it falls shortest:** on `tune`, the errors that lose the most are in the key (15.4% of the music), the chord's root (8.5%) and which note of the chord is in the bass (5.8%). On the music where two experts disagree, the engine offers both of their readings only 28.5% of the time. [Where the errors are](#where-the-errors-are) breaks the errors down further.
 
@@ -40,51 +41,77 @@ On `agreement-tune`, the percentage of the frames where the two experts give dif
 | chord | by layer | 38.0 | 3.03 |
 | full | joint list | 28.1 | 2.92 |
 
-## How right the analysis is in practice (proposed)
+## How right the analysis is in practice
 
-**A proposal, not yet used to judge changes;** [docs/design/practical-measures.md](docs/design/practical-measures.md) sets it out and reports how often a musician's judgement agrees with it. Each frame that an expert labels falls into one of four categories, decided by the experts' labels, the notes of the score and cited rules of labelling, never by the engine's own scores:
+[docs/design/practical-measures.md](docs/design/practical-measures.md) sets these figures out and reports how often judges agree with them. Each frame that an expert labels falls into one of four categories, decided by the experts' labels, the notes of the score and cited rules of labelling, never by the engine's own scores:
 - **Right:** the label is exactly the one an expert of the piece gives.
 - **Written differently:** the label names what an expert's label names, written another way: full eq credits it, or it names the expert's chord in the expert's key under another numeral.
-- **Defensible:** the label differs from every expert's in a way that the sources leave open: a change of key placed at another chord, a tonicization against a modulation, the other mode of the same tonic, the lowest sounding note taken as the bass, a seventh that sounds in part of the chord, V against vii, or another chord that fits the sounding notes at least as well as the expert's.
-- **Unexplained:** everything else: a difference that none of these rules accounts for. It is a ceiling on what is wrong and not a count of errors: the design document reports how much of it judges call wrong.
+- **Defensible:** the label differs from every expert's in a way that the sources leave open: a change of key placed at another chord, a tonicization against a modulation, the other mode of the same tonic, the relative key or the same key spelled another way, the lowest sounding note taken as the bass, a seventh that sounds in part of the chord, V against vii, or another chord that fits the sounding notes at least as well as the expert's, both over the chord and at the moment itself. A label whose key and chord both differ is not defensible.
+- **Unexplained:** everything else: a difference that none of these rules accounts for. It is a ceiling on what is wrong and not a count of errors.
 
-The four shares add to 100. The 95% intervals in brackets come from resampling the set's pieces.
+Each set has three rows:
+- **The final reading:** the engine's one answer once it has heard the whole piece. Its 95% intervals in brackets come from resampling the set's pieces.
+- **The reading at the time:** what the engine holds about a moment two quarter notes after it sounds. This is the fair comparison for a listener, who cannot use what has not yet sounded.
+- **The best of the readings offered:** the engine offers up to four whole readings at each moment, as they stand two quarter notes after it, and here each frame takes the best category among them. Offering more readings makes this row easier, so the mean number offered is given beside it, and the next table says how good the offered alternatives are.
 
-| set | frames | right | written differently | defensible | unexplained |
-|---|---:|---:|---:|---:|---:|
-| test | 198886 | 58.0 [54.7, 61.7] | 14.7 [13.0, 16.5] | 17.4 [15.0, 19.7] | 9.9 [8.4, 11.6] |
-| tune | 1342170 | 61.1 [59.9, 62.3] | 13.9 [13.3, 14.5] | 16.9 [16.1, 17.7] | 8.1 [7.6, 8.6] |
-| agreement | 202705 | 73.3 [71.9, 74.9] | 11.7 [10.9, 12.5] | 9.5 [8.9, 10.2] | 5.5 [4.7, 6.2] |
-| agreement-tune | 173883 | 73.6 [72.1, 75.1] | 11.7 [10.7, 12.6] | 9.5 [8.8, 10.2] | 5.2 [4.5, 5.9] |
+The four shares of a row add to 100.
+
+| set | reading | right | written differently | defensible | unexplained |
+|---|---|---:|---:|---:|---:|
+| test | the final reading | 58.0 [54.7, 61.7] | 14.7 [13.0, 16.5] | 14.7 [12.9, 16.3] | 12.6 [10.8, 14.6] |
+| test | the reading at the time | 53.3 | 15.1 | 15.2 | 16.4 |
+| test | the best of the 3.13 readings offered | 72.7 | 11.6 | 10.6 | 5.2 |
+| tune | the final reading | 61.1 [59.9, 62.3] | 13.9 [13.3, 14.5] | 14.6 [14.0, 15.3] | 10.4 [9.7, 10.9] |
+| tune | the reading at the time | 56.7 | 15.1 | 14.4 | 13.7 |
+| tune | the best of the 3.05 readings offered | 75.9 | 10.7 | 9.3 | 4.1 |
+| agreement | the final reading | 73.3 [71.9, 74.9] | 11.7 [10.9, 12.5] | 8.3 [7.7, 9.0] | 6.7 [5.9, 7.4] |
+| agreement | the reading at the time | 68.1 | 13.4 | 8.9 | 9.5 |
+| agreement | the best of the 2.95 readings offered | 86.9 | 7.2 | 3.9 | 2.0 |
+| agreement-tune | the final reading | 73.6 [72.1, 75.1] | 11.7 [10.7, 12.6] | 8.3 [7.6, 9.0] | 6.4 [5.6, 7.2] |
+| agreement-tune | the reading at the time | 68.5 | 13.4 | 8.8 | 9.4 |
+| agreement-tune | the best of the 2.93 readings offered | 87.0 | 7.2 | 3.8 | 2.0 |
+
+**Estimated wrong: 2.9% [0.9, 5.4]** of the final reading's labels on `tune`, from a judged sample of 96 places (AI judges reading each place in the score as a musician would; an estimate, not a measurement). The same judges called wrong 8 of 17 places that this project's earlier surveys had called wrong, and were milder mostly about which note is the bass. By those surveys' stricter standard the estimate is about 6%.
 
 <details>
-<summary>By collection</summary>
+<summary>The final reading by collection</summary>
 
 | set | frames | right | written differently | defensible | unexplained |
 |---|---:|---:|---:|---:|---:|
-| WiR | 24746 | 61.3 [56.5, 66.5] | 10.9 [8.8, 13.1] | 15.7 [11.6, 19.2] | 12.0 [6.2, 18.5] |
-| ABC | 60210 | 50.7 [46.5, 57.4] | 15.4 [12.4, 18.4] | 21.4 [16.1, 25.2] | 12.5 [9.6, 15.3] |
-| MPS | 27798 | 71.4 [66.7, 75.1] | 11.8 [10.4, 13.6] | 9.7 [7.7, 11.8] | 7.1 [4.9, 9.5] |
-| WTC | 6753 | 51.2 [41.3, 60.1] | 13.5 [10.4, 18.6] | 26.2 [20.1, 34.2] | 9.0 [6.3, 12.0] |
-| HaydnSun | 10429 | 48.2 [39.6, 57.2] | 17.8 [15.5, 21.6] | 21.7 [18.3, 24.7] | 12.2 [6.0, 19.5] |
-| TAVERN | 19192 | 62.4 [53.9, 74.7] | 18.2 [10.9, 23.7] | 14.1 [10.8, 15.7] | 5.3 [3.1, 6.8] |
-| BPS | 49758 | 59.0 [55.9, 63.4] | 15.5 [12.1, 18.5] | 16.8 [13.5, 20.0] | 8.7 [6.9, 10.4] |
-| test | 198886 | 58.0 [54.7, 61.7] | 14.7 [13.0, 16.5] | 17.4 [15.0, 19.7] | 9.9 [8.4, 11.6] |
-| WiR | 191440 | 62.4 [59.0, 65.4] | 10.7 [9.6, 11.8] | 17.8 [16.0, 19.6] | 9.1 [7.3, 11.1] |
-| ABC | 321409 | 53.8 [52.2, 55.6] | 16.7 [15.8, 17.6] | 20.2 [19.1, 21.2] | 9.4 [8.6, 10.2] |
-| MPS | 150278 | 71.7 [69.4, 73.8] | 12.1 [10.9, 13.2] | 10.1 [9.0, 11.2] | 6.2 [5.2, 7.2] |
-| WTC | 18589 | 47.6 [41.6, 53.6] | 18.4 [14.9, 21.8] | 21.6 [17.6, 25.2] | 12.4 [10.4, 14.5] |
-| HaydnSun | 62576 | 47.9 [43.9, 51.5] | 16.5 [14.9, 18.3] | 27.7 [24.2, 31.1] | 8.0 [6.5, 9.7] |
-| TAVERN | 145193 | 66.7 [63.3, 70.4] | 16.5 [13.2, 19.9] | 11.7 [10.4, 13.2] | 5.0 [4.2, 6.0] |
-| BPS | 138656 | 56.5 [53.9, 59.9] | 13.1 [11.5, 14.6] | 20.8 [18.3, 22.7] | 9.7 [8.2, 11.0] |
-| Early choral | 220392 | 65.8 [63.5, 68.1] | 12.2 [11.5, 12.8] | 14.2 [12.7, 15.7] | 7.8 [6.4, 9.2] |
-| Other keyboard | 5633 | 58.7 [48.3, 82.7] | 17.0 [5.8, 27.6] | 13.8 [3.8, 14.7] | 10.4 [7.7, 11.7] |
-| OpenScore Lieder | 64207 | 65.1 [61.0, 69.3] | 11.4 [10.0, 12.8] | 16.1 [13.4, 18.6] | 7.5 [5.6, 9.5] |
-| Textbooks | 17637 | 69.2 [65.9, 72.5] | 14.8 [12.1, 17.4] | 11.7 [9.6, 14.0] | 4.4 [3.2, 5.7] |
-| Variations and grounds | 6160 | 54.4 [54.4, 54.4] | 15.6 [15.6, 15.6] | 14.7 [14.7, 14.7] | 15.3 [15.3, 15.3] |
-| tune | 1342170 | 61.1 [59.9, 62.3] | 13.9 [13.3, 14.5] | 16.9 [16.1, 17.7] | 8.1 [7.6, 8.6] |
+| WiR | 24746 | 61.3 [56.5, 66.5] | 10.9 [8.8, 13.1] | 14.1 [10.2, 17.5] | 13.6 [7.4, 20.4] |
+| ABC | 60210 | 50.7 [46.5, 57.4] | 15.4 [12.4, 18.4] | 17.8 [14.0, 20.2] | 16.1 [11.9, 19.8] |
+| MPS | 27798 | 71.4 [66.7, 75.1] | 11.8 [10.4, 13.6] | 8.5 [6.6, 10.3] | 8.4 [6.4, 10.7] |
+| WTC | 6753 | 51.2 [41.3, 60.1] | 13.5 [10.4, 18.6] | 20.1 [16.0, 25.4] | 15.1 [11.1, 20.1] |
+| HaydnSun | 10429 | 48.2 [39.6, 57.2] | 17.8 [15.5, 21.6] | 19.6 [17.7, 21.8] | 14.4 [6.9, 23.5] |
+| TAVERN | 19192 | 62.4 [53.9, 74.7] | 18.2 [10.9, 23.7] | 11.9 [10.3, 13.5] | 7.5 [3.8, 10.2] |
+| BPS | 49758 | 59.0 [55.9, 63.4] | 15.5 [12.1, 18.5] | 14.0 [11.9, 15.6] | 11.5 [11.0, 12.0] |
+| test | 198886 | 58.0 [54.7, 61.7] | 14.7 [13.0, 16.5] | 14.7 [12.9, 16.3] | 12.6 [10.8, 14.6] |
+| WiR | 191440 | 62.4 [59.0, 65.4] | 10.7 [9.6, 11.8] | 16.7 [15.0, 18.4] | 10.3 [8.6, 12.3] |
+| ABC | 321409 | 53.8 [52.2, 55.6] | 16.7 [15.8, 17.6] | 17.0 [16.0, 17.9] | 12.6 [11.5, 13.6] |
+| MPS | 150278 | 71.7 [69.4, 73.8] | 12.1 [10.9, 13.2] | 8.7 [7.9, 9.5] | 7.6 [6.3, 8.9] |
+| WTC | 18589 | 47.6 [41.6, 53.6] | 18.4 [14.9, 21.8] | 16.9 [13.7, 20.2] | 17.1 [14.5, 19.7] |
+| HaydnSun | 62576 | 47.9 [43.9, 51.5] | 16.5 [14.9, 18.3] | 22.8 [20.3, 25.6] | 12.9 [11.1, 14.6] |
+| TAVERN | 145193 | 66.7 [63.3, 70.4] | 16.5 [13.2, 19.9] | 10.4 [9.2, 11.7] | 6.3 [5.4, 7.2] |
+| BPS | 138656 | 56.5 [53.9, 59.9] | 13.1 [11.5, 14.6] | 16.7 [14.7, 18.4] | 13.7 [11.9, 15.3] |
+| Early choral | 220392 | 65.8 [63.5, 68.1] | 12.2 [11.5, 12.8] | 13.2 [11.6, 14.8] | 8.8 [7.7, 9.9] |
+| Other keyboard | 5633 | 58.7 [48.3, 82.7] | 17.0 [5.8, 27.6] | 11.4 [3.8, 13.4] | 12.8 [7.7, 13.6] |
+| OpenScore Lieder | 64207 | 65.1 [61.0, 69.3] | 11.4 [10.0, 12.8] | 14.0 [11.7, 16.3] | 9.5 [7.4, 11.7] |
+| Textbooks | 17637 | 69.2 [65.9, 72.5] | 14.8 [12.1, 17.4] | 10.4 [8.4, 12.6] | 5.7 [4.2, 7.2] |
+| Variations and grounds | 6160 | 54.4 [54.4, 54.4] | 15.6 [15.6, 15.6] | 13.0 [13.0, 13.0] | 17.0 [17.0, 17.0] |
+| tune | 1342170 | 61.1 [59.9, 62.3] | 13.9 [13.3, 14.5] | 14.6 [14.0, 15.3] | 10.4 [9.7, 10.9] |
 
 </details>
+
+### What the offered readings are worth
+
+A list could do well in the table above by being long. This table looks at the offered **alternatives**, every reading offered after the first, each counted at each frame where it is offered: how many are offered per frame, and what share of them is itself right, written differently, defensible or unexplained. A list padded with poor readings shows as a large unexplained share.
+
+| set | readings offered per frame | alternatives per frame | right | written differently | defensible | unexplained |
+|---|---:|---:|---:|---:|---:|---:|
+| test | 3.13 | 2.13 | 9.6 | 15.3 | 22.4 | 52.7 |
+| tune | 3.05 | 2.05 | 9.8 | 16.0 | 21.2 | 53.1 |
+| agreement | 2.95 | 1.95 | 12.2 | 18.7 | 20.4 | 48.7 |
+| agreement-tune | 2.93 | 1.93 | 12.2 | 19.1 | 19.8 | 49.0 |
 
 <details>
 <summary>By how each category was decided</summary>
@@ -100,15 +127,15 @@ Each category by how it was decided, as a percentage of the set's labelled frame
 | written differently | same key and chord, another numeral | 0.1 | 0.4 | 56.3 |
 | defensible | key: a change of key placed elsewhere | 2.2 | 2.9 | 65.0 |
 | defensible | key: tonicization against modulation | 1.9 | 2.4 | 51.9 |
-| defensible | key: the other mode of the same tonic | 0.8 | 0.9 | 37.1 |
-| defensible | chord: the lowest note sounding as the bass | 2.1 | 1.7 | 50.6 |
-| defensible | chord: with or without the seventh | 1.4 | 1.2 | 60.2 |
-| defensible | chord: V against vii | 0.7 | 0.7 | 47.9 |
-| defensible | chord: another chord that fits the notes as well | 6.1 | 4.9 | 46.2 |
-| defensible | key and chord, each defensible | 2.3 | 2.2 | 29.2 |
-| unexplained | key | 3.2 | 2.2 | 35.5 |
-| unexplained | chord | 6.3 | 5.7 | 52.7 |
-| unexplained | key and chord | 0.4 | 0.3 | 25.7 |
+| defensible | key: the other mode of the same tonic | 0.8 | 0.9 | 37.0 |
+| defensible | key: the relative key, or the same key spelled another way | 0.2 | 0.4 | 55.4 |
+| defensible | chord: the lowest note sounding as the bass | 2.1 | 1.7 | 50.7 |
+| defensible | chord: with or without the seventh | 1.4 | 1.2 | 60.1 |
+| defensible | chord: V against vii | 0.7 | 0.7 | 48.1 |
+| defensible | chord: another chord that fits the notes as well | 5.4 | 4.4 | 45.7 |
+| unexplained | key | 3.1 | 1.8 | 30.6 |
+| unexplained | chord | 7.1 | 6.4 | 52.1 |
+| unexplained | key and chord | 2.4 | 2.2 | 27.9 |
 | unexplained | no label | 0.0 | 0.0 | 0.0 |
 
 </details>
@@ -119,18 +146,18 @@ The same categories for the **reading at the time**: what the engine holds about
 
 | set | reading | right | written differently | defensible | unexplained |
 |---|---|---:|---:|---:|---:|
-| test | as it sounds | 47.9 | 14.4 | 22.9 | 14.8 |
-| test | 1 quarter note later | 51.8 | 14.8 | 19.2 | 14.2 |
-| test | 2 quarter notes later | 53.3 | 15.1 | 18.3 | 13.3 |
-| test | 4 quarter notes later | 55.1 | 15.2 | 17.7 | 12.0 |
-| test | 8 quarter notes later | 56.6 | 14.9 | 17.7 | 10.8 |
-| test | final reading | 58.0 | 14.7 | 17.4 | 9.9 |
-| tune | as it sounds | 51.2 | 13.3 | 21.1 | 14.4 |
-| tune | 1 quarter note later | 54.9 | 14.7 | 17.9 | 12.5 |
-| tune | 2 quarter notes later | 56.7 | 15.1 | 16.9 | 11.3 |
-| tune | 4 quarter notes later | 58.8 | 14.7 | 16.5 | 10.0 |
-| tune | 8 quarter notes later | 60.1 | 14.2 | 16.7 | 8.9 |
-| tune | final reading | 61.1 | 13.9 | 16.9 | 8.1 |
+| test | as it sounds | 47.9 | 14.4 | 18.3 | 19.4 |
+| test | 1 quarter note later | 51.8 | 14.8 | 15.8 | 17.5 |
+| test | 2 quarter notes later | 53.3 | 15.1 | 15.2 | 16.4 |
+| test | 4 quarter notes later | 55.1 | 15.2 | 15.0 | 14.7 |
+| test | 8 quarter notes later | 56.6 | 14.9 | 15.0 | 13.5 |
+| test | final reading | 58.0 | 14.7 | 14.7 | 12.6 |
+| tune | as it sounds | 51.2 | 13.3 | 17.5 | 18.0 |
+| tune | 1 quarter note later | 54.9 | 14.7 | 15.0 | 15.4 |
+| tune | 2 quarter notes later | 56.7 | 15.1 | 14.4 | 13.7 |
+| tune | 4 quarter notes later | 58.8 | 14.7 | 14.3 | 12.2 |
+| tune | 8 quarter notes later | 60.1 | 14.2 | 14.5 | 11.2 |
+| tune | final reading | 61.1 | 13.9 | 14.6 | 10.4 |
 
 ### The second expert under the same rules
 
@@ -138,12 +165,12 @@ On pieces with two analyses, the second expert's labels are put through the same
 
 | set | judged against the main expert | right | written differently | defensible | unexplained |
 |---|---|---:|---:|---:|---:|
-| agreement | the second expert | 82.2 | 8.4 | 6.2 | 3.1 |
-| agreement | the final reading | 67.8 | 13.4 | 12.0 | 6.8 |
-| agreement-tune | the second expert | 82.7 | 8.4 | 6.0 | 2.9 |
-| agreement-tune | the final reading | 68.1 | 13.5 | 11.9 | 6.5 |
-| TAVERN | the second expert | 87.0 | 7.2 | 3.4 | 2.4 |
-| TAVERN | the final reading | 62.8 | 17.3 | 14.2 | 5.8 |
+| agreement | the second expert | 82.2 | 8.4 | 5.7 | 3.7 |
+| agreement | the final reading | 67.8 | 13.4 | 10.4 | 8.5 |
+| agreement-tune | the second expert | 82.7 | 8.4 | 5.4 | 3.5 |
+| agreement-tune | the final reading | 68.1 | 13.5 | 10.3 | 8.1 |
+| TAVERN | the second expert | 87.0 | 7.2 | 3.2 | 2.6 |
+| TAVERN | the final reading | 62.8 | 17.3 | 12.7 | 7.3 |
 
 ## Accuracy against one expert
 
@@ -1620,11 +1647,11 @@ The CPU seconds that the search took, summed over a set's pieces, with each part
 
 | set | pieces | search CPU seconds | chord layer | key layer | shared |
 |---|---:|---:|---:|---:|---:|
-| all of test | 60 | 21.3 | 4.3 (20.2%) | 16.1 (75.6%) | 0.9 (4.3%) |
-| all of tune | 975 | 142.5 | 28.7 (20.2%) | 107.7 (75.6%) | 6.0 (4.2%) |
-| agreement | 150 | 24.8 | 4.8 (19.2%) | 18.9 (76.5%) | 1.1 (4.3%) |
-| agreement-tune | 139 | 21.2 | 4.1 (19.3%) | 16.2 (76.5%) | 0.9 (4.3%) |
-| all | 1035 | 163.8 | 33.0 (20.2%) | 123.8 (75.6%) | 6.9 (4.2%) |
+| all of test | 60 | 25.0 | 5.0 (20.2%) | 18.8 (75.2%) | 1.2 (4.6%) |
+| all of tune | 975 | 155.3 | 31.5 (20.3%) | 117.1 (75.4%) | 6.6 (4.3%) |
+| agreement | 150 | 26.6 | 5.1 (19.3%) | 20.3 (76.4%) | 1.2 (4.3%) |
+| agreement-tune | 139 | 22.5 | 4.3 (19.2%) | 17.2 (76.5%) | 1.0 (4.3%) |
+| all | 1035 | 180.3 | 36.6 (20.3%) | 135.9 (75.4%) | 7.8 (4.3%) |
 
 </details>
 
@@ -1639,12 +1666,12 @@ After each slice the beam keeps at most the number of chord hypotheses given und
 
 | set | limit on chord hypotheses | full | full eq | key | chord | key: both offered | chord: both offered | full: both offered | chord hypotheses kept | search CPU seconds |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all of test | 40 | 57.1 | 71.8 | 83.4 | 68.1 | 74.7 (2.05) | 39.2 (3.14) | 30.8 (2.97) | 69.6 | 21.3 |
-| all of test | none | 57.0 | 71.8 | 83.1 | 68.2 | 75.5 (2.01) | 39.4 (3.25) | 30.8 (3.03) | 84.5 | 21.7 |
-| all of tune | 40 | 59.9 | 73.7 | 83.2 | 71.8 | 72.8 (2.03) | 38.1 (3.05) | 26.4 (2.91) | 68.9 | 142.5 |
-| all of tune | none | 59.9 | 73.8 | 83.2 | 71.8 | 72.9 (1.98) | 38.6 (3.15) | 26.9 (2.97) | 82.8 | 146.5 |
-| agreement-tune | 40 | 68.1 | 81.4 | 90.3 | 75.0 | 72.9 (2.10) | 38.0 (3.03) | 28.1 (2.92) | 69.7 | 21.2 |
-| agreement-tune | none | 67.9 | 81.2 | 90.0 | 75.1 | 73.0 (2.07) | 38.1 (3.12) | 28.2 (2.97) | 84.2 | 21.8 |
+| all of test | 40 | 57.1 | 71.8 | 83.4 | 68.1 | 74.7 (2.05) | 39.2 (3.14) | 30.8 (2.97) | 69.6 | 25.0 |
+| all of test | none | 57.0 | 71.8 | 83.1 | 68.2 | 75.5 (2.01) | 39.4 (3.25) | 30.8 (3.03) | 84.5 | 26.3 |
+| all of tune | 40 | 59.9 | 73.7 | 83.2 | 71.8 | 72.8 (2.03) | 38.1 (3.05) | 26.4 (2.91) | 68.9 | 155.3 |
+| all of tune | none | 59.9 | 73.8 | 83.2 | 71.8 | 72.9 (1.98) | 38.6 (3.15) | 26.9 (2.97) | 82.8 | 170.2 |
+| agreement-tune | 40 | 68.1 | 81.4 | 90.3 | 75.0 | 72.9 (2.10) | 38.0 (3.03) | 28.1 (2.92) | 69.7 | 22.5 |
+| agreement-tune | none | 67.9 | 81.2 | 90.0 | 75.1 | 73.0 (2.07) | 38.1 (3.12) | 28.2 (2.97) | 84.2 | 26.0 |
 
 </details>
 
@@ -1768,10 +1795,10 @@ The longest spans of each of the largest error kinds and disagreement classes. F
 
 The search settings are explained in [docs/search.md](docs/search.md#settings).
 
-- **Engine:** commit `c2afc10`, with weights from the defaults
-- **Generated:** 2026-12-08 21:16 UTC
+- **Engine:** commit `fa68dac`, with weights from the defaults
+- **Generated:** 2026-12-08 21:48 UTC
 - **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5, full eq level-of-detail limit in quarter notes 1, full eq pivot limit in quarter notes 8
-- **Runtime:** 34.4 s in all on 18 threads: 14.8 s for the benchmark, 9.3 s for the diagnosis and 10.2 s for the evaluations set beside the benchmark
+- **Runtime:** 37.9 s in all on 18 threads: 16.0 s for the benchmark, 9.5 s for the diagnosis and 12.2 s for the evaluations set beside the benchmark
 - **Pieces:** 1035 evaluated; left out because they could not be loaded: `piano-sonatas-mozart-wolfgang-amadeus-k311-2` (no main analysis)
 
 ## What this document leaves out
