@@ -82,6 +82,28 @@ Neither form passes the accuracy check, so the later checks were not reached. Fo
 
 **Conclusion.** Holding a dominant at length does not tell a half cadence prolonged in the home key from an arrival on the tonic of the dominant key, since both sound the same triad for as long. Where the analyst holds a dominant for two quarter notes or more, the engine already hears it in the home key 24 times as often as in the dominant key, and what separates the rest is what follows, which the per-chord terms and the profiles already weigh. As round 8 found, the rule trades dominant-key errors for subdominant ones. The trial rule stays in the code switched off.
 
+## Key timing (round 23)
+
+Round 23 asked whether the sustained key errors, about 11% of `tune`, come from hearing a change of key too late or too early, and what would tell an early change from a late one. Figures are on `tune` at the start of round 23 (commit a0c3371), from `harmo probe-key-timing` and `harmo probe-area-evidence`.
+
+**Few of the errors are misplaced boundaries.** A key area here is a stretch over which the main analyst's key stays the same, applied chords included. Of the 151,735 frames of sustained wrong-key runs:
+- **Short areas passed over, about 40,000 frames (3.0%).** The analyst modulates to an area of a median 9 to 14 quarter notes, and the engine stays in the key around it, or moves straight to the key after it.
+- **A change where the analyst tonicizes, 39,881 frames (3.0%),** inside long areas, worst in `haydnsun`, `tavern` and `abc_dcml`.
+- **A change heard but placed late or early, about 16,600 frames (1.2%).** The top reading's boundary lands a median 12 quarter notes after the analyst's, or 13 before.
+- The rest are other keys, mostly brief.
+
+The two largest kinds are of about the same size and point in opposite directions, so the engine hears key areas at the wrong grain rather than with a bias toward changing or staying. In about two thirds of the wrong frames the analyst's key is offered by layer from the beam two quarter notes later, so the search holds it and the rules rank it lower, even in the top reading traced back from the end.
+
+**Experts place a shared change close together.** On the pieces with two analyses, where both analysts make the same change of key, the second places it a median of 1.5 quarter notes from the main analyst, 6 at the 90th percentile. On the same pieces the engine's late runs last a median 16 quarter notes. Expert practice explains little of the error.
+
+**Where analysts place a change, and when the evidence arrives.** Kostka, Payne and Almén place a common-chord modulation at the pivot, one chord before the first chord that sounds more natural in the new key, and the pivot "does not signal the modulation" (2023, pp. 304, 313). The evidence that does arrives later: accidentals of the new key, then the time spent there and a cadential six-four or V/V in it (p. 299), and last an authentic cadence (Burstein and Straus 2016, pp. 368, 374; Caplin 2024, p. 591). Whether the music then returns can turn even a cadence in the new key into a half cadence of the old (Caplin 2024, pp. 121–122). Temperley's key finder places changes by tracing its best analysis back from the end, and notes that the new key is often recognized only "a few seconds later" (2001, pp. 189, 200). The engine does the same: a listener cannot place the pivot as it sounds, and the top reading places it in hindsight, as allowed.
+
+**No evidence a listener has separates the analysts' short modulations from their tonicizations better than the engine does.** For 4,731 short analyst modulations and 5,010 analyst tonicizations, the engine tells the two apart with a balanced accuracy of 75.8%. Features counted from the start of a passage over what has been heard (the new tonic reached twice or more, four or more changes of chord, a V–I in the new key with the tonic on a strong beat, a cadential six-four, a fermata on the new tonic, a predominant before the dominant, the old tonic's share, the new key's distinctive tones) reach at most 64.6% alone and 66.5% in pairs. Counted within the analyst's own passage they reach 76 to 81%, but that uses where the analyst ends it. On every feature that separates the two, the engine's errors lie on the side where the feature agrees with the engine: tonicizations it hears as modulations have more cadences in the new key than those it gets right (31% against 12%), and modulations it misses have fewer (24% against 54%). A rule that rewarded these features would push the errors further. The strongest cue, whether the music goes on to a third key (74.7%), is known only afterwards, and its causal form, `key.brief_return`, lost accuracy in round 11.
+
+**Part of what remains is a habit of labelling.** In `tavern` and `haydnsun`, long tonicizations by chords other than V and vii°, such as a passage in E♭ in C minor over 18 quarter notes with six arrivals on its tonic and a cadence, carry most of the frames lost there.
+
+**Conclusion.** The target was not pursued further with a change of the key rules. The errors are not of timing, and the evidence that would move them is either already weighed or points the engine's way.
+
 ## Open questions
 
 - **Near ties inside long key areas** (being investigated). A fifth of the frames deep inside long analyst key areas are still open, and the key held is right on 60% of them. The rival there reads the moment as a common chord in 46% of these frames, as a different chord in 22% and as the other side of a tonicization in 29%. Earlier cadence probes found these errors away from cadences (`cadence-layer.md`).
