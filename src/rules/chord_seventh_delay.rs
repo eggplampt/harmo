@@ -75,7 +75,16 @@ mod tests {
             part: 0,
         };
         let notes = names.iter().map(note).collect();
-        Slice { start, duration: 2.0, notes, measure, metric_level: 2, phrase: 0, key_signature: None }
+        Slice {
+            start,
+            duration: 2.0,
+            notes,
+            measure,
+            metric_level: 2,
+            phrase: 0,
+            key_signature: None,
+            replaces_ending: None,
+        }
     }
 
     /// Scores a segment on G over the given slices.

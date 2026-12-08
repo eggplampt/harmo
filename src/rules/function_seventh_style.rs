@@ -62,6 +62,7 @@ mod tests {
             metric_level: 0,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         let history = KeyHistory::empty(&[]);
         rare_seventh(&KeyTransitionContext { previous: None, next: &next, slice: &slice, history }, &[])

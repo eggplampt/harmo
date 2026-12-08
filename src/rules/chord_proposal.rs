@@ -97,7 +97,16 @@ mod tests {
     }
 
     fn slice(start: f64, notes: Vec<SliceNote>, metric_level: u8) -> Slice {
-        Slice { start, duration: 0.5, notes, measure: 0, metric_level, phrase: 0, key_signature: None }
+        Slice {
+            start,
+            duration: 0.5,
+            notes,
+            measure: 0,
+            metric_level,
+            phrase: 0,
+            key_signature: None,
+            replaces_ending: None,
+        }
     }
 
     /// Eb under Ab, D and F on a downbeat, which move to G, Eb and G a beat later, as in Mozart's K. 333/ii, m. 75.

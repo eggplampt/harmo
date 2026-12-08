@@ -122,7 +122,16 @@ mod tests {
 
     fn slice() -> Slice {
         let (start, duration, notes, measure, metric_level, phrase) = (0.0, 1.0, vec![], 0, 0, 0);
-        Slice { start, duration, notes, measure, metric_level, phrase, key_signature: None }
+        Slice {
+            start,
+            duration,
+            notes,
+            measure,
+            metric_level,
+            phrase,
+            key_signature: None,
+            replaces_ending: None,
+        }
     }
 
     /// Scores moving from a C major segment to a reading in the given key.

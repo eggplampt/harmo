@@ -58,7 +58,16 @@ mod tests {
     }
 
     fn slice(start: f64, notes: Vec<SliceNote>, metric_level: u8) -> Slice {
-        Slice { start, duration: 0.5, notes, measure: 0, metric_level, phrase: 0, key_signature: None }
+        Slice {
+            start,
+            duration: 0.5,
+            notes,
+            measure: 0,
+            metric_level,
+            phrase: 0,
+            key_signature: None,
+            replaces_ending: None,
+        }
     }
 
     /// F over G, then a downbeat where the bass leaps to C under the held F, which falls to E a beat later.

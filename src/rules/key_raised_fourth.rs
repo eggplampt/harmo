@@ -129,7 +129,16 @@ mod tests {
         let note =
             |name: &&str| SliceNote { tpc: tpc(name), midi: 60, attacked: true, part: 0, onset_level: 2 };
         let notes = names.iter().map(note).collect();
-        Slice { start, duration: 1.0, notes, measure: 0, metric_level: 2, phrase: 0, key_signature: None }
+        Slice {
+            start,
+            duration: 1.0,
+            notes,
+            measure: 0,
+            metric_level: 2,
+            phrase: 0,
+            key_signature: None,
+            replaces_ending: None,
+        }
     }
 
     /// Scores a move from the given dominant reading, over the slices before the tonic,

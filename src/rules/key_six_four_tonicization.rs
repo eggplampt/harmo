@@ -93,6 +93,7 @@ mod tests {
             metric_level,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

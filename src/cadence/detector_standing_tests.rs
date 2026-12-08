@@ -44,6 +44,7 @@ fn slices() -> Vec<Slice> {
         metric_level: level(index % 4),
         phrase: 0,
         key_signature: None,
+        replaces_ending: None,
     };
     (0..17).map(slice).collect()
 }

@@ -135,6 +135,7 @@ mod tests {
             metric_level,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         let next = reading("C", Quality::Major);
         let history = KeyHistory::empty(&[]);

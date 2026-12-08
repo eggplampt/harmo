@@ -55,6 +55,18 @@ pub struct Score {
     pub fermata_ends: Vec<Offset>,
     /// The key signatures of the first part, in order of time.
     pub key_signatures: Vec<KeySignature>,
+    /// The second and later endings of repeats, in order of time.
+    pub later_endings: Vec<LaterEnding>,
+}
+
+/// A second or later ending of a repeat. In performance it follows the repeated music in place of the
+/// first ending, so the music heard just before it is the music heard just before the first ending.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct LaterEnding {
+    /// When the first ending of the same repeat begins.
+    pub first_start: Offset,
+    /// When this ending begins.
+    pub start: Offset,
 }
 
 impl Score {

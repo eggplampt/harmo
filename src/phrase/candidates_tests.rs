@@ -12,6 +12,7 @@ fn slice(start: f64, duration: f64) -> Slice {
         metric_level: 0,
         phrase: 0,
         key_signature: None,
+        replaces_ending: None,
     }
 }
 

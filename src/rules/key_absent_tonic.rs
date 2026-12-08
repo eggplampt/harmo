@@ -59,7 +59,16 @@ mod tests {
     fn depart(chords: &[(&str, &str)]) -> f32 {
         let path = path_of(&chords.iter().map(segment).collect::<Vec<_>>());
         let (start, duration, notes, measure, metric_level, phrase) = (0.0, 1.0, vec![], 0, 0, 0);
-        let slice = Slice { start, duration, notes, measure, metric_level, phrase, key_signature: None };
+        let slice = Slice {
+            start,
+            duration,
+            notes,
+            measure,
+            metric_level,
+            phrase,
+            key_signature: None,
+            replaces_ending: None,
+        };
         let history = history_after(&path, &[]);
         let previous = path.segment(history.last);
         absent_tonic(&KeyDepartureContext { previous: &previous, slice: &slice, history }, &[])

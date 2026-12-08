@@ -10,6 +10,7 @@ mod half;
 pub mod hearing;
 pub mod judgment;
 pub mod reader;
+mod repeats;
 mod restatement;
 pub mod rules;
 mod standing;

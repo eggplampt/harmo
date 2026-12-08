@@ -263,6 +263,7 @@ mod tests {
             metric_level: 0,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         };
         let history = history_after(&path, &[]);
         let previous = path.segment(history.last);
@@ -320,6 +321,7 @@ mod tests {
             metric_level: 4,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

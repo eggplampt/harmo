@@ -2,6 +2,7 @@
 
 use super::detector::{Moment, detect};
 use super::judgment::Judgment;
+use super::repeats::{bars_between, first_endings, heard_segments, is_replaced, replaced_by};
 use super::standing::prolongs_dominant;
 use super::{Cadence, CadenceKind};
 use crate::bench::runner::lagged_slice;
@@ -9,6 +10,8 @@ use crate::engine::model::{KeyHypothesisId, KeySegment};
 use crate::engine::path::{best_segments, segments_of};
 use crate::engine::search::Analysis;
 use crate::score::slicing::Slice;
+use std::borrow::Cow;
+use std::ops::Range;
 
 /// The fewest bars from the start of the piece, and from the last cadence heard, to a cadence
 /// (`cadence.goal_of_passage`).
@@ -19,9 +22,13 @@ pub(super) const GOAL_BARS: usize = 2;
 /// A cadence is kept as it is heard; one that a later cadence replaces under `cadence.goal_of_passage`
 /// was still heard until then.
 pub fn cadences_now(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cadence> {
+    let first_endings = first_endings(slices);
     let at_slice = |at: usize, heard_until: f64, endings: &[Arrival]| {
         let best = analysis.layers.key.ranking(lagged_slice(slices, at, lag))?.first()?;
-        let segments = recent_segments(analysis, best, at);
+        let replaced = replaced_by(&first_endings, at);
+        let segments = recent_segments(analysis, best, at, replaced);
+        let segments =
+            if replaced.is_empty() { segments } else { heard_segments(&segments, slices, replaced) };
         let index = segments.iter().position(|s| s.heard.start as usize == at)?;
         detect(&Moment { segments: &segments, index, slices, heard_until, endings })
     };
@@ -71,17 +78,49 @@ pub fn judgments_of(
 
 pub(super) fn judgments_in(segments: &[KeySegment], slices: &[Slice], lag: f64) -> Vec<Judgment> {
     let endings = arrivals_in(segments, slices, lag);
-    let judged = (0..segments.len())
-        .filter_map(|index| judged_at(segments, (index, lag), slices, (f64::INFINITY, &endings)));
-    goals_of_passages(judged, slices)
+    let judged = judged_as_heard(segments, slices, lag, (f64::INFINITY, &endings));
+    goals_of_passages(judged.into_iter(), slices)
+}
+
+/// Judges each moment at which a segment opens as the listener hears the segments then (see `repeats`),
+/// on the segments heard `lag` quarter notes later, with the music heard until `heard_until` and the
+/// cadences heard before.
+fn judged_as_heard(
+    segments: &[KeySegment],
+    slices: &[Slice],
+    lag: f64,
+    hearing: (f64, &[Arrival]),
+) -> Vec<Judgment> {
+    let mut judged = Vec::new();
+    for (heard, opening) in stretches(segments, slices) {
+        judged.extend(opening.filter_map(|index| judged_at(&heard, (index, lag), slices, hearing)));
+    }
+    judged
+}
+
+/// Splits the piece at the start of each later ending, and returns for each stretch the segments as the
+/// listener hears them there and the indices, among them, of those that open in the stretch.
+fn stretches<'a>(segments: &'a [KeySegment], slices: &[Slice]) -> Vec<(Cow<'a, [KeySegment]>, Range<usize>)> {
+    let first_endings = first_endings(slices);
+    let starts: Vec<usize> =
+        std::iter::once(0).chain(first_endings.iter().map(|ending| ending.end)).collect();
+    let stretch = |(count, &from): (usize, &usize)| {
+        let to = starts.get(count + 1).copied().unwrap_or(usize::MAX);
+        let heard: Cow<[KeySegment]> = match count {
+            0 => Cow::Borrowed(segments),
+            _ => Cow::Owned(heard_segments(segments, slices, &first_endings[..count])),
+        };
+        let opening = |bound: usize| heard.partition_point(|s| (s.heard.start as usize) < bound);
+        let range = opening(from)..opening(to);
+        (heard, range)
+    };
+    starts.iter().enumerate().map(stretch).collect()
 }
 
 /// Returns the cadences of a reading as each is first heard, before `cadence.restated_beginning` and
 /// `cadence.goal_of_passage` apply, judged on the segments that begin by `lag` quarter notes after each.
 pub fn arrivals_in(segments: &[KeySegment], slices: &[Slice], lag: f64) -> Vec<Arrival> {
-    let first: Vec<Judgment> = (0..segments.len())
-        .filter_map(|index| judged_at(segments, (index, lag), slices, (NOTHING_HEARD, &[])))
-        .collect();
+    let first = judged_as_heard(segments, slices, lag, (NOTHING_HEARD, &[]));
     arrivals(&first, slices, lag)
 }
 
@@ -139,12 +178,19 @@ pub(super) fn half_cadences_heard_by(arrivals: &[Arrival], slices: &[Slice], tim
 /// Returns the segments of the hypothesis ending at `last` in time order, from the third segment before
 /// slice `at` to the latest, and further back while the earlier segments prolong a dominant, so that a
 /// standing on the dominant can be followed back to its half cadence.
-fn recent_segments(analysis: &Analysis, last: KeyHypothesisId, at: usize) -> Vec<KeySegment> {
+/// The segments of the first endings that the listener has heard replaced do not count.
+fn recent_segments(
+    analysis: &Analysis,
+    last: KeyHypothesisId,
+    at: usize,
+    replaced: &[Range<usize>],
+) -> Vec<KeySegment> {
     let mut segments = Vec::new();
     let mut earlier = 0;
     for hypothesis in analysis.layers.key.path_back(last) {
         let segment = analysis.layers.segment(hypothesis);
-        earlier += usize::from((segment.heard.start as usize) < at);
+        let start = segment.heard.start as usize;
+        earlier += usize::from(start < at && !is_replaced(replaced, start));
         segments.push(segment);
         if earlier >= 3 && !prolongs_own_dominant(&segment) {
             break;
@@ -172,11 +218,12 @@ fn goals_as_heard<T>(
     arrival: impl Fn(&T) -> (usize, CadenceKind),
     slices: &[Slice],
 ) -> Vec<T> {
+    let first_endings = first_endings(slices);
     let mut heard: Vec<T> = Vec::new();
-    let mut last: Option<(usize, CadenceKind)> = None;
     for cadence in cadences {
-        if is_goal(last, arrival(&cadence), slices).is_some() {
-            last = Some(arrival(&cadence));
+        let replaced = replaced_by(&first_endings, arrival(&cadence).0);
+        let last = last_heard(&heard, &arrival, replaced).map(|index| arrival(&heard[index]));
+        if is_goal(last, arrival(&cadence), slices, replaced).is_some() {
             heard.push(cadence);
         }
     }
@@ -185,22 +232,37 @@ fn goals_as_heard<T>(
 
 /// Keeps the cadences that `goals_of_passages` keeps, given the slice on which each arrives and its type.
 /// A cadence within the bars of the last one kept replaces it when it closes more strongly, since the
-/// passage then reaches its goal only with the later cadence.
+/// passage then reaches its goal only with the later cadence. A cadence in a later ending follows, as the
+/// listener hears it, the cadences before the first ending, and one that replaces such a cadence leaves it
+/// in place when a cadence of the first ending came after it, since it was heard as a goal before the repeat.
 fn kept_goals<T>(
     cadences: impl Iterator<Item = T>,
     arrival: impl Fn(&T) -> (usize, CadenceKind),
     slices: &[Slice],
 ) -> Vec<T> {
+    let first_endings = first_endings(slices);
     let mut kept: Vec<T> = Vec::new();
     for cadence in cadences {
-        let last = kept.last().map(&arrival);
-        match is_goal(last, arrival(&cadence), slices) {
-            Some(Goal::New) => kept.push(cadence),
-            Some(Goal::Replacing) => *kept.last_mut().unwrap() = cadence,
+        let replaced = replaced_by(&first_endings, arrival(&cadence).0);
+        let last = last_heard(&kept, &arrival, replaced);
+        let is_latest = last.is_some() && last == kept.len().checked_sub(1);
+        match is_goal(last.map(|index| arrival(&kept[index])), arrival(&cadence), slices, replaced) {
+            Some(Goal::Replacing) if is_latest => *kept.last_mut().unwrap() = cadence,
+            Some(_) => kept.push(cadence),
             None => {}
         }
     }
     kept
+}
+
+/// Returns the index of the last cadence that the listener hears before a later one: the last that lies in
+/// none of the first endings that the later one's ending has replaced.
+fn last_heard<T>(
+    cadences: &[T],
+    arrival: impl Fn(&T) -> (usize, CadenceKind),
+    replaced: &[Range<usize>],
+) -> Option<usize> {
+    cadences.iter().rposition(|cadence| !is_replaced(replaced, arrival(cadence).0))
 }
 
 /// How a cadence that `cadence.goal_of_passage` keeps relates to the last one kept.
@@ -217,9 +279,10 @@ fn is_goal(
     last: Option<(usize, CadenceKind)>,
     (slice, kind): (usize, CadenceKind),
     slices: &[Slice],
+    replaced: &[Range<usize>],
 ) -> Option<Goal> {
     let measure = slices[slice].measure;
-    let since = last.map_or(measure, |(last, _)| measure - slices[last].measure);
+    let since = last.map_or(measure, |(last, _)| bars_between(slices, replaced, last, slice));
     if since >= GOAL_BARS {
         Some(Goal::New)
     } else if last.is_some_and(|(_, last_kind)| supersedes(kind, last_kind)) {
@@ -250,6 +313,7 @@ mod tests {
             metric_level: 4,
             phrase: 0,
             key_signature: None,
+            replaces_ending: None,
         }
     }
 

@@ -15,7 +15,16 @@ fn slice(start: f64, metric_level: u8, notes: &[(&str, i32)]) -> Slice {
         part: 0,
     };
     let notes = notes.iter().map(note).collect();
-    Slice { start, duration: 1.0, notes, measure: 0, metric_level, phrase: 0, key_signature: None }
+    Slice {
+        start,
+        duration: 1.0,
+        notes,
+        measure: 0,
+        metric_level,
+        phrase: 0,
+        key_signature: None,
+        replaces_ending: None,
+    }
 }
 
 /// C major in C over the given bass.
