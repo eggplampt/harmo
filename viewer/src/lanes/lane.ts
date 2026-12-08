@@ -8,6 +8,8 @@ export interface LaneBox {
   label: string;
   /** A fuller label, shown in place of the label where the row has room for it. */
   longLabel?: string;
+  /** True for a box that shows its fuller label only within its own stretch, and never grows for it. */
+  keepsWidth?: boolean;
   /** The label in full, shown on hover and wherever the label is cut short. */
   hint: string;
   /** True when the label is open to interpretation; the view adds a "?" to it. */
@@ -28,9 +30,21 @@ export interface LaneBox {
   selection?: Selection;
   /** The reading that a box of the Roman numerals shows. */
   reading?: Reading;
+  /** What a box of an expert lane shows, which gives it a look of its own. */
+  look?: ExpertLook;
 }
 
-export type LaneId = "phrases" | "cadences" | "key" | "chords" | "numerals";
+/** The kinds of box in an expert lane: the expert's labels, and the marks where the final reading differs. */
+export type ExpertLook =
+  | "expert-cadence"
+  | "expert-cadence-missed"
+  | "expert-key"
+  | "expert-numeral"
+  | "equivalent"
+  | "alternative"
+  | "differs";
+
+export type LaneId = "phrases" | "cadences" | "key" | "chords" | "numerals" | "expert";
 
 /** A named layer of the analysis, drawn as one or more rows of boxes under the score. */
 export interface Lane {

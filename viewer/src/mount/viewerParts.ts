@@ -34,7 +34,11 @@ export function viewerParts(piece: Piece, actions: PartActions): ViewerParts {
   const map = pieceMapView(actions.onCentre);
   const panel = el("aside", "inspector", [], { hidden: "", "aria-label": "Inspector" });
   const transport = transportView(actions);
-  const column = el("div", "strip-column", [map, strip.scroller, legendView(hasPlayhead)]);
+  const column = el("div", "strip-column", [
+    map,
+    strip.scroller,
+    legendView(hasPlayhead, piece.expertLanes.length > 0),
+  ]);
   const keysHelp = keysHelpView(hasPlayhead);
   const controls = [title, hasPlayhead ? transport.element : null, notice, keysHelp.button];
   const main = el("div", "main", [column, panel]);

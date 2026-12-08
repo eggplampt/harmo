@@ -1,9 +1,8 @@
 import { catalogOf } from "./catalog";
-import { laneContentsAt } from "./lanes/laneContentsAt";
 import { centreOn, redraw, showMapWindow, showPieceMap } from "./mount/drawing";
 import { movePlayhead, playerOf, setSound, showFinalReading, togglePlaying } from "./mount/actions";
 import { onKey, onScorePointer } from "./mount/controls";
-import { type Piece, pieceOf, placeIn } from "./mount/piece";
+import { type Piece, lanesAt, pieceOf, placeIn } from "./mount/piece";
 import { showScore } from "./mount/scoreLoading";
 import { select } from "./mount/selecting";
 import { type Viewer, type ViewerState, positionAt } from "./mount/viewer";
@@ -71,7 +70,7 @@ function initialState(piece: Piece): ViewerState {
   const { listening } = piece;
   return {
     axis: proportionalAxis(piece.end, plainPixelsPerQuarter(piece.spanDurations)),
-    lanes: listening ? laneContentsAt(piece.analysis, { listening, slice: 0 }) : piece.finalLanes,
+    lanes: lanesAt(piece, listening && { listening, slice: 0 }),
     selection: null,
     position: 0,
     showsFinal: false,

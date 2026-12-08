@@ -1,6 +1,5 @@
 import { tempoAt } from "../audio/tempoMap";
 import { placeRankMarkers } from "../inspector/inspectorView";
-import { laneContentsAt } from "../lanes/laneContentsAt";
 import { selectionKey } from "../selection";
 import { xAtTime } from "../timeAxis";
 import { measureRuler } from "../view/measureRuler";
@@ -12,7 +11,7 @@ import {
   placePlayhead,
   revealRange,
 } from "../view/stripView";
-import { placeIn } from "./piece";
+import { lanesAt, placeIn } from "./piece";
 import { type Viewer, boxOf, heardOf, isAtEnd, playheadTime, selectionAtPlayhead } from "./viewer";
 
 /** Redraws everything that depends on the axis. */
@@ -34,7 +33,7 @@ export function showPieceMap({ piece, parts, state }: Viewer): void {
 export function showLanes(viewer: Viewer, flashBefore?: number): void {
   const { piece, parts, state } = viewer;
   const heard = heardOf(viewer);
-  state.lanes = heard ? laneContentsAt(piece.analysis, heard) : piece.finalLanes;
+  state.lanes = lanesAt(piece, heard);
   fillLanes(parts.strip, state.lanes, { axis: state.axis, onSelect: viewer.select, flashBefore });
   markSelection(viewer, false);
 }

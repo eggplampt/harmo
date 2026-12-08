@@ -1,5 +1,6 @@
 import "./styles.css";
 import type { AnalysisDocument } from "./analysisDocument";
+import type { ExpertDocument } from "./expertDocument";
 import { type ViewerHandle, type ViewerInput, mount } from "./mountViewer";
 import type { ScoreOutline } from "./scoreOutline";
 
@@ -22,6 +23,7 @@ function mountFromPage(): void {
   const base64 = score?.textContent?.trim();
   const viewer = mount(container, {
     analysis,
+    expert: readJson<ExpertDocument>("harmo-expert"),
     outline: readJson<ScoreOutline>("harmo-outline"),
     score: base64 ? { base64, compressed: score?.dataset.compressed === "true" } : undefined,
     verovioUrl: readJson<{ verovio?: string }>("harmo-settings")?.verovio,

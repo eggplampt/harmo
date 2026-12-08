@@ -1,0 +1,58 @@
+import type { Reading } from "./analysisDocument";
+
+/**
+ * The expert analyses of a piece of the corpus, compared with the final reading as the bench compares them.
+ * `harmo view --expert` writes it. Times are in quarter notes from the start of the piece.
+ */
+export interface ExpertDocument {
+  /** The corpus piece whose analyses these are. */
+  piece: string;
+  /** The main analysis first. */
+  analysts: Analyst[];
+  /** The piece's labeled cadences or phrase endings, if it has any. */
+  cadences: ExpertCadences | null;
+}
+
+export interface Analyst {
+  /** "main" for the corpus's primary analysis, otherwise the analyst's name. */
+  name: string;
+  labels: ExpertLabel[];
+  differences: Difference[];
+}
+
+/** An analyst's label over a stretch of music. */
+export interface ExpertLabel {
+  start: number;
+  end: number;
+  reading: Reading;
+}
+
+/** A stretch in which the bench's `full` measure counts the final reading wrong against an analyst. */
+export interface Difference {
+  start: number;
+  end: number;
+  /** The equivalence by which `full eq` counts the final reading right all the same, if one does. */
+  credit: string | null;
+  /** True when the analyst's label is among the alternatives of the final reading, as `offered` counts it. */
+  offered: boolean;
+  /** True when the final reading is in another key than the analyst's label. */
+  key_differs: boolean;
+}
+
+export interface ExpertCadences {
+  /** True when the labels are phrase endings, which are compared with the final reading's phrase endings. */
+  are_phrase_endings: boolean;
+  labels: ExpertCadence[];
+}
+
+/** A labeled cadence or phrase ending. */
+export interface ExpertCadence {
+  time: number;
+  /** The cadence's type, such as "PAC", or null for a phrase ending. */
+  kind: string | null;
+  key: string | null;
+  /** True when the final reading has a cadence, or for a phrase ending an ending, within a quarter note. */
+  is_found: boolean;
+  /** The type of the final reading's cadence there, for a labeled cadence that is found. */
+  engine_kind: string | null;
+}

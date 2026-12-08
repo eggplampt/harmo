@@ -73,13 +73,55 @@ export function measureAlignment(page) {
         const time = Number(mark.dataset.time);
         return { time, deviation: deviation(mark.getBoundingClientRect().left, time) };
       });
+    // The axis holds on to the notes drawn in time order. Beside an ornament drawn before its beat it has
+    // no note at the beat itself, and an expert label that begins there is placed between its neighbours.
+    const anchored = new Set(drawn.axis.anchors.map((anchor) => rounded(anchor.time)));
+    const expert = [...document.querySelectorAll(".lane-expert .look-expert-numeral")].map(
+      (box) => {
+        const time = Number(box.dataset.start);
+        const left = box.getBoundingClientRect().left;
+        return { time, deviation: anchored.has(rounded(time)) ? deviation(left, time) : null };
+      },
+    );
     return {
       spans,
       cadences: marks("cadences"),
       phrases: marks("phrases"),
+      expert,
       measures: measures.length,
     };
   });
+}
+
+/**
+ * Counts what the page's expert document holds and what the expert lanes show of it,
+ * or returns null for a page without expert analyses.
+ */
+export function countExpert(page) {
+  return page.evaluate(() => {
+    const text = document.getElementById("harmo-expert")?.textContent;
+    if (!text) return null;
+    const { analysts } = JSON.parse(text);
+    const shown = (selector) => document.querySelectorAll(`.lane-expert ${selector}`).length;
+    const total = (items) => analysts.reduce((sum, analyst) => sum + items(analyst).length, 0);
+    return {
+      analysts: analysts.length,
+      lanes: document.querySelectorAll(".lane-expert").length,
+      labels: total((analyst) => analyst.labels),
+      labelsShown: shown(".look-expert-numeral"),
+      differences: total((analyst) => analyst.differences),
+      differencesShown: shown(":is(.look-differs, .look-alternative, .look-equivalent)"),
+    };
+  });
+}
+
+/** Lists the boxes of the expert lanes, to tell whether they change. */
+export function readExpertLanes(page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll(".lane-expert .box")].map((box) =>
+      [box.dataset.start, box.dataset.end, box.textContent, box.style.left].join("|"),
+    ),
+  );
 }
 
 /** Lists what the lanes show, box by box. */

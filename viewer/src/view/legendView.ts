@@ -1,7 +1,7 @@
 import { el } from "../dom/element";
 
 /** Builds the line under the strip that explains the marks and the keys. */
-export function legendView(hasPlayhead: boolean): HTMLElement {
+export function legendView(hasPlayhead: boolean, hasExpert = false): HTMLElement {
   const keys = hasPlayhead
     ? "Click the score or press ← → to move the playhead; Enter inspects the Roman numeral there; ? lists all keys"
     : "Select a label for its rules; ? lists the keys";
@@ -15,6 +15,18 @@ export function legendView(hasPlayhead: boolean): HTMLElement {
     hasPlayhead
       ? el("span", "", [el("i", "swatch swatch-revised"), " held at the time, revised later"])
       : null,
+    ...(hasExpert ? expertEntries() : []),
     el("span", "", keys),
   ]);
+}
+
+/** Explains the marks under the expert's labels. */
+function expertEntries(): HTMLElement[] {
+  const entry = (look: string, mark: string, words: string) =>
+    el("span", "", [el("i", `swatch swatch-mark look-${look}`, mark), ` ${words}`]);
+  return [
+    entry("differs", "≠", "harmo's final reading differs from the expert's"),
+    entry("alternative", "≠", "differs, but the expert's reading is among harmo's alternatives"),
+    entry("equivalent", "≈", "differs only in notation"),
+  ];
 }

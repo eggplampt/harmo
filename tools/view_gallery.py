@@ -65,17 +65,23 @@ p{{color:#9aa1ab}}}}
 </style></head>
 <body><h1>harmo: the analysis along the score</h1>
 <p>Each page shows the engine's harmonic analysis under the score, and what a listener would believe
-at each moment. Play sounds the score. Press <kbd>?</kbd> on a page for the keys.</p>
+at each moment. The tinted rows are the expert analyses of the piece, with a mark wherever the engine's final
+reading differs. Play sounds the score. Press <kbd>?</kbd> on a page for the keys.</p>
 <ul>
 {rows}
 </ul></body></html>
 """
 
 
-def write_page(harmo: str, score: pathlib.Path, page: pathlib.Path, title: str) -> str | None:
+def view_command(harmo: str, data: pathlib.Path, score: str) -> list[str]:
+    """Returns the command that writes a page for a score of the corpus, with its expert analyses."""
+    command = [harmo, "view", str(data / score), "--expert", "--data", str(data)]
+    return [*command, "--verovio", "../verovio-toolkit-wasm.js"]
+
+
+def write_page(view: list[str], page: pathlib.Path, title: str) -> str | None:
     """Writes one piece's page and returns the end of harmo's error output if it failed."""
-    command = [harmo, "view", str(score), "--out", str(page)]
-    command += ["--verovio", "../verovio-toolkit-wasm.js", "--title", title]
+    command = [*view, "--out", str(page), "--title", title]
     result = subprocess.run(command, check=False, capture_output=True, text=True)
     return None if result.returncode == 0 else result.stderr[-300:]
 
@@ -91,7 +97,7 @@ def main() -> None:
             print("missing", piece)
             continue
         page = out / "pieces" / f"{piece}.html"
-        error = write_page(harmo, data / entry["score"], page, f"{composer}: {title}")
+        error = write_page(view_command(harmo, data, entry["score"]), page, f"{composer}: {title}")
         if error:
             print("failed", piece, error)
             continue

@@ -2,6 +2,7 @@
 //! the score outline and the score file, all inline.
 
 use super::base64;
+use super::expert::ExpertOutput;
 use super::outline::ScoreOutline;
 use crate::output::analysis::AnalysisOutput;
 use serde::Serialize;
@@ -19,6 +20,13 @@ pub struct EmbeddedScore<'a> {
     pub is_compressed: bool,
 }
 
+/// The analyses that the page shows under the score.
+pub struct PageAnalyses<'a> {
+    pub engine: &'a AnalysisOutput,
+    /// The piece's expert analyses compared with the engine's, when the page shows them.
+    pub expert: Option<&'a ExpertOutput>,
+}
+
 #[derive(Serialize)]
 struct Settings<'a> {
     verovio: &'a str,
@@ -30,7 +38,7 @@ pub fn default_verovio_url() -> String {
 }
 
 pub fn render_page(
-    analysis: &AnalysisOutput,
+    analyses: &PageAnalyses,
     outline: &ScoreOutline,
     score: &EmbeddedScore,
     verovio: &str,
@@ -44,8 +52,10 @@ pub fn render_page(
         VIEWER_STYLES,
         "</style>\n</head>\n<body>\n<div id=\"harmo-viewer\"></div>\n",
         "<script type=\"application/json\" id=\"harmo-analysis\">",
-        &script_json(analysis)?,
-        "</script>\n<script type=\"application/json\" id=\"harmo-outline\">",
+        &script_json(analyses.engine)?,
+        "</script>\n",
+        &expert_script(analyses.expert)?,
+        "<script type=\"application/json\" id=\"harmo-outline\">",
         &script_json(outline)?,
         "</script>\n<script type=\"application/json\" id=\"harmo-settings\">",
         &script_json(&settings)?,
@@ -58,6 +68,13 @@ pub fn render_page(
         "</script>\n</body>\n</html>\n",
     ]
     .concat())
+}
+
+/// Returns the script element that carries the expert analyses, or nothing when the page shows none.
+fn expert_script(expert: Option<&ExpertOutput>) -> Result<String, String> {
+    let Some(expert) = expert else { return Ok(String::new()) };
+    let json = script_json(expert)?;
+    Ok(format!("<script type=\"application/json\" id=\"harmo-expert\">{json}</script>\n"))
 }
 
 /// Serializes a value as compact JSON that is safe inside a script element.
