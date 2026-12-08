@@ -6,7 +6,8 @@ use super::runner::PieceResult;
 use std::collections::HashMap;
 
 pub const RESAMPLES: usize = 1000;
-const SEED: u64 = 1;
+/// The seed of the accuracy intervals, shared by the stability intervals so that both give key now alike.
+pub const SEED: u64 = 1;
 
 /// The frame-weighted features that get an interval, as indices into `FEATURES`:
 /// rn, key, chord, offered, key now, full now, full eq and full eq now.
@@ -71,23 +72,43 @@ fn pair(
 /// the frame-weighted change in percentage points with the 2.5th and 97.5th percentiles
 /// of the resampled changes.
 pub fn bootstrap(pieces: &[PairedPiece], resamples: usize, seed: u64) -> Vec<Interval> {
-    let columns = pieces[0].weighted_changes.len();
+    let counts: Vec<Vec<f64>> = pieces
+        .iter()
+        .map(|p| [p.frames].into_iter().chain(p.weighted_changes.iter().copied()).collect())
+        .collect();
+    let percent_of_frames = |sums: &[f64]| sums[1..].iter().map(|s| 100.0 * s / sums[0]).collect();
+    bootstrap_statistic(&counts, (resamples, seed), percent_of_frames)
+}
+
+/// Resamples `pieces`, each a vector of counts, with replacement, and returns, for each value of
+/// `statistic` taken over the counts summed across the pieces, its value over all pieces
+/// with the 2.5th and 97.5th percentiles of its resampled values.
+pub fn bootstrap_statistic(
+    pieces: &[Vec<f64>],
+    (resamples, seed): (usize, u64),
+    statistic: impl Fn(&[f64]) -> Vec<f64>,
+) -> Vec<Interval> {
+    let width = pieces[0].len();
     let mut rng = SplitMix64(seed);
-    let mut samples: Vec<Vec<f64>> = vec![Vec::with_capacity(resamples); columns];
-    let mut sums = vec![0.0; columns];
+    let mut sums = vec![0.0; width];
+    let mut samples: Vec<Vec<f64>> = Vec::new();
     for _ in 0..resamples {
         sums.iter_mut().for_each(|s| *s = 0.0);
-        let mut frames = 0.0;
         for _ in 0..pieces.len() {
             let piece = &pieces[rng.below(pieces.len())];
-            frames += piece.frames;
-            sums.iter_mut().zip(&piece.weighted_changes).for_each(|(s, c)| *s += c);
+            sums.iter_mut().zip(piece).for_each(|(s, c)| *s += c);
         }
-        samples.iter_mut().zip(&sums).for_each(|(column, s)| column.push(100.0 * s / frames));
+        let values = statistic(&sums);
+        samples.resize_with(values.len(), || Vec::with_capacity(resamples));
+        samples.iter_mut().zip(values).for_each(|(column, v)| column.push(v));
     }
-    let total_frames: f64 = pieces.iter().map(|p| p.frames).sum();
-    let change = |c: usize| 100.0 * pieces.iter().map(|p| p.weighted_changes[c]).sum::<f64>() / total_frames;
-    samples.into_iter().enumerate().map(|(c, column)| percentile_interval(change(c), column)).collect()
+    let mut totals = vec![0.0; width];
+    pieces.iter().for_each(|p| totals.iter_mut().zip(p).for_each(|(t, c)| *t += c));
+    statistic(&totals)
+        .into_iter()
+        .zip(samples)
+        .map(|(change, column)| percentile_interval(change, column))
+        .collect()
 }
 
 fn percentile_interval(change: f64, mut samples: Vec<f64>) -> Interval {

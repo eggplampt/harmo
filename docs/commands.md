@@ -120,6 +120,8 @@ An inversion names the same pitches as its root position, so the fit cannot tell
 
 `bench` also prints the surface split ([measures.md](measures.md#the-surface-split)) of each set: the share of labelled frames where the notes spell the main analyst's chord (clear) and where they do not (hard), with the top reading's root and chord accuracy in each. With `--compare`, the `surface split` lines give a 95% interval for the change in root and chord accuracy in each class, when the previous run recorded the split.
 
+With `--compare`, the `stability` lines give, for each set, the figures of the stability check ([measures.md](measures.md#keeping-a-change)) with a 95% interval: the change in settled key changes per bar, beside the analysts' rate and the change in distance from it (negative when the rate moves toward the analysts'), the change in the share of frames open at the interpretive margin, in points, and the change in key now. They need a previous run that saved these counts for each piece, which runs from before round 20 lack.
+
 The full eq measure ([measures.md](measures.md#full-eq)) takes three options: `--timing-tolerance QUARTERS` (an eighth note, 0.5, by default), `--detail-limit QUARTERS`, the longest brief chord that level of detail credits (a quarter note, 1, by default), and `--without-equivalence NAME`, repeatable, which leaves out one of its equivalences by the name `bench` prints for it, such as `--without-equivalence bass --without-equivalence detail` for the measure as it stood before round 19. The same options apply to `diagnose` and `harmo results`.
 
 ## Probes

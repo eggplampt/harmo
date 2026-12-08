@@ -1,5 +1,6 @@
 //! Summarizes evaluation results by benchmark set, prints them, and saves them as run records.
 
+use super::bootstrap_stability::PieceStability;
 use super::calibration::Calibration;
 use super::equivalence::EQUIVALENCES;
 use super::interpretive_spans::InterpretiveSpans;
@@ -86,6 +87,10 @@ pub struct PieceRecord {
     /// The top reading's accuracy in each class of the surface split. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface: Option<SurfaceCounts>,
+    /// The counts behind the piece's settled key changes per bar and share of open frames.
+    /// Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stability: Option<PieceStability>,
 }
 
 /// Counts behind the "both readings offered" rates of one piece,
@@ -188,6 +193,7 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
             layers: Some(a.layers.clone()),
         }),
         surface: Some(r.surface.clone()),
+        stability: Some(PieceStability::of(r)),
     };
     results.iter().map(record).collect()
 }
