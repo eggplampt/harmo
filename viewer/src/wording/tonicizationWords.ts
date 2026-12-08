@@ -32,11 +32,6 @@ export function turnHint(turn: Turn): string {
   return `${turnTitle(turn)}: a brief turn toward ${keyWords(turn.key)}, within ${keyWords(turn.home)}.`;
 }
 
-/** Says what the box of a tonicization shows when the final reading does not keep it. */
-export function turnRevisedHint(turn: Turn): string {
-  return `${turnHint(turn)} Heard so at the time, revised later.`;
-}
-
 /** Says how the reading writes a tonicization and why it lies within the key around it. */
 export function turnStatusSentence(turn: TonicizationReading): string {
   const [home, key] = [keyWords(turn.home), keyWords(turn.key)];
@@ -53,12 +48,6 @@ export function turnHeardSentence(turn: TonicizationReading, place: string | und
   if (turn.notation === "applied_chords")
     return `The listener first heard this turn within ${home} at ${place}.`;
   return `The listener first heard this turn as lying within ${home} at ${place}, once the music had come back to ${home}. Until then it could have been the start of a change of key to ${keyWords(turn.key)}.`;
-}
-
-/** Says how long the listener heard a tonicization that the final reading does not keep. */
-export function turnHeldSentence(from: string, until: string | undefined): string {
-  const lasted = until ? `from ${from} until ${until}` : `from ${from}`;
-  return `Heard as a tonicization at the time, revised later. The listener heard it so ${lasted}.`;
 }
 
 /** Says that a chord of the final reading belongs to a tonicization. */

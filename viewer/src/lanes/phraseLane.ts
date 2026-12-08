@@ -1,12 +1,15 @@
-import type { AnalysisDocument, HeldPlace, PhraseEnding, Place } from "../analysisDocument";
-import {
-  type IndexedHeldEnding,
-  endingsGivenUp,
-  endingsHeldAt,
-  finalEndingAt,
-  heldBetween,
-} from "../listening/heldPhrases";
+import type {
+  AnalysisDocument,
+  CadencePlace,
+  HeldPlace,
+  HeldSegment,
+  PhraseEnding,
+  Place,
+} from "../analysisDocument";
+import { cadencesHeldAt } from "../listening/heldCadences";
+import { type IndexedHeldEnding, endingsGivenUp, endingsHeldAt } from "../listening/heldPhrases";
 import { phraseFavourSentence, phraseFavourWords } from "../wording/phraseFavourWords";
+import { cadenceNameWords, cadenceWords } from "../wording/readingWords";
 import { chordEndAt } from "./chordEndAt";
 import { type Heard, heardUntil } from "./heard";
 import type { Lane, LaneBox } from "./lane";
@@ -18,69 +21,63 @@ const LANE = { id: "phrases", name: "Phrases" } as const;
  * Builds the phrase lane: a bracket per phrase, from the ending before it to its own.
  * For the final reading a second row holds a trace of each ending that was held at some moment and given up.
  * For the listener at a moment the brackets are those of the division held then,
- * followed by the phrase that has not ended yet.
- * A document that does not say what was held shows the listener the final endings heard so far.
+ * over the chords of the reading held then, followed by the phrase that has not ended yet.
  */
 export function phraseLane(document: AnalysisDocument, heard: Heard): Lane {
-  if (heard && document.phrases.held) return { ...LANE, rows: [heldBoxes(document, heard), []] };
-  const until = heardUntil(heard);
-  const heardSoFar = (box: LaneBox) => (box.mark ?? box.start) < until;
-  const rows = [finalBoxes(document), ghostBoxes(document)];
-  return { ...LANE, rows: rows.map((row) => row.filter(heardSoFar)) };
+  if (heard) return { ...LANE, rows: [heldBoxes(document, heard), []] };
+  return { ...LANE, rows: [finalBoxes(document), ghostBoxes(document)] };
 }
 
 function finalBoxes(document: AnalysisDocument): LaneBox[] {
   const endings = document.phrases.top;
   const foundLater = new Set(document.phrases.only_in_top.map((place) => place.slice));
-  return bracketsOf(document, endings, (ending, index, range) =>
+  return bracketsOf(document.segments, endings, (ending, index, range) =>
     phraseBox(ending, index, range, foundLater.has(ending.slice)),
   );
 }
 
 /** Builds one bracket per ending, each from the end of the chord that the ending before arrives on. */
 function bracketsOf<Ending extends Place>(
-  document: AnalysisDocument,
+  segments: HeldSegment[],
   endings: Ending[],
   box: (ending: Ending, index: number, range: [number, number]) => LaneBox,
 ): LaneBox[] {
-  const ends = endings.map((ending) => chordEndAt(document, ending.time));
-  const start = document.segments[0]?.start ?? 0;
+  const ends = endings.map((ending) => chordEndAt(segments, ending.time));
+  const start = segments[0]?.start ?? 0;
   return endings.map((ending, index) =>
     box(ending, index, [ends[index - 1] ?? start, ends[index]!]),
   );
 }
 
 function heldBoxes(document: AnalysisDocument, heard: NonNullable<Heard>): LaneBox[] {
+  const segments = heard.listening.held[heard.slice] ?? [];
   const held = endingsHeldAt(document, heard.slice);
+  const cadences = cadencesHeldAt(document, heard.slice).map(({ cadence }) => cadence);
   const brackets = bracketsOf(
-    document,
+    segments,
     held.map(({ ending }) => ending),
-    (_, index, range) => heldBox(document, heard, held[index]!, range),
+    (_, index, range) => heldBox(held[index]!, range, cadences),
   );
-  const openFrom = brackets.at(-1)?.end ?? document.segments[0]?.start ?? 0;
+  const openFrom = brackets.at(-1)?.end ?? segments[0]?.start ?? 0;
   const until = heardUntil(heard);
   return openFrom < until ? [...brackets, openBox(openFrom, until)] : brackets;
 }
 
-/** Builds the bracket of an ending held at a moment: the final reading's when it keeps the ending. */
+/** Builds the bracket of an ending held at a moment, naming the cadence held then that arrives at it. */
 function heldBox(
-  document: AnalysisDocument,
-  heard: NonNullable<Heard>,
   { ending, index }: IndexedHeldEnding,
   range: [number, number],
+  cadences: CadencePlace[],
 ): LaneBox {
-  const final = finalEndingAt(document, ending);
-  if (final >= 0) return phraseBox(document.phrases.top[final]!, final, range, false);
-  const after = heard.listening.slices[heldBetween(ending)[1] + 1];
-  const when = after ? `Revised at m. ${after.measure}` : "Revised";
+  const cadence = cadences.find((held) => held.slice === ending.slice);
+  const arrival = cadence ? ` ${cadenceNameWords(cadence)} arrives here.` : "";
   return {
     start: range[0],
     end: range[1],
-    label: "ends here",
-    hint: `Phrase ending heard at ${placeLabel(ending)}. ${when}: the final reading has no phrase ending here.`,
+    label: cadence ? `ends: ${cadenceWords(cadence)}` : "ends here",
+    hint: `Phrase ending at ${placeLabel(ending)}.${arrival}`,
     uncertain: false,
-    texture: "dashed",
-    revised: true,
+    texture: "plain",
     mark: ending.time,
     selection: { kind: "heldPhrase", phrase: index },
   };
@@ -132,7 +129,7 @@ function ghostBoxes(document: AnalysisDocument): LaneBox[] {
 function ghostBox(document: AnalysisDocument, place: Place | HeldPlace): LaneBox {
   return {
     start: place.time,
-    end: chordEndAt(document, place.time),
+    end: chordEndAt(document.segments, place.time),
     label: "(end)",
     longLabel: "ending heard then, revised",
     hint: `Phrase ending at ${placeLabel(place)}: heard as an ending at the time, revised later.`,

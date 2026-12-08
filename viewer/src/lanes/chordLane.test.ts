@@ -21,7 +21,7 @@ function chordsOf(others: [Reading, number][], status: "Determined" | "Interpret
   const joint = [offered(own, 0), ...others.map(([other, gap]) => offered(other, gap))];
   const span = segment(0, 4, "V7/IV", { reading: own, status, offered: { beam_slice: 0, joint } });
   const document = analysis([span]);
-  return chordLane(document, numeralStacks(document, undefined)).rows.map((row) => row[0]);
+  return chordLane(numeralStacks(document, undefined)).rows.map((row) => row[0]);
 }
 
 test("readings that differ only in key show one chord", () => {

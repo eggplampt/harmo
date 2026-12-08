@@ -30,6 +30,8 @@ export function laneView(lane: Lane): HTMLElement {
 /** Brings a lane's rows up to date, touching only the boxes that changed. */
 export function updateLane(element: HTMLElement, lane: Lane, drawing: LaneDrawing): void {
   const body = element.querySelector<HTMLElement>(".lane-rows")!;
+  const note = element.querySelector<HTMLElement>(".lane-note");
+  if (note && lane.note && note.textContent !== lane.note) note.textContent = lane.note;
   body.style.width = `${drawing.axis.width}px`;
   while (body.children.length < lane.rows.length) body.append(el("div", "lane-row"));
   [...body.children].forEach((row, index) => {

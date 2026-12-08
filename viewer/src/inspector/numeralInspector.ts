@@ -1,8 +1,9 @@
-import type { KeyStatus, PrunedAlternative } from "../analysisDocument";
+import type { KeyStatus, PrunedAlternative, Segment } from "../analysisDocument";
 import type { Catalog } from "../catalog";
 import { el } from "../dom/element";
 import { detailSentence } from "../wording/detailWords";
 import { droppedWords } from "../wording/droppedWords";
+import { capitalized, countWords } from "../wording/grammar";
 import { readingInKey } from "../wording/readingWords";
 import { givenUpSummary } from "../wording/countSentences";
 import { keyEvidenceNote, keyOpenSentences, keyOpenTitle } from "../wording/rivalryWords";
@@ -15,6 +16,7 @@ import { ruleDetails, ruleName } from "./ruleDetails";
 import { rulesSection } from "./rulesSection";
 import { offeredSection } from "./offeredSection";
 import { tonicizationSection } from "./tonicizationInspector";
+import { readingAtTheTime } from "../lanes/numeralLane";
 
 /** Builds the inspector for a Roman-numeral reading of a span: the final reading's, or another one offered for the span. */
 export function numeralInspector(
@@ -37,19 +39,45 @@ export function numeralInspector(
     offer?.detail ? el("p", "insp-status", detailSentence(offer.detail)) : null,
     offer ? null : keyChangeSection(context, span),
     offer ? null : tonicizationSection(context, span),
-    offeredSection(context, span, offerIndex),
+    offer ? null : atTheTimeSection(context, segment),
+    offeredSection({
+      offered: segment.offered,
+      top: segment.reading,
+      topTag: "final reading",
+      selected: { offer: offerIndex },
+      lag: context.document.offer_settings.lag,
+      choose: (choice) =>
+        context.select(
+          "beat" in choice
+            ? { kind: "beat", span, chord: choice.beat }
+            : { kind: "reading", span, offer: choice.offer },
+        ),
+    }),
     segment.key_status?.open ? keySection(context.catalog, segment.key_status) : null,
     rulesSection(context.catalog, offer?.trace ?? segment.trace),
-    rankSection(
-      offer?.rank_history ?? segment.rank_history,
-      segment.measure,
-      context.document.slices,
-    ),
+    rankSection(offer?.rank_history ?? segment.rank_history, segment.measure, {
+      slices: context.document.slices,
+    }),
     offer ? null : droppedSection(segment.pruned_alternatives),
   ].filter((node): node is HTMLElement => node !== null);
 }
 
-function keySection(catalog: Catalog, status: KeyStatus): HTMLElement | null {
+/** Builds the note on a span that the listener heard otherwise at the time: what was heard then, and that later music changed it. */
+function atTheTimeSection(context: InspectorContext, segment: Segment): HTMLElement | null {
+  const before = readingAtTheTime(segment);
+  if (!before) return null;
+  const lag = countWords(context.document.offer_settings.lag, "quarter note");
+  return section("Heard differently at the time", [
+    el(
+      "p",
+      "",
+      `${capitalized(lag)} after this chord began, the listener heard it as ${readingInKey(before)}. Later music changed the hearing: the final reading is ${readingInKey(segment.reading)}.`,
+    ),
+  ]);
+}
+
+/** Builds the section on a key that is open between two readings, with the rules that favour each. */
+export function keySection(catalog: Catalog, status: KeyStatus): HTMLElement | null {
   const rival = status.rival;
   if (!rival) return null;
   const largest = Math.max(...rival.evidence.map((item) => Math.abs(item.amount)), 1e-6);

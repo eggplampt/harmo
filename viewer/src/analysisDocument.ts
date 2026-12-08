@@ -17,6 +17,30 @@ export interface AnalysisDocument {
   slices?: Slice[];
   /** For each slice, the segments of the reading held after it, from the first that changed. */
   moments?: Moment[];
+  /** What was offered where a reading held after some slice begins a chord and the final reading does not. */
+  held_starts?: HeldStart[];
+  /** The key the listener is committed to and the key that leads at the time, as stretches in time order. */
+  committed_keys?: CommittedKey[];
+}
+/** What was offered for the slice at which a held reading begins a chord. */
+export interface HeldStart {
+  slice: number;
+  start: number;
+  measure: string;
+  offered: Offered;
+  key_status: KeyStatus | null;
+}
+/** A stretch over which the committed key and the leading key stay the same. It lasts until the next begins. */
+export interface CommittedKey {
+  slice: number;
+  time: number;
+  measure: string;
+  /** The key the listener is committed to: it changes only when another key leads it clearly. */
+  key: string;
+  /** The key of the strongest reading at the time. */
+  leading_key: string;
+  /** The slice after which the listener knows of the stretch. */
+  beam_slice: number;
 }
 
 export interface Slice {
@@ -30,7 +54,7 @@ export interface HeldSegment {
   start: number;
   end: number;
   reading: Reading;
-  /** For a segment that the final reading does not keep, each rule's share of its score as held then. */
+  /** Each rule's share of the segment's score as the listener held it when a moment last listed it. */
   trace?: TraceEntry[];
 }
 
@@ -110,6 +134,28 @@ export interface JointOffer {
   detail?: Detail | null;
 }
 
+/** A chord offered whatever its key, with the strongest reading that holds it. */
+export interface ChordOffer {
+  chord: string;
+  inversion: number;
+  /**
+   * True for the figure heard at the beat: the bass and the seventh sounding at the beat
+   * inside a harmony that some reading holds, though no reading holds the chord in this form.
+   */
+  heard_at_beat: boolean;
+  /** For a figure heard at the beat, the Roman numeral it makes of the harmony of the reading that holds it. */
+  heard_as?: Reading;
+  /** How far the reading that holds the chord, or its harmony, stood behind the strongest. */
+  shortfall: number;
+  held_by: Reading;
+  trace: TraceEntry[];
+}
+/** The readings offered for a slice, as they stood after the slice `beam_slice`. */
+export interface Offered {
+  beam_slice: number;
+  joint: JointOffer[];
+  chords?: ChordOffer[];
+}
 export interface Evidence {
   rule: string;
   amount: number;
@@ -144,7 +190,7 @@ export interface Segment {
   measure: string;
   reading: Reading;
   status: Status;
-  offered: { beam_slice: number; joint: JointOffer[] };
+  offered: Offered;
   key_status: KeyStatus | null;
   trace: TraceEntry[];
   rank_history: RankStep[];

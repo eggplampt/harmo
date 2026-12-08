@@ -1,11 +1,9 @@
 import { expect, test } from "vitest";
 import { chorale001 } from "../testing/chorale001";
-import { finalWords } from "../lanes/revisedHint";
 import { readingInKey } from "../wording/readingWords";
 import { cadencesHeldAt, finalCadenceOf, firstHeldAfter, givenUpAfter } from "./heldCadences";
 import { listeningOf, segmentAt, sliceAt } from "./listening";
 import { barStep, endPosition, nearestStop, timeOfPosition } from "./playheadSteps";
-import { isKept, revisionOf } from "./revision";
 
 const listening = listeningOf(chorale001)!;
 const names = (moment: number) =>
@@ -35,28 +33,6 @@ test("a document without moments has no listening", () => {
 
 test("the slice sounding at a time is the one that has begun by then", () => {
   expect(sliceAt(listening, 40.5)).toBe(51);
-});
-
-test("the final reading does not keep a segment it reads otherwise", () => {
-  expect(isKept(chorale001, segmentAt(listening.held[51]!, 39)!)).toBe(false);
-});
-
-test("the final reading keeps a chord that has only grown since", () => {
-  expect(isKept(chorale001, segmentAt(listening.held[48]!, 37)!)).toBe(true);
-});
-
-test("the final reading does not keep a chord held over music it divides further", () => {
-  expect(isKept(chorale001, segmentAt(listening.held[50]!, 37)!)).toBe(false);
-});
-
-test("a revised segment was held from the slice that brought it to the slice before its revision", () => {
-  const revision = revisionOf(chorale001, listening, 52, segmentAt(listening.held[52]!, 39)!);
-  expect([revision.heldFrom, revision.heldUntil]).toEqual([51, 52]);
-});
-
-test("a revised segment names what the final reading has in its place", () => {
-  const revision = revisionOf(chorale001, listening, 50, segmentAt(listening.held[50]!, 37)!);
-  expect(finalWords(revision.replacedBy)).toBe("I, then I6, then V7/IV in G");
 });
 
 test("a cadence is held from the slice that confirms it", () => {

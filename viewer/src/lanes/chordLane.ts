@@ -1,5 +1,4 @@
-import type { AnalysisDocument, Reading } from "../analysisDocument";
-import { segmentAt } from "../listening/listening";
+import type { Reading } from "../analysisDocument";
 import { chordSymbol, chordWords } from "../wording/chordSymbol";
 import { listWords, withFullStop } from "../wording/grammar";
 import { withOpenNote, withoutOpenNote } from "../wording/openNote";
@@ -19,18 +18,17 @@ interface ChordGroup {
  * whatever key it is read in. Readings that name the same chord become one box, at the place of the best of them,
  * so a span whose readings differ only in key shows one chord, and a span open between chords shows them in one block.
  */
-export function chordLane(document: AnalysisDocument, numeralStacks: LaneBox[][]): Lane {
-  const stacks = numeralStacks.map((stack) => chordStack(document, stack));
-  return { ...LANE, rows: rowsOfStacks(stacks) };
+export function chordLane(numeralStacks: LaneBox[][]): Lane {
+  return { ...LANE, rows: rowsOfStacks(numeralStacks.map(chordStack)) };
 }
 
-function chordStack(document: AnalysisDocument, stack: LaneBox[]): LaneBox[] {
+function chordStack(stack: LaneBox[]): LaneBox[] {
   const groups = chordGroups(stack);
   const inBlock = groups.filter((group) => group.boxes.some((box) => box.block));
   const isOpen = inBlock.length > 1;
   return groups.map((group) => {
     const place = isOpen ? inBlock.indexOf(group) : -1;
-    return chordBox(document, group, blockPlace(place, inBlock.length));
+    return chordBox(group, blockPlace(place, inBlock.length));
   });
 }
 
@@ -51,7 +49,7 @@ function blockPlace(place: number, count: number): LaneBox["block"] {
   return place === 0 ? "first" : place === count - 1 ? "last" : "middle";
 }
 
-function chordBox(document: AnalysisDocument, group: ChordGroup, block: LaneBox["block"]): LaneBox {
+function chordBox(group: ChordGroup, block: LaneBox["block"]): LaneBox {
   const best = group.boxes[0]!;
   return {
     start: best.start,
@@ -62,7 +60,8 @@ function chordBox(document: AnalysisDocument, group: ChordGroup, block: LaneBox[
     texture: best.texture,
     strength: best.strength,
     block,
-    revised: best.revised && !isChordKept(document, best),
+    revised: wasAnotherChord(best) || undefined,
+    look: best.look === "beat" ? "beat" : undefined,
     selection: best.selection,
     reading: best.reading,
   };
@@ -81,9 +80,8 @@ function chordHint(group: ChordGroup, isOpen: boolean): string {
   return isOpen ? withOpenNote(hint, "chords") : hint;
 }
 
-/** Reports whether the final reading has the chord of a held box over the whole of its stretch. */
-function isChordKept(document: AnalysisDocument, box: LaneBox): boolean {
-  const final = segmentAt(document.segments, box.start);
-  if (!final || !box.reading || final.end < box.end) return false;
-  return chordSymbol(final.reading) === chordSymbol(box.reading);
+/** Reports whether the listener heard another chord at the time than the one a box of the final reading shows. */
+function wasAnotherChord(box: LaneBox): boolean {
+  if (!box.before || !box.reading) return false;
+  return chordSymbol(box.before) !== chordSymbol(box.reading);
 }

@@ -1,12 +1,11 @@
-import type { AnalysisDocument, HeldSegment, Segment } from "../analysisDocument";
-import { segmentAt } from "../listening/listening";
-import { isKept } from "../listening/revision";
-import { isSameReading, readingInKey } from "../wording/readingWords";
-import { type Heard, heardUntil } from "./heard";
+import type { AnalysisDocument, HeldSegment, Reading, Segment } from "../analysisDocument";
+import { measureAtTime, offeredBy } from "../listening/listening";
+import { isSameReading, readingBeside, readingInKey } from "../wording/readingWords";
+import type { Heard } from "./heard";
+import { type HeldKeys, heldKeysAt, shownKeyOf } from "./heldKeys";
 import { type Lane, type LaneBox, rowsOfStacks } from "./lane";
 import { placeLabel } from "./placeLabel";
-import { boxesUnder, topBox } from "./numeralStack";
-import { revisedHint } from "./revisedHint";
+import { type StackPlace, boxesUnder, topBox } from "./numeralStack";
 
 const LANE = { id: "numerals", name: "Roman numerals", note: "best first" } as const;
 
@@ -16,24 +15,34 @@ export function numeralLane(stacks: LaneBox[][]): Lane {
 }
 
 /**
- * Returns for each span one stack of Roman-numeral readings (a key and a Roman numeral), the best first.
+ * Returns for each chord one stack of Roman-numeral readings (a key and a Roman numeral), the best first.
  * For the final reading the first of each stack is a span of it.
- * For the listener at a moment it is a segment held then, with the readings
- * that had been offered by then stacked under the music they were offered for.
+ * For the listener at a moment it is a segment of the reading held then, as long as it is held then,
+ * with the readings that had been offered for it by then under it.
  */
 export function numeralStacks(document: AnalysisDocument, heard: Heard): LaneBox[][] {
-  return heard
-    ? heardStacks(document, heard)
-    : document.segments.map((span, index) => finalStack(document, span, index));
+  if (!heard) return document.segments.map((span, index) => finalStack(document, span, index));
+  const keys = heldKeysAt(document, heard);
+  const held = heard.listening.held[heard.slice] ?? [];
+  return held.map((segment) => heldStack(document, heard, segment, keys));
 }
 
 function finalStack(document: AnalysisDocument, span: Segment, index: number): LaneBox[] {
-  const under = boxesUnder(document, span, index, span);
-  const hint = `${readingInKey(span.reading)}, ${placeLabel(span)}`;
+  const place: StackPlace = {
+    start: span.start,
+    end: span.end,
+    offered: span.offered,
+    select: (offer) => ({ kind: "reading", span: index, offer }),
+    selectBeat: (chord) => ({ kind: "beat", span: index, chord }),
+  };
+  const under = boxesUnder(document, place, span.reading);
+  const before = readingAtTheTime(span);
+  const name = `${readingInKey(span.reading)}, ${placeLabel(span)}`;
   const top = {
     segment: span,
     selection: { kind: "reading", span: index, offer: null } as const,
-    hint,
+    hint: before ? `${name}. ${heardBeforeWords(before)}` : name,
+    before,
   };
   const isOpen = span.status === "Interpretive";
   return [
@@ -46,77 +55,51 @@ function finalStack(document: AnalysisDocument, span: Segment, index: number): L
   ];
 }
 
+/** Returns the reading the listener held for a span at the time, where the final reading differs from it. */
+export function readingAtTheTime(span: Segment): Reading | undefined {
+  const heard = span.key_status?.leading_reading;
+  return heard && !isSameReading(heard, span.reading) ? heard : undefined;
+}
+
+/** Says that a span was heard otherwise at the time. */
+export function heardBeforeWords(before: Reading): string {
+  return `Heard at the time as ${readingInKey(before)}, revised later.`;
+}
+
 /** Takes a box out of a block, for a span that the engine does not mark as open. */
 function apart(box: LaneBox): LaneBox {
   return { ...box, block: undefined };
 }
 
-/** Builds a stack per held segment, then lays the readings offered so far under the music they belong to. */
-function heardStacks(document: AnalysisDocument, heard: NonNullable<Heard>): LaneBox[][] {
-  const held = heard.listening.held[heard.slice] ?? [];
-  const stacks = new Map<HeldSegment, LaneBox[]>(held.map((segment) => [segment, []]));
-  const loose: LaneBox[][] = [];
-  document.segments.forEach((span, index) => {
-    if (span.offered.beam_slice > heard.slice || span.start >= heardUntil(heard)) return;
-    const top = segmentAt(held, span.start);
-    if (!top) return;
-    const under = boxesUnder(document, span, index, top);
-    if (top.start === span.start && top.end === span.end) stacks.get(top)!.push(...under);
-    else loose.push([emptyRow(span), ...under.map(apart)]);
-  });
-  const tops = held.map((segment, index) => {
-    const under = stacks.get(segment)!;
-    const top = heldTop(document, heard, segment, index);
-    return [
-      topBox(
-        top,
-        under.some((box) => box.block),
-        true,
-      ),
-      ...under,
-    ];
-  });
-  return [...tops, ...loose];
-}
-
-/** A placeholder that keeps readings offered under part of a held chord out of the first row. */
-function emptyRow(span: Segment): LaneBox {
-  return {
-    start: span.start,
-    end: span.end,
-    label: "",
-    hint: "",
-    uncertain: false,
-    texture: "plain",
-  };
-}
-
-function heldTop(
+/** Builds the stack of a segment held at a moment, with the readings offered for it once the listener has heard them. */
+function heldStack(
   document: AnalysisDocument,
   heard: NonNullable<Heard>,
   segment: HeldSegment,
-  index: number,
-) {
-  const spanIndex = document.segments.findIndex(
-    (span) => span.start === segment.start && isSameReading(span.reading, segment.reading),
-  );
-  const kept = isKept(document, segment);
-  const name = `${readingInKey(segment.reading)}, m. ${measureOf(heard, segment.start)}`;
-  if (kept)
-    return {
-      segment,
-      hint: name,
-      selection: { kind: "reading", span: spanIndex, offer: null } as const,
-    };
-  const hint = `${name}. ${revisedHint(document, heard.listening, heard.slice, segment)}`;
-  return {
-    segment,
-    hint,
-    revised: true,
-    selection: { kind: "held", moment: heard.slice, index } as const,
+  keys: HeldKeys,
+): LaneBox[] {
+  const { start, end, reading } = segment;
+  const offered = offeredBy(heard.listening, heard.slice, start)?.offered;
+  const place: StackPlace | undefined = offered && {
+    start,
+    end,
+    offered,
+    select: (offer) => ({ kind: "held", start, offer }),
+    selectBeat: (chord) => ({ kind: "heldBeat", start, chord }),
   };
-}
-
-function measureOf(heard: NonNullable<Heard>, time: number): string {
-  return heard.listening.slices.findLast((slice) => slice.start <= time)?.measure ?? "";
+  const under = place ? boxesUnder(document, place, reading) : [];
+  const top = {
+    segment,
+    label: readingBeside(reading, shownKeyOf(keys, segment)),
+    hint: `${readingInKey(reading)}, m. ${measureAtTime(heard.listening, start)}`,
+    selection: { kind: "held", start, offer: null } as const,
+  };
+  return [
+    topBox(
+      top,
+      under.some((box) => box.block),
+      true,
+    ),
+    ...under,
+  ];
 }

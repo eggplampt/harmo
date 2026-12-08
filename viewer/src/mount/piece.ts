@@ -17,8 +17,10 @@ export interface Piece {
   end: number;
   /** What the listener held as the piece went on, when the document tells it. */
   listening?: Listening;
-  /** The lanes of the expert analyses, which stay the same wherever the playhead stands. */
+  /** The lanes of the expert analyses with the marks where the final reading differs. */
   expertLanes: Lane[];
+  /** The lanes of the expert analyses alone, as they are shown beside what the listener holds at the playhead. */
+  expertLabels: Lane[];
   /** The lanes of the final reading, with the expert lanes. */
   finalLanes: Lane[];
   spanDurations: number[];
@@ -35,6 +37,7 @@ export function pieceOf({ analysis, expert, outline }: ViewerInput): Piece {
     end: Math.max(analysis.segments.at(-1)?.end ?? 0, outline ? outlineEnd(outline) : 0),
     listening: listeningOf(analysis),
     expertLanes: beside,
+    expertLabels: expert ? expertLanes(expert, analysis, false) : [],
     finalLanes,
     spanDurations: analysis.segments.map((segment) => segment.end - segment.start),
     tempo: tempoMapOf(outline?.tempos ?? []),
@@ -44,7 +47,7 @@ export function pieceOf({ analysis, expert, outline }: ViewerInput): Piece {
 /** Returns the lanes for a point of view, with the expert lanes. */
 export function lanesAt(piece: Piece, heard: Heard): Lane[] {
   if (!heard) return piece.finalLanes;
-  return besideExpert(laneContentsAt(piece.analysis, heard), piece.expertLanes);
+  return besideExpert(laneContentsAt(piece.analysis, heard), piece.expertLabels);
 }
 
 /** Names a time in the piece by measure and beat. */

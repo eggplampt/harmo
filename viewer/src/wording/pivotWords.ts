@@ -16,11 +16,6 @@ export function pivotHint(change: KeyChangeReading): string {
   return `Pivot chord: ${inBothKeys(change, change.pivot)}. The key changes through it.`;
 }
 
-/** Says what the box of a pivot chord shows when the final reading does not keep the pivot. */
-export function pivotRevisedHint(change: KeyChangeReading): string {
-  return `${pivotHint(change)} Heard as a pivot chord at the time, revised later.`;
-}
-
 /** Says why a chord is the pivot chord of its key change. */
 export function pivotStatusSentence(change: KeyChangeReading): string {
   if (!change.pivot) return "";
@@ -36,12 +31,6 @@ export function pivotFinalSentence(reading: Reading): string {
 export function pivotHeardSentence(change: KeyChangeReading, place: string | undefined): string {
   if (!place) return "The analysis does not say when the listener first heard it as the pivot.";
   return `The listener first heard it as the pivot at ${place}, once the music had brought in ${keyWords(change.to)}.`;
-}
-
-/** Says how long the listener heard a pivot chord that the final reading does not keep. */
-export function pivotHeldSentence(from: string, until: string | undefined): string {
-  const lasted = until ? `from ${from} until ${until}` : `from ${from}`;
-  return `Heard as a pivot chord at the time, revised later. The listener heard it so ${lasted}.`;
 }
 
 /** Says what a span has to do with a key change: it is the pivot chord, or the new key begins with it. */

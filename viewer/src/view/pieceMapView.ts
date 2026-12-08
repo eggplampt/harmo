@@ -26,9 +26,11 @@ export function fillPieceMap(map: HTMLElement, lanes: Lane[], axis: TimeAxis): v
       style: `left:${share(box.start)}%;width:${share(box.end) - share(box.start)}%`,
       title: box.hint,
     });
-  const cadences = rows("cadences")
-    .flat()
-    .sort((a, b) => a.start - b.start);
+  const marked = (id: string) =>
+    rows(id)
+      .flat()
+      .filter((box) => box.mark !== undefined);
+  const cadences = marked("cadences").sort((a, b) => a.start - b.start);
   const markers = cadences.map((box, index) => {
     const next = cadences[index + 1];
     const space = next
@@ -41,11 +43,9 @@ export function fillPieceMap(map: HTMLElement, lanes: Lane[], axis: TimeAxis): v
       title: box.hint,
     });
   });
-  const ticks = rows("phrases")
-    .flat()
-    .map((box) =>
-      el("i", "map-phrase", [], { style: `left:${share(box.mark!)}%`, title: box.hint }),
-    );
+  const ticks = marked("phrases").map((box) =>
+    el("i", "map-phrase", [], { style: `left:${share(box.mark!)}%`, title: box.hint }),
+  );
   map
     .querySelector(".map-content")!
     .replaceChildren(

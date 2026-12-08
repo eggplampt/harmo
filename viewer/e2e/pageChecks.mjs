@@ -171,7 +171,7 @@ export function checkNestedKeys(page) {
 /** Lists the boxes of the expert lanes, to tell whether they change. */
 export function readExpertLanes(page) {
   return page.evaluate(() =>
-    [...document.querySelectorAll(".lane-expert .box")].map((box) =>
+    [...document.querySelectorAll(".lane-expert .look-expert-numeral")].map((box) =>
       [box.dataset.start, box.dataset.end, box.textContent, box.style.left].join("|"),
     ),
   );

@@ -5,7 +5,7 @@ import { onKey, onScorePointer } from "./mount/controls";
 import { type Piece, lanesAt, pieceOf, placeIn } from "./mount/piece";
 import { showScore } from "./mount/scoreLoading";
 import { select } from "./mount/selecting";
-import { type Viewer, type ViewerState, positionAt } from "./mount/viewer";
+import { type Viewer, type ViewerState, heardOf, positionAt } from "./mount/viewer";
 import { viewerParts } from "./mount/viewerParts";
 import { plainPixelsPerQuarter } from "./score/scoreAnchors";
 import { roomyAxis, widestRooms } from "./score/labelRoom";
@@ -32,6 +32,7 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
       document: piece.analysis,
       catalog: catalogOf(piece.analysis),
       listening: piece.listening,
+      heard: () => heardOf(viewer),
       place: (timed) => placeIn(piece, timed),
       select: (target) => select(viewer, target),
     },

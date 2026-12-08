@@ -89,6 +89,10 @@ pub struct ChordOfferOutput {
     /// Whether the chord is the figure heard at the beat inside a held harmony,
     /// which no hypothesis holds in this figure; its holder then holds the harmony.
     pub heard_at_beat: bool,
+    /// For a figure heard at the beat, the Roman-numeral reading that it makes of its holder's harmony:
+    /// the holder's reading with the bass and the seventh heard at the beat.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub heard_as: Option<ReadingOutput>,
     #[serde(flatten)]
     pub holder: HolderOutput,
 }
@@ -150,7 +154,10 @@ fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
     let keys = layer_offers_at(analysis, slices, at, context.config).keys;
     let offer = |key: Key| KeyOfferOutput {
         key: key.name(),
-        holder: holder_output(context, &|label| label.key == key).expect("an offered key has a holder"),
+        holder: holder_output(
+            context,
+            best_holder(context, &|label| label.key == key).expect("an offered key has a holder"),
+        ),
     };
     keys.into_iter().map(offer).collect()
 }
@@ -159,40 +166,52 @@ fn chord_offers(context: &OfferContext) -> Vec<ChordOfferOutput> {
     let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
     let chords = layer_offers_at(analysis, slices, at, context.config).chords;
     let offer = |chord: ChordName| {
-        let held = holder_output(context, &|label| ChordName::of(label) == chord);
+        let held = best_holder(context, &|label| ChordName::of(label) == chord);
         let in_harmony =
             |label: &Label| label.root == chord.root && triad_of(label.quality) == triad_of(chord.quality);
+        let holder =
+            held.or_else(|| best_holder(context, &in_harmony)).expect("an offered chord has a holder");
         ChordOfferOutput {
             chord: format!("{}{}", tpc_name(chord.root), chord.quality.label()),
             inversion: chord.inversion,
             heard_at_beat: held.is_none(),
-            holder: held
-                .or_else(|| holder_output(context, &in_harmony))
-                .expect("an offered chord has a holder"),
+            heard_as: held.is_none().then(|| heard_reading(context, holder, chord)),
+            holder: holder_output(context, holder),
         }
     };
     chords.into_iter().map(offer).collect()
 }
 
-/// Describes the best hypothesis, among those offered by layer, whose reading `holds` accepts, if any.
+/// Returns the holder's reading of the slice with the figure of `chord`, which shares its root and triad.
+fn heard_reading(context: &OfferContext, holder: KeyHypothesisId, chord: ChordName) -> ReadingOutput {
+    let segment = covering(context, holder);
+    let label = Label { quality: chord.quality, inversion: chord.inversion, ..segment.label };
+    reading_output(&label, segment.reading.function.category)
+}
+
+/// Returns the best hypothesis, among those offered by layer, whose reading `holds` accepts, if any.
 /// The bench offers a key, or a chord other than a figure heard at the beat, only when some such hypothesis holds it.
-fn holder_output(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Option<HolderOutput> {
+fn best_holder(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Option<KeyHypothesisId> {
     let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
-    let (best, candidates) =
+    let (_, candidates) =
         layer_candidates(analysis, slices, at, context.config).expect("an offered reading has a beam");
     let score = |hypothesis: KeyHypothesisId| analysis.layers.score(hypothesis);
     let is_holder = |&n: &KeyHypothesisId| reading_at(analysis, n, at).is_some_and(|l| holds(&l));
-    let holder = candidates
-        .into_iter()
-        .filter(is_holder)
-        .reduce(|kept, n| if score(n) > score(kept) { n } else { kept })?;
+    candidates.into_iter().filter(is_holder).reduce(|kept, n| if score(n) > score(kept) { n } else { kept })
+}
+
+/// Describes a hypothesis that holds an offered key or chord.
+fn holder_output(context: &OfferContext, holder: KeyHypothesisId) -> HolderOutput {
+    let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
+    let (best, _) =
+        layer_candidates(analysis, slices, at, context.config).expect("an offered reading has a beam");
     let segment = covering(context, holder);
-    Some(HolderOutput {
-        shortfall: best - score(holder),
+    HolderOutput {
+        shortfall: best - analysis.layers.score(holder),
         held_by: reading_output(&segment.label, segment.reading.function.category),
         trace: trace_segment(analysis, slices, context.rules, &segment),
         detail: detail_output(analysis, slices, (beam_slice(context), at), holder),
-    })
+    }
 }
 
 /// Returns the slice whose beam offers the readings of the context's slice.

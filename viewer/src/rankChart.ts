@@ -26,18 +26,22 @@ const HELD_TAIL = 4;
 /**
  * Lays out a rank history: time runs right, rank 1 is at the top, and lower ranks are compressed.
  * `timeOf` gives the time at which a slice begins; without it the steps are evenly spaced.
+ * `heardUntil` is the time up to which the listener has heard: a reading still held is followed up to it,
+ * and without it a little past the reading's last change.
  */
 export function rankChart(
   history: RankStep[],
   size: ChartSize,
   timeOf?: (slice: number) => number,
+  heardUntil?: number,
 ): RankChart {
   const held = history.filter((step): step is RankStep & { rank: number } => step.rank !== null);
   const dropped = history.find((step) => step.left_beam);
   const at = timeOf ?? ((slice: number) => slice);
   const from = at(history[0]?.slice ?? 0);
   const last = at(history.at(-1)?.slice ?? 0);
-  const to = Math.max(from + 1e-6, dropped ? last : last + (timeOf ? HELD_TAIL : 1));
+  const heldTo = heardUntil ?? last + (timeOf ? HELD_TAIL : 1);
+  const to = Math.max(from + 1e-6, dropped ? last : heldTo);
   const worstRank = Math.max(MIN_RANKS, ...held.map((step) => step.rank));
   const x = (slice: number) => ((at(slice) - from) / (to - from)) * size.width;
   const y = (rank: number) => (Math.log(rank) / Math.log(worstRank)) * size.height;

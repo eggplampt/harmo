@@ -1,5 +1,13 @@
-import type { AnalysisDocument, HeldSegment, JointOffer, Segment } from "../analysisDocument";
+import type {
+  AnalysisDocument,
+  ChordOffer,
+  HeldSegment,
+  JointOffer,
+  Offered,
+  Reading,
+} from "../analysisDocument";
 import type { Selection } from "../selection";
+import { beatFigureHint } from "../wording/beatFigureWords";
 import { detailWords } from "../wording/detailWords";
 import { withOpenNote } from "../wording/openNote";
 import { isSameReading, readingBeside, readingInKey } from "../wording/readingWords";
@@ -13,20 +21,32 @@ export interface StackTop {
   segment: HeldSegment;
   selection: Selection;
   hint: string;
-  revised?: boolean;
+  /** The label, when it is more than the Roman numeral: a reading in another key than the Key lane shows names its key. */
+  label?: string;
+  /** The reading heard at the time, where the final reading differs from it. */
+  before?: Reading;
 }
 
-/** An offered reading with its index among the readings offered for its span. */
+/** The stretch of music that a stack lies under, the readings offered for it, and what selecting each shows. */
+export interface StackPlace {
+  start: number;
+  end: number;
+  offered: Offered;
+  select(offer: number): Selection;
+  selectBeat(chord: number): Selection;
+}
+
+/** An offered reading with its index among the readings offered at its place. */
 export interface IndexedOffer {
   offer: JointOffer;
   index: number;
 }
 
-/** Returns the readings offered for a span that differ from a given one, best first. */
-export function offersBeside(span: Segment, top: HeldSegment): IndexedOffer[] {
-  return span.offered.joint
+/** Returns the readings offered at a place that differ from a given one, best first. */
+export function offersBeside(offered: Offered, top: Reading): IndexedOffer[] {
+  return offered.joint
     .map((offer, index) => ({ offer, index }))
-    .filter(({ offer }) => !isSameReading(offer.reading, top.reading));
+    .filter(({ offer }) => !isSameReading(offer.reading, top));
 }
 
 /**
@@ -37,29 +57,31 @@ export function keepsOpen(document: AnalysisDocument, offer: JointOffer): boolea
   return !offer.detail && offer.score_gap <= document.offer_settings.interpretive_margin;
 }
 
+/** Returns the figures heard at the beat among the chords offered at a place, with their index among those chords. */
+export function beatFigures(offered: Offered): { chord: ChordOffer; index: number }[] {
+  return (offered.chords ?? [])
+    .map((chord, index) => ({ chord, index }))
+    .filter(({ chord }) => chord.heard_at_beat && chord.heard_as !== undefined);
+}
+
 /**
- * Builds the boxes of the readings offered under a span's top reading, one per row from the first row down:
- * first those that keep the span open, which join the top reading in one block, then the rest.
+ * Builds the boxes of the readings offered under a top reading, one per row from the first row down:
+ * first those that keep the place open, which join the top reading in one block, then the rest,
+ * and last the figure heard at the beat.
  */
-export function boxesUnder(
-  document: AnalysisDocument,
-  span: Segment,
-  spanIndex: number,
-  top: HeldSegment,
-): LaneBox[] {
-  const others = offersBeside(span, top);
+export function boxesUnder(document: AnalysisDocument, place: StackPlace, top: Reading): LaneBox[] {
+  const others = offersBeside(place.offered, top);
   const topGap =
-    span.offered.joint.find((offer) => isSameReading(offer.reading, top.reading))?.score_gap ?? 0;
-  const canJoin = top.start === span.start && top.end === span.end;
-  const joined = canJoin ? others.filter(({ offer }) => keepsOpen(document, offer)) : [];
+    place.offered.joint.find((offer) => isSameReading(offer.reading, top))?.score_gap ?? 0;
+  const joined = others.filter(({ offer }) => keepsOpen(document, offer));
   const apart = others.filter((other) => !joined.includes(other));
   const box = (other: IndexedOffer, isJoined: boolean): LaneBox => {
     const behind = Math.max(0, other.offer.score_gap - topGap);
     const isClose = isJoined || keepsOpen(document, other.offer);
     return {
-      start: span.start,
-      end: span.end,
-      label: readingBeside(other.offer.reading, top.reading.key),
+      start: place.start,
+      end: place.end,
+      label: readingBeside(other.offer.reading, top.key),
       hint: isJoined
         ? withOpenNote(offerHint(other.offer, behind), "readings")
         : offerHint(other.offer, behind),
@@ -67,11 +89,37 @@ export function boxesUnder(
       texture: other.offer.detail ? "dashed" : "plain",
       strength: behind <= LEVEL_GAP && isClose ? "level" : isClose ? "close" : "far",
       block: isJoined ? (other === joined.at(-1) ? "last" : "middle") : undefined,
-      selection: { kind: "reading", span: spanIndex, offer: other.index },
+      selection: place.select(other.index),
       reading: other.offer.reading,
     };
   };
-  return [...joined.map((other) => box(other, true)), ...apart.map((other) => box(other, false))];
+  return [
+    ...joined.map((other) => box(other, true)),
+    ...apart.map((other) => box(other, false)),
+    ...beatBoxes(place, top),
+  ];
+}
+
+/** Builds the box of each figure heard at the beat that the top reading does not already name. */
+function beatBoxes(place: StackPlace, top: Reading): LaneBox[] {
+  return beatFigures(place.offered).flatMap(({ chord, index }) => {
+    const heard = chord.heard_as!;
+    if (isSameReading(heard, top)) return [];
+    return [
+      {
+        start: place.start,
+        end: place.end,
+        label: readingBeside(heard, top.key),
+        hint: beatFigureHint(chord),
+        uncertain: false,
+        texture: "plain",
+        strength: "close",
+        look: "beat",
+        selection: place.selectBeat(index),
+        reading: heard,
+      },
+    ];
+  });
 }
 
 function offerHint(offer: JointOffer, behind: number): string {
@@ -88,13 +136,14 @@ export function topBox(top: StackTop, isOpen: boolean, isJoined: boolean): LaneB
   return {
     start: top.segment.start,
     end: top.segment.end,
-    label: top.segment.reading.figure,
+    label: top.label ?? top.segment.reading.figure,
     hint: isOpen && isJoined ? withOpenNote(top.hint, "readings") : top.hint,
     uncertain: isOpen,
     texture: "plain",
     strength: "level",
     block: isOpen ? (isJoined ? "first" : "only") : undefined,
-    revised: top.revised,
+    revised: top.before !== undefined || undefined,
+    before: top.before,
     selection: top.selection,
     reading: top.segment.reading,
   };

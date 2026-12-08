@@ -5,7 +5,8 @@ import type { Selection } from "../selection";
 import { timeAtX } from "../timeAxis";
 import { locatePlayhead, movePlayhead, setSound, showFinalReading, togglePlaying } from "./actions";
 import { stopAfterStep } from "./playheadStops";
-import { type Viewer, boxOf, positionAt, selectionAtPlayhead } from "./viewer";
+import { selectionFor } from "./selectionAcrossViews";
+import { type Viewer, boxOf, heardOf, positionAt, selectionAtPlayhead } from "./viewer";
 
 /** Does what a key asks for, unless the key belongs to the control that has the focus. */
 export function onKey(viewer: Viewer, event: KeyboardEvent): void {
@@ -77,7 +78,9 @@ function edgePosition({ piece }: Viewer, edge: "start" | "end"): number {
 function step(viewer: Viewer, unit: StepUnit, direction: 1 | -1): void {
   const stop = stopAfterStep(viewer.piece, viewer.state.position, unit, direction);
   travelTo(viewer, stop.position);
-  if (viewer.state.selection && stop.selection) viewer.select(stop.selection);
+  const { analysis } = viewer.piece;
+  const shown = stop.selection && selectionFor(analysis, heardOf(viewer), stop.selection);
+  if (viewer.state.selection && shown && boxOf(viewer.state.lanes, shown)) viewer.select(shown);
 }
 
 /** Moves the playhead by hand, which ends playing. */

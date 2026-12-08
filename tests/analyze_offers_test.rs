@@ -119,3 +119,10 @@ fn the_best_offered_key_falls_short_of_the_beam_by_nothing() {
     let first_shortfalls = analyzed.output.segments.iter().filter_map(|s| s.offered.keys.first());
     assert!(first_shortfalls.map(|k| k.holder.shortfall).all(|shortfall| shortfall == 0.0));
 }
+
+#[test]
+fn a_chord_offer_names_its_roman_numeral_exactly_when_it_is_a_figure_heard_at_the_beat() {
+    let analyzed = analyze_cadence();
+    let chords = analyzed.output.segments.iter().flat_map(|span| &span.offered.chords);
+    assert!(chords.into_iter().all(|chord| chord.heard_as.is_some() == chord.heard_at_beat));
+}

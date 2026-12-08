@@ -80,6 +80,7 @@ export function placeBox(element: HTMLElement, box: LaneBox, axis: TimeAxis, roo
   const tab = tabs.get(element);
   if (tab) tab.style.left = `${(left + width - TAB_INSET).toFixed(1)}px`;
   element.dataset.end = String(box.end);
+  element.dataset.label = box.label;
   const mark = element.querySelector<HTMLElement>(":scope > .box-mark");
   if (mark && box.mark !== undefined)
     mark.style.left = `${(xAtTime(axis, box.mark) - left).toFixed(1)}px`;

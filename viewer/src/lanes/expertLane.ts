@@ -8,25 +8,35 @@ import { type Lane, type LaneBox, mergeAdjacent } from "./lane";
 
 /**
  * Builds one lane per analyst: the expert's cadences, keys with the tonicizations inside them
- * and Roman numerals, and under them a mark wherever the final reading differs.
- * The lanes are a fixed reference: they do not follow the playhead.
+ * and Roman numerals. The expert's labels are a fixed reference: they do not follow the playhead.
+ * Beside the final reading, a mark under them shows wherever the final reading differs.
+ * Beside what the listener holds at the playhead they stand alone (`compares` false),
+ * since the marks would tell what the final reading makes of music not yet heard.
  */
-export function expertLanes(expert: ExpertDocument, document: AnalysisDocument): Lane[] {
+export function expertLanes(
+  expert: ExpertDocument,
+  document: AnalysisDocument,
+  compares = true,
+): Lane[] {
   return expert.analysts.map((analyst, index) => {
-    const cadences = index === 0 ? expertCadenceBoxes(expert) : [];
+    const cadences = index === 0 ? expertCadenceBoxes(expert, compares) : [];
     const source = sourceWords(analyst);
     const turns = analyst.tonicizations ?? [];
     const rowsAbove = cadences.length > 0 ? 1 : 0;
     return {
       id: "expert",
       name: "Expert",
-      note: `${analystWords(analyst.name)} · ≠ where harmo's final reading differs`,
+      note: compares
+        ? `${analystWords(analyst.name)} · ≠ where harmo's final reading differs`
+        : analystWords(analyst.name),
       rows: [
         ...(cadences.length > 0 ? [cadences] : []),
         mergeAdjacent(analyst.labels.map((label) => keyBand(label, turns, source))),
         ...(turns.length > 0 ? [turns.map((turn) => nestedBox(turn, source))] : []),
         analyst.labels.map((label) => numeralBox(label, source)),
-        analyst.differences.map((difference) => differenceBox(difference, analyst, document)),
+        compares
+          ? analyst.differences.map((difference) => differenceBox(difference, analyst, document))
+          : [],
       ],
       nestedRow: turns.length > 0 ? rowsAbove + 1 : undefined,
     };

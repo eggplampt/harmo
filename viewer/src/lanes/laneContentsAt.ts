@@ -17,7 +17,7 @@ export function laneContentsAt(document: AnalysisDocument, heard: Heard): Lane[]
     phraseLane(document, heard),
     cadenceLane(document, heard),
     keyLane(document, heard),
-    chordLane(document, stacks),
+    chordLane(stacks),
     numeralLane(stacks),
   ];
 }

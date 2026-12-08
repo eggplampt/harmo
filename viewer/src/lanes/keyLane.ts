@@ -1,39 +1,32 @@
-import type { AnalysisDocument, HeldSegment, Segment } from "../analysisDocument";
-import { segmentAt } from "../listening/listening";
-import { type Heard, heardUntil } from "./heard";
+import type { AnalysisDocument, HeldSegment, KeyStatus, Segment } from "../analysisDocument";
+import { offeredBy } from "../listening/listening";
+import {
+  committedKeyHint,
+  keyOpenHint,
+  leadingKeyHint,
+  rivalKeyLabel,
+} from "../wording/committedKeyWords";
 import { keyWords } from "../wording/keyWords";
+import type { Heard } from "./heard";
+import { type HeldKeys, type KeyBand, heldKeysAt } from "./heldKeys";
 import { type Lane, type LaneBox, mergeAdjacent } from "./lane";
 import { type NestedKey, homeKeyOf, nestedKeyBoxes, nestedKeysAt } from "./nestedKeys";
 import { pivotBoxes } from "./pivotBoxes";
 
-/** The length in quarter notes from which a stretch has room for a key name in words. */
-const ROOM_FOR_WORDS = 2;
-
 /**
  * Builds the key lane: a band per stretch in one key, inside the bands the tonicizations,
  * which turn toward another key without leaving the key around them, in a third row the rival key
- * wherever the key is open, and in a fourth row the pivot chords of the key changes.
- * For the listener at a moment, the bands and the tonicizations follow the segments held then,
- * and the rival keys are those of the spans whose readings had been offered by then.
+ * wherever another key is close, and in a fourth row the pivot chords of the key changes.
+ * For the final reading the bands are its keys.
+ * For the listener at a moment the bands are the committed key, which changes only when another key
+ * leads it clearly, and the rival is the key that leads at the time or the one that keeps the key open.
  */
 export function keyLane(document: AnalysisDocument, heard: Heard): Lane {
-  const segments = heard ? (heard.listening.held[heard.slice] ?? []) : document.segments;
-  const wasOffered = (span: Segment) =>
-    !heard || (span.offered.beam_slice <= heard.slice && span.start < heardUntil(heard));
-  const keyAt = (span: Segment) => segmentAt(segments, span.start)?.reading.key ?? span.reading.key;
-  const rivals = document.segments.flatMap((span, index) =>
-    wasOffered(span) ? rivalBand(span, index, keyAt(span)) : [],
-  );
-  const nested = nestedKeysAt(document, heard);
+  const rows = heard ? heldRows(document, heard) : finalRows(document);
   return {
     id: "key",
     name: "Key",
-    rows: [
-      mergeAdjacent(segments.map((segment) => keyBand(segment, nested))),
-      nestedKeyBoxes(nested),
-      mergeAdjacent(rivals),
-      pivotBoxes(document, heard, nested),
-    ],
+    rows,
     nestedRow: hasTonicizations(document) ? NESTED_ROW : undefined,
   };
 }
@@ -47,9 +40,89 @@ function hasTonicizations(document: AnalysisDocument): boolean {
   return top.length + held.length > 0;
 }
 
-/** Returns the key that competes with the key shown for a span where the span's key is open. */
-export function rivalKey(segment: Segment, shownKey: string): string | undefined {
-  const status = segment.key_status;
+function finalRows(document: AnalysisDocument): LaneBox[][] {
+  const nested = nestedKeysAt(document, undefined);
+  const rivals = document.segments.flatMap((span, index) =>
+    openKeyBox(span, span.key_status, span.reading.key, {
+      kind: "reading",
+      span: index,
+      offer: null,
+    }),
+  );
+  return [
+    mergeAdjacent(document.segments.map((segment) => keyBand(segment, nested))),
+    nestedKeyBoxes(nested),
+    mergeAdjacent(rivals),
+    pivotBoxes(document, undefined, nested),
+  ];
+}
+
+function heldRows(document: AnalysisDocument, heard: NonNullable<Heard>): LaneBox[][] {
+  const held = heard.listening.held[heard.slice] ?? [];
+  const keys = heldKeysAt(document, heard);
+  const bands =
+    keys.bands.length > 0
+      ? keys.bands.map(committedBand)
+      : mergeAdjacent(held.map((segment) => keyBand(segment, [])));
+  return [
+    bands,
+    nestedKeyBoxes(keys.nested),
+    mergeAdjacent(
+      [...leadingKeyBoxes(keys.bands), ...openKeyBoxes(heard, held, keys)].sort(
+        (a, b) => a.start - b.start,
+      ),
+    ),
+    pivotBoxes(document, heard, keys.nested),
+  ];
+}
+
+/** Builds the band of a committed key. */
+function committedBand(band: KeyBand): LaneBox {
+  return {
+    start: band.start,
+    end: band.end,
+    label: keyWords(band.key),
+    hint: committedKeyHint(band.key),
+    uncertain: false,
+    texture: "plain",
+    selection: { kind: "heldKey", slice: band.stretches[0]!.slice },
+  };
+}
+
+/** Builds a box wherever another key led at the time without leading clearly, so that the listener kept the band's key. */
+function leadingKeyBoxes(bands: KeyBand[]): LaneBox[] {
+  return bands.flatMap((band) =>
+    band.stretches
+      .filter((stretch) => stretch.leading !== stretch.key)
+      .map((stretch) => ({
+        start: stretch.start,
+        end: stretch.end,
+        label: rivalKeyLabel(stretch.leading, stretch.end - stretch.start),
+        hint: leadingKeyHint(stretch.key, stretch.leading),
+        uncertain: false,
+        texture: "hatched" as const,
+        selection: { kind: "heldKey", slice: band.stretches[0]!.slice } as const,
+      })),
+  );
+}
+
+/** Builds a box under each held chord whose key was open when it was offered, where no leading key is shown. */
+function openKeyBoxes(heard: NonNullable<Heard>, held: HeldSegment[], keys: HeldKeys): LaneBox[] {
+  const stretchAt = (time: number) =>
+    keys.bands
+      .flatMap((band) => band.stretches)
+      .find((stretch) => stretch.start <= time && time < stretch.end);
+  return held.flatMap((segment) => {
+    const stretch = stretchAt(segment.start);
+    if (stretch && stretch.leading !== stretch.key) return [];
+    const status = offeredBy(heard.listening, heard.slice, segment.start)?.keyStatus ?? null;
+    const shown = stretch?.key ?? segment.reading.key;
+    return openKeyBox(segment, status, shown, { kind: "held", start: segment.start, offer: null });
+  });
+}
+
+/** Returns the key that competes with the key shown for a chord where the chord's key is open. */
+export function rivalKey(status: KeyStatus | null, shownKey: string): string | undefined {
   if (!status?.open || !status.rival) return undefined;
   return [status.leading_key, status.rival.key].find((key) => key !== shownKey);
 }
@@ -67,20 +140,25 @@ function keyBand(segment: HeldSegment, nested: NestedKey[]): LaneBox {
   };
 }
 
-function rivalBand(segment: Segment, span: number, shownKey: string): LaneBox[] {
-  const rival = rivalKey(segment, shownKey);
+/**
+ * Builds the box of the rival key under a chord whose key is open. For the final reading it carries
+ * the mark of a label that is open to interpretation; the listener's view shows the rival without one.
+ */
+function openKeyBox(
+  segment: HeldSegment | Segment,
+  status: KeyStatus | null,
+  shownKey: string,
+  selection: NonNullable<LaneBox["selection"]>,
+): LaneBox[] {
+  const rival = rivalKey(status, shownKey);
   if (!rival) return [];
-  const isBrief = segment.end - segment.start < ROOM_FOR_WORDS;
-  const label = isBrief ? `or ${rival}` : `or ${keyWords(rival)}`;
-  const hint = `The key is open here: ${keyWords(shownKey)} or ${keyWords(rival)}`;
-  const selection = { kind: "reading", span, offer: null } as const;
   return [
     {
       start: segment.start,
       end: segment.end,
-      label,
-      hint,
-      uncertain: true,
+      label: rivalKeyLabel(rival, segment.end - segment.start),
+      hint: keyOpenHint(shownKey, rival),
+      uncertain: selection.kind === "reading",
       texture: "hatched",
       selection,
     },

@@ -1,13 +1,10 @@
 import type { Segment, Tonicization, TonicizationReading } from "../analysisDocument";
 import { el } from "../dom/element";
-import { finalWords } from "../lanes/revisedHint";
-import { keyChangeHeldBetween } from "../listening/heldKeyChanges";
 import { readingInKey } from "../wording/readingWords";
 import {
   MODULATION_DIFFERENCE,
   TONICIZATION_MEANING,
   turnHeardSentence,
-  turnHeldSentence,
   turnMemberSentence,
   turnStatusSentence,
   turnTitle,
@@ -67,35 +64,6 @@ function chordRows(context: InspectorContext, turn: Tonicization): HTMLElement[]
 
 function placeOf(context: InspectorContext, span: Segment): string {
   return context.place({ time: span.start, measure: span.measure });
-}
-
-/** Builds the inspector for a tonicization the listener heard for a while and the final reading does not keep. */
-export function heldTonicizationInspector(context: InspectorContext, index: number): Node[] {
-  const { listening } = context;
-  const turn = context.document.tonicizations?.held[index];
-  if (!listening || !turn) return [];
-  const [first, last] = keyChangeHeldBetween(turn);
-  const placeAfter = (slice: number) => {
-    const found = listening.slices[slice]!;
-    return context.place({ time: found.start, measure: found.measure });
-  };
-  const until = listening.slices[last + 1] ? placeAfter(last + 1) : undefined;
-  const final = context.document.segments.filter(
-    (span) => span.start <= turn.last && span.end > turn.start,
-  );
-  return [
-    el("h2", "", turnTitle(turn)),
-    el("p", "insp-place", `From ${startOf(context, turn)}`),
-    el("p", "insp-status", turnHeldSentence(placeAfter(first), until)),
-    section("What replaced it", [
-      el(
-        "p",
-        "",
-        `Later music changed the hearing of the keys here. The final reading has ${finalWords(final)}.`,
-      ),
-    ]),
-    meaningSection(),
-  ];
 }
 
 /** Builds the note on a span of the final reading that belongs to a tonicization. */

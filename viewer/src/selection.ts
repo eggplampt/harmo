@@ -1,33 +1,66 @@
-/** What the reader has selected: a span's reading, a cadence, a phrase ending, a pivot chord, or a tonicization. */
-export type Selection =
+/**
+ * What the reader has selected. A selection belongs to one point of view:
+ * the final reading of the whole piece, or what the listener holds at the playhead.
+ */
+export type Selection = FinalSelection | HeldSelection;
+
+/** A label of the final reading. */
+export type FinalSelection =
   | { kind: "reading"; span: number; offer: number | null }
+  /** The figure heard at the beat among the chords offered for a span of the final reading. */
+  | { kind: "beat"; span: number; chord: number }
   | { kind: "cadence"; cadence: number }
   | { kind: "phrase"; phrase: number }
   /** The pivot chord of a key change of the final reading. */
   | { kind: "pivot"; change: number }
-  /** A pivot chord of `key_changes.held` that the final reading does not keep. */
-  | { kind: "heldPivot"; change: number }
   /** A tonicization of the final reading: a stretch that turns toward another key within the key around it. */
-  | { kind: "tonicization"; tonicization: number }
-  /** A tonicization of `tonicizations.held` that the final reading does not keep. */
+  | { kind: "tonicization"; tonicization: number };
+
+/** A label of what the listener holds at the playhead. It names nothing of the final reading. */
+export type HeldSelection =
+  /** The chord that the reading held begins at a time, or a reading offered there. */
+  | { kind: "held"; start: number; offer: number | null }
+  /** The figure heard at the beat among the chords offered where a held chord begins. */
+  | { kind: "heldBeat"; start: number; chord: number }
+  /** The committed key over the stretch that begins at a slice. */
+  | { kind: "heldKey"; slice: number }
+  /** A pivot chord of `key_changes.held`. */
+  | { kind: "heldPivot"; change: number }
+  /** A tonicization of `tonicizations.held`. */
   | { kind: "heldTonicization"; tonicization: number }
-  /** A segment that the listener held after a slice and the final reading does not keep. */
-  | { kind: "held"; moment: number; index: number }
-  /** A cadence of `cadences.held` that the final reading does not keep. */
+  /** A cadence of `cadences.held`. */
   | { kind: "heldCadence"; cadence: number }
-  /** A phrase ending of `phrases.held` that the final reading does not keep. */
+  /** A phrase ending of `phrases.held`. */
   | { kind: "heldPhrase"; phrase: number };
+
+const HELD_KINDS = [
+  "held",
+  "heldBeat",
+  "heldKey",
+  "heldPivot",
+  "heldTonicization",
+  "heldCadence",
+  "heldPhrase",
+];
+
+/** Reports whether a selection is a label of what the listener holds at the playhead. */
+export function isHeldSelection(selection: Selection): selection is HeldSelection {
+  return HELD_KINDS.includes(selection.kind);
+}
 
 /** Writes a selection as a short key, for comparing selections and marking elements. */
 export function selectionKey(selection: Selection): string {
   if (selection.kind === "reading") return `reading-${selection.span}-${selection.offer ?? "top"}`;
+  if (selection.kind === "beat") return `beat-${selection.span}-${selection.chord}`;
   if (selection.kind === "cadence") return `cadence-${selection.cadence}`;
   if (selection.kind === "phrase") return `phrase-${selection.phrase}`;
   if (selection.kind === "pivot") return `pivot-${selection.change}`;
-  if (selection.kind === "heldPivot") return `held-pivot-${selection.change}`;
   if (selection.kind === "tonicization") return `tonicization-${selection.tonicization}`;
+  if (selection.kind === "held") return `held-${selection.start}-${selection.offer ?? "top"}`;
+  if (selection.kind === "heldBeat") return `held-beat-${selection.start}-${selection.chord}`;
+  if (selection.kind === "heldKey") return `held-key-${selection.slice}`;
+  if (selection.kind === "heldPivot") return `held-pivot-${selection.change}`;
   if (selection.kind === "heldTonicization") return `held-tonicization-${selection.tonicization}`;
-  if (selection.kind === "held") return `held-${selection.moment}-${selection.index}`;
   if (selection.kind === "heldPhrase") return `held-phrase-${selection.phrase}`;
   return `held-cadence-${selection.cadence}`;
 }
