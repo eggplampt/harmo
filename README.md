@@ -33,6 +33,7 @@ cargo build --release
 
 ./target/release/harmo analyze score.mxl          # readings, with "?" marking spans open to interpretation
 ./target/release/harmo analyze score.mxl --json   # full document: offered readings, traces, rank histories
+./target/release/harmo view score.mxl --out page.html   # a page showing the score with its analysis, for a browser
 ./target/release/harmo bench --set tune --label my-change   # score the engine against expert analyses
 ./target/release/harmo rules                      # the rule catalog, with parameters and citations
 ```
@@ -41,7 +42,7 @@ cargo build --release
 
 - [docs/engine.md](docs/engine.md): how rules plug into the engine, what the engine represents, how rules are written, and where the code lives.
 - [docs/search.md](docs/search.md): the search step by step, the readings it reports, and its settings with where each value came from.
-- [docs/commands.md](docs/commands.md): every command, the `analyze --json` document, and what `bench` and `diagnose` print.
+- [docs/commands.md](docs/commands.md): every command, the `analyze --json` document, the page `view` writes, and what `bench` and `diagnose` print.
 - [docs/measures.md](docs/measures.md): the collections of analysed pieces the engine is tested on, and every measure of how well it does.
   - A few expert analyses are corrected where their labels contradict the score; see [Ground truth](docs/measures.md#ground-truth).
 - [docs/workflow.md](docs/workflow.md): how the engine is improved.
@@ -52,9 +53,11 @@ Design records explain past decisions and the measurements behind them:
 - [tonicization.md](docs/design/tonicization.md): whether a passage briefly leans toward another key (tonicization) or really changes key (modulation), an ambiguity the engine reports rather than resolves.
 - [cadence-layer.md](docs/design/cadence-layer.md): a layer for cadences (the chord progressions that close a phrase) that was designed and not built.
 - [missed-chords.md](docs/design/missed-chords.md): why the engine misses brief chords that analysts hear, and what was tested about it.
+- [defensible-readings.md](docs/design/defensible-readings.md): how to tell a reading that a competent teacher would accept from an error where the engine differs from the expert, what the second analyses and a blind review show, and what was tested about the two-expert target.
 
 ## Development
 
 - `cargo test` runs the unit tests and an end-to-end test on `tests/fixtures/cadence.musicxml`.
 - To check formatting, lints and tests on every commit, run `git config core.hooksPath .githooks`.
 - CI (`.github/workflows/ci.yml`) runs the same checks, plus ruff on `tools/`.
+- The page that `harmo view` writes is built from `viewer/` (TypeScript). `npm run check` there runs its lint, type check and unit tests and rebuilds the bundle in `viewer/dist/`, which is committed; see [docs/commands.md](docs/commands.md#view).

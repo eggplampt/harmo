@@ -78,12 +78,15 @@ fn beside_augmentednet(sets: &[SetRecord]) -> String {
 
 fn two_experts(agreement: &SetRecord) -> Option<String> {
     let summary = agreement.agreement.as_ref()?;
+    let gap = summary.gap_to_analysts().map_or(String::new(), |g| {
+        format!(", {} points below the experts' agreement with each other", percent(g[FULL]))
+    });
     Some(format!(
-        "- **Against two experts:** experts do not always agree with each other, which sets a practical ceiling on these figures. On the {} pieces that two experts have analysed, the two give the same label for {}% of the music. If each expert matched an ideal analysis at a rate *p*, two experts would agree at about *p*², so a third expert would match their shared reading about {}% of the time. Where the two agree, the engine's main reading matches their shared reading {}% of the time. Scored against one of the two, as in the other tables, it is right for {}% of the music in these pieces.",
+        "- **Against two experts:** experts do not always agree with each other. On the {} pieces that two experts have analysed, the two give the same label for {}% of the music. Where they agree, the engine's main reading gives their common reading {}% of the time. If each expert gave the reading most experts give at a rate *p*, two experts would agree at about *p*², so another expert would give it about {}% of the time; that is an expert's rate, not a ceiling. Scored against one of the two, as in the other tables, the engine is right for {}% of the music in these pieces{gap}.",
         agreement.pieces,
         percent(summary.analyst_agreement[FULL]),
-        percent(summary.target_consensus_rate[FULL]),
         percent(summary.consensus_rate[FULL]),
+        percent(summary.target_consensus_rate[FULL]),
         rate(agreement, FULL),
     ))
 }

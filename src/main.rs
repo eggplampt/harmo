@@ -1,4 +1,4 @@
-//! Command-line entry point: `harmo analyze | bench | diagnose | results | sweep | inspect | labelfit | rules`.
+//! Command-line entry point: `harmo analyze | view | bench | diagnose | results | sweep | inspect | labelfit | rules`.
 
 use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
 use harmo::bench::manifest::Manifest;
@@ -8,7 +8,8 @@ use harmo::bench::report_surface::print_surface;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
 use harmo::bench::{
-    bootstrap, bootstrap_coverage, bootstrap_stability, bootstrap_surface, cadence_summary, phrase_summary,
+    bootstrap, bootstrap_coverage, bootstrap_peer, bootstrap_stability, bootstrap_surface, cadence_summary,
+    phrase_summary,
 };
 use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
@@ -27,6 +28,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
+  harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT]
   harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences]
   harmo diagnose [--set NAME]... [--json] [--limit N]
   harmo results [--out FILE] [--limit N] [--uncorrected-data DIR]
@@ -37,6 +39,8 @@ const USAGE: &str = "usage:
   harmo probe-practice [--set NAME]...
   harmo probe-splice [--set NAME]... [--json]
   harmo probe-dominant [--set NAME]...
+  harmo review [--set NAME]... --out DIR [--seed N] [--items N]
+  harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
@@ -75,11 +79,13 @@ fn main() {
     }
     let result = match args.command() {
         Some("analyze") => harmo::cli_analyze::run(&args),
+        Some("view") => harmo::cli_view::run(&args),
         Some("bench") => bench(&args),
         Some("diagnose") => diagnose(&args),
         Some("probe-bass") => probe_bass(&args),
         Some("probe-evidence") => probe_evidence(&args),
         Some("probe-practice") => probe_practice(&args),
+        Some("review") => review(&args),
         Some("probe-oracle") => probe_oracle(&args),
         Some("probe-syntax") => probe_syntax(&args),
         Some("probe-succession") => probe_succession(&args),
@@ -132,6 +138,7 @@ fn bench(args: &Args) -> Result<(), String> {
         bootstrap_coverage::print_layer_coverage_intervals(&sets_summary, &results, previous);
         bootstrap_surface::print_surface_intervals(&sets_summary, &results, previous);
         bootstrap_stability::print_stability_intervals(&sets_summary, &results, previous);
+        bootstrap_peer::print_peer_intervals(&sets_summary, &results, previous);
     }
     let slices: usize = results.iter().map(|r| r.slices).sum();
     println!("\nanalyzed {} pieces ({slices} slices) in {seconds:.2}s", results.len());
@@ -217,6 +224,15 @@ fn probe_evidence(args: &Args) -> Result<(), String> {
         println!("{}", serde_json::to_string(&region).map_err(|e| e.to_string())?);
     }
     Ok(())
+}
+
+fn review(args: &Args) -> Result<(), String> {
+    if args.has("score") {
+        return harmo::cli_review::score(args);
+    }
+    let sets = expand_sets(&args.values("set"), &["agreement-tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    harmo::cli_review::write(args, &load(args, &sets)?, &rules, &eval_config(args)?)
 }
 
 fn probe_practice(args: &Args) -> Result<(), String> {

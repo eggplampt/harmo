@@ -5,6 +5,7 @@
 use super::analysis::Status;
 use super::cadence_alternatives::{CadenceReading, Ranked};
 use super::cadence_offers::rank_cadence;
+use super::cadences_held::{HeldCadenceOutput, held_cadences};
 use crate::bench::runner::EvalConfig;
 use crate::cadence::Cadence;
 use crate::cadence::judgment::{Judgment, Role};
@@ -25,6 +26,8 @@ pub struct CadencesOutput {
     pub only_held_at_moment: Vec<CadencePlaceOutput>,
     /// Cadences of the top reading that the readings held at the moment did not hear: revised in.
     pub only_in_top: Vec<CadencePlaceOutput>,
+    /// Every cadence that the reading held after some slice has, with the moments at which it is held.
+    pub held: Vec<HeldCadenceOutput>,
 }
 
 #[derive(Serialize)]
@@ -86,6 +89,7 @@ pub fn cadences_output(context: &CadenceContext) -> CadencesOutput {
         top: judgments.iter().zip(traces).map(|(j, trace)| cadence_output(context, j, trace)).collect(),
         only_held_at_moment: missing_from(&now, &top),
         only_in_top: missing_from(&top, &now),
+        held: held_cadences(context),
     }
 }
 
@@ -119,7 +123,7 @@ fn chord_output(segment: &KeySegment, role: Role, context: &CadenceContext) -> C
     }
 }
 
-fn place(context: &CadenceContext, cadence: &Cadence) -> CadencePlaceOutput {
+pub(super) fn place(context: &CadenceContext, cadence: &Cadence) -> CadencePlaceOutput {
     let time = context.slices[cadence.slice].start;
     let measures = &context.score.measures;
     CadencePlaceOutput {

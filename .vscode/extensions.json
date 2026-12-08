@@ -1,1 +1,1 @@
-{ "recommendations": ["rust-lang.rust-analyzer", "charliermarsh.ruff"] }
+{ "recommendations": ["rust-lang.rust-analyzer", "charliermarsh.ruff", "esbenp.prettier-vscode", "dbaeumer.vscode-eslint"] }

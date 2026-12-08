@@ -8,21 +8,17 @@ use crate::cli_args::Args;
 use crate::cli_overrides::load_overrides;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Config, analyze};
-use crate::output::analysis::{SegmentOutput, Status, build_output};
+use crate::output::analysis::{AnalysisOutput, SegmentOutput, Status, build_output};
 use crate::rules::default_rules;
 use crate::rules::sources::SOURCES;
+use crate::score::model::Score;
 use crate::score::musicxml::read_score;
 use crate::score::slicing::slice_score;
 use std::path::Path;
 
 pub fn run(args: &Args) -> Result<(), String> {
     let path = args.positional(0).ok_or("analyze needs a score path")?;
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let score = read_score(Path::new(path))?;
-    let slices = slice_score(&score);
-    let config = offer_config(args)?;
-    let analysis = analyze(&slices, &rules, &config.engine);
-    let output = build_output(&score, &slices, &analysis, &rules, &config);
+    let output = analyze_score(args, &read_score(Path::new(path))?)?;
     if args.has("json") {
         println!("{}", serde_json::to_string_pretty(&output).map_err(|e| e.to_string())?);
         return Ok(());
@@ -44,6 +40,15 @@ pub fn run(args: &Args) -> Result<(), String> {
         println!("{line}");
     }
     Ok(())
+}
+
+/// Analyzes a score with the offer settings given on the command line and returns the analysis document.
+pub fn analyze_score(args: &Args, score: &Score) -> Result<AnalysisOutput, String> {
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let slices = slice_score(score);
+    let config = offer_config(args)?;
+    let analysis = analyze(&slices, &rules, &config.engine);
+    Ok(build_output(score, &slices, &analysis, &rules, &config))
 }
 
 /// Returns the default settings with the offer settings given on the command line,

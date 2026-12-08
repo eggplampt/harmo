@@ -25,7 +25,8 @@ fn rows(summary: &AgreementSummary) -> Vec<Vec<String>> {
     let now = summary.now_consensus_rate.as_deref().unwrap_or_default();
     vec![
         labelled("Analysts agree", columns(&summary.analyst_agreement)),
-        labelled("Top reading matches them (target)", COLUMNS.map(target)),
+        labelled("Top reading gives their common reading (target)", COLUMNS.map(target)),
+        labelled("Gap to the analysts' agreement", columns(&summary.gap_to_analysts().unwrap_or_default())),
         labelled("Reading held at the moment matches them", columns(now)),
         labelled("Both offered where they differ", both_offered(summary)),
         labelled("Readings offered per frame", offered_per_frame(summary)),

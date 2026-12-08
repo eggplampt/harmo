@@ -10,6 +10,7 @@ use crate::bench::key_status_counts::{FrameTally, KeyStatusCounts};
 use crate::bench::layer_coverage::LayerSummary;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::offer_delay::DelaySummary;
+use crate::bench::peer_agreement::{DepartureRates, PeerRates, PeerSummary};
 use crate::bench::practice_explained::PracticeSummary;
 use crate::bench::quantiles::quantiles;
 use crate::bench::report::SetRecord;
@@ -123,6 +124,7 @@ fn agreement() -> AgreementSummary {
         now_consensus_rate: Some(vec![0.8; 8]),
         disagreement_coverage: rates.clone(),
         disagreement_top_matches_either: rates,
+        engine_agreement: Some(vec![0.75; 8]),
         mean_offered: 3.0,
         layers: Some(LayerSummary { coverage: vec![0.5, 0.25, 0.125], mean_offered: vec![2.0, 3.0, 4.0] }),
         practice: Some(PracticeSummary {
@@ -130,7 +132,23 @@ fn agreement() -> AgreementSummary {
             disagreements: 20,
             explained: [("bass".to_string(), 2), ("detail".to_string(), 5)].into_iter().collect(),
         }),
+        peer: Some(peer()),
     }
+}
+
+/// The analysts agree on 90% of frames and the engine with each on 80% and 70%;
+/// it departs by a root a third away four times as often as they do.
+fn peer() -> PeerSummary {
+    let rates =
+        PeerRates { analysts: 0.9, engine_first: 0.8, engine_second: 0.7, engine_either: 0.85, all: 0.6 };
+    let thirds = DepartureRates {
+        kind: "root: a third away".into(),
+        engine: 0.2,
+        analysts: 0.05,
+        engine_shared: 0.02,
+        ratio_interval: Some([Some(3.0), Some(5.0)]),
+    };
+    PeerSummary { frames: 100, rates: vec![rates, rates], departures: vec![thirds] }
 }
 
 fn inversion_errors() -> KindTally {
@@ -307,6 +325,30 @@ fn gives_the_share_of_the_analysts_disagreement_each_reported_equivalence_explai
 }
 
 #[test]
+fn sets_the_engines_agreement_with_each_analyst_beside_the_analysts_own() {
+    assert!(document().contains("| `agreement` | 100 | 90.0 | 80.0 | 70.0 | 15.0 | 85.0 |"));
+}
+
+#[test]
+fn gives_each_kind_of_departure_with_its_ratio_its_interval_and_shared_share() {
+    assert!(document().contains("| root: a third away | 20.00 | 5.00 | 4.0 | 3.0 to 5.0 | 10.0 |"));
+}
+
+#[test]
+fn gives_the_gap_to_the_analysts_agreement_beside_the_target() {
+    assert!(document().contains(
+        "| Gap: the experts' agreement with each other less the engine's with one of them | 15.0 |"
+    ));
+}
+
+#[test]
+fn states_the_departures_beyond_the_analysts_rates() {
+    assert!(
+        document().contains("5.0 points of the engine's 20.0 are within the experts' own rates and 15.0")
+    );
+}
+
+#[test]
 fn heads_the_agreement_table_with_the_equivalents_column() {
     assert!(document().contains("| inversion | root | full | chord | full eq |"));
 }
@@ -446,7 +488,7 @@ fn collapses_the_figures_of_agreement_tune() {
 
 #[test]
 fn gives_the_target_beside_the_top_reading_in_the_compact_agreement_table() {
-    let row = "| Top reading matches them (target) | 90.0 (90.0) | 90.0 (90.0) |";
+    let row = "| Top reading gives their common reading (target) | 90.0 (90.0) | 90.0 (90.0) |";
     assert!(section(COMPACT_TABLES).contains(row));
 }
 

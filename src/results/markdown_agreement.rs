@@ -3,6 +3,7 @@
 
 use super::markdown_agreement_compact::render_compact;
 use super::markdown_blocks::{details, named, subsection};
+use super::markdown_peer::render_peer;
 use super::markdown_table::{percent, table};
 use super::set_names::row_name;
 use crate::bench::layer_coverage::LAYERS;
@@ -16,7 +17,7 @@ const COLLAPSED_SET: &str = "agreement-tune";
 const INTRODUCTION: &str = "## Agreement with two experts
 
 Experts do not always agree, so a single expert's analysis is not the only right answer. Some pieces have been analysed by two experts, and on those the engine is scored in two ways:
-- **Where the experts agree,** by how often its top reading matches them. The target comes from how often the experts agree with each other. If each expert matched an ideal analysis at a rate *p*, two experts would agree at about *p*², and a third expert would match their shared label at about *p*. The target is therefore the square root of the experts' rate of agreement: how often a third expert would be expected to match them.
+- **Where the experts agree,** by how often its top reading gives their common reading. The target is how often another expert would be expected to give it. If each expert gave the reading that most experts give at a rate *p*, independently of the others, two experts would agree at about *p*², so the target is the square root of the experts' rate of agreement. It is an expert's rate and not a ceiling: the engine can exceed it, and if some music is harder than the rest, an expert would give the common reading a little more often than the target says. Beside it is the **gap**: the experts' agreement with each other less the engine's mean agreement with one of them, over every frame both label. It makes no assumption about a reading that most experts give, and at zero the engine would differ from an expert no more often than another expert does.
 - **Where the experts disagree,** by how often both of their readings are among those the engine offers, since either may be right. Higher is better, though offering more readings makes it easier, so the number offered is given beside it.
 
 [Expert agreement](docs/measures.md#expert-agreement) in docs/measures.md defines these measures.
@@ -48,6 +49,7 @@ pub fn render_agreement(sets: &[SetRecord]) -> String {
     let compact: Vec<String> = rest.filter_map(render_compact).collect();
     let compact_body = format!("{COMPACT_INTRODUCTION}\n{}", compact.join("\n"));
     sections.push(details("The same figures for the other sets with two analyses", &compact_body));
+    sections.push(render_peer(sets));
     sections.join("\n")
 }
 
@@ -105,11 +107,13 @@ fn layer_table(summary: &AgreementSummary) -> Option<String> {
 
 fn agreement_table(summary: &AgreementSummary) -> String {
     let now = summary.now_consensus_rate.as_deref().unwrap_or_default();
-    let rows: [(&str, &[f64]); 6] = [
+    let gap = summary.gap_to_analysts().unwrap_or_default();
+    let rows: [(&str, &[f64]); 7] = [
         ("The two analysts give the same label", &summary.analyst_agreement),
         ("Where they agree, the engine's top reading matches them", &summary.consensus_rate),
         ("Where they agree, the reading held at the moment matches them", now),
-        ("Target: how often a third expert would be expected to match them", &summary.target_consensus_rate),
+        ("Target: how often another expert would give their common reading", &summary.target_consensus_rate),
+        ("Gap: the experts' agreement with each other less the engine's with one of them", &gap),
         (
             "Where they disagree, the top reading matches one of them",
             &summary.disagreement_top_matches_either,

@@ -1,0 +1,52 @@
+import type { Selection } from "../selection";
+import type { Lane, LaneBox, LaneId } from "./lane";
+
+/** The kinds of place in the final reading that the playhead can jump to. */
+export type LandmarkKind = "chord" | "cadence" | "phrase" | "open";
+
+/** A place worth jumping to, with the label that selecting it there would show. */
+export interface Landmark {
+  time: number;
+  selection?: Selection;
+}
+
+/**
+ * Lists the landmarks of one kind in the lanes of the final reading, in time order:
+ * where each chord begins, where each cadence arrives, where each phrase ends,
+ * or where a stretch that is open to interpretation begins.
+ */
+export function landmarksOf(lanes: Lane[], kind: LandmarkKind): Landmark[] {
+  if (kind === "chord") return topNumerals(lanes).map((box) => ({ time: box.start }));
+  if (kind === "cadence") return inTimeOrder(keptLabels(lanes, "cadences").map(arrival));
+  if (kind === "phrase") return inTimeOrder(keptLabels(lanes, "phrases").map(arrival));
+  const openEndings = [...keptLabels(lanes, "phrases"), ...keptLabels(lanes, "cadences")]
+    .filter((box) => box.uncertain)
+    .map(arrival);
+  return inTimeOrder([...openEndings, ...openStretches(topNumerals(lanes))]);
+}
+
+function topNumerals(lanes: Lane[]): LaneBox[] {
+  return lanes.find((lane) => lane.id === "numerals")?.rows[0] ?? [];
+}
+
+/** Returns the cadences or phrase endings that the final reading keeps. */
+function keptLabels(lanes: Lane[], id: LaneId): LaneBox[] {
+  const boxes = lanes.find((lane) => lane.id === id)?.rows.flat() ?? [];
+  return boxes.filter((box) => box.selection);
+}
+
+/** Places a cadence or phrase ending at the time it arrives. */
+function arrival(box: LaneBox): Landmark {
+  return { time: box.mark ?? box.start, selection: box.selection };
+}
+
+/** Returns the first chord of every run of chords that are open to interpretation. */
+function openStretches(chords: LaneBox[]): Landmark[] {
+  return chords
+    .filter((box, index) => box.uncertain && !chords[index - 1]?.uncertain)
+    .map((box) => ({ time: box.start, selection: box.selection }));
+}
+
+function inTimeOrder(landmarks: Landmark[]): Landmark[] {
+  return [...landmarks].sort((a, b) => a.time - b.time);
+}

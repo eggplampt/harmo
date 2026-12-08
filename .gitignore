@@ -5,3 +5,4 @@ runs/
 references
 __pycache__/
 .claude/worktrees/
+node_modules/

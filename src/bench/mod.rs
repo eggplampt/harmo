@@ -2,6 +2,7 @@
 
 pub mod bootstrap;
 pub mod bootstrap_coverage;
+pub mod bootstrap_peer;
 pub mod bootstrap_stability;
 pub mod bootstrap_surface;
 pub mod cadence_labels;
@@ -36,6 +37,8 @@ pub mod oracle_boundary;
 pub mod oracle_boundary_tally;
 pub mod oracle_retrospection;
 pub mod oracle_role;
+pub mod peer_agreement;
+pub mod peer_departures;
 pub mod phrase_labels;
 pub mod phrase_match;
 pub mod phrase_summary;

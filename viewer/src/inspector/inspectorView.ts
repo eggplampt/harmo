@@ -1,0 +1,36 @@
+import { el } from "../dom/element";
+import type { Selection } from "../selection";
+import { cadenceInspector } from "./cadenceInspector";
+import { heldCadenceInspector, heldInspector } from "./heldInspector";
+import type { InspectorContext } from "./inspectorContext";
+import { phraseInspector } from "./phraseInspector";
+import { numeralInspector } from "./numeralInspector";
+
+/** Fills the inspector panel for a selection, or hides it when nothing is selected. */
+export function showInspector(
+  panel: HTMLElement,
+  context: InspectorContext,
+  selection: Selection | null,
+  onClose: () => void,
+): void {
+  panel.hidden = selection === null;
+  if (!selection) return panel.replaceChildren();
+  const close = el("button", "insp-close", "×", {
+    type: "button",
+    "aria-label": "Close the inspector",
+  });
+  close.addEventListener("click", onClose);
+  panel.replaceChildren(close, ...sectionsFor(context, selection));
+  panel.scrollTop = 0;
+}
+
+function sectionsFor(context: InspectorContext, selection: Selection): Node[] {
+  if (selection.kind === "reading")
+    return numeralInspector(context, selection.span, selection.offer);
+  if (selection.kind === "cadence") return cadenceInspector(context, selection.cadence);
+  if (selection.kind === "phrase") return phraseInspector(context, selection.phrase);
+  if (selection.kind === "held") return heldInspector(context, selection.moment, selection.index);
+  return heldCadenceInspector(context, selection.cadence);
+}
+
+export { placeRankMarkers } from "./rankSection";

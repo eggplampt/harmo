@@ -3,12 +3,14 @@
 
 use super::cadences::{CadenceContext, CadencesOutput, cadences_output};
 use super::key_status::{KeyStatusOutput, key_status_output};
+use super::moments::{MomentOutput, moments_output};
 use super::offers::{OfferContext, OfferSettings, OffersOutput, offers_output};
 use super::phrases::{PhrasesOutput, phrases_output};
 use super::rank_history::{
     HistoryContext, PrunedAlternativeOutput, RankChangeOutput, RankHistoriesByLayerOutput,
     pruned_alternatives, rank_histories_by_layer, rank_history_output,
 };
+use super::slices::{SliceOutput, slices_output};
 use crate::bench::interpretive_spans::is_interpretive;
 use crate::bench::runner::EvalConfig;
 use crate::cadence::rules::{CADENCE_RULES, CadenceRule};
@@ -35,6 +37,10 @@ pub struct AnalysisOutput {
     pub segments: Vec<SegmentOutput>,
     pub cadences: CadencesOutput,
     pub phrases: PhrasesOutput,
+    /// When each slice sounds. Slice indices elsewhere in the document are positions in this list.
+    pub slices: Vec<SliceOutput>,
+    /// The reading held after each slice, one entry per slice.
+    pub moments: Vec<MomentOutput>,
 }
 
 /// A rule of the catalog: the search's rules, then the cadence detector's and the phrase reader's.
@@ -80,7 +86,7 @@ pub struct SegmentOutput {
     pub rank_histories_by_layer: RankHistoriesByLayerOutput,
 }
 
-#[derive(Serialize, Clone, PartialEq)]
+#[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct ReadingOutput {
     pub key: String,
     pub figure: String,
@@ -123,6 +129,8 @@ pub fn build_output(
         segments,
         cadences: cadences_output(&CadenceContext { score, slices, analysis, config }),
         phrases: phrases_output(score, slices, analysis, config),
+        slices: slices_output(score, slices),
+        moments: moments_output(analysis, slices),
     }
 }
 
