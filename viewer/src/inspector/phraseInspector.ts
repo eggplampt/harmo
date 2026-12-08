@@ -1,7 +1,7 @@
 import type { PhraseAlternative } from "../analysisDocument";
 import { el } from "../dom/element";
 import { heldBetween } from "../listening/heldPhrases";
-import { phraseFavourWords } from "../wording/phraseFavourWords";
+import { phraseFavourSentence } from "../wording/phraseFavourWords";
 import { phraseStatusSentence } from "../wording/statusSentence";
 import { findingEntry } from "./cadenceInspector";
 import type { InspectorContext } from "./inspectorContext";
@@ -16,7 +16,11 @@ export function phraseInspector(context: InspectorContext, index: number): Node[
   const note = "Positive scores favour an ending here; negative ones count against it.";
   return [
     el("h2", "", "Phrase ending"),
-    el("p", "insp-place", `${context.place(ending)}, favoured by ${phraseFavourWords(ending)}`),
+    el(
+      "p",
+      "insp-place",
+      `The phrase ends at ${context.place(ending)}. ${phraseFavourSentence(ending)}`,
+    ),
     el("p", "insp-status", phraseStatusSentence(ending)),
     section("What each rule found", findings, note),
     alternativesSection(context, ending.alternatives),

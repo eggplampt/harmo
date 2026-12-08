@@ -1,7 +1,8 @@
-import type { AnalysisDocument, JointOffer } from "../analysisDocument";
+import type { JointOffer } from "../analysisDocument";
 import { el } from "../dom/element";
 import type { Selection } from "../selection";
 import { chordSymbol } from "../wording/chordSymbol";
+import { offeredNote } from "../wording/countSentences";
 import { gapWords, isSameReading, readingInKey } from "../wording/readingWords";
 import type { InspectorContext } from "./inspectorContext";
 import { section } from "./parts";
@@ -33,13 +34,8 @@ export function offeredSection(
   return section(
     "Roman-numeral readings offered here",
     [el("div", "offers", rows), unoffered],
-    offeredNote(document),
+    offeredNote(document.offer_settings.lag),
   );
-}
-
-function offeredNote(document: AnalysisDocument): string {
-  const lag = document.offer_settings.lag;
-  return `As they stood ${lag} quarter notes after the chord began, the strongest first, each with its chord and how far it stood behind.`;
 }
 
 function offerRow(

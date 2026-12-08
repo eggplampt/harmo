@@ -1,14 +1,12 @@
 import type { AnalysisDocument, Reading } from "../analysisDocument";
 import { segmentAt } from "../listening/listening";
 import { chordSymbol, chordWords } from "../wording/chordSymbol";
+import { listWords, withFullStop } from "../wording/grammar";
+import { withOpenNote, withoutOpenNote } from "../wording/openNote";
 import { readingInKey } from "../wording/readingWords";
 import { type Lane, type LaneBox, rowsOfStacks } from "./lane";
-import { OPEN_NOTE } from "./numeralStack";
 
 const LANE = { id: "chords", name: "Chords", note: "whatever the key" } as const;
-
-/** What the hover text of every chord in a block adds. */
-const OPEN_CHORD_NOTE = " (open to interpretation: these chords are close)";
 
 /** The Roman-numeral boxes of one stack that name the same chord, the best first. */
 interface ChordGroup {
@@ -74,10 +72,13 @@ function chordBox(document: AnalysisDocument, group: ChordGroup, block: LaneBox[
 function chordHint(group: ChordGroup, isOpen: boolean): string {
   const [best, ...others] = group.boxes;
   const readings = others.flatMap((box) => (box.reading ? [readingInKey(box.reading)] : []));
-  const also = readings.length > 0 ? `; also read as ${readings.join(", ")}` : "";
-  const read = best!.hint.replace(OPEN_NOTE, "");
-  const words = chordWords(best!.reading as Reading);
-  return `${group.symbol}: ${words}. Read as ${read}${also}${isOpen ? OPEN_CHORD_NOTE : ""}`;
+  const read = withoutOpenNote(best!.hint, "readings");
+  const hint = [
+    `${group.symbol}: ${chordWords(best!.reading as Reading)}.`,
+    `Read as ${withFullStop(read)}`,
+    ...(readings.length > 0 ? [`Also read as ${listWords(readings)}.`] : []),
+  ].join(" ");
+  return isOpen ? withOpenNote(hint, "chords") : hint;
 }
 
 /** Reports whether the final reading has the chord of a held box over the whole of its stretch. */

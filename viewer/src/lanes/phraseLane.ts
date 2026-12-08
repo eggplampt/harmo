@@ -6,7 +6,7 @@ import {
   finalEndingAt,
   heldBetween,
 } from "../listening/heldPhrases";
-import { phraseFavourWords } from "../wording/phraseFavourWords";
+import { phraseFavourSentence, phraseFavourWords } from "../wording/phraseFavourWords";
 import { chordEndAt } from "./chordEndAt";
 import { type Heard, heardUntil } from "./heard";
 import type { Lane, LaneBox } from "./lane";
@@ -107,13 +107,13 @@ function phraseBox(
 ): LaneBox {
   const uncertain = ending.status === "Interpretive";
   const favour = phraseFavourWords(ending);
-  const status = uncertain ? ", open to interpretation" : "";
-  const later = foundLater ? ". Not heard as an ending at the time, found later" : "";
+  const status = uncertain ? " It is open to interpretation." : "";
+  const later = foundLater ? " It was not heard as a phrase ending at the time, only later." : "";
   return {
     start,
     end,
     label: `ends: ${favour}`,
-    hint: `Phrase ending at ${placeLabel(ending)}, favoured by ${favour}${status}${later}`,
+    hint: `Phrase ending at ${placeLabel(ending)}. ${phraseFavourSentence(ending)}${status}${later}`,
     uncertain,
     texture: "plain",
     mark: ending.time,
@@ -135,7 +135,7 @@ function ghostBox(document: AnalysisDocument, place: Place | HeldPlace): LaneBox
     end: chordEndAt(document, place.time),
     label: "(end)",
     longLabel: "ending heard then, revised",
-    hint: `${placeLabel(place)}: heard as a phrase ending at the time, revised later`,
+    hint: `Phrase ending at ${placeLabel(place)}: heard as an ending at the time, revised later.`,
     uncertain: false,
     texture: "dashed",
     mark: place.time,

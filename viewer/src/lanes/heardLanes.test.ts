@@ -16,7 +16,7 @@ test("the first row shows the segments held at the moment", () => {
 
 test("a held segment that the final reading revises says what replaced it and when", () => {
   expect(at(rowsOf(51, "numerals")[0]!, 39)?.hint).toBe(
-    "V7 in C, m. 14. Revised at m. 16: the final reading here is V7/IV in G. (open to interpretation: these readings are close)",
+    "V7 in C, m. 14. Revised at m. 16: the final reading here is V7/IV in G. Open to interpretation: these readings are close.",
   );
 });
 

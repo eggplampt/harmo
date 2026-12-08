@@ -1,14 +1,12 @@
 import type { AnalysisDocument, HeldSegment, JointOffer, Segment } from "../analysisDocument";
 import type { Selection } from "../selection";
 import { detailWords } from "../wording/detailWords";
+import { withOpenNote } from "../wording/openNote";
 import { isSameReading, readingBeside, readingInKey } from "../wording/readingWords";
 import type { LaneBox } from "./lane";
 
 /** The gap up to which a reading counts as level with the best one. */
 const LEVEL_GAP = 0.1;
-
-/** What the hover text of every reading in a block adds. */
-export const OPEN_NOTE = " (open to interpretation: these readings are close)";
 
 /** The reading at the top of a stack, with what selecting it shows. */
 export interface StackTop {
@@ -62,7 +60,9 @@ export function boxesUnder(
       start: span.start,
       end: span.end,
       label: readingBeside(other.offer.reading, top.reading.key),
-      hint: `${offerHint(other.offer, behind)}${isJoined ? OPEN_NOTE : ""}`,
+      hint: isJoined
+        ? withOpenNote(offerHint(other.offer, behind), "readings")
+        : offerHint(other.offer, behind),
       uncertain: false,
       texture: other.offer.detail ? "dashed" : "plain",
       strength: behind <= LEVEL_GAP && isClose ? "level" : isClose ? "close" : "far",
@@ -89,7 +89,7 @@ export function topBox(top: StackTop, isOpen: boolean, isJoined: boolean): LaneB
     start: top.segment.start,
     end: top.segment.end,
     label: top.segment.reading.figure,
-    hint: isOpen && isJoined ? `${top.hint}${OPEN_NOTE}` : top.hint,
+    hint: isOpen && isJoined ? withOpenNote(top.hint, "readings") : top.hint,
     uncertain: isOpen,
     texture: "plain",
     strength: "level",
