@@ -42,6 +42,7 @@ const USAGE: &str = "usage:
   harmo probe-splice [--set NAME]... [--json]
   harmo probe-dominant [--set NAME]...
   harmo probe-runs [--set NAME]...
+  harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X]
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
@@ -50,7 +51,8 @@ const USAGE: &str = "usage:
   harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
-common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
+common options: --data DIR (default: data) --pieces FILE (only the pieces whose ids it lists, one to a line)
+  --beam N --chord-hypotheses N --candidates N
   --key-parents N (new segments also open after the best hypothesis in up to N - 1 other keys)
   --key-parent-detail 0|1 (whether those segments are held beside the beam at another level of detail)
   --detail N --detail-chords N --detail-nested 0|1 (hypotheses held beside the beam at another level
@@ -106,6 +108,7 @@ fn main() {
         Some("probe-splice") => probe_splice(&args),
         Some("probe-dominant") => probe_dominant(&args),
         Some("probe-runs") => probe_runs(&args),
+        Some("probe-fit") => probe_fit(&args),
         Some("probe-cadences") => probe_cadences(&args),
         Some("probe-key-timing") => probe_key_timing(&args),
         Some("probe-area-evidence") => probe_area_evidence(&args),
@@ -399,6 +402,35 @@ fn probe_runs(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
+/// How much the oracle adds for each slice read as the expert reads it, when `probe-fit` finds the expert's path.
+const FIT_ORACLE_WEIGHT: f64 = 100.0;
+
+fn probe_fit(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let overrides = load_overrides(args)?;
+    let base = RuleSet::new(default_rules(), &overrides)?;
+    let weight = args.number("oracle-weight")?.unwrap_or(FIT_ORACLE_WEIGHT) as f32;
+    let constrained = with_full_oracle(&overrides, weight)?;
+    let cost = args.number("cost")?.map(|cost| with_full_oracle(&overrides, -cost as f32)).transpose()?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    let top = cost.as_ref().unwrap_or(&base);
+    let rules = harmo::bench::fit_totals::FitRules { base: &base, top, constrained: &constrained };
+    for record in harmo::bench::fit_totals::probe(&pieces, rules, &config) {
+        println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
+    }
+    Ok(())
+}
+
+/// Returns the rules with the oracle's `full` mode added at `weight` for each slice read as the expert reads it.
+fn with_full_oracle(overrides: &harmo::engine::ruleset::Weights, weight: f32) -> Result<RuleSet, String> {
+    let mut catalog = default_rules();
+    catalog.extend_from_slice(harmo::bench::oracle::rules_for("full"));
+    let mut with_oracle = overrides.clone();
+    with_oracle.insert("probe.oracle_cadence".to_string(), weight);
+    RuleSet::new(catalog, &with_oracle)
+}
+
 fn probe_key_timing(args: &Args) -> Result<(), String> {
     use harmo::diagnose::key_timing_report::{print_by_set, print_set};
     let sets = expand_sets(&args.values("set"), &["tune"]);
@@ -596,6 +628,10 @@ fn load(args: &Args, sets: &[String]) -> Result<Vec<BenchPiece>, String> {
 fn load_with_failures(args: &Args, sets: &[String]) -> Result<(Vec<BenchPiece>, Vec<LoadFailure>), String> {
     let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
     let mut selected = manifest.select(sets);
+    if let Some(path) = args.value("pieces") {
+        let ids = read_piece_ids(path)?;
+        selected.retain(|p| ids.contains(&p.id));
+    }
     if let Some(limit) = args.number("limit")? {
         selected.truncate(limit as usize);
     }
@@ -611,6 +647,12 @@ fn load_with_failures(args: &Args, sets: &[String]) -> Result<(Vec<BenchPiece>, 
         errors.len()
     );
     Ok((pieces, errors))
+}
+
+/// Reads a file of piece ids, one to a line.
+fn read_piece_ids(path: &str) -> Result<std::collections::HashSet<String>, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    Ok(text.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect())
 }
 
 /// Expands the aliases "test", "dev" and "tune" into a set and its per-corpus subsets.
