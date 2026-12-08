@@ -20,6 +20,7 @@ pub mod model;
 pub mod moment;
 pub mod parents;
 pub mod path;
+pub mod path_score;
 pub mod pending;
 pub mod proposals;
 pub mod pruning;

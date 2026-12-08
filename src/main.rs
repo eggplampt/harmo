@@ -35,6 +35,7 @@ const USAGE: &str = "usage:
   harmo probe-succession [--set NAME]... [--embellish]
   harmo probe-bass [--set NAME]... [--disagreements] [--progressive] [--json]
   harmo probe-practice [--set NAME]...
+  harmo probe-splice [--set NAME]... [--json]
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
@@ -81,6 +82,7 @@ fn main() {
         Some("probe-oracle") => probe_oracle(&args),
         Some("probe-syntax") => probe_syntax(&args),
         Some("probe-succession") => probe_succession(&args),
+        Some("probe-splice") => probe_splice(&args),
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
         Some("inspect") => load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w)),
@@ -250,6 +252,23 @@ fn probe_succession(args: &Args) -> Result<(), String> {
     let agreed = sets.iter().all(|s| s.starts_with("agreement"));
     let sites = harmo::bench::probe_succession::probe(&pieces, &rules, &config, agreed);
     print!("{}", harmo::bench::probe_succession_report::report(&sites));
+    Ok(())
+}
+
+fn probe_splice(args: &Args) -> Result<(), String> {
+    let named = args.values("set");
+    let named = if named.is_empty() { vec!["tune".to_string(), "agreement-tune".to_string()] } else { named };
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &expand_sets(&named, &[]))?;
+    let records = harmo::diagnose::splice_probe::probe(&pieces, &rules, &config);
+    if args.has("json") {
+        for record in &records {
+            println!("{}", serde_json::to_string(record).map_err(|e| e.to_string())?);
+        }
+    } else {
+        print!("{}", harmo::diagnose::splice_report::report(&records, &named, &rules));
+    }
     Ok(())
 }
 
