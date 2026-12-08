@@ -118,6 +118,7 @@ mod tests {
             tpc,
             member,
             is_slice_bass: true,
+            attacked: true,
             is_bass_part: true,
             metric_level: 1,
             opens_segment,
