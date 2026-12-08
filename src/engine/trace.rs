@@ -64,6 +64,31 @@ pub fn trace_hooks(
     contributions
 }
 
+/// Returns each slice hook's weighted contribution at each slice of the segment that the key hypothesis
+/// `last` ends in, as (rule, slice index, amount), in rule order.
+pub fn trace_slice_hooks(
+    layers: &Layers,
+    (slices, span): (&[Slice], (usize, usize)),
+    rules: &RuleSet,
+    last: KeyHypothesisId,
+) -> Vec<(&'static str, usize, f32)> {
+    let chord = ChordTrace::of(layers, slices, layers.key.get(last).reads, span);
+    let key = KeyTrace::of(layers, slices, last, span);
+    let mut contributions = Vec::new();
+    let rules_with_params = rules.rules.iter().zip(&rules.weights).zip(&rules.params);
+    for ((rule, &weight), params) in rules_with_params.filter(|((_, w), _)| **w != 0.0) {
+        for hook in rule.hooks {
+            let raws = match *hook {
+                Hook::Chord(hook) => chord.raw_by_slice(hook, params),
+                Hook::Key(hook) => key.raw_by_slice(hook, params),
+            };
+            let at_slices = raws.into_iter().flatten().enumerate();
+            contributions.extend(at_slices.map(|(offset, raw)| (rule.id, span.0 + offset, raw * weight)));
+        }
+    }
+    contributions
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
