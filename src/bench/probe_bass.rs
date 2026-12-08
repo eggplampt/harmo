@@ -64,7 +64,7 @@ fn probe_piece(
     let kinds = frame_kinds(&context);
     let is_inversion = |f: usize| kinds[f] == Some(ErrorKind::Inversion);
     let main = context.main_frames();
-    let view = piece.expert_view(0, config.timing_tolerance);
+    let view = piece.expert_view(0, config.judging());
     let now = now_frames(&context.analysis, piece, main.len(), config);
     let sites = SiteFinder::new(&context, main);
     let parts = Parts::new(&score);

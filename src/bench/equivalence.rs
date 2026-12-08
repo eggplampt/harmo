@@ -5,12 +5,14 @@
 //! without chaining one onto another,
 //! except that the timing tolerance also applies the other equivalences to nearby frames.
 
+use super::equivalence_bass::{SILENT, TwoBasses};
+use super::equivalence_detail::{Embellishment, JudgedReading, embellishments, is_supported};
 use super::equivalence_pedal::{Pedal, find_pedals};
 use super::equivalence_rules::{
     is_applied_in_other_key, is_leading_tone_chord_of_either_mode, is_rootless_dominant,
     is_same_but_inversion, is_triad_and_its_seventh,
 };
-use super::frames::label_runs;
+use super::frames::LabelRuns;
 use super::metrics::is_rn_match;
 use crate::pitch::pitch_class;
 use crate::score::slicing::Slice;
@@ -43,14 +45,33 @@ pub enum Credit {
     /// or the chord the bass belongs to; over any held bass,
     /// the expert's root-position chord named over that bass (Kostka, Payne and Almén 2023, ch. 13).
     Pedal,
+    /// The same chord with another bass, where one label takes the lowest sounding chord tone
+    /// and the other the chord tone struck at the chord's onset
+    /// (Kostka, Payne and Almén 2023, p. 134).
+    Bass,
+    /// A brief chord between two statements of another, labelled by one reading
+    /// and left inside the chord it embellishes by the other (Burstein and Straus 2016, p. 331).
+    Detail,
     /// The expert's label, or an equivalent of it, a little earlier or later.
     /// No source gives the tolerance; it is a measurement convention.
     Timing,
 }
 
 /// The equivalences that credit a frame the exact measure does not, in the order they are tried.
-pub const EQUIVALENCES: [Credit; 6] =
-    [Credit::Seventh, Credit::Inversion, Credit::Applied, Credit::Rootless, Credit::Pedal, Credit::Timing];
+pub const EQUIVALENCES: [Credit; 8] = [
+    Credit::Seventh,
+    Credit::Inversion,
+    Credit::Applied,
+    Credit::Rootless,
+    Credit::Pedal,
+    Credit::Bass,
+    Credit::Detail,
+    Credit::Timing,
+];
+
+/// The equivalences that record how analysts practise rather than how they write a label:
+/// how much detail they label and which note they take as the bass.
+pub const PRACTICE_EQUIVALENCES: [Credit; 2] = [Credit::Bass, Credit::Detail];
 
 impl Credit {
     pub fn name(self) -> &'static str {
@@ -61,9 +82,51 @@ impl Credit {
             Credit::Applied => "applied",
             Credit::Rootless => "rootless",
             Credit::Pedal => "pedal",
+            Credit::Bass => "bass",
+            Credit::Detail => "detail",
             Credit::Timing => "timing",
         }
     }
+
+    /// Returns the equivalence with the given name.
+    pub fn named(name: &str) -> Option<Credit> {
+        EQUIVALENCES.into_iter().find(|e| e.name() == name)
+    }
+}
+
+/// A set of equivalences.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Equivalences(u16);
+
+impl Equivalences {
+    pub const ALL: Equivalences = Equivalences(u16::MAX);
+
+    pub fn contains(self, credit: Credit) -> bool {
+        self.0 & bit(credit) != 0
+    }
+
+    pub fn without(self, credit: Credit) -> Equivalences {
+        Equivalences(self.0 & !bit(credit))
+    }
+
+    pub fn with(self, credit: Credit) -> Equivalences {
+        Equivalences(self.0 | bit(credit))
+    }
+}
+
+fn bit(credit: Credit) -> u16 {
+    1 << credit as u16
+}
+
+/// How the full eq measure judges a label, in frames.
+#[derive(Clone, Copy, Debug)]
+pub struct Judging {
+    /// How many frames away the timing tolerance looks.
+    pub reach: usize,
+    /// The most frames that a brief chord may last under the level-of-detail equivalence.
+    pub detail_frames: usize,
+    /// The equivalences applied.
+    pub equivalences: Equivalences,
 }
 
 /// What sounds at each frame of a piece.
@@ -72,6 +135,8 @@ pub struct FrameSounds {
     pub sounding: Vec<u16>,
     /// The pitch class of the lowest note sounding.
     pub lowest: Vec<Option<u8>>,
+    /// For each pitch class, the lowest MIDI pitch sounding in it, or `SILENT`.
+    pub lowest_midi: Vec<[u8; 12]>,
 }
 
 impl FrameSounds {
@@ -86,14 +151,24 @@ impl FrameSounds {
                 .iter()
                 .map(|s| at(s).and_then(Slice::bass).map(|n| pitch_class(n.tpc)))
                 .collect(),
+            lowest_midi: frame_slices.iter().map(|s| at(s).map_or([SILENT; 12], lowest_midi)).collect(),
         }
     }
 }
 
+/// Returns, for each pitch class, the lowest MIDI pitch of the slice sounding in it.
+fn lowest_midi(slice: &Slice) -> [u8; 12] {
+    let mut lowest = [SILENT; 12];
+    for note in slice.notes.iter().rev() {
+        lowest[pitch_class(note.tpc) as usize] = note.midi.clamp(0, 127) as u8;
+    }
+    lowest
+}
+
 /// What one expert analysis implies about equivalent labels, worked out once per piece.
 pub struct ExpertEquivalents {
-    /// The run of equal labels that each frame lies in.
-    run_of: Vec<u32>,
+    /// The runs of equal labels.
+    runs: LabelRuns,
     /// For each run, the labels of the neighboring runs that pair with it as a triad and its seventh.
     partners: Vec<[Option<Label>; 2]>,
     /// For each run, the labels of the neighboring runs that name the same chord in another inversion.
@@ -103,26 +178,31 @@ pub struct ExpertEquivalents {
     /// For each frame, the index into `pedals` of the pedal it lies over, if any.
     pedal_of: Vec<u32>,
     pedals: Vec<Pedal>,
+    /// For each run, its struck and lowest chord tones, where they differ.
+    basses: Vec<Option<TwoBasses>>,
+    /// For each run, the chords around it, where it embellishes the chord they state.
+    embellishments: Vec<Option<Embellishment>>,
 }
 
 impl ExpertEquivalents {
     pub fn new(labels: &[Option<Label>], sounds: &FrameSounds) -> ExpertEquivalents {
-        let runs = label_runs(labels);
-        let mut run_of = vec![0; labels.len()];
-        for (index, &(start, end)) in runs.iter().enumerate() {
-            run_of[start..end].fill(index as u32);
-        }
+        let runs = LabelRuns::new(labels);
         let (pedal_of, pedals) = find_pedals(labels, &sounds.lowest);
+        let two_basses =
+            |&(start, end): &(usize, usize)| TwoBasses::new(&labels[start]?, &sounds.lowest_midi[start..end]);
         ExpertEquivalents {
-            run_of,
-            partners: neighbor_partners(labels, &runs, is_triad_and_its_seventh),
-            inversions: neighbor_partners(labels, &runs, is_same_but_inversion),
+            partners: neighbor_partners(labels, &runs.spans, is_triad_and_its_seventh),
+            inversions: neighbor_partners(labels, &runs.spans, is_same_but_inversion),
             run_sounds: runs
+                .spans
                 .iter()
                 .map(|&(start, end)| RunSounds::new(&sounds.sounding[start..end]))
                 .collect(),
             pedal_of,
             pedals,
+            basses: runs.spans.iter().map(two_basses).collect(),
+            embellishments: embellishments(labels, &runs),
+            runs,
         }
     }
 }
@@ -132,8 +212,7 @@ pub struct ExpertView<'a> {
     pub labels: &'a [Option<Label>],
     pub equivalents: &'a ExpertEquivalents,
     pub sounds: &'a FrameSounds,
-    /// How many frames away the timing tolerance looks.
-    pub reach: usize,
+    pub judging: Judging,
 }
 
 impl ExpertView<'_> {
@@ -146,12 +225,45 @@ impl ExpertView<'_> {
         if let Some(credit) = self.equivalent_at(label, frame, frame) {
             return Some(credit);
         }
-        let nearby = frame.saturating_sub(self.reach)..(frame + self.reach + 1).min(self.labels.len());
+        if !self.applies(Credit::Timing) {
+            return None;
+        }
+        let reach = self.judging.reach;
+        let nearby = frame.saturating_sub(reach)..(frame + reach + 1).min(self.labels.len());
         let matches = |&near: &usize| {
             self.labels[near].is_some_and(|t| is_rn_match(label, &t))
                 || self.equivalent_at(label, near, frame).is_some()
         };
         nearby.filter(|&near| near != frame).any(|near| matches(&near)).then_some(Credit::Timing)
+    }
+
+    /// Returns how the reading's label at the frame matches the expert's there, or `None` if it does not.
+    /// Besides what `credit` accepts, the reading may label a brief chord
+    /// that the expert leaves inside the chord it embellishes.
+    pub fn credit_in(&self, reading: &JudgedReading, frame: usize) -> Option<Credit> {
+        let label = reading.labels.get(frame).copied().flatten()?;
+        let credit = self.credit(&label, frame);
+        credit.or_else(|| self.is_finer_detail(reading, frame).then_some(Credit::Detail))
+    }
+
+    /// Reports whether the reading labels a brief chord at the frame
+    /// that lies inside the expert's label of the chord it embellishes,
+    /// where the notes belong to the brief chord at least as much as to the expert's.
+    fn is_finer_detail(&self, reading: &JudgedReading, frame: usize) -> bool {
+        let found = reading.embellishment_at(frame, self.judging.detail_frames);
+        let Some(Embellishment { start, end, inner, around: [before, _] }) = found else {
+            return false;
+        };
+        let states = |at: usize| {
+            self.labels.get(at).copied().flatten().is_some_and(|l| is_same_but_inversion(&l, &before))
+        };
+        self.applies(Credit::Detail)
+            && [frame, start - 1, end].into_iter().all(states)
+            && is_supported(&inner, &before, &self.sounds.sounding[start..end])
+    }
+
+    fn applies(&self, credit: Credit) -> bool {
+        self.judging.equivalences.contains(credit)
     }
 
     /// Returns the equivalence, other than timing,
@@ -160,7 +272,7 @@ impl ExpertView<'_> {
     fn equivalent_at(&self, label: &Label, expert: usize, heard: usize) -> Option<Credit> {
         let truth = self.labels[expert]?;
         let equivalents = self.equivalents;
-        let run = equivalents.run_of[expert] as usize;
+        let run = equivalents.runs.of[expert] as usize;
         let is_partner =
             |partners: &[Option<Label>; 2]| partners.iter().flatten().any(|p| is_rn_match(label, p));
         let has_partial_seventh = || {
@@ -168,20 +280,23 @@ impl ExpertView<'_> {
             is_triad_and_its_seventh(label, &truth)
                 && seventh_of(label, &truth).is_some_and(|pc| sounds.is_partial(pc))
         };
-        if is_partner(&equivalents.partners[run]) || has_partial_seventh() {
-            return Some(Credit::Seventh);
-        }
-        if is_partner(&equivalents.inversions[run]) {
-            return Some(Credit::Inversion);
-        }
-        if is_applied_in_other_key(label, &truth) || is_leading_tone_chord_of_either_mode(label, &truth) {
-            return Some(Credit::Applied);
-        }
-        if is_rootless_dominant(label, &truth, self.sounds.sounding[heard]) {
-            return Some(Credit::Rootless);
-        }
-        let pedal = equivalents.pedals.get(equivalents.pedal_of[expert] as usize);
-        pedal.is_some_and(|p| p.credits(label, &truth)).then_some(Credit::Pedal)
+        let pedal = || equivalents.pedals.get(equivalents.pedal_of[expert] as usize);
+        let embellishment =
+            || equivalents.embellishments[run].filter(|e| e.end - e.start <= self.judging.detail_frames);
+        let tests: [(Credit, &dyn Fn() -> bool); 7] = [
+            (Credit::Seventh, &|| is_partner(&equivalents.partners[run]) || has_partial_seventh()),
+            (Credit::Inversion, &|| is_partner(&equivalents.inversions[run])),
+            (Credit::Applied, &|| {
+                is_applied_in_other_key(label, &truth) || is_leading_tone_chord_of_either_mode(label, &truth)
+            }),
+            (Credit::Rootless, &|| is_rootless_dominant(label, &truth, self.sounds.sounding[heard])),
+            (Credit::Pedal, &|| pedal().is_some_and(|p| p.credits(label, &truth))),
+            (Credit::Bass, &|| equivalents.basses[run].is_some_and(|b| b.credits(label, &truth))),
+            (Credit::Detail, &|| {
+                embellishment().is_some_and(|e| e.around.iter().any(|a| is_rn_match(label, a)))
+            }),
+        ];
+        tests.into_iter().find(|&(credit, test)| self.applies(credit) && test()).map(|(credit, _)| credit)
     }
 }
 

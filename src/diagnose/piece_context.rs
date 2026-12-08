@@ -2,6 +2,7 @@
 
 use super::frame_runs::key_run_lengths;
 use super::layer_producibility::{LayerGaps, find_layer_gaps};
+use crate::bench::equivalence::Judging;
 use crate::bench::frames::{FRAME, frame_slices, label_runs};
 use crate::bench::metrics::is_rn_match;
 use crate::bench::runner::{BenchPiece, EvalConfig, top_frames};
@@ -26,8 +27,8 @@ pub struct PieceContext<'a> {
     /// The length in frames of the run over which the main analyst's key and the engine's stay the same.
     pub key_runs: Vec<usize>,
     pub sustained_frames: usize,
-    /// The timing tolerance of the equivalents measure, in quarter notes.
-    pub timing_tolerance: f64,
+    /// How the equivalents measure judges labels.
+    pub judging: Judging,
 }
 
 impl<'a> PieceContext<'a> {
@@ -42,7 +43,6 @@ impl<'a> PieceContext<'a> {
         let gaps = piece.analyses.iter().map(gap_frames).collect();
         let key_runs = key_run_lengths(&piece.analyses[0].1, &top);
         let sustained_frames = (SUSTAINED_BARS * mean_bar(piece) / FRAME).round() as usize;
-        let timing_tolerance = config.timing_tolerance;
         PieceContext {
             piece,
             analysis,
@@ -51,7 +51,7 @@ impl<'a> PieceContext<'a> {
             gaps,
             key_runs,
             sustained_frames,
-            timing_tolerance,
+            judging: config.judging(),
         }
     }
 

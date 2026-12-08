@@ -1,4 +1,5 @@
 use super::*;
+use crate::bench::equivalence_bass::SILENT;
 use crate::pitch::{Tpc, tpc_from_name};
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::key::Key;
@@ -32,12 +33,23 @@ struct Fixture {
 
 impl Fixture {
     fn new(spans: &[(Label, usize)], lowest: &str, sounding: &[&str]) -> Fixture {
-        let labels: Vec<Option<Label>> =
-            spans.iter().flat_map(|&(label, frames)| std::iter::repeat_n(Some(label), frames)).collect();
+        let labels = frames_of(spans);
         let mask = sounding.iter().fold(0, |mask, name| mask | 1 << pitch_class(tpc(name)));
-        let lowest = Some(pitch_class(tpc(lowest)));
-        let sounds = FrameSounds { sounding: vec![mask; labels.len()], lowest: vec![lowest; labels.len()] };
+        let lowest = pitch_class(tpc(lowest));
+        let sounds = FrameSounds {
+            sounding: vec![mask; labels.len()],
+            lowest: vec![Some(lowest); labels.len()],
+            lowest_midi: vec![octaves(mask, lowest); labels.len()],
+        };
         Fixture { labels, sounds }
+    }
+
+    /// Makes the given note, a MIDI pitch, the lowest of its pitch class at the given frames.
+    fn pitch_at(mut self, frames: std::ops::Range<usize>, midi: u8) -> Fixture {
+        for frame in &mut self.sounds.lowest_midi[frames] {
+            frame[(midi % 12) as usize] = midi;
+        }
+        self
     }
 
     /// Makes the given pitch classes sound alone at the given frames.
@@ -50,10 +62,38 @@ impl Fixture {
     /// Returns how the label matches at the frame, with a timing reach of `reach` frames.
     fn credit(&self, label: Label, frame: usize, reach: usize) -> Option<Credit> {
         let equivalents = ExpertEquivalents::new(&self.labels, &self.sounds);
-        let view =
-            ExpertView { labels: &self.labels, equivalents: &equivalents, sounds: &self.sounds, reach };
-        view.credit(&label, frame)
+        self.view(&equivalents, reach).credit(&label, frame)
     }
+
+    /// Returns how a reading made of the given labels, each lasting the given number of frames,
+    /// matches at the frame, with no timing reach.
+    fn credit_in(&self, spans: &[(Label, usize)], frame: usize) -> Option<Credit> {
+        let equivalents = ExpertEquivalents::new(&self.labels, &self.sounds);
+        let labels = frames_of(spans);
+        self.view(&equivalents, 0).credit_in(&JudgedReading::new(&labels), frame)
+    }
+
+    fn view<'a>(&'a self, equivalents: &'a ExpertEquivalents, reach: usize) -> ExpertView<'a> {
+        let judging = Judging { reach, detail_frames: DETAIL_FRAMES, equivalences: Equivalences::ALL };
+        ExpertView { labels: &self.labels, equivalents, sounds: &self.sounds, judging }
+    }
+}
+
+/// The level-of-detail limit in the tests: a quarter note.
+const DETAIL_FRAMES: usize = 8;
+
+fn frames_of(spans: &[(Label, usize)]) -> Vec<Option<Label>> {
+    spans.iter().flat_map(|&(label, frames)| std::iter::repeat_n(Some(label), frames)).collect()
+}
+
+/// Places the lowest pitch class in the octave below middle C and the others above it.
+fn octaves(mask: u16, lowest: u8) -> [u8; 12] {
+    let place = |pc: u8| match pc {
+        _ if pc == lowest => 48 + pc,
+        _ if mask & 1 << pc != 0 => 60 + pc,
+        _ => SILENT,
+    };
+    std::array::from_fn(|pc| place(pc as u8))
 }
 
 fn dominant_then_seventh() -> Fixture {
@@ -256,9 +296,10 @@ fn a_partial_seventh_does_not_let_the_bass_change() {
     assert_eq!(dominant_with_late_seventh().credit(label(V, "B"), 1, 0), None);
 }
 
-/// I, IV and I again over a held C, with IV written in root position.
+/// I, IV and I again over a held C, with IV written in root position
+/// and lasting too long to count as a level of detail.
 fn unmarked_pedal_six_four() -> Fixture {
-    let spans = [(label(I, "C"), 4), (label(IV, "F"), 4), (label(I, "C"), 4)];
+    let spans = [(label(I, "C"), 4), (label(IV, "F"), DETAIL_FRAMES + 4), (label(I, "C"), 4)];
     Fixture::new(&spans, "C", &["C", "F", "A"])
 }
 
@@ -298,4 +339,105 @@ fn a_chord_over_a_held_bass_needs_the_held_bass_as_its_bass() {
     let spans = [(label(I, "C"), 4), (label(IV, "F"), 4)];
     let fixture = Fixture::new(&spans, "C", &["C", "F", "A"]);
     assert_eq!(fixture.credit(label(IV, "A"), 5, 0), None);
+}
+
+/// I, a passing V64 lasting a sixteenth note, then I6.
+fn passing_six_four() -> Fixture {
+    let spans = [(label(I, "C"), 8), (label(V, "D"), 2), (label(I, "E"), 8)];
+    Fixture::new(&spans, "C", &["C", "E", "G"]).sounding_at(8..10, &["D", "G", "B"])
+}
+
+#[test]
+fn the_surrounding_chord_counts_over_a_brief_chord_the_expert_labels() {
+    assert_eq!(passing_six_four().credit(label(I, "E"), 9, 0), Some(Credit::Detail));
+}
+
+#[test]
+fn another_chord_does_not_count_over_a_brief_chord_the_expert_labels() {
+    assert_eq!(passing_six_four().credit(label(IV, "F"), 9, 0), None);
+}
+
+#[test]
+fn the_surrounding_chord_does_not_count_over_a_chord_longer_than_the_limit() {
+    let spans = [(label(I, "C"), 8), (label(V, "D"), DETAIL_FRAMES + 1), (label(I, "E"), 8)];
+    let fixture = Fixture::new(&spans, "C", &["C", "E", "G"]);
+    assert_eq!(fixture.credit(label(I, "E"), 9, 0), None);
+}
+
+#[test]
+fn the_dominant_does_not_count_over_a_tonic_between_dominants() {
+    let spans = [(label(V, "G"), 8), (label(I, "G"), 4), (label(V, "G"), 8)];
+    let fixture = Fixture::new(&spans, "G", &["G", "B", "D"]);
+    assert_eq!(fixture.credit(label(V, "G"), 9, 0), None);
+}
+
+/// I throughout, over which a brief V64 sounds.
+fn tonic_with_passing_notes() -> Fixture {
+    Fixture::new(&[(label(I, "C"), 18)], "C", &["C", "E", "G"]).sounding_at(8..10, &["D", "G", "B"])
+}
+
+/// The engine's reading: I, a brief V64, then I6.
+fn finer_reading() -> [(Label, usize); 3] {
+    [(label(I, "C"), 8), (label(V, "D"), 2), (label(I, "E"), 8)]
+}
+
+#[test]
+fn a_brief_chord_the_notes_support_counts_inside_the_expert_chord() {
+    assert_eq!(tonic_with_passing_notes().credit_in(&finer_reading(), 9), Some(Credit::Detail));
+}
+
+#[test]
+fn a_brief_chord_the_notes_do_not_support_does_not_count() {
+    let fixture = Fixture::new(&[(label(I, "C"), 18)], "C", &["C", "E", "G"]);
+    assert_eq!(fixture.credit_in(&finer_reading(), 9), None);
+}
+
+#[test]
+fn a_brief_chord_counts_only_inside_one_expert_chord() {
+    let spans = [(label(I, "C"), 9), (label(IV, "F"), 9)];
+    let fixture = Fixture::new(&spans, "C", &["C", "E", "G"]).sounding_at(8..10, &["D", "G", "B"]);
+    assert_eq!(fixture.credit_in(&finer_reading(), 8), None);
+}
+
+#[test]
+fn a_brief_tonic_does_not_count_inside_the_dominant() {
+    let fixture =
+        Fixture::new(&[(label(V, "G"), 18)], "G", &["G", "B", "D"]).sounding_at(8..10, &["C", "E", "G"]);
+    let reading = [(label(V, "G"), 8), (label(I, "G"), 2), (label(V, "G"), 8)];
+    assert_eq!(fixture.credit_in(&reading, 9), None);
+}
+
+/// I6 struck over E3, with the C below it entering later in the chord.
+fn tonic_with_a_late_low_root() -> Fixture {
+    Fixture::new(&[(label(I, "E"), 8)], "E", &["C", "E", "G"]).pitch_at(4..8, 36)
+}
+
+#[test]
+fn the_lowest_bass_counts_against_the_struck_bass() {
+    assert_eq!(tonic_with_a_late_low_root().credit(label(I, "C"), 6, 0), Some(Credit::Bass));
+}
+
+#[test]
+fn the_struck_bass_counts_against_the_lowest_bass() {
+    let fixture = Fixture::new(&[(label(I, "C"), 8)], "E", &["C", "E", "G"]).pitch_at(4..8, 36);
+    assert_eq!(fixture.credit(label(I, "E"), 2, 0), Some(Credit::Bass));
+}
+
+#[test]
+fn a_bass_that_is_neither_struck_nor_lowest_does_not_count() {
+    assert_eq!(tonic_with_a_late_low_root().credit(label(I, "G"), 6, 0), None);
+}
+
+#[test]
+fn another_bass_does_not_count_where_the_struck_bass_is_lowest() {
+    let fixture = Fixture::new(&[(label(I, "E"), 8)], "E", &["C", "E", "G"]);
+    assert_eq!(fixture.credit(label(I, "C"), 6, 0), None);
+}
+
+#[test]
+fn the_tonic_does_not_count_over_a_chord_before_a_tonic_six_four() {
+    let ii6 = in_key("C", None, ("D", Quality::Minor), "F");
+    let spans = [(label(I, "C"), 8), (ii6, 4), (label(I, "G"), 8)];
+    let fixture = Fixture::new(&spans, "G", &["C", "E", "G"]);
+    assert_eq!(fixture.credit(label(I, "C"), 9, 0), None);
 }
