@@ -114,7 +114,12 @@ KEY_CORRECTIONS = {
         ("m32-34 = m16-18", "m32 G#: I\nm34 V")
     ],
     # The conversion folds the second ending (score m67) into "m66a I I", so later labels sit a bar early.
-    ("quartets-beethoven-ludwig-van-op135-2", "main"): [("m66a I I b2 V2/IV", "m66a I b2 V2/IV\nm66b I")],
+    # Test piece: the second correction (round 18) relabels m69, whose cello plays D3 under the held F-A-C: vi7, as in
+    # m3, not ii7; no G or B-flat sounds.
+    ("quartets-beethoven-ludwig-van-op135-2", "main"): [
+        ("m66a I I b2 V2/IV", "m66a I b2 V2/IV\nm66b I"),
+        ("m69 ii7 b3 I", "m69 vi7 b3 I"),
+    ],
     # In the analyses below, the figures fit another key than the one named. In parentheses: the chord-tone fit
     # of the measures concerned as labeled and as corrected, from `harmo labelfit`.
     # mm. 126-129 sound F#-A#-C#-E then D-F#-B: V43 and i6 of B minor, not of B-flat (0.00 -> 1.00).
@@ -321,6 +326,30 @@ KEY_CORRECTIONS = {
         ("m297 iv6\n", "m297 iv6\nm298 bII6\nm299 bII\n"),
         ("m314 IV b1.67 V65/V\n", "m314 IV b1.67 V65/V\nm315 I64\n"),
     ],
+    # Test pieces (round 18). AugmentedNet was scored on these labels as published.
+    # WoO 75's coda returns to F major at m487 (I is F-A-C, ii6 B-flat-D-G, vi D-F-A; no A-flat sounds through
+    # m519), but both analyses keep the F minor of m461.
+    ("variations-and-grounds-beethoven-ludwig-van-woo-75", "main"): [("m487 I\n", "m487 F: I\n")],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-75", "B"): [("m487 I\n", "m487 F: I\n")],
+    # Both analyses of WoO 78 m102 place V42, I6 and V7/ii a beat and a half early. The bar sounds C-E-G over G3
+    # for a beat and a half, then B-D over F3, C-G over E3 and C#-G over A3, so the labels fit when moved; the
+    # first label, I64, is read from the notes.
+    ("variations-and-grounds-beethoven-ludwig-van-woo-78", "main"): [
+        ("m102 V42 b1.5 I6 b3 V7/ii", "m102 I64 b2.5 V42 b3 I6 b4.5 V7/ii")
+    ],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-78", "B"): [
+        ("m102 V42 b1.5 I6 b3 V7/ii", "m102 I64 b2.5 V42 b3 I6 b4.5 V7/ii")
+    ],
+    # Op. 28/i mm. 177-178 sound F and E, then B-D-F, over the G pedal: G-B-D-F, which leads to the C minor of
+    # m179, not V7 of G (D-F#-A-C).
+    ("piano-sonatas-beethoven-ludwig-van-op028-pastorale-1", "main"): [("m177 V7", "m177 V7/IV")],
+    # Op. 20/5/iii m6: beat 2 sounds F3, F4, A4 and F5 after V7, a cadence on I; D, the root of vi, never sounds.
+    ("quartets-haydn-franz-joseph-op20-no5-3", "main"): [("m6 V7 b2 vi", "m6 V7 b2 I")],
+    # Op. 59/2/iii, source m76 (five bars later in the score): on beat 3.5 the cello trills C#3-D#3 under D#4, F#5
+    # and A5; no C natural sounds, so the chord is viiø2, not viio2.
+    ("quartets-beethoven-ludwig-van-op059-no2-3", "main"): [
+        ("m76 IV6[add#7] b2 viio b3 viio[no5][add6] b3.5 viio2", "m76 IV6[add#7] b2 viio b3 viio[no5][add6] b3.5 viiø2")
+    ],
 }
 # Labels lost in the conversion of both TAVERN analyses of a piece (see above), read from the notes:
 # - six-fours over the dominant (I64) after vii°7/V, V7 and V65/V, and a tonic D-F#-A (WoO 65 m374);
@@ -386,6 +415,130 @@ INVERSION_CORRECTIONS = {
         ("m22 IV b3 iii", "m22 IV6 b3 iii6"),
         ("m23 ii b3 I", "m23 ii6 b3 I6"),
         ("m24 V b2 I b3 ii b4 V7/V", "m24 V64 b2 I b3 ii6 b4 V65/V"),
+    ],
+    # Test pieces (round 18). AugmentedNet was scored on these labels as published.
+    # Op. 20/3/iv, in G minor: at m8 beat 2 the cello plays G3 under E-flat-B-flat-C# (Ger43, not Ger7, which puts
+    # C# in the bass); at m16 the cello holds E-flat3 under F-A-C (V42/III); at m35 it holds D4 under
+    # A-flat-B-flat-F (V65/IV); at m81 it holds C-flat3 under E-flat-G-flat-A (Ger65/VI); and in mm. 85-87 it
+    # strikes C3 on each downbeat under F#-A-E-flat (viio43).
+    ("quartets-haydn-franz-joseph-op20-no3-4", "main"): [
+        ("m8 b2 Ger7 b3 V65", "m8 b2 Ger43 b3 V65"),
+        ("m16 V65/III b3 III6", "m16 V42/III b3 III6"),
+        ("m35 V7/IV", "m35 V65/IV"),
+        ("m81 Ger7/VI", "m81 Ger65/VI"),
+        ("m85 viio7", "m85 viio43"),
+    ],
+    # Op. 20/6/iv, in A major: at m25 beat 2 the cello holds D3 under F#-A-B# (Ger65/VI); at m36 beat 4.5 it plays
+    # A3 under B-D#-F# (V42/V, resolving to V6); at m61 it strikes C#3 on the downbeat under E (I6, before the
+    # root-position I on beat 2).
+    ("quartets-haydn-franz-joseph-op20-no6-4", "main"): [
+        ("m25 Ger7/VI b3 V/VI", "m25 Ger65/VI b3 V/VI"),
+        ("m36 V6/ii b2 V7/ii b3 ii b4.5 V7/V", "m36 V6/ii b2 V7/ii b3 ii b4.5 V42/V"),
+        ("m61 A: I b2 I", "m61 A: I6 b2 I"),
+    ],
+    # Op. 20/2/ii: on the downbeats of m7 (C minor) and m28 (G minor) the cello plays G3 and D4 under the
+    # E-flat-B-flat-D and B-flat-F-A of III7: III65.
+    ("quartets-haydn-franz-joseph-op20-no2-2", "main"): [
+        ("m7 III7 b2", "m7 III65 b2"),
+        ("m28 III7 b2", "m28 III65 b2"),
+    ],
+    # Op. 20/5/iii m79: the cello descends F-D-A-B-flat-G-F under I, IV, I6, ii65, V43 and I; IV has D3 in the bass.
+    ("quartets-haydn-franz-joseph-op20-no5-3", "main"): [("m79 I b1.33 IV b1.67", "m79 I b1.33 IV6 b1.67")],
+    # WoO 75, in F major. In mm. 23, 72 and 121 the left hand moves B-flat3, A3, E3 (G3 in m121), F3 under an inner
+    # C4 and the right hand's E-G-B-flat, so the dominant seventh never has C in the bass: V42 on beat 1, then V65
+    # (V43 in m121). In m105 the left hand's B3 sits under G5-D5 (V65/V). In mm. 213 and 215 the left hand's
+    # D3-F3-B3 sits under G5 between strokes of a C3 pedal (V43/V; over the same pedal beat 1 is labeled V6), and
+    # m214's beat 2 repeats m212's G3-C4 under F4-D5, which both analyses label V7/V; B never sounds.
+    ("variations-and-grounds-beethoven-ludwig-van-woo-75", "main"): [
+        ("m23 V7\n", "m23 V42 b2 V65\n"),
+        ("m72 V7\n", "m72 V42 b2 V65\n"),
+        ("m121 V7\n", "m121 V42 b2 V43\n"),
+        ("m105 ii6 b1.5 V7/V", "m105 ii6 b1.5 V65/V"),
+        ("m213 V6 b2 V65/V", "m213 V6 b2 V43/V"),
+        ("m214 V6 b2 V65/V", "m214 V6 b2 V7/V"),
+        ("m215 V6 b2 V65/V", "m215 V6 b2 V43/V"),
+    ],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-75", "B"): [
+        ("m23 V7\n", "m23 V42 b2 V65\n"),
+        ("m72 V7\n", "m72 V42 b2 V65\n"),
+        ("m121 V7\n", "m121 V42 b2 V43\n"),
+        ("m105 ii6 b1.5 V7/V", "m105 ii6 b1.5 V65/V"),
+        ("m213 V6 b2 V65/V", "m213 V6 b2 V43/V"),
+        ("m214 V6 b2 V65/V", "m214 V6 b2 V7/V"),
+        ("m215 V6 b2 V65/V", "m215 V6 b2 V43/V"),
+    ],
+    # WoO 70, in G major, analysis B: in m136 the left hand strikes D2 under F#4-A4 (V, as in the main analysis);
+    # in m141 it holds B2 under G3-B3-D4 (I6, as in the main analysis).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-70", "B"): [
+        ("m136 V6 b2 V43", "m136 V b2 V43"),
+        ("m141 I b2 V43", "m141 I6 b2 V43"),
+    ],
+    # WoO 77: in the main analysis, m35 beat 2 is G4-C5 over the left hand's E3 (IV6, as in analysis B); in
+    # analysis B, the last eighth of m49 is F#4-F#5 over the left hand's B3 and A3, and D never sounds (V43).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-77", "main"): [("m35 I b2 IV b2.5", "m35 I b2 IV6 b2.5")],
+    ("variations-and-grounds-beethoven-ludwig-van-woo-77", "B"): [("m49 ii6 b2.5 V7", "m49 ii6 b2.5 V43")],
+    # WoO 78 m93: beat 4 is G4-C5-E5 over the left hand's C3-C4 (I, as in analysis B).
+    ("variations-and-grounds-beethoven-ludwig-van-woo-78", "main"): [("m93 V43 b4 I6", "m93 V43 b4 I")],
+    # Op. 10/3/i: at m289 (D major) the left hand plays E3 and E4 under G5 and B4, the chord labeled ii at m293;
+    # at m296 (G major) it plays B1 under B2-D3, a root-position iii in a sequence of root-position chords.
+    ("piano-sonatas-beethoven-ludwig-van-op010-no3-1", "main"): [
+        ("m289 ii6 b3 V7", "m289 ii b3 V7"),
+        ("m296 iii6 b3 vi", "m296 iii b3 vi"),
+    ],
+    # Op. 28/i: at m30 (D major) the left hand strikes G2 on beat 2 under E4-E5 (ii6; the analysis copies m30 to
+    # m298). At m122 (A major) it holds B1-B2 under D4-F#4-D5, and at m396 (D major) E2-E3 under G4-B4-G5: both
+    # resolve V6/ii to a root-position ii.
+    ("piano-sonatas-beethoven-ludwig-van-op028-pastorale-1", "main"): [
+        ("m30 b2 ii b3 I64", "m30 b2 ii6 b3 I64"),
+        ("m122 ii6 b3 V42/V", "m122 ii b3 V42/V"),
+        ("m396 ii6 b3 V42/V", "m396 ii b3 V42/V"),
+    ],
+    # K. 457/iii, analysis DT: "m221-229 = m1-9" copies m9's i, but in m229 the left hand holds E-flat3-G3 under
+    # C4 (m9 has C3-E-flat3): i6. "m291-292 = m287-288" copies m287's i, but in m291 and m293 the lowest part
+    # alternates E-flat3 and G3 while C sounds only as C5 and C6: i6, as the main analysis has it.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k457-3", "DT"): [
+        ("m221-229 = m1-9", "m221-228 = m1-8\nm229 i6"),
+        ("m291-292 = m287-288", "m291 i6\nm292 V7"),
+        ("m293 i", "m293 i6"),
+    ],
+    # Dichterliebe no. 16: at m41 the left hand plays E1-E2 under C#3-G#3-C#4 (i6); at m55 it holds G3 under
+    # E-flat-B-flat in the right hand (II6) before the bass falls to G-flat3 for V42.
+    ("openscore-liedercorpus-schumann-robert-dichterliebe-op-48-16-die-alten-bosen-lieder", "main"): [
+        ("m41 i", "m41 i6"),
+        ("m55 II b2 V42", "m55 II6 b2 V42"),
+    ],
+    # Chorale 010, analysis BCMH: the bass holds C3 under A3, E4 and A4 for the first half of m6 (i6, as in the
+    # main analysis).
+    ("early-choral-bach-johann-sebastian-chorales-010", "BCMH"): [("m6 i b3 VII6", "m6 i6 b3 VII6")],
+    # WTC I/12 m4: beat 4 sounds G-flat2 under E-flat3, D-flat4 and B-flat4 (iv65). The figure "6b5" names
+    # D-double-flat in place of D-flat.
+    ("keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-12", "main"): [
+        ("m4 viio7 b2 V7[no5] b3 bb: V7 b4 iv6b5", "m4 viio7 b2 V7[no5] b3 bb: V7 b4 iv65")
+    ],
+    # Op. 18/1/iii m66: the cello holds C#4 under E-G-A (A4 in the viola): V65/vi, not V43/vi.
+    ("quartets-beethoven-ludwig-van-op018-no1-3", "main"): [("m66 ii b2 ii6 b3 V43/vi", "m66 ii b2 ii6 b3 V65/vi")],
+    # Op. 59/1/i: at m115 beat 4 the cello rests and the first violin's A3 lies under C4-E-flat4 and E-flat5
+    # (viio65/vi, as at m116); at m147 the first violin's G#3 and the cello's G#2 lie under B-D-F (root position, as
+    # at m145); at m247 the cello plays D#4, then F#4, under A4, C5 and D#5 (viio7, then viio65).
+    ("quartets-beethoven-ludwig-van-op059-no1-1", "main"): [
+        ("m115 b4 #viio2/vi", "m115 b4 #viio65/vi"),
+        ("m147 #viio2/iii", "m147 #viio7/iii"),
+        ("m247 #viio2/vii b2 #viio7/vii", "m247 #viio7/vii b2 #viio65/vii"),
+    ],
+    # Op. 74/iii: at m100 the viola's C4 lies under E4 and A5 while the cello is silent (vi6); in mm. 240-241 the
+    # cello plays E-flat2, then D2, under A-C-G and G-B-D, the bass that mm. 71-72 label iiø43/v and V64.
+    ("quartets-beethoven-ludwig-van-op074-3", "main"): [
+        ("m100 vi", "m100 vi6"),
+        ("m240 iiø65/v", "m240 iiø43/v"),
+        ("m241 V", "m241 V64"),
+    ],
+    # Op. 95/iii: at m46 the cello holds B-flat2 under G, D-flat and F-flat (viio65/ii); at m106 beat 3 it plays F4
+    # under A-flat-B-D (viio43); at m162 it holds F#3 under E-flat-C-A (root position, as m163's viio43 has F in the
+    # cello).
+    ("quartets-beethoven-ludwig-van-op095-3", "main"): [
+        ("m46 viio/ii", "m46 viio65/ii"),
+        ("m106 #viio65 b2 i6 b3 #viio2", "m106 #viio65 b2 i6 b3 #viio43"),
+        ("m162 viio65/IV", "m162 viio7/IV"),
     ],
 }
 # The Op. 20 analyses write German sixths as "Ger7", whose figures put the raised fourth degree in the bass.
