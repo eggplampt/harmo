@@ -1,7 +1,6 @@
 //! Judges half cadences, and the half cadence that a dominant resolving to its tonic may also be heard to make.
 
 use super::CadenceKind;
-use super::brief_seventh::has_brief_seventh;
 use super::chords::{
     cadential_dominant_key, dominant, is_authentic_meter, is_cadential_six_four, is_root_triad,
     is_single_voice, is_strong_arrival, submediant,
@@ -32,7 +31,6 @@ pub(super) fn half(
         |found: &str| Some(Finding::new(HALF_ARRIVAL.id, format!("{}: {found}", describe(arrival))));
     match arrival.heard.chord.quality {
         Quality::Major => {}
-        Quality::DominantSeventh if has_brief_seventh(moment, arrival, key) => {}
         Quality::DominantSeventh => return Err(rejected("a seventh as it arrives, a dominant arrival")),
         _ => return Err(rejected("not a major triad")),
     }
@@ -145,10 +143,7 @@ fn continuation<'a>(
                 ));
             }
             beginning = beginning.or(Some(segment));
-        } else if chord.root == dominant(key)
-            && chord.quality == Quality::DominantSeventh
-            && !(has_brief_seventh(moment, dominant_segment, key))
-        {
+        } else if chord.root == dominant(key) && chord.quality == Quality::DominantSeventh {
             return Err(format!(
                 "gains a seventh in {} within what is heard, a dominant arrival",
                 describe(segment)
