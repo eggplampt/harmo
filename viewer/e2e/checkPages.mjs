@@ -1,6 +1,6 @@
 // Checks pages written by `harmo view` in a real browser:
 //   HARMO_BROWSER=/path/to/chrome node e2e/checkPages.mjs PAGE.html...
-// For each page: it loads without console errors, the main view shows no engine terms,
+// For each page: it loads without console errors and opens with the playhead at the start, the main view shows no engine terms,
 // every key does what the list of keys says, stepping the playhead is quick, and every label starts at the notes that begin at its time.
 import { statSync } from "node:fs";
 import { basename } from "node:path";
@@ -72,11 +72,11 @@ async function checkFlash(page, failures) {
 async function checkPage(browser, file) {
   const { page, problems, milliseconds } = await openPage(browser, file);
   const failures = [];
-  const terms = await findEngineTerms(page);
-  if (terms.length > 0) failures.push(`engine terms in the main view: ${JSON.stringify(terms)}`);
   const keyboard = await useKeyboard(page);
   const keyboardWorks = Object.values(keyboard).every(Boolean);
   if (!keyboardWorks) failures.push(`keyboard: ${failedNames(keyboard).join(", ")}`);
+  const terms = await findEngineTerms(page);
+  if (terms.length > 0) failures.push(`engine terms in the main view: ${JSON.stringify(terms)}`);
   const hasScore = await page.evaluate(() => window.harmoViewer.drawnScore() !== undefined);
   const alignment = hasScore
     ? await checkAlignment(page, failures)

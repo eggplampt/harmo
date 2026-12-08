@@ -1,5 +1,6 @@
 import type { StepUnit } from "../keys/keyCommand";
-import { landmarksOf } from "../lanes/landmarks";
+import { type Landmark, landmarksOf } from "../lanes/landmarks";
+import { firstHeldAfter } from "../listening/heldCadences";
 import { barStep, nearestStop } from "../listening/playheadSteps";
 import { beatTimes } from "../scoreOutline";
 import type { Selection } from "../selection";
@@ -28,14 +29,28 @@ export function stopAfterStep(
   return nearestStop(stopsOf(piece, unit), position, direction) ?? { position };
 }
 
-/** Lists the stops of a unit. Beats and chords also stop at the end of the piece. */
+/**
+ * Lists the stops of a unit. Beats and chords also stop at the end of the piece.
+ * A cadence stops the playhead where the listener first heard it as one, which is after its arrival,
+ * so that the lanes show it there.
+ */
 function stopsOf(piece: Piece, unit: Exclude<StepUnit, "moment" | "bar">): Stop[] {
   const at = (time: number) => positionAt(piece, time);
   if (unit === "beat")
     return [...beatsOf(piece), piece.end].map((time) => ({ position: at(time) }));
   const landmarks = landmarksOf(piece.finalLanes, unit);
-  const stops = landmarks.map(({ time, selection }) => ({ position: at(time), selection }));
+  const stops = landmarks.map((landmark) => ({
+    position: firstHeardAt(piece, landmark) ?? at(landmark.time),
+    selection: landmark.selection,
+  }));
   return unit === "chord" ? [...stops, { position: at(piece.end) }] : stops;
+}
+
+/** Returns the position at which the listener first held a cadence, for a landmark that is one and was heard. */
+function firstHeardAt(piece: Piece, { selection }: Landmark): number | undefined {
+  if (selection?.kind !== "cadence") return undefined;
+  const cadence = piece.analysis.cadences.top[selection.cadence];
+  return cadence && firstHeldAfter(piece.analysis, cadence);
 }
 
 /** Returns the times of the beats, or of every change in the notes when the measure layout is not known. */

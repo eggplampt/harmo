@@ -24,6 +24,20 @@ export function finalCadenceOf(
   return cadence ? { cadence, index } : undefined;
 }
 
+/**
+ * Returns the slice after which the listener first held a cadence of the final reading,
+ * or undefined for a cadence that was not heard at the time and only found later.
+ */
+export function firstHeldAfter(document: AnalysisDocument, cadence: Cadence): number | undefined {
+  const firsts = (document.cadences.held ?? [])
+    .filter(
+      (held) =>
+        held.slice === cadence.slice && held.kind === cadence.kind && held.key === cadence.key,
+    )
+    .flatMap((held) => held.moments.map(([first]) => first));
+  return firsts.length > 0 ? Math.min(...firsts) : undefined;
+}
+
 /** Returns the slice after which the listener gave a held cadence up, or undefined while it is held to the end. */
 export function givenUpAfter(held: HeldCadence, lastSlice: number): number | undefined {
   const last = Math.max(...held.moments.map(([, end]) => end));

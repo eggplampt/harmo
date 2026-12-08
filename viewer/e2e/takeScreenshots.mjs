@@ -30,6 +30,9 @@ async function playheadAt(page, time) {
   await page.waitForTimeout(1300);
 }
 
+/** A time after the end of any piece, which puts the playhead at the end, where the lanes show the final reading. */
+const PAST_THE_END = 1e9;
+
 const SHOTS = [
   { name: "chorale-heard-m15", file: "chorale.html", prepare: (page) => playheadAt(page, 40) },
   {
@@ -40,12 +43,22 @@ const SHOTS = [
       await selectSpanAt(page, 39);
     },
   },
-  { name: "chorale-m14", file: "chorale.html", prepare: (page) => selectSpanAt(page, 39) },
+  {
+    name: "chorale-m14",
+    file: "chorale.html",
+    prepare: async (page) => {
+      await playheadAt(page, PAST_THE_END);
+      await selectSpanAt(page, 39);
+    },
+  },
   { name: "sonata-start", file: "sonata.html", prepare: async () => {} },
   {
     name: "fallback",
     file: "chorale-fallback.html",
-    prepare: (page) => selectSpanAt(page, 39),
+    prepare: async (page) => {
+      await playheadAt(page, PAST_THE_END);
+      await selectSpanAt(page, 39);
+    },
     allowWarnings: true,
   },
 ];
