@@ -1,8 +1,9 @@
 //! Judges whether a key segment that opens completes a cadence, by the rules in `rules`.
 
 use super::CadenceKind;
-use super::approach::{Approach, PassingKind, approach};
-use super::chords::{is_authentic_meter, is_cadential_six_four, is_perfect, is_root_triad, submediant};
+use super::chords::{
+    cadential_dominant_key, is_authentic_meter, is_cadential_six_four, is_perfect, is_root_triad, submediant,
+};
 use super::half::{closing_dominant, half};
 use super::judgment::{Judgment, Role};
 use super::reader::Arrival;
@@ -60,39 +61,33 @@ pub fn judge(moment: &Moment) -> Result<Judgment, Finding> {
 
 /// `cadence.cadential_dominant`, `cadence.prolonged_tonic`, `cadence.approach_in_key`,
 /// `cadence.authentic_arrival`, `cadence.suspended_arrival`, `cadence.melodic_closure`,
-/// `cadence.deceptive_arrival`, `cadence.deceptive_passing`, `cadence.evaded_arrival` and
-/// `cadence.arrival_meter`. Fails with `None` when no cadential dominant precedes the arrival, and otherwise
-/// with what the rule that rejected it found.
+/// `cadence.deceptive_arrival` and `cadence.arrival_meter`. Fails with `None` when no cadential dominant
+/// precedes the arrival, and otherwise with what the rule that rejected it found.
 fn authentic_or_deceptive(
     moment: &Moment,
     arrival: &KeySegment,
     before: &[KeySegment],
 ) -> Result<Judgment, Option<Finding>> {
-    let Approach { key, dominant, passing, earlier } = approach(before, arrival).ok_or(None)?;
+    let (dominant, earlier) = before.split_last().ok_or(None)?;
+    let key = cadential_dominant_key(dominant).ok_or(None)?;
     let reject = |rule: &'static str, found: String| Err(Some(Finding::new(rule, found)));
     let prolongs = |s: &&KeySegment| s.function.key == key && is_root_triad(s, key.tonic);
-    if let Some(tonic) = earlier
-        .last()
-        .filter(|_| dominant.is_some())
-        .filter(prolongs)
-        .filter(|_| !closes_under_fermata(moment, arrival, key))
+    if let Some(tonic) =
+        earlier.last().filter(prolongs).filter(|_| !closes_under_fermata(moment, arrival, key))
     {
         return reject(
             PROLONGED_TONIC.id,
             format!("{} before the dominant: the dominant prolongs it", describe(tonic)),
         );
     }
-    let stage =
-        dominant.or(passing.map(|p| p.segment)).expect("an approach reads a dominant or passing chord");
-    if !is_authentic_meter(moment.slices, arrival, stage) {
+    if !is_authentic_meter(moment.slices, arrival, dominant) {
         return reject(ARRIVAL_METER.id, "the arrival begins on a weaker beat than the dominant".into());
     }
     if arrival.function.key != key || arrival.function.tonicized.is_some() {
         let found = format!("{}, not in {} as its dominant is", describe(arrival), key.name());
         return reject(AUTHENTIC_ARRIVAL.id, found);
     }
-    let last_of_stage = moment.index - 1 - usize::from(passing.is_some());
-    if stands_on_dominant(moment, last_of_stage, key) {
+    if stands_on_dominant(moment, moment.index - 1, key) {
         let found = format!("{}: its dominant prolongs a half cadence heard before", describe(arrival));
         return reject(STANDING_ON_DOMINANT.id, found);
     }
@@ -106,24 +101,15 @@ fn authentic_or_deceptive(
     if let Some(approach) = preceding.filter(|s| s.function.key != key) {
         return reject(APPROACH_IN_KEY.id, format!("the dominant approached from {}", describe(approach)));
     }
-    let resolution = passing.is_none().then(|| suspended_resolution(moment, arrival, key)).flatten();
+    let resolution = suspended_resolution(moment, arrival, key);
     let read = [
         (Role::Preceding, preceding),
         (Role::CadentialSixFour, six_four),
-        (Role::Dominant, dominant),
-        (Role::Passing, passing.map(|p| p.segment)),
+        (Role::Dominant, Some(dominant)),
         (Role::Arrival, Some(arrival)),
         (Role::Resolution, resolution),
     ];
-    match passing.map(|p| p.kind) {
-        Some(PassingKind::AppliedToSubmediant) => {
-            return Ok(Judgment::new(CadenceKind::Deceptive, key, &read));
-        }
-        Some(PassingKind::OverFourth) => return Ok(Judgment::new(CadenceKind::Evaded, key, &read)),
-        None => {}
-    }
     if is_root_triad(arrival, key.tonic) || resolution.is_some() {
-        let dominant = dominant.expect("an approach without a passing chord reads a dominant");
         if begins_after_triad(moment, dominant, arrival) {
             let found =
                 format!("{}, after a dominant triad, restates music that began a phrase", describe(arrival));
@@ -190,7 +176,3 @@ mod restatement_tests;
 #[cfg(test)]
 #[path = "detector_standing_tests.rs"]
 mod standing_tests;
-
-#[cfg(test)]
-#[path = "detector_passing_tests.rs"]
-mod passing_tests;

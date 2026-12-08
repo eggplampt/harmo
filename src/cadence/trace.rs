@@ -5,8 +5,7 @@ use super::chords::{STRONG_BEAT, closing_soprano, is_perfect, level};
 use super::judgment::{Judgment, Role};
 use super::rules::{
     APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, DECEPTIVE_ARRIVAL,
-    DECEPTIVE_PASSING, EVADED_ARRIVAL, GOAL_OF_PASSAGE, HALF_ARRIVAL, MELODIC_CLOSURE, PROLONGED_TONIC,
-    RESTATED_BEGINNING, SUSPENDED_ARRIVAL,
+    GOAL_OF_PASSAGE, HALF_ARRIVAL, MELODIC_CLOSURE, PROLONGED_TONIC, RESTATED_BEGINNING, SUSPENDED_ARRIVAL,
 };
 use crate::engine::model::KeySegment;
 use crate::pitch::tpc_name;
@@ -42,36 +41,21 @@ pub fn trace_cadences(judgments: &[Judgment], slices: &[Slice]) -> Vec<Vec<Findi
 /// Returns what each rule that decided the judgment found, in the order the detector applies them.
 pub fn trace(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
     let arrival = judgment.arrival();
-    if judgment.kind == CadenceKind::Half {
+    let Some(dominant) = judgment.chord(Role::Dominant) else {
         return half(judgment, slices, "neither resolved nor given a seventh in what is heard");
-    }
+    };
     let key = judgment.key.name();
-    let passing = judgment.chord(Role::Passing);
     let six_four = judgment.chord(Role::CadentialSixFour);
     let before = six_four.or(judgment.chord(Role::Preceding)).map_or("no chord heard".into(), describe);
-    let (stage, dominant_found) = match judgment.chord(Role::Dominant) {
-        Some(dominant) => (dominant, describe(dominant)),
-        None => {
-            let passing = passing.expect("a cadence without a dominant reads a passing chord");
-            (passing, "none: a passing chord follows the six-four in the dominant's place".into())
-        }
-    };
-    let mut findings = vec![finding(CADENTIAL_DOMINANT.id, dominant_found)];
-    if judgment.chord(Role::Dominant).is_some() {
-        let found = format!("before the dominant, {before}, not the root-position tonic of {key}");
-        findings.push(finding(PROLONGED_TONIC.id, found));
-    }
-    findings.push(finding(APPROACH_IN_KEY.id, approach(judgment)));
-    if let Some(passing) = passing {
-        findings.push(passing_finding(judgment.kind, passing));
-    }
-    if judgment.kind == CadenceKind::Evaded {
-        let found = format!(
-            "{}, the tonic in first inversion in place of the root-position tonic",
-            describe(arrival)
-        );
-        findings.push(finding(EVADED_ARRIVAL.id, found));
-    } else if judgment.kind == CadenceKind::Deceptive {
+    let mut findings = vec![
+        finding(CADENTIAL_DOMINANT.id, describe(dominant)),
+        finding(
+            PROLONGED_TONIC.id,
+            format!("before the dominant, {before}, not the root-position tonic of {key}"),
+        ),
+        finding(APPROACH_IN_KEY.id, approach(judgment)),
+    ];
+    if judgment.kind == CadenceKind::Deceptive {
         findings.push(finding(DECEPTIVE_ARRIVAL.id, format!("{}, in place of the tonic", describe(arrival))));
     } else if let Some(resolution) = judgment.chord(Role::Resolution) {
         let found =
@@ -83,19 +67,8 @@ pub fn trace(judgment: &Judgment, slices: &[Slice]) -> Vec<Finding> {
         findings.push(finding(MELODIC_CLOSURE.id, melodic_closure(judgment, slices)));
     }
     findings
-        .push(finding(ARRIVAL_METER.id, meter(slices, (arrival, "the arrival"), (stage, "the dominant"))));
+        .push(finding(ARRIVAL_METER.id, meter(slices, (arrival, "the arrival"), (dominant, "the dominant"))));
     findings
-}
-
-/// Describes the chord over a passing bass that leads to a deceptive or evaded cadence.
-fn passing_finding(kind: CadenceKind, passing: &KeySegment) -> Finding {
-    if kind == CadenceKind::Deceptive {
-        let found = format!("{}, over the raised fifth degree, passing to the submediant", describe(passing));
-        finding(DECEPTIVE_PASSING.id, found)
-    } else {
-        let found = format!("{}, over the fourth degree, passing to the tonic's third", describe(passing));
-        finding(EVADED_ARRIVAL.id, found)
-    }
 }
 
 /// Describes the chord from which the dominant (or its six-four) is approached.

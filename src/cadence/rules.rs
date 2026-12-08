@@ -112,50 +112,6 @@ pub const DECEPTIVE_ARRIVAL: CadenceRule = CadenceRule {
     ],
 };
 
-pub const DECEPTIVE_PASSING: CadenceRule = CadenceRule {
-    id: "cadence.deceptive_passing",
-    summary: "A dominant of the submediant over the raised fifth degree (V65/vi or viio7/vi), passing in \
-              the bass from the cadential dominant, or from its six-four in the dominant's place, to the \
-              root-position submediant, belongs to a deceptive cadential progression: the submediant makes \
-              a deceptive cadence.",
-    citations: &[
-        Citation {
-            source: CAPLIN_2024,
-            locator: "p. 154 (the passing tone ♯5 between stages 3 and 4 normally supports V65/VI or VII7/VI, after the cadential dominant or directly after its six-four, substituting for the dominant)",
-        },
-        Citation {
-            source: CAPLIN_2024,
-            locator: "p. 153 (a deceptive cadential progression is an authentic one whose stage-4 tonic is replaced, most often by VI)",
-        },
-    ],
-};
-
-pub const EVADED_ARRIVAL: CadenceRule = CadenceRule {
-    id: "cadence.evaded_arrival",
-    summary: "After a cadential six-four, a dominant over the fourth degree (V42, or the leading-tone chord \
-              over the fourth degree) must resolve to the tonic in first inversion. The cadence it promised \
-              is evaded: the tonic in first inversion takes the place of the final root-position tonic, and \
-              the evaded cadence is placed where that tonic was expected.",
-    citations: &[
-        Citation {
-            source: CAPLIN_2024,
-            locator: "p. 169 (an expected authentic cadence is evaded when stage 4 fails to appear and an event in its place groups forward as the start of a new phrase or idea)",
-        },
-        Citation {
-            source: CAPLIN_2024,
-            locator: "p. 170 (I6 is the most common initiating harmony of an evaded cadence; a passing 4 supporting V42 already signals the evasion; the label goes where the final tonic was expected)",
-        },
-        Citation {
-            source: CAPLIN_2024,
-            locator: "p. 171 (V(64 42)–I6 may also make a deceptive cadence; the grouping of the event that replaces stage 4 decides)",
-        },
-        Citation {
-            source: CAPLIN_2024,
-            locator: "p. 154 (with 4 passing, V42 still represents the dominant's root, an exception to the rule that a cadential dominant is never inverted)",
-        },
-    ],
-};
-
 pub const PROLONGED_TONIC: CadenceRule = CadenceRule {
     id: "cadence.prolonged_tonic",
     summary: "A cadential dominant that follows the root-position tonic triad of its key is a neighboring \
@@ -378,8 +334,6 @@ pub const CADENCE_RULES: &[CadenceRule] = &[
     SUSPENDED_ARRIVAL,
     MELODIC_CLOSURE,
     DECEPTIVE_ARRIVAL,
-    DECEPTIVE_PASSING,
-    EVADED_ARRIVAL,
     HALF_ARRIVAL,
     ARRIVAL_METER,
     RESTATED_BEGINNING,

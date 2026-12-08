@@ -257,3 +257,63 @@ harmo bench --set tune --cadences --compare runs/1796750275-survey-base.json
 ```
 
 The screenshot script needs `HARMO_BROWSER` set to a Chromium binary.
+
+## Deceptive cadences through an applied chord of vi, and evaded cadences
+
+Round 29 took up proposal 7. The deceptive and the evaded cadence were treated as separate forms and judged separately, on the F1 of DC and of EC, by the cadence checks of [Keeping a change](../measures.md#keeping-a-change). All three forms benched were rejected, and the detector stays as it was.
+
+### What the sources say
+
+- **A deceptive cadence may pass through an applied chord of vi.** Caplin (2024, p. 153) defines the deceptive cadential progression as an authentic one whose stage-4 tonic is replaced, most often by VI, now and then by VII6/V or I6. On p. 154: "If the passing tone ♯5 connects the primary bass pitches of stages 3 and 4, then it normally supports a secondary dominant of the submediant (V65/VI or VII7/VI)", which "may follow the cadential dominant proper" or "occur directly after the six-four embellishment of the dominant, thus substituting for the dominant proper". In minor the passing ♯5 is not available (p. 154). So V–viio7/vi–vi and I64–viio7/vi–vi are both deceptive cadences in Caplin's sense, and the arrival needs no root-position V directly before it. A deceptive cadence must also group backward and end its unit (p. 152); a deceptive resolution in a sequence or at the end of a basic idea is no cadence (p. 157).
+- **An evaded cadence is a matter of grouping.** An expected authentic cadence is evaded when stage 4 "fails to materialize and in its place appears an event … that groups forward as the start of a new phrase or idea" (p. 169). Its most common initiating harmony is I6, and "the use of a passing 4, supporting V42 in stage 3b, already signals a possible evasion" (p. 170). But V(64 42)–I6 also makes a deceptive cadence when the I6 groups backward (pp. 154, 171): "the difference between the two situations depends entirely on the grouping structure", which Caplin reads from a change of texture and a melodic leap up to 5 (pp. 171, 174). The "one more time" repetition that usually follows (p. 169; pp. 176–177) is heard only after the evasion, and for an evaded cadence on a root-position tonic it is "essential" to hearing one at all (p. 177), which is why S25 and S26 were not retried. The label goes where the final tonic was expected (p. 170). An evaded cadence brings no arrival (p. 175), so it should not keep the cadence that follows within two bars from being heard.
+- **Whether the detector should name it.** The detector can name the harmonic form that signals an evasion (six-four, V42, I6) when the I6 arrives, which needs nothing heard later. What decides between an evaded cadence, a deceptive one and none is grouping, which the detector does not read. DCML's annotators write EC at every place in `tune` where the final reading has that form and a label (five), and never DC.
+
+### What was at stake, counted before benching
+
+`harmo probe-cadences --set tune`, run with each form and compared with the run without it, in the final reading:
+- **Deceptive cadences.** MPS and BPS have 37 deceptive-cadence labels on `tune` (34 in MPS); the final reading matches 11 and misses 26. The expert writes an applied chord of vi before vi at 13 of the 26, but the final reading reads one at only 2 of them (K. 283/iii m. 151, V7–V65/vi–vi; K. 533/ii m. 116, I64–viio7/vi–vi). At the others it misreads the diminished seventh (as iio or ii64) or merges it into the dominant, and another rule rejects the cadence: those are errors of the harmonic reading.
+- **Evaded cadences.** MPS has 66 EC labels on `tune` and BPS 9; the detector names none. In the final reading, 5 of MPS's run cadential six-four, a dominant over the fourth degree (V2 or viio64), I6; 8 more run six-four, root-position V7, I6.
+
+Three forms were fixed in advance, aimed at the missed deceptive and evaded cadences of `probe-cadences`:
+- **D1** (`cadence.deceptive_passing`): a dominant or leading-tone chord of vi over the raised fifth degree, after the cadential dominant or in its place after the cadential six-four, moving to root-position vi, makes a deceptive cadence. At stake: 2 MPS DC labels and a TAVERN phrase ending gained; 3 detections without a label added in MPS, 5 in TAVERN, 7 in the chorales.
+- **E1** (`cadence.evaded_arrival`): cadential six-four, a dominant harmony over the fourth degree, I6 makes an evaded cadence at the I6, and an evaded cadence does not count as the last cadence for `cadence.goal_of_passage`. At stake: 5 MPS EC labels gained (K. 332/iii twice, K. 533/iii, K. 570/i twice), a BPS IAC label named EC; 11 detections without a label added in MPS, 14 in TAVERN, 6 in the chorales.
+- **E2**: six-four, root-position V, I6 with the melody on the fifth degree. Counting showed that it gains no EC label, takes 4 MPS half-cadence labels and adds 7 false detections, so it was dropped before any bench and replaced by **E1s**, E1 with the I6 on a strong beat (Kostka, Payne and Almén 2023, p. 149), which removes 1 of E1's false detections in MPS and 1 in the chorales.
+
+### What the viewer showed
+
+Fifteen places, with D1 and E1 applied; the screenshots are in `runs/round29/deceptive-evaded/shots/` (not in git).
+- **The evaded cadences found are real.** In K. 332/iii, m. 83, IV–I64–V2–I6 arrives forte on the I6 with a new sixteenth-note texture, and the cadence is then tried again and closes (EC-hit-k332-3.png). K. 570/i, m. 65, is the same in 3/4, with the six-four on beat 2.
+- **Most false ones prolong the tonic.** K. 279/iii repeats IV6–I64–viio64–I6 every bar in mm. 39–42, right after a PAC, as a codetta (ECfalse-k279-3.png); K. 283/ii, m. 12, has the same chords within one bar, ending on beat 3 (ECfalse-k283-2.png); TAVERN's K. 179 has I–I64–V2–I6 inside phrases. The chords alone do not tell these from an evasion. K. 331/i, m. 130 (ii6–I64–V2–I6, forte, then the cadence again) is heard as an evaded cadence that DCML leaves unlabeled.
+- **The deceptive cadences found are real** (K. 283/iii, m. 152, DC-hit-k283-3.png). The false ones include a chromatic ascending sequence, V65/V–I64–V65/vi–vi in K. 280/i, mm. 37–40 (DCfalse-k280-1.png), which Caplin (p. 157) excludes as the last link of a sequence.
+
+### Results
+
+`bench --set tune --cadences --compare runs/round29/base.json`; the runs are in `runs/round29/deceptive-evaded/`. Every harmonic figure is unchanged. Changes in F1, in points, with 95% intervals; figures not listed are unchanged. A bold change falls with its interval entirely below zero.
+
+| corpus | figure | D1 | E1 | E1s |
+|---|---|---|---|---|
+| MPS | DC, final reading | +3.533 [−2.862, +12.492] | 0 | 0 |
+| MPS | DC, at the time | −1.559 [−4.630, +0.000] | 0 | 0 |
+| MPS | EC, final reading | 0 | +12.195 [+0.000, +27.500] | +12.346 [+0.000, +27.848] |
+| MPS | EC, at the time | 0 | +14.458 [+2.439, +30.137] | +14.634 [+2.469, +30.233] |
+| MPS | any type, final reading | +0.044 [−0.216, +0.310] | −0.004 [−0.616, +0.612] | +0.028 [−0.591, +0.659] |
+| MPS | any type, at the time | −0.097 [−0.265, +0.000] | +0.088 [−0.542, +0.728] | +0.120 [−0.511, +0.778] |
+| MPS | phrase endings, final reading | −0.126 [−0.347, +0.000] | **−0.469 [−1.006, −0.062]** | **−0.442 [−0.989, −0.057]** |
+| MPS | phrase endings, at the time | 0 | **−0.288 [−0.645, −0.009]** | **−0.288 [−0.645, −0.009]** |
+| BPS | any type, final reading | 0 | +0.311 [+0.000, +1.250] | +0.311 [+0.000, +1.250] |
+| BPS | phrase endings, final reading | 0 | +0.257 [+0.000, +1.012] | +0.257 [+0.000, +1.012] |
+| chorales | any type, final reading | **−0.160 [−0.321, −0.036]** | **−0.104 [−0.214, −0.018]** | **−0.087 [−0.194, −0.017]** |
+| chorales | any type, at the time | **−0.332 [−0.574, −0.140]** | **−0.084 [−0.170, −0.017]** | **−0.068 [−0.150, −0.016]** |
+| chorales | phrase endings without fermatas, at the time | −0.086 [−0.206, +0.017] | **−0.088 [−0.177, −0.018]** | **−0.070 [−0.156, −0.017]** |
+| TAVERN | any type, final reading | −0.048 [−0.220, +0.110] | **−0.354 [−0.776, −0.050]** | **−0.354 [−0.776, −0.050]** |
+| TAVERN | phrase endings, final reading | −0.071 [−0.156, +0.000] | **−0.260 [−0.524, −0.043]** | **−0.260 [−0.524, −0.043]** |
+
+- **D1 is rejected.** Accuracy fails: the DC F1 interval in the final reading includes zero, and at the time the form adds a false deceptive cadence and gains no label, because the readings at the time read the applied chord less often. No corpus harmed fails too: in Bach's chorales V–V6/vi–vi and V–V65/vi–vi pass within a phrase.
+- **E1 and E1s are rejected.** The EC F1 rises at the time with an interval that excludes zero, but in the final reading its lower bound is zero: the five labels gained lie in three pieces, which a resample leaves out about one time in twenty. No corpus harmed fails in MPS's phrase endings and the chorales' and TAVERN's F1 of any type: the false evaded cadences are mostly tonic prolongations inside phrases, and the phrase reader weighs each as a cadence. Mechanism: every change the probe shows lies at places of the form, so the gain is where it was aimed, but it is smaller than the harm.
+- **The code is kept in the history only.** Commit ab291db on branch `r29-deceptive-evaded` holds D1 and E1 with their rule texts, traces and unit tests, and the next commit reverts them. Both forms read only the chords heard up to and at the arrival; the prefix-invariance test on `tune` was killed by the system twice before finishing, so their causality was not confirmed on the whole set.
+
+### What to try next
+
+- **The harmonic reading first.** 11 of the 13 missed deceptive cadences through an applied chord of vi fail because the final reading does not read the applied chord; no cadence rule can reach them.
+- **An evaded cadence ends no phrase.** Its initiating event begins the next phrase (Caplin, p. 169), yet the phrase reader weighs it as a full cadence. Weighing it as a deceptive cadence, or not at all, would remove most of E1's harm to phrase endings.
+- **A cadential six-four after a pre-dominant.** Most false evasions have the six-four after I, V or V7 (TAVERN's K. 179) or come directly after a PAC (K. 279/iii). Kostka, Payne and Almén (2023, p. 135) describe the cadential six-four as delaying the V after a pre-dominant; asking for one, and for no PAC within the last two bars, would narrow E1.

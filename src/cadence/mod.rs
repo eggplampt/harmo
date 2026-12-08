@@ -4,7 +4,6 @@
 //! holds them, and judges each segment that opens by the rules in `rules`, every one of which cites its
 //! sources. `reader` applies it to the readings held at each moment and to the top reading.
 
-mod approach;
 mod chords;
 pub mod detector;
 mod half;
@@ -30,7 +29,7 @@ pub enum CadenceKind {
     Half,
     /// Deceptive cadence.
     Deceptive,
-    /// Evaded cadence.
+    /// Evaded cadence, which the detector does not name.
     Evaded,
     /// Plagal cadence, which the detector does not name.
     Plagal,
