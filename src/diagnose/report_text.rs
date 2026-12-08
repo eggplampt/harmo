@@ -4,6 +4,7 @@ use super::key_dependence::ChordLayerCounts;
 use super::report_text_detail::print_detail;
 use super::report_text_flows::{print_flow_kinds, print_flows_overview};
 use super::report_text_key_split::{print_key_split, print_key_split_overview};
+use super::report_text_lines::{print_lines, print_lines_overview};
 use super::report_text_missed::print_missed_overview;
 use super::report_text_surface::{print_hard_runs, print_surface_kinds, print_surface_overview};
 use super::summary::SetDiagnosis;
@@ -29,6 +30,7 @@ pub fn print_report(sets: &[SetDiagnosis]) {
         print_detail(set);
         print_surface_kinds(set);
         print_key_split(set);
+        print_lines(set);
         print_flow_kinds(set);
     }
     print_surface_overview(sets);
@@ -59,7 +61,7 @@ fn print_overview(sets: &[SetDiagnosis]) {
         println!("{:<28} {}", set.name, top.join(" · "));
     }
     print_key_dependence(sets);
-    print_monophony(sets);
+    print_lines_overview(sets);
     print_missed_overview(sets);
 }
 
@@ -89,27 +91,6 @@ fn print_key_dependence(sets: &[SetDiagnosis]) {
         let (right, wrong) = (format_layer(&counts.key_right), format_layer(&counts.key_wrong));
         let share = 100.0 * counts.chord_wrong_key_right_share();
         println!("{:<28} {right}  {wrong} {share:>8.1}", set.name);
-    }
-}
-
-fn print_monophony(sets: &[SetDiagnosis]) {
-    println!("\nframes where one pitch class sounds alone (% of those frames; kinds: % of all frames)");
-    println!("{:<28} {:>8} {:>6} {:>6} {:>6}  largest kinds", "set", "frames", "share", "full", "full eq");
-    for set in sets {
-        let mono = &set.monophony;
-        let mut kinds: Vec<(&String, &u64)> = mono.kinds.iter().collect();
-        kinds.sort_by(|a, b| b.1.cmp(a.1));
-        let top: Vec<String> =
-            kinds.iter().take(4).map(|(name, f)| format!("{name} {:.2}", percent(**f, set.frames))).collect();
-        println!(
-            "{:<28} {:>8} {:>6.1} {:>6.1} {:>6.1}  {}",
-            set.name,
-            mono.frames,
-            percent(mono.frames, set.frames),
-            percent(mono.correct, mono.frames),
-            percent(mono.equivalent, mono.frames),
-            top.join(" · ")
-        );
     }
 }
 
