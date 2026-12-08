@@ -1,0 +1,81 @@
+//! Compares phrase endings with labeled ones: the endings the phrase reader places with each added kind of
+//! evidence, and, as a baseline, the arrivals of the detected cadences, each taken as a phrase ending.
+
+use super::cadence_labels::CadenceLabel;
+use super::cadence_match::match_pairs;
+use crate::cadence::Cadence;
+use crate::phrase::Evidence;
+use crate::phrase::reader::{Music, ending_slices};
+
+/// The rows of the measure: the cadence arrivals, then the reader with each added kind of evidence.
+pub const PHRASE_ROWS: usize = 1 + Evidence::ADDED.len();
+
+/// Counts of labeled and detected phrase endings and of the pairs matched between them.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct PhraseCounts {
+    pub labels: u64,
+    pub detections: u64,
+    pub matched: u64,
+}
+
+impl PhraseCounts {
+    pub fn merge(&mut self, other: &PhraseCounts) {
+        self.labels += other.labels;
+        self.detections += other.detections;
+        self.matched += other.matched;
+    }
+}
+
+/// The phrase figures of one piece with labeled phrase endings, for each row of the measure,
+/// for the readings held at each moment and for the top reading.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct PiecePhrases {
+    pub bars: u64,
+    pub now: [PhraseCounts; PHRASE_ROWS],
+    pub top: [PhraseCounts; PHRASE_ROWS],
+}
+
+/// The cadences heard at each moment and those of the top reading.
+pub struct HeardCadences<'a> {
+    pub now: &'a [Cadence],
+    pub top: &'a [Cadence],
+}
+
+/// Places the phrase endings of a piece in each way the measure compares, and counts them against the labels.
+pub fn piece_phrases(music: &Music, labels: &[f64], cadences: &HeardCadences, bars: u64) -> PiecePhrases {
+    let slices = music.slices;
+    let count = |found: Vec<usize>| {
+        let times: Vec<f64> = found.iter().map(|&slice| slices[slice].start).collect();
+        count_phrases(labels, &times)
+    };
+    let arrivals = |cadences: &[Cadence]| cadences.iter().map(|c| c.slice).collect();
+    let mut phrases = PiecePhrases { bars, ..PiecePhrases::default() };
+    phrases.now[0] = count(arrivals(cadences.now));
+    phrases.top[0] = count(arrivals(cadences.top));
+    for (row, (_, evidence)) in Evidence::ADDED.iter().enumerate() {
+        phrases.now[row + 1] = count(ending_slices(music, cadences.now, *evidence, false));
+        phrases.top[row + 1] = count(ending_slices(music, cadences.top, *evidence, true));
+    }
+    phrases
+}
+
+/// Counts detected phrase endings against labeled ones, paired one to one within the cadence tolerance.
+pub fn count_phrases(labels: &[f64], detected: &[f64]) -> PhraseCounts {
+    let labeled: Vec<CadenceLabel> =
+        labels.iter().map(|&time| CadenceLabel { time, kind: None, key: None }).collect();
+    PhraseCounts {
+        labels: labels.len() as u64,
+        detections: detected.len() as u64,
+        matched: match_pairs(&labeled, detected).len() as u64,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_label_matches_at_most_one_ending() {
+        assert_eq!(count_phrases(&[4.0], &[3.5, 4.5]).matched, 1);
+    }
+}

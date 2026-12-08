@@ -144,6 +144,7 @@ mod tests {
             tpc: tpc(name),
             midi,
             part,
+            voice: 1,
             tied_from_previous: false,
             has_fermata: false,
         };
@@ -171,6 +172,7 @@ mod tests {
             pitches: chord.members().collect(),
             cadence: None,
             is_phrase_end: false,
+            is_dcml_phrase_end: false,
         };
         let harmonies: Vec<PlacedHarmony> = bars.iter().enumerate().map(harmony).collect();
         PieceFit::new(("piece".into(), "main".into(), vec![]), &score, &harmonies)

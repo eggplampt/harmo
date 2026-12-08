@@ -1,4 +1,4 @@
-# A cadence layer: design and why it was not built
+# A cadence layer: design, why it was not built in the search, and the reader that was built
 
 This record describes the cadence layer that was designed above the key layer, and the measurements that showed it would not reach the errors it was meant for. The probe behind the figures is on branch `cadence-probe`. Figures are on `tune` with the round 8 rules (commit a4516bd).
 
@@ -71,3 +71,13 @@ A layer that rewarded well-formed progressions and cadences would therefore favo
 **Half cadences against cadences in another key remain rare:** 43 of DCML's 1,216 typed cadences in the readings held at the moment, against 37 in round 8, and the key held is the analyst's at 95% of perfect authentic cadences and 94% of half cadences.
 
 **Conclusion.** What a role layer could add beyond the existing key and function rules is the key, and the evidence it would score, the syntax of progressions and cadences, points toward the engine's errors as often as away from them. Telling a tonicization from a modulation depends on what the music goes on to do, which progressions within the area do not show. The layer is not built for accuracy. It may still be worth building to give cadences cited readings with alternatives and traces for teaching, which would change no figure.
+
+## Cadences and phrases in the analysis output
+
+Tools for teaching want each cadence and phrase ending with its alternatives and the rules behind it, which the measurements above say a layer in the search would not pay for in accuracy. So cadences and phrase endings are judged by readers that run after the search, over the key layer's hypotheses, and change no score. They keep what the design asked of a layer:
+- **Alternatives from the beam.** At each cadence's arrival, every hypothesis in the beam two quarter notes later is judged as the top reading is, and each distinct cadence reading it implies (another type, another key, or none) is offered with its score gap, as offered readings are. A half cadence in the home key against an authentic cadence in the dominant key is offered this way when two key hypotheses hold them.
+- **Alternatives within one key reading.** Where a root-position dominant triad arrives on a strong beat and goes on to its tonic, it may have ended a phrase with a half cadence, the tonic beginning the next phrase, or led to an authentic cadence (Caplin 2024, p. 23, n. 70; p. 191). Both readings are offered, the authentic cadence first, and the cadence is marked interpretive.
+- **Revision without look-ahead.** No judgment reads more than two quarter notes ahead. The cadences of the reading held at each moment are kept beside those of the top reading, so the output shows which cadences later music revised away or in.
+- **Traces.** Each cadence lists the `cadence.*` rules that decided it and what each found, and an alternative of no cadence names the rule that rejected one.
+
+Phrase endings are placed the same way, by `phrase.*` rules weighing the cadences of a reading, fermatas, the gaps after melody notes, and the lengths and metrical placement of phrases (Temperley 2001, ch. 3), with nearly as good placements offered and marked interpretive. Grouping phrases into periods was left out, because none of the labeled corpora marks periods, so it could not be measured. [commands.md](../commands.md#analyze) shows the output, and [measures.md](../measures.md#cadence-detection) the measures.

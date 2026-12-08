@@ -1,7 +1,11 @@
 //! Output formats for analyses.
 
 pub mod analysis;
+pub mod cadence_alternatives;
+pub mod cadence_offers;
+pub mod cadences;
 pub mod key_status;
 pub mod offer_detail;
 pub mod offers;
+pub mod phrases;
 pub mod rank_history;

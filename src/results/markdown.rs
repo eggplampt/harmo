@@ -8,6 +8,7 @@ use super::markdown_errors::render_errors;
 use super::markdown_header::{TITLE, render_reading_guide, render_run};
 use super::markdown_listener::render_listener;
 use super::markdown_overview::render_overview;
+use super::markdown_phrases::render_phrases;
 use super::markdown_summary::render_summary;
 use super::record::ResultsRecord;
 
@@ -34,6 +35,7 @@ pub fn render(record: &ResultsRecord) -> String {
         render_errors(&record.diagnoses),
         render_listener(&record.accuracy, margins),
         render_cadences(&record.cadences),
+        render_phrases(&record.phrases),
         render_details(record),
         render_run(&record.header),
         LEFT_OUT.to_string(),

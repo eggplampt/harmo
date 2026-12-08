@@ -605,7 +605,7 @@ A cadence is the chord progression that closes a phrase, such as a dominant chor
 <details>
 <summary>How the detector works and where the labels come from</summary>
 
-The detector reads the key layer's readings after the search and names the cadences they imply, by the `cadence.*` rules that `harmo rules` lists with their sources. A root-position dominant that resolves to a root-position tonic makes an authentic cadence, perfect when the tonic degree is the highest note and imperfect otherwise, unless the dominant came straight from a root-position tonic, which it then only prolongs. A dominant that moves to the submediant instead makes a deceptive cadence, and a root-position dominant triad that, in what has been heard, neither resolves nor gains a seventh makes a half cadence. The final chord must fall on a strong beat or on a stronger beat than the chord before it, and no cadence is heard in the first two bars of a piece or within two bars of the last one. The detector names no evaded or plagal cadences.
+The detector reads the key layer's readings after the search and names the cadences they imply, by the `cadence.*` rules that `harmo rules` lists with their sources. A root-position dominant that resolves to a root-position tonic makes an authentic cadence, perfect when the tonic degree is the highest note and imperfect otherwise, unless the dominant came straight from a root-position tonic, which it then only prolongs, or from a chord of another key. The tonic may arrive in the bass under suspensions, which then decide the highest note when they resolve. A dominant that moves to the submediant instead makes a deceptive cadence, and a root-position dominant triad that, in what has been heard, neither resolves nor gains a seventh makes a half cadence. The final chord must fall on a strong beat or on a stronger beat than the chord before it (for an authentic or deceptive cadence, a beat as strong as the dominant's will do), and no cadence is heard in the first two bars of a piece or within two bars of the last one. The detector names no evaded or plagal cadences.
 
 It reads the readings held at each moment, as **key now** does: at each slice, the best hypothesis of the beam two quarter notes later. Each detected cadence has the moment its final chord arrives, a type and the key it confirms.
 
@@ -622,13 +622,13 @@ A detected cadence matches a label when its final chord arrives within 1 quarter
 
 | type | labels | detected | matched | precision | recall |
 |---|---:|---:|---:|---:|---:|
-| PAC | 667 | 554 | 399 | 72.0 | 59.8 |
-| IAC | 151 | 377 | 62 | 16.4 | 41.1 |
-| HC | 505 | 456 | 182 | 39.9 | 36.0 |
-| DC | 41 | 38 | 9 | 23.7 | 22.0 |
+| PAC | 667 | 553 | 413 | 74.7 | 61.9 |
+| IAC | 151 | 361 | 65 | 18.0 | 43.0 |
+| HC | 505 | 455 | 184 | 40.4 | 36.4 |
+| DC | 41 | 39 | 9 | 23.1 | 22.0 |
 | EC | 90 | 0 | 0 |  | 0.0 |
 | PC | 1 | 0 | 0 |  | 0.0 |
-| any type | 1455 | 1425 | 761 | 53.4 | 52.3 |
+| any type | 1455 | 1408 | 778 | 55.3 | 53.5 |
 
 ### Which type is detected for each labeled type
 
@@ -636,13 +636,13 @@ This table shows which type the detector names for each type of labeled cadence.
 
 | labeled | PAC | IAC | HC | DC | none |
 |---|---:|---:|---:|---:|---:|
-| PAC | 399 | 24 | 4 | 0 | 240 |
-| IAC | 2 | 62 | 0 | 0 | 87 |
-| HC | 9 | 29 | 182 | 3 | 282 |
+| PAC | 413 | 25 | 4 | 0 | 225 |
+| IAC | 2 | 65 | 0 | 0 | 84 |
+| HC | 8 | 29 | 184 | 3 | 281 |
 | DC | 0 | 1 | 0 | 9 | 31 |
-| EC | 6 | 24 | 7 | 0 | 53 |
+| EC | 6 | 22 | 7 | 0 | 55 |
 | PC | 0 | 0 | 0 | 0 | 1 |
-| no label | 138 | 237 | 263 | 26 |  |
+| no label | 124 | 219 | 260 | 27 |  |
 
 ### By corpus and texture
 
@@ -650,11 +650,11 @@ This table gives the same measures for each corpus, against DCML's cadence label
 
 | corpus | labels | pieces | bars | labels per 100 bars | detected per 100 bars | precision | recall | false per 100 bars | key agrees |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| MPS | DCML cadences | 53 | 7482 | 14.4 | 13.9 | 56.9 | 54.7 | 6.0 | 95.8 |
-| BPS | DCML cadences | 15 | 3302 | 11.3 | 11.7 | 44.0 | 45.5 | 6.5 | 88.2 |
-| Bach chorales | phrase endings | 371 | 5562 | 35.0 | 22.7 | 67.1 | 43.4 | 7.5 | 94.9 |
-| TAVERN | phrase endings | 27 | 7830 | 13.6 | 14.6 | 40.6 | 43.4 | 8.6 | 95.5 |
-| WTC | none | 24 | 819 |  | 14.8 |  |  |  |  |
+| MPS | DCML cadences | 53 | 7482 | 14.4 | 14.0 | 58.2 | 56.5 | 5.9 | 96.2 |
+| BPS | DCML cadences | 15 | 3302 | 11.3 | 10.9 | 46.5 | 44.7 | 5.8 | 88.6 |
+| Bach chorales | phrase endings | 371 | 5562 | 35.0 | 22.5 | 66.7 | 42.7 | 7.5 | 97.7 |
+| TAVERN | phrase endings | 27 | 7830 | 13.6 | 14.6 | 41.8 | 44.7 | 8.5 | 97.3 |
+| WTC | none | 24 | 819 |  | 13.9 |  |  |  |  |
 
 ### Held at the moment and top reading
 
@@ -662,8 +662,80 @@ This table compares the cadences detected in the readings held at the moment wit
 
 | reading | detected | precision, any type | recall, any type | key agrees |
 |---|---:|---:|---:|---:|
-| held at the moment | 1425 | 53.4 | 52.3 | 94.1 |
-| top | 1461 | 53.8 | 54.0 | 94.3 |
+| held at the moment | 1408 | 55.3 | 53.5 | 94.6 |
+| top | 1441 | 55.6 | 55.1 | 94.9 |
+
+### Cadence readings offered
+
+Where the rules cannot decide, a cadence of the top reading comes with alternatives, as offered readings do. Its own key reading may be heard another way: a root-position dominant that goes on to its tonic may instead have ended a phrase with a half cadence, the tonic beginning the next phrase, and the rules rank that half cadence second. Other hypotheses of the beam may also imply another cadence, or none, for the same arrival, ranked by how far their scores fall below the best. This table gives the recall of each labeled type, on DCML's labels, when a label counts as found if the top reading's cadence or one of its alternatives has its type and arrives within 1 quarter note of it. The top reading's cadences carry 2.30 readings each on average, counting their own and no cadence.
+
+| type | labels | top reading | with its own reading's alternatives | with all alternatives |
+|---|---:|---:|---:|---:|
+| PAC | 667 | 61.5 | 61.5 | 62.1 |
+| IAC | 151 | 43.7 | 43.7 | 43.7 |
+| HC | 505 | 39.4 | 51.1 | 51.5 |
+| DC | 41 | 31.7 | 31.7 | 31.7 |
+| EC | 90 | 0.0 | 0.0 | 0.0 |
+| PC | 1 | 0.0 | 0.0 | 0.0 |
+
+### Phrase endings
+
+A phrase is a stretch of music that reads as one musical thought, usually a few bars long, and most phrases close with a cadence. A **phrase reader** places phrase endings in the engine's readings: it weighs, at each note of the melody, whether a cadence arrives there, whether a fermata is written there, how long a gap follows the note, and how long and how placed in the bar the phrases would be. Like the cadence detector, it changes no other figure. [Phrase endings](docs/measures.md#phrase-endings) in docs/measures.md gives the details.
+
+<details>
+<summary>How the reader works and where the labels come from</summary>
+
+The reader's judgments are the `phrase.*` rules that `harmo rules` lists with their sources, after Temperley's phrase-structure preference rules (2001, ch. 3) and the textbook definition of a phrase as a musical idea closed by a cadence:
+- **Cadences:** a cadence detected in the reading favors an ending on its final chord.
+- **Gaps:** a long note or a rest in the melody (the first voice of the first part: a chorale's soprano, a pianist's right hand, a quartet's first violin) favors an ending on that note, and a short note disfavors one. The gap is measured against the mean time between notes so far, and heard no further than two quarter notes ahead.
+- **Length and parallelism:** phrases about four bars of 4/4 long are favored, and successive phrases that begin at the same point in the bar.
+- **Fermatas:** a fermata favors an ending on the chord under it.
+- The last note of a piece always ends a phrase.
+
+The reader finds the best division into phrases left to right. The **reading held at the moment** keeps an ending when, two quarter notes after it, the best division heard so far ends a phrase there; the **top reading** is the best division of the whole piece, from the cadences of the top reading.
+
+The labels are the fermatas of Bach's chorales, the phrase marks of TAVERN's first analyst, and the phrase endings that DCML's annotators mark in the Mozart sonatas (MPS) and in 15 BPS first movements. Since the chorale labels are their fermatas, the reader without fermatas is the fair measure there.
+
+</details>
+
+A placed ending matches a labeled one within 1 quarter note, paired one to one, the closest first. **Precision** is the share of placed endings that match a label and **recall** the share of labels matched; higher is better for both. **F1** is their harmonic mean, which is high only when both are. The table compares the reader, with and without fermatas, with a baseline that takes every detected cadence's arrival as a phrase ending, in the readings held at the moment:
+
+| corpus | labels | cadence arrivals | reader without fermatas | reader |
+|---|---:|---|---|---|
+| MPS (0 pieces) | 0 | P 0.0, R 0.0, F1 0.0 | P 0.0, R 0.0, F1 0.0 | P 0.0, R 0.0, F1 0.0 |
+| BPS (0 pieces) | 0 | P 0.0, R 0.0, F1 0.0 | P 0.0, R 0.0, F1 0.0 | P 0.0, R 0.0, F1 0.0 |
+| Bach chorales (371 pieces) | 1949 | P 66.7, R 42.7, F1 52.1 | P 67.5, R 51.4, F1 58.3 | P 75.0, R 99.2, F1 85.4 |
+| TAVERN (27 pieces) | 1066 | P 41.8, R 44.7, F1 43.2 | P 37.3, R 49.0, F1 42.4 | P 37.4, R 50.7, F1 43.0 |
+
+<details>
+<summary>What each kind of evidence adds</summary>
+
+Each row adds a kind of evidence to the reader, beginning from the detected cadences alone (with the last note of the piece); figures are for the reading held at the moment, then the top reading.
+
+| corpus | evidence | labels | placed | precision | recall | placed, top | precision, top | recall, top |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| MPS (0 pieces) | cadence arrivals | 0 | 0 | 0.0 | 0.0 | 0 | 0.0 | 0.0 |
+|  | cadences |  | 0 | 0.0 | 0.0 | 0 | 0.0 | 0.0 |
+|  | + gaps |  | 0 | 0.0 | 0.0 | 0 | 0.0 | 0.0 |
+|  | + length, parallelism |  | 0 | 0.0 | 0.0 | 0 | 0.0 | 0.0 |
+|  | + fermatas |  | 0 | 0.0 | 0.0 | 0 | 0.0 | 0.0 |
+| BPS (0 pieces) | cadence arrivals | 0 | 0 | 0.0 | 0.0 | 0 | 0.0 | 0.0 |
+|  | cadences |  | 0 | 0.0 | 0.0 | 0 | 0.0 | 0.0 |
+|  | + gaps |  | 0 | 0.0 | 0.0 | 0 | 0.0 | 0.0 |
+|  | + length, parallelism |  | 0 | 0.0 | 0.0 | 0 | 0.0 | 0.0 |
+|  | + fermatas |  | 0 | 0.0 | 0.0 | 0 | 0.0 | 0.0 |
+| Bach chorales (371 pieces) | cadence arrivals | 1949 | 1249 | 66.7 | 42.7 | 1267 | 67.2 | 43.7 |
+|  | cadences |  | 1497 | 67.3 | 51.7 | 1487 | 67.4 | 51.4 |
+|  | + gaps |  | 1498 | 67.2 | 51.7 | 1488 | 67.3 | 51.4 |
+|  | + length, parallelism |  | 1483 | 67.5 | 51.4 | 1455 | 68.6 | 51.2 |
+|  | + fermatas |  | 2579 | 75.0 | 99.2 | 2299 | 81.6 | 96.3 |
+| TAVERN (27 pieces) | cadence arrivals | 1066 | 1140 | 41.8 | 44.7 | 1189 | 41.9 | 46.7 |
+|  | cadences |  | 1167 | 40.8 | 44.7 | 1216 | 41.0 | 46.7 |
+|  | + gaps |  | 2233 | 28.8 | 60.2 | 2275 | 29.0 | 61.8 |
+|  | + length, parallelism |  | 1398 | 37.3 | 49.0 | 1350 | 41.7 | 52.8 |
+|  | + fermatas |  | 1443 | 37.4 | 50.7 | 1379 | 41.6 | 53.8 |
+
+</details>
 
 ## Details
 
@@ -925,11 +997,11 @@ The CPU seconds that the search took, summed over a set's pieces, with each part
 
 | set | pieces | search | chord layer | key layer | shared |
 |---|---:|---:|---:|---:|---:|
-| all of test | 60 | 32.2 | 5.5 (17.1%) | 25.4 (79.1%) | 1.2 (3.8%) |
-| all of tune | 975 | 216.4 | 36.5 (16.9%) | 171.1 (79.1%) | 8.8 (4.1%) |
-| agreement | 150 | 40.4 | 6.4 (15.8%) | 32.3 (80.1%) | 1.7 (4.2%) |
-| agreement-tune | 139 | 35.2 | 5.5 (15.7%) | 28.2 (80.2%) | 1.4 (4.1%) |
-| all | 1035 | 248.5 | 42.0 (16.9%) | 196.5 (79.1%) | 10.0 (4.0%) |
+| all of test | 60 | 17.6 | 3.0 (17.1%) | 13.9 (78.9%) | 0.7 (4.0%) |
+| all of tune | 975 | 118.4 | 20.2 (17.1%) | 93.5 (79.0%) | 4.7 (4.0%) |
+| agreement | 150 | 20.6 | 3.4 (16.4%) | 16.4 (79.7%) | 0.8 (4.0%) |
+| agreement-tune | 139 | 17.7 | 2.9 (16.4%) | 14.1 (79.7%) | 0.7 (3.9%) |
+| all | 1035 | 136.0 | 23.2 (17.1%) | 107.4 (79.0%) | 5.4 (4.0%) |
 
 </details>
 
@@ -944,12 +1016,12 @@ After each slice the beam keeps at most the number of chord hypotheses given und
 
 | set | limit | full | full eq | key | chord | key offered | chord offered | full offered | chord hypotheses | search |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all of test | 40 | 55.9 | 66.5 | 83.3 | 66.9 | 70.5 (2.03) | 35.7 (3.03) | 30.1 (2.95) | 54.0 | 32.2 |
-| all of test | none | 56.0 | 66.6 | 83.1 | 67.0 | 72.5 (1.94) | 35.6 (3.18) | 30.0 (3.00) | 68.2 | 34.1 |
-| all of tune | 40 | 58.9 | 69.8 | 83.2 | 70.4 | 71.2 (1.98) | 31.5 (2.97) | 25.3 (2.87) | 53.5 | 216.4 |
-| all of tune | none | 58.8 | 69.8 | 83.2 | 70.4 | 70.9 (1.90) | 32.2 (3.12) | 25.5 (2.92) | 66.8 | 232.1 |
-| agreement-tune | 40 | 66.2 | 77.5 | 90.0 | 73.1 | 71.3 (2.06) | 30.8 (2.96) | 26.9 (2.88) | 54.1 | 35.2 |
-| agreement-tune | none | 66.3 | 77.5 | 90.1 | 73.2 | 71.1 (2.00) | 31.5 (3.10) | 27.1 (2.93) | 67.8 | 37.4 |
+| all of test | 40 | 55.9 | 66.5 | 83.3 | 66.9 | 70.5 (2.03) | 35.7 (3.03) | 30.1 (2.95) | 54.0 | 17.6 |
+| all of test | none | 56.0 | 66.6 | 83.1 | 67.0 | 72.5 (1.94) | 35.6 (3.18) | 30.0 (3.00) | 68.2 | 18.2 |
+| all of tune | 40 | 58.9 | 69.8 | 83.2 | 70.4 | 71.2 (1.98) | 31.5 (2.97) | 25.3 (2.87) | 53.5 | 118.4 |
+| all of tune | none | 58.8 | 69.8 | 83.2 | 70.4 | 70.9 (1.90) | 32.2 (3.12) | 25.5 (2.92) | 66.8 | 121.7 |
+| agreement-tune | 40 | 66.2 | 77.5 | 90.0 | 73.1 | 71.3 (2.06) | 30.8 (2.96) | 26.9 (2.88) | 54.1 | 17.7 |
+| agreement-tune | none | 66.3 | 77.5 | 90.1 | 73.2 | 71.1 (2.00) | 31.5 (3.10) | 27.1 (2.93) | 67.8 | 18.3 |
 
 </details>
 
@@ -1073,10 +1145,10 @@ The longest spans of each of the largest error kinds and disagreement classes. F
 
 The search settings are explained in [docs/search.md](docs/search.md#settings).
 
-- **Engine:** commit `d838e26`, with weights from the defaults
-- **Generated:** 2026-12-08 08:43 UTC
+- **Engine:** commit `becb502` plus uncommitted changes, with weights from the defaults
+- **Generated:** 2026-12-08 08:45 UTC
 - **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2.5, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5
-- **Runtime:** 47.2 s in all on 18 threads: 15.8 s for the benchmark, 15.0 s for the diagnosis and 16.0 s for the evaluations set beside the benchmark
+- **Runtime:** 24.9 s in all on 18 threads: 8.8 s for the benchmark, 7.5 s for the diagnosis and 8.4 s for the evaluations set beside the benchmark
 - **Pieces:** 1035 evaluated; left out because they could not be loaded: `piano-sonatas-mozart-wolfgang-amadeus-k311-2` (no main analysis)
 
 ## What this document leaves out

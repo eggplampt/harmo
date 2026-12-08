@@ -109,6 +109,7 @@ mod tests {
             part: 0,
             tied_from_previous: false,
             has_fermata: false,
+            voice: 1,
         };
         let measure = Measure { number: "1".into(), start: 0.0, duration: 4.0, beats: 4, beat_type: 4 };
         let score =

@@ -5,7 +5,7 @@ use harmo::bench::report::{self, RunRecord};
 use harmo::bench::report_key_status;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
-use harmo::bench::{bootstrap, bootstrap_coverage, cadence_summary};
+use harmo::bench::{bootstrap, bootstrap_coverage, cadence_summary, phrase_summary};
 use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
 use harmo::diagnose::report_text::print_report;
@@ -111,6 +111,7 @@ fn bench(args: &Args) -> Result<(), String> {
     report_key_status::print_key_status(&sets_summary);
     if config.measure_cadences {
         cadence_summary::print_cadences(&cadence_summary::summarize_cadences(&results));
+        phrase_summary::print_phrases(&phrase_summary::summarize_phrases(&results));
     }
     if let Some(previous) = &previous {
         println!();
@@ -265,6 +266,7 @@ fn results(args: &Args) -> Result<(), String> {
     let accuracy = report::summarize(&results, &bench_sets).into_iter().filter(|s| s.name != "all").collect();
     let runtime = set_runtimes(&results, &RUNTIME_SETS);
     let cadences = cadence_summary::summarize_cadences(&results);
+    let phrases = phrase_summary::summarize_phrases(&results);
     let comparisons_started = Instant::now();
     let unlimited = evaluate_sets(&pieces, &rules, &without_chord_limit(&config), &bench_sets);
     let test_sets = expand_sets(&names(&["test"]), &[]);
@@ -295,7 +297,16 @@ fn results(args: &Args) -> Result<(), String> {
     let path = args.value("out").unwrap_or("RESULTS.md");
     std::fs::write(
         path,
-        render(&ResultsRecord { header, accuracy, runtime, diagnoses, unlimited, uncorrected, cadences }),
+        render(&ResultsRecord {
+            header,
+            accuracy,
+            runtime,
+            diagnoses,
+            unlimited,
+            uncorrected,
+            cadences,
+            phrases,
+        }),
     )
     .map_err(|e| format!("{path}: {e}"))?;
     println!("wrote {path} in {:.1}s", started.elapsed().as_secs_f64());

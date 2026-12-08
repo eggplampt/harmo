@@ -212,6 +212,7 @@ mod tests {
             part: 0,
             tied_from_previous: false,
             has_fermata: false,
+            voice: 1,
         };
         let notes = PROGRESSION.iter().enumerate().flat_map(|(bar, root)| triad(root).map(|t| (bar, t)));
         let measure = |bar: usize| Measure {
@@ -237,6 +238,7 @@ mod tests {
             pitches: triad(root).to_vec(),
             cadence: None,
             is_phrase_end: false,
+            is_dcml_phrase_end: false,
         };
         let harmonies: Vec<PlacedHarmony> = PROGRESSION.iter().enumerate().map(harmony).collect();
         PieceFit::new(("piece".into(), "main".into(), vec![]), &score, &harmonies)

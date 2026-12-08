@@ -10,7 +10,7 @@ cargo build --release
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
 ./target/release/harmo bench --set tune --label my-change
 ./target/release/harmo bench --set test --set agreement --label my-change
-./target/release/harmo bench --set tune --cadences   # also detect cadences and compare them with the labels
+./target/release/harmo bench --set tune --cadences   # also detect cadences and phrase endings and compare them with the labels, with the labels the cadences and their alternatives offer
 ./target/release/harmo diagnose --set tune --set agreement-tune   # wrong frames by kind, ranked
 ./target/release/harmo sweep sweeps/key-area.json
 ./target/release/harmo results                    # regenerate RESULTS.md
@@ -26,7 +26,37 @@ key open, tonicization or modulation: V7/IV in G, or V7 in C (0.1 apart since m1
 
 It names the key of the span's reading first and, for each key, up to three of the rules that favour it most.
 
-The `--json` document records the offer settings once at the top, under `offer_settings`, then gives for each span:
+After the spans comes a list of the top reading's cadences, one line each, then the cadences that later music revised. From Mozart's K. 279/i:
+
+```
+cadences:
+m12      46.00 ? PAC in C: IV I64 V7 I; or no cadence (-0.1, cadence.authentic_arrival)
+m15      56.00 ? IAC in C: viio6 I64 V I; or HC in C at 55.00 (same reading)
+m46     182.00   IAC in g: iv6 V7 i; or no cadence (-1.1, cadence.half_arrival)
+...
+m23      88.00   HC in C: held at the moment, revised away
+```
+
+Each cadence line gives the arrival's measure and time, a `?` when the cadence is interpretive, its type and key, and the chords the detector read, as Roman numerals in the cadence's key (a chord in another key is followed by `in` and its key). The first chord is the one before the dominant (or before a half cadence's arrival or six-four), which the detector reads but does not require to be a pre-dominant. After `or` come the cadence's alternatives. First come those of its own key reading, marked `same reading`: where a root-position dominant triad arrives on a strong enough beat and then goes on to its tonic, it may have ended a phrase with a half cadence, the tonic beginning the next phrase, so the half cadence on the dominant is listed with the time it arrives (here at 55.00, a quarter note before the tonic). The rules rank it below the authentic cadence, and its presence makes the cadence interpretive. Then come the readings that other hypotheses imply for the same arrival, each with its score gap; for no cadence, the gap is followed by the rule that rejected a cadence in that hypothesis's reading. The last lines list the cadences that the reading held at the moment heard but the top reading does not (revised away), and those of the top reading that it did not hear (revised in).
+
+Then come the top reading's phrase endings, one line each, then those that later music revised:
+
+```
+phrase endings:
+m5       19.00 ? gap; or no ending (-0.5), m4 12.00 (-0.5), m4 15.75 (-0.7)
+m12      46.00   PAC in C
+...
+m58     228.00   PAC in C, gap
+m78     310.00 ? length and parallelism; or m79 314.00 (-0.3), no ending (-0.3), m77 306.75 (-0.9)
+m100    398.00   gap, end of piece
+...
+m10      39.00   held at the moment, revised away
+m78     310.00   not held at the moment, revised in
+```
+
+Each line gives the measure and time of the note or chord that ends the phrase, a `?` when the ending is interpretive, and what favors an ending there: the cadence that arrives on it, a fermata, a gap after the melody note, or the end of the piece; an ending favored by none of these is placed by the lengths and metrical placement of the phrases around it. After `or` come other placements of the same ending, or none, each with how far the division with it falls below the best.
+
+The `--json` document records the offer settings once at the top, under `offer_settings`, and the rule catalog under `rules`: the search's rules, each with its `weight`, then the cadence detector's rules (topic `Cadence`) and the phrase reader's (topic `Phrase`), which score nothing in the search and have no weight. Then it gives for each span:
 
 - **`offered`:** what the bench offers for the span's first slice.
   - `beam_slice`: the slice whose beam is read.
@@ -44,6 +74,32 @@ The `--json` document records the offer settings once at the top, under `offer_s
 
   A reading that leaves the beam never returns, because every hypothesis descends from one in the previous beam.
 - **`rank_histories_by_layer`:** the same kind of history for each layer's own part of the span's reading, in that layer's ranking. Under `chord` are its chord and the bass the span ends with, which gives its inversion; under `key`, its key and function. A chord's bass can change while its segment is open, so a chord reading may first be held some slices after the span begins, and may return after it left.
+
+Last, under `cadences`, the document gives the cadences that the cadence detector finds (see [Cadence detection](measures.md#cadence-detection)):
+
+- **`top`:** the cadences of the top reading, in time order. Each has:
+  - its `kind` (`PAC`, `IAC`, `HC` or `DC`), `key`, and the arrival's `slice`, `time` and `measure`;
+  - `chords`: the segments the detector read, earliest first, each with its `role` (`preceding`, `cadential_six_four`, `dominant`, `arrival` or `resolution`, the tonic triad on which suspensions over an arrival's tonic bass resolve), `time`, `chord`, `figure` and `key`;
+  - `trace`: each `cadence.*` rule that decided the cadence, in the order the detector applies them, with what it `found`, such as `{"rule": "cadence.melodic_closure", "found": "soprano C, the tonic: perfect"}`. The rules' summaries and citations are in `rules`;
+  - `alternatives`: the other cadence readings, best first. Each has a `cadence` (its `kind` and `key`, or `null` for no cadence), its `score_gap`, `within_reading` and a `trace`. Those with `within_reading` true come first: cadences that the top reading itself may be heard to make in place of this one, which its rules rank below it, at the same score gap (`null` when the cadence's own gap is `null`) and with the `time` they arrive. The others are those that other hypotheses imply for the same arrival. The `trace` gives the rules that decided a cadence, or, for no cadence, the rule that rejected one in that hypothesis's reading and what it found: the dominant inverted, the arrival on a weak beat, a cadence within two bars of the one before (`cadence.goal_of_passage`), or no chord beginning at the arrival (`cadence.authentic_arrival`);
+  - `score_gap`: the gap of the top reading's own cadence among the readings of other hypotheses, or `null` when no hypothesis within the margin implies it;
+  - `status` is `Interpretive` when the cadence has an alternative of its own reading or another hypothesis's reading within the interpretive margin;
+  - `status`: `Interpretive` when an alternative lies within the interpretive margin, otherwise `Determined`.
+- **`only_held_at_moment`** and **`only_in_top`:** the cadences that later music revised, each with its kind, key and arrival. The first lists those that the reading held at the moment heard and the top reading does not; the second, those of the top reading that the reading held at the moment did not hear.
+
+**How alternatives are found.** Cadences are read from the same beams as offered readings. Each hypothesis of the beam `--offer-lag` quarter notes after the arrival (with those held beside it at another level of detail) implies its own cadence reading there: the detector judges that hypothesis's reading exactly as it judges the top reading, and the reading is no cadence when it finds none arriving on that slice. Each reading is listed once, at the gap of its best hypothesis below the best of the beam, smallest gap first, and at most `--offer-count` readings are listed counting the top reading's own. Only hypotheses within the key margin (`--key-offer-margin`) are read. Cadence readings differ mainly by how a hypothesis reads the key and the chords around the arrival: a half cadence in the home key against an authentic cadence in the dominant key, or a cadence against none when the dominant is read in another key. Key readings are offered within the key margin, so it is the margin that fits; the margin of the joint list is meant for whole readings of a single slice and is narrower.
+
+Under `phrases`, the document gives the phrase endings that the phrase reader places (see [Phrase endings](measures.md#phrase-endings)):
+
+- **`top`:** the endings of the top reading, in time order. Each has:
+  - the `slice`, `time` and `measure` of the note or chord that ends the phrase;
+  - `cadence`: the cadence of the top reading that arrives there (its `kind` and `key`, as under `cadences`), or `null`;
+  - `trace`: each `phrase.*` rule that weighed the ending and the phrase it closes, with what it `found` and its `score`, such as `{"rule": "phrase.length", "found": "phrase of 10.00 quarter notes", "score": -0.34}`;
+  - `alternatives`: other placements whose division scores within the interpretive margin, closest first, each a `place` (or `null` for no ending between the neighboring ones) with its `score_gap`;
+  - `status`: `Interpretive` when there are alternatives, otherwise `Determined`.
+- **`only_held_at_moment`** and **`only_in_top`:** the endings that later music revised, as for cadences.
+
+The cadences take little room in the document: about 15 KB of 9 MB for K. 279/i.
 
 ## labelfit
 

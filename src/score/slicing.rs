@@ -157,7 +157,16 @@ mod tests {
     }
 
     fn note(onset: f64, duration: f64, midi: i32) -> Note {
-        Note { onset, duration, tpc: 0, midi, part: 0, tied_from_previous: false, has_fermata: false }
+        Note {
+            onset,
+            duration,
+            tpc: 0,
+            midi,
+            part: 0,
+            voice: 1,
+            tied_from_previous: false,
+            has_fermata: false,
+        }
     }
 
     fn score(notes: Vec<Note>) -> Score {

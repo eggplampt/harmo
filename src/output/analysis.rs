@@ -1,14 +1,17 @@
 //! The analysis document: the favored reading of each chord span, the readings offered for it,
 //! the rules behind each reading and how its ranking changed over time.
 
+use super::cadences::{CadenceContext, CadencesOutput, cadences_output};
 use super::key_status::{KeyStatusOutput, key_status_output};
 use super::offers::{OfferContext, OfferSettings, OffersOutput, offers_output};
+use super::phrases::{PhrasesOutput, phrases_output};
 use super::rank_history::{
     HistoryContext, PrunedAlternativeOutput, RankChangeOutput, RankHistoriesByLayerOutput,
     pruned_alternatives, rank_histories_by_layer, rank_history_output,
 };
 use crate::bench::interpretive_spans::is_interpretive;
 use crate::bench::runner::EvalConfig;
+use crate::cadence::rules::{CADENCE_RULES, CadenceRule};
 use crate::engine::history::{ReadingHistory, rank_histories};
 use crate::engine::model::{Category, Reading};
 use crate::engine::path::{SegmentReading, best_segments};
@@ -16,6 +19,7 @@ use crate::engine::rule::{Citation, Rule, Topic};
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::{Contribution, trace_segment};
+use crate::phrase::rules::{PHRASE_RULES, PhraseRule};
 use crate::pitch::tpc_name;
 use crate::rules::sources::{SOURCES, Source};
 use crate::score::model::Score;
@@ -29,16 +33,22 @@ pub struct AnalysisOutput {
     pub sources: &'static [Source],
     pub rules: Vec<RuleInfo>,
     pub segments: Vec<SegmentOutput>,
+    pub cadences: CadencesOutput,
+    pub phrases: PhrasesOutput,
 }
 
+/// A rule of the catalog: the search's rules, then the cadence detector's and the phrase reader's.
 #[derive(Serialize)]
 pub struct RuleInfo {
     pub id: &'static str,
-    pub topic: Topic,
+    /// Chord, Key or Function for the search's rules; Cadence or Phrase for the readers'.
+    pub topic: &'static str,
     pub hooks: Vec<&'static str>,
     pub summary: &'static str,
     pub citations: &'static [Citation],
-    pub weight: f32,
+    /// The rule's weight in the search. The readers' rules score nothing in the search and have none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weight: Option<f32>,
 }
 
 /// Whether a span's reading is settled by the rules or open to interpretation:
@@ -111,6 +121,8 @@ pub fn build_output(
         sources: SOURCES,
         rules: rule_infos(rules),
         segments,
+        cadences: cadences_output(&CadenceContext { score, slices, analysis, config }),
+        phrases: phrases_output(score, slices, analysis, config),
     }
 }
 
@@ -170,11 +182,37 @@ pub fn reading_output(label: &Label, category: Category) -> ReadingOutput {
 fn rule_infos(rules: &RuleSet) -> Vec<RuleInfo> {
     let info = |(rule, weight): (&Rule, &f32)| RuleInfo {
         id: rule.id,
-        topic: rule.topic,
+        topic: topic_name(rule.topic),
         hooks: rule.hook_kinds(),
         summary: rule.summary,
         citations: rule.citations,
-        weight: *weight,
+        weight: Some(*weight),
     };
-    rules.rules.iter().zip(&rules.weights).map(info).collect()
+    let cadence_info = |rule: &CadenceRule| RuleInfo {
+        id: rule.id,
+        topic: "Cadence",
+        hooks: vec![],
+        summary: rule.summary,
+        citations: rule.citations,
+        weight: None,
+    };
+    let phrase_info = |rule: &PhraseRule| RuleInfo {
+        id: rule.id,
+        topic: "Phrase",
+        hooks: vec![],
+        summary: rule.summary,
+        citations: rule.citations,
+        weight: None,
+    };
+    let search = rules.rules.iter().zip(&rules.weights).map(info);
+    let readers = CADENCE_RULES.iter().map(cadence_info).chain(PHRASE_RULES.iter().map(phrase_info));
+    search.chain(readers).collect()
+}
+
+fn topic_name(topic: Topic) -> &'static str {
+    match topic {
+        Topic::Chord => "Chord",
+        Topic::Key => "Key",
+        Topic::Function => "Function",
+    }
 }

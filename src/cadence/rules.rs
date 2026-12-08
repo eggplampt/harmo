@@ -50,11 +50,30 @@ pub const AUTHENTIC_ARRIVAL: CadenceRule = CadenceRule {
     ],
 };
 
+pub const SUSPENDED_ARRIVAL: CadenceRule = CadenceRule {
+    id: "cadence.suspended_arrival",
+    summary: "A cadential dominant that moves to the tonic in the bass under other tones, which resolve to \
+              the root-position tonic triad within what the listener has heard ahead, makes an authentic \
+              cadence. It arrives with the bass, where the final harmony first appears, and the \
+              suspensions or appoggiaturas above it delay only the melody's closure.",
+    citations: &[
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 31 (the cadential arrival is where the final harmony first appears; melodic closure often comes later, through suspension resolutions or Koch's overhang)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 59 (the six-four intervals above the bass are suspensions or appoggiaturas within a harmony)",
+        },
+    ],
+};
+
 pub const MELODIC_CLOSURE: CadenceRule = CadenceRule {
     id: "cadence.melodic_closure",
     summary: "An authentic cadence is perfect when the highest note sounding as the tonic arrives is the \
               tonic degree, and imperfect otherwise. The first pitch of the upper voice over the final \
-              harmony decides.",
+              harmony decides, or, when the upper voices arrive as suspensions over the tonic bass, the \
+              pitch on which they resolve.",
     citations: &[
         Citation { source: CAPLIN_2024, locator: "p. 56 (the PAC is complete when the soprano reaches 1̂)" },
         Citation {
@@ -106,13 +125,30 @@ pub const PROLONGED_TONIC: CadenceRule = CadenceRule {
     ],
 };
 
+pub const APPROACH_IN_KEY: CadenceRule = CadenceRule {
+    id: "cadence.approach_in_key",
+    summary: "A cadential progression lies in the key it confirms, so the chord heard before its dominant \
+              (and before the dominant's cadential six-four) belongs to the dominant's key. A dominant \
+              reached straight from a chord of another key is where the reading changes key, not the \
+              penultimate chord of a cadence.",
+    citations: &[Citation {
+        source: CAPLIN_2024,
+        locator: "pp. 22–23 (a cadential progression makes a tonality certain by its harmonic functions in that key; its dominant is often introduced by an initial tonic and a pre-dominant)",
+    }],
+};
+
 pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
     id: "cadence.half_arrival",
     summary: "A major triad on the fifth degree of the key, in root position and not heard as an applied \
               chord, makes a half cadence unless, within what the listener has heard ahead, it resolves to \
               the tonic or the submediant of the key in root position or gains a seventh. A dominant that \
               resolves is penultimate, not final, and one that gains a seventh is a dominant arrival rather \
-              than a half cadence.",
+              than a half cadence. Which of these the music makes depends on its grouping, which the \
+              listener cannot yet hear: the dominant may end a phrase, with a new phrase beginning on the \
+              tonic, and a seventh added after the dominant arrives does not undo a half cadence. So when \
+              a root-position dominant triad, arriving as this rule asks, goes on to an authentic \
+              cadence, with or without a seventh added on the way, the half cadence on that triad is held \
+              as an alternative of the same reading, ranked below the authentic cadence.",
     citations: &[
         Citation {
             source: CAPLIN_2024,
@@ -121,6 +157,10 @@ pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
         Citation {
             source: CAPLIN_2024,
             locator: "p. 187 (a half-cadential dominant rendered unstable by an added seventh gives a dominant arrival)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 23, n. 70 (the dominant of a half cadence may acquire a seventh after the cadential arrival without weakening the cadence); p. 191 (a passing seventh often follows the dominant triad of a half cadence)",
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -132,9 +172,15 @@ pub const HALF_ARRIVAL: CadenceRule = CadenceRule {
 pub const ARRIVAL_METER: CadenceRule = CadenceRule {
     id: "cadence.arrival_meter",
     summary: "The final chord of a cadence falls on a strong beat (a downbeat, or the middle of a bar in \
-              duple meter) or on a stronger beat than the chord before it. A cadential six-four and the \
-              dominant it delays count as one chord, from the six-four's onset.",
+              duple meter) or on a stronger beat than the chord before it. The tonic or submediant of an \
+              authentic or deceptive cadence may also fall on a beat as strong as its dominant's, as in a \
+              cadence closing on a weak beat after a six-four on the downbeat. A cadential six-four and \
+              the dominant it delays count as one chord, from the six-four's onset.",
     citations: &[
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 130 (a cadence may occur on a weak beat, as in the so-called feminine cadence)",
+        },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 149 (the last chord of a cadence usually falls on a stronger beat than the chord before it)",
@@ -167,7 +213,9 @@ pub const GOAL_OF_PASSAGE: CadenceRule = CadenceRule {
 pub const CADENCE_RULES: &[CadenceRule] = &[
     CADENTIAL_DOMINANT,
     PROLONGED_TONIC,
+    APPROACH_IN_KEY,
     AUTHENTIC_ARRIVAL,
+    SUSPENDED_ARRIVAL,
     MELODIC_CLOSURE,
     DECEPTIVE_ARRIVAL,
     HALF_ARRIVAL,
