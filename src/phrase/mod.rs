@@ -10,6 +10,7 @@ pub mod alternatives;
 pub mod candidates;
 pub mod division;
 pub mod findings;
+pub mod melody;
 pub mod reader;
 pub mod rules;
 pub mod score;

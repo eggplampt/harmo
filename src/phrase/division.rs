@@ -56,8 +56,8 @@ impl Phrasing<'_> {
     /// The score of a division that ended its last phrase at `from` and, at `time`, has not ended the next.
     fn open_score(&self, division: &Division, from: Option<usize>, time: f64) -> f32 {
         let best = from.map_or(0.0, |index| division.best[index]);
-        let open =
-            if self.evidence.shape { open_length_score(time - self.time(from), self.weights) } else { 0.0 };
+        let length = time - self.time(from);
+        let open = if self.evidence.shape { open_length_score(length, self.weights) } else { 0.0 };
         best + open
     }
 

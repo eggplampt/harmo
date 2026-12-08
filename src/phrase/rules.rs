@@ -40,8 +40,8 @@ pub const FERMATA: PhraseRule = PhraseRule {
 
 pub const GAP: PhraseRule = PhraseRule {
     id: "phrase.gap",
-    summary: "Phrase endings are favored after long notes and rests in the melody, taken as the highest \
-              voice: the gap after a note is the time to the next note's onset plus the rest before it, \
+    summary: "Phrase endings are favored after long notes and rests in the melody, the first voice of \
+              the first part: the gap after a note is the time to the next note's onset plus the rest before it, \
               relative to the mean time between the onsets heard before. A gap larger than usual favors an \
               ending and a smaller one disfavors it. The gap is read no further than two quarter notes past \
               the note's onset.",

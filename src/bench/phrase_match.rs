@@ -5,8 +5,7 @@ use super::cadence_labels::CadenceLabel;
 use super::cadence_match::match_pairs;
 use crate::cadence::Cadence;
 use crate::phrase::Evidence;
-use crate::phrase::reader::ending_slices;
-use crate::score::slicing::Slice;
+use crate::phrase::reader::{Music, ending_slices};
 
 /// The rows of the measure: the cadence arrivals, then the reader with each added kind of evidence.
 pub const PHRASE_ROWS: usize = 1 + Evidence::ADDED.len();
@@ -43,7 +42,8 @@ pub struct HeardCadences<'a> {
 }
 
 /// Places the phrase endings of a piece in each way the measure compares, and counts them against the labels.
-pub fn piece_phrases(slices: &[Slice], labels: &[f64], cadences: &HeardCadences, bars: u64) -> PiecePhrases {
+pub fn piece_phrases(music: &Music, labels: &[f64], cadences: &HeardCadences, bars: u64) -> PiecePhrases {
+    let slices = music.slices;
     let count = |found: Vec<usize>| {
         let times: Vec<f64> = found.iter().map(|&slice| slices[slice].start).collect();
         count_phrases(labels, &times)
@@ -53,8 +53,8 @@ pub fn piece_phrases(slices: &[Slice], labels: &[f64], cadences: &HeardCadences,
     phrases.now[0] = count(arrivals(cadences.now));
     phrases.top[0] = count(arrivals(cadences.top));
     for (row, (_, evidence)) in Evidence::ADDED.iter().enumerate() {
-        phrases.now[row + 1] = count(ending_slices(slices, cadences.now, *evidence, false));
-        phrases.top[row + 1] = count(ending_slices(slices, cadences.top, *evidence, true));
+        phrases.now[row + 1] = count(ending_slices(music, cadences.now, *evidence, false));
+        phrases.top[row + 1] = count(ending_slices(music, cadences.top, *evidence, true));
     }
     phrases
 }
