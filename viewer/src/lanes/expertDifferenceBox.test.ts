@@ -98,6 +98,6 @@ test.each(KINDS)("the hover text of %s is well formed", (_, extra) => {
   expect(sentenceFaults(hintOf(extra))).toEqual([]);
 });
 
-test("a second analyst is named as an analyst", () => {
-  expect(hintOf({}, "BCMH").startsWith("Analyst BCMH reads V7 in G;")).toBe(true);
+test("a second expert is named as an expert", () => {
+  expect(hintOf({}, "BCMH").startsWith("Expert BCMH reads V7 in G;")).toBe(true);
 });

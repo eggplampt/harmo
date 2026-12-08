@@ -19,7 +19,7 @@ const DEFINITIONS: &str = "The reader's judgments are the `phrase.*` rules that 
 
 The reader finds the best division into phrases left to right. **At the time**, an ending is kept when, two quarter notes after it, the best division heard so far ends a phrase there; the **final reading** is the best division of the whole piece, from the cadences of the final reading.
 
-The labels are the fermatas of Bach's chorales, the phrase marks of TAVERN's first analyst, and the phrase endings that DCML's annotators mark in the Mozart sonatas (MPS) and in 15 BPS first movements. Since the chorale labels are their fermatas, the reader without fermatas is the fair measure there.
+The labels are the fermatas of Bach's chorales, the phrase marks of TAVERN's first expert, and the phrase endings that DCML's annotators mark in the Mozart sonatas (MPS) and in 15 BPS first movements. Since the chorale labels are their fermatas, the reader without fermatas is the fair measure there.
 ";
 
 /// Renders the subsection from the corpus groups of the phrase summary.

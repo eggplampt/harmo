@@ -11,13 +11,13 @@ use crate::bench::report::SetRecord;
 const SETS: [&str; 7] =
     ["agreement", "agreement-tune", "tune", "tune-early_choral", "tune-mps", "tune-tavern", "anet-test"];
 
-const INTRODUCTION: &str = "The figures above ask whether the engine gives the experts' reading. These ask whether it reads as one of them would. Two experts who analyse the same piece agree with each other at some rate, and that rate is what a further analyst of the same standing would be expected to reach with either of them, without assuming that one ideal analysis exists. The engine's final reading is therefore compared with each expert in turn, the **main expert** (the one the accuracy tables score against) and the **second**, and its rate set beside theirs. In every figure, labels that full eq treats as the same count as matching, and each figure is a percentage of the frames that both experts label. [The engine as a third analyst](docs/measures.md#the-engine-as-a-third-analyst) defines the figures, and [docs/design/defensible-readings.md](docs/design/defensible-readings.md) records what they can and cannot say about whether a reading is defensible.
+const INTRODUCTION: &str = "The figures above ask whether the engine gives the experts' reading. These ask whether it reads as one of them would. Two experts who analyse the same piece agree with each other at some rate, and that rate is what a further expert of the same standing would be expected to reach with either of them, without assuming that one ideal analysis exists. The engine's final reading is therefore compared with each expert in turn, the **main expert** (the one the accuracy tables score against) and the **second**, and its rate set beside theirs. In every figure, labels that full eq treats as the same count as matching, and each figure is a percentage of the frames that both experts label. [The engine as a third expert](docs/measures.md#the-engine-as-a-third-expert) defines the figures, and [docs/design/defensible-readings.md](docs/design/defensible-readings.md) records what they can and cannot say about whether a reading is defensible.
 
 - **The gap** is how many points less often the engine agrees with one of the experts (on average over the two) than the two experts agree with each other. At zero, the engine would differ from an expert no more often than another expert does.
 - **Final reading matches either expert** is how often the final reading is one that an expert gives for the piece. It is the share of the music where the reading is known to be acceptable, since an expert wrote it.
 ";
 
-const CHECK_INTRODUCTION: &str = "The target for the frames where two experts agree, the rate at which a third expert would give the label they agree on, assumes that each analyst matches one ideal analysis independently of the others, and that two analysts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates.
+const CHECK_INTRODUCTION: &str = "The target for the frames where two experts agree, the rate at which a third expert would give the label they agree on, assumes that each expert matches one ideal analysis independently of the others, and that two experts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates.
 ";
 
 const DEPARTURES_INTRODUCTION: &str = "A **departure** is a frame where one reading differs from an expert's label beyond what full eq allows. Each departure is sorted by its kind as the errors are under [Where the errors are](#where-the-errors-are): by the key first, then the root, whether the chord is applied, the quality and the inversion. The kinds are named for what the departing reading does. Each frame is compared with each of its two experts, so the rates are percentages of twice the frames.
@@ -47,7 +47,9 @@ pub fn render_peer(sets: &[SetRecord]) -> String {
         departures_summary(leading),
         details("Departures by kind on the other sets", &later.join("\n")),
     ];
-    subsection("The engine as a third analyst", &body.join("\n"))
+    // The anchor keeps the links of earlier records, which named this subsection "a third analyst".
+    let anchor = "<a id=\"the-engine-as-a-third-analyst\"></a>\n\n";
+    format!("{anchor}{}", subsection("The engine as a third expert", &body.join("\n")))
 }
 
 fn rates_table(shown: &[(&SetRecord, &PeerSummary)], measure: usize) -> String {

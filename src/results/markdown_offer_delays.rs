@@ -12,7 +12,7 @@ const HEADER: [&str; 7] =
 const SUMMARY: &str = "These tables give how soon after each expert label begins the engine first offers the expert's reading: the whole label, its key, and its chord. Sooner is better: a short median delay and high shares within a beat and a bar, with few labels not offered at all.
 ";
 
-const DEFINITIONS: &str = "Each label counts once, from its first frame to its last, and every analyst's labels count, so a piece with two analyses counts twice.
+const DEFINITIONS: &str = "Each label counts once, from its first frame to its last, and every expert's labels count, so a piece with two analyses counts twice.
 
 The beam after each slice is read for the label's first slice and for the latest slice of the label heard so far. For Roman numerals it is read as the joint list of whole readings, with the usual offer count and margin. For keys and chords it is read one layer at a time, as in the figures offered by layer in the agreement section: up to four keys or chords whose shortfall is within the margin. The **delay** is the time from the label's onset to the start of the first slice whose beam offers the reading, and 0 when the beam of the slice where the label begins already offers it. The search stops two bars after the onset or at the end of the label, whichever is later, and **not offered** is the share of labels whose reading is not offered by then.
 - **Median delay** is in quarter notes, over the labels whose reading is offered.

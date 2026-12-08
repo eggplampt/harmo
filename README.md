@@ -10,7 +10,7 @@ The core algorithm aims to model how a listener's understanding of musical struc
 
 Harmonic analysis names the chords of a piece and the role each plays in its key. The usual notation is the Roman numeral: in C major, a G major chord is `V`, the chord on the fifth degree of the scale, called the dominant. The same G major chord is `I`, the tonic or home chord, in G major. A full label also says which chord note is in the bass (the inversion, as in `V6`) and whether the chord borrows its role from another key: `V/V` in C major is a D major chord acting as the dominant of G.
 
-Analysts often disagree. A passage can be heard as a brief excursion toward another key or as a real change of key, and a chord can be heard as a chord in its own right or as part of the one around it. harmo is built around that: rather than give one answer, it offers the readings that fit nearly as well, marks the places open to interpretation, and shows for every reading the rules that support it, each citing a music theory textbook or study.
+Experts often disagree. A passage can be heard as a brief excursion toward another key or as a real change of key, and a chord can be heard as a chord in its own right or as part of the one around it. harmo is built around that: rather than give one answer, it offers the readings that fit nearly as well, marks the places open to interpretation, and shows for every reading the rules that support it, each citing a music theory textbook or study.
 
 
 ## How it works
@@ -52,7 +52,7 @@ Design records explain past decisions and the measurements behind them:
 - [layered-listener.md](docs/design/layered-listener.md), [layered-search.md](docs/design/layered-search.md), [layers.md](docs/design/layers.md) and [layers-in-the-engine.md](docs/design/layers-in-the-engine.md): the layered model of the listener and how the engine builds it.
 - [tonicization.md](docs/design/tonicization.md): whether a passage is heard briefly in another key without leaving the main key (tonicization) or really changes key (modulation), an ambiguity the engine reports rather than resolves.
 - [cadence-layer.md](docs/design/cadence-layer.md): a layer for cadences (the chord progressions that close a phrase) that was designed and not built.
-- [missed-chords.md](docs/design/missed-chords.md): why the engine misses brief chords that analysts hear, and what was tested about it.
+- [missed-chords.md](docs/design/missed-chords.md): why the engine misses brief chords that experts hear, and what was tested about it.
 - [defensible-readings.md](docs/design/defensible-readings.md): how to tell a reading that a competent teacher would accept from an error where the engine differs from the expert, what the second analyses and a blind review show, and what was tested about the two-expert target.
 
 ## Development

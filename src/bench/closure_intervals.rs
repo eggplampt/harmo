@@ -53,8 +53,8 @@ impl Figure {
             Figure::AnyType => "cadences of any type".into(),
             Figure::Phrases => "phrase endings".into(),
             Figure::PhrasesWithoutFermatas => "phrase endings, reader without fermatas".into(),
-            Figure::SecondAnalyst => "phrase endings against the second analyst".into(),
-            Figure::Analysts => "second analyst against the first".into(),
+            Figure::SecondAnalyst => "phrase endings against the second expert".into(),
+            Figure::Analysts => "second expert against the first".into(),
         }
     }
 

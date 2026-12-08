@@ -24,7 +24,7 @@ pub fn render_closure(tables: &[ClosureTable]) -> String {
             body += &format!("\n{note}\n{}", table(&HEADER, &rows));
         }
     }
-    body += "\n**Where two analysts mark phrase endings.** No corpus here has two independent analyses of cadences or phrases: DCML's cadence labels come from one annotator per piece, the chorales' labels are their fermatas, and When in Rome's second analyses of the Mozart sonatas and the chorales mark neither. TAVERN's two analysts both mark phrase endings, and the rows against the second analyst and of the second analyst against the first give them; but their marks coincide almost everywhere, as if both took one segmentation, so they show how the engine fares against a second copy of the labels rather than how often experts agree. There is therefore no measured target for these figures.\n";
+    body += "\n**Where two experts mark phrase endings.** No corpus here has two independent analyses of cadences or phrases: DCML's cadence labels come from one annotator per piece, the chorales' labels are their fermatas, and When in Rome's second analyses of the Mozart sonatas and the chorales mark neither. TAVERN's two experts both mark phrase endings, and the rows against the second expert and of the second expert against the first give them; but their marks coincide almost everywhere, as if both took one segmentation, so they show how the engine fares against a second copy of the labels rather than how often experts agree. There is therefore no measured target for these figures.\n";
     subsection("Precision, recall and F1, with intervals", &body)
 }
 

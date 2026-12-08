@@ -21,7 +21,7 @@ It reads the readings at the time, as **key at the time** does: at each slice, t
 
 The labels come from three kinds of source:
 - **DCML's cadence labels**, which follow Caplin's definitions: in the main analyses of Mozart's piano sonatas (MPS), and in DCML's analyses of 15 of the BPS first movements, which are not the analyses the rest of this document scores.
-- **Phrase endings** without a type: the fermatas of Bach's chorales and the phrase marks of TAVERN's first analyst. A phrase ending usually closes with a cadence, though not always.
+- **Phrase endings** without a type: the fermatas of Bach's chorales and the phrase marks of TAVERN's first expert. A phrase ending usually closes with a cadence, though not always.
 - **No labels** for the Well-Tempered Clavier, whose fugues are contrapuntal: there the table gives only how often the detector names a cadence.
 ";
 

@@ -287,9 +287,9 @@ fn print_peer(summary: Option<&PeerSummary>) {
         return;
     };
     for (measure, rates) in PEER_MEASURES.iter().zip(&summary.rates) {
-        let title = format!("as a third analyst, {measure}");
+        let title = format!("as a third expert, {measure}");
         println!(
-            "{title:<40} analysts {:.1}  engine with each {:.1} {:.1}  gap {:.1}  either {:.1}  all three {:.1} (if independent {:.1})",
+            "{title:<40} experts {:.1}  engine with each {:.1} {:.1}  gap {:.1}  either {:.1}  all three {:.1} (if independent {:.1})",
             100.0 * rates.analysts,
             100.0 * rates.engine_first,
             100.0 * rates.engine_second,
@@ -300,7 +300,7 @@ fn print_peer(summary: Option<&PeerSummary>) {
         );
     }
     println!(
-        "{:<40} engine {:.1}  analysts {:.1}  shared with the other analyst {:.1}  beyond the analysts' rates {:.1}",
+        "{:<40} engine {:.1}  experts {:.1}  shared with the other expert {:.1}  beyond the experts' rates {:.1}",
         "departures under full eq",
         100.0 * summary.engine_departures(),
         100.0 * summary.analyst_departures(),
@@ -320,7 +320,7 @@ fn print_practice(summary: Option<&PracticeSummary>) {
         .iter()
         .map(|(name, frames)| format!("{name} {frames} ({:.1}%)", 100.0 * summary.share(name)))
         .collect();
-    let title = format!("analysts differ in {} frames, explained by", summary.disagreements);
+    let title = format!("experts differ in {} frames, explained by", summary.disagreements);
     println!("{title:<40} {}", explained.join("  "));
 }
 
