@@ -2,7 +2,7 @@
 
 use super::chord_bass_arrival::is_arrival_figure;
 use super::chord_ornament_figure::{OrnamentFigure, ornament_figure};
-use super::sources::{BURSTEIN_STRAUS_2016, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
+use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::chord_hooks::{ChordHook, ChordSliceContext};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 use crate::score::slicing::{Slice, SliceNote};
@@ -16,7 +16,10 @@ pub const RULES: &[Rule] = &[
                   tones, times its duration. A note that makes a passing or neighboring figure off the \
                   beat, or a suspension, tied or struck again, judged from its own line and the metre \
                   before any chord is named, counts for less in that mean whatever the chord, so no \
-                  chord gains by taking it in as a chord tone.",
+                  chord gains by taking it in as a chord tone. Where only one pitch class sounds, as in a \
+                  single line or a unison, the slice counts for less, since a line's pitches do not by \
+                  themselves name its chords: the harmony already heard continues under it unless context \
+                  decides otherwise.",
         citations: &[
             Citation { source: TEMPERLEY_2001, locator: "pp. 149–154 (HPR 1, Compatibility Rule)" },
             Citation {
@@ -31,6 +34,18 @@ pub const RULES: &[Rule] = &[
                           held from its preparation, tied to it or not, falls on an accented beat and \
                           resolves a second below; the bass only sometimes moves as it resolves)",
             },
+            Citation {
+                source: TEMPERLEY_2001,
+                locator: "p. 160 (the pitches of a melody do not uniquely identify its chords; context decides)",
+            },
+            Citation {
+                source: KOSTKA_PAYNE_ALMEN_2023,
+                locator: "p. 213 (nonchord tones in a melody alone can be named only arbitrarily)",
+            },
+            Citation {
+                source: CAPLIN_2024,
+                locator: "p. 468 (where the texture thins to a single line, the harmony before it continues to be prolonged)",
+            },
         ],
         default_weight: 1.0,
         params: &[
@@ -41,6 +56,7 @@ pub const RULES: &[Rule] = &[
             PASSING_DISCOUNT,
             SUSPENSION_DISCOUNT,
             RESTRUCK_DISCOUNT,
+            LINE_WEIGHT,
         ],
         hooks: &[Hook::Chord(ChordHook::Slice(compatibility))],
     },
@@ -133,10 +149,25 @@ fn compatibility(context: &ChordSliceContext, params: &[f64]) -> f32 {
         (PASSING_DISCOUNT.read(params), SUSPENSION_DISCOUNT.read(params), RESTRUCK_DISCOUNT.read(params));
     let weights: Vec<f32> = notes.iter().map(|n| structural_weight(context, n, discounts)).collect();
     let total: f32 = weights.iter().sum();
+    let duration = context.slice.duration as f32 * line_weight(context.slice, params);
     if total <= 0.0 {
-        return notes.iter().map(value).sum::<f32>() / notes.len() as f32 * context.slice.duration as f32;
+        return notes.iter().map(value).sum::<f32>() / notes.len() as f32 * duration;
     }
-    notes.iter().zip(&weights).map(|(n, w)| value(n) * w).sum::<f32>() / total * context.slice.duration as f32
+    notes.iter().zip(&weights).map(|(n, w)| value(n) * w).sum::<f32>() / total * duration
+}
+
+/// The share of a slice's evidence counted when only one pitch class sounds, as in a single line or a unison.
+const LINE_WEIGHT: Param = Param {
+    index: 7,
+    name: "line_weight",
+    default: 0.5,
+    unit: "ratio",
+    provenance: "measured: r25-line-evidence, round 25 (Temperley 2001, p. 160, and Kostka, Payne and Almén 2023, p. 213, say a line alone does not name its chords but give no value; 0.75 / 0.5 / 0.25: tune chord +0.01 / +0.11 / +0.15, full +0.01 / +0.03 / +0.09 against round25 at 62aeeb9; 0.5 kept: its chord interval, +0.02 to +0.22, excludes zero, and at 0.25 variations_and_grounds loses 1.95 full)",
+};
+
+/// Returns the share of a slice's evidence that counts: `LINE_WEIGHT` where one pitch class sounds, and 1 otherwise.
+fn line_weight(slice: &Slice, params: &[f64]) -> f32 {
+    if slice.is_single_line() { LINE_WEIGHT.read(params) as f32 } else { 1.0 }
 }
 
 /// Returns how much a note counts as evidence for any chord: 1 less the discount of the ornamental figure
@@ -292,6 +323,18 @@ mod tests {
 
     fn slice(notes: Vec<SliceNote>, metric_level: u8) -> Slice {
         Slice { start: 0.0, duration: 1.0, notes, measure: 0, metric_level, phrase: 0, key_signature: None }
+    }
+
+    #[test]
+    fn a_single_line_counts_for_the_line_weight() {
+        let line = slice(vec![note(61, true, 0), note(73, true, 0)], 0);
+        assert_eq!(line_weight(&line, &RULES[0].default_params()), 0.5);
+    }
+
+    #[test]
+    fn a_slice_of_two_pitch_classes_counts_in_full() {
+        let interval = slice(vec![note(60, true, 0), SliceNote { tpc: 4, ..note(64, true, 0) }], 0);
+        assert_eq!(line_weight(&interval, &RULES[0].default_params()), 1.0);
     }
 
     #[test]

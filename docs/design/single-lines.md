@@ -46,3 +46,42 @@ The rule was left as it was. Its citation of Temperley was corrected to pp. 159�
 **Result.** No form moved accuracy; the third lowered key accuracy and chord coverage. In `diagnose` the third form left the textures where they were: single line chord 61.9 → 62.1%, unison 58.7 → 58.7%; single line key error 0.40 → 0.42 points. K. 533 m. 59 still reads C: I64 under the line. At the rule's weight of 0.25, the charge for a few altered notes is small beside the other costs of a change of chord, and raising it to flip such places would be tuning to them. The code was reverted.
 
 **Why Op. 59/2/iv mm. 93–97 lies outside this idea.** There the line B–C–D keeps B minor with C natural, but C natural alters no member of the B minor triad: it contradicts the key's C-sharp, and the chord layer does not see the key. A fix there belongs to the key layer, which already counts C natural among the measure's pitch classes in `key.segment_profile`; what holds B minor is `key.modulation`'s cost of a change.
+
+## A line's notes count for less as chord evidence (accepted)
+
+**Idea.** The two trials above changed `chord.implied_harmony`, whose charge is small; the chord a line is read as is decided by `chord.compatibility` and `chord.ornamental_dissonance`, which count a note of an unaccompanied line as the same evidence as a note of a sounding chord. So one lone note can choose the chord: a lone Db makes a Db major chord in Op. 31/2/i m. 155, and in Op. 131/v m. 32 the line G#–B, with its long B, makes E major outscore G-sharp minor. The sources say a line's pitches do not uniquely identify its chords and context decides (Temperley 2001, p. 160); naming nonchord tones in a melody alone is arbitrary (Kostka, Payne and Almén 2023, p. 213); and where the texture thins to a line, the harmony before it continues (Caplin, p. 468).
+
+**Change.** In a slice where only one pitch class sounds (`Slice::is_single_line`, which covers a single line and a unison), each rule's score is multiplied by a line weight below 1, so that the chord held from before, `chord.implied_harmony` and the other rules decide more.
+
+**Target, written before benching.** The chord error of the single-line and unison textures, 1.50 and 0.78 points of `tune` (about 20,100 and 10,500 frames), with their key error, 0.40 and 0.25 points (about 5,400 and 3,400 frames), as a side target.
+
+**Forms tried**, against `round25` at 62aeeb9, on `tune` (95% intervals):
+
+| line weight | full | chord | full eq | stability: away from the analysts' key-change rate | worst corpus (full) |
+|---|---|---|---|---|---|
+| both rules 0.5 | +0.04 [-0.09, +0.17] | +0.06 [-0.06, +0.17] | +0.07 [-0.05, +0.20] | +0.0010 [+0.0005, +0.0016] | -3.70, variations_and_grounds |
+| both rules 0.25 | -0.08 [-0.31, +0.12] | -0.09 [-0.30, +0.10] | +0.01 [-0.20, +0.21] | +0.0015 [+0.0007, +0.0023] | -9.94, variations_and_grounds |
+| both rules 0 | -1.08 [-1.43, -0.78] | -1.18 [-1.54, -0.88] | -0.93 [-1.27, -0.64] | +0.0020 [+0.0012, +0.0029] | -18.05, variations_and_grounds |
+| dissonance 0.75 | +0.01 [-0.03, +0.04] | +0.01 [-0.03, +0.05] | +0.02 [-0.02, +0.07] | +0.0003 [+0.0001, +0.0006] | -0.65, variations_and_grounds |
+| dissonance 0.5 | +0.07 [-0.00, +0.15] | +0.08 [+0.01, +0.16] | +0.11 [+0.03, +0.19] | +0.0006 [+0.0003, +0.0009] | -1.30, variations_and_grounds |
+| dissonance 0.25 | +0.04 [-0.06, +0.13] | +0.03 [-0.07, +0.12] | +0.08 [-0.02, +0.17] | +0.0011 [+0.0007, +0.0016] | -3.12, variations_and_grounds |
+| compatibility 0.75 | +0.01 [-0.06, +0.09] | +0.01 [-0.05, +0.06] | -0.00 [-0.07, +0.08] | +0.0001 [-0.0002, +0.0005] | -0.71, variations_and_grounds |
+| **compatibility 0.5** | +0.03 [-0.09, +0.15] | **+0.11 [+0.02, +0.22]** | -0.00 [-0.15, +0.13] | +0.0004 [-0.0001, +0.0008] | -0.97, variations_and_grounds |
+| compatibility 0.25 | +0.09 [-0.02, +0.22] | +0.15 [+0.01, +0.30] | +0.08 [-0.04, +0.21] | +0.0004 [-0.0001, +0.0009] | -1.95, variations_and_grounds |
+| compatibility 0.5, dissonance 0.75 | +0.06 [-0.04, +0.17] | +0.10 [+0.00, +0.19] | +0.08 [-0.03, +0.19] | +0.0003 [-0.0001, +0.0008] | -1.62, variations_and_grounds |
+| compatibility 0.75, dissonance 0.5 | +0.05 [-0.05, +0.14] | +0.08 [-0.01, +0.16] | +0.11 [-0.00, +0.20] | +0.0009 [+0.0005, +0.0014] | -2.40, variations_and_grounds |
+
+Lowering the weight of a line in `chord.ornamental_dissonance` lets a line run through notes outside the held chord at less cost, so the engine holds keys longer: every form that lowered it moved settled key changes per bar away from the analysts' rate, and so fails Stability. Applying the weight only once a chord had been heard, since a piece that opens on a line has nothing to hold, changed no figure by more than 0.01 (dissonance 0.5 and 0.25, compatibility 0.5): openings on a line are too rare to matter, so the simpler form was kept.
+
+**Kept: `chord.compatibility` at line weight 0.5.** The checks, on `tune` against the base run:
+- **Accuracy passes** on the targeted layer measure: chord +0.11 [+0.02, +0.22]. Full +0.03 [-0.09, +0.15] and key -0.04 [-0.17, +0.07] do not move significantly.
+- **No corpus harmed passes**, barely: the single piece of variations_and_grounds, 60% of it a single line, loses 0.97 full; haydnsun loses 0.61 [-1.47, +0.10].
+- **Coverage passes.** Rerun at an equal mean offered (chord margin 2.45, joint margin 1.72): chords by layer +0.02 [-0.90, +0.67] at 3.001 offered (3.003 before), keys by layer +0.24 [-1.10, +1.33] at 2.032 (2.030), full in the joint list -0.34 [-1.23, +0.30] at 2.889 (2.891).
+- **Mechanism passes.** Chord accuracy in single lines rose from 61.9% to 62.9% (about 1,070 frames) and fell in unisons from 58.7% to 58.5% (about 100 frames); with between-chords music, +0.2 points, the texture of one pitch class holds about 1,080 of the 1,480 frames gained in chord, about 73%. The chord error of single lines fell from 1.50 to 1.47 points and their key error from 0.40 to 0.35; unisons' chord error rose from 0.78 to 0.79 and their key error from 0.25 to 0.27.
+- **Not a convention** does not apply, since the change is not kept for a full gain; full eq is flat, -0.00 [-0.15, +0.13].
+- **Second analyst** does not apply: the departures it targets, roots a third, a fifth or a step away, have ratios well above 1. The change gains against the second analyst anyway: full eq +0.26 [+0.02, +0.48], main less second -0.05 [-0.20, +0.09].
+- **Stability passes:** away from the analysts' rate +0.0004 [-0.0001, +0.0008]; open share -0.04 [-0.15, +0.06].
+
+On `agreement-tune`, full +0.24 [-0.09, +0.57], chord +0.18 [-0.08, +0.44] and full eq +0.35 [+0.03, +0.68].
+
+**At the places that prompted it.** Op. 131/v mm. 32–36 now read G-sharp minor (E: iii) under the line, the expert's chord, though still in E rather than g#. Op. 18/5/i m. 80 no longer joins the unison C# to the next bar's E#°7: it reads A: I6, still not the expert's C-sharp minor. Op. 31/2/i m. 155 still reads a Db major chord: the expert's f: viio7 contains Db too, so a weaker line does not decide between them.
