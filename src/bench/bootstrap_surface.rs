@@ -71,7 +71,7 @@ fn rate(part: u64, whole: u64) -> f64 {
 }
 
 fn format_interval(interval: &Interval) -> String {
-    format!("{:+.2} [{:+.2},{:+.2}]", interval.change, interval.low, interval.high)
+    format!("{:+.3} [{:+.3},{:+.3}]", interval.change, interval.low, interval.high)
 }
 
 #[cfg(test)]

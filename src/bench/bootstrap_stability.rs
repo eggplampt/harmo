@@ -97,8 +97,8 @@ fn describe(intervals: &[Interval], analysts: f64) -> String {
         "settled key changes per bar {} (analysts {analysts:.4}; away from them {})  open {}  key now {}",
         format(&intervals[0], 4),
         format(&intervals[1], 4),
-        format(&intervals[2], 2),
-        format(&intervals[3], 2)
+        format(&intervals[2], 3),
+        format(&intervals[3], 3)
     )
 }
 
