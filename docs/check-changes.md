@@ -55,7 +55,7 @@ In K. 310/ii and K. 570/iii, DCML's annotators write the cadence label on a chor
 
 ### Figures before and after
 
-Round 28's head (ec42ee1) scored on the published labels (`runs/round28/base3.json`) and on the corrected ones (`runs/round28/cadence-labels.json`), F1 of the top reading on `tune`, with the change's 95% interval. Every harmonic figure is unchanged.
+Round 28's head (ec42ee1) scored on the published labels (`runs/round28/base3.json`) and on the corrected ones (`runs/round28/cadence-labels.json`), F1 of the final reading on `tune`, with the change's 95% interval. Every harmonic figure is unchanged.
 
 | Corpus | Figure | Before | After | Change |
 | --- | --- | ---: | ---: | --- |
