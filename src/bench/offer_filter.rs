@@ -1,0 +1,132 @@
+//! Round 31 trial, off by default: forms of a rule that leaves out of the readings offered
+//! an alternative that does not fit the music heard by the time it is offered.
+//! Only what is offered changes: the search, the final reading and the reading at the time stay the same.
+
+use crate::engine::history::segment_at;
+use crate::engine::model::{ChordSegment, KeyHypothesisId};
+use crate::engine::search::Analysis;
+use crate::theory::label::Label;
+
+/// Which alternatives are left out of the readings offered after the first.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum OfferFilter {
+    Off,
+    /// A seventh chord whose seventh its segment has not heard.
+    /// Kostka, Payne and Almén (2023, p. 219) name a seventh chord where the seventh sounds,
+    /// for all or part of the chord's duration.
+    UnheardSeventh,
+    /// A chord whose segment has not heard more of its root, third and seventh than the first reading's has not heard.
+    /// The fifth is the member most often left out of a chord; a seventh chord cannot lose its root or seventh
+    /// (Kostka, Payne and Almén 2023, pp. 82, 224, 237).
+    UnheardMembers,
+    /// A label that differs in key and in chord from every reading offered before it.
+    KeyAndChord,
+    /// Both `UnheardMembers` and `KeyAndChord`.
+    MembersOrKeyAndChord,
+    /// As `UnheardMembers`, counting the root and seventh alone, which a seventh chord cannot lose
+    /// (Kostka, Payne and Almén 2023, pp. 224, 237).
+    UnheardRootOrSeventh,
+}
+
+impl OfferFilter {
+    pub fn parse(value: &str) -> Result<OfferFilter, String> {
+        match value {
+            "0" => Ok(OfferFilter::Off),
+            "1" => Ok(OfferFilter::UnheardSeventh),
+            "2" => Ok(OfferFilter::UnheardMembers),
+            "3" => Ok(OfferFilter::KeyAndChord),
+            "4" => Ok(OfferFilter::MembersOrKeyAndChord),
+            "5" => Ok(OfferFilter::UnheardRootOrSeventh),
+            other => Err(format!("unknown --offer-filter {other}: use 0 to 5")),
+        }
+    }
+}
+
+/// The chord members, by index from the root, whose absence counts against an alternative:
+/// the root, the third and the seventh.
+const ESSENTIAL_MEMBERS: u8 = 0b1011;
+
+/// The root and the seventh.
+const ROOT_AND_SEVENTH: u8 = 0b1001;
+
+/// An alternative that may be offered after the readings already chosen at slice `at`.
+pub struct Candidate<'a> {
+    pub hypothesis: KeyHypothesisId,
+    pub label: &'a Label,
+    pub at: usize,
+}
+
+/// Reports whether the filter leaves the candidate out, given the readings already offered, the first first.
+pub fn is_left_out(
+    analysis: &Analysis,
+    filter: OfferFilter,
+    candidate: &Candidate,
+    offered: &[(KeyHypothesisId, Label)],
+) -> bool {
+    let Some(&(first, _)) = offered.first() else {
+        return false;
+    };
+    let unheard = |hypothesis: KeyHypothesisId| {
+        segment_at(analysis, hypothesis, candidate.at).map_or(0, |s| unheard_members(&s.heard))
+    };
+    let lacks = |members: u8| {
+        (unheard(candidate.hypothesis) & members).count_ones() > (unheard(first) & members).count_ones()
+    };
+    let differs_in_both =
+        || offered.iter().all(|(_, label)| differs_in_key_and_chord(candidate.label, label));
+    match filter {
+        OfferFilter::Off => false,
+        OfferFilter::UnheardSeventh => unheard(candidate.hypothesis) & 0b1000 != 0,
+        OfferFilter::UnheardMembers => lacks(ESSENTIAL_MEMBERS),
+        OfferFilter::KeyAndChord => differs_in_both(),
+        OfferFilter::MembersOrKeyAndChord => lacks(ESSENTIAL_MEMBERS) || differs_in_both(),
+        OfferFilter::UnheardRootOrSeventh => lacks(ROOT_AND_SEVENTH),
+    }
+}
+
+/// Returns the members of the segment's chord, one bit each from the root, that the segment has not heard.
+fn unheard_members(segment: &ChordSegment) -> u8 {
+    let members = segment.chord.members().count() as u32;
+    !segment.members_heard & ((1u16 << members) - 1) as u8
+}
+
+fn differs_in_key_and_chord(a: &Label, b: &Label) -> bool {
+    let same_key = a.key == b.key && a.tonicized == b.tonicized;
+    let same_chord = a.chord() == b.chord() && a.inversion == b.inversion;
+    !same_key && !same_chord
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::theory::chord::{Chord, Quality};
+    use crate::theory::key::{Key, Mode};
+
+    fn label(tonic: i32, root: i32, quality: Quality) -> Label {
+        Label::new(Key::new(tonic, Mode::Major), None, Chord::new(root, quality), root)
+    }
+
+    #[test]
+    fn the_filter_is_off_unless_asked_for() {
+        assert_eq!(OfferFilter::parse("0"), Ok(OfferFilter::Off));
+    }
+
+    #[test]
+    fn a_seventh_chord_that_has_heard_only_its_triad_lacks_its_seventh() {
+        let segment = ChordSegment {
+            members_heard: 0b0111,
+            ..crate::engine::test_layers::chord_segment(Chord::new(1, Quality::DominantSeventh))
+        };
+        assert_eq!(unheard_members(&segment), 0b1000);
+    }
+
+    #[test]
+    fn the_same_chord_in_another_key_differs_in_key_alone() {
+        assert!(!differs_in_key_and_chord(&label(0, 1, Quality::Major), &label(1, 1, Quality::Major)));
+    }
+
+    #[test]
+    fn another_chord_in_another_key_differs_in_both() {
+        assert!(differs_in_key_and_chord(&label(0, 1, Quality::Major), &label(1, 0, Quality::Major)));
+    }
+}
