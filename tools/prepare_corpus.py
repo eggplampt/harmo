@@ -162,6 +162,8 @@ KEY_CORRECTIONS = {
     ("quartets-beethoven-ludwig-van-op131-1", "main"): [
         ("m34 e: i64", "m34 g#: i64"),
         ("m41 e: V", "m41 g#: V"),
+        # m90 beat 2 sounds D#-F##-A#-C# over the cello's F##3, V65/V; "Ger6" reads A-C#-E-F##.
+        ("m90 iv6 b1.5 Ger6", "m90 iv6 b1.5 V65/V"),
     ],
     # The analysis counts four dotted-quarter beats to the bar, in 12/8 and then 9/8, while the score writes
     # the chorale in 4/4 and 3/4 with the same bars, so 15 of its 43 labels fell past the end of their bar.
@@ -427,6 +429,10 @@ KEY_CORRECTIONS = {
         ("m90 vi6 b2 V6/vi b3 vi", "m90 vi6 b2 V43/vi b3 vi"),
         ("m187 V6/ii b2 viio65/vi b3 vi65", "m187 V6/ii b2 viio65/vi b3 V65/ii"),
     ],
+    # Beethoven quartets (round 18)
+    # Op. 95/i mm. 62-63 sound A-C-E-flat-G-flat over the cello's E-flat3, vii°43 of B-flat minor (iv);
+    # "#viio43/vi" reads as G-B-flat-C#-E.
+    ("quartets-beethoven-ludwig-van-op095-1", "main"): [("m62 #viio43/vi", "m62 viio43/iv")],
 }
 # Labels lost in the conversion of both TAVERN analyses of a piece (see above), read from the notes:
 # - six-fours over the dominant (I64) after vii°7/V, V7 and V65/V, and a tonic D-F#-A (WoO 65 m374);
@@ -485,7 +491,13 @@ INVERSION_CORRECTIONS = {
     # The cello holds G2 under E-G-B-flat-D-flat (B-flat is in the second violin): viio65, not viio43.
     ("quartets-beethoven-ludwig-van-op135-4", "main"): [("m6 #viio43", "m6 #viio65")],
     # The cello holds F#2 under D#-F#-A-C (D# is in the second violin): viio65/V, not root position.
-    ("quartets-beethoven-ludwig-van-op131-4", "main"): [("m191 viio7/V", "m191 viio65/V")],
+    # Round 18: m71, cello F#2 under B-D#-F#-A; m166, cello F#3 under D-F#-A; m174, cello D4 under E-G#-B-D.
+    ("quartets-beethoven-ludwig-van-op131-4", "main"): [
+        ("m191 viio7/V", "m191 viio65/V"),
+        ("m71 V65/V b2", "m71 V43/V b2"),
+        ("m166 ii b1.5 IV b2", "m166 ii b1.5 IV6 b2"),
+        ("m174 ii64 b2 V7", "m174 ii64 b2 V42"),
+    ],
     # The cello descends F-E-flat-D-flat-C under parallel sixth chords, then plays B-flat under E-flat-G-B-flat,
     # D-flat under B-flat-D-flat-F and D under B-flat-D-F-A-flat.
     ("quartets-haydn-franz-joseph-op20-no5-1", "main"): [
@@ -890,6 +902,109 @@ INVERSION_CORRECTIONS = {
     ],
     # A3-C#4-E4; the main analysis has I.
     ("piano-sonatas-mozart-wolfgang-amadeus-k331-1", "DT"): [("m102 I6 b1.33", "m102 I b1.33")],
+    # Beethoven quartets (round 18)
+    # Op. 18/3/i m106: cello B2 under G-B-D.
+    ("quartets-beethoven-ludwig-van-op018-no3-1", "main"): [("m106 V/IV", "m106 V6/IV")],
+    # Op. 18/3/ii m89: cello G2 under G-B-flat-D-flat-E; m115: cello F3 under B-D-F-G#.
+    ("quartets-beethoven-ludwig-van-op018-no3-2", "main"): [
+        ("b2 viio43/V b2.5 Ger6", "b2 viio65/V b2.5 Ger6"),
+        ("b2 #io2 b2.5 V2", "b2 #io43 b2.5 V2"),
+    ],
+    # Op. 18/2/iv m390: cello D4 under G-B-D-F, then B3 under G-B-D.
+    ("quartets-beethoven-ludwig-van-op018-no2-4", "main"): [
+        ("m390 V7/IV b1.5 IV b2 V/IV", "m390 V43/IV b1.5 IV b2 V6/IV")
+    ],
+    # Op. 18/5/iv (analysis bars two before the score's) m190: cello B3 under B-D-F#; m219: cello A2 under D-F-A.
+    ("quartets-beethoven-ludwig-van-op018-no5-4", "main"): [
+        ("m190 viio/IV b1.5 IV b2 ii6", "m190 viio/IV b1.5 IV b2 ii"),
+        ("m219 vi b1.5 IV b2 ii b2.5 iv\n", "m219 vi b1.5 IV b2 ii b2.5 iv64\n"),
+    ],
+    # Op. 18/6/i m185: cello B-flat2 under B-flat-D-F; m191: cello C3 under C-E-G.
+    ("quartets-beethoven-ludwig-van-op018-no6-1", "main"): [
+        ("m185 I6 b2 vi7", "m185 I b2 vi7"),
+        ("m191 V b1.5 V/V b2 V b2.5 V6/V", "m191 V b1.5 V/V b2 V b2.5 V/V"),
+    ],
+    # Op. 18/6/iv m27: cello B-flat2 under B-flat-D-flat-F.
+    ("quartets-beethoven-ludwig-van-op018-no6-4", "main"): [("m27 i6 b2 II6", "m27 i b2 II6")],
+    # Op. 59/1/ii m154: cello E-flat2 under E-flat-G-flat-B-flat-D-flat; m248: cello G-flat2 under E-flat-G-flat-B-flat.
+    ("quartets-beethoven-ludwig-van-op059-no1-2", "main"): [
+        ("b1.33 ii65 b1.67 V7", "b1.33 ii7 b1.67 V7"),
+        ("m248 ii b1.67", "m248 ii6 b1.67"),
+    ],
+    # Op. 59/2/i m43: cello G4 under G-B-D, then C4 under A-C-E; m51: cello A2 under F#-A-C (no E-flat sounds).
+    ("quartets-beethoven-ludwig-van-op059-no2-1", "main"): [
+        ("m43 I6 b2 ii64[no1][add2] b2.33 ii64", "m43 I b2 ii6[no1][add2] b2.33 ii6"),
+        ("b2.33 viio43 b2.67 I6", "b2.33 viio6 b2.67 I6"),
+    ],
+    # Op. 59/2/iv m185: cello A3 under D-F#-A-C; m381: cello F#3 under D#-F#-A.
+    ("quartets-beethoven-ludwig-van-op059-no2-4", "main"): [
+        ("m185 V7 b1.5", "m185 V43 b1.5"),
+        ("m381 #viio64", "m381 #viio6"),
+    ],
+    # Op. 59/3/ii m105: cello C#2 under A-C#-E; m167: cello F3 under D-F-A; m184: cello A2 under A-C-E.
+    ("quartets-beethoven-ludwig-van-op059-no3-2", "main"): [
+        ("m105 A: I b2", "m105 A: I6 b2"),
+        ("b2.33 ii b2.67 V65/ii", "b2.33 ii6 b2.67 V65/ii"),
+        ("m184 i64", "m184 i"),
+    ],
+    # Op. 74/i m155: cello B-flat2 and then D3 under B-flat-D-F-A-flat; m169: cello A-flat4 under D-F-A-flat-C-flat;
+    # m170: cello A4 under A-C-E-flat-G-flat.
+    ("quartets-beethoven-ludwig-van-op074-1", "main"): [
+        ("m155 V65 b2 V43", "m155 V7 b2 V65"),
+        ("m169 I b3 Eb: viio2", "m169 I b3 Eb: viio43"),
+        ("m170 b3 viio65/V", "m170 b3 viio7/V"),
+    ],
+    # Op. 74/ii m48: cello F2 under D-F-A-flat.
+    ("quartets-beethoven-ludwig-van-op074-2", "main"): [("b1.33 viio/V b1.67 Ger6", "b1.33 viio6/V b1.67 Ger6")],
+    # Op. 95/i m73: cello G2 and D3 under G-B-D-F.
+    ("quartets-beethoven-ludwig-van-op095-1", "main"): [("m73 V43/V", "m73 V7/V")],
+    # Op. 95/ii m101: cello B2 under B-D-F-A-flat; m129: cello D4 under D-F#-A.
+    ("quartets-beethoven-ludwig-van-op095-2", "main"): [
+        ("b2.5 vio65", "b2.5 vio7"),
+        ("m129 I6 b2", "m129 I b2"),
+    ],
+    # Op. 95/iv m2: cello A3 under F-A-C; m81: cello F2 under D-F-A-flat; m145: cello D3 through the bar under B-D-F.
+    ("quartets-beethoven-ludwig-van-op095-4", "main"): [
+        ("b2.5 V/iv", "b2.5 V6/iv"),
+        ("b1.67 iio/V", "b1.67 iio6/V"),
+        ("m145 viio/V", "m145 viio6/V"),
+    ],
+    # Op. 127/iv m170: cello and viola D-flat under E-flat-G-B-flat-D-flat; m273: cello B-flat2 under E-flat-G-B-flat.
+    ("quartets-beethoven-ludwig-van-op127-4", "main"): [
+        ("b1.5 V43 b2 I64", "b1.5 V42 b2 I64"),
+        ("m273 I6 b1.33", "m273 I64 b1.33"),
+    ],
+    # Op. 130/iv m120: cello C#3 under C#-E-G.
+    ("quartets-beethoven-ludwig-van-op130-4", "main"): [("b1.33 viio6/V b1.67 V2", "b1.33 viio/V b1.67 V2")],
+    # Op. 131/i m15: cello C#3 under A-C#-E; m33: cello C#4 under A#-C#-E-G; m39: cello C#3 under F#-A#-C#-E.
+    ("quartets-beethoven-ludwig-van-op131-1", "main"): [
+        ("m15 vii b1.5 viio43/VI b2 VI b2.5", "m15 vii b1.5 viio43/VI b2 VI6 b2.5"),
+        ("m33 viio7/V", "m33 viio65/V"),
+        ("m39 V43 b2 I6 b2.5 V7", "m39 V43 b2 I6 b2.5 V43"),
+    ],
+    # Op. 131/v m101 and m267: cello E3 under E-G#-B; m131: cello D2 under G#-B-D-F; m306: cello G#2 under E-G#-B-D.
+    ("quartets-beethoven-ludwig-van-op131-5", "main"): [
+        ("m101 I64 b2 I", "m101 I b2 I"),
+        ("m267 I64 b2 I", "m267 I b2 I"),
+        ("m131 viio65", "m131 viio43"),
+        ("m306 Cad64 b2 V7", "m306 Cad64 b2 V65"),
+    ],
+    # Op. 131/vii m212: cello F#2 under B-D#-F#-A; m276: viola and cello D#3 under B#-D#-F#-G#;
+    # m283: cello F#4 under G#-B#-D#-F#.
+    ("quartets-beethoven-ludwig-van-op131-7", "main"): [
+        ("b1.75 V7/ii", "b1.75 V43/ii"),
+        ("m276 V65", "m276 V43"),
+        ("m283 Cad64 b1.5 V7 b2 Cad64 b2.5 V7", "m283 Cad64 b1.5 V7 b2 Cad64 b2.5 V42"),
+    ],
+    # Op. 132/i m8: cello C3 under C-D#-F-A.
+    ("quartets-beethoven-ludwig-van-op132-1", "main"): [("m8 Ger43", "m8 Ger42")],
+    # Op. 132/v m86: cello C#3 under A#-C#-E-G; m151: cello D4 under G#-B-D-F; m230: viola D3 under B-D-F-A
+    # (the cello plays above it).
+    ("quartets-beethoven-ludwig-van-op132-5", "main"): [
+        ("m86 #viio7/ii", "m86 #viio65/ii"),
+        ("b3 #viio65 b3.5", "b3 #viio43 b3.5"),
+        ("m230 b3 iiø7", "m230 b3 iiø65"),
+    ],
 }
 # The Op. 20 analyses write German sixths as "Ger7", whose figures put the raised fourth degree in the bass.
 # In each label below, the lowered sixth degree is the cello's lowest note throughout and no part sounds the
