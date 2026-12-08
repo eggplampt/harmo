@@ -34,6 +34,8 @@ pub const RULES: &[Rule] = &[Rule {
 /// - `role`: at every slice, a chord whose role (tonic, pre-dominant, dominant) is the analyst's.
 /// - `cadence-full`: the analyst's whole reading, from four quarter notes before each labeled cadence
 ///   or phrase ending to one quarter note after it.
+/// - `full`: the analyst's whole reading at every slice. With a large weight the best final hypothesis
+///   is then the best path the rules can write that reads as the analyst does wherever they can.
 /// - `sixfour`: the analyst's whole reading where the analyst labels a cadential six-four,
 ///   as a tonic six-four followed by V or as V over a six-four.
 /// - `sixfour-numeral`: at the same slices, the analyst's Roman numeral,
@@ -69,7 +71,7 @@ pub(super) fn mode() -> &'static str {
 }
 
 fn rewards_whole_reading() -> bool {
-    matches!(mode(), "cadence-full" | "sixfour")
+    matches!(mode(), "cadence-full" | "full" | "sixfour")
 }
 
 /// Prepares the oracle for a piece about to be analyzed on this thread, if the oracle is on.
@@ -81,7 +83,7 @@ pub fn install(piece: &BenchPiece) {
         return super::oracle_boundary::install(piece);
     }
     let marks = match mode() {
-        "role" => every_slice(piece),
+        "role" | "full" => every_slice(piece),
         "sixfour" | "sixfour-numeral" => cadential_six_fours(piece),
         _ => at_cadences(piece),
     };
@@ -171,7 +173,7 @@ fn oracle(context: &KeySliceContext, _: &[f64]) -> f32 {
             let fifth_in_bass = context.slice.bass().is_some_and(|b| b.tpc == reference.tonic + 1);
             chord_role(function.key, function.tonicized, chord, fifth_in_bass) == label_role(&mark.truth)
         }
-        "cadence-full" | "sixfour" => matches_but_inversion(reading, &mark.truth),
+        "cadence-full" | "full" | "sixfour" => matches_but_inversion(reading, &mark.truth),
         "sixfour-numeral" => {
             let label = Label::new(function.key, function.tonicized, chord, chord.root);
             (label.degree, label.secondary, label.quality)
@@ -190,7 +192,7 @@ fn matches_but_inversion(reading: &Reading, truth: &Label) -> bool {
 }
 
 /// Takes back, once a segment's bass is known, the reward of each marked slice of the segment
-/// whose inversion is not the analyst's, so that `cadence-full` and `sixfour` reward full readings.
+/// whose inversion is not the analyst's, so that the modes that reward the whole reading reward full readings.
 fn inversion_correction(context: &KeyCloseContext, _: &[f64]) -> f32 {
     if !rewards_whole_reading() {
         return 0.0;
