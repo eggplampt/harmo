@@ -88,3 +88,23 @@ Against round 24's base (commit 8c34a24), `bench --set tune --set agreement-tune
 - **At the moment.** Full now falls 74 frames (−0.0055, −0.0113 to −0.0000): until the dominant arrives, the hypothesis that continues the tonic still leads. This is the cost of letting the dominant decide, and no check uses it.
 
 It passes every check and is kept, on by default. Its gain is small because the class is small, and the narrowest cases, where a melodic bass reaches the fifth before the six-four's beat, stay wrong.
+
+## A bass restruck on each strong beat (round 24)
+
+Round 24 tried a second narrow rule, for the inspection's wrong place T01 ([inspection.md](inspection.md); Beethoven Op. 31 no. 2/i, m. 217): over the final tonic, D is struck in the bass on every half bar, and an arpeggio beneath it touches a lower F on a weak beat, which the engine takes as the bass of the whole span (i6 for the expert's i). It was tried on branch `r24-bass-restruck`, against round 24's head (`r24-head`, with round 24's corrections to the corpus), base `runs/r24/base-head.json`.
+
+**The rule.** `chord.bass_restruck` hears each chord tone after `chord.bass_note`. It counts how often one chord tone is struck as the lowest note on the strong beats of a segment (a downbeat, or the middle of a bar of four beats): a strike of the same note adds one, the same note held over the beat keeps the count, and another lowest note starts it again. When that note has been struck on at least two strong beats, and the lowest chord tone of the segment lies below it, within an octave, has never been an accented bass note and has been struck less often than it, the restruck note stays the bass. Kostka, Payne and Almén weigh the real bass by "metric placement, duration, and register" (2023, p. 134) and take the bass struck with the chord as the primary one (p. 115); Caplin reads a lower root at the end of a bar as an arpeggiated embellishment of the real bass struck on the beat (*Cadence*, p. 60). The rule uses only notes already heard.
+
+**Kind and frames at stake, before benching.** The kind is `diagnose`'s inversion (78,040 frames on `tune`), and within it the inversion that later listening spoils: `diagnose --json`'s `flows.spoiled_shapes["in the key: only the inversion"]` holds 6,962 frames at base, and `flows.spoiled_kinds["inversion"]` 6,354. Counted with `tools/inspection/flows.py`'s weighting and `harmo analyze` run with and without the rule, the music whose top reading changes inversion under it is 46 of the 880 quarter notes of spoiled inversion and 189 of the 11,832 of the inversion kind (credited or not). A first form, without the condition that the lower tone be struck less often, changed 53 and 209, but lost the opening of Mozart's K. 310/iii, where the melody is the lowest note on each downbeat and the left hand's A strikes twice on every offbeat below it.
+
+**Result.** Against `runs/r24/base-head.json`, with `bench --set tune --set agreement-tune`:
+- **Accuracy:** fails. Full +0.03 (−0.04 to +0.11), full eq −0.02 (−0.04 to +0.01), key eq +0.00. On `agreement-tune`, full +0.07 (+0.01 to +0.15).
+- **The targeted kind:** spoiled inversion falls from 6,962 to 6,786 frames (−176, 2.5%), spoiled frames of the inversion kind from 6,354 to 6,236, and the inversion kind from 78,040 to 77,920. T01 turns right over its whole final tonic (48 quarter notes).
+- **No corpus harmed:** passes; the largest fall is `tune-haydnsun`, −0.20 (−0.83 to +0.15).
+- **Coverage:** at equal numbers offered, on `agreement-tune` keys +0.00, chords +0.10 (−0.02 to +0.23) and full +0.13 (+0.04 to +0.25).
+- **Mechanism:** of 358 frames gained in full, inversion accounts for 120 and disagreement for 136; roots a third away fall by 76, and missing sevenths rise by 56.
+- **Not a convention:** full eq does not rise with full (−0.02).
+- **Second analyst:** the inversion ratio on `tune` is 2.3 (1.8 to 3.1), so the check does not apply. On `agreement-tune` full eq agreement rises with both analysts, main +0.04 (−0.00 to +0.10) and second +0.03 (−0.01 to +0.08).
+- **Stability:** unchanged (open share −0.01).
+
+It was not kept: the gain is too small to show. Where it changes the top reading, the analysts side with the restruck bass about as often as with the lower tone: the gains (T01, Haydn's Symphony 104/i, a Monteverdi madrigal) are offset by losses in Op. 2 no. 3/i and Haydn's Op. 20 no. 5/i, where the analyst names the inversion from the lower tone between the beats. It touches 2.5% of the spoiled inversion; most of the rest arises otherwise ([spoiling.md](spoiling.md)). The rule stays, off. Its rise in joint coverage on `agreement-tune` was not its aim, and is reported, not counted.

@@ -25,6 +25,14 @@ pub struct Bass {
     pub accented_root: Option<(i32, Tpc)>,
     /// The lowest chord tone of the segment's opening slice.
     pub opening: Option<(i32, Tpc)>,
+    /// The chord tone struck as the lowest note on every strong beat of the segment so far.
+    pub restruck: Option<(i32, Tpc)>,
+    /// How many strong beats `restruck` has been struck on.
+    pub strikes: u8,
+    /// The lowest chord tone whose attacks `lower_attacks` counts, as a MIDI number.
+    pub lower: Option<i32>,
+    /// How often that tone has been struck since it became the lowest.
+    pub lower_attacks: u8,
     /// The lowest chord tone heard so far in the bass part: in each slice, the sounding part
     /// lowest in score order, such as a quartet's cello, whatever part sounds lowest.
     pub part_lowest: Option<(i32, Tpc)>,
@@ -50,6 +58,8 @@ pub struct BassNote {
     pub member: usize,
     /// Whether the note is the slice's lowest note.
     pub is_slice_bass: bool,
+    /// Whether the note starts with the slice rather than sounding on from before it.
+    pub attacked: bool,
     /// Whether the note belongs to the slice's bass part, the sounding part lowest in score order.
     pub is_bass_part: bool,
     /// The metric level at which the slice starts.

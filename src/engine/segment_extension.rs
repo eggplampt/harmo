@@ -29,7 +29,17 @@ pub fn extend_segment(mut segment: ChordSegment, slice: &Slice, rules: &RuleSet)
         let (midi, tpc, metric_level) = (note.midi, note.tpc, slice.metric_level);
         let is_slice_bass = lowest == Some(midi);
         let is_bass_part = bass_part == Some(note.part);
-        let heard = BassNote { midi, tpc, member, is_slice_bass, is_bass_part, metric_level, opens_segment };
+        let attacked = note.attacked;
+        let heard = BassNote {
+            midi,
+            tpc,
+            member,
+            is_slice_bass,
+            attacked,
+            is_bass_part,
+            metric_level,
+            opens_segment,
+        };
         segment.bass = rules.chord.hear_bass(segment.bass, &heard);
     }
     segment
