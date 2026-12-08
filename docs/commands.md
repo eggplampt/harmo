@@ -100,6 +100,10 @@ Under `phrases`, the document gives the phrase endings that the phrase reader pl
   - `alternatives`: other placements whose division scores within the interpretive margin, closest first, each a `place` (or `null` for no ending between the neighboring ones) with its `score_gap`;
   - `status`: `Interpretive` when there are alternatives, otherwise `Determined`.
 - **`only_held_at_moment`** and **`only_in_top`:** the endings that later music revised, as for cadences.
+- **`held`:** every ending that the division held after some slice has (see `moments` below), in time order, each with its `slice`, `time` and `measure` and its `moments`: the runs of slices after which the division held has it, each run given by the indices of its first and last slice, as under `cadences.held`. The division held after a slice is the best division of the music up to the end of that slice. It is found from the cadences of the reading held after that slice, which are those that `cadences.held` gives for it, and from nothing later in the score.
+  - Its last ending is the best of the endings that have been heard for two quarter notes by the end of the slice, or it has no ending yet. The phrase since that ending is still open, and costs only what it has grown beyond the typical length.
+  - An ending is therefore first held two quarter notes after it at the earliest. It may come to be held later, once the phrase after it has grown long or a later ending is best reached through it, and it may be dropped again, when the reading held loses its cadence or later music makes a better division without it.
+  - Before the last slice the last note of the piece counts as any other note, since the listener does not know that the piece is about to end. After the last slice the division held is that of the top reading, so each ending of `top` has a run that ends with the last slice.
 
 Last come two lists that place the rest of the document in time and say what the listener held as the piece went on:
 
@@ -119,9 +123,9 @@ Last come two lists that place the rest of the document in time and say what the
 
   This is not delayed: the reading held after a slice has heard nothing beyond it. The **reading at the moment** of [Search](search.md#readings-reported), which the bench scores as `key now` and `full now`, is read from it `--offer-lag` quarter notes later. For a span, it is the reading that the entry of its `offered.beam_slice`, once rebuilt, gives the span's start, and it is the span's `key_status.leading_reading`. There is one exception. When `beam_slice` is the last slice, `leading_reading` comes from the best hypothesis of the last beam before the close rules score its last segment, and the last entry from the best final hypothesis, which can be another.
 
-The document holds no phrase endings by moment. The phrase reader hears each ending once, a fixed time after it, and divides the whole piece once for the top reading, so it has no division held after each slice.
+The phrase endings by moment are under `phrases.held`, as the cadences by moment are under `cadences.held`. They are found apart from `only_held_at_moment` and `only_in_top`. For those two lists the phrase reader hears each ending once, two quarter notes after it, from the cadences heard at their own moments, and does not judge it again. The division of `phrases.held` is judged again after every slice, from the cadences of the one reading held then. As a rule, an ending of `only_held_at_moment` has runs under `held` that stop before the last slice, and an ending of `only_in_top` has a run that begins later than two quarter notes after it. In K. 279/i, for example, the ending in measure 10 (slice 143), revised away, has `"moments": [[148, 174]]`, and the ending in measure 42 (slice 575), revised in, has `"moments": [[594, 648], [652, 1446]]`. Since the two are judged on different cadences and at different times, they need not agree at every ending.
 
-The cadences and these lists take little room in the document. For K. 279/i, of 19 MB, `slices` takes about 0.1 MB, `moments` about 0.6 MB and the cadences about 35 KB.
+The cadences and these lists take little room in the document. For K. 279/i, of 19 MB, `slices` takes about 0.1 MB, `moments` about 0.6 MB, the cadences about 35 KB and the held phrase endings about 3 KB.
 
 ## view
 

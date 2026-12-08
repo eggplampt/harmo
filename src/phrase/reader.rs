@@ -64,20 +64,20 @@ pub fn ending_slices(music: &Music, cadences: &[Cadence], evidence: Evidence, is
 }
 
 /// The candidates of a piece and the score of ending a phrase at each.
-struct Reading {
-    candidates: Vec<Candidate>,
+pub(super) struct Reading {
+    pub(super) candidates: Vec<Candidate>,
     endings: Vec<f32>,
     evidence: Evidence,
 }
 
 impl Reading {
-    fn new(music: &Music, cadences: &[Cadence], evidence: Evidence) -> Reading {
+    pub(super) fn new(music: &Music, cadences: &[Cadence], evidence: Evidence) -> Reading {
         let candidates = candidates(music.slices, music.melody, cadences);
         let endings = ending_scores(&candidates, evidence, &WEIGHTS);
         Reading { candidates, endings, evidence }
     }
 
-    fn phrasing(&self) -> Phrasing<'_> {
+    pub(super) fn phrasing(&self) -> Phrasing<'_> {
         Phrasing {
             candidates: &self.candidates,
             endings: &self.endings,

@@ -4,12 +4,14 @@
 //! Like the cadence detector, the reader takes no part in the search. It weighs, at each note of the
 //! melody, the cited rules in `rules` (a cadence, a fermata, a gap after the note, and the lengths and
 //! metrical placement of the phrases this would make), and finds the best division of the music into
-//! phrases left to right. `reader` applies it to the readings held at each moment and to the top reading.
+//! phrases left to right. `reader` applies it to the readings held at each moment and to the top reading,
+//! and `held` finds the division held after each slice.
 
 pub mod alternatives;
 pub mod candidates;
 pub mod division;
 pub mod findings;
+pub mod held;
 pub mod melody;
 pub mod reader;
 pub mod rules;

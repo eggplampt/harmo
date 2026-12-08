@@ -2,6 +2,7 @@
 //! the rules behind each reading and how its ranking changed over time.
 
 use super::cadences::{CadenceContext, CadencesOutput, cadences_output};
+use super::cadences_held::cadences_held_by_slice;
 use super::key_status::{KeyStatusOutput, key_status_output};
 use super::moments::{MomentOutput, moments_output};
 use super::offers::{OfferContext, OfferSettings, OffersOutput, offers_output};
@@ -122,13 +123,15 @@ pub fn build_output(
 ) -> AnalysisOutput {
     let context = Context { score, slices, analysis, rules, config };
     let segments = best_segments(analysis, slices).iter().map(|s| segment_output(s, &context)).collect();
+    let cadence_context = CadenceContext { score, slices, analysis, config };
+    let cadences_held = cadences_held_by_slice(&cadence_context);
     AnalysisOutput {
         offer_settings: OfferSettings::of(config),
         sources: SOURCES,
         rules: rule_infos(rules),
         segments,
-        cadences: cadences_output(&CadenceContext { score, slices, analysis, config }),
-        phrases: phrases_output(score, slices, analysis, config),
+        cadences: cadences_output(&cadence_context, &cadences_held),
+        phrases: phrases_output(&cadence_context, &cadences_held),
         slices: slices_output(score, slices),
         moments: moments_output(analysis, slices),
     }

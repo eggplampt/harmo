@@ -10,5 +10,6 @@ pub mod moments;
 pub mod offer_detail;
 pub mod offers;
 pub mod phrases;
+pub mod phrases_held;
 pub mod rank_history;
 pub mod slices;

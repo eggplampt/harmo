@@ -17,13 +17,13 @@ pub struct HeldCadenceOutput {
     pub moments: Vec<(usize, usize)>,
 }
 
-/// Lists every cadence of the readings held after each slice, in order of arrival and then of the first
+/// Lists every cadence of the readings held after each slice, given as `held_by_slice`, in order of arrival and then of the first
 /// moment at which it is held. A cadence counts from the last slice that begins within the offer lag of
 /// its arrival, so that it is judged on as much music as a cadence of the top reading.
-pub fn held_cadences(context: &CadenceContext) -> Vec<HeldCadenceOutput> {
+pub fn held_cadences(context: &CadenceContext, held_by_slice: &[Vec<Cadence>]) -> Vec<HeldCadenceOutput> {
     let mut held: Vec<(Cadence, Vec<(usize, usize)>)> = Vec::new();
-    for at in 0..context.slices.len() {
-        for cadence in cadences_held_after(context, at) {
+    for (at, cadences) in held_by_slice.iter().enumerate() {
+        for &cadence in cadences {
             let known = held.iter().position(|(other, _)| *other == cadence);
             let index = known.unwrap_or_else(|| {
                 held.push((cadence, Vec::new()));
@@ -38,6 +38,11 @@ pub fn held_cadences(context: &CadenceContext) -> Vec<HeldCadenceOutput> {
         .collect()
 }
 
+/// Returns the cadences of the reading held after each slice.
+pub fn cadences_held_by_slice(context: &CadenceContext) -> Vec<Vec<Cadence>> {
+    (0..context.slices.len()).map(|at| cadences_held_after(context, at)).collect()
+}
+
 /// Returns the cadences of the reading held after slice `at` that arrived at least the offer lag before.
 fn cadences_held_after(context: &CadenceContext, at: usize) -> Vec<Cadence> {
     let (analysis, slices, lag) = (context.analysis, context.slices, context.config.offer_lag);
@@ -49,7 +54,7 @@ fn cadences_held_after(context: &CadenceContext, at: usize) -> Vec<Cadence> {
 }
 
 /// Adds the moment `at` to runs of moments: to the last run when it ends just before, or as a new run.
-fn extend_runs(runs: &mut Vec<(usize, usize)>, at: usize) {
+pub(super) fn extend_runs(runs: &mut Vec<(usize, usize)>, at: usize) {
     match runs.last_mut() {
         Some(last) if last.1 + 1 == at => last.1 = at,
         _ => runs.push((at, at)),

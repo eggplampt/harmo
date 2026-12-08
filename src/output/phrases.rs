@@ -1,11 +1,13 @@
 //! The phrase endings of the analysis document: those of the top reading, with their traces and the
-//! other placements that score nearly as well, and the endings that later music revised.
+//! other placements that score nearly as well, the endings that later music revised,
+//! and the endings held after each slice.
 
 use super::analysis::Status;
 use super::cadence_alternatives::CadenceReading;
-use crate::bench::runner::EvalConfig;
+use super::cadences::CadenceContext;
+use super::phrases_held::{HeldEndingOutput, held_endings};
+use crate::cadence::Cadence;
 use crate::cadence::reader::{cadences_now, cadences_top};
-use crate::engine::search::Analysis;
 use crate::phrase::melody::melody_of;
 use crate::phrase::reader::{Music, phrases_now, phrases_top};
 use crate::phrase::{Evidence, Finding, PhraseEnding};
@@ -21,6 +23,8 @@ pub struct PhrasesOutput {
     pub only_held_at_moment: Vec<PlaceOutput>,
     /// Endings of the top reading that the readings held at the moment did not hear: revised in.
     pub only_in_top: Vec<PlaceOutput>,
+    /// Every ending that the division held after some slice has, with the moments at which it is held.
+    pub held: Vec<HeldEndingOutput>,
 }
 
 #[derive(Serialize)]
@@ -52,13 +56,10 @@ pub struct AlternativeOutput {
     pub score_gap: f32,
 }
 
-/// Describes the phrase endings of the top reading and those that later music revised.
-pub fn phrases_output(
-    score: &Score,
-    slices: &[Slice],
-    analysis: &Analysis,
-    config: &EvalConfig,
-) -> PhrasesOutput {
+/// Describes the phrase endings of the top reading, those that later music revised, and those held after
+/// each slice, given the cadences of the reading held after each slice.
+pub fn phrases_output(context: &CadenceContext, cadences_held: &[Vec<Cadence>]) -> PhrasesOutput {
+    let CadenceContext { score, slices, analysis, config } = *context;
     let place = |slice: usize| place(score, slices, slice);
     let cadences = cadences_top(analysis, slices, config.offer_lag);
     let melody = melody_of(score);
@@ -84,10 +85,11 @@ pub fn phrases_output(
         top: top.iter().map(ending).collect(),
         only_held_at_moment: missing_from(&now, &top),
         only_in_top: missing_from(&top, &now),
+        held: held_endings(&music, cadences_held, place),
     }
 }
 
-fn place(score: &Score, slices: &[Slice], slice: usize) -> PlaceOutput {
+pub(super) fn place(score: &Score, slices: &[Slice], slice: usize) -> PlaceOutput {
     let time = slices[slice].start;
     let measures = &score.measures;
     PlaceOutput { slice, time, measure: measures[measure_at(measures, time)].number.clone() }
