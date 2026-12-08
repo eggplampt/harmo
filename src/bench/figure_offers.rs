@@ -16,11 +16,10 @@ use crate::score::slicing::Slice;
 const BEAT_LEVEL: u8 = 2;
 
 /// Which beat figures are added to the chords offered.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum FigureOffers {
-    #[default]
     Off,
-    /// The figure inside the leading hypothesis's harmony, beyond the limit on chords offered.
+    /// The figure inside the leading hypothesis's harmony, beyond the limit on chords offered (the default).
     Leader,
     /// The figures inside the two best hypotheses' harmonies that differ, beyond the limit.
     TwoHarmonies,

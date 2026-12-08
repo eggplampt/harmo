@@ -179,4 +179,14 @@ Against a bench at round 30's head with the forms off (`runs/round30/figures/bas
 - **Offer delay.** Chords offered within a beat of the expert's onset, on `tune`: form 1 +0.55 (+0.48 to +0.62), and not offered within the window −0.45 (−0.51 to −0.40); at margin 2.0 +0.51 and −0.38; form 2 +0.90 and −0.70; form 3 +0.14 and −0.16. Full and key are unchanged.
 - **Causality.** The figure reads only music heard when the offers are made. The chords offered with beat figures (form 2, which covers form 1's figure) are added to `tests/prefix_invariance_test.rs`; `HARMO_PREFIX_SET=tune cargo test --release --test prefix_invariance_test` passes.
 
-Form 1 is the simplest and, at an equal mean, the strongest per chord offered; form 2 gains more only by offering more. The forms are off by default: the decision to turn one on is the coordinator's. Form 1 at the default margin adds 0.24 chords per frame; to keep the mean number offered as it is, the chord margin would go to 2.0.
+Form 1 is the simplest and, at an equal mean, the strongest per chord offered; form 2 gains more only by offering more.
+
+### Kept
+
+Form 1 is on by default, with the chord margin narrowed from 2.5 to 2.0 so that the mean number of chords offered stays where it was (3.031 per frame on `agreement-tune`, against 3.018). Against round 30's base (`runs/round30/base.json`), `bench --set tune --set agreement-tune`:
+- **Accuracy:** every figure +0.00, full eq and key eq included.
+- **Coverage:** chords by layer on `agreement-tune` +4.86 (+3.82 to +6.30); on the pieces of `tune` with a second expert +4.30 (+3.35 to +5.28). Keys and numerals by layer, and key, chord, full and full eq on the joint list, +0.00.
+- **Offer delay:** chords offered within a beat +0.51 (+0.45 to +0.58) on `tune` and +0.42 (+0.29 to +0.54) on `agreement-tune`; not offered −0.38 and −0.32.
+- **Cost:** offering by layer takes 4.0 CPU seconds over both sets instead of 3.5, under 0.2% of the evaluation.
+
+`analyze --json` marks the figure among the chords offered (`heard_at_beat`) and names as its holder the best hypothesis holding its harmony. Form 0 (`--figure-offers 0 --chord-offer-margin 2.5`) restores the earlier offers.

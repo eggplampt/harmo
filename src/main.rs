@@ -60,7 +60,8 @@ common options: --data DIR (default: data) --beam N --chord-hypotheses N --candi
   --detail-ranked 0|1 (whether those hypotheses also compete in the final ranking at the piece's end)
   --offer-count N --offer-margin X --offer-lag QUARTERS
   --figure-offers 0|1|2|3 (round 30: add to the chords offered the figure heard at the beat inside
-    the leading harmony; 2 inside the two best harmonies; 3 the leader's within the limit on chords)
+    the leading harmony, the default 1; 0 none; 2 inside the two best harmonies; 3 the leader's within
+    the limit on chords)
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)
