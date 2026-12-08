@@ -24,6 +24,11 @@ pub fn print_practical(sets: &[SetRecord]) {
             let offered = if reading == FINAL { unexplained_offered(counts) } else { String::new() };
             println!("{:<28} {reading:<34}{} {offered:>30}", set.name, shares(kinds, counts.frames));
         }
+        let offered = format!("offered, best of {:.2}", mean_offered(counts));
+        println!("{:<28} {offered:<34}{}", set.name, shares(&counts.offered_best, counts.frames));
+        let alternatives: u64 = counts.alternatives.iter().sum();
+        let row = shares(&counts.alternatives, alternatives);
+        println!("{:<28} {:<34}{row}", set.name, "offered alternatives, of them");
         println!("{:<28} {:<34}{}", "", "  unexplained by kind", unexplained_kinds(counts));
         if let Some(row) = peer_row(counts) {
             println!("{:<28} {:<34}{row}", "", "  second expert against the main");
@@ -72,6 +77,11 @@ fn unexplained_kinds(counts: &PracticalCounts) -> String {
 
 fn kind_name(kind: super::practical::Kind) -> &'static str {
     kind.name()
+}
+
+/// Returns the mean number of readings offered at a labelled frame.
+pub fn mean_offered(counts: &PracticalCounts) -> f64 {
+    if counts.frames == 0 { 0.0 } else { counts.offered_readings as f64 / counts.frames as f64 }
 }
 
 pub fn percent(part: u64, whole: u64) -> f64 {

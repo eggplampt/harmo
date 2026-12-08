@@ -32,6 +32,12 @@ pub struct PracticalCounts {
     pub offered: KindCounts,
     /// The reading at the time against every expert, at each of `DELAYS`.
     pub at_time: [KindCounts; DELAYS.len()],
+    /// The readings offered at each frame, the frame taking the best verdict among them.
+    pub offered_best: KindCounts,
+    /// The readings offered, summed over the frames.
+    pub offered_readings: u64,
+    /// The readings offered after the first, each counted at each frame by its own verdict.
+    pub alternatives: KindCounts,
     /// Frames that the main expert and a second expert both label.
     pub peer_frames: u64,
     /// The second expert's labels on those frames, judged against the main expert's as a reading is.
@@ -52,6 +58,17 @@ impl PracticalCounts {
         self.at_time[delay][kinds.any.index()] += 1;
     }
 
+    /// Adds a frame's offered readings by their verdicts, the first reading first.
+    /// A frame where nothing is offered counts as one without a label.
+    pub fn add_offered(&mut self, kinds: &[Kind]) {
+        let best = kinds.iter().copied().min_by_key(|kind| kind.category()).unwrap_or(Kind::Unread);
+        self.offered_best[best.index()] += 1;
+        self.offered_readings += kinds.len() as u64;
+        for kind in kinds.iter().skip(1) {
+            self.alternatives[kind.index()] += 1;
+        }
+    }
+
     /// Adds a frame of the second expert's labels, judged against the main expert's.
     pub fn add_peer(&mut self, kinds: FrameKinds) {
         self.peer_frames += 1;
@@ -65,6 +82,9 @@ impl PracticalCounts {
         add(&mut self.main, &other.main);
         add(&mut self.any, &other.any);
         add(&mut self.offered, &other.offered);
+        add(&mut self.offered_best, &other.offered_best);
+        add(&mut self.alternatives, &other.alternatives);
+        self.offered_readings += other.offered_readings;
         for (mine, theirs) in self.at_time.iter_mut().zip(&other.at_time) {
             add(mine, theirs);
         }
@@ -114,6 +134,27 @@ mod tests {
     #[test]
     fn an_offered_frame_is_counted_under_its_best_verdict() {
         assert_eq!(counts().offered[Kind::SecondExpert.index()], 1);
+    }
+
+    #[test]
+    fn a_frame_takes_the_best_verdict_among_its_offered_readings() {
+        let mut counts = PracticalCounts::default();
+        counts.add_offered(&[Kind::UnexplainedChord, Kind::ChordBass, Kind::Equivalent]);
+        assert_eq!(by_category(&counts.offered_best), [0, 1, 0, 0]);
+    }
+
+    #[test]
+    fn the_readings_after_the_first_are_counted_as_alternatives() {
+        let mut counts = PracticalCounts::default();
+        counts.add_offered(&[Kind::Exact, Kind::ChordBass, Kind::UnexplainedKey]);
+        assert_eq!(by_category(&counts.alternatives), [0, 0, 1, 1]);
+    }
+
+    #[test]
+    fn a_frame_with_nothing_offered_is_unexplained() {
+        let mut counts = PracticalCounts::default();
+        counts.add_offered(&[]);
+        assert_eq!(by_category(&counts.offered_best), [0, 0, 0, 1]);
     }
 
     #[test]

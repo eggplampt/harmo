@@ -5,12 +5,13 @@
 //! shares of the music, and the same seed on the same engine draws the same moments.
 
 use super::frames::FRAME;
-use super::practical::Kind;
+use super::practical::{Category, Kind, Refinements};
+use super::practical_counts::FrameKinds;
 use super::practical_tally::PieceExperts;
-use super::runner::{BenchPiece, EvalConfig, top_frames};
+use super::runner::{BenchPiece, EvalConfig, offered_frames, top_frames};
 use crate::diagnose::piece_errors::describe;
 use crate::engine::ruleset::RuleSet;
-use crate::engine::search::analyze;
+use crate::engine::search::{Analysis, analyze};
 use crate::score::slicing::measure_at;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -53,7 +54,9 @@ impl Stratum {
         Some(match kind {
             Kind::Exact | Kind::SecondExpert => return None,
             Kind::Equivalent | Kind::EquivalentSecond | Kind::SameChord => Stratum::Rewritten,
-            Kind::KeyPlacement | Kind::KeyTonicization | Kind::KeyParallel => Stratum::DefensibleKey,
+            Kind::KeyPlacement | Kind::KeyTonicization | Kind::KeyParallel | Kind::KeyRelated => {
+                Stratum::DefensibleKey
+            }
             Kind::ChordBass | Kind::ChordSeventh | Kind::ChordDominant | Kind::ChordFit => {
                 Stratum::DefensibleChord
             }
@@ -125,6 +128,7 @@ pub fn places_at(
 }
 
 /// A frame that could be drawn, with the rank that orders the draw.
+#[derive(Clone)]
 struct Candidate {
     rank: u64,
     piece: usize,
@@ -134,34 +138,68 @@ struct Candidate {
     engine: String,
 }
 
-/// Draws `count` moments from each stratum of the final reading's verdicts, at most one from a piece
-/// in each stratum, and names them in an order that does not depend on their stratum.
+/// What a sample is drawn from.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Draw {
+    /// The strata of the final reading's verdicts.
+    Verdicts,
+    /// For each refinement tried, the frames whose category it would change.
+    Trials,
+    /// The readings offered after the first, by category. The label to judge is the alternative.
+    Alternatives,
+}
+
+/// The categories of offered alternatives that are drawn: all but an expert's own label.
+const ALTERNATIVES: [(&str, Category); 3] = [
+    ("alternative: written differently", Category::Rewritten),
+    ("alternative: defensible", Category::Defensible),
+    ("alternative: unexplained", Category::Unexplained),
+];
+
+impl Draw {
+    fn groups(self) -> Vec<&'static str> {
+        match self {
+            Draw::Verdicts => STRATA.iter().map(|stratum| stratum.name()).collect(),
+            Draw::Trials => Refinements::TRIED.iter().map(|(name, _)| *name).collect(),
+            Draw::Alternatives => ALTERNATIVES.iter().map(|(name, _)| *name).collect(),
+        }
+    }
+}
+
+/// Draws `count` moments from each group, at most one from a piece in each group,
+/// and names them in an order that does not depend on their group.
 pub fn sample(
     pieces: &[BenchPiece],
     rules: &RuleSet,
     config: &EvalConfig,
-    (count, seed): (usize, u64),
+    (draw, count, seed): (Draw, usize, u64),
 ) -> Vec<Place> {
     let found: Vec<PieceCandidates> = pieces
         .par_iter()
         .enumerate()
-        .map(|(index, piece)| candidates(piece, index, rules, config, seed))
+        .map(|(index, piece)| candidates(piece, index, (rules, config), (draw, seed)))
         .collect();
     let frames: u64 = found.iter().map(|f| f.frames).sum();
-    let mut chosen: Vec<(Stratum, &Candidate)> = Vec::new();
-    for (index, stratum) in STRATA.into_iter().enumerate() {
-        let mut best: Vec<&Candidate> = found.iter().filter_map(|f| f.best[index].as_ref()).collect();
+    let groups = draw.groups();
+    let mut chosen: Vec<(usize, &Candidate)> = Vec::new();
+    for group in 0..groups.len() {
+        let mut best: Vec<&Candidate> = found.iter().filter_map(|f| f.best[group].as_ref()).collect();
         best.sort_by_key(|candidate| candidate.rank);
-        chosen.extend(best.into_iter().take(count).map(|candidate| (stratum, candidate)));
+        chosen.extend(best.into_iter().take(count).map(|candidate| (group, candidate)));
     }
-    chosen.sort_by_key(|(_, candidate)| mix(seed ^ 0x5EED, candidate.rank, 0));
-    let share = |stratum: Stratum| {
-        let in_stratum: u64 = found.iter().map(|f| f.in_stratum[stratum as usize]).sum();
-        100.0 * in_stratum as f64 / frames.max(1) as f64
+    chosen.sort_by_key(|(group, candidate)| mix(seed ^ 0x5EED, candidate.rank, *group as u64));
+    let share = |group: usize| {
+        let in_group: u64 = found.iter().map(|f| f.in_group[group]).sum();
+        100.0 * in_group as f64 / frames.max(1) as f64
     };
-    let place_of = |(index, &(stratum, candidate)): (usize, &(Stratum, &Candidate))| {
-        let name = format!("P{:03}", index + 1);
-        place(&name, &pieces[candidate.piece], candidate, (stratum.name(), share(stratum)))
+    let place_of = |(index, &(group, candidate)): (usize, &(usize, &Candidate))| {
+        let letter = match draw {
+            Draw::Verdicts => "P",
+            Draw::Trials => "T",
+            Draw::Alternatives => "A",
+        };
+        let name = format!("{letter}{:03}", index + 1);
+        place(&name, &pieces[candidate.piece], candidate, (groups[group], share(group)))
     };
     chosen.iter().enumerate().map(place_of).collect()
 }
@@ -170,33 +208,80 @@ pub fn sample(
 struct PieceCandidates {
     /// The frames that the main expert labels.
     frames: u64,
-    /// The frames in each stratum.
-    in_stratum: [u64; STRATA.len()],
-    /// The lowest-ranked frame of each stratum.
-    best: [Option<Candidate>; STRATA.len()],
+    /// The frames in each group.
+    in_group: Vec<u64>,
+    /// The lowest-ranked frame of each group.
+    best: Vec<Option<Candidate>>,
 }
 
 fn candidates(
     piece: &BenchPiece,
     index: usize,
-    rules: &RuleSet,
-    config: &EvalConfig,
-    seed: u64,
+    (rules, config): (&RuleSet, &EvalConfig),
+    (draw, seed): (Draw, u64),
 ) -> PieceCandidates {
-    let top = top_frames(&analyze(&piece.slices, rules, &config.engine), piece);
-    let kinds = PieceExperts::new(piece, config).kinds_of(&top);
-    let mut found = PieceCandidates { frames: 0, in_stratum: [0; STRATA.len()], best: Default::default() };
+    let analysis = analyze(&piece.slices, rules, &config.engine);
+    let top = top_frames(&analysis, piece);
+    if draw == Draw::Alternatives {
+        return alternatives(piece, index, (&analysis, top.len()), (config, seed));
+    }
+    let kinds_by = |refinements| PieceExperts::new(piece, config).with(refinements).kinds_of(&top);
+    let (kinds, tried): (_, Vec<_>) = match draw {
+        Draw::Verdicts | Draw::Alternatives => (kinds_by(Refinements::ADOPTED), vec![]),
+        Draw::Trials => {
+            (kinds_by(Refinements::NONE), Refinements::TRIED.iter().map(|(_, r)| kinds_by(*r)).collect())
+        }
+    };
+    let groups = draw.groups().len();
+    let mut found = PieceCandidates { frames: 0, in_group: vec![0; groups], best: vec![None; groups] };
     for (frame, kinds) in kinds.into_iter().enumerate().filter_map(|(frame, k)| Some((frame, k?))) {
         found.frames += 1;
-        let Some(stratum) = Stratum::of(kinds.any) else {
-            continue;
+        let is_moved = |trial: &Vec<Option<FrameKinds>>| {
+            trial[frame].is_some_and(|moved| moved.any.category() != kinds.any.category())
         };
-        found.in_stratum[stratum as usize] += 1;
-        let rank = mix(seed, id_hash(&piece.id), frame as u64);
-        let best = &mut found.best[stratum as usize];
-        if best.as_ref().is_none_or(|b| rank < b.rank) {
-            let engine = describe(top[frame].as_ref());
-            *best = Some(Candidate { rank, piece: index, frame, kind: kinds.any, engine });
+        let member: Vec<usize> = match draw {
+            Draw::Verdicts => Stratum::of(kinds.any).map(|stratum| stratum as usize).into_iter().collect(),
+            Draw::Trials => (0..groups).filter(|&group| is_moved(&tried[group])).collect(),
+            Draw::Alternatives => vec![],
+        };
+        for group in member {
+            found.in_group[group] += 1;
+            let rank = mix(seed, id_hash(&piece.id), frame as u64);
+            if found.best[group].as_ref().is_none_or(|b| rank < b.rank) {
+                let engine = describe(top[frame].as_ref());
+                found.best[group] = Some(Candidate { rank, piece: index, frame, kind: kinds.any, engine });
+            }
+        }
+    }
+    found
+}
+
+/// Returns what a piece contributes to a draw of offered alternatives:
+/// every reading offered after the first, at every frame that the main expert labels.
+fn alternatives(
+    piece: &BenchPiece,
+    index: usize,
+    (analysis, frames): (&Analysis, usize),
+    (config, seed): (&EvalConfig, u64),
+) -> PieceCandidates {
+    let offered = offered_frames(analysis, piece, frames, config);
+    let experts = PieceExperts::new(piece, config);
+    let groups = ALTERNATIVES.len();
+    let mut found = PieceCandidates { frames: 0, in_group: vec![0; groups], best: vec![None; groups] };
+    for (frame, kinds) in experts.offered_kinds(&offered).iter().enumerate() {
+        found.frames += experts.is_labelled(frame) as u64;
+        for (rank, kind) in kinds.iter().enumerate().skip(1) {
+            let Some(group) = ALTERNATIVES.iter().position(|(_, category)| *category == kind.category())
+            else {
+                continue;
+            };
+            found.in_group[group] += 1;
+            let rank_hash = mix(seed, id_hash(&piece.id), (frame * 8 + rank) as u64);
+            if found.best[group].as_ref().is_none_or(|b| rank_hash < b.rank) {
+                let engine = describe(Some(&offered[frame][rank]));
+                found.best[group] =
+                    Some(Candidate { rank: rank_hash, piece: index, frame, kind: *kind, engine });
+            }
         }
     }
     found

@@ -2,6 +2,13 @@
 
 Each entry records a change to the acceptance checks of [measures.md](measures.md#keeping-a-change) or to the labels that a measure scores against: when, in which round, the wording or labels before and after, the reason, and the evidence. Figures before and after a label change are given apart from any engine change.
 
+## A trial check: nothing made unexplained (2026-12-08, after round 30)
+
+- **Before:** no check looked at how a label that differs from the expert's stands against the expert's.
+- **After:** one check is added to [Keeping a change](measures.md#keeping-a-change), on trial for the next round, beside the others: the unexplained share of the final reading on `tune` must not rise, that is, the 95% interval of its change must not lie entirely above zero. During the trial a failure is recorded with the change and does not by itself reject it. At the end of the round the check is kept, changed or dropped on what it caught.
+- **Reason:** the practical verdicts ([measures.md](measures.md#practical-verdicts)) sort the labels that differ from the expert's into those written differently, those defensible by a cited rule, and those that no rule accounts for. A change can gain exact matches in one place while pushing labels elsewhere out of every defensible relation, and no other check sees that.
+- **Evidence:** on `tune` the unexplained share is 8.1% (95% interval 7.6 to 8.6). Judges called unexplained places wrong about twice as often as defensible ones or more, on a judged sample and on places from earlier surveys, though most unexplained places are not wrong. [practical-measures.md](design/practical-measures.md) gives the rules, the samples and their limits.
+
 ## The chords offered by layer, and their margin (2026-12-08, round 30)
 
 The checks themselves are unchanged. What the coverage check counts as a chord offered changed, and so did the margin that decides how many chords are offered.

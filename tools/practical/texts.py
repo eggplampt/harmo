@@ -21,7 +21,7 @@ def main():
         view = subprocess.run(command, check=True, capture_output=True, text=True).stdout
         head = (
             f"{place['name']}: {place['piece']}, measure {place['measure']}, time {place['time']}\n"
-            f"expert(s): {' | '.join(place['experts'])}\nengine (final reading): {place['engine']}\n\n"
+            f"expert(s): {' | '.join(place['experts'])}\nlabel to judge: {place['engine']}\n\n"
         )
         (texts / f"{place['name']}.txt").write_text(head + view)
     print(f"{len(places)} places")

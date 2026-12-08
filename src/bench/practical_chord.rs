@@ -30,6 +30,7 @@ pub enum ChordVerdict {
     /// Another chord that fits the notes sounding under the two labels at least as well as the expert's.
     /// The fit is that of the surface split, a template match in the manner of Pardo and Birmingham (2002):
     /// the notes inside the chord, less those outside it and the chord's tones that do not sound.
+    /// Where the place asks for it, the chord must fit the notes sounding at the frame itself as well.
     Fit,
     Unexplained,
 }
@@ -38,6 +39,8 @@ pub enum ChordVerdict {
 pub struct ChordPlace<'a> {
     pub sounds: &'a FrameSounds,
     pub frame: usize,
+    /// Whether another chord must fit the notes sounding at the frame itself, and not only those of the span.
+    pub fit_at_frame: bool,
 }
 
 /// A run of frames as (first frame, one past the last frame).
@@ -66,7 +69,9 @@ pub fn chord_verdict(
     } else if is_dominant_pair(expert, label) {
         ChordVerdict::Dominant
     } else {
-        verdict_if(place.fits_as_well(label, expert, shared), ChordVerdict::Fit)
+        let at_frame = (place.frame, place.frame + 1);
+        let fits_now = !place.fit_at_frame || place.fits_as_well(label, expert, at_frame);
+        verdict_if(fits_now && place.fits_as_well(label, expert, shared), ChordVerdict::Fit)
     }
 }
 

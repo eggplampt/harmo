@@ -50,7 +50,7 @@ const USAGE: &str = "usage:
   harmo probe-spoils [--set NAME]... [--final | --blame]
   harmo review [--set NAME]... --out DIR [--seed N] [--items N]
   harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
-  harmo practical-sample [--set NAME]... [--count N] [--seed N] | --at PLACES.json
+  harmo practical-sample [--set NAME]... [--count N] [--seed N] [--trials | --alternatives] | --at PLACES.json
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --pieces FILE (only the pieces whose ids it lists, one to a line)
@@ -312,7 +312,7 @@ fn review(args: &Args) -> Result<(), String> {
 /// Draws moments for a judge from each group of practical verdicts and prints them as JSON,
 /// or with `--at` prints the verdicts at the moments that a file lists as {name, piece, time}.
 fn practical_sample(args: &Args) -> Result<(), String> {
-    use harmo::bench::practical_sample::{Moment, places_at, sample};
+    use harmo::bench::practical_sample::{Draw, Moment, places_at, sample};
     let sets = expand_sets(&args.values("set"), &["tune"]);
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let (pieces, config) = (load(args, &sets)?, eval_config(args)?);
@@ -325,7 +325,12 @@ fn practical_sample(args: &Args) -> Result<(), String> {
         None => {
             let count = args.number("count")?.unwrap_or(16.0) as usize;
             let seed = args.number("seed")?.unwrap_or(1.0) as u64;
-            sample(&pieces, &rules, &config, (count, seed))
+            let draw = match (args.has("trials"), args.has("alternatives")) {
+                (true, _) => Draw::Trials,
+                (_, true) => Draw::Alternatives,
+                _ => Draw::Verdicts,
+            };
+            sample(&pieces, &rules, &config, (draw, count, seed))
         }
     };
     println!("{}", serde_json::to_string_pretty(&places).map_err(|e| e.to_string())?);
@@ -609,6 +614,7 @@ fn results(args: &Args) -> Result<(), String> {
             cadences,
             phrases,
             closure,
+            judged: harmo::results::judged::load(Path::new(harmo::results::judged::ESTIMATE_PATH)),
         }),
     )
     .map_err(|e| format!("{path}: {e}"))?;

@@ -32,7 +32,7 @@ pub fn render(record: &ResultsRecord) -> String {
         render_overview(record),
         render_reading_guide(),
         render_summary(&record.accuracy),
-        render_practical(&record.accuracy),
+        render_practical(&record.accuracy, record.judged.as_ref()),
         render_accuracy(&record.accuracy, uncorrected),
         render_agreement(&record.accuracy),
         render_errors(&record.diagnoses),

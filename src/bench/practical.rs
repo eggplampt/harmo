@@ -58,6 +58,8 @@ pub enum Kind {
     KeyTonicization,
     /// The expert's chord in the other mode of the expert's tonic.
     KeyParallel,
+    /// The expert's chord in the relative key of the expert's, or in the same key spelled another way.
+    KeyRelated,
     /// The expert's chord over another bass, which is the lowest note sounding.
     ChordBass,
     /// The expert's chord with or without its seventh, as the notes allow.
@@ -67,17 +69,19 @@ pub enum Kind {
     /// Another chord that fits the notes sounding at least as well as the expert's.
     ChordFit,
     /// The key and the chord both differ, each in one of the defensible ways above.
+    /// The refinement in use counts such a label as unexplained, so no frame has this kind.
     KeyAndChord,
     /// The key differs in none of the defensible ways; the chord is the expert's or defensible.
     UnexplainedKey,
     /// The chord differs in none of the defensible ways; the key is the expert's or defensible.
     UnexplainedChord,
+    /// The key and the chord both differ.
     UnexplainedKeyAndChord,
     /// The reading gives no label where the expert gives one.
     Unread,
 }
 
-pub const KINDS: [Kind; 17] = [
+pub const KINDS: [Kind; 18] = [
     Kind::Exact,
     Kind::SecondExpert,
     Kind::Equivalent,
@@ -86,6 +90,7 @@ pub const KINDS: [Kind; 17] = [
     Kind::KeyPlacement,
     Kind::KeyTonicization,
     Kind::KeyParallel,
+    Kind::KeyRelated,
     Kind::ChordBass,
     Kind::ChordSeventh,
     Kind::ChordDominant,
@@ -119,6 +124,7 @@ impl Kind {
             Kind::KeyPlacement => "key: a change of key placed elsewhere",
             Kind::KeyTonicization => "key: tonicization against modulation",
             Kind::KeyParallel => "key: the other mode of the same tonic",
+            Kind::KeyRelated => "key: the relative key, or the same key spelled another way",
             Kind::ChordBass => "chord: the lowest note sounding as the bass",
             Kind::ChordSeventh => "chord: with or without the seventh",
             Kind::ChordDominant => "chord: V against vii",
@@ -157,9 +163,46 @@ pub struct ExpertRuns<'a> {
     pub runs: &'a LabelRuns,
 }
 
+/// The refinements of the rules that a judged sample tried, each of which can be left out,
+/// so that the sample can be drawn again. docs/design/practical-measures.md records the trial.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Refinements {
+    /// A label whose key and chord both differ defensibly is unexplained.
+    pub joint_unexplained: bool,
+    /// The relative key and a respelling of the key are defensible where the chord is the expert's.
+    pub related_keys: bool,
+    /// Another chord that fits the notes of the span must fit those of the frame itself as well.
+    pub fit_at_frame: bool,
+}
+
+impl Refinements {
+    pub const NONE: Refinements =
+        Refinements { joint_unexplained: false, related_keys: false, fit_at_frame: false };
+    /// The refinements in use: the judged sample kept all three.
+    pub const ADOPTED: Refinements =
+        Refinements { joint_unexplained: true, related_keys: true, fit_at_frame: true };
+    /// The refinements tried, each alone, with the name of the group of frames that each moves.
+    pub const TRIED: [(&'static str, Refinements); 3] = [
+        (
+            "trial: key and chord, each defensible",
+            Refinements { joint_unexplained: true, ..Refinements::NONE },
+        ),
+        ("trial: relative or respelled key", Refinements { related_keys: true, ..Refinements::NONE }),
+        (
+            "trial: chord that does not fit at the moment",
+            Refinements { fit_at_frame: true, ..Refinements::NONE },
+        ),
+    ];
+}
+
 /// Returns how the reading's label at the frame stands against the expert's,
 /// or `None` where the expert gives no label.
-pub fn kind_against(expert: &ExpertRuns, judged: &ReadingRuns, place: &ChordPlace) -> Option<Kind> {
+pub fn kind_against(
+    expert: &ExpertRuns,
+    judged: &ReadingRuns,
+    place: &ChordPlace,
+    refinements: Refinements,
+) -> Option<Kind> {
     let frame = place.frame;
     let truth = expert.view.labels.get(frame).copied().flatten()?;
     let Some(label) = judged.reading.labels[frame] else {
@@ -169,18 +212,21 @@ pub fn kind_against(expert: &ExpertRuns, judged: &ReadingRuns, place: &ChordPlac
         Some(Credit::Exact) => Kind::Exact,
         Some(_) => Kind::Equivalent,
         None => {
-            let key = key_verdict(expert.view, judged.reading, frame);
+            let key = key_verdict(expert.view, judged.reading, frame, refinements.related_keys);
             let spans = [judged.runs.span_at(frame), expert.runs.span_at(frame)];
-            combine(key, chord_verdict(&truth, &label, place, spans))
+            combine(key, chord_verdict(&truth, &label, place, spans), refinements.joint_unexplained)
         }
     })
 }
 
 /// Joins the verdicts on the key and on the chord of a label that full eq does not credit.
-pub fn combine(key: KeyVerdict, chord: ChordVerdict) -> Kind {
+/// A relative or respelled key is defensible only with the expert's chord.
+/// With `joint_unexplained`, a defensible key and a defensible chord together are unexplained.
+pub fn combine(key: KeyVerdict, chord: ChordVerdict, joint_unexplained: bool) -> Kind {
     match (key, chord) {
         (KeyVerdict::Unexplained, ChordVerdict::Unexplained) => Kind::UnexplainedKeyAndChord,
-        (KeyVerdict::Unexplained, _) => Kind::UnexplainedKey,
+        (KeyVerdict::Relative | KeyVerdict::Enharmonic, ChordVerdict::Same) => Kind::KeyRelated,
+        (KeyVerdict::Unexplained | KeyVerdict::Relative | KeyVerdict::Enharmonic, _) => Kind::UnexplainedKey,
         (_, ChordVerdict::Unexplained) => Kind::UnexplainedChord,
         (KeyVerdict::Same, ChordVerdict::Same) => Kind::SameChord,
         (KeyVerdict::Placement, ChordVerdict::Same) => Kind::KeyPlacement,
@@ -190,6 +236,7 @@ pub fn combine(key: KeyVerdict, chord: ChordVerdict) -> Kind {
         (KeyVerdict::Same, ChordVerdict::Seventh) => Kind::ChordSeventh,
         (KeyVerdict::Same, ChordVerdict::Dominant) => Kind::ChordDominant,
         (KeyVerdict::Same, ChordVerdict::Fit) => Kind::ChordFit,
+        _ if joint_unexplained => Kind::UnexplainedKeyAndChord,
         _ => Kind::KeyAndChord,
     }
 }
@@ -210,22 +257,37 @@ mod tests {
 
     #[test]
     fn an_unexplained_key_leaves_the_frame_unexplained_whatever_the_chord() {
-        assert_eq!(combine(KeyVerdict::Unexplained, ChordVerdict::Same), Kind::UnexplainedKey);
+        assert_eq!(combine(KeyVerdict::Unexplained, ChordVerdict::Same, false), Kind::UnexplainedKey);
     }
 
     #[test]
     fn a_defensible_key_with_an_unexplained_chord_is_unexplained() {
-        assert_eq!(combine(KeyVerdict::Placement, ChordVerdict::Unexplained), Kind::UnexplainedChord);
+        assert_eq!(combine(KeyVerdict::Placement, ChordVerdict::Unexplained, false), Kind::UnexplainedChord);
     }
 
     #[test]
-    fn a_defensible_key_and_a_defensible_chord_are_defensible_together() {
-        assert_eq!(combine(KeyVerdict::Parallel, ChordVerdict::Bass).category(), Category::Defensible);
+    fn a_defensible_key_and_a_defensible_chord_are_unexplained_together() {
+        assert_eq!(combine(KeyVerdict::Parallel, ChordVerdict::Bass, true).category(), Category::Unexplained);
+    }
+
+    #[test]
+    fn a_defensible_key_and_a_defensible_chord_were_defensible_together_before_the_refinement() {
+        assert_eq!(combine(KeyVerdict::Parallel, ChordVerdict::Bass, false), Kind::KeyAndChord);
+    }
+
+    #[test]
+    fn the_relative_key_with_the_experts_chord_is_defensible() {
+        assert_eq!(combine(KeyVerdict::Relative, ChordVerdict::Same, true), Kind::KeyRelated);
+    }
+
+    #[test]
+    fn the_relative_key_with_another_chord_is_unexplained() {
+        assert_eq!(combine(KeyVerdict::Relative, ChordVerdict::Bass, true), Kind::UnexplainedKey);
     }
 
     #[test]
     fn the_same_key_and_chord_under_another_numeral_is_written_differently() {
-        assert_eq!(combine(KeyVerdict::Same, ChordVerdict::Same).category(), Category::Rewritten);
+        assert_eq!(combine(KeyVerdict::Same, ChordVerdict::Same, false).category(), Category::Rewritten);
     }
 
     #[test]

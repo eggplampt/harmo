@@ -30,7 +30,7 @@ fn verdict(expert: &[(Label, usize)], reading: &[(Label, usize)]) -> KeyVerdict 
     let judging = Judging { reach: 0, detail_frames: 0, pivot_frames: 4, equivalences: Equivalences::ALL };
     let view = ExpertView { labels: &labels, equivalents: &equivalents, sounds: &sounds, judging };
     let reading_labels = frames_of(reading);
-    key_verdict(&view, &JudgedReading::new(&reading_labels), 0)
+    key_verdict(&view, &JudgedReading::new(&reading_labels), 0, true)
 }
 
 #[test]
@@ -67,6 +67,20 @@ fn the_experts_key_tonicized_nearby_by_the_reading_is_a_tonicization() {
 fn the_other_mode_of_the_experts_tonic_is_parallel() {
     let verdict = verdict(&[(chord_in("C", None, "G"), 8)], &[(chord_in("c", None, "G"), 8)]);
     assert_eq!(verdict, KeyVerdict::Parallel);
+}
+
+#[test]
+fn the_relative_key_is_relative() {
+    let verdict = verdict(&[(chord_in("C", None, "C"), 8)], &[(chord_in("a", None, "C"), 8)]);
+    assert_eq!(verdict, KeyVerdict::Relative);
+}
+
+#[test]
+fn the_same_key_spelled_another_way_is_enharmonic() {
+    let root = tpc_from_name("Db").unwrap();
+    let flat = Key::parse("Db", "major").unwrap();
+    let in_flat = Label::new(flat, None, Chord::new(root, Quality::Major), root);
+    assert_eq!(verdict(&[(in_flat, 8)], &[(chord_in("C#", None, "C#"), 8)]), KeyVerdict::Enharmonic);
 }
 
 #[test]

@@ -112,7 +112,8 @@ def agreement_rows(places):
         "right": "practice",
     }
     rows = []
-    for category, members in by_group(places, lambda p: CATEGORY_OF[p["stratum"]]).items():
+    drawn_by_verdict = [place for place in places if place["stratum"] in CATEGORY_OF]
+    for category, members in by_group(drawn_by_verdict, lambda p: CATEGORY_OF[p["stratum"]]).items():
         weight = sum(place["stratum_share"] for place in members)
         weighted = sum(agrees[category](fractions(place)) * place["stratum_share"] for place in members)
         plain = sum(agrees[category](fractions(place)) for place in members)
@@ -193,9 +194,10 @@ def main():
     if any(place.get("earlier") for place in places):
         print("By the verdict an earlier survey gave the same place\n")
         print(table(header, earlier_rows(places)))
-    if all(place["stratum_share"] > 0 for place in places):
+    if all(place["stratum_share"] > 0 and place["stratum"] in CATEGORY_OF for place in places):
         print("Share of the music by judged verdict, outside the music with an expert's own label (points)\n")
         print(table(["judged", "share", "95% interval"], estimate_rows(places)))
 
 
-main()
+if __name__ == "__main__":
+    main()

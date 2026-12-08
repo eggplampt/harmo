@@ -243,6 +243,7 @@ fn document() -> String {
         cadences: vec![],
         phrases: vec![],
         closure: vec![],
+        judged: None,
     })
 }
 
@@ -267,6 +268,7 @@ fn document_with_comparisons() -> String {
         cadences: vec![],
         phrases: vec![],
         closure: vec![],
+        judged: None,
     })
 }
 

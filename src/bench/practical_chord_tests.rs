@@ -31,7 +31,8 @@ fn sounds(lowest: &str, frames: [&[&str]; 4]) -> FrameSounds {
 
 /// Returns the verdict at the first of four frames that both labels span.
 fn verdict(expert: &Label, reading: &Label, sounds: &FrameSounds) -> ChordVerdict {
-    chord_verdict(expert, reading, &ChordPlace { sounds, frame: 0 }, [(0, 4), (0, 4)])
+    let place = ChordPlace { sounds, frame: 0, fit_at_frame: true };
+    chord_verdict(expert, reading, &place, [(0, 4), (0, 4)])
 }
 
 const TONIC: &[&str] = &["C", "E", "G"];
@@ -88,6 +89,12 @@ fn the_leading_tone_chord_is_defensible_against_the_dominant_over_the_same_bass(
 fn another_chord_is_defensible_when_the_notes_fit_it_as_well() {
     let heard = sounds("F", [&["F", "A"]; 4]);
     assert_eq!(verdict(&label(IV, "F"), &label(II, "F"), &heard), ChordVerdict::Fit);
+}
+
+#[test]
+fn another_chord_is_unexplained_when_the_notes_at_the_moment_fit_the_experts_better() {
+    let heard = sounds("F", [&["F", "A", "C"], &["F", "A", "D"], &["F", "A", "D"], &["F", "A", "D"]]);
+    assert_eq!(verdict(&label(IV, "F"), &label(II, "F"), &heard), ChordVerdict::Unexplained);
 }
 
 #[test]

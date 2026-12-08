@@ -4,7 +4,9 @@ use super::markdown_accuracy::rate;
 use super::markdown_table::{percent, share};
 use super::record::ResultsRecord;
 use super::set_names::{family, row_name};
+use crate::bench::practical_counts::{KindCounts, by_category};
 use crate::bench::report::{AUGMENTEDNET_REFERENCE, SetRecord};
+use crate::bench::report_practical::mean_offered;
 use crate::diagnose::summary::SetDiagnosis;
 
 /// The positions in `FEATURES` of full and full eq; full has the same position among the agreement features.
@@ -38,6 +40,8 @@ pub fn render_overview(record: &ResultsRecord) -> String {
     points.extend(
         find("anet-test").zip(find("tune")).map(|(test, tune)| one_expert(&record.accuracy, test, tune)),
     );
+    points
+        .extend(find("anet-test").zip(find("tune")).and_then(|(test, tune)| in_practice(test, tune, record)));
     points.extend(find("agreement").and_then(two_experts));
     let tune = record.diagnoses.iter().find(|s| s.name == "tune");
     points.extend(shortfalls(tune, find("agreement")));
@@ -55,6 +59,27 @@ fn one_expert(sets: &[SetRecord], test: &SetRecord, tune: &SetRecord) -> String 
         rate(test, FULL_EQ),
         rate(tune, FULL_EQ),
     )
+}
+
+/// Says how the labels sort into the four practical categories, for the final reading and for the best
+/// of the readings offered, and gives the judges' estimate of what is wrong where there is one.
+fn in_practice(test: &SetRecord, tune: &SetRecord, record: &ResultsRecord) -> Option<String> {
+    let (on_test, on_tune) = (test.practical.as_ref()?, tune.practical.as_ref()?);
+    let four = |kinds: &KindCounts, frames: u64| {
+        let shares: Vec<String> = by_category(kinds).iter().map(|&count| share(count, frames)).collect();
+        format!(
+            "right for {}% of the music, right but written differently for {}%, a defensible alternative for {}% and unexplained for {}%",
+            shares[0], shares[1], shares[2], shares[3]
+        )
+    };
+    let estimate = record.judged.as_ref().map(|judged| format!(" {}", judged.sentence())).unwrap_or_default();
+    Some(format!(
+        "- **In practice:** a label that differs from the expert's is not always wrong. Sorting every label by how it stands against the experts, by rules taken from the textbooks ([How right the analysis is in practice](#how-right-the-analysis-is-in-practice)), the final reading on `tune` is {}; on the test pieces it is {}. Unexplained means that no rule accounts for the difference, which is a ceiling on what is wrong and not a count of errors. The engine offers {:.2} readings at each moment on average, and the best of them on `tune` is {}.{estimate}",
+        four(&on_tune.any, on_tune.frames),
+        four(&on_test.any, on_test.frames),
+        mean_offered(on_tune),
+        four(&on_tune.offered_best, on_tune.frames),
+    ))
 }
 
 /// Says on how many of the collections with a published AugmentedNet figure the engine's full is higher.

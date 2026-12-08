@@ -2,6 +2,7 @@
 //! with notes on how to read them.
 
 pub mod comparison_runs;
+pub mod judged;
 pub mod markdown;
 mod markdown_accuracy;
 mod markdown_accuracy_further;
