@@ -253,6 +253,14 @@ All are on `tune` with the default settings, from the binary built at commit 0c3
    | 3/8 | 20 | 82.5 | 58.5 | 1.0 | 0.98 |
    | 3/2 | 5 | 85.0 | 57.3 | 2.0 | 1.06 |
 
+## What the first experiments found (round 30)
+
+Round 30 ran the first experiments of proposals 1, 2, 3 and 5. Each has its own record.
+- **1. Figures inside a harmony** ([figures.md](figures.md)). Reading the figure beat by beat inside the final reading's harmonies loses 4.4 to 8.2 points of full, almost all through the bass: experts keep one figure while a walking or broken-chord bass moves through chord tones. Hearing every change of figure where the expert makes it would buy at most 2.1 points of full and 0.1 of full eq. As an offer, though, the figure heard at the beat pays: added to the chords offered, at an equal mean number offered, chords both offered rise from 33.2% to 38.0% on `agreement-tune`, the whole gain in the inversion and seventh classes. It is kept. A figure track to change the final reading is not recommended.
+- **2. Weights fitted together** ([fitted-weights.md](fitted-weights.md)). A perceptron fitted on four fifths of `tune` and judged on the rest gains 0.42 full on held-out pieces but nothing under full eq, the one-sided confusions barely shrink, and a set fitted on all of `tune` fails the convention, stability and coverage checks. The hand-set weights sit near a joint optimum for full eq. Summing beliefs over hypotheses (tried under proposal 5) adds changes of key without adding accuracy.
+- **3. Keys inside keys** ([nested-keys.md](nested-keys.md)). Rewriting brief areas of the final reading as the surrounding key would add 3.2 points to keys both offered, at 0.09 more keys per frame. Making the return from a brief area free lost key and full accuracy in all three forms, because it saves less spoiled music than it loses corrected music. The representation is not recommended.
+- **5. A committed key at the time** ([committed-key.md](committed-key.md)). Holding the key until a rival leads by the interpretive margin brings key changes from 0.21 to 0.11 per bar, near the experts' 0.10, with almost none undone, but the key at the time is the expert's 2.5 points less often. It is reported, and changes no reading.
+
 ## A note on the sources
 
 Paper pages could not be opened from the sandbox in which this review was written, so each source was checked against its abstract or catalogue record, not its full text. Three statements rest on memory of the source and should be checked before they are relied on: Jackendoff's argument for a parallel parser, Cook's limit of about a minute for tonal closure, and the form of Lerdahl's distance rules. No accuracy figure of another system is quoted here except AugmentedNet's, which are in RESULTS.md.
