@@ -10,8 +10,9 @@ use super::reader::Arrival;
 use super::restatement::begins_restatement;
 use super::rules::{
     APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, PROLONGED_TONIC,
-    RESTATED_BEGINNING,
+    RESTATED_BEGINNING, STANDING_ON_DOMINANT,
 };
+use super::standing::stands_on_dominant;
 use super::trace::{Finding, describe};
 use crate::engine::model::KeySegment;
 use crate::score::slicing::Slice;
@@ -79,6 +80,10 @@ fn authentic_or_deceptive(
     if arrival.function.key != key || arrival.function.tonicized.is_some() {
         let found = format!("{}, not in {} as its dominant is", describe(arrival), key.name());
         return reject(AUTHENTIC_ARRIVAL.id, found);
+    }
+    if stands_on_dominant(moment, moment.index - 1, key) {
+        let found = format!("{}: its dominant prolongs a half cadence heard before", describe(arrival));
+        return reject(STANDING_ON_DOMINANT.id, found);
     }
     let (preceding, six_four) = match earlier {
         [.., preceding, six_four] if is_cadential_six_four(six_four, key) => {

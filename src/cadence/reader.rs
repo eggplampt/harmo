@@ -2,6 +2,7 @@
 
 use super::detector::{Moment, detect};
 use super::judgment::Judgment;
+use super::standing::prolongs_dominant;
 use super::{Cadence, CadenceKind};
 use crate::bench::runner::lagged_slice;
 use crate::engine::model::{KeyHypothesisId, KeySegment};
@@ -124,8 +125,17 @@ pub(super) fn endings_heard_by(arrivals: &[Arrival], slices: &[Slice], time: f64
     kept.iter().map(|arrival| slices[arrival.slice].start).collect()
 }
 
+/// Returns the arrivals of the half cadences heard by `time`, among those `endings_heard_by` keeps.
+pub(super) fn half_cadences_heard_by(arrivals: &[Arrival], slices: &[Slice], time: f64) -> Vec<f64> {
+    let heard = arrivals.iter().take_while(|arrival| arrival.heard_at <= time + 1e-6);
+    let kept = kept_goals(heard, |arrival| (arrival.slice, arrival.kind), slices);
+    let halves = kept.iter().filter(|arrival| arrival.kind == CadenceKind::Half);
+    halves.map(|arrival| slices[arrival.slice].start).collect()
+}
+
 /// Returns the segments of the hypothesis ending at `last` in time order, from the third segment before
-/// slice `at` to the latest.
+/// slice `at` to the latest, and further back while the earlier segments prolong a dominant, so that a
+/// standing on the dominant can be followed back to its half cadence.
 fn recent_segments(analysis: &Analysis, last: KeyHypothesisId, at: usize) -> Vec<KeySegment> {
     let mut segments = Vec::new();
     let mut earlier = 0;
@@ -133,12 +143,17 @@ fn recent_segments(analysis: &Analysis, last: KeyHypothesisId, at: usize) -> Vec
         let segment = analysis.layers.segment(hypothesis);
         earlier += usize::from((segment.heard.start as usize) < at);
         segments.push(segment);
-        if earlier == 3 {
+        if earlier >= 3 && !prolongs_own_dominant(&segment) {
             break;
         }
     }
     segments.reverse();
     segments
+}
+
+/// Returns whether the segment prolongs the dominant of its own key (see `prolongs_dominant`).
+pub(super) fn prolongs_own_dominant(segment: &KeySegment) -> bool {
+    prolongs_dominant(segment, segment.function.key)
 }
 
 /// Keeps the cadences that are goals of passages (`cadence.goal_of_passage`): none within the first

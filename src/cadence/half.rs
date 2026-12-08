@@ -8,7 +8,8 @@ use super::chords::{
 use super::detector::Moment;
 use super::judgment::{CadenceChord, Judgment, Role};
 use super::restatement::begins_restatement;
-use super::rules::{ARRIVAL_METER, HALF_ARRIVAL};
+use super::rules::{ARRIVAL_METER, HALF_ARRIVAL, STANDING_ON_DOMINANT};
+use super::standing::stands_on_dominant;
 use super::trace::{Finding, describe};
 use crate::engine::model::KeySegment;
 use crate::score::slicing::Slice;
@@ -42,6 +43,10 @@ pub(super) fn half(
     if let Some(earlier) = before.last().filter(|s| is_dominant_harmony(s, key)) {
         let found = format!("the dominant already sounds before it, in {}", describe(earlier));
         return Err(rejected(&found));
+    }
+    if moment.index > 0 && stands_on_dominant(moment, moment.index - 1, key) {
+        let found = format!("{}: a return of the dominant in a standing on the dominant", describe(arrival));
+        return Err(Some(Finding::new(STANDING_ON_DOMINANT.id, found)));
     }
     let is_neighbor = before.last().is_some_and(|s| s.function.key == key && is_root_triad(s, key.tonic));
     let later = &moment.segments[moment.index + 1..];
