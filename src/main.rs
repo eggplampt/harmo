@@ -3,14 +3,14 @@
 use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
 use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
-use harmo::bench::report_key_status;
 use harmo::bench::report_surface::print_surface;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
 use harmo::bench::{
-    bootstrap, bootstrap_coverage, bootstrap_peer, bootstrap_stability, bootstrap_surface, cadence_summary,
-    phrase_summary,
+    bootstrap, bootstrap_coverage, bootstrap_delay, bootstrap_peer, bootstrap_stability, bootstrap_surface,
+    cadence_summary, phrase_summary,
 };
+use harmo::bench::{report_key_status, report_offer_delay};
 use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
 use harmo::diagnose::report_text::print_report;
@@ -110,7 +110,7 @@ fn main() {
 fn bench(args: &Args) -> Result<(), String> {
     let sets = expand_sets(&args.values("set"), &["test"]);
     let rules = RuleSet::new(catalog_with_oracle(args), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
+    let config = EvalConfig { measure_offer_delays: true, ..eval_config(args)? };
     let pieces = load(args, &sets)?;
     let started = Instant::now();
     let results = evaluate(&pieces, &rules, &config);
@@ -126,6 +126,7 @@ fn bench(args: &Args) -> Result<(), String> {
     }
     report::print_agreement(&sets_summary);
     report::print_listener(&sets_summary);
+    report_offer_delay::print_offer_delays(&sets_summary);
     report_key_status::print_key_status(&sets_summary);
     print_surface(&sets_summary);
     if config.measure_cadences {
@@ -139,6 +140,7 @@ fn bench(args: &Args) -> Result<(), String> {
         bootstrap_surface::print_surface_intervals(&sets_summary, &results, previous);
         bootstrap_stability::print_stability_intervals(&sets_summary, &results, previous);
         bootstrap_peer::print_peer_intervals(&sets_summary, &results, previous);
+        bootstrap_delay::print_delay_intervals(&sets_summary, &results, previous);
     }
     let slices: usize = results.iter().map(|r| r.slices).sum();
     println!("\nanalyzed {} pieces ({slices} slices) in {seconds:.2}s", results.len());

@@ -2,6 +2,7 @@
 
 pub mod bootstrap;
 pub mod bootstrap_coverage;
+pub mod bootstrap_delay;
 pub mod bootstrap_peer;
 pub mod bootstrap_stability;
 pub mod bootstrap_surface;
@@ -66,6 +67,7 @@ mod probe_syntax_six_four;
 pub mod quantiles;
 pub mod report;
 pub mod report_key_status;
+pub mod report_offer_delay;
 pub mod report_surface;
 pub mod revision_window;
 pub mod runner;
