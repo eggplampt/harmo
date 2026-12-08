@@ -7,7 +7,7 @@
 This script is the only part of the project that uses Python. It runs once, offline, and writes:
 - data/sources/: pinned clones of When in Rome, the Chorale Corpus and AugmentedNet (for its splits),
   plus the AugmentedNet submodules that hold the HaydnSun, TAVERN and BPS scores.
-- data/scores/: scores converted to MusicXML.
+- data/scores/: scores converted to MusicXML, with the octave errors of prepare_corpus_scores.py corrected.
 - data/groundtruth/<piece>/<analyst>.json: one harmony list per analysis file.
 - data/manifest.json: every piece with its score, its analyses and the benchmark sets it belongs to,
   and the analysis files that carry cadence labels or phrase endings (see prepare_corpus_cadences.py).
