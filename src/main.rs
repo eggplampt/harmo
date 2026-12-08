@@ -51,6 +51,7 @@ common options: --data DIR (default: data) --beam N --chord-hypotheses N --candi
     of detail, the chord hypotheses they may read, and whether they open after their own rivals)
   --key-reserve 0|1|2 [--key-reserve-margin X] (round 22 probe: also hold beside the beam the best
     hypothesis in each key, within X of the best, or at any gap if X is 0; 2 also lets those compete in the final ranking)
+  --detail-ranked 0|1 (whether those hypotheses also compete in the final ranking at the piece's end)
   --offer-count N --offer-margin X --offer-lag QUARTERS
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
     offered one layer at a time) --interpretive-margin X (the margin within which another
@@ -507,6 +508,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 width: number("detail", defaults.engine.detail.width as f64)? as usize,
                 chord_width: number("detail-chords", defaults.engine.detail.chord_width as f64)? as usize,
                 nested: number("detail-nested", defaults.engine.detail.nested as u8 as f64)? != 0.0,
+                ranked: number("detail-ranked", defaults.engine.detail.ranked as u8 as f64)? != 0.0,
             },
             key_reserve: KeyReserve {
                 mode: match number("key-reserve", 0.0)? {
@@ -574,6 +576,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("key_parent_detail", is_detail(config.engine.key_parent_kind)),
         ("detail", config.engine.detail.width as f64),
         ("detail_chords", config.engine.detail.chord_width as f64),
+        ("detail_ranked", config.engine.detail.ranked as u8 as f64),
         ("offer_count", config.offer_count as f64),
         ("offer_margin", config.offer_margin as f64),
         ("offer_lag", config.offer_lag),

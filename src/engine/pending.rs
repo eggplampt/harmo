@@ -285,7 +285,7 @@ mod tests {
         let mut hypotheses = chord_hypotheses();
         hypotheses[1].unit.bass = Bass { follows: 1, rival_kind: kind, ..Bass::default() };
         let proposed = Proposed { hypotheses };
-        let detail = DetailConfig { width: 8, chord_width: 4, nested: false };
+        let detail = DetailConfig { width: 8, chord_width: 4, nested: false, ranked: false };
         proposed.levels_of(0..2, level, &detail).into_iter().map(|(_, level)| level).collect()
     }
 
