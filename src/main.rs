@@ -43,6 +43,7 @@ const USAGE: &str = "usage:
   harmo probe-dominant [--set NAME]...
   harmo probe-runs [--set NAME]...
   harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X]
+  harmo probe-nested-keys [--set NAME]...
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
@@ -112,6 +113,7 @@ fn main() {
         Some("probe-dominant") => probe_dominant(&args),
         Some("probe-runs") => probe_runs(&args),
         Some("probe-fit") => probe_fit(&args),
+        Some("probe-nested-keys") => probe_nested_keys(&args),
         Some("probe-cadences") => probe_cadences(&args),
         Some("probe-key-timing") => probe_key_timing(&args),
         Some("probe-area-evidence") => probe_area_evidence(&args),
@@ -432,6 +434,15 @@ fn with_full_oracle(overrides: &harmo::engine::ruleset::Weights, weight: f32) ->
     let mut with_oracle = overrides.clone();
     with_oracle.insert("probe.oracle_cadence".to_string(), weight);
     RuleSet::new(catalog, &with_oracle)
+}
+
+fn probe_nested_keys(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["agreement-tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let pieces = load(args, &sets)?;
+    use harmo::diagnose::nested_keys_probe::{print, probe};
+    print(&probe(&pieces, &rules, &eval_config(args)?));
+    Ok(())
 }
 
 fn probe_key_timing(args: &Args) -> Result<(), String> {
