@@ -4,35 +4,35 @@
 
 ## Overview
 
-harmo analyses the harmony of a piece of music. For each chord in a score, it names the key the music is in and the chord's Roman numeral in that key, as a music theorist does in a written analysis. It reads the score once from beginning to end, as a listener hears it, and where more than one reading fits, it offers the others beside its main one.
+harmo analyses the harmony of a piece of music. For each chord in a score, it names the key the music is in and the chord's Roman numeral in that key, as a music theorist does in a written analysis. It reads the score once from beginning to end, as a listener hears it, and where more than one reading fits, it offers the others beside the one it prefers.
 
 To measure how well it does, its labels are compared with experts' analyses at every thirty-second note of each score, so each figure is a share of the music's duration. A label counts as right only when both its key and its Roman numeral match the expert's.
 
-- **Against one expert:** the engine's main reading is right for 57.1% of the music in the 60 test pieces. These are the pieces on which AugmentedNet, a neural network trained for the same task (Nápoles López, Gotham and Fujinaga 2021), reports its figures. AugmentedNet publishes this figure for 6 of the 7 collections in the test pieces, and the engine's is higher on 5 of them: all but HaydnSun. On the other 975 pieces, the `tune` set on which the engine is developed, it is right for 59.9%. Some of the remaining labels differ from the expert's only in how the same reading is written, and counting those as right too raises the two figures to 71.8% and 73.6%.
-- **Against two experts:** experts do not always agree with each other. On the 150 pieces that two experts have analysed, the two give the same label for 82.2% of the music. Where they agree, the engine's main reading gives their common reading 75.6% of the time. If each expert gave the reading most experts give at a rate *p*, two experts would agree at about *p*², so another expert would give it about 90.7% of the time; that is an expert's rate, not a ceiling. Scored against one of the two, as in the other tables, the engine is right for 67.7% of the music in these pieces, 14.5 points below the experts' agreement with each other.
+- **Against one expert:** the engine's final reading, its answer once it has heard the whole piece, is right for 57.1% of the music in the 60 test pieces. These are the pieces on which AugmentedNet, a neural network trained for the same task (Nápoles López, Gotham and Fujinaga 2021), reports its figures. AugmentedNet publishes this figure for 6 of the 7 collections in the test pieces, and the engine's is higher on 5 of them: all but HaydnSun. On the other 975 pieces, the `tune` set on which the engine is developed, it is right for 59.9%. Some of the remaining labels differ from the expert's only in how the same reading is written, and counting those as right too raises the two figures to 71.8% and 73.6%.
+- **Against two experts:** experts do not always agree with each other. On the 150 pieces that two experts have analysed, the two give the same label for 82.2% of the music. Where they agree, the engine's final reading gives the same label 75.6% of the time. If each expert independently gave the reading that most experts would give at some rate *p*, two experts would agree at about *p*², so a third expert would give the label the two agree on about 90.7% of the time. That is the rate expected of another expert, not a ceiling. Scored against one of the two, as in the other tables, the engine is right for 67.7% of the music in these pieces, 14.5 points below the experts' agreement with each other.
 - **Where it falls shortest:** on `tune`, the errors that lose the most are in the key (15.4% of the music), the chord's root (8.6%) and which note of the chord is in the bass (5.8%). On the music where two experts disagree, the engine offers both of their readings only 28.5% of the time. [Where the errors are](#where-the-errors-are) breaks the errors down further.
 
 ## How to read this
 
-- **Labels.** An analyst labels each chord with a key and a Roman numeral, such as V7 in C major: the chord built on the fifth note of the C major scale, with a seventh added. AugmentedNet splits a label into five parts, and some tables score each part on its own: the **key**; the **degree**, the step of the scale that the chord is built on; the **quality**, such as major, minor or a kind of seventh chord; the **inversion**, which note of the chord is in the bass; and the **root**, the note the chord is built on. **Full** is the whole label, right only when all five parts are. **Chord** is the root, quality and inversion together, whatever the key.
+- **Labels.** An expert analyst (called an **expert** or **analyst** below) labels each chord with a key and a Roman numeral, such as V7 in C major: the chord built on the fifth note of the C major scale, with a seventh added. AugmentedNet splits a label into five parts, and some tables score each part on its own: the **key**; the **degree**, the step of the scale that the chord is built on; the **quality**, such as major, minor or a kind of seventh chord; the **inversion**, which note of the chord is in the bass; and the **root**, the note the chord is built on. **Full** is the whole label, right only when all five parts are. **Chord** is the root, quality and inversion together, whatever the key.
 - **Frames.** Labels are compared at every thirty-second note of the score, and each of these points is called a **frame**. Unless a table says otherwise, a figure is the percentage of frames on which the engine's label is right, which is the share of the music's duration.
 - **Equivalent labels.** Experts sometimes write the same reading in two ways, for example V for a chord whose seventh sounds in only some of its bars, and V7 for the same chord. **Full eq** also counts the engine as right when its label differs from the expert's only in one of these ways. [Full eq](docs/measures.md#full-eq) in docs/measures.md lists every such case and its source. **Key eq** counts the key the same way: the engine's key counts as right wherever full eq credits its label, and where one reading hears a passage as a brief turn toward another key within the main key and the other as a short change into that key.
 - **Sets of pieces.** The **test** pieces are the ones on which AugmentedNet reports its figures, so that the two can be compared. **`tune`** holds every other piece. The engine is developed on `tune`, and changes to the engine are judged by its figures ([Keeping a change](docs/measures.md#keeping-a-change)). Both are divided into collections, named in the tables as follows: WiR (When in Rome), ABC (Beethoven string quartets), MPS (Mozart piano sonatas), WTC (Bach's Well-Tempered Clavier), HaydnSun (Haydn's Op. 20 quartets), TAVERN (Mozart and Beethoven variations), BPS (Beethoven piano sonata first movements). [Sets](docs/measures.md#sets) defines every set.
-- **Hypotheses and the beam.** The engine reads a piece once, from beginning to end. At each point it holds a number of competing interpretations of what it has heard so far, called **hypotheses**, and as the music goes on it keeps only the best-scoring ones, called the **beam**.
-- **Top reading and the reading held at the moment.** The engine's main reading, called the **top reading**, is the best hypothesis at the end of the piece, traced back through the piece, so it takes into account everything the engine has heard. The **reading held at the moment** is how the best hypothesis two quarter notes after a moment reads that moment: what a listener who has heard a little further might believe at the time. Columns marked **now** score it.
-- **Offered readings.** Besides the top reading, the engine offers up to four readings at each moment whose hypotheses score nearly as well as the best. Where two experts disagree, the aim is for both of their readings to be among those offered.
+- **Hypotheses and the beam.** The engine reads a piece once, from beginning to end, one **slice** at a time: a stretch of the score in which no note starts or stops. At each slice it keeps track of a number of competing interpretations of what it has heard so far, called **hypotheses**, and as the music goes on it keeps only the best-scoring ones, called the **beam**. Keys and chords are decided by separate groups of rules, called **layers**: the **chord layer** decides where chords change and what each chord is, and its interpretations are called **chord hypotheses**; the **key layer** decides each chord's key, and several hypotheses can share one chord hypothesis, each hearing its chords in a different key.
+- **The final reading and the reading at the time.** The engine's answer once it has heard the whole piece is called the **final reading**: the best hypothesis at the end of the piece, traced back to the beginning, so that later music can revise how earlier music is read. The **reading at the time** is what the engine believes about a passage as it hears it, before it knows what follows: how the best hypothesis reads a moment two quarter notes after that moment. Tables score the final reading unless a column or row says **at the time**.
+- **Offered readings.** Besides the final reading, the engine offers up to four readings at each moment whose hypotheses score nearly as well as the best. Where two experts disagree, the aim is for both of their readings to be among those offered.
 
 ## Figures that judge a change
 
 A change to the engine is kept or rejected mainly by these figures, as [Keeping a change](docs/measures.md#keeping-a-change) in docs/measures.md explains. Each appears again in the sections below.
 
-Accuracy on `tune`, the percentage of frames whose top reading is right; higher is better.
+Accuracy on `tune`, the percentage of frames on which the final reading is right; higher is better.
 
 | set | full | full eq |
 |---|---:|---:|
 | all of tune | 59.9 | 73.6 |
 
-On `agreement-tune`, the percentage of the frames where the two experts differ in a layer on which the engine offers both their readings; higher is better. Keys and chords are offered on their own, up to four of each (by layer), and full readings as a list of up to four whole readings (the joint list), as [Keys and chords offered on their own](#keys-and-chords-offered-on-their-own) explains. **Per frame** is the mean number offered in that list, since offering more makes the figure easier to raise.
+On `agreement-tune`, the percentage of the frames where the two experts give different keys (or chords, or full labels) on which the engine offers both of theirs (**both offered**); higher is better. Keys and chords are offered on their own, up to four of each (**by layer**), and full labels as a list of up to four whole readings (the **joint list**), as [Keys and chords offered on their own](#keys-and-chords-offered-on-their-own) explains. **Per frame** is the mean number offered in that list, since offering more makes the figure easier to raise.
 
 | layer | list | both offered | per frame |
 |---|---|---:|---:|
@@ -42,7 +42,7 @@ On `agreement-tune`, the percentage of the frames where the two experts differ i
 
 ## Accuracy against one expert
 
-These tables score the engine's top reading against one expert analysis of each piece, as AugmentedNet is scored. Each figure is the percentage of frames on which the top reading matches the expert's label in that part, so higher is better.
+These tables score the engine's final reading against one expert analysis of each piece, as AugmentedNet is scored. Each figure is the percentage of frames on which the final reading matches the expert's label in that part, so higher is better.
 
 ### The test pieces, beside AugmentedNet
 
@@ -100,18 +100,18 @@ The corrections in 17 pieces change labels that AugmentedNet was scored against.
 | Variations and grounds | 96.6 | 72.1 | 64.5 | 75.1 | 77.9 | 54.4 | 68.2 | 96.9 |
 | all of tune | 83.2 | 72.4 | 81.4 | 81.0 | 85.6 | 59.9 | 73.6 | 87.7 |
 
-### Chords, offered readings and the readings held at the moment
+### Chords, offered readings and the readings at the time
 
-These figures separate the chord from the key, and score the readings the engine offers and the readings it holds while it listens. AugmentedNet reports nothing comparable. Each column is a percentage of frames, where higher is better, except **per frame**, **pieces** and **frames**, which are counts.
+These figures separate the chord from the key, and score the readings the engine offers and its readings at the time, as it listens. AugmentedNet reports nothing comparable. Each column is a percentage of frames, where higher is better, except **per frame**, **pieces** and **frames**, which are counts.
 - **Chord:** the expert's root, quality and inversion, whatever the key.
 - **Numeral given key:** full, counting only the frames where the key is right, so it measures the Roman numeral alone.
 - **Offered:** the expert's full label is among the readings the engine offers. **Per frame** is how many it offers on average.
-- **Key now, full now:** key and full for the reading held at the moment, rather than the top reading. The gap between full and full now shows how much the engine relies on later music to revise earlier labels. **Full eq now** is full now with equivalent labels counted as right.
+- **Key at the time, full at the time:** key and full for the reading at the time, rather than the final reading. The difference between full and full at the time shows how much the engine relies on later music to revise earlier labels. **Full eq at the time** is full at the time with equivalent labels counted as right.
 - **Pieces** and **frames** give the size of each collection.
 
 **The test pieces**
 
-| corpus | chord | numeral given key | offered | per frame | key now | full now | full eq now | pieces | frames |
+| corpus | chord | numeral given key | offered | per frame | key at the time | full at the time | full eq at the time | pieces | frames |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | WiR | 78.1 | 77.4 | 76.2 | 3.1 | 75.7 | 57.6 | 69.4 | 21 | 24746 |
 | ABC | 60.8 | 61.3 | 66.3 | 3.2 | 79.2 | 45.8 | 61.3 | 10 | 60210 |
@@ -124,7 +124,7 @@ These figures separate the chord from the key, and score the readings the engine
 
 **`tune`**
 
-| corpus | chord | numeral given key | offered | per frame | key now | full now | full eq now | pieces | frames |
+| corpus | chord | numeral given key | offered | per frame | key at the time | full at the time | full eq at the time | pieces | frames |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | WiR | 77.0 | 77.2 | 77.5 | 3.1 | 76.8 | 58.1 | 69.4 | 127 | 191440 |
 | ABC | 63.5 | 64.0 | 68.9 | 3.2 | 79.4 | 48.8 | 66.4 | 60 | 321409 |
@@ -143,7 +143,7 @@ These figures separate the chord from the key, and score the readings the engine
 ## Agreement with two experts
 
 Experts do not always agree, so a single expert's analysis is not the only right answer. Some pieces have been analysed by two experts, and on those the engine is scored in two ways:
-- **Where the experts agree,** by how often its top reading gives their common reading. The target is how often another expert would be expected to give it. If each expert gave the reading that most experts give at a rate *p*, independently of the others, two experts would agree at about *p*², so the target is the square root of the experts' rate of agreement. It is an expert's rate and not a ceiling: the engine can exceed it, and if some music is harder than the rest, an expert would give the common reading a little more often than the target says. Beside it is the **gap**: the experts' agreement with each other less the engine's mean agreement with one of them, over every frame both label. It makes no assumption about a reading that most experts give, and at zero the engine would differ from an expert no more often than another expert does.
+- **Where the experts agree,** by how often its final reading gives the same label. The **target** is how often a third expert would be expected to give it. If each expert independently gave the reading that most experts would give at some rate *p*, two experts would agree at about *p*², so the target is the square root of the experts' rate of agreement. It is the rate expected of another expert, not a ceiling: the engine can exceed it, and if some music is harder than the rest, an expert would give the agreed label a little more often than the target says. Beside it is the **gap**: how many points less often the engine agrees with one of the experts (on average over the two) than the two experts agree with each other, over every frame both label. It makes no assumption about a reading that most experts would give, and at zero the engine would differ from an expert no more often than another expert does.
 - **Where the experts disagree,** by how often both of their readings are among those the engine offers, since either may be right. Higher is better, though offering more readings makes it easier, so the number offered is given beside it.
 
 [Expert agreement](docs/measures.md#expert-agreement) in docs/measures.md defines these measures.
@@ -151,27 +151,27 @@ Experts do not always agree, so a single expert's analysis is not the only right
 ### `agreement`, every piece with two analyses
 
 `agreement` holds the 150 When in Rome pieces with two or more analyses: 100 Bach chorales and the Mozart piano sonatas. Each figure is a percentage of frames. The engine's figures where the experts agree are best read against the target row below them.
-- **The reading held at the moment** is compared with the same experts. The target is meant for the top reading, which has heard the whole piece.
+- **The reading at the time** is compared with the same experts. The target is meant for the final reading, which has heard the whole piece.
 - **Full eq** counts two labels that differ only in how they are written as the same, for the experts as for the engine. Its column therefore covers different frames from the full column: experts whose labels are equivalent count as agreeing.
-- **Both readings are among those offered** uses the list of up to four whole readings that the engine offers, in every column.
+- **Offering both readings** is counted on the list of up to four whole readings that the engine offers, in every column.
 
 |  | key | degree | quality | inversion | root | full | chord | full eq |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| The two analysts give the same label | 94.0 | 89.6 | 92.0 | 92.1 | 94.3 | 82.2 | 87.3 | 91.3 |
-| Where they agree, the engine's top reading matches them | 92.9 | 83.4 | 86.9 | 85.9 | 89.4 | 75.6 | 80.4 | 84.5 |
-| Where they agree, the reading held at the moment matches them | 89.6 | 79.7 | 83.9 | 84.0 | 88.0 | 70.3 | 77.4 | 80.9 |
-| Target: how often another expert would give their common reading | 97.0 | 94.7 | 95.9 | 96.0 | 97.1 | 90.7 | 93.4 | 95.5 |
-| Gap: the experts' agreement with each other less the engine's with one of them | 4.0 | 11.0 | 8.8 | 9.6 | 7.6 | 14.5 | 12.7 | 10.7 |
-| Where they disagree, the top reading matches one of them | 88.3 | 75.6 | 81.6 | 84.8 | 83.0 | 62.1 | 69.3 | 72.9 |
-| Where they disagree, both readings are among those offered | 51.9 | 41.5 | 49.9 | 43.7 | 40.1 | 28.5 | 29.3 | 40.8 |
+| The two experts give the same label | 94.0 | 89.6 | 92.0 | 92.1 | 94.3 | 82.2 | 87.3 | 91.3 |
+| Where they agree, the engine's final reading gives the same label | 92.9 | 83.4 | 86.9 | 85.9 | 89.4 | 75.6 | 80.4 | 84.5 |
+| Where they agree, the engine's reading at the time gives the same label | 89.6 | 79.7 | 83.9 | 84.0 | 88.0 | 70.3 | 77.4 | 80.9 |
+| Target: how often a third expert would be expected to give the label they agree on | 97.0 | 94.7 | 95.9 | 96.0 | 97.1 | 90.7 | 93.4 | 95.5 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 4.0 | 11.0 | 8.8 | 9.6 | 7.6 | 14.5 | 12.7 | 10.7 |
+| Where they disagree, the final reading gives one of their labels | 88.3 | 75.6 | 81.6 | 84.8 | 83.0 | 62.1 | 69.3 | 72.9 |
+| Where they disagree, the engine offers both of their readings | 51.9 | 41.5 | 49.9 | 43.7 | 40.1 | 28.5 | 29.3 | 40.8 |
 
 The engine offers 2.95 whole readings per frame on average here.
 
 ### Keys and chords offered on their own
 
-Offering whole readings has a drawback: two readings that differ only in key can take two of the four offered places, leaving no room for a reading with a different chord. So the engine also offers keys and chords on their own, up to four of each, which is called offering **by layer**; the list of whole readings is then called the **joint list**. Two quarter notes after a moment, a key or chord is offered when its **shortfall**, how far the best hypothesis holding it scores below the best hypothesis of all, is within a margin. Full numerals are offered by pairing each offered key with each offered chord. [Coverage by layer](docs/measures.md#coverage-by-layer) gives the details.
+Offering whole readings has a drawback: two readings that differ only in key can take two of the four offered places, leaving no room for a reading with a different chord. So the engine also offers keys and chords on their own, up to four of each, which is called offering **by layer**; the list of whole readings is then called the **joint list**. Two quarter notes after a moment, a key or chord is offered when its **shortfall**, how far the best hypothesis containing it scores below the best hypothesis of all, is within a margin. Full numerals are offered by pairing each offered key with each offered chord. [Coverage by layer](docs/measures.md#coverage-by-layer) gives the details.
 
-This table gives, for each layer, the percentage of the frames where the two experts differ in that layer on which both of their readings are offered (higher is better), and the mean number offered per frame.
+This table gives the percentage of the frames where the two experts give different keys (or chords, or full labels) on which both of their readings are offered (higher is better), and the mean number offered per frame.
 
 | layer | both offered | per frame |
 |---|---:|---:|
@@ -186,13 +186,13 @@ This table gives, for each layer, the percentage of the frames where the two exp
 
 |  | key | degree | quality | inversion | root | full | chord | full eq |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| The two analysts give the same label | 94.1 | 89.8 | 92.3 | 92.5 | 94.4 | 82.7 | 87.7 | 91.7 |
-| Where they agree, the engine's top reading matches them | 92.8 | 83.3 | 87.1 | 86.0 | 89.6 | 75.8 | 80.7 | 84.7 |
-| Where they agree, the reading held at the moment matches them | 89.6 | 79.8 | 84.3 | 84.3 | 88.3 | 70.7 | 77.8 | 81.2 |
-| Target: how often another expert would give their common reading | 97.0 | 94.8 | 96.1 | 96.2 | 97.2 | 90.9 | 93.6 | 95.8 |
-| Gap: the experts' agreement with each other less the engine's with one of them | 4.1 | 11.2 | 8.8 | 9.7 | 7.6 | 14.6 | 12.7 | 10.8 |
-| Where they disagree, the top reading matches one of them | 89.4 | 75.7 | 80.6 | 85.5 | 82.0 | 62.3 | 69.4 | 74.1 |
-| Where they disagree, both readings are among those offered | 52.5 | 40.6 | 48.6 | 43.9 | 38.3 | 28.1 | 29.2 | 41.7 |
+| The two experts give the same label | 94.1 | 89.8 | 92.3 | 92.5 | 94.4 | 82.7 | 87.7 | 91.7 |
+| Where they agree, the engine's final reading gives the same label | 92.8 | 83.3 | 87.1 | 86.0 | 89.6 | 75.8 | 80.7 | 84.7 |
+| Where they agree, the engine's reading at the time gives the same label | 89.6 | 79.8 | 84.3 | 84.3 | 88.3 | 70.7 | 77.8 | 81.2 |
+| Target: how often a third expert would be expected to give the label they agree on | 97.0 | 94.8 | 96.1 | 96.2 | 97.2 | 90.9 | 93.6 | 95.8 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 4.1 | 11.2 | 8.8 | 9.7 | 7.6 | 14.6 | 12.7 | 10.8 |
+| Where they disagree, the final reading gives one of their labels | 89.4 | 75.7 | 80.6 | 85.5 | 82.0 | 62.3 | 69.4 | 74.1 |
+| Where they disagree, the engine offers both of their readings | 52.5 | 40.6 | 48.6 | 43.9 | 38.3 | 28.1 | 29.2 | 41.7 |
 
 The engine offers 2.92 whole readings per frame on average here.
 
@@ -209,117 +209,117 @@ Offered by layer:
 <details>
 <summary>The same figures for the other sets with two analyses</summary>
 
-Other sets include some pieces with two analyses, and these tables cover only those pieces. TAVERN's pieces each have two analyses, and count under `tune-tavern` and `anet-test-tavern` but not under `agreement`. The target is in brackets after the engine's figure. In the **both offered** row, keys and chords are offered by layer, and full and full eq on the joint list; the **per frame** row gives the mean number offered in those same lists.
+Other sets include some pieces with two analyses, and these tables cover only those pieces. TAVERN's pieces each have two analyses, and count under `tune-tavern` and `anet-test-tavern` but not under `agreement`. The target is in brackets after the engine's figure. In the row of readings offered where the experts disagree, keys and chords are offered by layer, and full and full eq on the joint list; the last row gives the mean number offered in those same lists.
 
 **`anet-test` (all of test)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 96.3 | 89.1 | 85.9 | 92.6 |
-| Top reading gives their common reading (target) | 91.7 (98.1) | 75.0 (94.4) | 68.8 (92.7) | 81.9 (96.2) |
-| Gap to the analysts' agreement | 6.5 | 18.5 | 22.4 | 13.9 |
-| Reading held at the moment matches them | 88.7 | 71.9 | 64.0 | 78.0 |
-| Both offered where they differ | 74.7 | 36.2 | 30.8 | 37.1 |
-| Readings offered per frame | 2.05 | 3.06 | 2.97 |  |
+| The two experts give the same label | 96.3 | 89.1 | 85.9 | 92.6 |
+| Where they agree, the final reading gives the same label (target) | 91.7 (98.1) | 75.0 (94.4) | 68.8 (92.7) | 81.9 (96.2) |
+| Where they agree, the reading at the time gives the same label | 88.7 | 71.9 | 64.0 | 78.0 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 6.5 | 18.5 | 22.4 | 13.9 |
+| Where they disagree, the engine offers both of their readings | 74.7 | 36.2 | 30.8 | 37.1 |
+| Readings offered per frame, on average | 2.05 | 3.06 | 2.97 |  |
 
 **`anet-test-wir` (WiR)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 93.8 | 96.5 | 89.8 | 95.3 |
-| Top reading gives their common reading (target) | 81.7 (96.8) | 89.5 (98.2) | 72.6 (94.8) | 83.2 (97.6) |
-| Gap to the analysts' agreement | 14.1 | 8.4 | 20.1 | 13.7 |
-| Reading held at the moment matches them | 85.4 | 87.9 | 75.2 | 85.2 |
-| Both offered where they differ | 100.0 | 44.4 | 57.7 | 91.7 |
-| Readings offered per frame | 2.64 | 2.77 | 2.78 |  |
+| The two experts give the same label | 93.8 | 96.5 | 89.8 | 95.3 |
+| Where they agree, the final reading gives the same label (target) | 81.7 (96.8) | 89.5 (98.2) | 72.6 (94.8) | 83.2 (97.6) |
+| Where they agree, the reading at the time gives the same label | 85.4 | 87.9 | 75.2 | 85.2 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 14.1 | 8.4 | 20.1 | 13.7 |
+| Where they disagree, the engine offers both of their readings | 100.0 | 44.4 | 57.7 | 91.7 |
+| Readings offered per frame, on average | 2.64 | 2.77 | 2.78 |  |
 
 **`anet-test-mps` (MPS)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 93.9 | 84.5 | 79.2 | 88.2 |
-| Top reading gives their common reading (target) | 94.0 (96.9) | 78.5 (91.9) | 74.3 (89.0) | 83.3 (93.9) |
-| Gap to the analysts' agreement | 3.1 | 12.8 | 14.1 | 10.2 |
-| Reading held at the moment matches them | 89.7 | 74.4 | 67.3 | 78.6 |
-| Both offered where they differ | 73.8 | 35.4 | 30.3 | 36.2 |
-| Readings offered per frame | 2.18 | 3.17 | 3.11 |  |
+| The two experts give the same label | 93.9 | 84.5 | 79.2 | 88.2 |
+| Where they agree, the final reading gives the same label (target) | 94.0 (96.9) | 78.5 (91.9) | 74.3 (89.0) | 83.3 (93.9) |
+| Where they agree, the reading at the time gives the same label | 89.7 | 74.4 | 67.3 | 78.6 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 3.1 | 12.8 | 14.1 | 10.2 |
+| Where they disagree, the engine offers both of their readings | 73.8 | 35.4 | 30.3 | 36.2 |
+| Readings offered per frame, on average | 2.18 | 3.17 | 3.11 |  |
 
 **`anet-test-tavern` (TAVERN)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 100.0 | 95.4 | 95.4 | 98.8 |
-| Top reading gives their common reading (target) | 89.0 (100.0) | 69.8 (97.7) | 62.1 (97.7) | 80.0 (99.4) |
-| Gap to the analysts' agreement | 11.0 | 27.2 | 34.6 | 19.2 |
-| Reading held at the moment matches them | 87.6 | 68.0 | 59.3 | 76.8 |
-| Both offered where they differ | 0.0 | 39.8 | 30.6 | 38.9 |
-| Readings offered per frame | 1.83 | 2.93 | 2.78 |  |
+| The two experts give the same label | 100.0 | 95.4 | 95.4 | 98.8 |
+| Where they agree, the final reading gives the same label (target) | 89.0 (100.0) | 69.8 (97.7) | 62.1 (97.7) | 80.0 (99.4) |
+| Where they agree, the reading at the time gives the same label | 87.6 | 68.0 | 59.3 | 76.8 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 11.0 | 27.2 | 34.6 | 19.2 |
+| Where they disagree, the engine offers both of their readings | 0.0 | 39.8 | 30.6 | 38.9 |
+| Readings offered per frame, on average | 1.83 | 2.93 | 2.78 |  |
 
 **`tune` (all of tune)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 96.6 | 88.2 | 84.6 | 92.6 |
-| Top reading gives their common reading (target) | 92.1 (98.3) | 78.1 (93.9) | 72.6 (92.0) | 83.1 (96.2) |
-| Gap to the analysts' agreement | 6.1 | 15.2 | 18.6 | 12.5 |
-| Reading held at the moment matches them | 89.3 | 75.4 | 67.9 | 80.1 |
-| Both offered where they differ | 72.8 | 33.9 | 26.4 | 41.9 |
-| Readings offered per frame | 2.03 | 3.02 | 2.91 |  |
+| The two experts give the same label | 96.6 | 88.2 | 84.6 | 92.6 |
+| Where they agree, the final reading gives the same label (target) | 92.1 (98.3) | 78.1 (93.9) | 72.6 (92.0) | 83.1 (96.2) |
+| Where they agree, the reading at the time gives the same label | 89.3 | 75.4 | 67.9 | 80.1 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 6.1 | 15.2 | 18.6 | 12.5 |
+| Where they disagree, the engine offers both of their readings | 72.8 | 33.9 | 26.4 | 41.9 |
+| Readings offered per frame, on average | 2.03 | 3.02 | 2.91 |  |
 
 **`tune-wir` (WiR)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 98.4 | 94.1 | 92.7 | 98.4 |
-| Top reading gives their common reading (target) | 90.9 (99.2) | 85.5 (97.0) | 78.2 (96.3) | 87.1 (99.2) |
-| Gap to the analysts' agreement | 8.1 | 10.9 | 17.0 | 12.3 |
-| Reading held at the moment matches them | 87.5 | 85.5 | 75.2 | 86.3 |
-| Both offered where they differ | 89.7 | 59.9 | 46.7 | 50.0 |
-| Readings offered per frame | 2.29 | 2.68 | 2.61 |  |
+| The two experts give the same label | 98.4 | 94.1 | 92.7 | 98.4 |
+| Where they agree, the final reading gives the same label (target) | 90.9 (99.2) | 85.5 (97.0) | 78.2 (96.3) | 87.1 (99.2) |
+| Where they agree, the reading at the time gives the same label | 87.5 | 85.5 | 75.2 | 86.3 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 8.1 | 10.9 | 17.0 | 12.3 |
+| Where they disagree, the engine offers both of their readings | 89.7 | 59.9 | 46.7 | 50.0 |
+| Readings offered per frame, on average | 2.29 | 2.68 | 2.61 |  |
 
 **`tune-mps` (MPS)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 92.8 | 86.1 | 80.0 | 89.8 |
-| Top reading gives their common reading (target) | 94.3 (96.3) | 79.5 (92.8) | 75.9 (89.5) | 84.4 (94.7) |
-| Gap to the analysts' agreement | 2.1 | 13.1 | 13.3 | 9.9 |
-| Reading held at the moment matches them | 90.7 | 75.7 | 70.1 | 80.1 |
-| Both offered where they differ | 72.6 | 30.5 | 26.6 | 42.1 |
-| Readings offered per frame | 2.07 | 3.11 | 3.02 |  |
+| The two experts give the same label | 92.8 | 86.1 | 80.0 | 89.8 |
+| Where they agree, the final reading gives the same label (target) | 94.3 (96.3) | 79.5 (92.8) | 75.9 (89.5) | 84.4 (94.7) |
+| Where they agree, the reading at the time gives the same label | 90.7 | 75.7 | 70.1 | 80.1 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 2.1 | 13.1 | 13.3 | 9.9 |
+| Where they disagree, the engine offers both of their readings | 72.6 | 30.5 | 26.6 | 42.1 |
+| Readings offered per frame, on average | 2.07 | 3.11 | 3.02 |  |
 
 **`tune-tavern` (TAVERN)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 99.8 | 88.8 | 87.0 | 93.8 |
-| Top reading gives their common reading (target) | 91.3 (99.9) | 75.0 (94.3) | 68.7 (93.3) | 81.2 (96.8) |
-| Gap to the analysts' agreement | 8.6 | 18.2 | 23.5 | 14.7 |
-| Reading held at the moment matches them | 89.0 | 72.4 | 64.6 | 78.9 |
-| Both offered where they differ | 68.4 | 34.8 | 23.7 | 42.2 |
-| Readings offered per frame | 1.94 | 3.02 | 2.90 |  |
+| The two experts give the same label | 99.8 | 88.8 | 87.0 | 93.8 |
+| Where they agree, the final reading gives the same label (target) | 91.3 (99.9) | 75.0 (94.3) | 68.7 (93.3) | 81.2 (96.8) |
+| Where they agree, the reading at the time gives the same label | 89.0 | 72.4 | 64.6 | 78.9 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 8.6 | 18.2 | 23.5 | 14.7 |
+| Where they disagree, the engine offers both of their readings | 68.4 | 34.8 | 23.7 | 42.2 |
+| Readings offered per frame, on average | 1.94 | 3.02 | 2.90 |  |
 
 **`tune-early_choral` (Early choral)**
 
 |  | key | chord | full | full eq |
 |---|---:|---:|---:|---:|
-| Analysts agree | 98.5 | 92.5 | 91.4 | 98.2 |
-| Top reading gives their common reading (target) | 87.8 (99.2) | 84.2 (96.2) | 75.2 (95.6) | 85.3 (99.1) |
-| Gap to the analysts' agreement | 11.3 | 11.4 | 19.4 | 13.8 |
-| Reading held at the moment matches them | 85.8 | 83.7 | 72.2 | 84.0 |
-| Both offered where they differ | 74.8 | 49.1 | 38.3 | 31.4 |
-| Readings offered per frame | 2.19 | 2.70 | 2.62 |  |
+| The two experts give the same label | 98.5 | 92.5 | 91.4 | 98.2 |
+| Where they agree, the final reading gives the same label (target) | 87.8 (99.2) | 84.2 (96.2) | 75.2 (95.6) | 85.3 (99.1) |
+| Where they agree, the reading at the time gives the same label | 85.8 | 83.7 | 72.2 | 84.0 |
+| Gap: how many points less often the engine agrees with one expert than the experts agree with each other | 11.3 | 11.4 | 19.4 | 13.8 |
+| Where they disagree, the engine offers both of their readings | 74.8 | 49.1 | 38.3 | 31.4 |
+| Readings offered per frame, on average | 2.19 | 2.70 | 2.62 |  |
 
 </details>
 
 ### The engine as a third analyst
 
-The figures above ask whether the engine gives the experts' reading. These ask whether it reads as one of them would. Two experts who analyse the same piece agree with each other at some rate, and that rate is what a further analyst of the same standing would be expected to reach with either of them, without assuming that one ideal analysis exists. The engine's top reading is therefore compared with each expert in turn, and its rate set beside theirs. Every figure counts labels that full eq treats as the same as matching, and is a percentage of the frames that both experts label. [The engine as a third analyst](docs/measures.md#the-engine-as-a-third-analyst) defines the figures, and [docs/design/defensible-readings.md](docs/design/defensible-readings.md) records what they can and cannot say about whether a reading is defensible.
+The figures above ask whether the engine gives the experts' reading. These ask whether it reads as one of them would. Two experts who analyse the same piece agree with each other at some rate, and that rate is what a further analyst of the same standing would be expected to reach with either of them, without assuming that one ideal analysis exists. The engine's final reading is therefore compared with each expert in turn, the **main expert** (the one the accuracy tables score against) and the **second**, and its rate set beside theirs. In every figure, labels that full eq treats as the same count as matching, and each figure is a percentage of the frames that both experts label. [The engine as a third analyst](docs/measures.md#the-engine-as-a-third-analyst) defines the figures, and [docs/design/defensible-readings.md](docs/design/defensible-readings.md) records what they can and cannot say about whether a reading is defensible.
 
-- **The gap** is the experts' agreement with each other less the engine's mean agreement with one of them. At zero, the engine would differ from an expert no more often than another expert does.
-- **Either** is how often the top reading is one that an expert gives for the piece. It is the share of the music where the reading is known to be acceptable, since an expert wrote it.
+- **The gap** is how many points less often the engine agrees with one of the experts (on average over the two) than the two experts agree with each other. At zero, the engine would differ from an expert no more often than another expert does.
+- **Final reading matches either expert** is how often the final reading is one that an expert gives for the piece. It is the share of the music where the reading is known to be acceptable, since an expert wrote it.
 
-| set | frames | experts with each other | engine with the main expert | engine with the second | gap | either |
+| set | frames | experts agree with each other | engine agrees with the main expert | engine agrees with the second expert | gap | final reading matches either expert |
 |---|---:|---:|---:|---:|---:|---:|
 | `agreement` | 202679 | 91.3 | 80.8 | 80.3 | 10.7 | 84.7 |
 | `agreement-tune` | 173857 | 91.7 | 81.2 | 80.7 | 10.8 | 85.0 |
@@ -334,7 +334,7 @@ The figures above ask whether the engine gives the experts' reading. These ask w
 
 The same with labels compared exactly, as full is:
 
-| set | frames | experts with each other | engine with the main expert | engine with the second | gap | either |
+| set | frames | experts agree with each other | engine agrees with the main expert | engine agrees with the second expert | gap | final reading matches either expert |
 |---|---:|---:|---:|---:|---:|---:|
 | `agreement` | 202679 | 82.2 | 67.7 | 67.7 | 14.5 | 73.2 |
 | `agreement-tune` | 173857 | 82.7 | 68.0 | 68.2 | 14.6 | 73.5 |
@@ -346,9 +346,9 @@ The same with labels compared exactly, as full is:
 
 </details>
 
-The target for the frames where two experts agree, the rate at which another expert would give their common reading, assumes that each analyst matches one ideal analysis independently of the others, and that two analysts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates.
+The target for the frames where two experts agree, the rate at which a third expert would give the label they agree on, assumes that each analyst matches one ideal analysis independently of the others, and that two analysts agree only through it. With three readers, the engine being the third, that assumption makes a prediction that the data can contradict: the three pairwise rates fix each reader's rate of matching the ideal, and all three readers should then agree at the product of those rates, which is the square root of the product of the pairwise rates.
 
-| set | measure | all three agree | predicted |
+| set | measure | all three agree | predicted if independent |
 |---|---|---:|---:|
 | `agreement` | full | 62.2 | 61.4 |
 | `agreement` | full eq | 75.9 | 76.9 |
@@ -367,14 +367,14 @@ The target for the frames where two experts agree, the rate at which another exp
 
 A **departure** is a frame where one reading differs from an expert's label beyond what full eq allows. Each departure is sorted by its kind as the errors are under [Where the errors are](#where-the-errors-are): by the key first, then the root, whether the chord is applied, the quality and the inversion. The kinds are named for what the departing reading does. Each frame is compared with each of its two experts, so the rates are percentages of twice the frames.
 
-- **Engine** and **experts** give how often the top reading departs from an expert in that way, and how often one expert departs from the other.
+- **Engine's rate** and **experts' rate** give how often the final reading departs from an expert in that way, and how often one expert departs from the other.
 - **Ratio** is the first divided by the second. Near 1, the engine departs in that way about as often as experts do from each other.
-- **95%** is an interval for the ratio, from resampling the set's pieces 1000 times. Where it reaches down to 1 or below, the figures cannot show that the engine departs in that way more often than experts do, and [Keeping a change](docs/measures.md#keeping-a-change) then asks a change aimed at that kind to gain against the second expert as well as the main one. The kinds on `tune` decide that check, since changes are judged on `tune`.
-- **Shared** is the percentage of the engine's departures of that kind on which it matches the piece's other expert, so that an expert is known to read the music as the engine does.
+- **95% interval** is an interval for the ratio, from resampling the set's pieces 1000 times. Where it reaches down to 1 or below, the figures cannot show that the engine departs in that way more often than experts do, and [Keeping a change](docs/measures.md#keeping-a-change) then asks a change aimed at that kind to gain against the second expert as well as the main one. The kinds on `tune` decide that check, since changes are judged on `tune`.
+- **Shared with the other expert** is the percentage of the engine's departures of that kind on which it matches the piece's other expert, so that an expert is known to read the music as the engine does.
 
 On `agreement`:
 
-| kind | engine | experts | ratio | 95% | shared |
+| kind | engine's rate | experts' rate | ratio | 95% interval | shared with the other expert |
 |---|---:|---:|---:|---:|---:|
 | root: a third away | 3.88 | 1.32 | 2.9 | 2.5 to 3.6 | 15.5 |
 | root: a fifth away | 2.44 | 0.91 | 2.7 | 2.0 to 3.8 | 21.3 |
@@ -401,7 +401,7 @@ Counting each kind up to the rate at which the experts depart from each other in
 
 On `agreement-tune`:
 
-| kind | engine | experts | ratio | 95% | shared |
+| kind | engine's rate | experts' rate | ratio | 95% interval | shared with the other expert |
 |---|---:|---:|---:|---:|---:|
 | root: a third away | 3.85 | 1.23 | 3.1 | 2.7 to 3.9 | 14.6 |
 | root: a fifth away | 2.37 | 0.90 | 2.6 | 1.9 to 4.0 | 23.5 |
@@ -425,7 +425,7 @@ Counting each kind up to the rate at which the experts depart from each other in
 
 On `tune` (all of tune):
 
-| kind | engine | experts | ratio | 95% | shared |
+| kind | engine's rate | experts' rate | ratio | 95% interval | shared with the other expert |
 |---|---:|---:|---:|---:|---:|
 | root: a third away | 3.54 | 1.02 | 3.5 | 2.8 to 4.7 | 12.6 |
 | root: a fifth away | 3.41 | 0.92 | 3.7 | 2.8 to 4.9 | 16.5 |
@@ -449,7 +449,7 @@ Counting each kind up to the rate at which the experts depart from each other in
 
 On `tune-early_choral` (Early choral):
 
-| kind | engine | experts | ratio | 95% | shared |
+| kind | engine's rate | experts' rate | ratio | 95% interval | shared with the other expert |
 |---|---:|---:|---:|---|---:|
 | key: relative | 3.47 | 0.07 | 47.9 | 22.0 to ∞ | 2.8 |
 | root: a third away | 3.26 | 0.13 | 24.5 | 13.0 to 83.6 | 2.7 |
@@ -473,7 +473,7 @@ Counting each kind up to the rate at which the experts depart from each other in
 
 On `tune-mps` (MPS):
 
-| kind | engine | experts | ratio | 95% | shared |
+| kind | engine's rate | experts' rate | ratio | 95% interval | shared with the other expert |
 |---|---:|---:|---:|---:|---:|
 | root: a third away | 4.01 | 1.56 | 2.6 | 2.2 to 3.1 | 17.5 |
 | root: a fifth away | 2.88 | 1.13 | 2.6 | 1.8 to 4.0 | 24.1 |
@@ -497,7 +497,7 @@ Counting each kind up to the rate at which the experts depart from each other in
 
 On `tune-tavern` (TAVERN):
 
-| kind | engine | experts | ratio | 95% | shared |
+| kind | engine's rate | experts' rate | ratio | 95% interval | shared with the other expert |
 |---|---:|---:|---:|---|---:|
 | root: a fifth away | 4.70 | 0.94 | 5.0 | 3.7 to 7.2 | 12.1 |
 | root: a third away | 3.16 | 0.76 | 4.1 | 2.4 to 8.8 | 9.6 |
@@ -521,7 +521,7 @@ Counting each kind up to the rate at which the experts depart from each other in
 
 On `anet-test` (all of test):
 
-| kind | engine | experts | ratio | 95% | shared |
+| kind | engine's rate | experts' rate | ratio | 95% interval | shared with the other expert |
 |---|---:|---:|---:|---:|---:|
 | root: a third away | 3.90 | 1.15 | 3.4 | 2.2 to 8.0 | 13.6 |
 | root: a fifth away | 3.65 | 0.71 | 5.1 | 3.0 to 10.6 | 6.6 |
@@ -547,14 +547,14 @@ Counting each kind up to the rate at which the experts depart from each other in
 
 ## Where the errors are
 
-To show what to improve, `harmo diagnose` sorts every frame that the top reading gets wrong on `tune` and `agreement-tune` into exactly one kind of error:
-- **Where the experts agree, or there is only one,** a wrong key is classed by how the two keys relate, and as sustained or brief. With the key right, the error is in the root (a third, fifth or step away), the function (whether the chord is read as applied to another chord of the key, acting as its dominant or leading-tone chord as V/V does, or as a chord of the key itself), the quality (a seventh added or missing) or the inversion.
+To show what to improve, `harmo diagnose` sorts every frame that the final reading gets wrong on `tune` and `agreement-tune` into exactly one kind of error:
+- **Where the experts agree, or there is only one,** a wrong key is classed by how the engine's key relates to the expert's (its dominant, a fifth above; its subdominant, a fifth below; its relative or parallel key; or another), and as **sustained** when the two keys differ for at least two bars or **brief** otherwise. A key error is also classed as **expert tonicizes, engine modulates** where the expert writes an applied chord, such as V/V, and the engine reads the same music as a change into that chord's key, and the reverse. With the key right, the error is in the root (a third, fifth or step away), the function (whether the chord is read as applied to another chord of the key, acting as its dominant or leading-tone chord as V/V does, or as a chord of the key itself), the quality (a seventh added or missing) or the inversion.
 - **Unproducible** labels are ones the engine cannot produce at all, whatever it hears, either as written or as a label that full eq counts as the same wherever it stands, such as I in G for TAVERN's I/V in C. **Timing** means the label is right but its change falls up to a quarter note away from the expert's.
 - **Disagreement** frames are those where a piece's experts differ. They are set apart, since neither reading is wrong, and broken down at the end of this section.
 
 ### Frames lost, by group
 
-This table gives the percentage of each set's frames lost to each group of errors, so lower is better. With full, the share right, each row adds up to 100. Full eq, the share right when equivalent labels count, is given for comparison and is not part of that sum.
+This table gives the percentage of each set's frames lost to each group of errors, that is, frames on which the final reading is wrong in that way, so lower is better. **No reading** counts frames on which the engine gives no label at all. With full, the share right, each row adds up to 100. Full eq, the share right when equivalent labels count, is given for comparison and is not part of that sum.
 
 | set | frames | full | full eq | key | root | quality | inversion | function | unproducible | timing | disagreement | no reading |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -616,30 +616,30 @@ The share is of all the set's frames. **Full eq** is the percentage of the kind'
 
 ### Key errors by kind of key difference, on `tune`
 
-The key errors above are mostly not errors of hearing: in much of the music where the top reading has another key than the expert, it names the expert's chord, and the two differ only in how they write it. This split, for reports only, sorts every frame of the key group into one kind of key difference, taking the first that fits:
+The key errors above are mostly not errors of hearing: in much of the music where the final reading has another key than the expert, it names the expert's chord, and the two differ only in how they write it. This split, for reports only, sorts every frame of the key group into one kind of key difference, taking the first that fits:
 - **Pivot placement:** the same chord (root, quality and inversion), and the expert has the engine's key within 8 quarter notes, so that one side changes key a little earlier or later.
 - **Applied chord against a key:** the same chord, written by one side as an applied chord (V/V in C) where the other reads it in the key it tonicizes (V in G).
 - **Parallel mode:** the same tonic in the other mode.
-- **Key with no footing:** the top reading's key area (a run of its labels in one key) never labels a chord as that key's tonic in root position or first inversion.
+- **Key with no tonic chord:** the final reading's key area (a run of its labels in one key) never labels a chord as that key's tonic in root position or first inversion.
 - **Other,** with the same chord or a different one.
 
-A frame is **practice** when key eq counts its key as the expert's or when the two name the identical chord, and **error** when neither holds. The reach of 8 quarter notes only moves frames between kinds that are all practice, since a pivot needs the identical chord.
+A frame is **practice** (a difference in how the music is written rather than in how it is heard) when key eq counts its key as the expert's or when the two name the identical chord, and **error** when neither holds. The reach of 8 quarter notes only moves frames between kinds that are all practice, since a pivot needs the identical chord.
 
-| kind | frames | % of tune | key eq | same chord | error |
+| kind | frames | % of tune | practice: key eq | practice: same chord | error |
 |---|---:|---:|---:|---:|---:|
 | pivot placement | 56955 | 4.24 | 1.45 | 2.79 | 0.00 |
 | applied chord against a key | 22822 | 1.70 | 1.48 | 0.22 | 0.00 |
 | parallel mode | 19881 | 1.48 | 0.01 | 0.93 | 0.54 |
-| key with no footing | 7185 | 0.54 | 0.08 | 0.20 | 0.25 |
+| key with no tonic chord | 7185 | 0.54 | 0.08 | 0.20 | 0.25 |
 | other, same chord | 47660 | 3.55 | 0.28 | 3.27 | 0.00 |
 | other, chord differs | 52044 | 3.88 | 0.84 | 0.00 | 3.03 |
 | all | 206547 | 15.39 | 4.15 | 7.41 | 3.83 |
 
-The top reading has 254 key areas without a tonic on `tune`, holding 2.13% of its frames; the key is right in 45.9% of them, against 84.0% in the 5704 areas with one.
+The final reading has 254 key areas without a tonic chord on `tune`, holding 2.13% of its frames; the key is right in 45.9% of them, against 84.0% in the 5704 areas with one.
 
-By corpus, as a percentage of each set's frames: the key group, its practice and error parts, and the error part of the kinds that have any.
+By corpus, as a percentage of each set's frames: all key errors, their practice and error parts, and the error part of each kind that has any.
 
-| set | key | practice | error | parallel mode | key with no footing | other, chord differs |
+| set | key errors | practice | error | error: parallel mode | error: key with no tonic chord | error: other, chord differs |
 |---|---:|---:|---:|---:|---:|---:|
 | WiR | 18.5 | 14.5 | 4.0 | 0.56 | 0.21 | 3.25 |
 | ABC | 14.9 | 10.4 | 4.5 | 0.73 | 0.49 | 3.31 |
@@ -658,7 +658,7 @@ By corpus, as a percentage of each set's frames: the key group, its practice and
 
 ### Labels the engine cannot produce, on `tune`
 
-These expert labels lie outside what the rule set's proposers and vocabulary can produce, as written or as an equivalent that full eq counts as the same, so no weight can make the engine find them. They lose 1.3% of `tune`'s frames in all.
+These expert labels lie outside what the engine's rules can propose or name, as written or as an equivalent that full eq counts as the same, so no weight can make the engine find them. They lose 1.3% of `tune`'s frames in all.
 
 | reason | % of frames | frames | % of unproducible | most common labels |
 |---|---:|---:|---:|---|
@@ -671,9 +671,9 @@ These expert labels lie outside what the rule set's proposers and vocabulary can
 
 ### Where the experts of `agreement-tune` disagree, by class
 
-Frames where two experts differ are classed by what they differ on, such as one chord in different inversions, or a passage heard by one expert as a brief turn toward another key and by the other as a change of key. For each class, the table gives how often the top reading matches either expert, how often both experts' readings are offered (higher is better), and, for the readings that are not offered, where the engine lost them. **Frames** counts each pair of experts once. **Top matches either** is the percentage of the class's frames where the top reading matches either expert's whole reading.
+Frames where two experts differ are classed by what they differ on, such as one chord in different inversions, or a passage heard by one expert as a brief turn toward another key and by the other as a change of key. For each class, the table gives how often the final reading matches either expert, how often both experts' readings are offered (higher is better), and, for the readings that are not offered, where the engine lost them. **Frames** counts each pair of experts once. **Final reading matches either expert** is the percentage of the class's frames where the final reading matches either expert's whole reading.
 
-| class | layer | frames | top matches either | both offered | missing: cannot produce | missing: in the beam, not offered | its mean rank | its mean shortfall | missing: cut by beam width | missing: last holders pruned by the chord hypothesis limit | their mean time to pruning | missing: cut at proposal | missing: never held |
+| class | layer | frames | final reading matches either expert | both offered | missing: cannot produce | missing: in the beam, not offered | their mean rank | their mean shortfall | missing: pruned because the beam was full | missing: pruned by the limit on chord hypotheses | mean quarter notes until pruned | missing: dropped when proposed | missing: never in a hypothesis |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | same chord, different inversion | chord | 5857 | 65.9 | 24.7 | 48 | 589 | 6.0 | 2.4 | 1047 | 1366 | 1.2 | 73 | 1991 |
 | different key, same chord | key | 5856 | 68.4 | 69.6 | 0 | 515 | 4.7 | 2.5 | 996 | 277 | 1.2 | 78 | 0 |
@@ -695,27 +695,27 @@ Each class is judged on the **layer** where its analysts differ, as the engine o
 
 **Both offered** is the percentage of the class's frames where both analysts' readings of that layer are offered. The other columns explain the readings of that layer that are not offered. They count readings rather than frames, since a frame can miss both of its analysts' readings:
 - **Cannot produce:** the engine has no way to produce the reading. For a key or a chord, only the reasons that concern it alone count: a key outside the engine's keys or never proposed from the notes, a chord outside the chord templates or never proposed from the notes.
-- **In the beam, not offered:** a hypothesis in the beam holds it, but it is not offered. Beside it are its mean rank and mean shortfall. The rank is its place among the distinct readings of the layer that the beam holds (distinct keys, chords or whole readings), each ranked by the best score of a hypothesis holding it; 1 is the reading of the best hypothesis. The shortfall is how far the best score of a hypothesis holding it lies below the best hypothesis's.
-- **Not in the beam:** no hypothesis in the beam holds it. Either the hypotheses that held it were all pruned, or none ever held it. **Cut by beam width** means the last of them were pruned because the beam was full of better ones. **Last holders pruned by the chord hypothesis limit** means the last of them were pruned because the beam already held as many chord hypotheses as it may, each read by a better hypothesis, and they read another. This column says which limit pruned them, not how much the limit costs: the cost of the chord hypothesis limit is given under **Details**. The mean time to pruning is how many quarter notes after the frame's slice began the last of them was pruned; 0 means on arrival. **Cut at proposal** means no hypothesis ever held it, and at the frame's slice the limit on new readings per slice dropped a reading that holds it while keeping none that does. Since a new reading has no bass yet, this check ignores the inversion. **Never held** covers the rest.
+- **In the beam, not offered:** a hypothesis in the beam contains the reading, but it is not offered. Beside it are the mean rank and mean shortfall of these readings. The rank is a reading's place among the distinct readings of the layer that the beam contains (distinct keys, chords or whole readings), each ranked by the best score of a hypothesis containing it; 1 is the reading of the best hypothesis. The shortfall is how far the best score of a hypothesis containing it lies below the best hypothesis's.
+- **Not in the beam:** no hypothesis in the beam contains the reading. Either the hypotheses that contained it were all pruned (dropped from the beam), or none ever contained it. **Pruned because the beam was full** means the last of them were pruned because the beam was full of better-scoring ones. **Pruned by the limit on chord hypotheses** means the last of them were pruned because the beam already had as many chord hypotheses as it may, each read by a better-scoring hypothesis, and they read another. This column says which limit pruned them, not how much the limit costs: the cost of the limit on chord hypotheses is given under **Details**. **Mean quarter notes until pruned** is how many quarter notes after the frame's slice began the last of them was pruned; 0 means on arrival. **Dropped when proposed** means no hypothesis ever contained the reading, and at the frame's slice the limit on new readings per slice dropped a reading that contains it while keeping none that does. Since a new reading has no bass yet, this check ignores the inversion. **Never in a hypothesis** covers the rest.
 
 </details>
 
 ### Where the notes spell the expert's chord
 
-Each span of the main expert's label is classed by how well the notes sounding in it fit the expert's chord, each pitch class weighted by how long it sounds there. The span is **clear** when the expert's chord fits strictly better than every chord on another root, and **hard** otherwise; [docs/measures.md](docs/measures.md#the-surface-split) gives the fit. The split is for reports only and no rule uses it. **Share** is the percentage of the set's labelled frames in the class; root, chord and full are the top reading's accuracy within the class.
+Each span of the main expert's label is classed by how well the notes sounding in it fit the expert's chord, each pitch class weighted by how long it sounds there. The span is **clear** when the expert's chord fits strictly better than every chord on another root, and **hard** otherwise; [docs/measures.md](docs/measures.md#the-surface-split) gives the fit. The split is for reports only and no rule uses it. **Share** is the percentage of the set's labelled frames in the class; root, chord and full are the final reading's accuracy within the class.
 
-| set | frames | clear share | root | chord | full | hard share | root | chord | full |
+| set | frames | clear: share | clear: root | clear: chord | clear: full | hard: share | hard: root | hard: chord | hard: full |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | all of tune | 1342170 | 71.1 | 93.4 | 80.9 | 67.6 | 28.9 | 66.2 | 49.3 | 41.1 |
 | agreement-tune | 173883 | 70.8 | 92.9 | 81.9 | 74.6 | 29.2 | 72.2 | 57.8 | 52.2 |
 | all of test | 198886 | 68.5 | 92.2 | 77.8 | 65.4 | 31.5 | 64.6 | 46.9 | 38.9 |
 
 <details>
-<summary>The hard class by shape, with the analysts' agreement</summary>
+<summary>The hard class by shape, with the experts' agreement</summary>
 
-The hard class divided into its shapes, checked in this order: **thin**, fewer than three of the chord's tones sound; **foreign**, tones outside the chord take more than a quarter of the sounding time; **third**, the best-fitting chord on another root lies a third away; and **other**. **Silent** spans have no sounding note. On pieces with two analyses, **agree** gives how often the analysts agree on the root and on the chord, and **top matches** how often the top reading has the root or chord where they agree on it.
+The hard class divided into its shapes, checked in this order: **thin**, fewer than three of the chord's tones sound; **foreign**, tones outside the chord take more than a quarter of the sounding time; **third**, the best-fitting chord on another root lies a third away; and **other**. **Silent** spans have no sounding note. On pieces with two analyses, **experts agree** gives how often the two experts agree on the root and on the chord, and **final reading matches** how often the final reading has the root or chord where they agree on it.
 
-| set | class | share | root | chord | full | agree: root | chord | top matches: root | chord |
+| set | class | share | root | chord | full | experts agree: root | experts agree: chord | final reading matches: root | final reading matches: chord |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | all of tune | clear | 71.1 | 93.4 | 80.9 | 67.6 | 97.6 | 91.4 | 94.0 | 85.2 |
 | all of tune | hard | 28.9 | 66.2 | 49.3 | 41.1 | 90.3 | 81.6 | 73.7 | 61.6 |
@@ -747,7 +747,7 @@ The engine is meant to model a listener who hears a piece once, from beginning t
 
 ### How soon readings are offered
 
-These tables give how soon after each expert label begins the engine first offers its reading, in full, as a key and as a chord. Sooner is better: a short median delay and high shares within a beat and a bar, with few labels not offered at all.
+These tables give how soon after each expert label begins the engine first offers the expert's reading: the whole label, its key, and its chord. Sooner is better: a short median delay and high shares within a beat and a bar, with few labels not offered at all.
 
 <details>
 <summary>How the delay is measured</summary>
@@ -760,7 +760,7 @@ The beam after each slice is read for the label's first slice and for the latest
 
 </details>
 
-**full, on the joint list**
+**Full, on the joint list**
 
 | set | labels | median delay | within a beat | within a bar | within two bars | not offered |
 |---|---:|---:|---:|---:|---:|---:|
@@ -789,48 +789,48 @@ The beam after each slice is read for the label's first slice and for the latest
 
 ### How often the key and the chord change
 
-This table gives how often the key and the chord change, per bar, in the main expert's labels, in the readings held at the moment and in the top reading. The engine's rates are best when close to the expert's. A rate in the readings held at the moment well above the expert's means that the engine changes its mind as it listens.
+This table gives how often the key and the chord change, per bar, in the main expert's labels, in the engine's readings at the time and in its final reading. The engine's rates are best when close to the expert's. A rate at the time well above the expert's means that the engine changes its mind as it listens.
 
 <details>
 <summary>How these changes are counted</summary>
 
-The chord is the root, quality and inversion, whatever the key. The readings held at the moment take the key of the best hypothesis and the chord of the best chord hypothesis. Only frames that the main analyst labels count, and a change is counted between two consecutive such frames that both have a reading and differ. A bar is a measure of the score. **Key: settled** counts the changes of the key held at the moment only between the frames where that key is settled, as defined in the next subsection, and passes over the frames where it is open: a key held that moves from C through frames open between C and G to a settled G changes once, and one that returns to a settled C does not change.
+The chord is the root, quality and inversion, whatever the key. The readings at the time take the key of the best hypothesis and the chord of the best chord hypothesis. Only frames that the main expert labels count, and a change is counted between two consecutive such frames that both have a reading and differ. A bar is a measure of the score. **Key: at the time, settled only** counts the changes of the key at the time only between the frames where that key is settled, as defined in the next subsection, and passes over the frames where it is open: a key at the time that moves from C through frames open between C and G to a settled G changes once, and one that returns to a settled C does not change.
 
 </details>
 
-| set | bars | key: analyst | key: now | key: top | key: settled | chord: analyst | chord: now | chord: top |
+| set | bars | key: expert | key: at the time | key: final reading | key: at the time, settled only | chord: expert | chord: at the time | chord: final reading |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | all of test | 7676 | 0.07 | 0.18 | 0.07 | 0.08 | 1.44 | 1.65 | 1.44 |
 | all of tune | 54028 | 0.10 | 0.21 | 0.09 | 0.09 | 1.79 | 1.80 | 1.63 |
 | agreement | 8377 | 0.09 | 0.19 | 0.08 | 0.08 | 2.14 | 2.02 | 1.82 |
 | agreement-tune | 7298 | 0.10 | 0.19 | 0.08 | 0.08 | 2.20 | 2.03 | 1.85 |
 
-This table divides the changes of the key held at the moment, per bar, by how they arise: whether the engine's best hypothesis moves to a new key itself as the music goes on, or another hypothesis takes the lead, which revises what the engine heard. Changes that are soon undone are counted separately; fewer of them are better.
+This table divides the changes of the key at the time, per bar, by how they arise: whether the engine's best hypothesis moves to a new key itself as the music goes on, or another hypothesis becomes the best, which revises what the engine heard. Changes that are soon undone are counted separately; fewer of them are better.
 
 <details>
 <summary>How these changes are counted</summary>
 
-In a change **within one hypothesis**, the best hypothesis behind the later moment reads the moment before in the old key, so it changes key there itself. In a **change of best hypothesis**, it already reads the moment before in the new key: a different hypothesis has taken the lead, and the key held changes because the engine has revised what it heard. A change is **undone** when the key held returns to the key it left within four quarter notes, with no frame between them left without a key; the change away, any changes before the return and the return itself all count.
+In a change **within one hypothesis**, the best hypothesis behind the later moment reads the moment before in the old key, so it changes key there itself. In a **change of best hypothesis**, it already reads the moment before in the new key: a different hypothesis has become the best, and the key at the time changes because the engine has revised what it heard. A change is **undone** when the key at the time returns to the key it left within four quarter notes, with no frame between them left without a key; the change away, any changes before the return and the return itself all count.
 
 </details>
 
-| set | key: now | within one hypothesis | change of best hypothesis | undone |
+| set | key changes at the time | within one hypothesis | change of best hypothesis | undone |
 |---|---:|---:|---:|---:|
 | all of test | 0.18 | 0.03 | 0.15 | 0.09 |
 | all of tune | 0.21 | 0.05 | 0.16 | 0.10 |
 | agreement | 0.19 | 0.05 | 0.14 | 0.10 |
 | agreement-tune | 0.19 | 0.05 | 0.14 | 0.10 |
 
-### How often the key held at the moment is open to a rival key
+### How often the key at the time is open to a rival key
 
-At some moments the engine is nearly as sure of a rival key as of the key it holds, and the key is then called **open**; otherwise it is **settled**. This table gives the share of frames whose key is open at several margins, which set how close the rival key must score, and how often the key held is the main expert's when it is open and when it is settled. The key held should be right more often when settled than when open.
+At some moments the engine is nearly as sure of a rival key as of its key at the time, and the key is then called **open**; otherwise it is **settled**. This table gives the share of frames whose key is open at several margins, which set how close the rival key must score, and how often the key at the time is the main expert's when it is open and when it is settled. The key should be right more often when settled than when open.
 
 <details>
 <summary>How open and settled are defined</summary>
 
-The beam two quarter notes after a moment usually holds hypotheses in more than one key. The key held at the moment is the key in which its best hypothesis reads the moment, and the **rival key** is the key of the best hypothesis that reads it in another key. The key is **open** at the moment when the rival key's hypothesis scores within the interpretive margin of the best, the same margin at which `analyze` marks a span with `?` (given under **About this run**), and **settled** otherwise, including when no hypothesis in the beam reads the moment in another key. This follows Temperley's measure of tonal clarity, the ratio between the probabilities of the two most probable keys: a passage is clear in key when its most probable key is much more probable than the next (Temperley 2007, pp. 116–118). The search's scores are log scores, so the ratio becomes the gap between the two scores. Only frames that the main analyst labels and that have a key held at the moment count.
+The beam two quarter notes after a moment usually contains hypotheses in more than one key. The key at the time is the key in which its best hypothesis reads the moment, and the **rival key** is the key of the best hypothesis that reads it in another key. The key is **open** at a moment when the rival key's hypothesis scores within the interpretive margin of the best, the same margin at which `analyze` marks a span with `?` (given under **About this run**), and **settled** otherwise, including when no hypothesis in the beam reads the moment in another key. This follows Temperley's measure of tonal clarity, the ratio between the probabilities of the two most probable keys: a passage is clear in key when its most probable key is much more probable than the next (Temperley 2007, pp. 116–118). The search's scores are log scores, so the ratio becomes the gap between the two scores. Only frames that the main expert labels and that have a key at the time count.
 - **Open at margin 0.5, 1 and 2** is the share of those frames whose key is open when the margin takes each of these values, to show how the share grows with the margin.
-- **Right when open** and **right when settled** are the shares of the open frames and of the settled frames, at the interpretive margin, whose key held is the main analyst's key.
+- **Right when open** and **right when settled** are the shares of the open frames and of the settled frames, at the interpretive margin, whose key at the time is the main expert's key.
 
 </details>
 
@@ -850,27 +850,27 @@ On the pieces with two analyses, the frames that both analysts label are sorted 
 
 </details>
 
-| set | keys differ: frames | open | tonicization vs modulation: frames | open | different key, same chord: frames | open | keys agree: frames | open |
+| set | keys differ: frames | keys differ: open | tonicization vs modulation: frames | tonicization vs modulation: open | different key, same chord: frames | different key, same chord: open | keys agree: frames | keys agree: open |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | all of test | 1772 | 56.1 | 568 | 64.8 | 918 | 56.2 | 46242 | 18.1 |
 | all of tune | 10520 | 60.7 | 2736 | 74.2 | 6048 | 56.8 | 302898 | 17.9 |
 | agreement | 12064 | 60.3 | 3296 | 72.5 | 6774 | 57.1 | 190615 | 20.5 |
 | agreement-tune | 10292 | 61.0 | 2728 | 74.1 | 5856 | 57.3 | 163565 | 20.8 |
 
-### How far the score gap predicts the analyst's reading
+### How well the score gap predicts the expert's reading
 
-Besides its best reading, the engine holds other readings that score lower. These tables give, for each band of score below the best, how many readings fall in it at a frame and how often they turn out to be an expert's reading. The share that match should fall as the gap grows; it shows how far below the best a reading is still worth offering, and the offer margins were chosen from it.
+Besides its best reading, the engine keeps other readings that score lower. These tables give, for each band of score below the best, how many readings fall in it at a frame and how often they turn out to be an expert's reading. The share that match should fall as the gap grows; it shows how far below the best a reading is still worth offering, and the offer margins were chosen from it.
 
 <details>
 <summary>How the bands are measured</summary>
 
-For every frame that the main analyst labels, these tables take the distinct readings of its slice held in the beam two quarter notes later, out to a score gap of 8 below the best, with no limit on their number. A whole reading's **gap** is the best score of the beam minus the best score of a hypothesis holding it; a key's or a chord's is its shortfall, as in the figures offered by layer. Each row is a band of gap: 0 alone, then each band from just above the previous one up to and including its own upper end. **Per frame** is the mean number of readings in the band at a frame, and **match** the share of them that are an analyst's reading (the whole Roman numeral, the key, or the chord's root, quality and inversion): on a piece with two analyses, either analyst's. **Offered** marks the bands within the current offer margin; the joint list also offers at most four whole readings, so it may leave out readings of those bands, which the by-layer lists offer up to four of each.
+For every frame that the main expert labels, these tables take the distinct readings of its slice in the beam two quarter notes later, out to a score gap of 8 below the best, with no limit on their number. A whole reading's **gap** is the best score of the beam minus the best score of a hypothesis containing it; a key's or a chord's is its shortfall, as in the figures offered by layer. Each row is a band of gap: 0 alone, then each band from just above the previous one up to and including its own upper end. **Per frame** is the mean number of readings in the band at a frame, and **match** the share of them that are an expert's reading (the whole Roman numeral, the key, or the chord's root, quality and inversion): on a piece with two analyses, either expert's. **Offered** marks the bands within the current offer margin; the joint list also offers at most four whole readings, so it may leave out readings of those bands, which the by-layer lists offer up to four of each.
 
 </details>
 
 **all of tune**
 
-| gap | offered | whole readings: per frame | match | keys: per frame | match | chords: per frame | match |
+| score gap | offered | whole readings: per frame | whole readings: match | keys: per frame | keys: match | chords: per frame | chords: match |
 |---|---|---:|---:|---:|---:|---:|---:|
 | 0 | yes | 1.07 | 53.7 | 1.00 | 80.0 | 1.07 | 66.5 |
 | 0–0.25 | yes | 0.27 | 20.2 | 0.08 | 35.4 | 0.19 | 23.9 |
@@ -889,7 +889,7 @@ For every frame that the main analyst labels, these tables take the distinct rea
 
 **`agreement-tune`**
 
-| gap | offered | whole readings: per frame | match | keys: per frame | match | chords: per frame | match |
+| score gap | offered | whole readings: per frame | whole readings: match | keys: per frame | keys: match | chords: per frame | chords: match |
 |---|---|---:|---:|---:|---:|---:|---:|
 | 0 | yes | 1.05 | 65.8 | 1.00 | 89.4 | 1.05 | 73.4 |
 | 0–0.25 | yes | 0.23 | 27.9 | 0.07 | 45.2 | 0.17 | 29.9 |
@@ -908,12 +908,12 @@ For every frame that the main analyst labels, these tables take the distinct rea
 
 ### How far back the search can still revise
 
-This table gives how far before the end of each piece the engine still holds competing accounts of what it heard, in quarter notes. Over that stretch, the end of the piece decides between them, so it shows how far back music heard later can still revise the engine's reading. The figures are quantiles over the pieces of each set.
+This table gives how far before the end of each piece the engine still keeps competing accounts of what it heard, in quarter notes. Over that stretch, the end of the piece decides between them, so it shows how far back music heard later can still revise the engine's reading. The figures are quantiles over the pieces of each set.
 
 <details>
 <summary>How the revision window is measured</summary>
 
-Each hypothesis extends one hypothesis of the slice before. Following every hypothesis left at the end of the piece back slice by slice until they meet in one hypothesis gives their latest common ancestor. Every slice after it is still held by two or more of those hypotheses, which may read it differently: for that stretch the engine has not settled on one account of what it heard. The **revision window** is the time from the start of the first such slice to the end of the piece, in quarter notes. It is 0 when one hypothesis is left at the end, and the length of the piece when the hypotheses have no common ancestor. The quantiles are taken over the pieces of each set.
+Each hypothesis extends one hypothesis of the slice before. Following every hypothesis left at the end of the piece back slice by slice until they meet in one hypothesis gives their latest common ancestor. Every slice after it is still part of two or more of those hypotheses, which may read it differently: for that stretch the engine has not settled on one account of what it heard. The **revision window** is the time from the start of the first such slice to the end of the piece, in quarter notes. It is 0 when one hypothesis is left at the end, and the length of the piece when the hypotheses have no common ancestor. The quantiles are taken over the pieces of each set.
 
 </details>
 
@@ -926,7 +926,7 @@ Each hypothesis extends one hypothesis of the slice before. Following every hypo
 
 ### Spans marked as open to interpretation
 
-`harmo analyze` marks a span of the top reading with `?` when the joint list of readings for its first slice, taken within the interpretive margin rather than the offer margin, includes one other than its own. This table gives the share of the top reading's spans that would be marked at several interpretive margins, with the offer count unchanged, to show how the share grows with the margin. The current interpretive margin is given under **About this run**.
+`harmo analyze` marks a span of the final reading with `?` when the joint list of readings for its first slice, taken within the interpretive margin rather than the offer margin, includes one other than its own. This table gives the share of the final reading's spans that would be marked at several interpretive margins, with the offer count unchanged, to show how the share grows with the margin. The current interpretive margin is given under **About this run**.
 
 | set | spans | margin 0.5 | margin 1 | margin 2 | margin 4 |
 |---|---:|---:|---:|---:|---:|
@@ -937,14 +937,14 @@ Each hypothesis extends one hypothesis of the slice before. Following every hypo
 
 ## Cadences
 
-A cadence is the chord progression that closes a phrase, such as a dominant chord resolving to the tonic. The engine does not yet use cadences, but a **cadence detector** names the cadences that the engine's readings imply, and this section measures how well they match the cadences and phrase endings that experts label. The detector changes no reading or figure elsewhere in this document. [Cadence detection](docs/measures.md#cadence-detection) in docs/measures.md gives the details.
+A cadence is the chord progression that closes a phrase, such as a dominant chord resolving to the tonic. The engine does not yet use cadences, but a **cadence detector** names the cadences that the engine's readings imply, and this section measures how well they match the cadences and phrase endings that experts label. The detector changes no reading or figure elsewhere in this document. Tables name the types of cadence by their usual abbreviations: **PAC**, a perfect authentic cadence; **IAC**, an imperfect authentic cadence; **HC**, a half cadence; **DC**, a deceptive cadence; **EC**, an evaded cadence; and **PC**, a plagal cadence. Unless a table says otherwise, its figures are for the cadences of the readings at the time. [Cadence detection](docs/measures.md#cadence-detection) in docs/measures.md gives the details.
 
 <details>
 <summary>How the detector works and where the labels come from</summary>
 
 The detector reads the key layer's readings after the search and names the cadences they imply, by the `cadence.*` rules that `harmo rules` lists with their sources. A root-position dominant that resolves to a root-position tonic makes an authentic cadence, perfect when the tonic degree is the highest note and imperfect otherwise, unless the dominant came straight from a root-position tonic, which it then only prolongs, or from a chord of another key. The tonic may arrive in the bass under suspensions, and the melody may reach the tonic triad through an appoggiatura or suspension; the note it resolves to then decides. A dominant that moves to the submediant instead makes a deceptive cadence. A root-position dominant triad makes a half cadence where it first sounds if, in what has been heard, it neither gains a seventh nor resolves to a tonic that could itself close a cadence; a tonic on a weaker beat than the dominant begins the next phrase instead, unless the dominant only decorates a tonic just before it. The final chord must fall on a strong beat or on a stronger beat than the chord before it (for an authentic or deceptive cadence, a beat as strong as the dominant's will do). No cadence is heard in the first two bars of a piece or within two bars of the last one, except that a perfect authentic cadence replaces an imperfect or deceptive one heard within those bars, and an authentic cadence a deceptive one. The detector names no evaded or plagal cadences.
 
-It reads the readings held at each moment, as **key now** does: at each slice, the best hypothesis of the beam two quarter notes later. Each detected cadence has the moment its final chord arrives, a type and the key it confirms.
+It reads the readings at the time, as **key at the time** does: at each slice, the best hypothesis of the beam two quarter notes later. Where a table says so, it reads the final reading instead. Each detected cadence has the moment its final chord arrives, a type and the key it confirms.
 
 The labels come from three kinds of source:
 - **DCML's cadence labels**, which follow Caplin's definitions: in the main analyses of Mozart's piano sonatas (MPS), and in DCML's analyses of 15 of the BPS first movements, which are not the analyses the rest of this document scores.
@@ -955,37 +955,37 @@ The labels come from three kinds of source:
 
 ### Precision, recall and F1, with intervals
 
-These are the figures to judge the cadences and phrase endings by. A detected cadence or phrase ending matches a label when it arrives within 1 quarter note of the labeled one; detections and labels are paired one to one, the closest first. **Precision** is the share of the engine's cadences (or endings) that match a label, **recall** the share of labels that the engine finds, and **F1** their harmonic mean, which is high only when both are. A cadence of a type matches only a label of that type; **any type** matches cadences whatever their types, and on the chorales and TAVERN, whose labels are phrase endings, it gives how many detected cadences fall at a phrase ending. The **top reading** is the one `harmo analyze` gives, traced back from the end of the piece; **held at the moment** is what the listener holds two quarter notes after each moment. Each figure has a 95% interval from resampling the corpus's pieces 1000 times, so that a corpus of few pieces shows how little it can tell.
+These are the figures to judge the cadences and phrase endings by. A detected cadence or phrase ending matches a label when it arrives within 1 quarter note of the labeled one; detections and labels are paired one to one, the closest first. **Precision** is the share of the engine's cadences (or endings) that match a label, **recall** the share of labels that the engine finds, and **F1** their harmonic mean, which is high only when both are. A cadence of a type matches only a label of that type; **any type** matches cadences whatever their types, and on the chorales and TAVERN, whose labels are phrase endings, it gives how many detected cadences fall at a phrase ending. Columns marked **final reading** score the cadences of the final reading, the one `harmo analyze` gives; **at the time** scores those of the readings at the time. Each figure has a 95% interval from resampling the corpus's pieces 1000 times, so that a corpus of few pieces shows how little it can tell.
 
 On `tune`, the pieces the engine is developed on:
 
-| corpus | labels and figure | labels | top: precision | top: recall | top: F1 | held at the moment: F1 |
+| corpus | labels and what is compared | labels | final reading: precision | final reading: recall | final reading: F1 | at the time: F1 |
 |---|---|---:|---:|---:|---:|---:|
-| MPS (45 pieces) | PAC cadences | 453 | 74.2 [67.6, 80.9] | 68.4 [63.0, 73.9] | 71.2 [66.2, 76.2] | 71.9 [66.4, 77.3] |
+| MPS (45 pieces) | PAC cadences | 464 | 75.6 [69.6, 82.0] | 68.1 [62.8, 73.7] | 71.7 [67.2, 76.4] | 72.6 [67.7, 77.9] |
 | MPS (45 pieces) | IAC cadences | 62 | 15.4 [9.1, 21.1] | 58.1 [41.5, 75.0] | 24.3 [15.0, 32.2] | 21.9 [12.8, 29.2] |
-| MPS (45 pieces) | HC cadences | 346 | 51.4 [43.0, 59.4] | 41.9 [31.4, 50.6] | 46.2 [36.9, 52.9] | 44.9 [34.8, 52.4] |
+| MPS (45 pieces) | HC cadences | 346 | 51.8 [43.7, 60.0] | 42.2 [31.9, 50.9] | 46.5 [37.5, 53.1] | 45.3 [34.8, 52.7] |
 | MPS (45 pieces) | DC cadences | 34 | 24.1 [5.3, 47.2] | 20.6 [4.3, 40.6] | 22.2 [4.8, 41.3] | 19.6 [0.0, 39.4] |
 | MPS (45 pieces) | EC cadences | 66 |  | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
-| MPS (45 pieces) | cadences of any type | 961 | 59.9 [56.7, 63.5] | 60.0 [55.6, 64.0] | 60.0 [56.8, 63.0] | 59.1 [55.3, 62.5] |
-| MPS (45 pieces) | phrase endings | 911 | 48.9 [45.9, 52.1] | 60.7 [57.1, 64.6] | 54.2 [51.4, 56.8] | 52.1 [49.4, 54.8] |
-| BPS (11 pieces) | PAC cadences | 109 | 73.2 [58.8, 87.1] | 55.0 [44.9, 62.7] | 62.8 [52.4, 70.8] | 61.2 [50.3, 70.5] |
+| MPS (45 pieces) | cadences of any type | 972 | 60.7 [57.4, 64.4] | 60.2 [56.0, 64.3] | 60.5 [57.4, 63.2] | 59.7 [56.2, 62.9] |
+| MPS (45 pieces) | phrase endings | 921 | 48.9 [45.9, 52.1] | 60.0 [56.4, 64.0] | 53.9 [51.1, 56.6] | 52.0 [49.4, 54.7] |
+| BPS (11 pieces) | PAC cadences | 110 | 73.2 [58.8, 87.1] | 54.5 [45.1, 61.4] | 62.5 [52.4, 70.0] | 60.9 [50.3, 69.9] |
 | BPS (11 pieces) | IAC cadences | 65 | 36.2 [17.9, 46.8] | 32.3 [11.9, 48.5] | 34.1 [15.1, 45.8] | 35.0 [14.1, 50.0] |
 | BPS (11 pieces) | HC cadences | 69 | 34.5 [18.7, 51.2] | 43.5 [25.0, 60.8] | 38.5 [21.5, 53.8] | 30.3 [15.7, 44.4] |
 | BPS (11 pieces) | DC cadences | 3 | 33.3 [0.0, 100.0] | 33.3 [0.0, 50.0] | 33.3 [0.0, 66.7] | 28.6 [0.0, 60.0] |
 | BPS (11 pieces) | EC cadences | 9 |  | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
-| BPS (11 pieces) | cadences of any type | 255 | 54.3 [41.4, 65.9] | 49.0 [38.6, 56.7] | 51.5 [40.0, 59.1] | 47.9 [36.5, 56.3] |
-| BPS (11 pieces) | phrase endings | 272 | 41.7 [33.9, 49.3] | 50.0 [43.2, 55.0] | 45.5 [38.9, 50.7] | 45.5 [35.5, 52.5] |
-| Bach chorales (368 pieces) | cadences of any type | 1947 | 69.2 [66.6, 71.8] | 47.1 [44.8, 49.7] | 56.0 [53.8, 58.4] | 56.3 [53.9, 58.8] |
-| Bach chorales (368 pieces) | phrase endings | 1947 | 82.0 [80.3, 83.8] | 96.3 [95.3, 97.2] | 88.6 [87.4, 89.8] | 85.4 [84.1, 86.6] |
-| Bach chorales (368 pieces) | phrase endings, fermatas not weighed | 1947 | 70.2 [67.9, 72.8] | 53.0 [50.9, 55.3] | 60.4 [58.4, 62.4] | 60.4 [58.4, 62.7] |
+| BPS (11 pieces) | cadences of any type | 256 | 54.3 [41.4, 65.9] | 48.8 [38.8, 56.1] | 51.4 [40.1, 58.9] | 47.8 [36.4, 56.2] |
+| BPS (11 pieces) | phrase endings | 274 | 41.7 [33.9, 49.3] | 49.6 [43.1, 54.3] | 45.3 [38.8, 50.6] | 45.3 [35.4, 52.4] |
+| Bach chorales (368 pieces) | cadences of any type | 2164 | 76.2 [73.9, 78.7] | 46.7 [44.4, 49.2] | 57.9 [55.6, 60.3] | 57.9 [55.7, 60.3] |
+| Bach chorales (368 pieces) | phrase endings | 2164 | 91.3 [90.0, 92.7] | 96.4 [95.5, 97.3] | 93.8 [92.8, 94.7] | 90.5 [89.7, 91.5] |
+| Bach chorales (368 pieces) | phrase endings, reader without fermatas | 2164 | 79.4 [77.4, 81.6] | 53.9 [51.9, 56.0] | 64.2 [62.4, 66.2] | 64.4 [62.6, 66.5] |
 | TAVERN (23 pieces) | cadences of any type | 937 | 44.8 [37.7, 52.4] | 48.7 [41.6, 56.1] | 46.7 [40.1, 53.3] | 46.2 [39.5, 52.8] |
 | TAVERN (23 pieces) | phrase endings | 937 | 42.9 [35.7, 50.0] | 55.2 [47.4, 63.1] | 48.3 [41.2, 55.5] | 45.5 [39.0, 52.2] |
-| TAVERN (23 pieces) | phrase endings against analyst B | 897 | 41.7 [34.7, 49.1] | 54.1 [46.2, 62.1] | 47.1 [40.2, 54.3] | 44.8 [38.4, 51.4] |
-| TAVERN (23 pieces) | analyst B against analyst A | 898 | 99.7 [99.2, 100.0] | 99.6 [98.7, 100.0] | 99.6 [98.9, 100.0] |  |
+| TAVERN (23 pieces) | phrase endings against the second analyst | 897 | 41.7 [34.7, 49.1] | 54.1 [46.2, 62.1] | 47.1 [40.2, 54.3] | 44.8 [38.4, 51.4] |
+| TAVERN (23 pieces) | second analyst against the first | 898 | 99.7 [99.2, 100.0] | 99.6 [98.7, 100.0] | 99.6 [98.9, 100.0] |  |
 
-On `test`, the pieces held out:
+On `test`, the pieces on which AugmentedNet is compared, which the engine is not developed on:
 
-| corpus | labels and figure | labels | top: precision | top: recall | top: F1 | held at the moment: F1 |
+| corpus | labels and what is compared | labels | final reading: precision | final reading: recall | final reading: F1 | at the time: F1 |
 |---|---|---:|---:|---:|---:|---:|
 | MPS (8 pieces) | PAC cadences | 55 | 79.6 [61.1, 92.1] | 78.2 [64.4, 87.5] | 78.9 [63.6, 89.1] | 78.3 [64.9, 87.4] |
 | MPS (8 pieces) | IAC cadences | 5 | 4.3 [0.0, 8.3] | 20.0 [0.0, 33.3] | 7.1 [0.0, 13.0] | 20.0 [0.0, 33.3] |
@@ -1000,15 +1000,15 @@ On `test`, the pieces held out:
 | BPS (4 pieces) | EC cadences | 4 |  | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
 | BPS (4 pieces) | cadences of any type | 119 | 47.2 [38.5, 64.4] | 42.0 [34.5, 55.4] | 44.4 [38.5, 59.3] | 39.8 [34.1, 43.6] |
 | BPS (4 pieces) | phrase endings | 114 | 40.8 [34.2, 51.0] | 46.5 [38.6, 62.5] | 43.4 [39.3, 54.2] | 44.5 [37.2, 50.5] |
-| Bach chorales (3 pieces) | cadences of any type | 8 | 40.0 [33.3, 50.0] | 50.0 [25.0, 100.0] | 44.4 [33.3, 50.0] | 35.3 [0.0, 57.1] |
-| Bach chorales (3 pieces) | phrase endings | 8 | 43.8 [16.7, 80.0] | 87.5 [66.7, 100.0] | 58.3 [28.6, 88.9] | 57.1 [22.2, 80.0] |
-| Bach chorales (3 pieces) | phrase endings, fermatas not weighed | 8 | 36.4 [33.3, 40.0] | 50.0 [25.0, 100.0] | 42.1 [28.6, 50.0] | 31.6 [0.0, 50.0] |
+| Bach chorales (3 pieces) | cadences of any type | 12 | 60.0 [50.0, 66.7] | 50.0 [20.0, 75.0] | 54.5 [28.6, 66.7] | 47.6 [33.3, 57.1] |
+| Bach chorales (3 pieces) | phrase endings | 12 | 68.8 [50.0, 100.0] | 91.7 [75.0, 100.0] | 78.6 [66.7, 100.0] | 75.0 [54.5, 90.9] |
+| Bach chorales (3 pieces) | phrase endings, reader without fermatas | 12 | 63.6 [60.0, 66.7] | 58.3 [40.0, 75.0] | 60.9 [50.0, 66.7] | 52.2 [28.6, 66.7] |
 | TAVERN (4 pieces) | cadences of any type | 130 | 40.6 [32.2, 55.4] | 60.0 [50.8, 72.2] | 48.4 [40.6, 62.6] | 49.1 [39.0, 66.1] |
 | TAVERN (4 pieces) | phrase endings | 130 | 39.8 [33.5, 52.4] | 58.5 [39.7, 72.2] | 47.4 [40.4, 58.5] | 49.0 [41.4, 61.9] |
-| TAVERN (4 pieces) | phrase endings against analyst B | 130 | 39.8 [33.5, 52.4] | 58.5 [39.7, 72.2] | 47.4 [40.4, 58.5] | 49.0 [41.4, 61.9] |
-| TAVERN (4 pieces) | analyst B against analyst A | 130 | 100.0 [100.0, 100.0] | 100.0 [100.0, 100.0] | 100.0 [100.0, 100.0] |  |
+| TAVERN (4 pieces) | phrase endings against the second analyst | 130 | 39.8 [33.5, 52.4] | 58.5 [39.7, 72.2] | 47.4 [40.4, 58.5] | 49.0 [41.4, 61.9] |
+| TAVERN (4 pieces) | second analyst against the first | 130 | 100.0 [100.0, 100.0] | 100.0 [100.0, 100.0] | 100.0 [100.0, 100.0] |  |
 
-**Where two analysts mark phrase endings.** No corpus here has two independent analyses of cadences or phrases: DCML's cadence labels come from one annotator per piece, the chorales' labels are their fermatas, and When in Rome's second analyses of the Mozart sonatas and the chorales mark neither. TAVERN's two encoders both mark phrase endings, and the rows against analyst B and of analyst B against analyst A give them; but their marks coincide almost everywhere, as if both took one segmentation, so they show how the engine fares against a second copy of the labels rather than how often experts agree. There is therefore no measured target for these figures.
+**Where two analysts mark phrase endings.** No corpus here has two independent analyses of cadences or phrases: DCML's cadence labels come from one annotator per piece, the chorales' labels are their fermatas, and When in Rome's second analyses of the Mozart sonatas and the chorales mark neither. TAVERN's two analysts both mark phrase endings, and the rows against the second analyst and of the second analyst against the first give them; but their marks coincide almost everywhere, as if both took one segmentation, so they show how the engine fares against a second copy of the labels rather than how often experts agree. There is therefore no measured target for these figures.
 
 ### Precision and recall by type
 
@@ -1016,13 +1016,13 @@ A detected cadence matches a label when its final chord arrives within 1 quarter
 
 | type | labels | detected | matched | precision | recall |
 |---|---:|---:|---:|---:|---:|
-| PAC | 667 | 577 | 433 | 75.0 | 64.9 |
+| PAC | 679 | 577 | 440 | 76.3 | 64.8 |
 | IAC | 151 | 341 | 64 | 18.8 | 42.4 |
-| HC | 505 | 458 | 197 | 43.0 | 39.0 |
+| HC | 505 | 458 | 198 | 43.2 | 39.2 |
 | DC | 41 | 34 | 9 | 26.5 | 22.0 |
 | EC | 90 | 0 | 0 |  | 0.0 |
 | PC | 1 | 0 | 0 |  | 0.0 |
-| any type | 1455 | 1410 | 803 | 57.0 | 55.2 |
+| any type | 1467 | 1410 | 812 | 57.6 | 55.4 |
 
 ### Which type is detected for each labeled type
 
@@ -1030,44 +1030,44 @@ This table shows which type the detector names for each type of labeled cadence.
 
 | labeled | PAC | IAC | HC | DC | none |
 |---|---:|---:|---:|---:|---:|
-| PAC | 433 | 20 | 5 | 0 | 209 |
+| PAC | 440 | 20 | 5 | 0 | 214 |
 | IAC | 2 | 64 | 0 | 0 | 85 |
-| HC | 8 | 29 | 197 | 2 | 269 |
+| HC | 8 | 30 | 198 | 2 | 267 |
 | DC | 0 | 1 | 0 | 9 | 31 |
 | EC | 6 | 20 | 7 | 0 | 57 |
 | PC | 0 | 0 | 0 | 0 | 1 |
-| no label | 128 | 207 | 249 | 23 |  |
+| no label | 121 | 206 | 248 | 23 |  |
 
 ### By corpus and texture
 
-This table gives the same measures for each corpus, against DCML's cadence labels where there are some and against phrase endings otherwise. Against phrase endings, precision is the share of detected cadences at a phrase ending and recall the share of phrase endings with a detected cadence, of any type. **False** counts the detected cadences that match no label. **Key agrees** is the share of matched cadences whose key is the analyst's key at the label: the key that the chord tonicizes, if any, or else its key.
+This table gives the same measures for each corpus, against DCML's cadence labels where there are some and against phrase endings otherwise. Against phrase endings, precision is the share of detected cadences at a phrase ending and recall the share of phrase endings with a detected cadence, of any type. **False** counts the detected cadences that match no label. **Key agrees** is the share of matched cadences whose key is the expert's key at the label: the key that the chord tonicizes, if any, or else its key.
 
 | corpus | labels | pieces | bars | labels per 100 bars | detected per 100 bars | precision | recall | false per 100 bars | key agrees |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| MPS | DCML cadences | 53 | 7482 | 14.4 | 14.4 | 59.8 | 59.4 | 5.8 | 96.7 |
-| BPS | DCML cadences | 15 | 3302 | 11.3 | 10.2 | 47.9 | 43.0 | 5.3 | 87.0 |
-| Bach chorales | phrase endings | 371 | 5562 | 35.1 | 24.0 | 69.2 | 47.3 | 7.4 | 97.3 |
+| MPS | DCML cadences | 53 | 7482 | 14.6 | 14.4 | 60.6 | 59.6 | 5.7 | 96.8 |
+| BPS | DCML cadences | 15 | 3302 | 11.4 | 10.2 | 47.9 | 42.9 | 5.3 | 87.0 |
+| Bach chorales | phrase endings | 371 | 5562 | 39.1 | 24.0 | 76.0 | 46.7 | 5.8 | 97.4 |
 | TAVERN | phrase endings | 27 | 7830 | 13.6 | 15.3 | 44.1 | 49.5 | 8.6 | 97.2 |
 | WTC | none | 24 | 819 |  | 14.4 |  |  |  |  |
 
-### Held at the moment and top reading
+### Cadences at the time and in the final reading
 
-This table compares the cadences detected in the readings held at the moment with those detected in the top reading, traced back from the end of the piece, on DCML's labels:
+This table compares the cadences detected in the readings at the time with those detected in the final reading, on DCML's labels:
 
 | reading | detected | precision, any type | recall, any type | key agrees |
 |---|---:|---:|---:|---:|
-| held at the moment | 1410 | 57.0 | 55.2 | 94.8 |
-| top | 1431 | 58.1 | 57.2 | 95.6 |
+| at the time | 1410 | 57.6 | 55.4 | 94.8 |
+| final reading | 1431 | 58.7 | 57.3 | 95.6 |
 
 ### Cadence readings offered
 
-Where the rules cannot decide, a cadence of the top reading comes with alternatives, as offered readings do. Its own key reading may be heard another way: a root-position dominant that goes on to its tonic may instead have ended a phrase with a half cadence, the tonic beginning the next phrase, and the rules rank that half cadence second. Other hypotheses of the beam may also imply another cadence, or none, for the same arrival, ranked by how far their scores fall below the best. This table gives the recall of each labeled type, on DCML's labels, when a label counts as found if the top reading's cadence or one of its alternatives has its type and arrives within 1 quarter note of it. The top reading's cadences carry 2.32 readings each on average, counting their own and no cadence.
+Where the rules cannot decide, a cadence of the final reading comes with alternatives, as offered readings do. Its own key reading may be heard another way: a root-position dominant that goes on to its tonic may instead have ended a phrase with a half cadence, the tonic beginning the next phrase, and the rules rank that half cadence second. Other hypotheses of the beam may also imply another cadence, or none, for the same arrival, ranked by how far their scores fall below the best. This table gives the recall of each labeled type, on DCML's labels, when a label counts as found if the final reading's cadence or one of its alternatives has its type and arrives within 1 quarter note of it. The final reading's cadences carry 2.32 readings each on average, counting their own and no cadence.
 
-| type | labels | top reading | with its own reading's alternatives | with all alternatives |
+| type | labels | final reading | with its own alternatives | with the alternatives of other hypotheses too |
 |---|---:|---:|---:|---:|
-| PAC | 667 | 64.6 | 64.6 | 65.7 |
+| PAC | 679 | 64.4 | 64.5 | 65.5 |
 | IAC | 151 | 43.7 | 43.7 | 43.7 |
-| HC | 505 | 42.0 | 55.0 | 55.2 |
+| HC | 505 | 42.2 | 55.8 | 56.0 |
 | DC | 41 | 26.8 | 26.8 | 26.8 |
 | EC | 90 | 0.0 | 0.0 | 0.0 |
 | PC | 1 | 0.0 | 0.0 | 0.0 |
@@ -1086,43 +1086,43 @@ The reader's judgments are the `phrase.*` rules that `harmo rules` lists with th
 - **Fermatas:** a fermata favors an ending on the chord under it.
 - The last note of a piece always ends a phrase.
 
-The reader finds the best division into phrases left to right. The **reading held at the moment** keeps an ending when, two quarter notes after it, the best division heard so far ends a phrase there; the **top reading** is the best division of the whole piece, from the cadences of the top reading.
+The reader finds the best division into phrases left to right. **At the time**, an ending is kept when, two quarter notes after it, the best division heard so far ends a phrase there; the **final reading** is the best division of the whole piece, from the cadences of the final reading.
 
 The labels are the fermatas of Bach's chorales, the phrase marks of TAVERN's first analyst, and the phrase endings that DCML's annotators mark in the Mozart sonatas (MPS) and in 15 BPS first movements. Since the chorale labels are their fermatas, the reader without fermatas is the fair measure there.
 
 </details>
 
-A placed ending matches a labeled one within 1 quarter note, paired one to one, the closest first. **Precision** is the share of placed endings that match a label and **recall** the share of labels matched; higher is better for both. **F1** is their harmonic mean, which is high only when both are. The table compares the reader, with and without fermatas, with a baseline that takes every detected cadence's arrival as a phrase ending, in the readings held at the moment:
+A placed ending matches a labeled one within 1 quarter note, paired one to one, the closest first. **Precision** is the share of placed endings that match a label and **recall** the share of labels matched; higher is better for both. **F1** is their harmonic mean, which is high only when both are. The table compares the reader, with and without fermatas, with a baseline that takes every detected cadence's arrival as a phrase ending, in the readings at the time:
 
 | corpus | labels | cadence arrivals | reader without fermatas | reader |
 |---|---:|---|---|---|
-| MPS (53 pieces) | 1043 | P 52.7, R 54.3, F1 53.5 | P 47.4, R 59.0, F1 52.6 | P 47.1, R 59.3, F1 52.5 |
-| BPS (15 pieces) | 386 | P 47.0, R 40.9, F1 43.8 | P 42.6, R 47.4, F1 44.9 | P 42.0, R 49.0, F1 45.2 |
-| Bach chorales (371 pieces) | 1955 | P 69.2, R 47.3, F1 56.2 | P 67.9, R 54.2, F1 60.3 | P 74.7, R 99.2, F1 85.2 |
+| MPS (53 pieces) | 1053 | P 52.9, R 53.9, F1 53.4 | P 47.6, R 58.6, F1 52.5 | P 47.3, R 58.9, F1 52.4 |
+| BPS (15 pieces) | 388 | P 47.0, R 40.7, F1 43.6 | P 42.6, R 47.2, F1 44.7 | P 42.0, R 48.7, F1 45.1 |
+| Bach chorales (371 pieces) | 2176 | P 76.0, R 46.7, F1 57.8 | P 77.0, R 55.3, F1 64.4 | P 83.1, R 99.2, F1 90.4 |
 | TAVERN (27 pieces) | 1067 | P 44.1, R 49.5, F1 46.6 | P 39.4, R 53.4, F1 45.3 | P 39.4, R 55.2, F1 46.0 |
 
 <details>
 <summary>What each kind of evidence adds</summary>
 
-Each row adds a kind of evidence to the reader, beginning from the detected cadences alone (with the last note of the piece); figures are for the reading held at the moment, then the top reading.
+Each row adds a kind of evidence to the reader, beginning from the detected cadences alone (with the last note of the piece); figures are for the readings at the time, then for the final reading.
 
-| corpus | evidence | labels | placed | precision | recall | placed, top | precision, top | recall, top |
+| corpus | evidence | labels | placed, at the time | precision, at the time | recall, at the time | placed, final reading | precision, final reading | recall, final reading |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| MPS (53 pieces) | cadence arrivals | 1043 | 1074 | 52.7 | 54.3 | 1095 | 53.6 | 56.3 |
-|  | cadences |  | 1125 | 50.7 | 54.7 | 1146 | 51.6 | 56.7 |
-|  | + gaps |  | 2312 | 30.6 | 67.8 | 2327 | 31.0 | 69.2 |
-|  | + length, parallelism |  | 1297 | 47.4 | 59.0 | 1283 | 49.2 | 60.5 |
-|  | + fermatas |  | 1312 | 47.1 | 59.3 | 1296 | 49.0 | 60.9 |
-| BPS (15 pieces) | cadence arrivals | 386 | 336 | 47.0 | 40.9 | 336 | 49.7 | 43.3 |
-|  | cadences |  | 350 | 46.9 | 42.5 | 350 | 49.4 | 44.8 |
-|  | + gaps |  | 781 | 28.3 | 57.3 | 778 | 29.3 | 59.1 |
-|  | + length, parallelism |  | 430 | 42.6 | 47.4 | 439 | 42.1 | 47.9 |
-|  | + fermatas |  | 450 | 42.0 | 49.0 | 456 | 41.4 | 49.0 |
-| Bach chorales (371 pieces) | cadence arrivals | 1955 | 1337 | 69.2 | 47.3 | 1336 | 68.9 | 47.1 |
-|  | cadences |  | 1574 | 67.7 | 54.5 | 1544 | 67.4 | 53.2 |
-|  | + gaps |  | 1575 | 67.7 | 54.5 | 1545 | 67.3 | 53.2 |
-|  | + length, parallelism |  | 1562 | 67.9 | 54.2 | 1479 | 70.0 | 52.9 |
-|  | + fermatas |  | 2597 | 74.7 | 99.2 | 2301 | 81.7 | 96.2 |
+| MPS (53 pieces) | cadence arrivals | 1053 | 1074 | 52.9 | 53.9 | 1095 | 53.6 | 55.7 |
+|  | cadences |  | 1125 | 50.8 | 54.3 | 1146 | 51.6 | 56.1 |
+|  | + gaps |  | 2312 | 30.7 | 67.4 | 2327 | 31.1 | 68.7 |
+|  | + length, parallelism |  | 1297 | 47.6 | 58.6 | 1283 | 49.2 | 59.9 |
+|  | + fermatas |  | 1312 | 47.3 | 58.9 | 1296 | 49.0 | 60.3 |
+| BPS (15 pieces) | cadence arrivals | 388 | 336 | 47.0 | 40.7 | 336 | 49.7 | 43.0 |
+|  | cadences |  | 350 | 46.9 | 42.3 | 350 | 49.4 | 44.6 |
+|  | + gaps |  | 781 | 28.3 | 57.0 | 778 | 29.3 | 58.8 |
+|  | + length, parallelism |  | 430 | 42.6 | 47.2 | 439 | 42.1 | 47.7 |
+|  | + fermatas |  | 450 | 42.0 | 48.7 | 456 | 41.4 | 48.7 |
+| Bach chorales (371 pieces) | cadence arrivals | 2176 | 1337 | 76.0 | 46.7 | 1336 | 76.0 | 46.7 |
+|  | cadences |  | 1574 | 76.8 | 55.6 | 1544 | 76.4 | 54.2 |
+|  | + gaps |  | 1575 | 76.8 | 55.6 | 1545 | 76.4 | 54.2 |
+|  | + length, parallelism |  | 1562 | 77.0 | 55.3 | 1479 | 79.3 | 53.9 |
+|  | + fermatas |  | 2597 | 83.1 | 99.2 | 2301 | 91.1 | 96.4 |
 | TAVERN (27 pieces) | cadence arrivals | 1067 | 1198 | 44.1 | 49.5 | 1209 | 44.2 | 50.0 |
 |  | cadences |  | 1225 | 43.1 | 49.5 | 1236 | 43.2 | 50.0 |
 |  | + gaps |  | 2289 | 29.7 | 63.7 | 2304 | 29.8 | 64.3 |
@@ -1179,7 +1179,7 @@ The share is of all the set's frames. **Full eq** is the percentage of the kind'
 
 The disagreement classes of the pieces in `tune` with two analyses, as defined under **Where the errors are**.
 
-| class | layer | frames | top matches either | both offered | missing: cannot produce | missing: in the beam, not offered | its mean rank | its mean shortfall | missing: cut by beam width | missing: last holders pruned by the chord hypothesis limit | their mean time to pruning | missing: cut at proposal | missing: never held |
+| class | layer | frames | final reading matches either expert | both offered | missing: cannot produce | missing: in the beam, not offered | their mean rank | their mean shortfall | missing: pruned because the beam was full | missing: pruned by the limit on chord hypotheses | mean quarter notes until pruned | missing: dropped when proposed | missing: never in a hypothesis |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | same chord, different inversion | chord | 10719 | 66.7 | 26.9 | 84 | 1243 | 5.7 | 2.2 | 2081 | 2371 | 1.2 | 109 | 3045 |
 | seventh vs triad | chord | 9937 | 64.9 | 54.6 | 104 | 1228 | 6.0 | 2.3 | 1501 | 1718 | 1.1 | 232 | 1066 |
@@ -1219,9 +1219,9 @@ Each cell gives a kind and, in brackets, the percentage of the corpus's frames i
 <details>
 <summary>Chord accuracy with the key right and wrong</summary>
 
-The frames of each set are split by whether the top reading's key is right. Each side gives its number of frames, then the percentage of them with the quality, inversion, root and whole chord right. The last column is the percentage of all chord-wrong frames whose key is right: where it is high, chord errors are not a side effect of key errors.
+The frames of each set are split by whether the final reading's key is right. Each side gives its number of frames, then the percentage of them with the quality, inversion, root and whole chord right. The last column is the percentage of all chord-wrong frames whose key is right: where it is high, chord errors are not a side effect of key errors.
 
-| set | key right: frames | quality | inversion | root | chord | key wrong: frames | quality | inversion | root | chord | chord errors with the key right |
+| set | key right: frames | key right: quality | key right: inversion | key right: root | key right: chord | key wrong: frames | key wrong: quality | key wrong: inversion | key wrong: root | key wrong: chord | chord errors with the key right |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | WiR | 154352 | 83.5 | 85.9 | 88.7 | 77.9 | 37076 | 78.2 | 83.2 | 83.5 | 73.5 | 77.6 |
 | ABC | 270224 | 79.7 | 74.0 | 83.3 | 64.4 | 51153 | 72.9 | 72.9 | 77.2 | 58.9 | 82.1 |
@@ -1305,11 +1305,11 @@ The first two columns give how often the expert's and the engine's labels change
 </details>
 
 <details>
-<summary>What later listening corrects and spoils</summary>
+<summary>Readings at the time that the final reading corrects or makes wrong</summary>
 
-The reading held at the moment (the one behind `full now`) against the top reading, frame by frame: right in both, wrong at the moment and right in the top reading (corrected), right at the moment and wrong in the top reading (spoiled), and wrong in both, as percentages of the frames the main analyst labels. It is report-only: no check uses it.
+The reading at the time (the one behind full at the time) against the final reading, frame by frame: right in both; **corrected later**, wrong at the time and right in the final reading; **made wrong later**, right at the time and wrong in the final reading; and wrong in both, as percentages of the frames the main expert labels. It is for reports only: no check uses it.
 
-| set | measure | right in both | corrected | spoiled | wrong in both |
+| set | measure | right in both | corrected later | made wrong later | wrong in both |
 |---|---|---:|---:|---:|---:|
 | WiR | full | 54.5 | 7.8 | 3.6 | 34.2 |
 | WiR | full eq | 65.8 | 6.7 | 3.5 | 23.9 |
@@ -1343,11 +1343,11 @@ The reading held at the moment (the one behind `full now`) against the top readi
 </details>
 
 <details>
-<summary>What later listening spoils and corrects, by kind on <code>tune</code></summary>
+<summary>Readings at the time that the final reading corrects or makes wrong, by kind on <code>tune</code></summary>
 
-The spoiled frames by the `diagnose` error kind of the top reading, and the corrected frames by the error kind of the reading held at the moment, under full, as percentages of all labelled frames. The second table splits them by how the wrong reading differs: in the right key, only the inversion or another chord; in another key, the expert's next key taken early, the expert's previous key kept late, the key the expert has on both sides of a short area (the area is not taken), or another key.
+The frames made wrong later, by the error kind of the final reading (as in **Where the errors are**), and the frames corrected later, by the error kind of the reading at the time, under full, as percentages of all labelled frames. The second table splits them by how the wrong reading differs: in the right key, only the inversion or another chord; in another key, the expert's next key too early, the expert's previous key too late, the expert's key before and after a short key area that the reading misses, or another key.
 
-| spoiled: kind | % | corrected: kind | % |
+| made wrong later: kind | % | corrected later: kind | % |
 |---|---:|---|---:|
 | inversion | 0.48 | timing | 1.10 |
 | key: relative, sustained | 0.22 | quality: extra seventh | 0.69 |
@@ -1358,23 +1358,23 @@ The spoiled frames by the `diagnose` error kind of the top reading, and the corr
 | key: engine tonicizes, expert modulates, sustained | 0.17 | root: third | 0.35 |
 | quality: missing seventh | 0.14 | key: engine tonicizes, expert modulates, brief | 0.32 |
 
-| spoiled: kind | % | corrected: kind | % |
+| made wrong later: kind | % | corrected later: kind | % |
 |---|---:|---|---:|
-| in the key: another chord | 0.76 | key: another key | 2.37 |
-| key: another key | 0.62 | in the key: another chord | 2.14 |
-| key: the next key, taken early | 0.56 | key: the previous key, kept late | 1.31 |
-| in the key: only the inversion | 0.53 | in the key: only the inversion | 0.88 |
-| key: the key on both sides (the excursion is not taken) | 0.50 | key: the key on both sides (the excursion is not taken) | 0.58 |
-| key: the previous key, kept late | 0.24 | key: the next key, taken early | 0.23 |
+| right key, another chord | 0.76 | key: another key | 2.37 |
+| key: another key | 0.62 | right key, another chord | 2.14 |
+| key: the expert's next key, too early | 0.56 | key: the expert's previous key, too late | 1.31 |
+| right key, only the inversion differs | 0.53 | right key, only the inversion differs | 0.88 |
+| key: the expert's key before and after a short key area, which is missed | 0.50 | key: the expert's key before and after a short key area, which is missed | 0.58 |
+| key: the expert's previous key, too late | 0.24 | key: the expert's next key, too early | 0.23 |
 
 </details>
 
 <details>
-<summary>What later listening spoils and corrects, by kind on <code>agreement-tune</code></summary>
+<summary>Readings at the time that the final reading corrects or makes wrong, by kind on <code>agreement-tune</code></summary>
 
-The spoiled frames by the `diagnose` error kind of the top reading, and the corrected frames by the error kind of the reading held at the moment, under full, as percentages of all labelled frames. The second table splits them by how the wrong reading differs: in the right key, only the inversion or another chord; in another key, the expert's next key taken early, the expert's previous key kept late, the key the expert has on both sides of a short area (the area is not taken), or another key.
+The frames made wrong later, by the error kind of the final reading (as in **Where the errors are**), and the frames corrected later, by the error kind of the reading at the time, under full, as percentages of all labelled frames. The second table splits them by how the wrong reading differs: in the right key, only the inversion or another chord; in another key, the expert's next key too early, the expert's previous key too late, the expert's key before and after a short key area that the reading misses, or another key.
 
-| spoiled: kind | % | corrected: kind | % |
+| made wrong later: kind | % | corrected later: kind | % |
 |---|---:|---|---:|
 | disagreement | 0.53 | disagreement | 1.31 |
 | key: relative, brief | 0.27 | timing | 1.25 |
@@ -1385,14 +1385,14 @@ The spoiled frames by the `diagnose` error kind of the top reading, and the corr
 | timing | 0.11 | key: subdominant, brief | 0.37 |
 | root: third | 0.11 | key: subdominant, sustained | 0.36 |
 
-| spoiled: kind | % | corrected: kind | % |
+| made wrong later: kind | % | corrected later: kind | % |
 |---|---:|---|---:|
-| in the key: another chord | 0.68 | in the key: another chord | 2.80 |
-| key: the key on both sides (the excursion is not taken) | 0.67 | key: another key | 1.43 |
-| in the key: only the inversion | 0.35 | key: the previous key, kept late | 1.41 |
-| key: another key | 0.33 | key: the key on both sides (the excursion is not taken) | 0.98 |
-| key: the next key, taken early | 0.32 | in the key: only the inversion | 0.68 |
-| key: the previous key, kept late | 0.13 | key: the next key, taken early | 0.19 |
+| right key, another chord | 0.68 | right key, another chord | 2.80 |
+| key: the expert's key before and after a short key area, which is missed | 0.67 | key: another key | 1.43 |
+| right key, only the inversion differs | 0.35 | key: the expert's previous key, too late | 1.41 |
+| key: another key | 0.33 | key: the expert's key before and after a short key area, which is missed | 0.98 |
+| key: the expert's next key, too early | 0.32 | right key, only the inversion differs | 0.68 |
+| key: the expert's previous key, too late | 0.13 | key: the expert's next key, too early | 0.19 |
 
 </details>
 
@@ -1476,7 +1476,7 @@ The revision window in each corpus of `tune`, as defined under **The engine as a
 
 Changes per bar in each corpus of `tune`, as defined under **The engine as a listener**.
 
-| set | bars | key: analyst | key: now | key: top | key: settled | chord: analyst | chord: now | chord: top |
+| set | bars | key: expert | key: at the time | key: final reading | key: at the time, settled only | chord: expert | chord: at the time | chord: final reading |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | WiR | 7461 | 0.14 | 0.25 | 0.10 | 0.10 | 1.66 | 1.64 | 1.53 |
 | ABC | 13509 | 0.06 | 0.19 | 0.07 | 0.08 | 1.64 | 1.63 | 1.45 |
@@ -1502,13 +1502,13 @@ The CPU seconds that the search took, summed over a set's pieces, with each part
 - **Key layer:** proposing readings of the proposed chords in keys, scoring them with the key slice rules, and choosing the candidate readings and their rivals; for each hypothesis in the beam, scoring the end of its last segment and its departure from its key (the key close and departure rules); scoring the change from each hypothesis to each candidate reading with the key transition rules, and choosing the hypotheses that each reading opens after (this step also adds up the chord layer's scores computed before); and extending and opening key hypotheses.
 - **Shared:** pruning the beam to its widths, storing the hypotheses kept, and ranking the final hypotheses.
 
-| set | pieces | search | chord layer | key layer | shared |
+| set | pieces | search CPU seconds | chord layer | key layer | shared |
 |---|---:|---:|---:|---:|---:|
-| all of test | 60 | 21.1 | 4.1 (19.5%) | 16.1 (76.2%) | 0.9 (4.3%) |
-| all of tune | 975 | 141.5 | 27.8 (19.6%) | 107.8 (76.1%) | 6.0 (4.3%) |
-| agreement | 150 | 24.7 | 4.6 (18.7%) | 19.0 (77.0%) | 1.1 (4.3%) |
-| agreement-tune | 139 | 21.2 | 4.0 (18.7%) | 16.3 (77.0%) | 0.9 (4.3%) |
-| all | 1035 | 162.7 | 31.9 (19.6%) | 123.8 (76.1%) | 6.9 (4.3%) |
+| all of test | 60 | 46.7 | 9.4 (20.0%) | 35.3 (75.5%) | 2.1 (4.4%) |
+| all of tune | 975 | 311.6 | 60.7 (19.5%) | 237.0 (76.1%) | 14.0 (4.5%) |
+| agreement | 150 | 57.1 | 10.6 (18.6%) | 43.9 (76.9%) | 2.5 (4.5%) |
+| agreement-tune | 139 | 49.1 | 9.1 (18.5%) | 37.9 (77.1%) | 2.2 (4.4%) |
+| all | 1035 | 358.3 | 70.0 (19.5%) | 272.3 (76.0%) | 16.0 (4.5%) |
 
 </details>
 
@@ -1516,19 +1516,19 @@ The CPU seconds that the search took, summed over a set's pieces, with each part
 <summary>What the limit on chord hypotheses costs</summary>
 
 After each slice the beam keeps at most the number of chord hypotheses given under **About this run**, ranked by the best hypothesis that reads each one. A chord hypothesis below that rank is dropped with every hypothesis that reads it, even when the beam has room for them. `harmo results` always evaluates the sets a second time with no such limit (`--chord-hypotheses 0`) to write this table. In each pair of rows, the row with no limit shows the readings that the limit costs, and the search column shows the time that it saves. The limit also leaves the beam's room to readings of the chord hypotheses it keeps, often the same chords in other keys, so removing it can lower the key figures.
-- **Full, full eq, key, chord:** the engine's top reading, as in the accuracy tables.
-- **Key offered, chord offered:** keys and chords offered one layer at a time, as in the agreement section: the share of frames where the two analysts disagree on which both their readings are offered, with the mean number offered per frame in brackets. **Full offered** is the same for whole readings offered from the beam.
-- **Chord hypotheses:** the mean number of chord hypotheses kept after each slice.
-- **Search:** the search's CPU seconds, summed over the set's pieces.
+- **Full, full eq, key, chord:** the engine's final reading, as in the accuracy tables.
+- **Key: both offered, chord: both offered:** keys and chords offered one layer at a time, as in the agreement section: the share of frames where the two experts disagree on which both their readings are offered, with the mean number offered per frame in brackets. **Full: both offered** is the same for whole readings offered from the beam.
+- **Chord hypotheses kept:** the mean number of chord hypotheses kept after each slice.
+- **Search CPU seconds:** the search's CPU seconds, summed over the set's pieces.
 
-| set | limit | full | full eq | key | chord | key offered | chord offered | full offered | chord hypotheses | search |
+| set | limit on chord hypotheses | full | full eq | key | chord | key: both offered | chord: both offered | full: both offered | chord hypotheses kept | search CPU seconds |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all of test | 40 | 57.1 | 71.8 | 83.4 | 68.1 | 74.7 (2.05) | 36.2 (3.06) | 30.8 (2.97) | 69.6 | 21.1 |
-| all of test | none | 57.0 | 71.7 | 83.1 | 68.1 | 75.5 (2.00) | 36.4 (3.22) | 30.8 (3.03) | 84.5 | 21.5 |
-| all of tune | 40 | 59.9 | 73.6 | 83.2 | 71.8 | 72.8 (2.03) | 33.9 (3.02) | 26.4 (2.91) | 68.9 | 141.5 |
-| all of tune | none | 59.9 | 73.7 | 83.2 | 71.8 | 72.9 (1.98) | 34.6 (3.18) | 26.9 (2.97) | 82.8 | 145.7 |
-| agreement-tune | 40 | 68.0 | 81.2 | 90.3 | 74.9 | 72.9 (2.10) | 33.2 (3.02) | 28.1 (2.92) | 69.8 | 21.2 |
-| agreement-tune | none | 67.8 | 81.1 | 90.0 | 75.0 | 73.0 (2.07) | 33.6 (3.16) | 28.2 (2.97) | 84.2 | 21.7 |
+| all of test | 40 | 57.1 | 71.8 | 83.4 | 68.1 | 74.7 (2.05) | 36.2 (3.06) | 30.8 (2.97) | 69.6 | 46.7 |
+| all of test | none | 57.0 | 71.7 | 83.1 | 68.1 | 75.5 (2.00) | 36.4 (3.22) | 30.8 (3.03) | 84.5 | 45.8 |
+| all of tune | 40 | 59.9 | 73.6 | 83.2 | 71.8 | 72.8 (2.03) | 33.9 (3.02) | 26.4 (2.91) | 68.9 | 311.6 |
+| all of tune | none | 59.9 | 73.7 | 83.2 | 71.8 | 72.9 (1.98) | 34.6 (3.18) | 26.9 (2.97) | 82.8 | 296.5 |
+| agreement-tune | 40 | 68.0 | 81.2 | 90.3 | 74.9 | 72.9 (2.10) | 33.2 (3.02) | 28.1 (2.92) | 69.8 | 49.1 |
+| agreement-tune | none | 67.8 | 81.1 | 90.0 | 75.0 | 73.0 (2.07) | 33.6 (3.16) | 28.2 (2.97) | 84.2 | 39.8 |
 
 </details>
 
@@ -1652,10 +1652,10 @@ The longest spans of each of the largest error kinds and disagreement classes. F
 
 The search settings are explained in [docs/search.md](docs/search.md#settings).
 
-- **Engine:** commit `4751d2d`, with weights from the defaults
-- **Generated:** 2026-12-08 17:43 UTC
+- **Engine:** commit `aa6dfd1`, with weights from the defaults
+- **Generated:** 2026-12-08 18:18 UTC
 - **Search settings:** beam width 80, chord hypotheses kept (0: no limit) 40, candidate readings per slice 48, readings offered at most 4, offer margin 1.75, offer lag in quarter notes 2, key offer margin 2.5, chord offer margin 2.5, numeral offer margin 1.75, interpretive margin 1, full eq timing tolerance in quarter notes 0.5, full eq level-of-detail limit in quarter notes 1, full eq pivot limit in quarter notes 8
-- **Runtime:** 29.7 s in all on 18 threads: 10.1 s for the benchmark, 9.2 s for the diagnosis and 10.2 s for the evaluations set beside the benchmark
+- **Runtime:** 65.0 s in all on 18 threads: 22.6 s for the benchmark, 20.2 s for the diagnosis and 21.5 s for the evaluations set beside the benchmark
 - **Pieces:** 1035 evaluated; left out because they could not be loaded: `piano-sonatas-mozart-wolfgang-amadeus-k311-2` (no main analysis)
 
 ## What this document leaves out
