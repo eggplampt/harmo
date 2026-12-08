@@ -118,7 +118,12 @@ KEY_CORRECTIONS = {
     # In the analyses below, the figures fit another key than the one named. In parentheses: the chord-tone fit
     # of the measures concerned as labeled and as corrected, from `harmo labelfit`.
     # mm. 126-129 sound F#-A#-C#-E then D-F#-B: V43 and i6 of B minor, not of B-flat (0.00 -> 1.00).
-    ("piano-sonatas-beethoven-ludwig-van-op053-1", "main"): [("m126 Bb: V43", "m126 b: V43")],
+    # m200 b3 sounds E3-G3-B3 under E4-G4-B4 with G natural (the left hand has E3 lowest): iii, not III6
+    # (round 18 inversion check of the piano sonatas).
+    ("piano-sonatas-beethoven-ludwig-van-op053-1", "main"): [
+        ("m126 Bb: V43", "m126 b: V43"),
+        ("m200 C: vi b3 III6 b4 IV", "m200 C: vi b3 iii b4 IV"),
+    ],
     # mm. 116-121 alternate B-D#-F#-A and E-G-B, V7 and i64 of E minor; read in A they would be E7 and A minor
     # (0.46 -> 0.99). m121's viio/V/ii (B#-D#-F#) leads to the F-sharp minor of m122.
     ("quartets-haydn-franz-joseph-op20-no4-1", "main"): [("m116 V7", "m116 e: V7")],
@@ -321,6 +326,46 @@ KEY_CORRECTIONS = {
         ("m297 iv6\n", "m297 iv6\nm298 bII6\nm299 bII\n"),
         ("m314 IV b1.67 V65/V\n", "m314 IV b1.67 V65/V\nm315 I64\n"),
     ],
+    # Piano sonatas, round 18 inversion check: chords and timing that the notes contradict.
+    # m119 sounds B-D-F over A, then E-G#-B-D over G#2 in the left hand; A-C#-E-G never sounds.
+    ("piano-sonatas-beethoven-ludwig-van-op090-1", "main"): [("m119 V65/vi", "m119 V65/iii")],
+    # b2.5 sounds E-flat-A-C over E-flat (V7/IV, as in mm. 54, 152 and 156), not A-C#-E-G.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k333-1", "main"): [
+        (
+            "m50 I b2 viio b2.5 V7/V b3 IV6 b3.5 I b4 viio b4.5 V7/IV",
+            "m50 I b2 viio b2.5 V7/IV b3 IV6 b3.5 I b4 viio b4.5 V7/IV",
+        )
+    ],
+    # mm. 106-107 repeat mm. 1-2: F1-F2-A2 (I), G1-F2-B-flat2 with D natural (ii7), then A2 and B-flat2 under
+    # F-A-C (I6, IV) and C-F-A over C (I64). The analysis copies the variant of mm. 110-111.
+    ("piano-sonatas-beethoven-ludwig-van-op054-1", "main"): [
+        ("m106 I6 b2 IV b3 V", "m106 I b2 ii7 b3 V"),
+        ("m107 I64 b2 iv6", "m107 I6 b2 IV b3 I64"),
+    ],
+    # The left hand plays an Alberti figure on C#3 (C#-G-E) with no C natural: viio/ii, as in the main analysis.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k309-3", "DT"): [("m108 I b2 V6/5/ii", "m108 viio/ii b2 V6/5/ii")],
+    # m14 has two endings and DT writes one bar for both: its b4 "d: iio2" (E-G-B-flat over D4, the second
+    # ending) lands on the first ending, where B-D-F-A sounds. music21 also reads "iio2" as D-flat-E-G-B-flat.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k283-2", "DT"): [
+        (
+            "m14 G: I b1.5 V7 b2 I b2.5 V7 b3 I b4 d: iio2",
+            "m14a G: I b1.5 V7 b2 I b2.5 V7 b3 I\nm14b G: I b1.5 V7 b2 I b2.5 V7 b3 I b4 d: iiø42",
+        )
+    ],
+    # The left hand's Alberti figure is E-flat4-G4 under B-flat4-E-flat5-D5-C5; A-flat never sounds. DT has I.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k281-3", "main"): [("\nm92 IV\n", "\nm92 I\n")],
+    # The left hand plays E-flat3-C#4-G3-C#4 under A4-A5: E-flat-G-A-C#, a French sixth over E-flat.
+    ("piano-sonatas-beethoven-ludwig-van-op049-no1-1", "main"): [("m53 i b2 viio6/V", "m53 i b2 Fr43")],
+    # b2 sounds B-flat3-D4-F4-G4 in the left hand under A5-G5, with no E or C: ii65, not V65.
+    ("piano-sonatas-beethoven-ludwig-van-op010-no2-1", "main"): [("\nm6 I6 b2 V65", "\nm6 I6 b2 ii65")],
+    # The bass descends chromatically C3-B2-B-flat2-A-flat2-G2-F2. Over B2 the chord is B-D-A-flat (viio7/iii;
+    # viio7/ii would need A natural), over B-flat2 it is B-flat-E-G (viio64/vi), over G2 it is G-B-flat-C-E
+    # (V43/vi). m187 b3 sounds A3-C4-F4 with E-flat6 and A natural, V65/ii; vi65 would need A-flat.
+    ("piano-sonatas-beethoven-ludwig-van-op026-1", "main"): [
+        ("m89 I6 b2 viio7/ii b3 viio64", "m89 I6 b2 viio7/iii b3 viio64/vi"),
+        ("m90 vi6 b2 V6/vi b3 vi", "m90 vi6 b2 V43/vi b3 vi"),
+        ("m187 V6/ii b2 viio65/vi b3 vi65", "m187 V6/ii b2 viio65/vi b3 V65/ii"),
+    ],
 }
 # Labels lost in the conversion of both TAVERN analyses of a piece (see above), read from the notes:
 # - six-fours over the dominant (I64) after vii°7/V, V7 and V65/V, and a tonic D-F#-A (WoO 65 m374);
@@ -387,6 +432,134 @@ INVERSION_CORRECTIONS = {
         ("m23 ii b3 I", "m23 ii6 b3 I6"),
         ("m24 V b2 I b3 ii b4 V7/V", "m24 V64 b2 I b3 ii6 b4 V65/V"),
     ],
+    # Piano sonatas, round 18 inversion check. Each note names the lowest notes, in the left hand unless said.
+    # After V43/iv over B3, the left hand plays C4 under A-C-E.
+    ("piano-sonatas-beethoven-ludwig-van-op090-1", "main"): [("m192 V43/iv b2 iv", "m192 V43/iv b2 iv6")],
+    # m165: A-flat2 is held under F3-C-A-flat. m185: B-flat3/B-flat4 and B-flat2-D3 under B-flat-D-F; D is never
+    # lowest. m247: B-flat3/B-flat4 on b1 of the descending bass D-flat-C-flat-B-flat-A-flat. m257: G-flat3-
+    # C-flat4-E-double-flat4 under the iv chord (m254-255 write iv6 over E-double-flat3).
+    ("piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1", "main"): [
+        ("m165 IV b2 ii", "m165 IV b2 ii6"),
+        ("m185 Eb: V6", "m185 Eb: V"),
+        ("m247 I64 b1.5", "m247 I6 b1.5"),
+        (
+            "m257 viio7/ii b1.5 viio42/ii b2 viio7/ii b2.5 iv6",
+            "m257 viio7/ii b1.5 viio42/ii b2 viio7/ii b2.5 iv64",
+        ),
+    ],
+    # m30: C#4 is lowest on b1. m71 and m290: D#4-F#4-A4 and G#3-B3-D4 throughout. m196: D4 on b1, then C4-B3.
+    ("piano-sonatas-beethoven-ludwig-van-op002-no2-1", "main"): [
+        ("m30 I b1.5 V6 b2 I b2.5 IV6", "m30 I6 b1.5 V6 b2 I b2.5 IV6"),
+        ("m71 V7", "m71 V65"),
+        ("m290 V7", "m290 V65"),
+        ("m196 a: viio42", "m196 a: viio43"),
+    ],
+    # E3-G3 under the right hand's C#5 figure; DT has V43/V.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k330-3", "main"): [
+        ("m50 V b2 V65/V b2.5 V65", "m50 V b2 V43/V b2.5 V65")
+    ],
+    # D3 under G-B-F, in the bass line G-E-F-D-C.
+    ("piano-sonatas-beethoven-ludwig-van-op022-1", "main"): [
+        ("m15 i b2 F: V6 b3 I b4 C: V42", "m15 i b2 F: V6 b3 I b4 C: V43")
+    ],
+    # F#4-A4-F#4 under D5 and C#6: IV65, as DT has.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k576-3", "main"): [
+        ("m47 V65 b1.5 I b2 IVM7 b2.5 viio", "m47 V65 b1.5 I b2 IV65 b2.5 viio")
+    ],
+    # B-flat4 after D5 and A4 (I6, V65, I); DT has I.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k570-1", "main"): [("m166 I6 b2 V65 b3 I6", "m166 I6 b2 V65 b3 I")],
+    # B3 at b2 as at b1, which DT writes I6.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k330-1", "DT"): [
+        ("m63 I6 b1.5 viio4/3 b2 I b2.5 viio4/3", "m63 I6 b1.5 viio4/3 b2 I6 b2.5 viio4/3")
+    ],
+    # C3-E3-A3 throughout, after viio43 over D3.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k283-3", "DT"): [("m111 i e: iv", "m111 i6 e: iv6")],
+    # D-flat4 under F4 in both bars, in the bass line D-flat-A-B-flat-C.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k333-3", "main"): [
+        ("m97 i b1.5 V6 b2 i b2.5 V64", "m97 i6 b1.5 V6 b2 i b2.5 V64"),
+        ("m98 i b1.5 V6 b2 i", "m98 i6 b1.5 V6 b2 i"),
+    ],
+    # m8: C4-E-flat4-G-flat4 under A4-E-flat5-G-flat5. m39: D2-D3 on b3. m59: G-flat1-G-flat2 on b1, resolving
+    # to IV6 over F1. m65: G1 on b3, as in m64, which the analysis writes V65.
+    ("piano-sonatas-beethoven-ludwig-van-op111-1", "main"): [
+        ("m8 Db: viio7/vi", "m8 Db: viio65/vi"),
+        ("m39 I b3 V7", "m39 I b3 V65"),
+        ("m59 V65/IV b3 IV6", "m59 V42/IV b3 IV6"),
+        ("m65 I6 b3 V7", "m65 I6 b3 V65"),
+    ],
+    # m49: A3-C#4-F#4, then G#3-D#4 (B# only in the right hand). m59: A2-E3-A3. mm. 99-100: the bass descends
+    # D#3, D3, C#3, B2 under viiø7/V, V7, I6 and V7.
+    ("piano-sonatas-beethoven-ludwig-van-op101-1", "main"): [
+        ("m49 c#: iv b2 V65", "m49 c#: iv6 b2 V7"),
+        ("m59 b2.67 I6", "m59 b2.67 I"),
+        ("m99 viiø7/V b2 V7", "m99 viiø7/V b2 V42"),
+        ("m100 I6 b2 V65", "m100 I6 b2 V43"),
+    ],
+    # m126: G2-B-flat2 after V42 over A-flat2. m163: C4-E-flat4 under A-flat5 and C5, after iv6 over D-flat4.
+    ("piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1", "main"): [
+        ("m126 V42 b2 I", "m126 V42 b2 I6"),
+        ("m163 iv6 b2 III", "m163 iv6 b2 III6"),
+    ],
+    # D4-F4 under G4; the main analysis has V43.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k309-3", "DT"): [("m142 b2.5 V7", "m142 b2.5 V43")],
+    # C#4, with A4 held above, between I over D4 and viio6/V over B3; DT has V6.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k284-3", "main"): [
+        ("m11 V65 b1.5 I b2 V b2.5 viio6/V", "m11 V65 b1.5 I b2 V6 b2.5 viio6/V")
+    ],
+    # m62: D4-A4 after V6 over C#4. m185: F#2-F#3 in the descending bass B-A-G-F#. m247: G3-G4. The main
+    # analysis writes the same three.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k284-3", "DT"): [
+        ("m62 ii b1.5 V6 b2 I6 b2.5 IV6", "m62 ii b1.5 V6 b2 I b2.5 IV6"),
+        ("m185 vi b1.5 viio6/IV b2 IV b2.5 V+/IV", "m185 vi b1.5 viio6/IV b2 IV b2.5 V+6/IV"),
+        (
+            "m247 viio/ii b1.5 ii b2 viio4/3/ii b2.5 ii b3 viio b3.5 I",
+            "m247 viio/ii b1.5 ii b2 viio4/3/ii b2.5 ii6 b3 viio b3.5 I",
+        ),
+    ],
+    # B2, then B3-D4, as IV over C3 in m261 and ii over A2 in m263.
+    ("piano-sonatas-beethoven-ludwig-van-op031-no1-1", "main"): [("m262 V65/iii b2 iii6", "m262 V65/iii b2 iii")],
+    # D4-F4 under F5; the main analysis reads V65/ii from b2.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k281-3", "DT"): [("m114 b2 I b2.5 V6/5/ii", "m114 b2 I6 b2.5 V6/5/ii")],
+    # m172: B-flat2-B-flat3 under D4-G4-B-flat4. m191: triplets B-flat3-D4-F4-G4 under D5-D6; D is never lowest.
+    ("piano-sonatas-beethoven-ludwig-van-op010-no2-1", "main"): [
+        ("m172 ii b2 V", "m172 ii6 b2 V"),
+        ("m191 IV6 b2 V65/V", "m191 IV b2 V65/V"),
+    ],
+    # G2-G3 at the top of the rising bass E-flat-F-G.
+    ("piano-sonatas-beethoven-ludwig-van-op026-1", "main"): [
+        ("m196 I b2 Ab: viio6/V b3 V7", "m196 I b2 Ab: viio6/V b3 V65")
+    ],
+    # Thirds D4-F4, C4-E-flat4, B-flat3-D4 under I, V43, I; DT has I6.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k333-2", "main"): [("m17 I b1.5 V43 b2 I", "m17 I6 b1.5 V43 b2 I")],
+    # The Alberti figure starts on C#4 (F#3 in m54) under A4 (D4); DT has I6.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k284-2", "main"): [
+        ("m18 I b1.5 V6 b2 I b2.5 V43 b3 I b3.5 V6", "m18 I6 b1.5 V6 b2 I b2.5 V43 b3 I b3.5 V6"),
+        ("m54 I b1.5 V6 b2 I b2.5 V43 b3 I b3.5 V6", "m54 I6 b1.5 V6 b2 I b2.5 V43 b3 I b3.5 V6"),
+    ],
+    # B3 at b2 in the descending bass D4-C#4-C4-B3; DT has I6.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k311-3", "main"): [
+        ("m145 V b1.33 V6/V b1.67 V2 b2 I b2.33 IV", "m145 V b1.33 V6/V b1.67 V2 b2 I6 b2.33 IV")
+    ],
+    # E-flat2-E-flat3 is held through the bar, in the rising bass D4 (m16), E-flat, F3 (m18).
+    ("piano-sonatas-mozart-wolfgang-amadeus-k533-2", "main"): [
+        ("m17 ii[no1][add11][add#7][add2] b2 ii", "m17 ii[no1][add11][add#7][add2] b2 ii6")
+    ],
+    # The octave A#2-A#3 is held for two beats; the main analysis has viio/vi.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k311-1", "DT"): [
+        ("m49 V6/5/V b3 viio6/vi b: viio6", "m49 V6/5/V b3 viio/vi b: viio")
+    ],
+    # m20: the lower voice C#4-B#3-C#4 puts B#3 under F#5-D#6 (m19 writes V43 over D#4 in the same figure).
+    # m64: C#3-E3-A3 between G#2-B2-E3 and B2-E3-G#3.
+    ("piano-sonatas-beethoven-ludwig-van-op109-1", "main"): [
+        ("m20 i b2 V42", "m20 i b2 V65"),
+        ("m64 b1.75 IV b2.25 I64", "m64 b1.75 IV6 b2.25 I64"),
+    ],
+    # F#3-A3-D#4; DT has viiø65/V.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k331-1", "main"): [
+        ("m30 I6 b1.67 viiø7/V b2 Cad64 b2.67 V", "m30 I6 b1.67 viiø65/V b2 Cad64 b2.67 V")
+    ],
+    # A3-C#4-E4; the main analysis has I.
+    ("piano-sonatas-mozart-wolfgang-amadeus-k331-1", "DT"): [("m102 I6 b1.33", "m102 I b1.33")],
 }
 # The Op. 20 analyses write German sixths as "Ger7", whose figures put the raised fourth degree in the bass.
 # In each label below, the lowered sixth degree is the cello's lowest note throughout and no part sounds the
