@@ -10,7 +10,9 @@ mod half;
 pub mod hearing;
 pub mod judgment;
 pub mod reader;
+mod restatement;
 pub mod rules;
+mod standing;
 pub mod trace;
 
 use crate::theory::key::Key;

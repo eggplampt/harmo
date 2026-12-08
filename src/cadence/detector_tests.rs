@@ -19,8 +19,14 @@ fn c_major() -> Key {
 /// A segment of C major that opens on slice `start` with the chord on `root` over `bass`.
 fn segment(start: u32, root: &str, quality: Quality, bass: &str) -> KeySegment {
     let bass = Bass { note: Some((36, tpc(bass))), ..Bass::default() };
-    let heard =
-        ChordSegment { chord: Chord::new(tpc(root), quality), start, duration: 1.0, members_heard: 0, bass };
+    let heard = ChordSegment {
+        chord: Chord::new(tpc(root), quality),
+        start,
+        duration: 1.0,
+        members_heard: 0,
+        bass,
+        held_bass: None,
+    };
     KeySegment { heard, function: Function::diatonic(c_major()) }
 }
 
@@ -47,7 +53,8 @@ fn slices(levels: &[u8], soprano: &str) -> Vec<Slice> {
 
 fn detect_at(segments: &[KeySegment], index: usize, levels: &[u8], soprano: &str) -> Option<CadenceKind> {
     let slices = slices(levels, soprano);
-    detect(&Moment { segments, index, slices: &slices }).map(|judgment| judgment.kind)
+    detect(&Moment { segments, index, slices: &slices, heard_until: f64::INFINITY, endings: &[] })
+        .map(|judgment| judgment.kind)
 }
 
 fn ii6() -> KeySegment {
@@ -125,7 +132,14 @@ fn with_dominant_sounding(levels: &[u8], notes: &[(&str, i32)]) -> Vec<Slice> {
 fn a_dominant_heard_as_a_single_voice_is_no_half_cadence() {
     let segments = [ii6(), segment(1, "G", Quality::Major, "G")];
     let slices = with_dominant_sounding(&[2, 4], &[("G", 67)]);
-    let finding = judge(&Moment { segments: &segments, index: 1, slices: &slices }).unwrap_err();
+    let finding = judge(&Moment {
+        segments: &segments,
+        index: 1,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap_err();
     assert_eq!(finding.rule, HALF_ARRIVAL.id);
 }
 
@@ -133,7 +147,14 @@ fn a_dominant_heard_as_a_single_voice_is_no_half_cadence() {
 fn a_dominant_doubled_in_octaves_may_be_a_half_cadence() {
     let segments = [ii6(), segment(1, "G", Quality::Major, "G")];
     let slices = with_dominant_sounding(&[2, 4], &[("G", 55), ("G", 67)]);
-    let kind = detect(&Moment { segments: &segments, index: 1, slices: &slices }).map(|j| j.kind);
+    let kind = detect(&Moment {
+        segments: &segments,
+        index: 1,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .map(|j| j.kind);
     assert_eq!(kind, Some(CadenceKind::Half));
 }
 
@@ -175,7 +196,14 @@ fn a_melodic_appoggiatura_over_the_tonic_is_judged_by_its_resolution() {
     ];
     let mut levels = slices(&[2, 2, 4, 2], "D");
     levels[3].notes[1].tpc = tpc("C");
-    let judgment = detect(&Moment { segments: &segments, index: 2, slices: &levels }).unwrap();
+    let judgment = detect(&Moment {
+        segments: &segments,
+        index: 2,
+        slices: &levels,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap();
     assert_eq!(judgment.kind, CadenceKind::Pac);
 }
 
@@ -244,13 +272,20 @@ fn suspensions_that_have_not_resolved_within_the_lag_make_no_cadence() {
 fn a_suspended_arrival_is_perfect_by_the_pitch_its_suspensions_resolve_to() {
     let mut levels = slices(&[2, 2, 4, 2], "D");
     levels[3].notes[1].tpc = tpc("E");
-    let judgment = detect(&Moment { segments: &suspended(), index: 2, slices: &levels }).unwrap();
+    let judgment = detect(&Moment {
+        segments: &suspended(),
+        index: 2,
+        slices: &levels,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap();
     assert_eq!(judgment.kind, CadenceKind::Iac);
 }
 
 fn judge_at(segments: &[KeySegment], index: usize, levels: &[u8]) -> Result<Judgment, Finding> {
     let slices = slices(levels, "C");
-    judge(&Moment { segments, index, slices: &slices })
+    judge(&Moment { segments, index, slices: &slices, heard_until: f64::INFINITY, endings: &[] })
 }
 
 #[test]
@@ -305,4 +340,32 @@ fn a_dominant_seventh_from_its_onset_offers_no_half_cadence() {
 fn a_dominant_on_a_weak_beat_offers_no_half_cadence() {
     let segments = [ii6(), segment(1, "G", Quality::Major, "G"), segment(2, "C", Quality::Major, "C")];
     assert!(judge_at(&segments, 2, &[2, 1, 4]).unwrap().alternatives.is_empty());
+}
+
+/// Judges I–V–I in C major, the arrival on slice 2, with a fermata ending as slice `after_fermata` begins.
+fn judge_before_fermata(after_fermata: usize) -> Result<Judgment, Finding> {
+    let segments = [
+        segment(0, "C", Quality::Major, "C"),
+        segment(1, "G", Quality::Major, "G"),
+        segment(2, "C", Quality::Major, "C"),
+    ];
+    let mut slices = slices(&[4, 2, 4, 4, 4, 4], "C");
+    slices[after_fermata..].iter_mut().for_each(|slice| slice.phrase = 1);
+    judge(&Moment {
+        segments: &segments,
+        index: 2,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+}
+
+#[test]
+fn a_tonic_under_a_fermata_after_i_v_ends_a_cadence() {
+    assert_eq!(judge_before_fermata(3).unwrap().kind, CadenceKind::Pac);
+}
+
+#[test]
+fn a_fermata_beyond_what_is_heard_of_the_arrival_leaves_the_tonic_prolonged() {
+    assert_eq!(judge_before_fermata(5).unwrap_err().rule, "cadence.prolonged_tonic");
 }

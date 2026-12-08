@@ -1,5 +1,6 @@
 //! The lines that `analyze` prints after the spans: the final reading's cadences and those later music revised.
 
+use crate::cadence::judgment::Role;
 use crate::output::analysis::Status;
 use crate::output::cadence_alternatives::Ranked;
 use crate::output::cadences::{CadenceOutput, CadencePlaceOutput, CadencesOutput};
@@ -23,7 +24,8 @@ fn cadence_line(cadence: &CadenceOutput) -> String {
     let in_key = |figure: &str, chord_key: &str| {
         if chord_key == key { figure.to_string() } else { format!("{figure} in {chord_key}") }
     };
-    let chords: Vec<String> = cadence.chords.iter().map(|c| in_key(&c.figure, &c.key)).collect();
+    let ended = cadence.chords.iter().filter(|c| c.role != Role::Beginning);
+    let chords: Vec<String> = ended.map(|c| in_key(&c.figure, &c.key)).collect();
     let alternatives: Vec<String> = cadence.alternatives.iter().map(alternative).collect();
     let or =
         if alternatives.is_empty() { String::new() } else { format!("; or {}", alternatives.join(", ")) };

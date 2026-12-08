@@ -51,8 +51,40 @@ pub fn load_cadence_labels(
             key: h.label.map(|l| l.reference_key()),
         })
     };
-    let labels: Vec<CadenceLabel> = harmonies.iter().filter_map(label).collect();
+    let labels = without_repeats(harmonies.iter().filter_map(label).collect());
     let source =
         if labels.iter().any(|l| l.kind.is_some()) { CadenceSource::Dcml } else { CadenceSource::PhraseEnds };
     Ok(Some(CadenceLabels { source, labels }))
+}
+
+/// Drops each label that repeats an earlier one at the same time. A label written in both endings of a repeat
+/// lands twice on one bar when the score writes that ending only once.
+fn without_repeats(labels: Vec<CadenceLabel>) -> Vec<CadenceLabel> {
+    let mut kept: Vec<CadenceLabel> = Vec::with_capacity(labels.len());
+    for label in labels {
+        if !kept.iter().any(|k| k.kind == label.kind && (k.time - label.time).abs() < 1e-6) {
+            kept.push(label);
+        }
+    }
+    kept
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pac(time: Offset) -> CadenceLabel {
+        CadenceLabel { time, kind: Some(CadenceKind::Pac), key: None }
+    }
+
+    #[test]
+    fn a_label_of_both_endings_on_one_bar_counts_once() {
+        assert_eq!(without_repeats(vec![pac(4.0), pac(8.0), pac(4.0)]), vec![pac(4.0), pac(8.0)]);
+    }
+
+    #[test]
+    fn labels_of_another_type_at_the_same_time_stay() {
+        let phrase_end = CadenceLabel { time: 4.0, kind: None, key: None };
+        assert_eq!(without_repeats(vec![pac(4.0), phrase_end]), vec![pac(4.0), phrase_end]);
+    }
 }

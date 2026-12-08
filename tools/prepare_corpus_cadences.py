@@ -14,6 +14,8 @@ or ends it.
 
 Two analyses mark phrase endings with "||", a weaker source that gives no cadence type:
 - Bach's chorales, whose main analyses (Andrew Jones's) put "||" after the chord under each fermata.
+  Where a fermata closes a repeated section they write the repeat sign ":||" instead, and at the end of
+  the piece they often write nothing, so both count as phrase endings too.
 - TAVERN's variations, whose encoders put "||" after the last chord before a phrase's final downbeat,
   so the phrase ends on the chord after the mark.
 A "||" between two chords in one position is When in Rome's notation for a pivot chord, and is not counted.
@@ -85,14 +87,16 @@ def attach_dcml_cadences(harmonies, table):
     returning how many cadences found no harmony.
 
     A label is placed on the harmony that begins at its position (measure number and onset), or else on the
-    harmony sounding there in the same measure.
+    harmony sounding there in the same measure. DCML numbers both endings of a repeat with the same measure
+    number, so a label in an ending goes to the analysis's bar of that ending (m12a or m12b) where it has one.
     """
     unplaced = 0
     for row in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t"):
         ends_phrase = "}" in (row.get("phraseend") or "")
         if not row.get("cadence") and not ends_phrase:
             continue
-        harmony = harmony_at(harmonies, int(row["mn"]), 4 * fraction(row["mn_onset"]))
+        position = (int(row["mn"]), 4 * fraction(row["mn_onset"]))
+        harmony = harmony_at(harmonies, *position, ending_suffix(row))
         if harmony is None:
             unplaced += bool(row.get("cadence"))
             continue
@@ -103,8 +107,36 @@ def attach_dcml_cadences(harmonies, table):
     return unplaced
 
 
-def harmony_at(harmonies, measure, offset):
-    in_measure = [h for h in harmonies if h["measure"] == measure and h["offset"] <= offset + 1e-6]
+def move_cadence_labels(harmonies, moves):
+    """Moves the cadence labels that an analysis places on the wrong harmony. Each move gives the label's
+    position (measure and offset in quarter notes), its type, and the position of the harmony it belongs on,
+    or None to remove it, with the reason."""
+    for position, cadence, target, _reason in moves:
+        source = harmony_starting_at(harmonies, *position)
+        assert source.get("cadence") == cadence, f"no {cadence} at {position}"
+        del source["cadence"]
+        if target is not None:
+            harmony_starting_at(harmonies, *target)["cadence"] = cadence
+
+
+def harmony_starting_at(harmonies, measure, offset):
+    matches = [h for h in harmonies if h["measure"] == measure and abs(h["offset"] - offset) < 1e-6]
+    assert len(matches) == 1, f"expected one harmony at m{measure} offset {offset}, found {len(matches)}"
+    return matches[0]
+
+
+def ending_suffix(row):
+    """Returns the letter by which RomanText names the ending that a DCML row lies in, such as "b" for the second,
+    or "" outside endings."""
+    volta = row.get("volta") or ""
+    return chr(ord("a") + int(volta) - 1) if volta.isdigit() else ""
+
+
+def harmony_at(harmonies, measure, offset, ending=""):
+    in_measure = [h for h in harmonies if h["measure"] == measure]
+    if any(h["measure_suffix"] == ending for h in in_measure if ending):
+        in_measure = [h for h in in_measure if h["measure_suffix"] == ending]
+    in_measure = [h for h in in_measure if h["offset"] <= offset + 1e-6]
     exact = [h for h in in_measure if abs(h["offset"] - offset) < 1e-6]
     if exact:
         return exact[0]
@@ -126,22 +158,29 @@ def phrase_end_rule(piece):
 
 
 def phrase_marks(measure, rns):
-    """Returns the indices, within `rns` (the measure's Roman numerals), of the chords followed by "||"."""
-    from music21.romanText.rtObjects import RTPhraseBoundary
+    """Returns the indices, within `rns` (the measure's Roman numerals), of the chords followed by "||"
+    and of those followed by the end of a repeat (":||")."""
+    from music21.romanText.rtObjects import RTPhraseBoundary, RTRepeatStop
     from music21.romanText.translate import RomanTextUnprocessedToken
 
-    marks = []
+    marks = ([], [])
     for token in measure.getElementsByClass(RomanTextUnprocessedToken):
-        if not isinstance(token.obj, RTPhraseBoundary):
+        if not isinstance(token.obj, (RTPhraseBoundary, RTRepeatStop)):
             continue
         before = [i for i, rn in enumerate(rns) if rn.offset <= token.offset + 1e-6]
         if before and getattr(rns[before[-1]], "pivotChord", None) is None:
-            marks.append(before[-1])
+            marks[isinstance(token.obj, RTRepeatStop)].append(before[-1])
     return marks
 
 
-def mark_phrase_ends(harmonies, marked, rule):
-    """Sets "phrase_end" on the harmonies that end phrases, given the indices of those followed by "||"."""
+def mark_phrase_ends(harmonies, marked, repeat_ends, rule):
+    """Sets "phrase_end" on the harmonies that end phrases, given the indices of those followed by "||"
+    and of those followed by the end of a repeat.
+    A chorale analysis that marks its phrases writes the repeat sign in place of "||" at the fermata that
+    closes a repeated section, and often leaves the last chord, under the closing fermata, unmarked,
+    so both of these end phrases too."""
+    if rule == "marked" and marked:
+        marked = [*marked, *repeat_ends, len(harmonies) - 1]
     for index in marked:
         target = index + 1 if rule == "next" and index + 1 < len(harmonies) else index
         harmonies[target]["phrase_end"] = True

@@ -3,7 +3,7 @@
 use super::chord_hooks::ChordSliceContext;
 use super::hypothesis::Hypothesis;
 use super::key_contexts::KeySliceContext;
-use super::model::{ChordHypothesisId, ChordSegment, KeyHypothesisId, Reading};
+use super::model::{ChordHypothesisId, ChordSegment, HeldBass, KeyHypothesisId, Reading};
 use super::moment::Moment;
 use super::parents::Level;
 use super::pending::{Pending, PendingChordHypothesisId, Proposed};
@@ -83,14 +83,15 @@ struct Extension<'a> {
     pending: Proposed<ChordSegment, u32>,
     /// The extension of each chord hypothesis extended so far.
     extended: HashMap<ChordHypothesisId, Range<u32>>,
-    chord_fits: HashMap<Chord, f32>,
+    chord_fits: HashMap<(Chord, Option<HeldBass>), f32>,
 }
 
 impl Extension<'_> {
     /// Returns the extension of the chord hypothesis that a hypothesis reads.
     fn extend(&mut self, hypothesis: KeyHypothesisId) -> Range<u32> {
         let reads = self.moment.layers.key.get(hypothesis).reads;
-        let chord_fit = self.chord_fit(self.moment.layers.chord.get(reads).unit.chord);
+        let segment = self.moment.layers.chord.get(reads).unit;
+        let chord_fit = self.chord_fit(segment.chord, segment.held_bass);
         self.extend_chord_hypothesis(reads, chord_fit)
     }
 
@@ -112,10 +113,11 @@ impl Extension<'_> {
         extended
     }
 
-    fn chord_fit(&mut self, chord: Chord) -> f32 {
+    fn chord_fit(&mut self, chord: Chord, held_bass: Option<HeldBass>) -> f32 {
         let (moment, rules) = (self.moment, self.rules);
-        *self.chord_fits.entry(chord).or_insert_with(|| {
-            rules.chord.score_slice(&ChordSliceContext::at(moment.slices, moment.index, chord, false))
+        *self.chord_fits.entry((chord, held_bass)).or_insert_with(|| {
+            let context = ChordSliceContext::at(moment.slices, moment.index, chord, false).over(held_bass);
+            rules.chord.score_slice(&context)
         })
     }
 }

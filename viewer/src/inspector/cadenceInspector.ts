@@ -12,6 +12,7 @@ const ROLE_WORDS: Record<string, string> = {
   dominant: "dominant",
   arrival: "arrival",
   resolution: "resolution",
+  beginning: "beginning of the next phrase",
 };
 
 /** Builds the inspector for a cadence: its chords, what each rule found, and how else it may be heard. */

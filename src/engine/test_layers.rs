@@ -14,7 +14,7 @@ use crate::theory::chord::Chord;
 /// A chord segment that opens on slice 0, lasts one quarter note,
 /// has heard none of the chord's members and has no bass note yet.
 pub fn chord_segment(chord: Chord) -> ChordSegment {
-    ChordSegment { chord, start: 0, duration: 1.0, members_heard: 0, bass: Bass::default() }
+    ChordSegment { chord, start: 0, duration: 1.0, members_heard: 0, bass: Bass::default(), held_bass: None }
 }
 
 /// A segment that reads the reading's chord, as `chord_segment` gives it, in the reading's key,

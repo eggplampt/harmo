@@ -17,8 +17,10 @@ pub fn load_phrase_ends(
         return Ok(None);
     };
     let harmonies = load_harmonies(&root.join(path), score)?;
-    let times: Vec<Offset> =
+    let mut times: Vec<Offset> =
         harmonies.iter().filter(|h| h.is_phrase_end || h.is_dcml_phrase_end).map(|h| h.time).collect();
+    // An ending marked in both endings of a repeat lands twice on one bar when the score writes the ending once.
+    times.dedup_by(|a, b| (*a - *b).abs() < 1e-6);
     Ok((!times.is_empty()).then_some(times))
 }
 

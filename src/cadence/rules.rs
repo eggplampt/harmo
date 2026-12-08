@@ -3,7 +3,7 @@
 //! These rules read the key layer's hypotheses after the search and add nothing to any score.
 
 use crate::engine::rule::Citation;
-use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023};
+use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018, TEMPERLEY_2001};
 
 /// A judgment of the cadence detector, documented with its sources.
 pub struct CadenceRule {
@@ -117,7 +117,8 @@ pub const PROLONGED_TONIC: CadenceRule = CadenceRule {
     summary: "A cadential dominant that follows the root-position tonic triad of its key is a neighboring \
               chord within a prolonged tonic, not part of a cadence, so I–V–I with both tonics in root \
               position makes no cadence. A cadential progression usually opens with the tonic in first \
-              inversion, or with a pre-dominant.",
+              inversion, or with a pre-dominant. Where a fermata ends within what is heard of the arrival, \
+              the arrival ends a phrase, and I–V–I is heard as a cadence.",
     citations: &[
         Citation {
             source: CAPLIN_2024,
@@ -126,6 +127,14 @@ pub const PROLONGED_TONIC: CadenceRule = CadenceRule {
         Citation {
             source: CAPLIN_2024,
             locator: "p. 23 (the initial cadential tonic usually appears in first inversion; a root-position tonic is normally prolonged from the beginning of a thematic unit)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 24 (I–V–I at the end of a thematic unit, with a closing melody, is likely heard as cadential; at its beginning, as prolongational)",
+        },
+        Citation {
+            source: SCHULTZ_ET_AL_2018,
+            locator: "p. 69 (a phrase of a Bach chorale ends where the voices reach a fermata)",
         },
     ],
 };
@@ -226,6 +235,71 @@ pub const ARRIVAL_METER: CadenceRule = CadenceRule {
     ],
 };
 
+pub const RESTATED_BEGINNING: CadenceRule = CadenceRule {
+    id: "cadence.restated_beginning",
+    summary: "A tonic on which the beginning of a phrase returns, after a root-position dominant triad, \
+              begins a phrase and does not end one: the triad ends the phrase before with a half cadence \
+              and is not penultimate, and no authentic cadence arrives on the tonic. A beginning returns \
+              where the music from the tonic's arrival restates, for as far as the listener has heard it \
+              (at most two quarter notes), music that began 2, 4, 8 or 16 bars earlier at the same point \
+              in the bar, or that opened the piece: the same pitches at the same times in most of the \
+              notes of both, and at least three notes of three pitches. The earlier music must itself \
+              have begun a phrase, at the start of the piece or within four quarter notes after a \
+              cadence's arrival, and not within a quarter note of one, counting the cadences heard by \
+              then; and the music before the tonic must not restate what came before it, as it does when \
+              a whole passage is repeated with its cadence. A tonic under a fermata begins nothing. A \
+              dominant seventh before the returning tonic still resolves into it, as where a cadence ends \
+              one phrase and the next begins at once, so the authentic cadence stands. The restatement \
+              is heard after the tonic, later than the dominant's own moment, so the half cadence is \
+              heard by revision: the reading held at the moment has it only where the restatement has \
+              sounded two quarter notes after the dominant, and the top reading once two quarter notes \
+              of the restatement have sounded.",
+    citations: &[
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 29 (a half cadence closes the antecedent, and the opening of the consequent brings back the same basic pitches of the antecedent)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 119 (the main theme concluded with the half cadence, and the return of the basic idea marks the start of the transition; a final dominant triad is characteristic of a half cadence rather than an imperfect authentic cadence)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 102 (a half cadence needs a root-position dominant and traditionally a triad; an authentic cadence's dominant can be a consonant triad, though not typically)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 155 (a parallel period's two phrases begin with similar or identical material)",
+        },
+        Citation {
+            source: TEMPERLEY_2001,
+            locator: "p. 70 (PSPR 3, metrical parallelism: prefer to begin successive groups at parallel points in the metrical structure)",
+        },
+    ],
+};
+
+pub const STANDING_ON_DOMINANT: CadenceRule = CadenceRule {
+    id: "cadence.standing_on_dominant",
+    summary: "After a half cadence, while the music only prolongs its dominant, with the dominant in any \
+              position or chords standing over it in the bass, the passage is a standing on the dominant, \
+              which follows the cadence and closes nothing: a return of the dominant there is no new half \
+              cadence, and the tonic or submediant that the dominant then goes to makes no authentic or \
+              deceptive cadence, since the dominant that ended the half cadence cannot become the \
+              penultimate chord of another. A chord that leaves the dominant ends the standing, so a \
+              cadential progression that follows may close a cadence. The half cadence must have been \
+              heard by the time the later chord arrives, and only the chords before that chord are read.",
+    citations: &[
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 38 (following a half cadence, a standing on the dominant prolongs dominant harmony and is postcadential, not cadential, in function)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 52 (a dominant that was the final harmony of a half cadence and prolonged in a standing on the dominant does not become the penultimate harmony of an authentic cadence when it resolves; a standing on the dominant normally progresses to a tonic that begins a new formal process)",
+        },
+    ],
+};
+
 pub const GOAL_OF_PASSAGE: CadenceRule = CadenceRule {
     id: "cadence.goal_of_passage",
     summary: "A cadence is the goal of a passage of some length, so none is heard in the first two bars \
@@ -262,5 +336,7 @@ pub const CADENCE_RULES: &[CadenceRule] = &[
     DECEPTIVE_ARRIVAL,
     HALF_ARRIVAL,
     ARRIVAL_METER,
+    RESTATED_BEGINNING,
+    STANDING_ON_DOMINANT,
     GOAL_OF_PASSAGE,
 ];

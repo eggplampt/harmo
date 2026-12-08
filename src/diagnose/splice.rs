@@ -105,8 +105,14 @@ fn segment_over(
     (slices, span): (&[Slice], (usize, usize)),
     rules: &RuleSet,
 ) -> PathSegment {
-    let empty =
-        ChordSegment { chord, start: span.0 as u32, duration: 0.0, members_heard: 0, bass: Bass::default() };
+    let empty = ChordSegment {
+        chord,
+        start: span.0 as u32,
+        duration: 0.0,
+        members_heard: 0,
+        bass: Bass::default(),
+        held_bass: None,
+    };
     let heard =
         slices[span.0..span.1].iter().fold(empty, |segment, slice| extend_segment(segment, slice, rules));
     PathSegment { slices: span, heard, function }

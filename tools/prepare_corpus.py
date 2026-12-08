@@ -15,8 +15,8 @@ This script is the only part of the project that uses Python. It runs once, offl
 Usage: uv run tools/prepare_corpus.py [--jobs N] [--data DIR] [--manifest PATH] [--no-corrections]
 
 --data writes into another data directory, such as a copy of data/ whose sources are already downloaded.
---no-corrections writes the analyses as published, without KEY_CORRECTIONS, MEASURE_SHIFTS or EXCLUDED_SPANS,
-for comparison with figures scored on the published labels. Use it only with --data.
+--no-corrections writes the analyses as published, without KEY_CORRECTIONS, MEASURE_SHIFTS, EXCLUDED_SPANS
+or CADENCE_CORRECTIONS, for comparison with figures scored on the published labels. Use it only with --data.
 """
 
 import argparse
@@ -37,6 +37,7 @@ from prepare_corpus_cadences import (
     fetch_dcml_sources,
     has_labels,
     mark_phrase_ends,
+    move_cadence_labels,
     phrase_end_rule,
     phrase_marks,
 )
@@ -108,6 +109,38 @@ MEASURE_SHIFTS = {
     # m50 on its labels sit five bars early: the E-major Maggiore is labeled from score m54, but starts after m58.
     # Chord-tone fit over mm. 50-133: 0.46 as placed, 0.83 five bars later.
     ("quartets-beethoven-ludwig-van-op059-no2-3", "main"): [(50, 5)],
+}
+# Cadence labels that DCML's tables place on the wrong harmony, by piece and analyst: the label's position
+# (measure, offset in quarter notes), its type, and the position of the arrival it belongs on, or None to remove it.
+# In K. 310/ii and K. 570/iii these labels sit on a chord of the cadential progression, mostly one bar before
+# the arrival, where the same annotators mark the phrase ending ("}"). A half cadence goes on the dominant after
+# its cadential six-four, as the annotators place it elsewhere in these movements (K. 310/ii mm. 4 and 14).
+# docs/check-changes.md gives the evidence for each.
+CADENCE_CORRECTIONS = {
+    ("piano-sonatas-mozart-wolfgang-amadeus-k310-2", "main"): [
+        ((34, 0.0), "EC", (35, 0.0), "V7 resolves to I6 at m35; the label is on the cadential six-four."),
+        ((36, 0.0), "PAC", (37, 0.0), "ii6-V(64)-V7 arrives on i at m37; the label is on ii6."),
+        ((42, 0.0), "HC", (43, 0.0), "The German sixth resolves to V at m43; the label is on the sixth."),
+        ((50, 0.5), "HC", (51, 0.5), "V arrives at m51 after its six-four; the label is on I."),
+        ((56, 1.0), "HC", (57, 1.0), "V arrives at m57 after its six-four; the label is on ii7."),
+        ((60, 0.0), "PAC", (61, 0.0), "I6-IV-V(64)-V arrives on I at m61; the label is on I6."),
+        ((66, 0.0), "HC", (67, 1.0), "V arrives at m67 after its six-four; the label is on ii6."),
+        ((83, 0.0), "PAC", (84, 0.0), "viio7/V-V7 arrives on I at m84; the label is on viio7/V."),
+    ],
+    ("piano-sonatas-mozart-wolfgang-amadeus-k570-3", "main"): [
+        ((47, 2.0), "PAC", (48, 2.0), "V(4-3) arrives on I at beat 3 of m48; the label is on II."),
+        ((51, 0.0), "HC", (52, 0.0), "The bass descends to V at m52; the label is on the I it leaves."),
+        ((55, 2.0), "PAC", (56, 2.0), "V(4-3) arrives on I at beat 3 of m56; the label is on II."),
+        ((65, 2.0), "HC", (66, 3.0), "V arrives at m66 after its six-four; the label is on V6."),
+        ((69, 2.0), "PAC", (70, 2.0), "V(64)-V7 arrives on I at beat 3 of m70; the label is on ii6."),
+        ((77, 3.0), "DC", (78, 3.0), "V moves to vi at beat 4 of m78; the label is on I64, a bar before."),
+        ((84, 0.0), "PAC", (85, 0.0), "V7 arrives on I at m85; the label is on V7."),
+    ],
+    # The PAC of the first ending (m113, volta 1) has no bar in this analysis, which merges the ending into m113,
+    # nor in the BPS score, which leaves the first ending out; it fell on m113's I6. The second ending keeps its PAC.
+    ("piano-sonatas-beethoven-ludwig-van-op002-no2-1", "DCML"): [
+        ((113, 0.0), "PAC", None, "The first ending, which the score does not have."),
+    ],
 }
 # Corrections to the RomanText of analyses, by piece and analyst: each replaces text that occurs once.
 KEY_CORRECTIONS = {
@@ -1780,7 +1813,7 @@ ADDED_TONES = re.compile(r"\[(?:no|add)[^\]]*\]")
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-# Whether to apply KEY_CORRECTIONS, MEASURE_SHIFTS and EXCLUDED_SPANS.
+# Whether to apply KEY_CORRECTIONS, MEASURE_SHIFTS, EXCLUDED_SPANS and CADENCE_CORRECTIONS.
 APPLY_CORRECTIONS = True
 
 
@@ -1979,6 +2012,8 @@ def convert_analysis(piece, analyst, analysis_file, corrections):
         unplaced = attach_dcml_cadences(harmonies, table)
         if unplaced:
             print(f"{analysis_file}: {unplaced} cadences of {table.name} found no harmony")
+        if APPLY_CORRECTIONS:
+            move_cadence_labels(harmonies, CADENCE_CORRECTIONS.get((piece["id"], analyst), []))
     shift_measures(harmonies, shifts)
     exclude_span(harmonies, span)
     target = DATA / "groundtruth" / piece["id"] / f"{analyst}.json"
@@ -2062,13 +2097,15 @@ def extract_harmonies(path, corrections=(), phrase_rule=None):
         slow_text = EIGHTH_NOTE_METER.sub(r"\1slow \2", text)
         score = music21.converter.parse(slow_text, format="romantext", forceSource=True)
     harmonies = []
-    marked = []
+    marked, repeat_ends = [], []
     for measure in score.parts[0].getElementsByClass("Measure"):
         rns = list(measure.getElementsByClass("RomanNumeral"))
-        marked += [len(harmonies) + index for index in phrase_marks(measure, rns)]
+        phrases, repeats = phrase_marks(measure, rns)
+        marked += [len(harmonies) + index for index in phrases]
+        repeat_ends += [len(harmonies) + index for index in repeats]
         harmonies += [harmony_record(measure, rn, underlying_chord(rn)) for rn in rns]
     if phrase_rule is not None:
-        mark_phrase_ends(harmonies, marked, phrase_rule)
+        mark_phrase_ends(harmonies, marked, repeat_ends, phrase_rule)
     return harmonies
 
 
