@@ -38,6 +38,7 @@ pub mod key_timing_report;
 pub mod label_runs_probe;
 pub mod layer_producibility;
 pub mod layer_rank;
+pub mod line_origins;
 pub mod line_tally;
 pub mod line_texture;
 pub mod missed_chord;
