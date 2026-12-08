@@ -19,10 +19,8 @@ use harmo::engine::chord_hooks::RivalKind;
 use harmo::engine::key_reserve::{KeyReserve, ReserveMode};
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::Config;
-use harmo::results::comparison_runs::{RUNTIME_SETS, evaluate_data, evaluate_sets, without_chord_limit};
 use harmo::results::markdown::render;
-use harmo::results::record::{ResultsRecord, RunHeader};
-use harmo::results::set_runtime::set_runtimes;
+use harmo::results::record::ResultsRecord;
 use harmo::rules::default_rules;
 use std::path::{Path, PathBuf};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -30,9 +28,9 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
   harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT] [--expert] [--bars N]
-  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences]
+  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration]
   harmo diagnose [--set NAME]... [--json] [--limit N]
-  harmo results [--out FILE] [--limit N] [--uncorrected-data DIR]
+  harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
   harmo probe-succession [--set NAME]... [--embellish]
@@ -70,6 +68,7 @@ common options: --data DIR (default: data) --pieces FILE (only the pieces whose 
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)
   --offer-delays (bench: also measure how soon each expert reading is first offered, saved in the run)
+  --calibration (bench: also measure how often a reading below the best is an expert's, by its score gap, saved in the run)
   --timing-tolerance QUARTERS (how far the full eq measure looks for a shifted label)
   --detail-limit QUARTERS (the longest brief chord that full eq's level-of-detail equivalence credits)
   --pivot-limit QUARTERS (the farthest apart two readings may write one change of key for full eq's pivot equivalence)
@@ -552,94 +551,35 @@ fn diagnose(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
-/// Runs the standard benchmark and diagnosis, and writes every figure to a Markdown document.
+/// Runs the standard benchmark and diagnosis, and writes RESULTS.md.
 fn results(args: &Args) -> Result<(), String> {
     let started = Instant::now();
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = EvalConfig {
-        measure_offer_delays: true,
-        measure_calibration: true,
-        measure_cadences: true,
-        ..eval_config(args)?
-    };
+    let config = EvalConfig { measure_cadences: true, ..eval_config(args)? };
     let names = |names: &[&str]| names.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     let bench_sets = expand_sets(&names(&["test", "agreement", "tune", "agreement-tune"]), &[]);
     let diagnose_sets = expand_sets(&names(&["tune", "agreement-tune"]), &[]);
     let (pieces, failures) = load_with_failures(args, &bench_sets)?;
-    let bench_started = Instant::now();
+    for (id, why) in &failures {
+        eprintln!("left out {id}: {why}");
+    }
     let results = evaluate(&pieces, &rules, &config);
-    let bench_seconds = bench_started.elapsed().as_secs_f64();
     let accuracy = report::summarize(&results, &bench_sets).into_iter().filter(|s| s.name != "all").collect();
-    let runtime = set_runtimes(&results, &RUNTIME_SETS);
-    let cadences = cadence_summary::summarize_cadences(&results);
-    let phrases = phrase_summary::summarize_phrases(&results);
     let closure = closure_intervals::closure_tables(&results);
-    let comparisons_started = Instant::now();
-    let unlimited = evaluate_sets(&pieces, &rules, &without_chord_limit(&config), &bench_sets);
-    let test_sets = expand_sets(&names(&["test"]), &[]);
-    let uncorrected = args.value("uncorrected-data").map(Path::new);
-    let uncorrected = uncorrected.map(|data| evaluate_data(data, &rules, &config, &test_sets)).transpose()?;
-    let comparison_seconds = comparisons_started.elapsed().as_secs_f64();
-    let piece_count = pieces.len();
     let diagnosed: Vec<_> =
         pieces.into_iter().filter(|p| p.sets.iter().any(|s| diagnose_sets.contains(s))).collect();
-    let diagnose_started = Instant::now();
     let diagnoses =
         diagnosis::summarize(&diagnosis::diagnose_pieces(&diagnosed, &rules, &config), &diagnose_sets);
-    let diagnose_seconds = diagnose_started.elapsed().as_secs_f64();
-    let header = RunHeader {
-        commit: command_output("git", &["rev-parse", "--short", "HEAD"]),
-        has_uncommitted_changes: has_uncommitted_changes(),
-        date: command_output("date", &["-u", "+%Y-%m-%d %H:%M UTC"]),
-        settings: settings_of(&config),
-        weights: override_files(args),
-        pieces: piece_count,
-        failures,
-        threads: rayon::current_num_threads(),
-        bench_seconds,
-        diagnose_seconds,
-        comparison_seconds,
-        total_seconds: started.elapsed().as_secs_f64(),
+    let record = ResultsRecord {
+        accuracy,
+        diagnoses,
+        closure,
+        judged: harmo::results::judged::load(Path::new(harmo::results::judged::ESTIMATE_PATH)),
     };
     let path = args.value("out").unwrap_or("RESULTS.md");
-    std::fs::write(
-        path,
-        render(&ResultsRecord {
-            header,
-            accuracy,
-            runtime,
-            diagnoses,
-            unlimited,
-            uncorrected,
-            cadences,
-            phrases,
-            closure,
-            judged: harmo::results::judged::load(Path::new(harmo::results::judged::ESTIMATE_PATH)),
-        }),
-    )
-    .map_err(|e| format!("{path}: {e}"))?;
+    std::fs::write(path, render(&record)?).map_err(|e| format!("{path}: {e}"))?;
     println!("wrote {path} in {:.1}s", started.elapsed().as_secs_f64());
     Ok(())
-}
-
-/// Names the weights and parameters files given on the command line, if any.
-fn override_files(args: &Args) -> Option<String> {
-    let files: Vec<&str> = [args.value("weights"), args.value("params")].into_iter().flatten().collect();
-    (!files.is_empty()).then(|| files.join("` and `"))
-}
-
-/// Reports whether the engine's source differs from the commit.
-fn has_uncommitted_changes() -> bool {
-    !command_output("git", &["status", "--porcelain", "--", "src", "Cargo.toml", "Cargo.lock"]).is_empty()
-}
-
-/// Runs a command and returns its trimmed standard output, or "unknown" if it cannot run.
-fn command_output(program: &str, arguments: &[&str]) -> String {
-    let output = std::process::Command::new(program).args(arguments).output();
-    output
-        .ok()
-        .filter(|o| o.status.success())
-        .map_or("unknown".to_string(), |o| String::from_utf8_lossy(&o.stdout).trim().to_string())
 }
 
 fn sweep(args: &Args) -> Result<(), String> {
@@ -772,7 +712,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         chord_offer_margin: number("chord-offer-margin", defaults.chord_offer_margin as f64)? as f32,
         numeral_offer_margin: number("numeral-offer-margin", defaults.numeral_offer_margin as f64)? as f32,
         interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
-        measure_calibration: false,
+        measure_calibration: args.has("calibration"),
         measure_cadences: args.has("cadences"),
     })
 }

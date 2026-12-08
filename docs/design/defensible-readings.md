@@ -18,7 +18,7 @@ Full eq is not one of these. It counts two labels as one reading written two way
 
 ## What a second analysis shows
 
-173 pieces of `tune` and `test` have two analyses: Bach chorales, Mozart's sonatas and TAVERN's variations. On them the engine can be scored as one more analyst, and the figures are in [RESULTS.md](../../RESULTS.md#the-engine-as-a-third-analyst). On `agreement`, with labels compared under full eq:
+173 pieces of `tune` and `test` have two analyses: Bach chorales, Mozart's sonatas and TAVERN's variations. On them the engine can be scored as one more analyst, and `harmo bench` prints the figures. On `agreement`, with labels compared under full eq:
 - **The engine differs from an expert far more often than experts differ from each other.** The two experts match on 90.7% of the music, and the engine matches each of them on 78.3% and 78.0%, a gap of 12.6 points.
 - **It has not learned one analyst's habits.** It is developed against the main analyses, and matches the second analysts as often. A measure that rewarded moving toward particular analysts would show here first, as a rate with the main analyst above the rate with the second.
 - **A second analysis clears about a fifth of its departures.** Where the engine departs from one expert, it matches the other 19.3% of the time. The top reading is some expert's reading on 82.3% of the music, 4 points more than its agreement with either one. On a piece with one analysis, about that share of what is counted as error would be cleared by a second analysis, and more by a third.
