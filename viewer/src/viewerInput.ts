@@ -1,0 +1,30 @@
+import type { AnalysisDocument } from "./analysisDocument";
+import type { DrawnScore } from "./score/drawScore";
+import type { ScoreFile } from "./score/engraveScore";
+import type { ScoreOutline } from "./scoreOutline";
+import type { Selection } from "./selection";
+
+/** What the viewer shows: an analysis document and, optionally, the score it analyses. */
+export interface ViewerInput {
+  analysis: AnalysisDocument;
+  /** The measure layout of the score, for naming beats and for the ruler shown without a score. */
+  outline?: ScoreOutline;
+  score?: ScoreFile;
+  /** The address of Verovio's script (verovio-toolkit-wasm.js). Without it the score is not drawn. */
+  verovioUrl?: string;
+}
+
+export interface ViewerHandle {
+  select(selection: Selection | null): void;
+  /** Moves the playhead to the slice sounding at a time, in quarter notes from the start of the piece. */
+  setPlayhead(time: number): void;
+  /** Moves the playhead by a number of slices and returns its new position. */
+  stepPlayhead(steps: number): number;
+  /** Shows the final reading wherever the playhead stands, or what the listener held there. */
+  showFinalReading(final: boolean): void;
+  /** Resolves when the score is drawn, or has failed to draw and the plain time axis stays. */
+  ready: Promise<void>;
+  /** The drawn score, for tests that check the alignment of the lanes. */
+  drawnScore(): DrawnScore | undefined;
+  destroy(): void;
+}

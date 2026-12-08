@@ -7,6 +7,7 @@ import { basename } from "node:path";
 import { launchBrowser, openPage } from "./browser.mjs";
 import {
   findEngineTerms,
+  flashOnStep,
   measureAlignment,
   readLanes,
   timeSteps,
@@ -19,14 +20,12 @@ const TOLERANCE = 4;
 const worst = (items) => Math.max(0, ...items.map((item) => item.deviation ?? 0));
 const unmatched = (items) => items.filter((item) => item.deviation === null).length;
 
-async function checkPage(browser, file) {
-  const { page, problems, milliseconds } = await openPage(browser, file);
-  const failures = [];
-  const terms = await findEngineTerms(page);
-  if (terms.length > 0) failures.push(`engine terms in the main view: ${JSON.stringify(terms)}`);
-  const keyboard = await useKeyboard(page);
-  const keyboardWorks = Object.values(keyboard).every(Boolean);
-  if (!keyboardWorks) failures.push(`keyboard: ${JSON.stringify(keyboard)}`);
+/** A page whose score could not be loaded says so on the console, which is expected of it. */
+const isAboutMissingScore = (problem) =>
+  /Failed to load resource|ERR_FILE_NOT_FOUND|Verovio|verovio/.test(problem);
+
+/** Checks that every label starts at its notes and lies under its own measure, and returns a summary. */
+async function checkAlignment(page, failures) {
   const alignment = await measureAlignment(page);
   const groups = {
     spans: alignment.spans,
@@ -46,17 +45,50 @@ async function checkPage(browser, file) {
       .map((span) => `${span.time}: m${span.measure} under m${span.drawnMeasure}`);
     failures.push(`${misplaced.length} spans lie under another measure (${examples.join("; ")})`);
   }
+  return (
+    `${alignment.measures} measures, ${alignment.spans.length} spans (worst ${worst(alignment.spans).toFixed(1)} px), ` +
+    `${alignment.cadences.length} cadences (worst ${worst(alignment.cadences).toFixed(1)} px), ` +
+    `${alignment.phrases.length} phrase endings (worst ${worst(alignment.phrases).toFixed(1)} px)`
+  );
+}
+
+/** Checks that a label replacing an earlier hearing flashes, and does not when the reader asks for less motion. */
+async function checkFlash(page, failures) {
+  const flashes = await flashOnStep(page);
+  if (flashes === null) return "no step replaces an earlier hearing, so nothing flashes";
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const flashesWhenReduced = await flashOnStep(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  if (!flashes) failures.push("a label that replaces an earlier hearing does not flash");
+  if (flashesWhenReduced) failures.push("labels flash although reduced motion is asked for");
+  return `flash on a revising step: ${flashes ? "runs" : "missing"}; with reduced motion: ${flashesWhenReduced ? "runs" : "absent"}`;
+}
+
+async function checkPage(browser, file) {
+  const { page, problems, milliseconds } = await openPage(browser, file);
+  const failures = [];
+  const terms = await findEngineTerms(page);
+  if (terms.length > 0) failures.push(`engine terms in the main view: ${JSON.stringify(terms)}`);
+  const keyboard = await useKeyboard(page);
+  const keyboardWorks = Object.values(keyboard).every(Boolean);
+  if (!keyboardWorks) failures.push(`keyboard: ${JSON.stringify(keyboard)}`);
+  const hasScore = await page.evaluate(() => window.harmoViewer.drawnScore() !== undefined);
+  const alignment = hasScore
+    ? await checkAlignment(page, failures)
+    : "no score drawn, labels on a plain time axis";
   const stepping = await checkPlayhead(page, failures);
-  failures.push(...problems.map((problem) => `console ${problem}`));
+  const flash = await checkFlash(page, failures);
+  const unexpected = hasScore
+    ? problems
+    : problems.filter((problem) => !isAboutMissingScore(problem));
+  failures.push(...unexpected.map((problem) => `console ${problem}`));
   await page.close();
   const megabytes = (statSync(file).size / 1e6).toFixed(1);
   console.log(
-    `${basename(file)}: ${megabytes} MB, interactive after ${milliseconds} ms, ` +
-      `${alignment.measures} measures, ${alignment.spans.length} spans (worst ${worst(alignment.spans).toFixed(1)} px), ` +
-      `${alignment.cadences.length} cadences (worst ${worst(alignment.cadences).toFixed(1)} px), ` +
-      `${alignment.phrases.length} phrase endings (worst ${worst(alignment.phrases).toFixed(1)} px)`,
+    `${basename(file)}: ${megabytes} MB, interactive after ${milliseconds} ms, ${alignment}`,
   );
   console.log(`  ${stepping}`);
+  console.log(`  ${flash}`);
   for (const failure of failures) console.log(`  FAILED: ${failure}`);
   return failures.length === 0;
 }

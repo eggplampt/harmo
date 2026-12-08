@@ -5,6 +5,8 @@ export interface LaneBox {
   start: number;
   end: number;
   label: string;
+  /** A fuller label, shown in place of the label where the row has room for it. */
+  longLabel?: string;
   /** The label in full, shown on hover and wherever the label is cut short. */
   hint: string;
   /** True when the label is open to interpretation; the view adds a "?" to it. */

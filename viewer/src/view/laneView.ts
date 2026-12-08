@@ -1,10 +1,8 @@
 import { el } from "../dom/element";
 import type { Lane, LaneBox } from "../lanes/lane";
 import { type Selection, selectionKey } from "../selection";
-import { type TimeAxis, xAtTime } from "../timeAxis";
-
-/** The gap left between neighbouring boxes, in pixels. */
-const BOX_GAP = 2;
+import type { TimeAxis } from "../timeAxis";
+import { newBox, placeBox, removeBox, roomAfter } from "./boxView";
 
 /** What drawing a lane's boxes needs. */
 export interface LaneDrawing {
@@ -14,11 +12,8 @@ export interface LaneDrawing {
   flashBefore?: number;
 }
 
-/** The tab on the corner of each box that is open to interpretation. */
-const tabs = new WeakMap<HTMLElement, HTMLElement>();
-
-/** How far a tab reaches inside its box from the box's right edge, in pixels. */
-const TAB_INSET = 9;
+/** The smallest share of its size to which the type of a reading in a block shrinks before it is cut short. */
+const SMALLEST_TYPE = 0.78;
 
 /** The boxes drawn in each row of each lane, by what they show. */
 const drawnBoxes = new WeakMap<HTMLElement, Map<string, HTMLElement>>();
@@ -47,19 +42,18 @@ export function updateLane(element: HTMLElement, lane: Lane, drawing: LaneDrawin
 function updateRow(row: HTMLElement, boxes: LaneBox[], drawing: LaneDrawing): void {
   const before = drawnBoxes.get(row) ?? new Map<string, HTMLElement>();
   const after = new Map<string, HTMLElement>();
+  const refit: HTMLElement[] = [];
   for (const box of boxes) {
     const key = boxKey(box);
     const element = before.get(key) ?? newBox(row, box, drawing);
-    placeBox(element, box, drawing.axis);
+    const width = placeBox(element, box, drawing.axis, roomAfter(box, boxes, drawing.axis));
+    if (box.block && element.dataset.fitted !== width) refit.push(element);
+    element.dataset.fitted = width;
     after.set(key, element);
   }
+  fitLabels(refit);
   for (const [key, element] of before) if (!after.has(key)) removeBox(element);
   drawnBoxes.set(row, after);
-}
-
-function removeBox(element: HTMLElement): void {
-  tabs.get(element)?.remove();
-  element.remove();
 }
 
 /** Names what a box shows. Its end is left out, so a chord that only grows keeps its box. */
@@ -71,75 +65,16 @@ function boxKey(box: LaneBox): string {
   return `${box.start}|${box.label}|${look}|${selection}`;
 }
 
-function newBox(row: HTMLElement, box: LaneBox, drawing: LaneDrawing): HTMLElement {
-  const mark =
-    box.mark === undefined ? null : el("i", "box-mark", [], { "data-time": String(box.mark) });
-  const tag = box.selection ? "button" : "div";
-  const element = el(tag, boxClass(box, drawing), [mark, el("span", "box-label", box.label)]);
-  element.dataset.start = String(box.start);
-  if (box.selection) makeSelectable(element, box.selection, drawing.onSelect);
-  row.append(element);
-  if (needsTab(box)) tabs.set(element, openTab(row, element));
-  return element;
-}
-
 /**
- * Reports whether a box that is open to interpretation needs a mark of its own.
- * Readings joined in one block show it by their form, so only a box that stands alone needs one.
+ * Shrinks the type of labels that do not fit their boxes, down to a limit.
+ * It measures every label before it changes any, so the page is laid out once.
  */
-function needsTab(box: LaneBox): boolean {
-  return box.uncertain && (box.block === undefined || box.block === "only");
-}
-
-/**
- * Builds the mark of a box that is open to interpretation: a tab on the corner of its outline,
- * which belongs to the box as a whole and takes no room from its label.
- */
-function openTab(row: HTMLElement, element: HTMLElement): HTMLElement {
-  const words = "Open to interpretation";
-  const tab = el("span", "q-tab", "?", { title: words, role: "img", "aria-label": words });
-  tab.addEventListener("click", () => element.click());
-  row.append(tab);
-  return tab;
-}
-
-function placeBox(element: HTMLElement, box: LaneBox, axis: TimeAxis): void {
-  const left = xAtTime(axis, box.start);
-  const width = Math.max(1, xAtTime(axis, box.end) - left - BOX_GAP);
-  element.style.left = `${left.toFixed(1)}px`;
-  element.style.width = `${width.toFixed(1)}px`;
-  element.title = box.hint;
-  const tab = tabs.get(element);
-  if (tab) tab.style.left = `${(left + width - TAB_INSET).toFixed(1)}px`;
-  element.dataset.end = String(box.end);
-  const mark = element.querySelector<HTMLElement>(":scope > .box-mark");
-  if (mark && box.mark !== undefined)
-    mark.style.left = `${(xAtTime(axis, box.mark) - left).toFixed(1)}px`;
-}
-
-function boxClass(box: LaneBox, drawing: LaneDrawing): string {
-  const flashes = drawing.flashBefore !== undefined && box.start < drawing.flashBefore;
-  return [
-    "box",
-    `box-${box.texture}`,
-    box.uncertain && "box-uncertain",
-    box.strength && `box-${box.strength}`,
-    box.block && `block block-${box.block}`,
-    box.revised && "box-revised",
-    box.ghost && "box-ghost",
-    flashes && "box-flash",
-  ]
-    .filter(Boolean)
-    .join(" ");
-}
-
-function makeSelectable(
-  element: HTMLElement,
-  selection: Selection,
-  onSelect: (selection: Selection) => void,
-): void {
-  element.setAttribute("type", "button");
-  element.setAttribute("tabindex", "-1");
-  element.dataset.key = selectionKey(selection);
-  element.addEventListener("click", () => onSelect(selection));
+function fitLabels(elements: HTMLElement[]): void {
+  const labels = elements.map((element) => element.querySelector<HTMLElement>(".box-label")!);
+  for (const label of labels) label.style.fontSize = "";
+  const scales = labels.map((label) => label.clientWidth / Math.max(1, label.scrollWidth));
+  labels.forEach((label, index) => {
+    const scale = Math.max(SMALLEST_TYPE, scales[index]!);
+    if (scale < 1) label.style.fontSize = `${(scale * 100).toFixed(0)}%`;
+  });
 }

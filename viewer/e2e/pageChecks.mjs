@@ -163,3 +163,26 @@ export function timeSteps(page, steps) {
     return times;
   }, steps);
 }
+
+/**
+ * Steps the playhead from the start until a label replaces an earlier hearing,
+ * and reports whether that label's flash is running. Returns null when the piece has no such step.
+ */
+export function flashOnStep(page) {
+  return page.evaluate(() => {
+    const viewer = window.harmoViewer;
+    viewer.setPlayhead(0);
+    let position = 0;
+    for (;;) {
+      const next = viewer.stepPlayhead(1);
+      const flashing = [...document.querySelectorAll(".box-flash")];
+      if (flashing.length > 0) {
+        return flashing.some(
+          (box) => getComputedStyle(box).animationName !== "none" && box.getAnimations().length > 0,
+        );
+      }
+      if (next === position) return null;
+      position = next;
+    }
+  });
+}

@@ -57,6 +57,7 @@ function ghostBox(document: AnalysisDocument, place: Place): LaneBox {
     start: place.time,
     end: chordEndAt(document, place.time),
     label: "(end)",
+    longLabel: "ending heard then, revised",
     hint: `${placeLabel(place)}: heard as a phrase ending at the time, revised later`,
     uncertain: false,
     texture: "dashed",

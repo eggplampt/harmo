@@ -261,6 +261,7 @@ body:has(> #harmo-viewer) {
 }
 .harmo-viewer .score-host svg {
   display: block;
+  fill: currentColor;
 }
 .harmo-viewer .score-host svg .definition-scale {
   color: inherit;
@@ -315,10 +316,13 @@ body:has(> #harmo-viewer) {
   white-space: nowrap;
   overflow: clip;
 }
-.harmo-viewer .lane-key .box-label,
-.harmo-viewer .lane-phrases .box-label {
+.harmo-viewer .lane-key .box-label {
   position: sticky;
   left: calc(var(--gutter) + 6px);
+}
+.harmo-viewer .lane-phrases .box:not(.box-ghost) {
+  justify-content: flex-end;
+  padding-right: calc(var(--after-mark, 0px) + 4px);
 }
 .harmo-viewer button.box {
   cursor: pointer;
@@ -468,7 +472,6 @@ body:has(> #harmo-viewer) {
   bottom: 2px;
 }
 .harmo-viewer .lane-phrases .box-ghost .box-label {
-  position: static;
   color: var(--mut);
 }
 @keyframes harmo-flash {

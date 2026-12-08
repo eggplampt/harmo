@@ -27,6 +27,7 @@ function finalBoxes(document: AnalysisDocument): LaneBox[] {
   const givenUp = document.cadences.only_held_at_moment.map((cadence) => ({
     ...looseBox(document, cadence),
     label: `(${cadenceWords(cadence)})`,
+    longLabel: `${cadenceWords(cadence)} heard then, revised`,
     hint: `${cadenceWords(cadence)} at ${placeLabel(cadence)}: heard as a cadence at the time, revised later`,
     ghost: true,
   }));

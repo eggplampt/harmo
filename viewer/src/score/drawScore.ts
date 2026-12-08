@@ -7,7 +7,13 @@ import {
   engraveScore,
   loadScore,
 } from "./engraveScore";
-import { scoreAnchors, spacingForLabels } from "./scoreAnchors";
+import {
+  type LabelNeed,
+  limitedSpacing,
+  scoreAnchors,
+  spacingForLabels,
+  wideningForLabels,
+} from "./scoreAnchors";
 import type { VerovioToolkit } from "./verovio";
 
 /** What drawing the score needs to know about the piece. */
@@ -15,6 +21,8 @@ export interface ScoreContext {
   outline?: ScoreOutline;
   end: number;
   spanDurations: number[];
+  /** The labels that should be readable in full. */
+  labelNeeds: LabelNeed[];
 }
 
 /** A score drawn into the page, with the axis that maps time to its notes. */
@@ -37,7 +45,12 @@ export function drawScore(
   const first = place(host, engraveScore(toolkit, DEFAULT_SPACING), context);
   const pixelsPerQuarter =
     (xAtTime(first.axis, context.end) - xAtTime(first.axis, 0)) / context.end;
-  const spacing = spacingForLabels(context.spanDurations, pixelsPerQuarter, DEFAULT_SPACING);
+  const typical = spacingForLabels(context.spanDurations, pixelsPerQuarter, DEFAULT_SPACING);
+  const widened = typical / DEFAULT_SPACING;
+  const widthThen = (start: number, end: number) =>
+    (xAtTime(first.axis, end) - xAtTime(first.axis, start)) * widened;
+  const forBlocks = typical * wideningForLabels(context.labelNeeds, widthThen);
+  const spacing = limitedSpacing(forBlocks, DEFAULT_SPACING);
   if (spacing < DEFAULT_SPACING * 1.1) return first;
   return place(host, engraveScore(toolkit, spacing), context);
 }

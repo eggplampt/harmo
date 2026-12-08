@@ -7,6 +7,8 @@ import {
   reading,
   segment,
 } from "../testing/documentBuilders";
+import { chorale001 } from "../testing/chorale001";
+import { blockLabelNeeds } from "./labelNeeds";
 import { cadenceLane } from "./cadenceLane";
 import { keyLane, keyWords } from "./keyLane";
 import { mergeAdjacent, packRows } from "./lane";
@@ -180,4 +182,13 @@ test("neighbouring boxes with different labels stay apart", () => {
   expect(
     mergeAdjacent([box(0, "a"), box(1, "a"), box(2, "b")]).map((merged) => merged.end),
   ).toEqual([2, 3]);
+});
+
+test("only the readings joined in blocks ask for room to be read in full", () => {
+  const lanes = laneContentsAt(chorale001, undefined);
+  const joined = lanes
+    .at(-1)!
+    .rows.flat()
+    .filter((box) => box.block);
+  expect(blockLabelNeeds(lanes)).toHaveLength(joined.length);
 });

@@ -1,5 +1,12 @@
 import { expect, test } from "vitest";
-import { entryTimes, plainPixelsPerQuarter, scoreAnchors, spacingForLabels } from "./scoreAnchors";
+import {
+  entryTimes,
+  limitedSpacing,
+  plainPixelsPerQuarter,
+  scoreAnchors,
+  spacingForLabels,
+  wideningForLabels,
+} from "./scoreAnchors";
 
 const positions: Record<string, number> = { a: 10, b: 14, c: 10, d: 60, rest: 90 };
 const positionOf = (id: string) => positions[id];
@@ -43,7 +50,25 @@ test("the spacing stays when typical spans already have room", () => {
 });
 
 test("the spacing grows at most threefold", () => {
-  expect(spacingForLabels([0.25], 40, 0.25)).toBe(0.75);
+  expect(limitedSpacing(2, 0.25)).toBe(0.75);
+});
+
+test("the music widens until the label with the least room fits", () => {
+  const needs = [
+    { start: 0, end: 1, width: 60 },
+    { start: 1, end: 3, width: 60 },
+  ];
+  expect(wideningForLabels(needs, (start, end) => (end - start) * 40)).toBe(1.5);
+});
+
+test("single labels widen the music by half at most", () => {
+  const needs = [{ start: 0, end: 0.25, width: 60 }];
+  expect(wideningForLabels(needs, (start, end) => (end - start) * 40)).toBe(1.5);
+});
+
+test("the music keeps its width when every label fits", () => {
+  const needs = [{ start: 0, end: 2, width: 60 }];
+  expect(wideningForLabels(needs, (start, end) => (end - start) * 40)).toBe(1);
 });
 
 test("the plain axis gives a typical span room for its label", () => {
