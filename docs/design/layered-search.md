@@ -150,6 +150,8 @@ Both rules stay in the code at weight 0 (`src/rules/key_pivot.rs`).
 
 Both settings stay in the code, off by default.
 
+**Without pruning, the complete paths still gain little** (round 22). Rerun on round 22's engine, a beam of 1280 with 640 chord hypotheses, which keeps every key's lineage the rules give any chance, changed full on `tune` by +0.08 [−0.03, +0.20], key by +0.12 [−0.03, +0.28] and full eq by +0.15 [+0.04, +0.26], for about ten times the CPU time, and it fails the stability check (settled key changes moved away from the analysts' rate by +0.0009 [+0.0004, +0.0015]). The ranking of keys over complete paths, which is what the retrospective reading already does, is therefore bounded by about a tenth of a point of full. Ranking what is offered at a moment by complete paths would use music not yet heard, so it was not tried. The causal form, holding more readings beside the beam so that one the beam drops can still be offered, gains most simply by a larger quota of hypotheses held beside it, which round 22 adopted (see [Settings](../search.md#how-each-value-was-set)). The parent in another key put back in the beam (`--key-parent-detail 0`) failed the stability check again: the open share rose 0.91 [+0.82, +0.99] against key now +0.03.
+
 ## Still open
 
 - A cadence and phrase layer. The interaction rules that judge cadences and progressions stay in the key layer. A cadence layer was designed and not built, since the key errors and flips it would revise arise away from cadences ([`cadence-layer.md`](cadence-layer.md)).
