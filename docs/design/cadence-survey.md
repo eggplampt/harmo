@@ -124,6 +124,62 @@ The F1 of MPS half cadences in the top reading goes from 46.2 to 51.5 [44.4, 57.
 
 **Status.** Recommended for merging in round 28, in the causal form.
 
+## The rule `cadence.standing_on_dominant`
+
+The second proposal was built in round 28 on the branch `r28-standing-dominant`. It lives in `src/cadence/standing.rs`, with its text and citations in `src/cadence/rules.rs`.
+
+**What the sources say.** Caplin (2024, p. 38) calls the passage that follows a half cadence a standing on the dominant: it "prolongs dominant harmony" and is postcadential, not cadential, in function. On p. 52 he discusses a dominant that ended a half cadence and was then prolonged until it resolved to a root-position tonic. Hearing an authentic cadence there "would require a massive retrospective reinterpretation", since "the ultimate dominant" would have to become "a penultimate one". He adds that "normally, a standing on the dominant progresses to a tonic that initiates a new formal process".
+
+**What the rule hears.** Take a half cadence that the reading has heard by the time a later chord arrives. If every chord from that half cadence up to the later chord prolongs its dominant, the later chord lies within a standing on the dominant. A chord prolongs the dominant when it is the dominant triad or seventh chord in any position, or any chord of the key over the dominant in the bass, such as the six-four or a neighbor above a dominant pedal. In a standing on the dominant:
+- **a return of the dominant** is no new half cadence;
+- **the tonic or submediant** that the dominant goes to makes no authentic or deceptive cadence.
+
+A chord that leaves the dominant ends the standing, such as a pre-dominant with its own bass. A cadential progression that follows can then close a cadence as before.
+
+**Causality.** The rule reads only the half cadences that the reading has heard by the time the later chord arrives, each heard two quarter notes after its own arrival, and among them only those that `cadence.goal_of_passage` keeps when only they have been heard. It reads only the chords before the later chord. So it needs nothing that sounds after the moment it judges. The reading held at each moment kept only the three segments before a slice, which can stop short of the half cadence. It now goes further back while the segments prolong a dominant, and so does the probe's `hearing_at`.
+
+**What was at stake.** This was counted with `probe-cadences --set tune` on the top reading, comparing the probe with the rule against the probe without it. The detector's error kinds that the rule targets are false IACs and PACs on the tonic that ends a standing, and false half cadences on returns of the dominant.
+- **MPS:** 27 false detections in such passages: 11 IACs, 8 PACs, 6 HCs and 2 DCs. 2 labeled PACs are at risk.
+- **BPS:** 13 false detections: 7 IACs, 1 PAC and 5 HCs. No labeled cadence is at risk.
+- **TAVERN:** 46 false detections: 30 IACs, 10 PACs, 3 HCs and 3 DCs. 4 labeled phrase endings are at risk.
+- **Chorales:** 3 false IACs.
+
+**Forms.** Three forms were fixed before any bench, and each was measured once.
+- **A**, the rule as described.
+- **B**, only its first effect: returns of the dominant make no half cadence, and the tonic is judged as before. This form shows how the two effects divide the result.
+- **C**, form A, but with a root-position tonic also counted as a neighbor between returns of the dominant, for the half cadences only. It was aimed at S07, where a development alternates i and V a bar each.
+
+**Results.** Changes in F1 on `tune`, with 95% intervals. Forms A, B and C were measured against `runs/round28/base3.json`. After the corpus's cadence labels were corrected in round 28, form A was measured again against `runs/round28/base4.json`, and its changes differ from those against base3 by at most 0.04. The table gives form A against base4 (`runs/round28/standing-dominant/1796753654-sod-A-base4.json`) and forms B and C against base3. Every run is kept in `runs/round28/standing-dominant/`.
+
+| Corpus | Figure | A, top | A, now | B, top | C, top |
+| --- | --- | --- | --- | --- | --- |
+| MPS | IAC | **+1.08 [+0.45, +1.78]** | **+0.90 [+0.31, +1.57]** | +0.00 | +1.08 [+0.45, +1.78] |
+| MPS | HC | +0.49 [+0.00, +1.29] | +0.22 [+0.00, +0.59] | +0.48 [+0.00, +1.25] | +0.80 [+0.18, +1.62] |
+| MPS | PAC | +0.37 [−0.28, +1.19] | +0.59 [+0.00, +1.34] | +0.00 | +0.37 [−0.29, +1.18] |
+| MPS | any type | +0.74 [+0.25, +1.26] | +0.64 [+0.28, +1.11] | +0.19 [+0.00, +0.51] | +0.86 [+0.39, +1.35] |
+| MPS | phrase endings | −0.02 [−0.77, +0.59] | +0.14 [−0.51, +0.70] | −0.14 [−0.39, +0.00] | +0.06 [−0.70, +0.68] |
+| BPS | IAC | +2.10 [+0.31, +4.22] | +1.23 [+0.00, +2.68] | +0.00 | +2.10 [+0.31, +4.22] |
+| BPS | HC | +1.27 [+0.00, +3.23] | −0.33 [−3.23, +1.55] | +1.27 [+0.00, +3.23] | −3.25 [−11.37, +3.74] |
+| BPS | any type | +1.43 [+0.44, +2.74] | +0.69 [−0.58, +1.92] | +0.54 [+0.00, +1.49] | +0.29 [−2.27, +2.94] |
+| BPS | phrase endings | +1.73 [−0.34, +4.81] | +0.87 [−0.48, +2.87] | +0.31 [+0.00, +0.78] | +1.27 [−1.61, +4.36] |
+| Bach chorales | any type | +0.13 [+0.00, +0.32] | +0.13 [+0.00, +0.32] | +0.00 | +0.11 [+0.02, +0.26] |
+| Bach chorales | phrase endings, fermatas not weighed | +0.13 [+0.00, +0.31] | +0.12 [+0.00, +0.30] | +0.00 | +0.11 [+0.02, +0.26] |
+| TAVERN | any type | +0.76 [+0.32, +1.20] | +0.44 [+0.05, +0.84] | −0.08 [−0.37, +0.14] | +0.48 [−0.46, +1.32] |
+| TAVERN | phrase endings | +0.96 [+0.31, +1.63] | +0.31 [−0.07, +0.66] | −0.00 [−0.31, +0.33] | +0.63 [−0.15, +1.55] |
+
+With form A, the F1 of MPS IACs in the top reading becomes 26.8 [17.4, 35.0], and the F1 of MPS cadences of any type 63.0 [60.5, 65.4]. Every harmonic figure of every set is identical to the base's, since the rule reads the search's result and changes nothing in it.
+
+**Form A passes the cadence checks** of [measures.md](../measures.md#keeping-a-change).
+- **Accuracy:** the targeted type is the IAC, since most of the false authentic cadences after a standing are IACs. Its F1 in MPS rises in both readings with intervals that exclude zero, and in BPS in the top reading. The half cadences, the rule's second target, rise too, but their intervals reach zero, so the gain on them is not shown.
+- **No corpus harmed:** no corpus's F1 of any type or of phrase endings falls. The only decline, MPS phrase endings in the top reading, is −0.02 [−0.77, +0.59].
+- **Mechanism:** the rule removes only cadences within a standing on the dominant, and the probe lists them. In MPS it removes 27 false detections and 2 labeled PACs, and loses no labeled IAC. In K. 333/iii, m. 164 the lost PAC follows a dominant in m. 158 that harmo reads where the six-four of the cadenza begins, so an error of the harmonic reading makes the half cadence that the rule then follows. Of the seven places in the sample, the rule corrects S01 (K. 281/i, m. 87) and S02 (K. 570/ii, m. 44): the half cadence stays and the false IAC is gone. S07 needs form C. S18 and S33 are missed half cadences on a dominant read with its seventh, and S34 is a missed phrase ending, which a rule that only removes cadences cannot supply. S29 is a false half cadence on a dominant reached from a diminished chord that is not over the pedal, so it ends no standing.
+
+**Forms B and C are rejected.** B gains nothing that the intervals can show, which means the gain of A comes from the tonic that ends a standing. C corrects S07 and raises MPS half cadences to +0.80 [+0.18, +1.62]. But in BPS and TAVERN a root-position tonic between dominants is often where a new phrase begins. C loses 5 labeled half cadences in BPS (HC −3.25 [−11.37, +3.74]) and 10 labeled phrase endings in TAVERN. With the tonic a neighbor, the passage cannot be told from a tonic prolongation that begins a theme.
+
+**The viewer.** No Chromium binary was available in the worktree's environment, so no screenshots were taken. `harmo analyze` shows the change: in K. 281/i the top reading keeps the half cadence of m. 85 and no longer hears an IAC in m. 87, and in K. 570/ii it keeps the half cadence of m. 41 and no longer hears the IAC of m. 44.
+
+**Status.** Form A is recommended for merging in round 28.
+
 ## Reproducing the survey
 
 ```

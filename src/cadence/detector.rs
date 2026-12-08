@@ -158,3 +158,7 @@ mod tests;
 #[cfg(test)]
 #[path = "detector_restatement_tests.rs"]
 mod restatement_tests;
+
+#[cfg(test)]
+#[path = "detector_standing_tests.rs"]
+mod standing_tests;
