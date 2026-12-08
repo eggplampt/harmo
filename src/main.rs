@@ -44,6 +44,7 @@ const USAGE: &str = "usage:
   harmo probe-cadences [--set NAME]...
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
+  harmo probe-spoils [--set NAME]... [--final]
   harmo review [--set NAME]... --out DIR [--seed N] [--items N]
   harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
@@ -104,6 +105,7 @@ fn main() {
         Some("probe-cadences") => probe_cadences(&args),
         Some("probe-key-timing") => probe_key_timing(&args),
         Some("probe-area-evidence") => probe_area_evidence(&args),
+        Some("probe-spoils") => probe_spoils(&args),
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
         Some("inspect") => load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w)),
@@ -385,6 +387,22 @@ fn probe_area_evidence(args: &Args) -> Result<(), String> {
     }
     let labeled = pieces.iter().map(|p| p.analyses[0].1.iter().flatten().count() as u64).sum();
     harmo::diagnose::area_evidence_report::print(&passages, labeled);
+    Ok(())
+}
+
+fn probe_spoils(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let pieces = load(args, &sets)?;
+    if args.has("final") {
+        for switch in harmo::diagnose::spoil_final::probe(&pieces, &rules, &eval_config(args)?) {
+            println!("{}", serde_json::to_string(&switch).map_err(|e| e.to_string())?);
+        }
+        return Ok(());
+    }
+    for slice in harmo::diagnose::spoil_probe::probe(&pieces, &rules, &eval_config(args)?) {
+        println!("{}", serde_json::to_string(&slice).map_err(|e| e.to_string())?);
+    }
     Ok(())
 }
 
