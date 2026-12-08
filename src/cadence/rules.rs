@@ -3,7 +3,7 @@
 //! These rules read the key layer's hypotheses after the search and add nothing to any score.
 
 use crate::engine::rule::Citation;
-use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023};
+use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 
 /// A judgment of the cadence detector, documented with its sources.
 pub struct CadenceRule {
@@ -226,6 +226,49 @@ pub const ARRIVAL_METER: CadenceRule = CadenceRule {
     ],
 };
 
+pub const RESTATED_BEGINNING: CadenceRule = CadenceRule {
+    id: "cadence.restated_beginning",
+    summary: "A tonic on which the beginning of a phrase returns, after a root-position dominant triad, \
+              begins a phrase and does not end one: the triad ends the phrase before with a half cadence \
+              and is not penultimate, and no authentic cadence arrives on the tonic. A beginning returns \
+              where the music from the tonic's arrival restates, for as far as the listener has heard it \
+              (at most two quarter notes), music that began 2, 4, 8 or 16 bars earlier at the same point \
+              in the bar, or that opened the piece: the same pitches at the same times in most of the \
+              notes of both, and at least three notes of three pitches. The earlier music must itself \
+              have begun a phrase, at the start of the piece or within four quarter notes after a \
+              cadence's arrival, and not within a quarter note of one, counting the cadences heard by \
+              then; and the music before the tonic must not restate what came before it, as it does when \
+              a whole passage is repeated with its cadence. A tonic under a fermata begins nothing. A \
+              dominant seventh before the returning tonic still resolves into it, as where a cadence ends \
+              one phrase and the next begins at once, so the authentic cadence stands. The restatement \
+              is heard after the tonic, later than the dominant's own moment, so the half cadence is \
+              heard by revision: the reading held at the moment has it only where the restatement has \
+              sounded two quarter notes after the dominant, and the top reading once two quarter notes \
+              of the restatement have sounded.",
+    citations: &[
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 29 (a half cadence closes the antecedent, and the opening of the consequent brings back the same basic pitches of the antecedent)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 119 (the main theme concluded with the half cadence, and the return of the basic idea marks the start of the transition; a final dominant triad is characteristic of a half cadence rather than an imperfect authentic cadence)",
+        },
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 102 (a half cadence needs a root-position dominant and traditionally a triad; an authentic cadence's dominant can be a consonant triad, though not typically)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 155 (a parallel period's two phrases begin with similar or identical material)",
+        },
+        Citation {
+            source: TEMPERLEY_2001,
+            locator: "p. 70 (PSPR 3, metrical parallelism: prefer to begin successive groups at parallel points in the metrical structure)",
+        },
+    ],
+};
+
 pub const GOAL_OF_PASSAGE: CadenceRule = CadenceRule {
     id: "cadence.goal_of_passage",
     summary: "A cadence is the goal of a passage of some length, so none is heard in the first two bars \
@@ -262,5 +305,6 @@ pub const CADENCE_RULES: &[CadenceRule] = &[
     DECEPTIVE_ARRIVAL,
     HALF_ARRIVAL,
     ARRIVAL_METER,
+    RESTATED_BEGINNING,
     GOAL_OF_PASSAGE,
 ];
