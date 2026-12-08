@@ -4,7 +4,8 @@ use super::cadence_labels::{CadenceLabels, load_cadence_labels};
 use super::cadence_match::{PieceCadences, count_cadences};
 use super::cadence_offered::count_offered;
 use super::calibration::{Calibration, calibration};
-use super::equivalence::{ExpertEquivalents, ExpertView, FrameSounds};
+use super::equivalence::{Equivalences, ExpertEquivalents, ExpertView, FrameSounds, Judging};
+use super::equivalence_detail::JudgedReading;
 use super::frames::{FRAME, frame_labels, frame_slices};
 use super::groundtruth::load_labels;
 use super::interpretive_spans::{InterpretiveSpans, interpretive_spans};
@@ -57,14 +58,13 @@ pub struct BenchPiece {
 }
 
 impl BenchPiece {
-    /// Returns the analysis at `index` with what is needed to judge equivalent labels against it,
-    /// counting a label as early or late by up to `tolerance` quarter notes.
-    pub fn expert_view(&self, index: usize, tolerance: f64) -> ExpertView<'_> {
+    /// Returns the analysis at `index` with what is needed to judge equivalent labels against it.
+    pub fn expert_view(&self, index: usize, judging: Judging) -> ExpertView<'_> {
         ExpertView {
             labels: &self.analyses[index].1,
             equivalents: &self.equivalents[index],
             sounds: &self.sounds,
-            reach: (tolerance / FRAME).round() as usize,
+            judging,
         }
     }
 }
@@ -82,6 +82,11 @@ pub struct EvalConfig {
     /// The equivalents measure counts a label
     /// as right when it matches the expert's within this many quarter notes.
     pub timing_tolerance: f64,
+    /// The equivalents measure counts a brief chord that embellishes another
+    /// as a matter of the level of detail when it lasts at most this many quarter notes.
+    pub detail_limit: f64,
+    /// The equivalences that the equivalents measure applies.
+    pub equivalences: Equivalences,
     /// Whether to measure how soon each expert reading is offered (see `offer_delay`).
     pub measure_offer_delays: bool,
     /// When keys are offered on their own (see `layer_offers`), the most a key's shortfall may be.
@@ -108,6 +113,22 @@ pub struct EvalConfig {
 /// an eighth and a quarter note, recorded in docs/measures.md.
 pub const TIMING_TOLERANCE: f64 = 0.5;
 
+/// The default limit of the level-of-detail equivalence, in quarter notes,
+/// chosen from measurements on `tune` recorded in docs/measures.md.
+pub const DETAIL_LIMIT: f64 = 1.0;
+
+impl EvalConfig {
+    /// Returns how the equivalents measure judges labels, in frames.
+    pub fn judging(&self) -> Judging {
+        let frames = |quarters: f64| (quarters / FRAME).round() as usize;
+        Judging {
+            reach: frames(self.timing_tolerance),
+            detail_frames: frames(self.detail_limit),
+            equivalences: self.equivalences,
+        }
+    }
+}
+
 impl Default for EvalConfig {
     fn default() -> EvalConfig {
         EvalConfig {
@@ -118,6 +139,8 @@ impl Default for EvalConfig {
             offer_margin: 1.75,
             offer_lag: 2.0,
             timing_tolerance: TIMING_TOLERANCE,
+            detail_limit: DETAIL_LIMIT,
+            equivalences: Equivalences::ALL,
             measure_offer_delays: false,
             key_offer_margin: 2.5,
             chord_offer_margin: 2.5,
@@ -236,13 +259,14 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let top = top_frames(&analysis, piece);
     let offered = offered_frames(&analysis, piece, top.len(), config);
     let now = now_frames(&analysis, piece, top.len(), config);
-    let main = piece.expert_view(0, config.timing_tolerance);
+    let main = piece.expert_view(0, config.judging());
+    let (top_reading, now_reading) = (JudgedReading::new(&top), JudgedReading::new(&now));
     let mut accuracy = Accuracy::default();
     for (frame, truth) in piece.analyses[0].1.iter().enumerate() {
         if let Some(truth) = truth {
             accuracy.add_frame(top[frame].as_ref(), &offered[frame], now[frame].as_ref(), truth);
-            let credit = |label: &Option<Label>| label.as_ref().and_then(|l| main.credit(l, frame));
-            accuracy.add_equivalence(credit(&top[frame]), credit(&now[frame]));
+            let credit = |reading: &JudgedReading| main.credit_in(reading, frame);
+            accuracy.add_equivalence(credit(&top_reading), credit(&now_reading));
         }
     }
     let layers_started = Instant::now();
@@ -255,7 +279,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         chord_hypotheses: analysis.layers.chord.hypotheses.len(),
     };
     let agreement = (piece.analyses.len() >= 2)
-        .then(|| agreement(piece, (&top, &now, &offered), &layers, config.timing_tolerance));
+        .then(|| agreement(piece, (&top, &now, &offered), &layers, config.judging()));
     let offer_delays = config.measure_offer_delays.then(|| offer_delays(&analysis, piece, config));
     let key_status = key_status_frames(&analysis, piece, top.len(), config);
     let sources =
@@ -338,31 +362,57 @@ fn agreement(
     piece: &BenchPiece,
     (top, now, offered): (&FrameLabels, &FrameLabels, &[Vec<Label>]),
     layers: &[LayerOffers],
-    tolerance: f64,
+    judging: Judging,
 ) -> Agreement {
     let mut agreement = Agreement::default();
     let count = piece.analyses.len();
+    let readings: Vec<JudgedReading> = piece.analyses.iter().map(|(_, l)| JudgedReading::new(l)).collect();
+    let (top_reading, now_reading) = (JudgedReading::new(top), JudgedReading::new(now));
     for (i, j) in (0..count).flat_map(|i| (i + 1..count).map(move |j| (i, j))) {
-        let (first, second) = (piece.expert_view(i, tolerance), piece.expert_view(j, tolerance));
+        let (first, second) = (piece.expert_view(i, judging), piece.expert_view(j, judging));
+        let analysts = AnalystPair { views: [&first, &second], readings: [&readings[i], &readings[j]] };
         for frame in 0..top.len() {
             if let (Some(a), Some(b)) = (&first.labels[frame], &second.labels[frame]) {
                 let is_credited = |view: &ExpertView, label: &Label| view.credit(label, frame).is_some();
                 let offers = |view: &ExpertView| offered[frame].iter().any(|o| is_credited(view, o));
-                let (top, now) = (top[frame].as_ref(), now[frame].as_ref());
+                let judged =
+                    |view: &ExpertView, reading: &JudgedReading| view.credit_in(reading, frame).is_some();
                 let equivalents = EquivalentMatches {
-                    analysts: is_credited(&first, b) || is_credited(&second, a),
-                    top_first: top.is_some_and(|t| is_credited(&first, t)),
-                    top_second: top.is_some_and(|t| is_credited(&second, t)),
-                    now_first: now.is_some_and(|n| is_credited(&first, n)),
+                    analysts: analysts.agree(frame, judging.equivalences),
+                    top_first: judged(&first, &top_reading),
+                    top_second: judged(&second, &top_reading),
+                    now_first: judged(&first, &now_reading),
                     offers_first: offers(&first),
                     offers_second: offers(&second),
                 };
+                let (top, now) = (top[frame].as_ref(), now[frame].as_ref());
                 agreement.add_frame((top, now), &offered[frame], (a, b), equivalents);
                 agreement.layers.add_frame(&layers[frame], (a, b));
+                agreement
+                    .practice
+                    .add_frame(|equivalences| analysts.agree(frame, equivalences), judging.equivalences);
             }
         }
     }
     agreement
+}
+
+/// Two analyses of a piece, each judged as a reading against the other.
+struct AnalystPair<'a> {
+    views: [&'a ExpertView<'a>; 2],
+    readings: [&'a JudgedReading<'a>; 2],
+}
+
+impl AnalystPair<'_> {
+    /// Reports whether the two analysts agree at the frame under the given equivalences,
+    /// either one's label counting as an equivalent of the other's.
+    fn agree(&self, frame: usize, equivalences: Equivalences) -> bool {
+        let judged = |view: &ExpertView, reading: &JudgedReading| {
+            let view = ExpertView { judging: Judging { equivalences, ..view.judging }, ..*view };
+            view.credit_in(reading, frame).is_some()
+        };
+        judged(self.views[0], self.readings[1]) || judged(self.views[1], self.readings[0])
+    }
 }
 
 /// Returns, for each frame, the distinct readings of its slice held

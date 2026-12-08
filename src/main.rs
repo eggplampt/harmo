@@ -1,5 +1,6 @@
 //! Command-line entry point: `harmo analyze | bench | diagnose | results | sweep | inspect | labelfit | rules`.
 
+use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
 use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
 use harmo::bench::report_key_status;
@@ -30,6 +31,7 @@ const USAGE: &str = "usage:
   harmo inspect <piece-id> [--analyst NAME]
   harmo probe-succession [--set NAME]... [--embellish]
   harmo probe-bass [--set NAME]... [--disagreements] [--progressive] [--json]
+  harmo probe-practice [--set NAME]...
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --beam N --chord-hypotheses N --candidates N
@@ -42,6 +44,8 @@ common options: --data DIR (default: data) --beam N --chord-hypotheses N --candi
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)
   --timing-tolerance QUARTERS (how far the full eq measure looks for a shifted label)
+  --detail-limit QUARTERS (the longest brief chord that full eq's level-of-detail equivalence credits)
+  --without-equivalence NAME (repeatable: leave one of full eq's equivalences out, such as bass)
   --defer-change QUARTERS [--defer-departures] (round 12 probe: pruning leaves out the charges
     for a change of key until it has lasted that long)
   --weights FILE, --params FILE: JSON objects of rule weights by rule id and of rule
@@ -70,6 +74,7 @@ fn main() {
         Some("diagnose") => diagnose(&args),
         Some("probe-bass") => probe_bass(&args),
         Some("probe-evidence") => probe_evidence(&args),
+        Some("probe-practice") => probe_practice(&args),
         Some("probe-oracle") => probe_oracle(&args),
         Some("probe-syntax") => probe_syntax(&args),
         Some("probe-succession") => probe_succession(&args),
@@ -200,6 +205,17 @@ fn probe_evidence(args: &Args) -> Result<(), String> {
     let pieces = load(args, &sets)?;
     for region in harmo::bench::probe_evidence::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&region).map_err(|e| e.to_string())?);
+    }
+    Ok(())
+}
+
+fn probe_practice(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    for instance in harmo::bench::probe_practice::probe(&pieces, &rules, &config) {
+        println!("{}", serde_json::to_string(&instance).map_err(|e| e.to_string())?);
     }
     Ok(())
 }
@@ -430,6 +446,8 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         offer_margin: offer_margin as f32,
         offer_lag: number("offer-lag", defaults.offer_lag)?,
         timing_tolerance: number("timing-tolerance", defaults.timing_tolerance)?,
+        detail_limit: number("detail-limit", defaults.detail_limit)?,
+        equivalences: equivalences(args)?,
         measure_offer_delays: false,
         key_offer_margin: number("key-offer-margin", defaults.key_offer_margin as f64)? as f32,
         chord_offer_margin: number("chord-offer-margin", defaults.chord_offer_margin as f64)? as f32,
@@ -438,6 +456,16 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         measure_calibration: false,
         measure_cadences: args.has("cadences"),
     })
+}
+
+/// Returns every equivalence of the full eq measure except those named by `--without-equivalence`.
+fn equivalences(args: &Args) -> Result<Equivalences, String> {
+    let without = |set: Equivalences, name: &String| {
+        let credit =
+            Credit::named(name).ok_or(format!("--without-equivalence: no equivalence named {name}"))?;
+        Ok(set.without(credit))
+    };
+    args.values("without-equivalence").iter().try_fold(Equivalences::ALL, without)
 }
 
 /// Returns 1 for the `Detail` kind and 0 for the `Reading` kind, as the command line and runs give it.
@@ -462,11 +490,19 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("numeral_offer_margin", config.numeral_offer_margin as f64),
         ("interpretive_margin", config.interpretive_margin as f64),
         ("timing_tolerance", config.timing_tolerance),
+        ("detail_limit", config.detail_limit),
         ("defer_change", config.engine.deferred_charge.horizon),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))
+    .chain(without_equivalences(config))
     .collect()
+}
+
+/// Names the equivalences switched off, as settings with the value 1.
+fn without_equivalences(config: &EvalConfig) -> impl Iterator<Item = (String, f64)> + '_ {
+    let is_off = |e: &Credit| !config.equivalences.contains(*e);
+    EQUIVALENCES.into_iter().filter(is_off).map(|e| (format!("without_equivalence_{}", e.name()), 1.0))
 }
 
 fn now() -> u64 {

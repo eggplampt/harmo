@@ -6,6 +6,7 @@ use super::frame_runs::{count_changes, is_shifted};
 use super::piece_context::PieceContext;
 use super::spans::{Span, group_spans};
 use super::tally::{ErrorTally, Example, KindTally, keep_longest};
+use crate::bench::equivalence_detail::JudgedReading;
 use crate::bench::frames::FRAME;
 use crate::bench::metrics::is_rn_match;
 use crate::theory::label::Label;
@@ -25,7 +26,8 @@ pub fn tally_errors(context: &PieceContext) -> ErrorTally {
         engine_changes: count_changes(engine_frames),
         ..ErrorTally::default()
     };
-    let view = context.piece.expert_view(0, context.timing_tolerance);
+    let view = context.piece.expert_view(0, context.judging);
+    let reading = JudgedReading::new(&context.top);
     let mut wrong: Vec<(usize, WrongFrame)> = Vec::new();
     for (frame, expert) in main.iter().enumerate() {
         let Some(expert) = expert else {
@@ -33,7 +35,7 @@ pub fn tally_errors(context: &PieceContext) -> ErrorTally {
         };
         tally.frames += 1;
         let engine = context.top[frame];
-        let credit = engine.and_then(|e| view.credit(&e, frame));
+        let credit = view.credit_in(&reading, frame);
         tally.equivalent += credit.is_some() as u64;
         let is_mono = context.piece.slices[context.frame_slices[frame]].is_single_line();
         tally.monophony.frames += is_mono as u64;

@@ -87,6 +87,12 @@ fn is_leading_tone_chord(label: &Label) -> bool {
     label.quality == Quality::Diminished && label.root == label.reference_key().tonic + 5
 }
 
+/// Reports whether the label is a tonic triad in second inversion, such as I64,
+/// which may be a cadential six-four (Kostka, Payne and Almén 2023, p. 135).
+pub fn is_tonic_six_four(label: &Label) -> bool {
+    label.root == label.reference_key().tonic && label.inversion == 2 && label.quality.triad().is_none()
+}
+
 /// Reports whether two labels agree on everything but the inversion.
 pub fn is_same_but_inversion(a: &Label, b: &Label) -> bool {
     Label { inversion: 0, ..*a } == Label { inversion: 0, ..*b }

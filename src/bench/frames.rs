@@ -43,6 +43,30 @@ pub fn label_runs(frames: &[Option<Label>]) -> Vec<(usize, usize)> {
     label_runs_by(frames, is_rn_match)
 }
 
+/// The runs of equal labels of a sequence of frames, with the run each frame lies in.
+pub struct LabelRuns {
+    /// Each run as (first frame, one past the last frame).
+    pub spans: Vec<(usize, usize)>,
+    /// The index into `spans` of the run each frame lies in.
+    pub of: Vec<u32>,
+}
+
+impl LabelRuns {
+    pub fn new(frames: &[Option<Label>]) -> LabelRuns {
+        let spans = label_runs(frames);
+        let mut of = vec![0; frames.len()];
+        for (index, &(start, end)) in spans.iter().enumerate() {
+            of[start..end].fill(index as u32);
+        }
+        LabelRuns { spans, of }
+    }
+
+    /// Returns the run that the frame lies in.
+    pub fn span_at(&self, frame: usize) -> (usize, usize) {
+        self.spans[self.of[frame] as usize]
+    }
+}
+
 /// Splits the frames into runs of labels that `matches` counts as equal.
 pub fn label_runs_by(frames: &[Option<Label>], matches: fn(&Label, &Label) -> bool) -> Vec<(usize, usize)> {
     let mut runs = Vec::new();

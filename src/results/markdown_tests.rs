@@ -10,6 +10,7 @@ use crate::bench::key_status_counts::{FrameTally, KeyStatusCounts};
 use crate::bench::layer_coverage::LayerSummary;
 use crate::bench::metrics::AgreementSummary;
 use crate::bench::offer_delay::DelaySummary;
+use crate::bench::practice_explained::PracticeSummary;
 use crate::bench::quantiles::quantiles;
 use crate::bench::report::SetRecord;
 use crate::bench::stability::{Changes, Stability};
@@ -123,6 +124,11 @@ fn agreement() -> AgreementSummary {
         disagreement_top_matches_either: rates,
         mean_offered: 3.0,
         layers: Some(LayerSummary { coverage: vec![0.5, 0.25, 0.125], mean_offered: vec![2.0, 3.0, 4.0] }),
+        practice: Some(PracticeSummary {
+            frames: 100,
+            disagreements: 20,
+            explained: [("bass".to_string(), 2), ("detail".to_string(), 5)].into_iter().collect(),
+        }),
     }
 }
 
@@ -287,7 +293,14 @@ fn ranks_error_kinds_with_their_share_and_pairs() {
 
 #[test]
 fn gives_the_share_of_frames_each_equivalence_credits() {
-    assert!(document().contains("| WiR (test) | 50.0 | 50.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 25.0 |"));
+    assert!(
+        document().contains("| WiR (test) | 50.0 | 50.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 25.0 |")
+    );
+}
+
+#[test]
+fn gives_the_share_of_the_analysts_disagreement_each_practice_equivalence_explains() {
+    assert!(document().contains("| 20 | 10.0 | 25.0 |"));
 }
 
 #[test]

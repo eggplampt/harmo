@@ -26,7 +26,7 @@ pub fn render_reading_guide() -> String {
 }
 
 /// Readable names for the search settings, in the order they are listed.
-const SETTING_NAMES: [(&str, &str); 11] = [
+const SETTING_NAMES: [(&str, &str); 12] = [
     ("beam", "beam width"),
     ("chord_hypotheses", "chord hypotheses kept (0: no limit)"),
     ("candidates", "candidate readings per slice"),
@@ -38,6 +38,7 @@ const SETTING_NAMES: [(&str, &str); 11] = [
     ("numeral_offer_margin", "numeral offer margin"),
     ("interpretive_margin", "interpretive margin"),
     ("timing_tolerance", "full eq timing tolerance in quarter notes"),
+    ("detail_limit", "full eq level-of-detail limit in quarter notes"),
 ];
 
 /// Renders what was run, when, with which settings, and how long it took.

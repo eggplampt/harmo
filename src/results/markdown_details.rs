@@ -8,6 +8,7 @@ use super::markdown_errors::ordered;
 use super::markdown_errors_examples::{render_examples, render_spans};
 use super::markdown_kinds::{render_corpus_kinds, render_kinds};
 use super::markdown_listener::{render_stability_by_corpus, render_window_by_corpus};
+use super::markdown_practice::render_practice_explained;
 use super::markdown_runtime::render_runtime;
 use super::markdown_set_figures::{render_beam, render_key_dependence};
 use super::record::ResultsRecord;
@@ -23,6 +24,10 @@ pub fn render_details(record: &ResultsRecord) -> String {
     let mut blocks = diagnosis_blocks(&record.diagnoses);
     blocks.extend([
         details("What each equivalence credits, by corpus", &render_equivalent_credits(&record.accuracy)),
+        details(
+            "How much of the analysts' disagreement bass practice and level of detail explain",
+            &render_practice_explained(&record.accuracy),
+        ),
         details("The revision window, by corpus", &render_window_by_corpus(&record.accuracy)),
         details("Changes of key and chord, by corpus", &render_stability_by_corpus(&record.accuracy)),
         details("Search time by layer", &render_runtime(&record.runtime)),

@@ -7,6 +7,7 @@ use super::key_status_counts::KeyStatusCounts;
 use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
 use super::metrics::{Accuracy, Agreement, AgreementSummary, FEATURES, MATCHED_FEATURES};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
+use super::practice_explained::PracticeSummary;
 use super::quantiles::{Quantiles, quantiles};
 use super::runner::PieceResult;
 use super::stability::Stability;
@@ -226,7 +227,23 @@ pub fn print_agreement(sets: &[SetRecord]) {
             println!("{name:<40} {}", percentages(values));
         }
         print_layers("offered by layer, at the moment", summary.layers.as_ref());
+        print_practice(summary.practice.as_ref());
     }
+}
+
+/// Prints how many of the frames where the analysts disagree under the other equivalences
+/// each practice equivalence explains.
+fn print_practice(summary: Option<&PracticeSummary>) {
+    let Some(summary) = summary else {
+        return;
+    };
+    let explained: Vec<String> = summary
+        .explained
+        .iter()
+        .map(|(name, frames)| format!("{name} {frames} ({:.1}%)", 100.0 * summary.share(name)))
+        .collect();
+    let title = format!("analysts differ in {} frames, explained by", summary.disagreements);
+    println!("{title:<40} {}", explained.join("  "));
 }
 
 /// Prints how often both readings are offered with each layer offered on its own,

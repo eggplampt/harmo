@@ -31,7 +31,7 @@ pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Cou
 fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Counts {
     let context = PieceContext::new(piece, rules, config);
     let heard = heard_frames(&context, config.offer_lag);
-    let view = piece.expert_view(0, config.timing_tolerance);
+    let view = piece.expert_view(0, config.judging());
     let mut counts = Counts::new();
     let mut add = |class: &'static str| {
         for corpus in ["all".to_string(), corpus_of(piece)] {
