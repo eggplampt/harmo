@@ -153,6 +153,14 @@ pub fn print_rules() {
             println!("    - {} {}", citation.source, citation.locator);
         }
     }
+    println!("\ntonicizations (read from the finished reading after the search; these score nothing):");
+    for rule in crate::tonicization::rules::TONICIZATION_RULES {
+        println!("{}", rule.id);
+        println!("    {}", rule.summary);
+        for citation in rule.citations {
+            println!("    - {} {}", citation.source, citation.locator);
+        }
+    }
     println!("\nsources:");
     for source in SOURCES {
         println!("  {}: {}", source.id, source.reference);

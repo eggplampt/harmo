@@ -13,6 +13,7 @@ use super::rank_history::{
     pruned_alternatives, rank_histories_by_layer, rank_history_output,
 };
 use super::slices::{SliceOutput, slices_output};
+use super::tonicizations::{TonicizationsOutput, tonicizations_output};
 use crate::bench::interpretive_spans::is_interpretive;
 use crate::bench::runner::EvalConfig;
 use crate::cadence::rules::{CADENCE_RULES, CadenceRule};
@@ -30,6 +31,7 @@ use crate::rules::sources::{SOURCES, Source};
 use crate::score::model::Score;
 use crate::score::slicing::{Slice, measure_at};
 use crate::theory::label::Label;
+use crate::tonicization::rules::{TONICIZATION_RULES, TonicizationRule};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -42,18 +44,21 @@ pub struct AnalysisOutput {
     pub phrases: PhrasesOutput,
     /// Where the top reading changes key, each change with its pivot chord or the reason it has none.
     pub key_changes: KeyChangesOutput,
+    /// The stretches that turn toward another key for a moment and are heard within the key around them,
+    /// in the top reading and in the reading held after each slice.
+    pub tonicizations: TonicizationsOutput,
     /// When each slice sounds. Slice indices elsewhere in the document are positions in this list.
     pub slices: Vec<SliceOutput>,
     /// The reading held after each slice, one entry per slice.
     pub moments: Vec<MomentOutput>,
 }
 
-/// A rule of the catalog: the search's rules, then the cadence detector's, the phrase reader's
-/// and those that find pivot chords.
+/// A rule of the catalog: the search's rules, then the cadence detector's, the phrase reader's,
+/// those that find pivot chords and those that tell a tonicization from a change of key.
 #[derive(Serialize)]
 pub struct RuleInfo {
     pub id: &'static str,
-    /// Chord, Key or Function for the search's rules; Cadence, Phrase or Modulation for the readers'.
+    /// Chord, Key or Function for the search's rules; Cadence, Phrase, Modulation or Tonicization for the readers'.
     pub topic: &'static str,
     pub hooks: Vec<&'static str>,
     pub summary: &'static str,
@@ -140,6 +145,7 @@ pub fn build_output(
         cadences: cadences_output(&cadence_context, &cadences_held),
         phrases: phrases_output(&cadence_context, &cadences_held),
         key_changes: key_changes_output(&cadence_context),
+        tonicizations: tonicizations_output(&cadence_context),
         slices: slices_output(score, slices),
         moments: moments_output(analysis, &moment_context),
     }
@@ -231,9 +237,19 @@ fn rule_infos(rules: &RuleSet) -> Vec<RuleInfo> {
         citations: rule.citations,
         weight: None,
     };
+    let tonicization_info = |rule: &&TonicizationRule| RuleInfo {
+        id: rule.id,
+        topic: "Tonicization",
+        hooks: vec![],
+        summary: rule.summary,
+        citations: rule.citations,
+        weight: None,
+    };
     let search = rules.rules.iter().zip(&rules.weights).map(info);
     let readers = CADENCE_RULES.iter().map(cadence_info).chain(PHRASE_RULES.iter().map(phrase_info));
-    search.chain(readers).chain(MODULATION_RULES.iter().map(modulation_info)).collect()
+    let key_readers =
+        MODULATION_RULES.iter().map(modulation_info).chain(TONICIZATION_RULES.iter().map(tonicization_info));
+    search.chain(readers).chain(key_readers).collect()
 }
 
 fn topic_name(topic: Topic) -> &'static str {
