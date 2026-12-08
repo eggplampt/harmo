@@ -27,6 +27,19 @@ export function beatAt(measure: OutlineMeasure, time: number): number {
   return measure.first_beat + (time - measure.start) / measure.beat_length;
 }
 
+/** Returns the times at which the beats of the piece begin. */
+export function beatTimes(outline: ScoreOutline): number[] {
+  return outline.measures.flatMap((measure) => {
+    const toFirstBeat =
+      (Math.ceil(measure.first_beat - EPSILON) - measure.first_beat) * measure.beat_length;
+    const count = Math.ceil((measure.duration - toFirstBeat - EPSILON) / measure.beat_length);
+    return Array.from(
+      { length: Math.max(0, count) },
+      (_, beat) => measure.start + toFirstBeat + beat * measure.beat_length,
+    );
+  });
+}
+
 /** Returns the time at which the piece ends. */
 export function outlineEnd(outline: ScoreOutline): number {
   const last = outline.measures.at(-1);

@@ -78,41 +78,6 @@ export function measureAlignment(page) {
   });
 }
 
-/** Moves the playhead and then the selection with the keyboard, and reports what happened. */
-export async function useKeyboard(page) {
-  const readout = () =>
-    page.evaluate(() => document.querySelector(".transport-readout")?.textContent ?? null);
-  await page.focus(".strip");
-  await page.keyboard.press("Home");
-  const atStart = await readout();
-  await page.keyboard.press("ArrowRight");
-  const afterStep = await readout();
-  await page.keyboard.press("Enter");
-  const afterEnter = await page.evaluate(() => ({
-    selected: document.querySelector(".lane-numerals .box.selected") !== null,
-    focused: document.activeElement?.classList.contains("selected") ?? false,
-    inspectorOpen: !document.querySelector(".inspector").hidden,
-  }));
-  await page.keyboard.press("Escape");
-  const closedByEscape = await page.evaluate(() => document.querySelector(".inspector").hidden);
-  await page.keyboard.press("End");
-  const atEnd = (await readout()) === "the end";
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("ArrowLeft");
-  const movedBetweenLabels = await page.evaluate(() => {
-    const boxes = [...document.querySelectorAll(".lane-numerals .lane-row:first-child .box")];
-    return boxes.length < 2 || boxes.at(-2).classList.contains("selected");
-  });
-  await page.keyboard.press("Escape");
-  return {
-    ...afterEnter,
-    closedByEscape,
-    playheadMoved: atStart !== afterStep,
-    atEnd,
-    movedBetweenLabels,
-  };
-}
-
 /** Lists what the lanes show, box by box. */
 export function readLanes(page) {
   return page.evaluate(() =>

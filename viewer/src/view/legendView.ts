@@ -3,8 +3,8 @@ import { el } from "../dom/element";
 /** Builds the line under the strip that explains the marks and the keys. */
 export function legendView(hasPlayhead: boolean): HTMLElement {
   const keys = hasPlayhead
-    ? "Click the score or use the arrow keys to move the playhead (Shift: by bar); Enter selects the Roman numeral there"
-    : "Select a label for its rules";
+    ? "Click the score or press ← → to move the playhead; Enter inspects the Roman numeral there; ? lists all keys"
+    : "Select a label for its rules; ? lists the keys";
   return el("p", "legend", [
     el("span", "", [
       el("i", "swatch swatch-block"),
@@ -16,6 +16,5 @@ export function legendView(hasPlayhead: boolean): HTMLElement {
       ? el("span", "", [el("i", "swatch swatch-revised"), " held at the time, revised later"])
       : null,
     el("span", "", keys),
-    el("span", "", "With a label selected, the arrow keys move between labels; Esc lets go"),
   ]);
 }

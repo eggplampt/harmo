@@ -12,7 +12,7 @@ import {
   revealRange,
 } from "../view/stripView";
 import { placeIn } from "./piece";
-import { type Viewer, boxOf, heardOf, isAtEnd, playheadTime } from "./viewer";
+import { type Viewer, boxOf, heardOf, isAtEnd, playheadTime, selectionAtPlayhead } from "./viewer";
 
 /** Redraws everything that depends on the axis. */
 export function redraw(viewer: Viewer): void {
@@ -54,13 +54,18 @@ export function showPlayhead(viewer: Viewer, reveal: boolean): void {
   if (reveal) revealRange(parts.strip, { left: line, right: unheardFrom ?? line });
 }
 
-/** Marks the selected label, shades its music, and optionally brings it into view and focus. */
-export function markSelection({ parts, state }: Viewer, reveal: boolean): void {
+/**
+ * Marks the selected label, shades its music, and optionally brings it into view and focus.
+ * The Tab key reaches one label: the selected one, or else the Roman numeral at the playhead.
+ */
+export function markSelection(viewer: Viewer, reveal: boolean): void {
+  const { parts, state } = viewer;
   const key = state.selection && selectionKey(state.selection);
   const boxes = [...parts.strip.lanesHost.querySelectorAll<HTMLElement>("[data-key]")];
   for (const box of boxes) box.classList.toggle("selected", box.dataset.key === key);
   const selected = boxes.filter((box) => box.dataset.key === key).at(-1);
-  for (const box of boxes) box.tabIndex = box === (selected ?? boxes[0]) ? 0 : -1;
+  const tabStop = selected ?? boxAtPlayhead(viewer, boxes) ?? boxes[0];
+  for (const box of boxes) box.tabIndex = box === tabStop ? 0 : -1;
   const found = state.selection && boxOf(state.lanes, state.selection);
   const range = found
     ? { left: xAtTime(state.axis, found.start), right: xAtTime(state.axis, found.end) }
@@ -68,6 +73,12 @@ export function markSelection({ parts, state }: Viewer, reveal: boolean): void {
   placeHighlight(parts.strip, range);
   if (range && reveal) revealRange(parts.strip, range);
   if (reveal) selected?.focus({ preventScroll: true });
+}
+
+function boxAtPlayhead(viewer: Viewer, boxes: HTMLElement[]): HTMLElement | undefined {
+  const atPlayhead = selectionAtPlayhead(viewer);
+  const key = atPlayhead && selectionKey(atPlayhead);
+  return boxes.findLast((box) => box.dataset.key === key);
 }
 
 /** Shows on the map which part of the piece the strip has in view. */

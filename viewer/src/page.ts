@@ -20,11 +20,16 @@ function mountFromPage(): void {
   if (!container || !analysis) return;
   const score = document.getElementById("harmo-score");
   const base64 = score?.textContent?.trim();
-  window.harmoViewer = mount(container, {
+  const viewer = mount(container, {
     analysis,
     outline: readJson<ScoreOutline>("harmo-outline"),
     score: base64 ? { base64, compressed: score?.dataset.compressed === "true" } : undefined,
     verovioUrl: readJson<{ verovio?: string }>("harmo-settings")?.verovio,
+  });
+  window.harmoViewer = viewer;
+  // The page is the viewer's alone, so the keys work before anything in it has the focus.
+  document.addEventListener("keydown", (event) => {
+    if (event.target === document.body) viewer.handleKey(event);
   });
 }
 

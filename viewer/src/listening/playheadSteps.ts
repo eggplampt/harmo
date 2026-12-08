@@ -28,3 +28,18 @@ export function barStep(listening: Listening, position: number, direction: 1 | -
   while (next > 0 && next < slices.length && !startsBar(next)) next += direction;
   return clampPosition(listening, next);
 }
+
+/** Returns, of the given stops, the nearest one beyond a position in a direction, if there is one. */
+export function nearestStop<Stop extends { position: number }>(
+  stops: Stop[],
+  position: number,
+  direction: 1 | -1,
+): Stop | undefined {
+  const ahead = (stop: Stop) => (stop.position - position) * direction;
+  return stops
+    .filter((stop) => ahead(stop) > 0)
+    .reduce<Stop | undefined>(
+      (nearest, stop) => (nearest && ahead(nearest) <= ahead(stop) ? nearest : stop),
+      undefined,
+    );
+}

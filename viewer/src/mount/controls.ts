@@ -1,50 +1,88 @@
+import { type Command, type StepUnit, keyCommand } from "../keys/keyCommand";
 import { type Direction, neighbourSelection } from "../lanes/neighbourSelection";
-import { barStep, endPosition } from "../listening/playheadSteps";
+import { endPosition } from "../listening/playheadSteps";
+import type { Selection } from "../selection";
 import { timeAtX } from "../timeAxis";
-import { movePlayhead, togglePlaying } from "./actions";
-import { type Viewer, positionAt, selectionAtPlayhead } from "./viewer";
+import { locatePlayhead, movePlayhead, showFinalReading, togglePlaying } from "./actions";
+import { stopAfterStep } from "./playheadStops";
+import { type Viewer, boxOf, positionAt, selectionAtPlayhead } from "./viewer";
 
-const ARROWS: Record<string, Direction> = {
-  ArrowLeft: "left",
-  ArrowRight: "right",
-  ArrowUp: "up",
-  ArrowDown: "down",
-};
-
-const STEPS: Record<string, 1 | -1> = { ArrowLeft: -1, ArrowRight: 1, ",": -1, ".": 1 };
-
-/** With a label selected, the arrow keys move between labels; otherwise they move the playhead. */
+/** Does what a key asks for, unless the key belongs to the control that has the focus. */
 export function onKey(viewer: Viewer, event: KeyboardEvent): void {
-  const handled = viewer.state.selection
-    ? onSelectionKey(viewer, event)
-    : onPlayheadKey(viewer, event);
-  if (handled) event.preventDefault();
+  const { keysHelp, root, strip } = viewer.parts;
+  if (keysHelp.isOpen()) return closeHelpOnItsKey(viewer, event);
+  if (isUsedByControl(event.target, event.key)) return;
+  const { piece, state } = viewer;
+  const context = { hasSelection: state.selection !== null, hasPlayhead: !!piece.listening };
+  const command = keyCommand(event, context);
+  if (!command) return;
+  event.preventDefault();
+  run(viewer, command);
+  if (!root.contains(document.activeElement)) strip.scroller.focus({ preventScroll: true });
 }
 
-function onSelectionKey(viewer: Viewer, event: KeyboardEvent): boolean {
+/** While the list of keys is open, the key that opened it closes it and every other key is its own. */
+function closeHelpOnItsKey(viewer: Viewer, event: KeyboardEvent): void {
+  if (event.key !== "?") return;
+  event.preventDefault();
+  viewer.parts.keysHelp.toggle();
+}
+
+/**
+ * Reports whether a key does something of its own in the control it is pressed in:
+ * typing in a field, or Enter and Space on a button, a link or a switch.
+ * The selected label is the exception: on it, Enter and Space keep their meaning in the viewer.
+ */
+function isUsedByControl(target: EventTarget | null, key: string): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target.matches("textarea, select, input:not([type=checkbox])"))
+    return true;
+  if (key === "Enter") return target.matches("a, summary, button:not(.box.selected)");
+  if (key === " ") return target.matches("summary, input, button:not(.box)");
+  return false;
+}
+
+function run(viewer: Viewer, command: Command): void {
+  const { selection, showsFinal } = viewer.state;
+  if (command.kind === "step") step(viewer, command.unit, command.direction);
+  else if (command.kind === "edge") travelTo(viewer, edgePosition(viewer, command.edge));
+  else if (command.kind === "neighbour") viewer.select(neighbour(viewer, command.direction));
+  else if (command.kind === "inspect") viewer.select(selectionAtPlayhead(viewer) ?? selection);
+  else if (command.kind === "letGo") viewer.select(null);
+  else if (command.kind === "playPause") togglePlaying(viewer);
+  else if (command.kind === "toggleFinal") showFinalReading(viewer, !showsFinal);
+  else if (command.kind === "locate") locatePlayhead(viewer);
+  else viewer.parts.keysHelp.toggle();
+}
+
+/**
+ * Returns the label beside the selected one in a direction, or the selected one when there is none.
+ * From a label that the lanes do not show at this moment, it returns the Roman numeral at the playhead.
+ */
+function neighbour(viewer: Viewer, direction: Direction): Selection | null {
   const { lanes, selection } = viewer.state;
-  const direction = ARROWS[event.key];
-  if (event.key === "Escape") viewer.select(null);
-  else if (direction) viewer.select(neighbourSelection(lanes, selection!, direction) ?? selection);
-  else return onPlayheadKey(viewer, event);
-  return true;
+  if (!selection || !boxOf(lanes, selection)) return selectionAtPlayhead(viewer) ?? selection;
+  return neighbourSelection(lanes, selection, direction) ?? selection;
 }
 
-function onPlayheadKey(viewer: Viewer, event: KeyboardEvent): boolean {
-  const { listening } = viewer.piece;
-  const { position, selection } = viewer.state;
-  const step = STEPS[event.key];
-  if (event.key === "ArrowDown" || event.key === "Enter")
-    viewer.select(selectionAtPlayhead(viewer) ?? selection);
-  else if (!listening) return false;
-  else if (step) {
-    const target = event.shiftKey ? barStep(listening, position, step) : position + step;
-    movePlayhead(viewer, target, true);
-  } else if (event.key === "Home") movePlayhead(viewer, 0, true);
-  else if (event.key === "End") movePlayhead(viewer, endPosition(listening), true);
-  else if (event.key === " ") togglePlaying(viewer);
-  else return false;
-  return true;
+function edgePosition({ piece }: Viewer, edge: "start" | "end"): number {
+  return edge === "start" ? 0 : endPosition(piece.listening!);
+}
+
+/**
+ * Moves the playhead by a unit. A step to a cadence, a phrase ending or an open stretch
+ * also shows it in the inspector when the inspector is open.
+ */
+function step(viewer: Viewer, unit: StepUnit, direction: 1 | -1): void {
+  const stop = stopAfterStep(viewer.piece, viewer.state.position, unit, direction);
+  travelTo(viewer, stop.position);
+  if (viewer.state.selection && stop.selection) viewer.select(stop.selection);
+}
+
+/** Moves the playhead by hand, which ends playing. */
+function travelTo(viewer: Viewer, position: number): void {
+  viewer.player.stop();
+  movePlayhead(viewer, position, true);
 }
 
 /** Moves the playhead to the music under the pointer when the score is pressed or dragged over. */

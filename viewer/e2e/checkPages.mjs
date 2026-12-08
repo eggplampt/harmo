@@ -1,17 +1,17 @@
 // Checks pages written by `harmo view` in a real browser:
 //   HARMO_BROWSER=/path/to/chrome node e2e/checkPages.mjs PAGE.html...
 // For each page: it loads without console errors, the main view shows no engine terms,
-// the keyboard moves the playhead and the selection, stepping the playhead is quick, and every label starts at the notes that begin at its time.
+// every key does what the list of keys says, stepping the playhead is quick, and every label starts at the notes that begin at its time.
 import { statSync } from "node:fs";
 import { basename } from "node:path";
 import { launchBrowser, openPage } from "./browser.mjs";
+import { useKeyboard } from "./keyboardChecks.mjs";
 import {
   findEngineTerms,
   flashOnStep,
   measureAlignment,
   readLanes,
   timeSteps,
-  useKeyboard,
 } from "./pageChecks.mjs";
 
 /** The farthest, in pixels, that a label may start from the nearest note beginning at its time. */
@@ -19,6 +19,11 @@ const TOLERANCE = 4;
 
 const worst = (items) => Math.max(0, ...items.map((item) => item.deviation ?? 0));
 const unmatched = (items) => items.filter((item) => item.deviation === null).length;
+
+const failedNames = (checks) =>
+  Object.entries(checks)
+    .filter(([, passed]) => !passed)
+    .map(([name]) => name);
 
 /** A page whose score could not be loaded says so on the console, which is expected of it. */
 const isAboutMissingScore = (problem) =>
@@ -71,7 +76,7 @@ async function checkPage(browser, file) {
   if (terms.length > 0) failures.push(`engine terms in the main view: ${JSON.stringify(terms)}`);
   const keyboard = await useKeyboard(page);
   const keyboardWorks = Object.values(keyboard).every(Boolean);
-  if (!keyboardWorks) failures.push(`keyboard: ${JSON.stringify(keyboard)}`);
+  if (!keyboardWorks) failures.push(`keyboard: ${failedNames(keyboard).join(", ")}`);
   const hasScore = await page.evaluate(() => window.harmoViewer.drawnScore() !== undefined);
   const alignment = hasScore
     ? await checkAlignment(page, failures)

@@ -152,7 +152,7 @@ The page has five parts:
   - **Roman numerals:** for each span one stack of Roman-numeral readings (a key and a Roman numeral, from the joint list), the best first. A reading level with the best one is printed as boldly, one within the interpretive margin in normal type, and one further behind small and grey; the exact gap is given on hover. Where the span is open to interpretation, the best reading and the readings that keep it open are joined in one block with a heavier outline. A reading that places the chord changes differently never keeps a span open, so it stays outside the block, in a dashed box. A reading in another key shows the key first (`C: V7`). The score is spaced so that the readings in a block can be read in full where that is possible; in a narrow block their type shrinks before a reading is cut short.
 
   A cadence or phrase ending that is open to interpretation carries a `?` on the corner of its box.
-- **The playhead** shows what the listener held as the piece went on, from `slices`, `moments` and `cadences.held`. It starts at the end of the piece, where the lanes show the final reading. Click or drag on the score to move it, or use the arrow keys (with Shift, a bar at a time), Home and End; Play moves it at a steady pace, without sound. With the playhead on a slice:
+- **The playhead** shows what the listener held as the piece went on, from `slices`, `moments` and `cadences.held`. It starts at the end of the piece, where the lanes show the final reading. Click or drag on the score to move it, or use the keys below; Play moves it at a steady pace, without sound. With the playhead on a slice:
   - the music after that slice is dimmed and the lanes are empty there;
   - the first row of Roman numerals and the Key lane show the segments held after that slice, and the rows beneath show the readings offered for the top reading's spans by then, under the music they were offered for;
   - Cadences shows the cadences held after that slice;
@@ -160,7 +160,28 @@ The page has five parts:
   - what replaces an earlier hearing flashes briefly as the playhead moves, unless the browser asks for reduced motion.
 
   The document has no phrase endings by moment, so Phrases shows the top reading's endings heard so far. In both views a dashed box marks an ending or cadence that was heard at the time and revised later. **Final reading** shows the top reading in every lane wherever the playhead stands.
-- **The inspector** opens when a label is selected, by a click or with Enter for the reading at the playhead; with a label selected the arrow keys move between labels, and Esc lets go. For a reading it says whether the span is settled or which readings it is open between, then gives the readings offered there, the rules on each side when the key is open, the rules behind the reading with their summaries and sources, and how its rank moved, with the playhead marked. For a cadence it gives the chords, what each rule found and the other ways to hear the arrival. For a phrase ending it gives what each rule found and the other ways to divide the phrases. For a segment or cadence that was held and revised it says how long it was held and what replaced it; the document lists no rules for these.
+- **The inspector** opens when a label is selected, by a click or with Enter for the reading at the playhead. While it shows the reading at the playhead it follows the playhead, so stepping through the piece shows each chord as the listener held it; on any other label it stays where it is while the playhead moves. For a reading it says whether the span is settled or which readings it is open between, then gives the readings offered there, the rules on each side when the key is open, the rules behind the reading with their summaries and sources, and how its rank moved, with the playhead marked. For a cadence it gives the chords, what each rule found and the other ways to hear the arrival. For a phrase ending it gives what each rule found and the other ways to divide the phrases. For a segment or cadence that was held and revised it says how long it was held and what replaced it; the document lists no rules for these.
+
+The keys work wherever the focus is in the page. **Keys** in the top bar, or `?`, lists them:
+
+| Key | What it does |
+| --- | --- |
+| `←` `→` | Move the playhead back or on by one change in the notes |
+| `B` `b` | Back or on by a beat |
+| `,` `.` | Back or on by a chord of the final reading |
+| `Shift ←` `Shift →` | Back or on by a bar |
+| `C` `c` | To the cadence before or after |
+| `P` `p` | To the phrase ending before or after |
+| `O` `o` | To the place open to interpretation before or after: an open cadence or phrase ending, or the first chord of a run of open chords |
+| `Home` `End` | To the start or the end of the piece |
+| `Space` | Play or pause |
+| `l` | Bring the playhead to the middle of the view |
+| `f` | Switch **Final reading** on or off |
+| `Enter` | Inspect the Roman numeral at the playhead |
+| `↑` `↓` | With the inspector open, move to the other readings and labels at the same place |
+| `Esc` | Close the inspector |
+
+A capital letter is its key pressed with Shift. A step by hand ends playing. With the inspector open, a step to a cadence, a phrase ending or an open place shows it in the inspector. A cadence is placed where it arrives, and the listener hears it as one a little later, so the Cadences lane may not show it there until the playhead moves on or **Final reading** is on. Keys pressed with Ctrl, Alt or the command key are left to the browser, as are Enter and Space on a button or a switch. A document without `moments` has no playhead: there the arrow keys move between labels once one is selected.
 
 The viewer's code is in `viewer/` (TypeScript). Its bundle, `viewer/dist/`, is committed and compiled into the binary, so building harmo needs no Node. After changing the viewer, rebuild the bundle and then harmo:
 
@@ -170,9 +191,9 @@ npm ci
 npm run check    # lint, type check, unit tests, and the bundle
 ```
 
-Other tools can embed the viewer: the bundle defines `HarmoViewer.mount(container, { analysis, outline, score, verovioUrl })`, where `analysis` is the `analyze --json` document and the rest is optional.
+Other tools can embed the viewer: the bundle defines `HarmoViewer.mount(container, { analysis, outline, score, verovioUrl })`, where `analysis` is the `analyze --json` document and the rest is optional. The viewer answers the keys pressed while the focus is inside it; the handle that `mount` returns has `handleKey(event)` for a page that wants to pass it other key presses.
 
-`npm run e2e -- page.html...` opens pages in a browser, named by the `HARMO_BROWSER` environment variable (the path of a Chrome or Chromium executable). It checks that each page loads without errors, that the keyboard moves the playhead and the selection, that the lanes at the end of the piece are those of the final reading, that a step of the playhead takes under 50 ms, that a label replacing an earlier hearing flashes unless reduced motion is asked for, and that every label starts within a few pixels of the notes that begin at its time. A page whose score could not be drawn is checked in every respect but the last. The pages must load Verovio from a file: write them with `--verovio` pointing at `viewer/node_modules/verovio/dist/verovio-toolkit-wasm.js`.
+`npm run e2e -- page.html...` opens pages in a browser, named by the `HARMO_BROWSER` environment variable (the path of a Chrome or Chromium executable). It checks that each page loads without errors, that every key does what the list above says (also before anything has the focus), that the lanes at the end of the piece are those of the final reading, that a step of the playhead takes under 50 ms, that a label replacing an earlier hearing flashes unless reduced motion is asked for, and that every label starts within a few pixels of the notes that begin at its time. A page whose score could not be drawn is checked in every respect but the last. The pages must load Verovio from a file: write them with `--verovio` pointing at `viewer/node_modules/verovio/dist/verovio-toolkit-wasm.js`.
 
 ## labelfit
 

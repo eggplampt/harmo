@@ -519,6 +519,97 @@ body:has(> #harmo-viewer) {
   background: var(--play);
   pointer-events: none;
 }
+.harmo-viewer:focus {
+  outline: none;
+}
+.harmo-viewer kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--faint);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+.harmo-viewer .keys-button {
+  margin-left: auto;
+  padding: 3px 8px;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.harmo-viewer .keys-button:hover {
+  border-color: var(--mut);
+}
+.harmo-viewer .keys-help {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+}
+.harmo-viewer .keys-help::backdrop {
+  background: rgb(0 0 0 / 25%);
+}
+.harmo-viewer .keys-help h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.harmo-viewer .keys-help h3 {
+  margin: 12px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.harmo-viewer .keys-help dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 5px 14px;
+  margin: 0;
+}
+.harmo-viewer .keys-help dt {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 110px;
+}
+.harmo-viewer .keys-help dd {
+  margin: 0;
+  line-height: 22px;
+}
+.harmo-viewer .keys-help-note {
+  margin: 10px 0 0;
+  color: var(--mut);
+}
+.harmo-viewer .keys-help form {
+  margin-top: 12px;
+  text-align: right;
+}
+.harmo-viewer .keys-help-close {
+  padding: 3px 12px;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
 .harmo-viewer .transport {
   display: flex;
   align-items: center;

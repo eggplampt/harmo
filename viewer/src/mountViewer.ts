@@ -1,10 +1,11 @@
 import { catalogOf } from "./catalog";
 import { endPosition } from "./listening/playheadSteps";
 import { centreOn, redraw, showMapWindow, showPieceMap } from "./mount/drawing";
-import { movePlayhead, playerOf, select, showFinalReading, togglePlaying } from "./mount/actions";
+import { movePlayhead, playerOf, showFinalReading, togglePlaying } from "./mount/actions";
 import { onKey, onScorePointer } from "./mount/controls";
 import { type Piece, pieceOf, placeIn } from "./mount/piece";
 import { showScore } from "./mount/scoreLoading";
+import { select } from "./mount/selecting";
 import { type Viewer, type ViewerState, positionAt } from "./mount/viewer";
 import { viewerParts } from "./mount/viewerParts";
 import { plainPixelsPerQuarter } from "./score/scoreAnchors";
@@ -45,6 +46,7 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
       return viewer.state.position;
     },
     showFinalReading: (final) => showFinalReading(viewer, final),
+    handleKey: (event) => onKey(viewer, event),
     ready: drawGivenScore(viewer, input),
     drawnScore: () => viewer.state.drawn,
     destroy: () => {
@@ -67,7 +69,7 @@ function initialState(piece: Piece): ViewerState {
   };
 }
 
-/** Connects the strip's keys, pointer, scrolling and resizing; returns what disconnects the resizing. */
+/** Connects the viewer's keys and the strip's pointer, scrolling and resizing; returns what disconnects the resizing. */
 function listen(viewer: Viewer): () => void {
   const { scroller, scoreHost } = viewer.parts.strip;
   const resizes = new ResizeObserver(() => {
@@ -75,7 +77,7 @@ function listen(viewer: Viewer): () => void {
     showMapWindow(viewer);
   });
   scroller.addEventListener("scroll", () => showMapWindow(viewer), { passive: true });
-  scroller.addEventListener("keydown", (event) => onKey(viewer, event));
+  viewer.parts.root.addEventListener("keydown", (event) => onKey(viewer, event));
   scoreHost.addEventListener("pointerdown", (event) => onScorePointer(viewer, event));
   scoreHost.addEventListener("pointermove", (event) => onScorePointer(viewer, event));
   resizes.observe(scroller);

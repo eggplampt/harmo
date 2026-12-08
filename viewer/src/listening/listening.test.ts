@@ -4,7 +4,7 @@ import { finalWords } from "../lanes/revisedHint";
 import { readingInKey } from "../wording/readingWords";
 import { cadencesHeldAt, finalCadenceOf, givenUpAfter } from "./heldCadences";
 import { listeningOf, segmentAt, sliceAt } from "./listening";
-import { barStep, endPosition, timeOfPosition } from "./playheadSteps";
+import { barStep, endPosition, nearestStop, timeOfPosition } from "./playheadSteps";
 import { isKept, revisionOf } from "./revision";
 
 const listening = listeningOf(chorale001)!;
@@ -89,4 +89,18 @@ test("a step by bar goes to the next start of a measure", () => {
 
 test("a step back by bar goes to the start of the measure before", () => {
   expect(timeOfPosition(listening, barStep(listening, 51, -1))).toBe(37);
+});
+
+const stops = [{ position: 2 }, { position: 9 }, { position: 5 }];
+
+test("a step to a stop goes to the nearest one further on", () => {
+  expect(nearestStop(stops, 2, 1)).toEqual({ position: 5 });
+});
+
+test("a step back to a stop goes to the nearest one before", () => {
+  expect(nearestStop(stops, 9, -1)).toEqual({ position: 5 });
+});
+
+test("there is no stop to step to beyond the last one", () => {
+  expect(nearestStop(stops, 9, 1)).toBeUndefined();
 });

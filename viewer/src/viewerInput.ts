@@ -22,6 +22,11 @@ export interface ViewerHandle {
   stepPlayhead(steps: number): number;
   /** Shows the final reading wherever the playhead stands, or what the listener held there. */
   showFinalReading(final: boolean): void;
+  /**
+   * Does what a key asks of the viewer, as when the key is pressed inside it.
+   * A page that holds nothing but the viewer passes it the keys pressed while nothing has the focus.
+   */
+  handleKey(event: KeyboardEvent): void;
   /** Resolves when the score is drawn, or has failed to draw and the plain time axis stays. */
   ready: Promise<void>;
   /** The drawn score, for tests that check the alignment of the lanes. */
