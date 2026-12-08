@@ -27,12 +27,25 @@ pub fn hearing_at(
     let Some(index) = recent.iter().position(|s| s.heard.start as usize == at) else {
         return Err(no_onset(&recent, slices, at));
     };
-    let judgment = judge(&Moment { segments: &recent[..heard], index, slices })?;
+    let judgment = judge(&Moment {
+        segments: &recent[..heard],
+        index,
+        slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })?;
     let earlier_in_window = |i: usize| {
         let start = recent[i].heard.start as usize;
         let heard = recent.partition_point(|s| s.heard.start as usize <= lagged_slice(slices, start, lag));
         slices[at].measure - slices[start].measure < GOAL_BARS
-            && judge(&Moment { segments: &recent[..heard], index: i, slices }).is_ok()
+            && judge(&Moment {
+                segments: &recent[..heard],
+                index: i,
+                slices,
+                heard_until: f64::INFINITY,
+                endings: &[],
+            })
+            .is_ok()
     };
     if !(0..index).any(earlier_in_window) {
         let is_late_enough = slices[at].measure >= GOAL_BARS;

@@ -192,7 +192,13 @@ fn rejection(
     };
     let horizon = lagged_slice(&piece.slices, segments[index].heard.start as usize, config.offer_lag);
     let heard = segments.partition_point(|s| s.heard.start as usize <= horizon);
-    let moment = Moment { segments: &segments[..heard], index, slices: &piece.slices };
+    let moment = Moment {
+        segments: &segments[..heard],
+        index,
+        slices: &piece.slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    };
     match judge(&moment) {
         Ok(judgment) => Some((
             "cadence.goal_of_passage".into(),

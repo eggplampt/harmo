@@ -10,6 +10,7 @@ mod half;
 pub mod hearing;
 pub mod judgment;
 pub mod reader;
+mod restatement;
 pub mod rules;
 pub mod trace;
 
