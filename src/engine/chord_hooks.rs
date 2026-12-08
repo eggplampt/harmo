@@ -70,19 +70,46 @@ pub struct ChordSliceContext<'a> {
     pub is_opening: bool,
     /// The lowest note held on from the segment before while the chord above it changed, if any.
     pub held_bass: Option<HeldBass>,
+    /// The chord members the segment has heard up to and including this slice,
+    /// one bit for each member in the order root, third, fifth, seventh.
+    pub members_heard: u8,
 }
 
 impl<'a> ChordSliceContext<'a> {
-    /// Returns the context for scoring slice `index` of the score against a chord.
+    /// Returns the context for scoring slice `index` of the score against a chord,
+    /// as if the segment had heard only the members that sound in this slice.
     pub fn at(slices: &'a [Slice], index: usize, chord: Chord, is_opening: bool) -> ChordSliceContext<'a> {
         let (slice, next_slice) = (&slices[index], slices.get(index + 1));
-        ChordSliceContext { slice, next_slice, slices, index, chord, is_opening, held_bass: None }
+        let members_heard = members_sounding(chord, slice);
+        ChordSliceContext {
+            slice,
+            next_slice,
+            slices,
+            index,
+            chord,
+            is_opening,
+            held_bass: None,
+            members_heard,
+        }
+    }
+
+    /// Returns the context for a slice of a segment that heard the given members before it.
+    pub fn after_hearing(self, members_heard_before: u8) -> ChordSliceContext<'a> {
+        ChordSliceContext { members_heard: self.members_heard | members_heard_before, ..self }
     }
 
     /// Returns the context for a slice of a segment that a held bass lies under.
     pub fn over(self, held_bass: Option<HeldBass>) -> ChordSliceContext<'a> {
         ChordSliceContext { held_bass, ..self }
     }
+}
+
+/// Returns the members of the chord that sound in the slice, spelled as members,
+/// one bit for each member in the order root, third, fifth, seventh.
+pub fn members_sounding(chord: Chord, slice: &Slice) -> u8 {
+    let member_bit =
+        |note: &crate::score::slicing::SliceNote| chord.member_index(note.tpc).map_or(0, |m| 1 << m);
+    slice.notes.iter().fold(0, |bits, note| bits | member_bit(note))
 }
 
 pub struct ChordTransitionContext<'a> {

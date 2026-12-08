@@ -2,6 +2,7 @@
 
 use super::chord_hooks::{
     ChordCloseContext, ChordHistory, ChordHook, ChordSliceContext, ChordSliceFn, ChordTransitionContext,
+    members_sounding,
 };
 use super::layers::Layers;
 use super::model::{ChordHypothesisId, ChordSegment};
@@ -68,7 +69,9 @@ impl<'a> ChordTrace<'a> {
     /// Returns what a slice hook received at slice `i`: the held bass counts from the slice after the opening.
     fn slice_context(&self, i: usize, first: usize) -> ChordSliceContext<'a> {
         let held_bass = if i == first { None } else { self.segment.held_bass };
-        ChordSliceContext::at(self.slices, i, self.segment.chord, i == first).over(held_bass)
+        let chord = self.segment.chord;
+        let heard_before = self.slices[first..i].iter().fold(0, |bits, s| bits | members_sounding(chord, s));
+        ChordSliceContext::at(self.slices, i, chord, i == first).over(held_bass).after_hearing(heard_before)
     }
 
     fn slice_sum(&self, f: ChordSliceFn, params: &[f64]) -> f32 {

@@ -83,7 +83,7 @@ struct Extension<'a> {
     pending: Proposed<ChordSegment, u32>,
     /// The extension of each chord hypothesis extended so far.
     extended: HashMap<ChordHypothesisId, Range<u32>>,
-    chord_fits: HashMap<(Chord, Option<HeldBass>), f32>,
+    chord_fits: HashMap<(Chord, Option<HeldBass>, u8), f32>,
 }
 
 impl Extension<'_> {
@@ -91,7 +91,7 @@ impl Extension<'_> {
     fn extend(&mut self, hypothesis: KeyHypothesisId) -> Range<u32> {
         let reads = self.moment.layers.key.get(hypothesis).reads;
         let segment = self.moment.layers.chord.get(reads).unit;
-        let chord_fit = self.chord_fit(segment.chord, segment.held_bass);
+        let chord_fit = self.chord_fit(segment.chord, segment.held_bass, segment.members_heard);
         self.extend_chord_hypothesis(reads, chord_fit)
     }
 
@@ -113,10 +113,12 @@ impl Extension<'_> {
         extended
     }
 
-    fn chord_fit(&mut self, chord: Chord, held_bass: Option<HeldBass>) -> f32 {
+    fn chord_fit(&mut self, chord: Chord, held_bass: Option<HeldBass>, members_heard: u8) -> f32 {
         let (moment, rules) = (self.moment, self.rules);
-        *self.chord_fits.entry((chord, held_bass)).or_insert_with(|| {
-            let context = ChordSliceContext::at(moment.slices, moment.index, chord, false).over(held_bass);
+        *self.chord_fits.entry((chord, held_bass, members_heard)).or_insert_with(|| {
+            let context = ChordSliceContext::at(moment.slices, moment.index, chord, false)
+                .over(held_bass)
+                .after_hearing(members_heard);
             rules.chord.score_slice(&context)
         })
     }
