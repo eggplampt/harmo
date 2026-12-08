@@ -129,7 +129,7 @@ pub struct EvalConfig {
     pub measure_cadences: bool,
     /// Which figures heard at the beat are added to the chords offered (see `figure_offers`).
     pub figure_offers: FigureOffers,
-    /// Which alternatives are left out of the joint list (a round 31 trial, off by default; see `offer_filter`).
+    /// Which alternatives are left out of the joint list (see `offer_filter`).
     pub offer_filter: OfferFilter,
 }
 
@@ -182,7 +182,7 @@ impl Default for EvalConfig {
             measure_calibration: false,
             measure_cadences: false,
             figure_offers: FigureOffers::Leader,
-            offer_filter: OfferFilter::Off,
+            offer_filter: OfferFilter::UnheardRootOrSeventh,
         }
     }
 }

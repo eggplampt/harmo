@@ -1,5 +1,5 @@
-//! Round 31 trial, off by default: forms of a rule that leaves out of the readings offered
-//! an alternative that does not fit the music heard by the time it is offered.
+//! Forms of a rule, tried in round 31, that leaves out of the readings offered
+//! an alternative that does not fit the music heard by the time it is offered. `UnheardRootOrSeventh` is the default.
 //! Only what is offered changes: the search, the final reading and the reading at the time stay the same.
 
 use crate::engine::history::segment_at;
