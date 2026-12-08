@@ -53,7 +53,8 @@ fn slices(levels: &[u8], soprano: &str) -> Vec<Slice> {
 
 fn detect_at(segments: &[KeySegment], index: usize, levels: &[u8], soprano: &str) -> Option<CadenceKind> {
     let slices = slices(levels, soprano);
-    detect(&Moment { segments, index, slices: &slices }).map(|judgment| judgment.kind)
+    detect(&Moment { segments, index, slices: &slices, heard_until: f64::INFINITY, endings: &[] })
+        .map(|judgment| judgment.kind)
 }
 
 fn ii6() -> KeySegment {
@@ -131,7 +132,14 @@ fn with_dominant_sounding(levels: &[u8], notes: &[(&str, i32)]) -> Vec<Slice> {
 fn a_dominant_heard_as_a_single_voice_is_no_half_cadence() {
     let segments = [ii6(), segment(1, "G", Quality::Major, "G")];
     let slices = with_dominant_sounding(&[2, 4], &[("G", 67)]);
-    let finding = judge(&Moment { segments: &segments, index: 1, slices: &slices }).unwrap_err();
+    let finding = judge(&Moment {
+        segments: &segments,
+        index: 1,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap_err();
     assert_eq!(finding.rule, HALF_ARRIVAL.id);
 }
 
@@ -139,7 +147,14 @@ fn a_dominant_heard_as_a_single_voice_is_no_half_cadence() {
 fn a_dominant_doubled_in_octaves_may_be_a_half_cadence() {
     let segments = [ii6(), segment(1, "G", Quality::Major, "G")];
     let slices = with_dominant_sounding(&[2, 4], &[("G", 55), ("G", 67)]);
-    let kind = detect(&Moment { segments: &segments, index: 1, slices: &slices }).map(|j| j.kind);
+    let kind = detect(&Moment {
+        segments: &segments,
+        index: 1,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .map(|j| j.kind);
     assert_eq!(kind, Some(CadenceKind::Half));
 }
 
@@ -181,7 +196,14 @@ fn a_melodic_appoggiatura_over_the_tonic_is_judged_by_its_resolution() {
     ];
     let mut levels = slices(&[2, 2, 4, 2], "D");
     levels[3].notes[1].tpc = tpc("C");
-    let judgment = detect(&Moment { segments: &segments, index: 2, slices: &levels }).unwrap();
+    let judgment = detect(&Moment {
+        segments: &segments,
+        index: 2,
+        slices: &levels,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap();
     assert_eq!(judgment.kind, CadenceKind::Pac);
 }
 
@@ -250,13 +272,20 @@ fn suspensions_that_have_not_resolved_within_the_lag_make_no_cadence() {
 fn a_suspended_arrival_is_perfect_by_the_pitch_its_suspensions_resolve_to() {
     let mut levels = slices(&[2, 2, 4, 2], "D");
     levels[3].notes[1].tpc = tpc("E");
-    let judgment = detect(&Moment { segments: &suspended(), index: 2, slices: &levels }).unwrap();
+    let judgment = detect(&Moment {
+        segments: &suspended(),
+        index: 2,
+        slices: &levels,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap();
     assert_eq!(judgment.kind, CadenceKind::Iac);
 }
 
 fn judge_at(segments: &[KeySegment], index: usize, levels: &[u8]) -> Result<Judgment, Finding> {
     let slices = slices(levels, "C");
-    judge(&Moment { segments, index, slices: &slices })
+    judge(&Moment { segments, index, slices: &slices, heard_until: f64::INFINITY, endings: &[] })
 }
 
 #[test]

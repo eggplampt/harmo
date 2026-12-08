@@ -49,7 +49,14 @@ fn slices(levels: &[u8], soprano: &str) -> Vec<Slice> {
 /// The rules and findings of the trace of the cadence arriving on the last segment.
 fn traced(segments: &[KeySegment], levels: &[u8], soprano: &str) -> Vec<Finding> {
     let slices = slices(levels, soprano);
-    let judgment = detect(&Moment { segments, index: segments.len() - 1, slices: &slices }).unwrap();
+    let judgment = detect(&Moment {
+        segments,
+        index: segments.len() - 1,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap();
     trace(&judgment, &slices)
 }
 
@@ -123,7 +130,14 @@ fn a_suspended_arrival_is_traced_with_its_resolution() {
         segment(3, "C", Quality::Major, "C"),
     ];
     let slices = slices(&[2, 2, 4, 2], "C");
-    let judgment = detect(&Moment { segments: &segments, index: 2, slices: &slices }).unwrap();
+    let judgment = detect(&Moment {
+        segments: &segments,
+        index: 2,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap();
     assert_eq!(trace(&judgment, &slices)[3].rule, "cadence.suspended_arrival");
 }
 
@@ -152,7 +166,14 @@ fn the_judgment_reads_the_six_four_of_a_half_cadence() {
         segment(2, "G", Quality::Major, "G"),
     ];
     let slices = slices(&[2, 4, 1], "D");
-    let judgment = detect(&Moment { segments: &segments, index: 2, slices: &slices }).unwrap();
+    let judgment = detect(&Moment {
+        segments: &segments,
+        index: 2,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap();
     let roles: Vec<Role> = judgment.chords.iter().map(|c| c.role).collect();
     assert_eq!(roles, vec![Role::Preceding, Role::CadentialSixFour, Role::Arrival]);
 }
@@ -160,7 +181,14 @@ fn the_judgment_reads_the_six_four_of_a_half_cadence() {
 #[test]
 fn the_first_cadence_counts_bars_from_the_start() {
     let slices = slices(&[2, 2, 4], "C");
-    let judgment = detect(&Moment { segments: &ii6_v7_i(), index: 2, slices: &slices }).unwrap();
+    let judgment = detect(&Moment {
+        segments: &ii6_v7_i(),
+        index: 2,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap();
     let findings = trace_cadences(&[judgment], &slices);
     assert_eq!(findings[0].last().unwrap().found, "the first cadence, 2 bars into the piece");
 }
@@ -173,8 +201,22 @@ fn a_later_cadence_counts_bars_from_the_cadence_before() {
         segment(4, "G", Quality::DominantSeventh, "G"),
         segment(5, "C", Quality::Major, "C"),
     ];
-    let first = detect(&Moment { segments: &ii6_v7_i(), index: 2, slices: &slices }).unwrap();
-    let second = detect(&Moment { segments: &later, index: 2, slices: &slices }).unwrap();
+    let first = detect(&Moment {
+        segments: &ii6_v7_i(),
+        index: 2,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap();
+    let second = detect(&Moment {
+        segments: &later,
+        index: 2,
+        slices: &slices,
+        heard_until: f64::INFINITY,
+        endings: &[],
+    })
+    .unwrap();
     let findings = trace_cadences(&[first, second], &slices);
     assert_eq!(findings[1].last().unwrap().found, "3 bars after the cadence before");
 }

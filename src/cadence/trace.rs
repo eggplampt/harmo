@@ -5,7 +5,7 @@ use super::chords::{STRONG_BEAT, closing_soprano, is_perfect, level};
 use super::judgment::{Judgment, Role};
 use super::rules::{
     APPROACH_IN_KEY, ARRIVAL_METER, AUTHENTIC_ARRIVAL, CADENTIAL_DOMINANT, DECEPTIVE_ARRIVAL,
-    GOAL_OF_PASSAGE, HALF_ARRIVAL, MELODIC_CLOSURE, PROLONGED_TONIC, SUSPENDED_ARRIVAL,
+    GOAL_OF_PASSAGE, HALF_ARRIVAL, MELODIC_CLOSURE, PROLONGED_TONIC, RESTATED_BEGINNING, SUSPENDED_ARRIVAL,
 };
 use crate::engine::model::KeySegment;
 use crate::pitch::tpc_name;
@@ -94,8 +94,19 @@ fn half(judgment: &Judgment, slices: &[Slice], how: &str) -> Vec<Finding> {
     let onset =
         judgment.chord(Role::CadentialSixFour).map_or((arrival, "the arrival"), |s| (s, "the six-four"));
     let before = judgment.chord(Role::Preceding).expect("a half cadence reads the chord before it");
+    let Some(beginning) = judgment.chord(Role::Beginning) else {
+        return vec![
+            finding(HALF_ARRIVAL.id, format!("{}, {how}", describe(arrival))),
+            finding(ARRIVAL_METER.id, meter(slices, onset, (before, "the chord before it"))),
+        ];
+    };
+    let restated = format!("{}, after the dominant, restates music that began a phrase", describe(beginning));
     vec![
-        finding(HALF_ARRIVAL.id, format!("{}, {how}", describe(arrival))),
+        finding(
+            HALF_ARRIVAL.id,
+            format!("{}, going on in what is heard to a tonic that begins a phrase", describe(arrival)),
+        ),
+        finding(RESTATED_BEGINNING.id, restated),
         finding(ARRIVAL_METER.id, meter(slices, onset, (before, "the chord before it"))),
     ]
 }
