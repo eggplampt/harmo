@@ -37,7 +37,7 @@ const USAGE: &str = "usage:
   harmo inspect <piece-id> [--analyst NAME]
   harmo probe-succession [--set NAME]... [--embellish]
   harmo probe-bass [--set NAME]... [--disagreements] [--progressive] [--json]
-  harmo probe-practice [--set NAME]...
+  harmo probe-practice [--set NAME]... [--second]
   harmo probe-splice [--set NAME]... [--json]
   harmo probe-dominant [--set NAME]...
   harmo probe-runs [--set NAME]...
@@ -259,7 +259,8 @@ fn probe_practice(args: &Args) -> Result<(), String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
-    for instance in harmo::bench::probe_practice::probe(&pieces, &rules, &config) {
+    let second = args.has("second");
+    for instance in harmo::bench::probe_practice::probe(&pieces, &rules, &config, second) {
         println!("{}", serde_json::to_string(&instance).map_err(|e| e.to_string())?);
     }
     Ok(())

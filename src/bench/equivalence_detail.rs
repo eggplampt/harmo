@@ -9,7 +9,9 @@
 
 use super::equivalence_rules::{is_same_but_inversion, is_tonic_six_four};
 use super::equivalence_six_four::cadential_resolutions;
+use super::equivalence_tonicization::tonicized_keys;
 use super::frames::LabelRuns;
+use crate::theory::key::Key;
 use crate::theory::label::Label;
 
 /// A brief run of labels between two statements of another chord.
@@ -64,6 +66,7 @@ pub struct JudgedReading<'a> {
     runs: LabelRuns,
     embellishments: Vec<Option<Embellishment>>,
     resolutions: Vec<Option<usize>>,
+    tonicized: Vec<Option<Key>>,
 }
 
 impl JudgedReading<'_> {
@@ -71,7 +74,14 @@ impl JudgedReading<'_> {
         let runs = LabelRuns::new(labels);
         let embellishments = embellishments(labels, &runs);
         let resolutions = cadential_resolutions(labels, &runs);
-        JudgedReading { labels, runs, embellishments, resolutions }
+        let tonicized = tonicized_keys(labels, &runs);
+        JudgedReading { labels, runs, embellishments, resolutions, tonicized }
+    }
+
+    /// Returns the key that the reading's label at the frame is written relative to
+    /// while the reading stays in its own key, if any (see `tonicized_keys`).
+    pub fn tonicized_at(&self, frame: usize) -> Option<Key> {
+        self.tonicized[self.runs.of[frame] as usize]
     }
 
     /// Returns the frame where the cadential six-four that the frame lies in resolves to the dominant,

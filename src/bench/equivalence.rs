@@ -13,10 +13,12 @@ use super::equivalence_rules::{
     is_rootless_dominant, is_same_but_inversion, is_triad_and_its_seventh,
 };
 use super::equivalence_six_four::{cadential_resolutions, is_dominant_of, is_over_dominant};
+use super::equivalence_tonicization::{brief_area_homes, is_same_chord_in, tonicized_keys};
 use super::frames::LabelRuns;
 use super::metrics::is_rn_match;
 use crate::pitch::pitch_class;
 use crate::score::slicing::Slice;
+use crate::theory::key::Key;
 use crate::theory::label::Label;
 use serde::Serialize;
 
@@ -39,6 +41,13 @@ pub enum Credit {
     /// or a leading-tone chord applied to the same root in the other mode, such as viio7/V against viio7/v
     /// (p. 297).
     Applied,
+    /// A chord that one reading writes relative to a key it tonicizes without leaving its own key,
+    /// applied to that key or as its tonic reached by an authentic cadential progression,
+    /// against the same chord in that key read as a short modulation;
+    /// or the reverse, unless the modulation is confirmed by a cadence followed by more music in the new key.
+    /// The line between tonicization and modulation is not clearly drawn
+    /// (Kostka, Payne and Almén 2023, pp. 298–299; Caplin, *Cadence*, pp. 121–122, 588, 591).
+    Tonicization,
     /// A dominant seventh without its root against the leading-tone chord (Burstein
     /// and Straus 2016, ch. 13; Kostka, Payne and Almén 2023, ch. 7).
     Rootless,
@@ -68,10 +77,11 @@ pub enum Credit {
 }
 
 /// The equivalences that credit a frame the exact measure does not, in the order they are tried.
-pub const EQUIVALENCES: [Credit; 10] = [
+pub const EQUIVALENCES: [Credit; 11] = [
     Credit::Seventh,
     Credit::Inversion,
     Credit::Applied,
+    Credit::Tonicization,
     Credit::Rootless,
     Credit::Pedal,
     Credit::Bass,
@@ -84,9 +94,10 @@ pub const EQUIVALENCES: [Credit; 10] = [
 /// The equivalences whose share of the analysts' own disagreement is reported:
 /// how much detail they label, which note they take as the bass,
 /// whether they write a cadential six-four as the tonic six-four or as the dominant,
-/// and whether they write one dominant in succession as V and as a leading-tone chord.
-pub const EXPLAINED_EQUIVALENCES: [Credit; 4] =
-    [Credit::Bass, Credit::Detail, Credit::SixFour, Credit::Dominant];
+/// whether they write one dominant in succession as V and as a leading-tone chord,
+/// and whether they hear a passage as a tonicization or as a short modulation.
+pub const EXPLAINED_EQUIVALENCES: [Credit; 5] =
+    [Credit::Bass, Credit::Detail, Credit::SixFour, Credit::Dominant, Credit::Tonicization];
 
 impl Credit {
     pub fn name(self) -> &'static str {
@@ -95,6 +106,7 @@ impl Credit {
             Credit::Seventh => "seventh",
             Credit::Inversion => "inversion",
             Credit::Applied => "applied",
+            Credit::Tonicization => "tonicization",
             Credit::Rootless => "rootless",
             Credit::Pedal => "pedal",
             Credit::Bass => "bass",
@@ -203,6 +215,10 @@ pub struct ExpertEquivalents {
     embellishments: Vec<Option<Embellishment>>,
     /// For each run, the frame where it resolves to the dominant, where it is a cadential six-four.
     resolutions: Vec<Option<usize>>,
+    /// For each run, the key it is written relative to while the analysis stays in its own key.
+    tonicized: Vec<Option<Key>>,
+    /// For each frame, the key around it where it lies in a brief, unconfirmed key area.
+    brief_homes: Vec<Option<Key>>,
 }
 
 impl ExpertEquivalents {
@@ -225,6 +241,8 @@ impl ExpertEquivalents {
             basses: runs.spans.iter().map(two_basses).collect(),
             embellishments: embellishments(labels, &runs),
             resolutions: cadential_resolutions(labels, &runs),
+            tonicized: tonicized_keys(labels, &runs),
+            brief_homes: brief_area_homes(labels),
             runs,
         }
     }
@@ -269,6 +287,37 @@ impl ExpertView<'_> {
         credit
             .or_else(|| self.is_finer_detail(reading, frame).then_some(Credit::Detail))
             .or_else(|| self.is_cadential_six_four(reading, frame).then_some(Credit::SixFour))
+            .or_else(|| self.is_tonicized_brief_area(reading, frame, true).then_some(Credit::Tonicization))
+    }
+
+    /// Reports whether the reading's key at the frame counts as the expert's under full eq:
+    /// it is the same key, or full eq credits the frame, or the two keys are those of a tonicization
+    /// and a short modulation that the tonicization equivalence allows, whatever chords they name.
+    pub fn is_key_credited_in(&self, reading: &JudgedReading, frame: usize) -> bool {
+        let (Some(label), Some(truth)) = (reading.labels[frame], self.labels[frame]) else {
+            return false;
+        };
+        let run = self.equivalents.runs.of[frame] as usize;
+        let tonicizes =
+            self.applies(Credit::Tonicization) && self.equivalents.tonicized[run] == Some(label.key);
+        label.key == truth.key
+            || tonicizes
+            || self.is_tonicized_brief_area(reading, frame, false)
+            || self.credit_in(reading, frame).is_some()
+    }
+
+    /// Reports whether the expert's label at the frame lies in a brief key area that the expert does not
+    /// confirm by a cadence, and the reading stays in the key around it, writing its label at the frame
+    /// relative to the expert's key, naming the expert's chord if `same_chord`.
+    fn is_tonicized_brief_area(&self, reading: &JudgedReading, frame: usize, same_chord: bool) -> bool {
+        let (Some(label), Some(truth)) = (reading.labels[frame], self.labels[frame]) else {
+            return false;
+        };
+        let is_named = |key: Key| !same_chord || is_same_chord_in(&truth, key, &label);
+        self.applies(Credit::Tonicization)
+            && self.equivalents.brief_homes[frame] == Some(label.key)
+            && reading.tonicized_at(frame) == Some(truth.key)
+            && is_named(truth.key)
     }
 
     /// Reports whether the reading labels a cadential six-four at the frame
@@ -330,12 +379,14 @@ impl ExpertView<'_> {
                 is_dominant_of(label, &truth) && is_over_dominant(&truth, &self.sounds.lowest, heard, r)
             })
         };
-        let tests: [(Credit, &dyn Fn() -> bool); 9] = [
+        let tonicizes = || equivalents.tonicized[run].is_some_and(|key| is_same_chord_in(label, key, &truth));
+        let tests: [(Credit, &dyn Fn() -> bool); 10] = [
             (Credit::Seventh, &|| is_partner(&equivalents.partners[run]) || has_partial_seventh()),
             (Credit::Inversion, &|| is_partner(&equivalents.inversions[run])),
             (Credit::Applied, &|| {
                 is_applied_in_other_key(label, &truth) || is_leading_tone_chord_of_either_mode(label, &truth)
             }),
+            (Credit::Tonicization, &tonicizes),
             (Credit::Rootless, &|| is_rootless_dominant(label, &truth, self.sounds.sounding[heard])),
             (Credit::Pedal, &|| pedal().is_some_and(|p| p.credits(label, &truth))),
             (Credit::Bass, &|| equivalents.basses[run].is_some_and(|b| b.credits(label, &truth))),

@@ -7,15 +7,15 @@ use super::markdown_table::{percent, table};
 use super::set_names::{family, row_name};
 use crate::bench::report::{AUGMENTEDNET_REFERENCE, SetRecord};
 
-const FEATURE_HEADER: [&str; 8] =
-    ["corpus", "key", "degree", "quality", "inversion", "root", "full", "full eq"];
+const FEATURE_HEADER: [&str; 9] =
+    ["corpus", "key", "degree", "quality", "inversion", "root", "full", "full eq", "key eq"];
 
 const INTRODUCTION: &str = "## Accuracy against one expert
 
 These tables score the engine's top reading against one expert analysis of each piece, as AugmentedNet is scored. Each figure is the percentage of frames on which the top reading matches the expert's label in that part, so higher is better.
 ";
 
-const TEST_INTRODUCTION: &str = "AugmentedNet's published figure for the same pieces is in brackets after the engine's. It publishes none for MPS, for the test pieces as a whole, or for full eq.
+const TEST_INTRODUCTION: &str = "AugmentedNet's published figure for the same pieces is in brackets after the engine's. It publishes none for MPS, for the test pieces as a whole, or for full eq and key eq.
 
 Each of the engine's labels names one chord in one key, so a label that is right is right in every part at once. AugmentedNet predicts each part separately, so its parts tend to be right more often one at a time, but less often all together.
 ";
@@ -49,7 +49,10 @@ pub(super) fn feature_table(sets: &[&SetRecord]) -> String {
             Some(reference) => format!("{} ({})", rate(set, i), percent(reference[i])),
             None => rate(set, i),
         };
-        std::iter::once(row_name(&set.name)).chain((0..6).map(cell)).chain([rate(set, 11)]).collect()
+        std::iter::once(row_name(&set.name))
+            .chain((0..6).map(cell))
+            .chain([rate(set, 11), rate(set, 13)])
+            .collect()
     };
     table(&FEATURE_HEADER, &sets.iter().map(row).collect::<Vec<_>>())
 }

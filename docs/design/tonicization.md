@@ -8,9 +8,9 @@ The key held at the moment (the key of the best hypothesis in the beam two quart
 
 The sources agree that the distinction is not always clear:
 - **It depends on what follows.** A chord that tonicizes vi is heard as V/vi because the music goes on in the main key and closes there; had it gone on in the new key, it would be a modulation (Kostka, Payne and Almén 2023, p. 256).
-- **It is not clearly defined, nor meant to be.** The time spent in the new key, a cadence there and consistent accidentals persuade a listener of a modulation, and different listeners hear the same passage differently (pp. 298–299). Short modulations that return at once are better called tonicizations (p. 316).
+- **It is not clearly defined, nor meant to be.** The time spent in the new key, a cadence there and consistent accidentals persuade a listener of a modulation, and different listeners hear the same passage differently (pp. 298–299). Short modulations that return at once might more properly be called tonicizations (p. 315).
 - **A modulation is long, has a pivot chord and is confirmed by a cadence;** a few chords in a new key in mid-phrase are usually heard as a tonicization (Burstein and Straus 2016, p. 374).
-- **It is a synchronic ambiguity.** In a brief move to another key's collection, the key-profile rule favours a change of key while the modulation rule discourages it, so the two analyses score about equally (Temperley 2001, p. 221). Temperley offers the hierarchy of keys as the other account of the same passages.
+- **It is a synchronic ambiguity.** In a brief move to another key's collection, the key-profile rule favours a change of key while the modulation rule discourages it, so the two analyses score about equally (Temperley 2001, p. 222). Temperley offers the hierarchy of keys as the other account of the same passages.
 - **Tonal clarity can be measured** by the ratio of the probabilities of the two most probable keys (Temperley 2007, pp. 116–118).
 
 ## What was measured
@@ -103,6 +103,24 @@ The two largest kinds are of about the same size and point in opposite direction
 **Part of what remains is a habit of labelling.** In `tavern` and `haydnsun`, long tonicizations by chords other than V and vii°, such as a passage in E♭ in C minor over 18 quarter notes with six arrivals on its tonic and a cadence, carry most of the frames lost there.
 
 **Conclusion.** The target was not pursued further with a change of the key rules. The errors are not of timing, and the evidence that would move them is either already weighed or points the engine's way.
+
+## Tonicization in full eq (round 24)
+
+Since the sources draw no firm line between a tonicization and a short modulation, round 24 asked full eq to credit either reading where the two name the same chords from different keys, as the applied equivalence already did for the applied chord itself, and to credit the key layer likewise. Strict full is unchanged. The conditions were written from the sources before any measurement, and [Full eq](../measures.md#full-eq) gives them with their citations:
+- **The chords that count** are those written relative to the tonicized key: chords applied to it, and its tonic reached from a root-position dominant applied to it, an authentic cadential progression there (Caplin, *Cadence*, pp. 23–24, 44; p. 121, note 198). A tonic reached from V65/V or a leading-tone chord is a half cadence of the main key.
+- **Either reading counts unless the modulation is confirmed:** a cadence in the new key with more music in that key after it (Caplin, pp. 588, 591, 121–124; Kostka, Payne and Almén 2023, p. 256; Burstein and Straus 2016, pp. 374, 380). A modulation reading of a tonicization always counts, since a listener may hear one (Kostka, Payne and Almén 2023, pp. 298–299, 312).
+
+Figures are on round 23's rules (commit 1719403), with the equivalence against the same measure without it (`--without-equivalence tonicization`), and 95% intervals from resampling pieces:
+
+| set | full eq | key eq | gap to the target where the analysts agree, full eq |
+|---|---|---|---|
+| `tune` | 72.7 → 73.1 (+0.44, +0.34 to +0.55) | 86.1 → 87.3 (+1.22, +1.01 to +1.45) | 13.7 → 13.5 |
+| `agreement-tune` | 80.1 → 80.4 (+0.33, +0.18 to +0.50) | 92.1 → 92.8 (+0.70, +0.43 to +1.09) | 11.8 → 11.6 |
+| `test` | 70.5 → 71.1 (+0.65, +0.25 to +1.10) | 86.3 → 87.7 (+1.47, +0.73 to +2.23) | 15.7 → 14.8 |
+
+Key eq without the new equivalence already lies about three points above key (83.2 on `tune`), from the frames that the applied equivalence credits. The gap is the target less the share of frames where the analysts agree on which the top reading gives their reading, both under full eq; the equivalence raises both, since it applies between analysts too.
+
+**The sources expect more disagreement than the analysts show.** Kostka, Payne and Almén write that listeners "frequently will disagree" over whether a passage modulates (p. 312). Yet beyond what the applied equivalence already credits, the analyst pairs differ in this way on 408 frames of `agreement-tune`, 2.5% of the frames where they differ under the other equivalences and 0.23% of the frames both label, all of them in the Mozart sonatas; the pairs of Bach chorales and of TAVERN never do. The engine is credited on 0.32% of the same frames, somewhat more often. The two analysts of a corpus may share conventions, so their agreement may understate how far listeners differ; the figures cannot tell.
 
 ## Open questions
 
