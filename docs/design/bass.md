@@ -108,3 +108,30 @@ Round 24 tried a second narrow rule, for the inspection's wrong place T01 ([insp
 - **Stability:** unchanged (open share −0.01).
 
 It was not kept: the gain is too small to show. Where it changes the top reading, the analysts side with the restruck bass about as often as with the lower tone: the gains (T01, Haydn's Symphony 104/i, a Monteverdi madrigal) are offset by losses in Op. 2 no. 3/i and Haydn's Op. 20 no. 5/i, where the analyst names the inversion from the lower tone between the beats. It touches 2.5% of the spoiled inversion; most of the rest arises otherwise ([spoiling.md](spoiling.md)). The rule stays, off. Its rise in joint coverage on `agreement-tune` was not its aim, and is reported, not counted.
+
+## A lone line after a chord (round 24)
+
+Round 24 tried a narrow rule for one wrong place of the inspection ([inspection.md](inspection.md), R12, Mozart K. 533/i, m. 59): a C major chord over E, then a scale that runs down alone to G, which the engine takes as the chord's bass (I64 for the expert's I6). It was tried on branch `r24-bass-lone-line`, against round 24's head (`r24-head`, with round 24's corrections to the corpus), base `runs/r24/base-head.json`.
+
+**The rule.** `chord.bass_lone_line` hears each chord tone before `chord.bass_note`. Once a segment has sounded its chord in three pitch classes or more, a chord tone of a single line that follows (every sounding note of one pitch class, in unison or octaves), falling below the beat, lies outside the bass: `chord.bass_note` leaves it out of the evidence from which it takes the lowest chord tone, so the chord keeps the bass it was struck with. Kostka, Payne and Almén say the bass note struck with the chord is the primary one (2023, p. 115), and that a melodic bass is not the harmonic foundation, so no inversion is marked for it (p. 134); Burstein and Straus say chord tones sounded in succession imply the harmony as if sounded together (2016, p. 125). The rule uses only notes already heard.
+
+**Kind and frames at stake, before benching.** The kind is `diagnose`'s inversion (78,040 frames on `tune`, 64.7% credited by full eq), and within it the music that later listening spoils: right in the reading held at the moment, wrong in the top reading, with the same root and quality as the held reading. `diagnose --json`'s `flows.spoiled_shapes["in the key: only the inversion"]` holds 6,962 frames at base, and `tools/inspection/flows.py` 880 quarter notes, 0.52% of `tune`. The music that fits the figure was counted as the music whose top reading changes inversion under the rule, with `harmo analyze` run with and without it:
+
+| form of the rule | spoiled, fits | of which turned right | inversion kind, fits | top reading turned right / wrong (all kinds) |
+|---|---|---|---|---|
+| any single line after two pitch classes or more | 136 | 116 | 584 | 524 / 848 |
+| after three pitch classes or more | 94 | 78 | 297 | 255 / 325 |
+| and only notes below the beat (the form benched) | 42 | 25 | 169 | 121 / 156 |
+
+Figures are in quarter notes on `tune`. The first form lost most in Beethoven's Op. 131/v, whose unison passages descend to the chord's root, which the analyst takes as the bass; the second lost in the Hammerklavier's opening, where a low B-flat struck alone on the downbeat is the bass of the chord that follows. Each narrowing removed more of the gain than of the loss. In R12 itself only one quarter note turns right, since the expert labels the scale that follows as C minor.
+
+**Result.** Against `runs/r24/base-head.json`, with `bench --set tune --set agreement-tune`:
+- **Accuracy:** full −0.02 (−0.07 to +0.02), full eq −0.06 (−0.11 to −0.01), key eq −0.00. Inversion errors rise from 78,040 to 78,306 frames, and spoiled inversion from 6,962 to 7,062.
+- **No corpus harmed:** fails. `tune-keyboard_other` (three pieces) loses 3.1 full (−6.55 to +0.00) and TAVERN 0.23 (−0.44 to −0.05): in Chopin's Op. 10 no. 1 the arpeggios that run alone below the opening octave reach the bass the analyst names.
+- **Coverage:** at equal numbers offered on `agreement-tune`, keys +0.00, chords +0.18 (+0.02 to +0.39), full +0.12 (−0.02 to +0.30).
+- **Mechanism:** fails; the targeted kind grows.
+- **Not a convention:** full eq falls.
+- **Second analyst:** the inversion ratio on `tune` is 2.3 (1.8 to 3.1), so the check does not apply. Agreement under full eq falls with both analysts (main −0.11, second −0.13).
+- **Stability:** unchanged.
+
+It was not kept. A single line that sounds alone after a chord is as often the bass that the analysts name as a melodic line above it: the octave lines of Beethoven's late quartets and Chopin's arpeggios are read from their lowest note, and the few scales like R12's are too rare to show. The same practices that round 17 found cancelling meet here too. The code stays on branch `r24-bass-lone-line` and was not merged.
