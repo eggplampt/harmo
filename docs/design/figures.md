@@ -130,4 +130,53 @@ harmo probe-oracle --set tune --oracle boundary --weights oracle.json   # and bo
 
 - **For the final reading, a figure track does not pay** in the form tested. Reading the figure from the notes beat by beat loses 4.4 to 8.2 points of full and 5.4 to 6.6 of full eq, in every collection, and the bound for hearing every figure change perfectly is +2.1 full and +0.1 full eq. The problem is not the unit but the choice: experts keep one figure across most moves of the bass, and nothing in the notes beat by beat separates the moves they write from those they do not.
 - **For offers, it plausibly pays.** A second figure, read from the beat, held inside the harmony beside the figure of the whole span, would raise both experts' inversions offered on `agreement-tune` from 24.7% to about 40% at 0.3 more chords per frame, where widening the beam's offers gains about 3 points for twice the cost. This is the review's claim ("a gain of ten points or more in chords both offered"), now measured outside the engine.
-- **A first form**, if the coordinator wants one, would leave the final reading's figure as it is (the span's figure, chosen as now) and hold beside it, inside the harmony, the figure heard at the beat, offered as a rival chord without a place in the beam. It should be judged on coverage by layer at an equal mean number offered, with the final reading expected to be unchanged. For offers the seventh should be read per beat; for the final reading, dropping a seventh chord's seventh until it sounds is the one part that gains, by about 0.1 point, too little to build for alone. Whether the gain survives with the harmony at the time instead of the final one is the first thing to measure.
+- **The first form was then built for offers only** (below): it raises chords both offered by about 5 points at an equal mean number offered, with the final reading unchanged.
+
+## Offering the figure heard at the beat
+
+### The gain survives at the time
+
+The figures above re-read the figure inside the final reading's harmony. A listener has only the harmony of the reading at the time: the hypothesis that leads two quarter notes after the moment. `probe-figures` now also re-reads the figure inside that harmony and adds it to the chords offered by layer. On `agreement-tune`:
+
+| experts differ in | offered by layer | with the figure in the final reading's harmony | with the figure in the harmony at the time |
+|---|---:|---:|---:|
+| inversion only (form A) | 24.7% (3.12) | 40.6% (3.42) | **40.0%** (3.42) |
+| inversion only (form C) | 24.7% (3.12) | 39.5% (3.46) | 39.0% (3.46) |
+| seventh against triad (form C) | 57.6% (3.07) | 64.8% (3.38) | 64.1% (3.37) |
+| any chord (form C) | 33.2% (3.28) | 39.6% (3.62) | 39.3% (3.61) |
+
+Mean chords offered per frame of each class are in brackets. Almost nothing is lost: the reading at the time already has the expert's harmony where the experts differ only in figure.
+
+### The rule
+
+`--figure-offers` ([commands.md](../commands.md)) adds to the chords offered by layer at a moment the figure heard at its beat, inside the harmony of a hypothesis the offers are drawn from: the lowest chord tone sounding at the beat's onset, or the first struck in the beat, as the bass, and a seventh if one sounds in the beat (form C's reading). The beat runs from the last slice that starts on a beat, or the segment's start if later, to the next one, cut at two quarter notes after its onset and at the end of the music heard when the offers are made. The figure takes no place in the beam and changes no reading. Kostka, Payne and Almén describe one harmony whose bass arpeggiates through its inversions (2023, p. 115), and say the real bass depends on "metric placement, duration, and register" (p. 134); offering the figure of the beat beside the figure of the span is offering both of the practices [bass.md](bass.md) found the experts follow.
+
+Three forms were specified before benching, and all three were run:
+1. **Leader:** the figure inside the leading hypothesis's harmony, added beyond the limit of four chords.
+2. **Two harmonies:** the figures inside the two best distinct harmonies within the chord margin, beyond the limit.
+3. **Leader within the limit:** the leader's figure, taking the last place when four chords are already offered.
+
+### Judged
+
+Against a bench at round 30's head with the forms off (`runs/round30/figures/base-head.json`), `bench --set tune --set agreement-tune`. Intervals are 95% from `bench --compare`.
+
+- **The final reading does not move.** Every accuracy figure, full eq, key eq and the joint list are +0.0 in all three forms.
+- **Coverage by layer, `agreement-tune`, chords both offered** (33.2% at 3.018 chords per frame at base):
+
+  | form | chord margin | chords per frame | chords both offered |
+  |---|---:|---:|---|
+  | 1 | 2.5 (default) | 3.257 | +6.15 (+5.15 to +7.62) |
+  | 1 | **2.0** | **3.031** | **+4.86 (+3.82 to +6.30)** |
+  | 2 | 2.5 | 3.500 | +7.65 (+6.56 to +9.22) |
+  | 2 | 1.5 | 2.902 | +3.94 (+2.71 to +5.48) |
+  | 3 | 2.5 | 3.123 | +4.40 (+3.13 to +6.14) |
+  | 3 | 2.2 | 3.009 | +3.70 (+2.41 to +5.40) |
+  | off | 3.5 | 3.249 | +1.22 (+0.81 to +1.68) |
+  | off | 5.0 | 3.330 | +1.33 (+0.88 to +1.83) |
+
+  At an equal mean number offered, form 1 gains 4.9 points; offering more of the beam's own chords at the same cost gains 1.2. The pieces of `tune` with a second expert give the same picture (form 1 at margin 2.0: +4.30, +3.35 to +5.28, at 3.052 against 3.020). Keys by layer are +0.00 in every form. Numerals by layer are built from the chords within the margin, so at a chord margin of 1.5 they fall (−0.99, −1.39 to −0.68, for form 2); at 2.0 they are unchanged.
+- **Mechanism: the gain is in the classes aimed at.** On `agreement-tune`, form 1 at margin 2.0 against the default: chords both offered where the experts differ in inversion only 24.7% → 38.2% (5,857 frames), in seventh against triad only 57.6% → 62.5% (4,894), and in any other way 26.6% → 26.6% (10,650). These account for the whole gain of 4.8 points over the 21,401 frames where the experts' chords differ. Widening the beam's margin to 3.5 instead raises inversion only to 26.4%.
+- **Offer delay.** Chords offered within a beat of the expert's onset, on `tune`: form 1 +0.55 (+0.48 to +0.62), and not offered within the window −0.45 (−0.51 to −0.40); at margin 2.0 +0.51 and −0.38; form 2 +0.90 and −0.70; form 3 +0.14 and −0.16. Full and key are unchanged.
+- **Causality.** The figure reads only music heard when the offers are made. The chords offered with beat figures (form 2, which covers form 1's figure) are added to `tests/prefix_invariance_test.rs`; `HARMO_PREFIX_SET=tune cargo test --release --test prefix_invariance_test` passes.
+
+Form 1 is the simplest and, at an equal mean, the strongest per chord offered; form 2 gains more only by offering more. The forms are off by default: the decision to turn one on is the coordinator's. Form 1 at the default margin adds 0.24 chords per frame; to keep the mean number offered as it is, the chord margin would go to 2.0.

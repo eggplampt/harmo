@@ -8,6 +8,7 @@ use super::closure_counts::PieceClosure;
 use super::committed_key_counts::{CommittedKeyCounts, committed_key_counts};
 use super::equivalence::{Equivalences, ExpertEquivalents, ExpertView, FrameSounds, Judging};
 use super::equivalence_detail::JudgedReading;
+use super::figure_offers::FigureOffers;
 use super::frames::{FRAME, frame_labels, frame_slices};
 use super::groundtruth::load_labels;
 use super::interpretive_spans::{InterpretiveSpans, interpretive_spans};
@@ -123,6 +124,8 @@ pub struct EvalConfig {
     /// Whether to detect cadences in the key layer's readings and compare them with the labels
     /// (see `cadence_match`), and likewise phrase endings (see `phrase_match`).
     pub measure_cadences: bool,
+    /// Which figures heard at the beat are added to the chords offered (see `figure_offers`).
+    pub figure_offers: FigureOffers,
 }
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -171,6 +174,7 @@ impl Default for EvalConfig {
             interpretive_margin: 1.0,
             measure_calibration: false,
             measure_cadences: false,
+            figure_offers: FigureOffers::Off,
         }
     }
 }

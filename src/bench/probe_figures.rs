@@ -10,7 +10,7 @@ use super::layer_offers::{ChordName, LayerOffers};
 use super::metrics::is_rn_match;
 use super::probe_figures_class::{FigureClass, figure_classes};
 use super::probe_figures_reading::{FigureVariant, read_figures};
-use super::runner::{BenchPiece, EvalConfig, top_frames};
+use super::runner::{BenchPiece, EvalConfig, now_frames, top_frames};
 use crate::diagnose::disagreement_class::{DisagreementClass, classify_disagreement};
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::analyze;
@@ -51,6 +51,11 @@ pub struct OfferTally {
     pub offered: u64,
     /// The chords offered by layer with the re-read one added where it is not among them, summed over the frames.
     pub offered_or_read: u64,
+    /// Each expert's chord is among the chords offered by layer or is the figure re-read
+    /// inside the harmony of the reading at the time.
+    pub both_offered_or_now: u64,
+    /// The chords offered by layer with that figure added where it is not among them, summed over the frames.
+    pub offered_or_now: u64,
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
@@ -84,7 +89,9 @@ fn probe_piece(
     tally_accuracy(&mut counts, piece, config, (&top, &read));
     if piece.analyses.len() > 1 {
         let offers = layer_frames(&analysis, piece, top.len(), config);
-        tally_offers(&mut counts, piece, (&top, &read), &offers);
+        let now = now_frames(&analysis, piece, top.len(), config);
+        let now_read = read_figures(&piece.slices, &piece.measures, &now, variant);
+        tally_offers(&mut counts, piece, (&top, &read), (&offers, &now_read));
     }
     counts
 }
@@ -159,7 +166,7 @@ fn tally_offers(
     counts: &mut FigureCounts,
     piece: &BenchPiece,
     (top, read): Readings,
-    offers: &[LayerOffers],
+    (offers, now_read): (&[LayerOffers], &[Option<Label>]),
 ) {
     let second = &piece.analyses[1].1;
     for (frame, (main, other)) in piece.analyses[0].1.iter().zip(second).enumerate() {
@@ -168,27 +175,44 @@ fn tally_offers(
             continue;
         };
         let class = match classify_disagreement(main, other) {
-            _ if is_rn_match(main, other) => continue,
+            _ if same_chord(main, other) => continue,
             DisagreementClass::Inversion => "same chord, another inversion",
             DisagreementClass::SeventhVsTriad => "seventh against triad",
-            _ => continue,
+            _ => "another chord",
         };
-        let tally = counts.offers.entry(class.to_string()).or_default();
-        let held =
-            |expert: &Label, same: fn(&Label, &Label) -> bool| same(expert, &before) || same(expert, &after);
-        tally.frames += 1;
-        tally.final_matches_either += (same_chord(main, &before) || same_chord(other, &before)) as u64;
-        tally.read_matches_either += (same_chord(main, &after) || same_chord(other, &after)) as u64;
-        tally.both_chords += (held(main, same_chord) && held(other, same_chord)) as u64;
-        tally.both_full += (held(main, is_rn_match) && held(other, is_rn_match)) as u64;
-        let chords = &offers[frame].chords;
-        let offered = |expert: &Label| chords.contains(&ChordName::of(expert));
-        tally.both_offered += (offered(main) && offered(other)) as u64;
-        let offered_or_read = |expert: &Label| offered(expert) || same_chord(expert, &after);
-        tally.both_offered_or_read += (offered_or_read(main) && offered_or_read(other)) as u64;
-        tally.offered += chords.len() as u64;
-        tally.offered_or_read += chords.len() as u64 + !chords.contains(&ChordName::of(&after)) as u64;
+        for class in [class, "any chord"] {
+            let tally = counts.offers.entry(class.to_string()).or_default();
+            add_offer_frame(tally, (main, other), (before, after, now_read[frame]), &offers[frame]);
+        }
     }
+}
+
+/// Counts one frame where the experts' chords differ.
+fn add_offer_frame(
+    tally: &mut OfferTally,
+    (main, other): (&Label, &Label),
+    (before, after, now): (Label, Label, Option<Label>),
+    offers: &LayerOffers,
+) {
+    let held =
+        |expert: &Label, same: fn(&Label, &Label) -> bool| same(expert, &before) || same(expert, &after);
+    tally.frames += 1;
+    tally.final_matches_either += (same_chord(main, &before) || same_chord(other, &before)) as u64;
+    tally.read_matches_either += (same_chord(main, &after) || same_chord(other, &after)) as u64;
+    tally.both_chords += (held(main, same_chord) && held(other, same_chord)) as u64;
+    tally.both_full += (held(main, is_rn_match) && held(other, is_rn_match)) as u64;
+    let chords = &offers.chords;
+    let offered = |expert: &Label| chords.contains(&ChordName::of(expert));
+    tally.both_offered += (offered(main) && offered(other)) as u64;
+    let offered_or_read = |expert: &Label| offered(expert) || same_chord(expert, &after);
+    tally.both_offered_or_read += (offered_or_read(main) && offered_or_read(other)) as u64;
+    tally.offered += chords.len() as u64;
+    tally.offered_or_read += chords.len() as u64 + !chords.contains(&ChordName::of(&after)) as u64;
+    let is_now = |expert: &Label| now.is_some_and(|n| same_chord(expert, &n));
+    tally.both_offered_or_now +=
+        ((offered(main) || is_now(main)) && (offered(other) || is_now(other))) as u64;
+    let now_extra = now.is_some_and(|n| !chords.contains(&ChordName::of(&n)));
+    tally.offered_or_now += chords.len() as u64 + now_extra as u64;
 }
 
 fn same_chord(a: &Label, b: &Label) -> bool {
@@ -221,6 +245,8 @@ fn merge(mut all: FigureCounts, counts: FigureCounts) -> FigureCounts {
         sum.both_offered_or_read += tally.both_offered_or_read;
         sum.offered += tally.offered;
         sum.offered_or_read += tally.offered_or_read;
+        sum.both_offered_or_now += tally.both_offered_or_now;
+        sum.offered_or_now += tally.offered_or_now;
     }
     all
 }
