@@ -30,19 +30,17 @@ fn revised_moments() -> (Vec<Slice>, Analysis, Vec<MomentOutput>) {
 fn moments_of(slices: Vec<Slice>) -> (Vec<Slice>, Analysis, Vec<MomentOutput>) {
     let rules = RuleSet::new(default_rules(), &Weights::new()).unwrap();
     let analysis = analyze(&slices, &rules, &EvalConfig::default().engine);
-    let top = best_segments(&analysis, &slices);
-    let moments = moments_output(&analysis, &MomentContext { slices: &slices, rules: &rules, top: &top });
+    let moments = moments_output(&analysis, &MomentContext { slices: &slices, rules: &rules });
     (slices, analysis, moments)
 }
 
-/// For each listed segment, whether the final reading keeps it and whether it has a trace.
-fn kept_and_traced(analysis: &Analysis, slices: &[Slice], moments: &[MomentOutput]) -> Vec<(bool, bool)> {
+/// For each listed segment, whether the final reading keeps it.
+fn kept(analysis: &Analysis, slices: &[Slice], moments: &[MomentOutput]) -> Vec<bool> {
     let top = held_segments(&best_segments(analysis, slices));
     let is_kept = |held: &HeldSegmentOutput| {
         top.iter().any(|t| t.start == held.start && t.reading == held.reading && t.end >= held.end)
     };
-    let listed = moments.iter().flat_map(|moment| &moment.segments);
-    listed.map(|held| (is_kept(held), held.trace.is_some())).collect()
+    moments.iter().flat_map(|moment| &moment.segments).map(is_kept).collect()
 }
 
 /// Removes the traces, to compare held segments by place and reading only.
@@ -110,13 +108,13 @@ fn a_moment_lists_only_the_segments_that_changed() {
 #[test]
 fn the_listener_may_hold_a_segment_that_the_top_reading_drops() {
     let (slices, analysis, moments) = revised_moments();
-    assert!(kept_and_traced(&analysis, &slices, &moments).iter().any(|&(kept, _)| !kept));
+    assert!(kept(&analysis, &slices, &moments).iter().any(|&kept| !kept));
 }
 
 #[test]
-fn a_held_segment_has_a_trace_exactly_when_the_top_reading_does_not_keep_it() {
-    let (slices, analysis, moments) = revised_moments();
-    assert!(kept_and_traced(&analysis, &slices, &moments).iter().all(|&(kept, traced)| kept != traced));
+fn every_listed_segment_has_its_trace_as_held_then() {
+    let (_, _, moments) = revised_moments();
+    assert!(moments.iter().flat_map(|moment| &moment.segments).all(|held| held.trace.is_some()));
 }
 
 #[test]

@@ -24,7 +24,7 @@ pub struct HeldSegmentOutput {
     pub start: f64,
     pub end: f64,
     pub reading: ReadingOutput,
-    /// For a segment that the final reading does not keep, each rule's share of its score as held then.
+    /// Each rule's share of the segment's score as the listener held it when the moment listed it.
     /// Rules whose share is zero are left out.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trace: Option<Vec<RuleShareOutput>>,
@@ -41,8 +41,6 @@ pub struct RuleShareOutput {
 pub struct MomentContext<'a> {
     pub slices: &'a [Slice],
     pub rules: &'a RuleSet,
-    /// The segments of the final reading.
-    pub top: &'a [SegmentReading],
 }
 
 /// Describes the reading held after each slice, in order.
@@ -61,22 +59,14 @@ pub fn moments_output(analysis: &Analysis, context: &MomentContext) -> Vec<Momen
     moments
 }
 
-/// Describes a held segment, with its trace when the final reading does not keep it.
+/// Describes a held segment with its trace as it stands in the hypothesis that holds it.
 fn traced_held_segment(
     analysis: &Analysis,
     context: &MomentContext,
     segment: &SegmentReading,
 ) -> HeldSegmentOutput {
-    let is_kept = context.top.iter().any(|top| keeps(top, segment));
-    let trace =
-        (!is_kept).then(|| shares_by_rule(&trace_segment(analysis, context.slices, context.rules, segment)));
-    HeldSegmentOutput { trace, ..held_segment(segment) }
-}
-
-/// Reports whether a segment of the final reading keeps a held one:
-/// the same reading begun at the same place, lasting at least as long.
-fn keeps(top: &SegmentReading, held: &SegmentReading) -> bool {
-    top.start == held.start && top.label == held.label && top.end >= held.end
+    let trace = shares_by_rule(&trace_segment(analysis, context.slices, context.rules, segment));
+    HeldSegmentOutput { trace: Some(trace), ..held_segment(segment) }
 }
 
 /// Sums a trace's contributions by rule, in the order of each rule's first contribution,

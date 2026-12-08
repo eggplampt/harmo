@@ -61,7 +61,36 @@ fn the_last_moment_rebuilds_the_spans_of_the_top_reading() {
     let document = analyze_cadence();
     let span = |s: &Value| json!({"start": s["start"], "end": s["end"], "reading": s["reading"]});
     let spans: Vec<Value> = list(&document, "segments").iter().map(span).collect();
-    assert_eq!(reading_held_after(&document, list(&document, "slices").len() - 1), spans);
+    let held = reading_held_after(&document, list(&document, "slices").len() - 1);
+    assert_eq!(held.iter().map(span).collect::<Vec<_>>(), spans);
+}
+
+#[test]
+fn every_listed_segment_gives_the_rules_behind_it_as_held_then() {
+    let document = analyze_cadence();
+    let listed = list(&document, "moments").iter().flat_map(|moment| list(moment, "segments"));
+    assert!(listed.into_iter().all(|segment| segment["trace"].is_array()));
+}
+
+#[test]
+fn the_committed_key_is_given_from_the_first_slice() {
+    let document = analyze_cadence();
+    let first = &list(&document, "committed_keys")[0];
+    assert_eq!(json!([first["slice"], first["key"], first["leading_key"]]), json!([0, "C", "C"]));
+}
+
+#[test]
+fn a_stretch_of_the_committed_key_is_known_once_its_beam_slice_is_heard() {
+    let document = analyze_cadence();
+    let stretches = list(&document, "committed_keys");
+    assert!(stretches.iter().all(|s| s["beam_slice"].as_u64() >= s["slice"].as_u64()));
+}
+
+#[test]
+fn a_held_start_is_not_the_start_of_a_span() {
+    let document = analyze_cadence();
+    let span_starts: Vec<&Value> = list(&document, "segments").iter().map(|s| &s["start"]).collect();
+    assert!(list(&document, "held_starts").iter().all(|held| !span_starts.contains(&&held["start"])));
 }
 
 #[test]

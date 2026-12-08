@@ -85,7 +85,7 @@ pub fn commit(held: &[Vec<HeldKey>], margin: f32) -> Vec<Option<HeldKey>> {
 
 /// Returns the keys in which the hypotheses of the beam a short time after slice `at` read it,
 /// with their beliefs, best first.
-fn held_keys(
+pub fn held_keys(
     analysis: &Analysis,
     slices: &[Slice],
     (at, lag): (usize, f64),

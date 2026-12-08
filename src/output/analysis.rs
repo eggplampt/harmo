@@ -3,6 +3,8 @@
 
 use super::cadences::{CadenceContext, CadencesOutput, cadences_output};
 use super::cadences_held::cadences_held_by_slice;
+use super::committed_keys::{CommittedKeyContext, CommittedKeyOutput, committed_keys_output};
+use super::held_starts::{HeldStartOutput, held_start_slices};
 use super::key_changes::{KeyChangesOutput, key_changes_output};
 use super::key_status::{KeyStatusOutput, key_status_output};
 use super::moments::{MomentContext, MomentOutput, moments_output};
@@ -51,6 +53,10 @@ pub struct AnalysisOutput {
     pub slices: Vec<SliceOutput>,
     /// The reading held after each slice, one entry per slice.
     pub moments: Vec<MomentOutput>,
+    /// What was offered where a reading held after some slice begins a chord and the final reading does not.
+    pub held_starts: Vec<HeldStartOutput>,
+    /// The key the listener is committed to and the key that leads at the time, over the piece.
+    pub committed_keys: Vec<CommittedKeyOutput>,
 }
 
 /// A rule of the catalog: the search's rules, then the cadence detector's, the phrase reader's,
@@ -134,7 +140,8 @@ pub fn build_output(
     let context = Context { score, slices, analysis, rules, config };
     let top = best_segments(analysis, slices);
     let segments = top.iter().map(|s| segment_output(s, &context)).collect();
-    let moment_context = MomentContext { slices, rules, top: &top };
+    let moment_context = MomentContext { slices, rules };
+    let held_starts = held_start_slices(analysis, slices, &top);
     let cadence_context = CadenceContext { score, slices, analysis, config };
     let cadences_held = cadences_held_by_slice(&cadence_context);
     AnalysisOutput {
@@ -148,6 +155,29 @@ pub fn build_output(
         tonicizations: tonicizations_output(&cadence_context),
         slices: slices_output(score, slices),
         moments: moments_output(analysis, &moment_context),
+        held_starts: held_starts.into_iter().map(|at| held_start_output(at, &context)).collect(),
+        committed_keys: committed_keys_output(&CommittedKeyContext { score, slices, analysis, config }),
+    }
+}
+
+/// Describes what was offered for the slice `at`, where a held reading begins a chord.
+fn held_start_output(at: usize, context: &Context) -> HeldStartOutput {
+    let histories = rank_histories(context.analysis, at);
+    let history_context =
+        HistoryContext { at, score: context.score, slices: context.slices, analysis: context.analysis };
+    let offer_context = OfferContext {
+        history: &history_context,
+        histories: &histories,
+        rules: context.rules,
+        config: context.config,
+    };
+    let slice = &context.slices[at];
+    HeldStartOutput {
+        slice: at,
+        start: slice.start,
+        measure: context.score.measures[slice.measure].number.clone(),
+        offered: offers_output(&offer_context),
+        key_status: key_status_output(&offer_context),
     }
 }
 
