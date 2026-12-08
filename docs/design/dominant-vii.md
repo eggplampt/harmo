@@ -1,0 +1,23 @@
+# V against vii°: where the engine and analysts choose a side of the dominant
+
+This record describes the errors where the engine names a dominant chord and the analysts its leading-tone chord, or the reverse, and what was tested in round 21. Figures are on `tune` with the rules of round 21's head (commit 383b556), read with `harmo diagnose --json` and `harmo probe-dominant`.
+
+## The errors
+
+- **They are the largest pairs of a root a third apart.** Of the 56,088 frames of that kind where the analysts agree, 17,054 pair a V or V7 with a vii°, vii°7 or viiø7 of the same key and tonicization, led by the analyst's vii° against the engine's V7 (3,266) and the reverse (2,760). Counted over every analyst label of the dominant family, the engine takes the other side of the same dominant on 21,798 frames (1.6% of `tune`), and full eq already credits about a third of them through its rootless equivalence. On `agreement-tune` the figure is 1,535 frames.
+- **The analysts split the same way.** On `agreement-tune` the two analysts themselves name the same dominant from opposite sides on 1,906 frames, against 51,557 dominant-family frames where they agree: they disagree on this choice about as often as the engine departs from them where they agree.
+
+## What decides the side
+
+- **Analysts follow the dominant's root.** Where the root sounds at the label's onset they write V over 99% of the time; where it never sounds in the span, vii° 84% of the time; where it enters only later, it depends on how long and whether in the bass (from 44% vii° when it sounds in the bass for under a quarter of the span to 3% when it sounds for over half).
+- **The engine already follows the same evidence.** `chord.completeness` charges a chord whose root is never heard, and `chord.ornamental_dissonance` a sounding root left out of a vii° reading. Rescoring each wrong segment with the analyst's side (`probe-dominant --substitute`) shows these two rules deciding most cases. Within each combination of root share, root in the bass and root at the onset, the engine takes the analysts' majority side: choosing the majority in every such cell would gain only 716 frames.
+- **What remains is the analyst's segmentation of one dominant.** The largest single group is a long V7 whose root is struck in the bass and then drops out, which the engine splits into V7 and vii° while the analyst keeps V7 (about 2,400 frames). But where the analyst does write V then vii° after a root-position V, the engine is right to split on 2,268 frames and wrong on 1,237, so never splitting after a root-position V would gain about 160 frames net. Kostka, Payne and Almén (2023, p. 102) say that vii° and V "share the dominant function" and that moving from one to the other "is not considered to be a 'progression' at all", which is why analysts may write either.
+
+## What was tested
+
+- **An applied vii° followed by its applied V7 as one function.** `function.applied_resolution` charges vii°/V–V7/V as an unresolved applied chord. Treating the second chord as the first's continuation (Kostka, Payne and Almén 2023, p. 102) changed full by +0.01 [-0.00, +0.03] and full eq by -0.01, and left the targeted pairs unchanged. Not kept.
+- **Harmonic variance measured from a diminished seventh's dominant root** (commit 33bc6de, reverted). Temperley (2001, pp. 148, 162) reads the diminished seventh as a dominant ninth without its root, so `chord.harmonic_variance` would charge no change of root between vii°7 and V7. Against round 21's head: full +0.06 [-0.01, +0.12], chord +0.09 [+0.04, +0.14], full eq +0.02 [-0.05, +0.10], numeral|key +0.1, the worst corpus `keyboard_other` (3 pieces) at full -0.85, coverage by layer on `agreement-tune` up or flat at equal numbers offered (chord +0.26 [-0.06, +0.61]), stability unchanged. But the targeted pairs fell by only 54 frames net (vii°7 against V7 -351, V7 against vii°7 +300); the gain came from diminished seventh chords read in full elsewhere (vii°7 against vii° -348 frames under a missing seventh, vii°7 against iv or i under other roots). As a fix for V against vii° it is a side effect, so it was not kept. It is a lead for a target on diminished seventh chords.
+
+## Where this leaves the target
+
+The engine's choice between V and vii° is at the level of the analysts' own disagreement, and a rule using what sounds cannot gain much more than a few hundred frames. The rest is how analysts segment one dominant function, which full eq could credit (see the proposal in the round 21 report: V and vii° of the same dominant labeled in succession by the analyst, with the engine giving either over the pair, as the seventh equivalence does for V then V7; at most 3,298 uncredited frames on `tune`, 233 on `agreement-tune`).
