@@ -19,10 +19,11 @@ use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::{Accuracy, Agreement, EquivalentMatches};
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_pool::OfferPool;
+use super::offered_counts::{OfferedCounts, offered_counts};
 use super::phrase_labels::{load_phrase_ends, load_second_phrase_ends};
 use super::phrase_match::{HeardCadences, PiecePhrases, piece_phrases, second_analyst};
 use super::practical_counts::PracticalCounts;
-use super::practical_tally::practical_counts;
+use super::practical_tally::{PieceExperts, practical_counts};
 use super::revision_window::revision_window;
 use super::stability::{Stability, StabilitySources, stability};
 use super::surface_counts::{AnalysisFrames, SurfaceCounts, count_surface};
@@ -96,6 +97,9 @@ pub struct EvalConfig {
     /// Readings are offered as the beam stood this many quarter notes after the moment in question,
     /// modeling a listener who has heard a little further.
     pub offer_lag: f64,
+    /// The readings offered are judged, for the figures that decide whether a change is kept,
+    /// as the beam stood this many quarter notes after the moment: once they have settled.
+    pub settled_lag: f64,
     /// The equivalents measure counts a label
     /// as right when it matches the expert's within this many quarter notes.
     pub timing_tolerance: f64,
@@ -139,6 +143,9 @@ pub const TIMING_TOLERANCE: f64 = 0.5;
 /// chosen from measurements on `tune` recorded in docs/measures.md.
 pub const DETAIL_LIMIT: f64 = 1.0;
 
+/// The default delay, in quarter notes, at which the readings offered are judged once settled: two bars of 4/4.
+pub const SETTLED_LAG: f64 = 8.0;
+
 /// The default limit of the pivot equivalence, in quarter notes,
 /// chosen from measurements on `tune` recorded in docs/measures.md.
 pub const PIVOT_LIMIT: f64 = 8.0;
@@ -167,6 +174,7 @@ impl Default for EvalConfig {
             offer_count: 4,
             offer_margin: 1.75,
             offer_lag: 2.0,
+            settled_lag: SETTLED_LAG,
             timing_tolerance: TIMING_TOLERANCE,
             detail_limit: DETAIL_LIMIT,
             pivot_limit: PIVOT_LIMIT,
@@ -222,6 +230,8 @@ pub struct PieceResult {
     pub surface: SurfaceCounts,
     /// The practical verdicts on the final reading and on the reading at the time.
     pub practical: PracticalCounts,
+    /// The practical verdicts on the readings offered once settled (see `EvalConfig::settled_lag`).
+    pub offered: OfferedCounts,
     pub timing: Timing,
 }
 
@@ -233,6 +243,8 @@ pub struct Timing {
     pub search_parts: SearchTiming,
     /// Offering keys, chords and numerals one layer at a time.
     pub layers: f64,
+    /// Offering the readings once settled and judging them.
+    pub settled: f64,
     /// The number of hypotheses that the search kept, over all slices.
     pub hypotheses: usize,
     /// The number of chord hypotheses that the search kept, over all slices.
@@ -317,9 +329,13 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     }
     let layers_started = Instant::now();
     let layers = layer_frames(&analysis, piece, top.len(), config);
+    let layers_seconds = layers_started.elapsed().as_secs_f64();
+    let settled_started = Instant::now();
+    let offered_settled = settled_counts(&analysis, piece, top.len(), config);
     let timing = Timing {
         search,
-        layers: layers_started.elapsed().as_secs_f64(),
+        layers: layers_seconds,
+        settled: settled_started.elapsed().as_secs_f64(),
         search_parts: analysis.timing,
         hypotheses: analysis.layers.key.hypotheses.len(),
         chord_hypotheses: analysis.layers.chord.hypotheses.len(),
@@ -360,8 +376,21 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         closure,
         surface: count_surface(&piece.surface, &top, piece.analysis_frames()),
         practical: practical_counts(&analysis, piece, (&top, &offered), config),
+        offered: offered_settled,
         timing,
     }
+}
+
+/// Judges the readings offered at each frame as the beam stood `EvalConfig::settled_lag` quarter notes later.
+fn settled_counts(
+    analysis: &Analysis,
+    piece: &BenchPiece,
+    count: usize,
+    config: &EvalConfig,
+) -> OfferedCounts {
+    let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
+    let offered = offered_frames(analysis, piece, count, &settled);
+    offered_counts(&PieceExperts::new(piece, config), &offered)
 }
 
 /// Detects the cadences of the readings held at each moment and of the top reading, and places phrase

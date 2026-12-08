@@ -141,3 +141,7 @@ pub fn practical_counts(
     }
     counts
 }
+
+#[path = "practical_tally_layers.rs"]
+mod layers;
+pub use layers::OfferedVerdict;

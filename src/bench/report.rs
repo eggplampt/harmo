@@ -12,6 +12,7 @@ use super::key_status_counts::KeyStatusCounts;
 use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
 use super::metrics::{Accuracy, Agreement, AgreementSummary, FEATURES, MATCHED_FEATURES};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
+use super::offered_counts::OfferedCounts;
 use super::peer_agreement::{PEER_MEASURES, PeerCounts, PeerSummary};
 use super::practical_counts::PracticalCounts;
 use super::practice_explained::PracticeSummary;
@@ -118,6 +119,9 @@ pub struct PieceRecord {
     /// The piece's practical verdicts. Older runs lack them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub practical: Option<PracticalCounts>,
+    /// The practical verdicts on the readings offered once settled. Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offered: Option<OfferedCounts>,
 }
 
 /// Counts behind the "both readings offered" rates of one piece,
@@ -240,6 +244,7 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
         offer_delays: r.offer_delays.as_ref().map(|d| d.iter().map(PieceDelays::of).collect()),
         closure: r.closure,
         practical: Some(r.practical.clone()),
+        offered: Some(r.offered.clone()),
     };
     results.iter().map(record).collect()
 }
@@ -394,9 +399,10 @@ fn per_bar(stability: &Stability) -> String {
 pub fn print_timing(results: &[PieceResult]) {
     let sum = |part: fn(&PieceResult) -> f64| results.iter().map(part).sum::<f64>();
     println!(
-        "CPU seconds summed over pieces: search {:.2}, offering by layer {:.2}, whole evaluation {:.2}",
+        "CPU seconds summed over pieces: search {:.2}, offering by layer {:.2}, offering settled {:.2}, whole evaluation {:.2}",
         sum(|r| r.timing.search),
         sum(|r| r.timing.layers),
+        sum(|r| r.timing.settled),
         sum(|r| r.seconds)
     );
     let parts: SearchTiming = results.iter().map(|r| &r.timing.search_parts).sum();
