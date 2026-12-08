@@ -13,6 +13,7 @@ use super::proposals::{Opening, Proposals, propose, propose_chords};
 use super::ruleset::RuleSet;
 use super::search::Config;
 use super::search_timing::{SearchPart, Stopwatch};
+use super::segment_extension::held_bass_after;
 use std::collections::HashMap;
 use std::ops::Range;
 
@@ -77,8 +78,7 @@ impl Search<'_> {
         let leads: Vec<(&Opening, Predecessor)> =
             proposals.openings.iter().flat_map(|o| predecessors(o).map(move |p| (o, p))).collect();
         self.stopwatch.lap(SearchPart::Key);
-        let mut opened =
-            Opened { proposals, exits, slice: moment.index as u32, chord_hypotheses: HashMap::new() };
+        let mut opened = Opened { proposals, exits, moment, chord_hypotheses: HashMap::new() };
         let reads: Vec<Range<u32>> = leads
             .iter()
             .map(|(opening, predecessor)| opened.chord_hypothesis(pending, opening, predecessor))
@@ -100,7 +100,7 @@ impl Search<'_> {
 struct Opened<'a> {
     proposals: &'a Proposals,
     exits: &'a Exits,
-    slice: u32,
+    moment: &'a Moment<'a>,
     /// The new chord hypothesis for each chord hypothesis left, each proposed chord, by its index,
     /// and each level of detail.
     chord_hypotheses: HashMap<(ChordHypothesisId, usize, Level), Range<u32>>,
@@ -115,8 +115,13 @@ impl Opened<'_> {
         predecessor: &Predecessor,
     ) -> Range<u32> {
         let chord_exit = &self.exits.chords[self.exits.keys[predecessor.exit].chord_exit];
-        let unit = self.proposals.chords[opening.chord_index].segment;
-        let reads = self.slice;
+        let mut unit = self.proposals.chords[opening.chord_index].segment;
+        let parent = chord_exit.chord_hypothesis;
+        if parent != ChordHypothesisId::NONE {
+            unit.held_bass =
+                held_bass_after(&self.moment.layers.chord.get(parent).unit, unit.chord, self.moment);
+        }
+        let reads = self.moment.index as u32;
         self.chord_hypotheses
             .entry((chord_exit.chord_hypothesis, opening.chord_index, predecessor.level))
             .or_insert_with(|| {

@@ -2,6 +2,7 @@
 
 use super::chord_bass_arrival::is_arrival_figure;
 use super::chord_ornament_figure::{OrnamentFigure, ornament_figure};
+use super::chord_pedal::PedalTest;
 use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::chord_hooks::{ChordHook, ChordSliceContext};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
@@ -57,6 +58,9 @@ pub const RULES: &[Rule] = &[
             SUSPENSION_DISCOUNT,
             RESTRUCK_DISCOUNT,
             LINE_WEIGHT,
+            PEDAL_DISCOUNT,
+            PEDAL_FROM_CHORD_TONE,
+            PEDAL_ROOT_TEST,
         ],
         hooks: &[Hook::Chord(ChordHook::Slice(compatibility))],
     },
@@ -91,7 +95,16 @@ pub const RULES: &[Rule] = &[
             },
         ],
         default_weight: 2.625,
-        params: &[STEP_RESOLUTION, ACCENT, MIN_NOTES, BASS_ACCENT, BASS_LEVEL],
+        params: &[
+            STEP_RESOLUTION,
+            ACCENT,
+            MIN_NOTES,
+            BASS_ACCENT,
+            BASS_LEVEL,
+            DISSONANCE_PEDAL_DISCOUNT,
+            DISSONANCE_PEDAL_FROM_CHORD_TONE,
+            DISSONANCE_PEDAL_ROOT_TEST,
+        ],
         hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
 ];
@@ -147,7 +160,9 @@ fn compatibility(context: &ChordSliceContext, params: &[f64]) -> f32 {
         };
     let discounts =
         (PASSING_DISCOUNT.read(params), SUSPENSION_DISCOUNT.read(params), RESTRUCK_DISCOUNT.read(params));
-    let weights: Vec<f32> = notes.iter().map(|n| structural_weight(context, n, discounts)).collect();
+    let pedal = PedalTest::read(PEDAL, params);
+    let weight = |n: &SliceNote| structural_weight(context, n, discounts) * pedal.weight(context, n);
+    let weights: Vec<f32> = notes.iter().map(weight).collect();
     let total: f32 = weights.iter().sum();
     let duration = context.slice.duration as f32 * line_weight(context.slice, params);
     if total <= 0.0 {
@@ -164,6 +179,37 @@ const LINE_WEIGHT: Param = Param {
     unit: "ratio",
     provenance: "measured: r25-line-evidence, round 25 (Temperley 2001, p. 160, and Kostka, Payne and Almén 2023, p. 213, say a line alone does not name its chords but give no value; 0.75 / 0.5 / 0.25: tune chord +0.01 / +0.11 / +0.15, full +0.01 / +0.03 / +0.09 against round25 at 62aeeb9; 0.5 kept: its chord interval, +0.02 to +0.22, excludes zero, and at 0.25 variations_and_grounds loses 1.95 full)",
 };
+
+/// The share of a pedal note's evidence set aside for a chord that leaves it out.
+const PEDAL_DISCOUNT: Param = Param {
+    index: 8,
+    name: "pedal_discount",
+    default: 0.0,
+    unit: "ratio",
+    provenance: "measured: r28-pedal, round 28 (Kostka, Payne and Almén 2023, p. 210: a pedal point becomes a nonchord tone as the harmonies above it change; with both switches on, 1 / 0.5: tune full -0.07 / +0.01, chord -0.05 / +0.02, neither interval excluding zero above it, against runs/round28/base3.json; 0, off, kept; see docs/design/pedal.md)",
+};
+/// Whether a held bass is heard as a pedal only where it began as a member of the first chord over it (1) or always (0).
+const PEDAL_FROM_CHORD_TONE: Param = Param {
+    index: 9,
+    name: "pedal_from_chord_tone",
+    default: 1.0,
+    unit: "switch",
+    provenance: "chosen: r28-pedal, round 28 (Kostka, Payne and Almén 2023, p. 210: a pedal point begins as a chord tone)",
+};
+/// Whether a held bass that completes the chord above it as its root is heard as that root rather than as a pedal.
+const PEDAL_ROOT_TEST: Param = Param {
+    index: 10,
+    name: "pedal_root_test",
+    default: 1.0,
+    unit: "switch",
+    provenance: "chosen: r28-pedal, round 28 (Kostka, Payne and Almén 2023, p. 210: a pedal point becomes a nonchord tone; a held root under its chord's upper notes does not)",
+};
+const PEDAL: [Param; 3] = [PEDAL_DISCOUNT, PEDAL_FROM_CHORD_TONE, PEDAL_ROOT_TEST];
+const DISSONANCE_PEDAL_DISCOUNT: Param = Param { index: 5, ..PEDAL_DISCOUNT };
+const DISSONANCE_PEDAL_FROM_CHORD_TONE: Param = Param { index: 6, ..PEDAL_FROM_CHORD_TONE };
+const DISSONANCE_PEDAL_ROOT_TEST: Param = Param { index: 7, ..PEDAL_ROOT_TEST };
+const DISSONANCE_PEDAL: [Param; 3] =
+    [DISSONANCE_PEDAL_DISCOUNT, DISSONANCE_PEDAL_FROM_CHORD_TONE, DISSONANCE_PEDAL_ROOT_TEST];
 
 /// Returns the share of a slice's evidence that counts: `LINE_WEIGHT` where one pitch class sounds, and 1 otherwise.
 fn line_weight(slice: &Slice, params: &[f64]) -> f32 {
@@ -223,13 +269,17 @@ fn ornamental_dissonance(context: &ChordSliceContext, params: &[f64]) -> f32 {
         return 0.0;
     }
     let chord = context.chord;
+    let pedal = PedalTest::read(DISSONANCE_PEDAL, params);
     let is_ornamental = |note: &&SliceNote| chord.member_index_enharmonic(note.tpc).is_none();
     let cost: f32 = notes
         .iter()
         .filter(is_ornamental)
-        .map(|n| dissonance_cost(n, context.slice, resolves(context, n, params), params))
+        .map(|n| {
+            dissonance_cost(n, context.slice, resolves(context, n, params), params) * pedal.weight(context, n)
+        })
         .sum();
-    let count = (notes.len() as f64).max(MIN_NOTES.read(params));
+    let heard: f32 = notes.iter().map(|n| pedal.weight(context, n)).sum();
+    let count = f64::from(heard).max(MIN_NOTES.read(params));
     -cost / count as f32 * context.slice.duration as f32
 }
 
