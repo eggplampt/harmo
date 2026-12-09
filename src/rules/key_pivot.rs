@@ -5,8 +5,7 @@ use super::sources::KOSTKA_PAYNE_ALMEN_2023;
 use crate::engine::key_contexts::KeyTransitionContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
-use crate::theory::chord::Chord;
-use crate::theory::key::Key;
+use crate::theory::diatonic::is_diatonic;
 
 pub const RULES: &[Rule] = &[
     Rule {
@@ -88,7 +87,7 @@ fn late_change(context: &KeyTransitionContext, params: &[f64]) -> f32 {
         if segment.function.key != old || heard >= horizon {
             break;
         }
-        let (in_old, in_new) = (belongs(segment.heard.chord, old), belongs(segment.heard.chord, new));
+        let (in_old, in_new) = (is_diatonic(segment.heard.chord, old), is_diatonic(segment.heard.chord, new));
         if in_old && !in_new {
             break;
         }
@@ -126,9 +125,4 @@ fn late_tone(context: &KeyTransitionContext, params: &[f64]) -> f32 {
         .take_while(|s| s.start < now)
         .find(|s| s.notes.iter().any(|n| new.is_scale_tone(n.tpc) && !old.is_scale_tone(n.tpc)));
     first.map_or(0.0, |s| -((now - s.start.max(from)) as f32))
-}
-
-/// Reports whether every tone of the chord belongs to the key's scale.
-fn belongs(chord: Chord, key: Key) -> bool {
-    chord.members().all(|tpc| key.is_scale_tone(tpc))
 }

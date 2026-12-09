@@ -1,7 +1,8 @@
 //! Pivot chords: the chords common to two keys, through which a modulation can pass
 //! as a chord of both (Kostka, Payne and Almén 2023, pp. 302–304; Burstein and Straus 2016, pp. 371–372).
 
-use super::chord::{Chord, Quality};
+use super::chord::Chord;
+use super::diatonic::is_diatonic;
 use super::key::Key;
 
 /// Reports whether the chord can serve as a pivot in a modulation between the two keys:
@@ -13,17 +14,11 @@ pub fn can_pivot(chord: Chord, from: Key, to: Key) -> bool {
     from.tonic != to.tonic && is_diatonic(chord, from) && is_diatonic(chord, to)
 }
 
-/// Reports whether every note of the chord belongs to the key's scale:
-/// the major scale, or in minor the ascending or descending melodic minor scale,
-/// so that III, minor v, IV and the subtonic VII are diatonic in minor (Burstein and Straus 2016, p. 384).
-pub fn is_diatonic(chord: Chord, key: Key) -> bool {
-    chord.quality != Quality::Other && chord.members().all(|member| key.is_scale_tone(member))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::pitch::tpc_from_name;
+    use crate::theory::chord::Quality;
 
     fn chord(root: &str, quality: Quality) -> Chord {
         Chord::new(tpc_from_name(root).unwrap(), quality)
@@ -46,11 +41,6 @@ mod tests {
     #[test]
     fn the_supertonic_of_b_flat_is_a_pivot_to_c_minor() {
         assert!(can_pivot(chord("C", Quality::Minor), key("B-", "major"), key("C", "minor")));
-    }
-
-    #[test]
-    fn a_chord_of_the_melodic_minor_scale_is_diatonic_in_minor() {
-        assert!(is_diatonic(chord("D", Quality::Major), key("A", "minor")));
     }
 
     #[test]

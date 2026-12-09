@@ -12,8 +12,8 @@ use crate::pitch::Tpc;
 use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023};
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
+use crate::theory::diatonic::is_diatonic;
 use crate::theory::key::Key;
-use crate::theory::pivot::is_diatonic;
 
 pub const KEY_HELD: MemoryKind = MemoryKind {
     id: "memory.key_held",

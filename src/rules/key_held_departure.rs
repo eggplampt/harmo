@@ -11,8 +11,8 @@ use crate::memory::key_memory::{KeyHeld, KeyMemory};
 use crate::pitch::tpc_name;
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
+use crate::theory::diatonic::is_diatonic;
 use crate::theory::key::Key;
-use crate::theory::pivot::is_diatonic;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.held_departure",

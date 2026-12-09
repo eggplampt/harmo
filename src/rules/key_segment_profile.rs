@@ -119,7 +119,7 @@ pub fn assess_segment_fit<R: Recorder>(context: &KeySliceContext, params: &[f64]
     if R::ON {
         let spelled = measure_spellings(context.slices, context.index, look_ahead);
         let outside: Vec<String> =
-            spelled.iter().filter(|&&t| key.degree_of(t).alteration != 0).map(|&t| tpc_name(t)).collect();
+            spelled.iter().filter(|&&t| !key.is_scale_tone(t)).map(|&t| tpc_name(t)).collect();
         let best = (0..24).max_by(|&a, &b| scores[a].total_cmp(&scores[b])).unwrap_or(0);
         let best_name =
             if best < 12 { KEY_NAMES[best].to_string() } else { KEY_NAMES[best - 12].to_lowercase() };

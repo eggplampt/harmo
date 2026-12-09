@@ -16,8 +16,11 @@ pub const RULES: &[Rule] = &[Rule {
     topic: Topic::Function,
     summary: "Read chords as diatonic triads and seventh chords, mixture chords, the Neapolitan, \
               augmented sixths, augmented triads on I, IV and V in major, or applied dominants and \
-              leading-tone chords of diatonic triads. In minor, the dominant seventh on the subtonic is \
-              read as V7/III, not as VII7.",
+              leading-tone chords of diatonic triads. A diatonic chord has all its notes in the key's \
+              scale, in minor in either melodic minor scale. In minor, the dominant seventh on the \
+              subtonic is read as V7/III, not as VII7, and three other chords whose notes all lie in \
+              those scales are read only as applied to VII: IV7 as V7/VII, the raised vi° and viø7 as \
+              viio/VII and viiø7/VII.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -43,6 +46,14 @@ pub const RULES: &[Rule] = &[Rule {
         Citation {
             source: BURSTEIN_STRAUS_2016,
             locator: "p. 427 (an augmented chord raises the fifth of a major triad, often I, IV or V)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 65 (in minor, scale degrees 6 and 7 are variable)",
+        },
+        Citation {
+            source: BURSTEIN_STRAUS_2016,
+            locator: "p. 384 (when one key of a modulation is minor, the pivot chord may use any note of the ascending or descending melodic minor scale)",
         },
     ],
     principles: &[],
@@ -95,6 +106,11 @@ const MAJOR: &[Entry] = &[
 ];
 
 /// Has no VII7, so that the dominant seventh on the subtonic is read only as V7/III.
+/// Every diatonic entry belongs to the key as `theory::diatonic` defines it, but some chords that also
+/// belong to it are not read as diatonic: IV7, read as V7/VII; the raised vi° and viø7, read as leading-tone
+/// chords of VII; ii7 and the major seventh on the subtonic, which have no reading. Reading the first four
+/// as diatonic was measured and rejected, since it offered more unexplained alternatives and fewer of both
+/// experts' chords where they differ.
 const MINOR: &[Entry] = &[
     (0, Minor, Diatonic),
     (2, Diminished, Diatonic),
@@ -163,9 +179,51 @@ fn interpret(key: Key, chord: Chord) -> Vec<Function> {
 mod tests {
     use super::*;
     use crate::pitch::tpc_from_name;
+    use crate::theory::chord::QUALITIES;
+    use crate::theory::diatonic::is_diatonic;
 
     fn chord(root: &str, quality: Quality) -> Chord {
         Chord::new(tpc_from_name(root).unwrap(), quality)
+    }
+
+    /// Lists the entries of a mode's table whose category disagrees with whether their notes lie in the key.
+    fn entries_disagreeing_with_the_scale(mode: &str, entries: &[Entry]) -> Vec<Entry> {
+        let key = Key::parse("C", mode).unwrap();
+        let disagrees = |&&(root, quality, category): &&Entry| {
+            is_diatonic(Chord::new(key.tonic + root, quality), key) != (category == Diatonic)
+        };
+        entries.iter().filter(disagrees).copied().collect()
+    }
+
+    #[test]
+    fn a_major_entry_is_diatonic_exactly_when_its_notes_lie_in_the_key() {
+        assert_eq!(entries_disagreeing_with_the_scale("major", MAJOR), vec![]);
+    }
+
+    #[test]
+    fn a_minor_entry_is_diatonic_exactly_when_its_notes_lie_in_the_key() {
+        assert_eq!(entries_disagreeing_with_the_scale("minor", MINOR), vec![]);
+    }
+
+    #[test]
+    fn the_chords_of_the_minor_scales_not_read_as_diatonic_are_the_six_left_out() {
+        let c = Key::parse("C", "minor").unwrap();
+        let roots = (-6..=6).map(|fifths| c.tonic + fifths);
+        let chords = roots.flat_map(|root| QUALITIES.iter().map(move |&quality| Chord::new(root, quality)));
+        let mut missing: Vec<Chord> = chords
+            .filter(|&each| is_diatonic(each, c) && !interpret(c, each).contains(&Function::diatonic(c)))
+            .collect();
+        missing.sort();
+        let mut left_out = vec![
+            chord("F", DominantSeventh),
+            chord("D", MinorSeventh),
+            chord("A", Diminished),
+            chord("A", HalfDiminishedSeventh),
+            chord("Bb", DominantSeventh),
+            chord("Bb", MajorSeventh),
+        ];
+        left_out.sort();
+        assert_eq!(missing, left_out);
     }
 
     #[test]
