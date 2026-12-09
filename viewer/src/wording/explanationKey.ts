@@ -1,5 +1,6 @@
 import type { Reading } from "../analysisDocument";
 import { listWords } from "./grammar";
+import { goalClause, reachedAt } from "./explanationGoal";
 import { keyWords } from "./keyWords";
 import { figureWords, noteWords } from "./explanationNotes";
 import type { Question } from "./explanationQuestions";
@@ -23,6 +24,7 @@ const KEY_RULES = [
   "key.signature",
   "key.modulation",
   "key.unconfirmed_departure",
+  "function.goal_reached",
 ];
 
 /** Writes the section on which key the chord is heard in: what it is in each, and what favours each. */
@@ -198,6 +200,7 @@ const PRINCIPLE_OF: Record<string, string> = {
   "key.signature": "signature",
   "key.modulation": "change_of_key",
   "key.unconfirmed_departure": "unconfirmed_area",
+  "function.goal_reached": "goal_reached",
 };
 
 /** Words for what a rule found, given the key it favours and the other: one reason, in one sentence. */
@@ -247,6 +250,13 @@ function favourWords(
     if (all.some((l) => l.finding.kind === "area_confirmed"))
       return `A cadence in ${favoured} confirms it here.`;
     return `No cadence in ${other} has confirmed it yet.`;
+  }
+  if (rule === "function.goal_reached") {
+    const source = all.find((l) => l.reading.key === favoured)?.source;
+    const offer = source?.kind === "finding" ? source.offer : undefined;
+    const reached = offer === undefined ? null : reachedAt(input, offer);
+    const held = offer === undefined ? undefined : input.offers[offer]!.remembered?.key;
+    return reached ? `In ${favoured}, ${goalClause(input, reached, held)}.` : undefined;
   }
   return undefined;
 }

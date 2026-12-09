@@ -169,7 +169,7 @@ function findingOf(
     : offer.following![source.following]!.findings[source.finding]!;
 }
 
-/** Describes what a mark leads to: a rule's findings in one reading, a key change, a cadence, a rank history or what a reading remembered of its key. */
+/** Describes what a mark leads to: a rule's findings in one reading, a key change, a cadence, a rank history or what a reading remembered. */
 function sourceRow(
   context: InspectorContext,
   offers: JointOffer[],
@@ -232,7 +232,7 @@ function sourceRow(
   }
   const offer = offers[source.offer]!;
   if (source.kind === "memory") {
-    const kind = "memory.key_held";
+    const kind = source.memory;
     const reading = `${offer.reading.figure} in ${offer.reading.key}`;
     return row([
       ruleDetails(context.catalog, kind, [ruleName(kind), ` in ${reading}`]),

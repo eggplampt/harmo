@@ -1,18 +1,26 @@
 import type { Remembered } from "../analysisDocument";
+import { awaitedSentence } from "./explanationGoal";
 import { onsetsWords } from "./explanationNotes";
 import type { ExplanationInput, ExplanationSection } from "./explanationTypes";
 import { keyWords } from "./keyWords";
 
 /**
  * Says which key the listener holding the inspected reading remembers as its chord arrives: where that key
- * began, the key before it, and what has confirmed it, as the rules read it.
+ * began, the key before it, and what has confirmed it, as the rules read it; then the dominant chord whose
+ * goal it awaits, if any, and whether this chord is that goal.
  */
 export function memorySection(input: ExplanationInput): ExplanationSection | null {
   const remembered = input.offers[input.inspected]?.remembered;
   if (!remembered) return null;
   const text = `Up to this chord, the listener has held ${heldWords(input, remembered)}, ${confirmationWords(input, remembered)}.`;
-  const source = { kind: "memory" as const, offer: input.inspected };
-  return { title: "The key so far", sentences: [{ text, sources: [source], notes: [] }] };
+  const source = {
+    kind: "memory" as const,
+    offer: input.inspected,
+    memory: "memory.key_held" as const,
+  };
+  const held = { text, sources: [source], notes: [] };
+  const awaited = awaitedSentence(input, input.inspected);
+  return { title: "The key so far", sentences: awaited ? [held, awaited] : [held] };
 }
 
 /** Names the key held and since when: "C major since the opening", "F major since m. 1, beat 4, after C major". */

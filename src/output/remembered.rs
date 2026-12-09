@@ -1,16 +1,18 @@
-//! What an offered reading's hypothesis remembered of its key as the reading's chord arrived.
+//! What an offered reading's hypothesis remembered as the reading's chord arrived: its key,
+//! and the dominant chord whose goal it awaited.
 
 use crate::engine::path::SegmentReading;
 use crate::engine::ruleset::RuleSet;
 use crate::heard::Heard;
-use crate::memory::key_memory::{Confirmation, KeyHeld};
+use crate::memory::key_memory::{Awaited, Confirmation, KeyHeld};
 use crate::score::slicing::Slice;
 use serde::Serialize;
 
 /// The rule whose parameter sets how strong a beat a confirming authentic cadence needs.
 const CONFIRMING_RULE: (&str, &str) = ("key.unconfirmed_departure", "strong_beat");
 
-/// The key held in memory as a segment's chord arrived (the memory kind `memory.key_held`).
+/// The key held in memory as a segment's chord arrived (the memory kind `memory.key_held`),
+/// and the dominant chord whose goal was awaited then (the memory kind `memory.open_items`).
 #[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct RememberedOutput {
     pub key: String,
@@ -24,6 +26,24 @@ pub struct RememberedOutput {
     /// What had confirmed the key by the time the chord arrived, if anything.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub confirmed_by: Option<ConfirmationOutput>,
+    /// The dominant chord, in its key or applied, whose goal was awaited as the chord arrived, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub awaited: Option<AwaitedOutput>,
+}
+
+/// A dominant chord heard and the goal it points to, as the hypothesis heard it.
+#[derive(Serialize, Clone, PartialEq, Debug)]
+pub struct AwaitedOutput {
+    /// When the dominant began, in quarter notes: the first of a run of dominants on its root.
+    pub at: f64,
+    /// The dominant's Roman numeral as heard there, such as `V2/IV`.
+    pub figure: String,
+    /// The key the dominant was heard in.
+    pub key: String,
+    /// The key the dominant points to, whose tonic chord is its goal.
+    pub goal: String,
+    /// Whether the dominant was heard as applied to another degree.
+    pub applied: bool,
 }
 
 /// What confirmed a key: a phrase ending since its area began, an authentic cadence or a cadential six-four.
@@ -38,14 +58,15 @@ pub struct ConfirmationOutput {
     pub at: f64,
 }
 
-/// Describes what the hypothesis of a segment heard remembered of its key as the segment's chord arrived,
+/// Describes what the hypothesis of a segment heard remembered as the segment's chord arrived,
 /// as the rules read it; none for the piece's first segment.
 pub fn remembered_output(
     heard: &Heard,
     rules: &RuleSet,
     segment: &SegmentReading,
 ) -> Option<RememberedOutput> {
-    let held = heard.remembered(segment)?.held;
+    let memory = heard.remembered(segment)?;
+    let held = memory.held;
     let slices = heard.slices();
     let strong_beat = rules.param_of(CONFIRMING_RULE.0, CONFIRMING_RULE.1)? as u8;
     let confirmation = held.confirmation(slices, &slices[segment.slices.0], strong_beat);
@@ -55,6 +76,18 @@ pub fn remembered_output(
         home: held.home.name(),
         before: held.before.map(|key| key.name()),
         confirmed_by: confirmation.map(|confirmation| confirmation_output(confirmation, &held, slices)),
+        awaited: memory.open.goal.and_then(|awaited| awaited_output(heard, segment, awaited)),
+    })
+}
+
+fn awaited_output(heard: &Heard, segment: &SegmentReading, awaited: Awaited) -> Option<AwaitedOutput> {
+    let label = heard.reading_at(segment.hypothesis, awaited.at as usize)?;
+    Some(AwaitedOutput {
+        at: heard.slices()[awaited.at as usize].start,
+        figure: label.figure(),
+        key: awaited.heard_in.name(),
+        goal: awaited.key.name(),
+        applied: awaited.applied,
     })
 }
 
@@ -78,3 +111,7 @@ fn phrase_end(held: &KeyHeld, slices: &[Slice]) -> f64 {
         start + slices[start..].iter().position(|slice| slice.phrase != phrase).expect("a phrase ended");
     slices[next - 1].start
 }
+
+#[cfg(test)]
+#[path = "remembered_tests.rs"]
+mod tests;

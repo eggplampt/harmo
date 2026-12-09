@@ -2,6 +2,7 @@ import { listWords } from "./grammar";
 import { chordSection } from "./explanationChord";
 import { type Hindsight, hindsightSections } from "./explanationHindsight";
 import { figureWords, pitchName, readingName } from "./explanationNotes";
+import { goalSentences } from "./explanationGoal";
 import { keySection } from "./explanationKey";
 import { memorySection } from "./explanationMemory";
 import { bassSection, changeSection, whichChordSection } from "./explanationOtherChord";
@@ -78,9 +79,16 @@ function condensed(
   return sections.map((section) => kept.get(section) ?? section);
 }
 
+/** Writes a question's section; one that the key does not answer also says which reading reaches a dominant's goal, if only one does. */
 function questionSection(input: ExplanationInput, question: Question): ExplanationSection | null {
-  if (question.kind === "seventh") return seventhSection(input, question);
   if (question.kind === "key") return keySection(input, question);
+  const section = answerSection(input, question);
+  const goal = goalSentences(input, question.pair);
+  return section && { ...section, sentences: [...section.sentences, ...goal] };
+}
+
+function answerSection(input: ExplanationInput, question: Question): ExplanationSection | null {
+  if (question.kind === "seventh") return seventhSection(input, question);
   if (question.kind === "chord") return whichChordSection(input, question);
   if (question.kind === "change") return changeSection(input, question);
   return bassSection(input, question);
