@@ -80,9 +80,9 @@ def measure_starts(score):
     """Returns the time, in quarter notes, at which each measure number of a score first begins."""
     lengths, numbers = [], []
     for part in score_notes.score_root(score).findall("part"):
-        divisions = [1]
+        state = score_notes.new_state()
         for index, measure in enumerate(part.findall("measure")):
-            length = score_notes.measure_notes(measure, divisions)[1]
+            length = score_notes.measure_notes(measure, state)[1]
             if index == len(lengths):
                 lengths.append(0.0)
                 numbers.append(measure.get("number"))
