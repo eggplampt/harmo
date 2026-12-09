@@ -69,9 +69,19 @@ impl ScoreSearch {
 
 /// Searches a score with the offer settings given on the command line.
 pub fn search_score(args: &Args, score: &Score) -> Result<ScoreSearch, String> {
+    search_score_with(args, score, |_| {})
+}
+
+/// Searches a score as `search_score` does, with the settings changed by `adjust`.
+pub fn search_score_with(
+    args: &Args,
+    score: &Score,
+    adjust: impl FnOnce(&mut EvalConfig),
+) -> Result<ScoreSearch, String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let slices = slice_score(score);
-    let config = offer_config(args)?;
+    let mut config = offer_config(args)?;
+    adjust(&mut config);
     let analysis = analyze(&slices, &rules, &config.engine);
     Ok(ScoreSearch { slices, analysis, rules, config })
 }
@@ -87,6 +97,7 @@ fn offer_config(args: &Args) -> Result<EvalConfig, String> {
         offer_count: number("offer-count", defaults.offer_count as f64)? as usize,
         offer_margin: margin as f32,
         offer_lag: number("offer-lag", defaults.offer_lag)?,
+        settled_lag: number("settled-lag", defaults.settled_lag)?,
         key_offer_margin: number("key-offer-margin", defaults.key_offer_margin as f64)? as f32,
         chord_offer_margin: number("chord-offer-margin", defaults.chord_offer_margin as f64)? as f32,
         numeral_offer_margin: number("numeral-offer-margin", defaults.numeral_offer_margin as f64)? as f32,

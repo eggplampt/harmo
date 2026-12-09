@@ -4,11 +4,13 @@
 
 use crate::bench::offer_filter::{Candidate, Unheard, left_out_for};
 use crate::bench::offer_pool::OfferPool;
-use crate::bench::runner::offered_holders;
+use crate::bench::runner::{EvalConfig, offered_holders};
 use crate::cli_analyze::ScoreSearch;
+use crate::cli_explain_unheld::NeverHeldOutput;
 use crate::engine::history::{ReadingHistory, rank_histories, reading_at, segment_at};
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::path::SegmentReading;
+use crate::engine::search::KeptReading;
 use crate::heard::Heard;
 use crate::output::analysis::{ReadingOutput, reading_output};
 use crate::output::offers::{JointOfferOutput, OfferContext, OffersOutput, joint_offer, offers_output};
@@ -58,6 +60,27 @@ pub struct UnofferedOutput {
     /// Each rule's share of the gap, positive where it favours the reading ranked first (`to`), with what it
     /// found in each (`to` for the first, `from` for this reading), as a revision gives them.
     pub rules: Vec<RevisionRule>,
+    /// For a reading no interpretation holds when the readings are offered, what the search did with it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub never_held: Option<NeverHeldOutput>,
+}
+
+impl UnofferedOutput {
+    /// An output with nothing found but its status.
+    pub fn status(status: &'static str) -> UnofferedOutput {
+        UnofferedOutput {
+            status,
+            left_out_by: None,
+            unheard: None,
+            offer: None,
+            first: None,
+            rank: None,
+            gap: None,
+            dropped: None,
+            rules: vec![],
+            never_held: None,
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -96,22 +119,27 @@ impl Moment<'_> {
         MomentOutput { slice: self.at, time: from_moment.start, offered, revisions }
     }
 
-    /// Describes why the reading that `wanted` accepts is not offered at the moment.
-    pub fn unoffered(&self, wanted: &dyn Fn(&Label) -> bool) -> UnofferedOutput {
-        self.held(wanted).or_else(|| self.dropped(wanted)).unwrap_or(UnofferedOutput {
-            status: "never_held",
-            left_out_by: None,
-            unheard: None,
-            offer: None,
-            first: None,
-            rank: None,
-            gap: None,
-            dropped: None,
-            rules: vec![],
-        })
+    /// Describes why the reading that `wanted` accepts is not offered at the moment; `forced` searches again
+    /// keeping the best interpretation that holds a given label.
+    pub fn unoffered(
+        &self,
+        wanted: &dyn Fn(&Label) -> bool,
+        forced: &dyn Fn(KeptReading) -> Option<UnofferedOutput>,
+    ) -> UnofferedOutput {
+        self.held(wanted).or_else(|| self.dropped(wanted)).unwrap_or_else(|| self.never_held(wanted, forced))
     }
 
-    fn held(&self, wanted: &dyn Fn(&Label) -> bool) -> Option<UnofferedOutput> {
+    /// Returns the readings offered at the moment as the beam stood `lag` quarter notes after it.
+    pub fn offered_after(&self, lag: f64) -> Vec<ReadingOutput> {
+        let search = self.search;
+        let heard = Heard::at(&search.analysis, &search.slices, self.at, lag);
+        let (histories, history) = self.histories();
+        let config = EvalConfig { offer_lag: lag, ..search.config.clone() };
+        let context = OfferContext { config: &config, ..self.offer_context(&heard, &history, &histories) };
+        offers_output(&context).joint.into_iter().map(|offer| offer.reading).collect()
+    }
+
+    pub fn held(&self, wanted: &dyn Fn(&Label) -> bool) -> Option<UnofferedOutput> {
         let heard = self.heard();
         let pool = OfferPool::heard(&heard)?;
         let holds = |n: KeyHypothesisId| heard.reading_at(n, self.at).is_some_and(|label| wanted(&label));
@@ -172,7 +200,7 @@ impl Moment<'_> {
     }
 
     /// Describes `holder`'s reading against the reading of `first`, the best hypothesis of the beam heard.
-    fn compared(
+    pub(crate) fn compared(
         &self,
         heard: &Heard,
         (first, holder): (KeyHypothesisId, KeyHypothesisId),
@@ -186,15 +214,12 @@ impl Moment<'_> {
             .map(|s| reading_output(&s.label, s.reading.function.category));
         let (rules, _) = rule_shares(&self.revision_context(), (first, holder));
         UnofferedOutput {
-            status: "",
-            left_out_by: None,
-            unheard: None,
             offer: Some(joint_offer(&context, holder, best)),
             first: first_reading,
             rank: Some(rank),
             gap: Some(best - heard.score(holder)),
-            dropped: None,
             rules,
+            ..UnofferedOutput::status("")
         }
     }
 
@@ -233,7 +258,7 @@ impl Moment<'_> {
         }
     }
 
-    fn measure_name(&self, time: f64) -> String {
+    pub(crate) fn measure_name(&self, time: f64) -> String {
         let measures = &self.score.measures;
         measures[measure_at(measures, time)].number.clone()
     }
@@ -241,7 +266,7 @@ impl Moment<'_> {
 
 /// Returns the first of `hypotheses` (best first) that `holds` accepts, with the place of its reading of the
 /// slice heard now among the distinct readings of the list, the first being 1.
-fn best_holder(
+pub(crate) fn best_holder(
     heard: &Heard,
     hypotheses: &[KeyHypothesisId],
     holds: &dyn Fn(KeyHypothesisId) -> bool,

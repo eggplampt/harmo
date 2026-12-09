@@ -3,18 +3,20 @@
 
 use crate::bench::offer_filter::FILTER_CODE;
 use crate::bench::runner::{EvalConfig, OFFER_CODE};
-use crate::cli_analyze::search_score;
+use crate::cli_analyze::{ScoreSearch, search_score, search_score_with};
 use crate::cli_args::Args;
 use crate::cli_explain_moment::{Moment, MomentOutput, UnofferedOutput};
 use crate::engine::near_copies::NEAR_COPIES_CODE;
 use crate::engine::parents::PARENTS_CODE;
 use crate::engine::path::settled_segments;
 use crate::engine::pruning::PRUNING_CODE;
+use crate::engine::search::KeptReading;
 use crate::output::analysis::{AnalysisOutput, SegmentOutput};
 use crate::output::analysis::{ReadingOutput, reading_output};
 use crate::score::musicxml::read_score;
 use crate::theory::label::Label;
 use serde::Serialize;
+use std::cell::RefCell;
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -31,9 +33,20 @@ struct Request<'a> {
     moment: MomentOutput,
     reading: Option<&'a str>,
     unoffered: Option<UnofferedOutput>,
+    /// How many quarter notes after the moment the readings offered are read, and how many the bench waits.
+    lags: Lags,
+    /// The readings offered at the listener's own delay, where the readings explained are read later.
+    early: Option<Vec<ReadingOutput>>,
     sources: bool,
     code: bool,
     decisions: Vec<Decision>,
+}
+
+#[derive(Serialize)]
+struct Lags {
+    offer: f64,
+    settled: f64,
+    early: f64,
 }
 
 /// A decision of the search, outside the rules, that shaped what is offered at the span, with where it is made.
@@ -50,7 +63,11 @@ pub fn run(args: &Args) -> Result<(), String> {
     let place = args.positional(1).ok_or(usage)?;
     let score = read_score(Path::new(path))?;
     let time = time_of(&score, place)?;
-    let search = search_score(args, &score)?;
+    let mut search = search_score(args, &score)?;
+    let early_lag = search.config.offer_lag;
+    if args.value("offer-lag").is_none() {
+        search.config.offer_lag = search.config.settled_lag;
+    }
     let document = search.output(&score);
     let at = search
         .slices
@@ -66,6 +83,18 @@ pub fn run(args: &Args) -> Result<(), String> {
         None => *label == settled[segment].label,
     };
     let moment = Moment { search: &search, score: &score, at };
+    let offer_lag = search.config.offer_lag;
+    let forced_search: RefCell<Option<ScoreSearch>> = RefCell::new(None);
+    let forced = |kept: KeptReading| {
+        let keeping = |config: &mut EvalConfig| {
+            config.engine.kept_reading = Some(kept);
+            config.offer_lag = offer_lag;
+        };
+        let search = search_score_with(args, &score, keeping).ok()?;
+        let held = Moment { search: &search, score: &score, at }.held(&wanted);
+        *forced_search.borrow_mut() = Some(search);
+        held
+    };
     let moment_output = moment.output(&settled[segment]);
     let heard_first = &document.segments[segment].reading;
     let is_offered = moment_output.offered.joint.iter().any(|offer| match reading {
@@ -77,7 +106,9 @@ pub fn run(args: &Args) -> Result<(), String> {
         segment,
         moment: moment_output,
         reading,
-        unoffered: (!is_offered).then(|| moment.unoffered(&wanted)),
+        unoffered: (!is_offered).then(|| moment.unoffered(&wanted, &forced)),
+        lags: Lags { offer: search.config.offer_lag, settled: search.config.settled_lag, early: early_lag },
+        early: (early_lag != search.config.offer_lag).then(|| moment.offered_after(early_lag)),
         sources: args.has("sources"),
         code: args.has("code"),
         decisions: decisions(&document.segments[segment], &search.config),
@@ -90,7 +121,28 @@ pub fn run(args: &Args) -> Result<(), String> {
     child.stdin.take().expect("stdin is piped").write_all(json.as_bytes()).map_err(|e| e.to_string())?;
     let status = child.wait().map_err(|e| e.to_string())?;
     let _ = std::fs::remove_file(&script);
-    if status.success() { Ok(()) } else { Err("the explanation script failed".to_string()) }
+    if !status.success() {
+        return Err("the explanation script failed".to_string());
+    }
+    if args.has("path") {
+        let kept = forced_search.borrow();
+        let report = moment.path_report(&wanted).map(|lines| (lines, false)).or_else(|| {
+            let search = kept.as_ref()?;
+            Some((Moment { search, score: &score, at }.path_report(&wanted)?, true))
+        });
+        match report {
+            Some((lines, is_forced)) => {
+                if is_forced {
+                    println!("(from a search that keeps the best interpretation holding the reading)");
+                }
+                lines.iter().for_each(|line| println!("{line}"));
+            }
+            None => println!(
+                "PATH\nNo interpretation holds the reading between the moment and when the readings are offered."
+            ),
+        }
+    }
+    Ok(())
 }
 
 /// Reports whether a reading is the one named by its figure, or as `FIGURE in KEY`.

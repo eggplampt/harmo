@@ -3,12 +3,19 @@
 // explanation as the whole-piece inspector gives it. With `sources` it adds, after
 // each sentence, the rules and the citations it is written from; with `code`, where in the source those
 // rules are registered and the search's own decisions that shaped what is offered there.
-import type { AnalysisDocument, JointOffer, Revision, RuleFinding } from "./analysisDocument";
+import type {
+  AnalysisDocument,
+  JointOffer,
+  Reading,
+  Revision,
+  RuleFinding,
+} from "./analysisDocument";
 import { catalogOf } from "./catalog";
 import { explanation } from "./wording/explanation";
+import { capitalized } from "./wording/grammar";
 import { isSameReading } from "./wording/readingWords";
-import type { ExplanationSection, Source } from "./wording/explanationTypes";
-import { type Unoffered, unofferedSection } from "./wording/explanationUnoffered";
+import type { ExplanationSection, Sentence, Source } from "./wording/explanationTypes";
+import { type Unoffered, unofferedSection, withForced } from "./wording/explanationUnoffered";
 
 interface Decision {
   name: string;
@@ -35,10 +42,15 @@ interface Request {
   sources: boolean;
   code: boolean;
   decisions: Decision[];
+  /** How many quarter notes after the moment the readings offered are read, and how many the bench waits. */
+  lags: { offer: number; settled: number; early: number };
+  /** The readings offered at the listener's own delay, where the readings explained are read later. */
+  early: Reading[] | null;
 }
 
 function main(request: Request): string[] {
-  const { document, moment, unoffered } = request;
+  const { document, moment } = request;
+  const unoffered = request.unoffered && withForced(request.unoffered);
   const segment = { ...document.segments[request.segment]!, revisions: moment.revisions };
   const offered = moment.offered.joint;
   const offers = unoffered?.offer ? [...offered, unoffered.offer] : offered;
@@ -90,8 +102,10 @@ function main(request: Request): string[] {
   const heading = unoffered
     ? `${name} (not offered here)`
     : `${offers[inspected]!.reading.figure} in ${offers[inspected]!.reading.key}`;
-  const lines = [`${heading}, ${place(moment.time)}`, ""];
+  const lines = [`${heading}, ${place(moment.time)}`, delayLine(request, offered), ""];
   const stated = new Set<string>();
+  const references = numberedReferences();
+  const restated = restatements();
   const ruleOf = (source: Source): string | undefined => {
     if (source.kind === "finding") {
       const offer = offers[source.offer]!;
@@ -111,8 +125,9 @@ function main(request: Request): string[] {
     lines.push(section.title.toUpperCase());
     const main = section.sentences.filter((sentence) => !sentence.more);
     const more = section.sentences.filter((sentence) => sentence.more);
-    for (const sentence of [...main, ...more]) {
-      if (sentence === more[0]) lines.push("More reasons:");
+    const shown = [...main, ...more].filter((sentence) => !restated.repeats(sentence));
+    for (const sentence of shown) {
+      if (sentence === shown.find((s) => s.more)) lines.push("More reasons:");
       const why =
         sentence.why && !stated.has(sentence.why.text)
           ? ` ${sentence.why.text.replace(/\.$/, "")} (${sentence.why.reference}).`
@@ -124,9 +139,10 @@ function main(request: Request): string[] {
       const records = [...new Set(sentence.sources.filter((s) => !ruleOf(s)).map((s) => s.kind))];
       for (const id of rules) {
         const rule = document.rules.find((r) => r.id === id);
-        const cited = request.sources
-          ? ` · ${(rule?.citations ?? []).map((c) => `${c.source} ${c.locator}`).join("; ")}`
-          : "";
+        const numbers = (rule?.citations ?? []).map((c) =>
+          references.number(`${c.source} ${c.locator}`),
+        );
+        const cited = request.sources && numbers.length > 0 ? ` [${numberList(numbers)}]` : "";
         const code = request.code && rule?.location ? ` · ${rule.location}` : "";
         lines.push(`    ${id}${cited}${code}`);
       }
@@ -139,12 +155,85 @@ function main(request: Request): string[] {
     }
     lines.push("");
   }
+  if (references.cited.length > 0) {
+    lines.push("REFERENCES");
+    references.cited.forEach((citation, index) => lines.push(`[${index + 1}] ${citation}`));
+    lines.push("");
+  }
   if (request.code) {
     lines.push("SEARCH DECISIONS");
     for (const decision of request.decisions)
       lines.push(`${decision.name}: ${decision.detail} · ${decision.code}`);
   }
   return lines;
+}
+
+/**
+ * Tells a sentence that says nothing new: one printed before word for word, or one that says again of notes
+ * already said to lie outside the chord of the same reading that they do.
+ */
+function restatements() {
+  const texts = new Set<string>();
+  const outside = new Set<string>();
+  const repeats = (sentence: Sentence): boolean => {
+    if (texts.has(sentence.text)) return true;
+    texts.add(sentence.text);
+    if (!sentence.text.includes("outside the chord")) return false;
+    const offer = sentence.sources.find((source) => source.kind === "finding")?.offer;
+    const keys = sentence.notes
+      .filter((note) => note.role === "nonchord")
+      .map((note) => `${offer}|${note.onset}|${note.part}|${note.name}`);
+    if (offer === undefined || keys.length === 0) return false;
+    const isKnown = keys.every((key) => outside.has(key));
+    keys.forEach((key) => outside.add(key));
+    return isKnown;
+  };
+  return { repeats };
+}
+
+/** The citations given so far, each numbered once in the order first cited. */
+function numberedReferences() {
+  const cited: string[] = [];
+  const number = (citation: string) => {
+    const index = cited.indexOf(citation);
+    return index >= 0 ? index + 1 : cited.push(citation);
+  };
+  return { cited, number };
+}
+
+/** Writes reference numbers, joining runs of three or more consecutive numbers as "4–7". */
+function numberList(numbers: number[]): string {
+  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
+  const runs: number[][] = [];
+  for (const n of sorted) {
+    const last = runs.at(-1);
+    if (last && last.at(-1) === n - 1) last.push(n);
+    else runs.push([n]);
+  }
+  return runs
+    .flatMap((run) => (run.length >= 3 ? [`${run[0]}–${run.at(-1)}`] : run.map(String)))
+    .join(", ");
+}
+
+/** Says when the readings offered are read, and what was offered at the listener's own delay if that differs. */
+function delayLine(request: Request, offered: JointOffer[]): string {
+  const { offer, settled, early } = request.lags;
+  const names = (readings: Reading[]) =>
+    readings.length > 0
+      ? readings.map((reading) => `${reading.figure} in ${reading.key}`).join(", ")
+      : "nothing";
+  const when =
+    offer === settled
+      ? `Offered as the bench judges them, ${quarters(offer)} after the moment: `
+      : `Offered ${quarters(offer)} after the moment (the bench judges them ${quarters(settled)} after): `;
+  const line = `${when}${names(offered.map((o) => o.reading))}.`;
+  return request.early
+    ? `${line} ${capitalized(quarters(early))} after: ${names(request.early)}.`
+    : line;
+}
+
+function quarters(count: number): string {
+  return count === 1 ? "one quarter note" : `${count} quarter notes`;
 }
 
 /** Lists the readings offered, for a moment whose asked-for reading the search never held. */

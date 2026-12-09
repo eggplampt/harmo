@@ -96,6 +96,16 @@ pub struct Config {
     pub deferred_charge: DeferredCharge,
     /// How many hypotheses are held at another level of detail than the beam's.
     pub detail: DetailConfig,
+    /// For explaining a reading that pruning drops: keeps, beside the hypotheses kept otherwise, the best
+    /// hypothesis that reads a slice with a label, at every slice from that one on. Off (`None`) in the bench.
+    pub kept_reading: Option<KeptReading>,
+}
+
+/// A slice and the label that `Config::kept_reading` keeps a hypothesis reading it with.
+#[derive(Clone, Copy, Debug)]
+pub struct KeptReading {
+    pub slice: usize,
+    pub label: crate::theory::label::Label,
 }
 
 /// The hypotheses held beside the beam at another level of detail:
@@ -151,6 +161,7 @@ impl Default for Config {
             plausible_key_margin: 0.0,
             plausible_chord_margin: 0.0,
             deferred_charge: DeferredCharge::default(),
+            kept_reading: None,
             detail: DetailConfig { width: 64, chord_width: 32 },
         }
     }

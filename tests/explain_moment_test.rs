@@ -1,10 +1,11 @@
 //! End-to-end tests of what `explain` reads at a moment: the readings offered there and why a reading is not.
 
 use harmo::bench::offer_pool::OfferPool;
-use harmo::cli_analyze::{ScoreSearch, search_score};
+use harmo::cli_analyze::{ScoreSearch, search_score, search_score_with};
 use harmo::cli_args::Args;
 use harmo::cli_explain_moment::Moment;
 use harmo::engine::path::settled_segments;
+use harmo::engine::search::KeptReading;
 use harmo::heard::Heard;
 use harmo::score::model::Score;
 use harmo::score::musicxml::read_score;
@@ -58,7 +59,7 @@ fn a_reading_held_below_the_offer_is_reported_as_held_with_its_gap() {
         offered.joint.iter().map(|o| (o.reading.figure.clone(), o.reading.key.clone())).collect();
     let is_offered = |l: &Label| names.contains(&(l.figure(), l.key.name()));
     let held = pool_labels(&search, at).into_iter().find(|l| !is_offered(l)).expect("a reading not offered");
-    let unoffered = moment.unoffered(&|label: &Label| *label == held);
+    let unoffered = moment.unoffered(&|label: &Label| *label == held, &|_| None);
     assert!(unoffered.status == "held" && unoffered.gap.is_some_and(|gap| gap > 0.0));
 }
 
@@ -67,5 +68,24 @@ fn a_reading_no_hypothesis_holds_is_reported_as_never_held() {
     let (score, search) = searched();
     let at = inside_a_span(&search);
     let moment = Moment { search: &search, score: &score, at };
-    assert_eq!(moment.unoffered(&|_: &Label| false).status, "never_held");
+    assert_eq!(moment.unoffered(&|_: &Label| false, &|_| None).status, "never_held");
+}
+
+#[test]
+fn a_search_keeping_a_reading_holds_one_that_pruning_dropped_as_it_was_proposed() {
+    let (score, search) = searched();
+    let (at, label) = (0..search.slices.len())
+        .find_map(|at| {
+            let pruned = search.analysis.pruned[at].iter().find(|p| p.segment.heard.start as usize == at)?;
+            Some((at, pruned.segment.label()))
+        })
+        .expect("a reading dropped as it was proposed");
+    let kept = KeptReading { slice: at, label };
+    let keeping = search_score_with(&Args::parse(std::iter::empty()), &score, |config| {
+        config.engine.kept_reading = Some(kept);
+    })
+    .unwrap();
+    let heard = Heard::through(&keeping.analysis, &keeping.slices, at, at);
+    let beam = heard.latest_beam().unwrap();
+    assert!(beam.iter().any(|h| heard.reading_at(h, at) == Some(label)));
 }

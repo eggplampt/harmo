@@ -11,6 +11,8 @@ pub mod cli_args;
 pub mod cli_compare_runs;
 pub mod cli_explain;
 pub mod cli_explain_moment;
+pub mod cli_explain_path;
+pub mod cli_explain_unheld;
 pub mod cli_inspect;
 pub mod cli_labelfit;
 pub mod cli_overrides;

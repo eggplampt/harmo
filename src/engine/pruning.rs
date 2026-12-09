@@ -6,11 +6,12 @@
 //! A reading that the beam holds for some slice therefore leaves it exactly
 //! when pruning drops the last hypotheses that hold it.
 
+use super::layers::Layers;
 use super::model::{KeyHypothesisId, KeySegment};
 use super::near_copies::Recent;
 use super::pending::{Pending, PendingChordHypothesisId, PendingKeyHypothesis};
 use super::rule::Layer;
-use super::search::Config;
+use super::search::{Config, KeptReading};
 use crate::pitch::Tpc;
 use crate::theory::chord::Chord;
 use crate::theory::key::Key;
@@ -111,6 +112,7 @@ pub fn prune_deferring(
     };
     let best = ranked.first().map_or(0.0, |r| r.0);
     let mut dropped = Vec::new();
+    let mut forced = config.kept_reading.and_then(|wanted| ForcedReading::new(wanted, recent?));
     for (rank, (score, hypothesis, area)) in ranked.into_iter().enumerate() {
         let print = collapse.map(|r| r.print(pending.segment(&hypothesis), hypothesis.previous));
         let judged = match print {
@@ -118,8 +120,10 @@ pub fn prune_deferring(
             Some(print) if kept.prints.contains(&print) => Err(PruneCause::NearCopy),
             _ => kept.judge(&hypothesis),
         };
+        let is_forced = forced.as_mut().is_some_and(|force| force.is_first_holder(pending, &hypothesis));
         match judged {
             Ok(()) => kept.add(pending, hypothesis, print, area),
+            Err(_) if is_forced => kept.key_hypotheses.push(hypothesis),
             Err(PruneCause::Width { .. } | PruneCause::Margin)
                 if kept.is_plausible(pending, &hypothesis, best - score, config, area) =>
             {
@@ -176,6 +180,41 @@ pub fn prune_detail(
         }
     }
     kept.key_hypotheses
+}
+
+/// Keeps the best hypothesis that reads a slice with a label (see `Config::kept_reading`), when pruning
+/// would drop it and no hypothesis kept before it reads the slice so.
+struct ForcedReading<'a> {
+    wanted: KeptReading,
+    layers: &'a Layers,
+    /// Whether a hypothesis that reads the slice so has been met.
+    met: bool,
+}
+
+impl<'a> ForcedReading<'a> {
+    fn new(wanted: KeptReading, recent: &'a Recent) -> Option<ForcedReading<'a>> {
+        (recent.at >= wanted.slice).then_some(ForcedReading { wanted, layers: recent.layers, met: false })
+    }
+
+    /// Reports whether the hypothesis, met best first, is the first to read the slice so.
+    fn is_first_holder(&mut self, pending: &Pending, hypothesis: &PendingKeyHypothesis) -> bool {
+        let is_first = !self.met && self.reads_wanted(pending, hypothesis);
+        self.met |= is_first;
+        is_first
+    }
+
+    fn reads_wanted(&self, pending: &Pending, hypothesis: &PendingKeyHypothesis) -> bool {
+        let last = pending.segment(hypothesis);
+        let slice = self.wanted.slice;
+        let segment = if last.heard.start as usize <= slice {
+            Some(last)
+        } else {
+            let layers = self.layers;
+            let mut earlier = layers.key.path_back(hypothesis.previous).map(|h| layers.segment(h));
+            earlier.find(|s| s.heard.start as usize <= slice)
+        };
+        segment.is_some_and(|segment| segment.label() == self.wanted.label)
+    }
 }
 
 /// The hypotheses kept so far, best first.

@@ -1,6 +1,7 @@
 import type { JointOffer, Reading, RevisionRule } from "../analysisDocument";
 import { capitalized, listWords } from "./grammar";
 import { readingName } from "./explanationNotes";
+import { keyWords } from "./keyWords";
 import { type Reason, reasonClause } from "./explanationHindsight";
 import type { ExplanationInput, ExplanationSection, Sentence } from "./explanationTypes";
 
@@ -25,6 +26,37 @@ export interface Unoffered {
   gap?: number;
   dropped?: { time: number; measure: string; cause: string; score_gap: number };
   rules: RevisionRule[];
+  /** For a reading that no interpretation holds when the readings are offered, what the search did with it. */
+  never_held?: NeverHeld;
+}
+
+/** What the search did with a reading that no interpretation holds when the readings are offered. */
+export interface NeverHeld {
+  /** The last moment an interpretation held it; `rank`, `gap` and `rules` above describe it then. */
+  last_held?: { time: number; measure: string };
+  /** Whether every interpretation holding it then was held beside the beam, at another level of detail. */
+  beside_beam?: boolean;
+  /** How the interpretations that held it went on to hear the chord, when they did not drop it. */
+  then_heard_as?: Reading;
+  /** Where the search proposed it and dropped it at once, when no interpretation ever held it. */
+  proposed?: { time: number; measure: string; cause: string; rank: number; gap: number };
+  /** Whether the limit on the new readings proposed at once left it out. */
+  cut_at_proposal: boolean;
+  /** The keys in which the interpretations held hear the same chord. */
+  chord_keys: string[];
+  /** The reading as held by a search that keeps the best interpretation holding it. */
+  forced?: Unoffered;
+}
+
+/**
+ * Takes the comparison with the reading ranked first from the search that kept the reading, where the real
+ * search never held it, so that the reasons can be given.
+ */
+export function withForced(unoffered: Unoffered): Unoffered {
+  const forced = unoffered.never_held?.forced;
+  if (!forced) return unoffered;
+  const { offer, first, rank, gap, rules } = forced;
+  return { ...unoffered, offer, first, rank, gap, rules };
 }
 
 /** What the section needs besides the explanation's input. */
@@ -63,10 +95,7 @@ function standingSentence(unoffered: Unoffered, context: UnofferedContext): Sent
   const { name, margin, count } = context;
   const first = unoffered.first ? readingName(unoffered.first) : "the reading ranked first";
   const standing = `${ordinal(unoffered.rank ?? 0)} among the readings held, ${gapWords(unoffered.gap ?? 0)} below ${first}`;
-  if (unoffered.status === "never_held")
-    return said(
-      `No interpretation the listener held after this moment hears the chord as ${name}: the search never kept such a reading here.`,
-    );
+  if (unoffered.status === "never_held") return said(neverHeldWords(unoffered, context, standing));
   if (unoffered.status === "dropped") {
     const dropped = unoffered.dropped!;
     return said(
@@ -82,6 +111,49 @@ function standingSentence(unoffered: Unoffered, context: UnofferedContext): Sent
           ? `It lies within ${margin} of the first, but it names a seventh chord whose root has not sounded yet, and such a reading is left out.`
           : `It lies within ${margin} of the first, but it names a seventh chord whose seventh has not sounded yet, and such a reading is left out.`;
   return said(`Heard as ${name}, the chord stands ${standing}. ${why}`);
+}
+
+/** Says what the search did with a reading that no interpretation holds when the readings are offered. */
+function neverHeldWords(unoffered: Unoffered, context: UnofferedContext, standing: string): string {
+  const never = unoffered.never_held;
+  const { name } = context;
+  const none = `No interpretation the listener holds when the readings are offered hears the chord as ${name}.`;
+  if (!never) return none;
+  const chord = chordKeysWords(never.chord_keys);
+  if (never.last_held) {
+    const held = `The listener held ${name} for this moment until ${context.place(never.last_held.time, never.last_held.measure)}, where it stood ${standing}.`;
+    const dropped = unoffered.dropped;
+    const cause = dropped && (CAUSE_WORDS[dropped.cause] ?? dropped.cause);
+    const heardAs = never.then_heard_as && readingName(never.then_heard_as);
+    const then =
+      dropped && heardAs
+        ? ` Then the interpretations that held it heard the chord as ${heardAs} instead, fell ${gapWords(dropped.score_gap)} below the best interpretation and were dropped: ${cause}.`
+        : dropped
+          ? ` Then it fell ${gapWords(dropped.score_gap)} below the best interpretation and was dropped: ${cause}.`
+          : heardAs
+            ? ` After that, the interpretations that held it hear the chord as ${heardAs} instead.`
+            : never.beside_beam
+              ? " After that, no interpretation holds it. It was held only beside the beam, at another level of detail, where the search does not record why it drops an interpretation."
+              : " After that, no interpretation holds it.";
+    return `${held}${then}`;
+  }
+  if (never.proposed) {
+    const proposed = never.proposed;
+    const dropped = `The search proposed it at ${context.place(proposed.time, proposed.measure)}, but it ranked ${ordinal(proposed.rank)} among the interpretations competing there, ${gapWords(proposed.gap)} below the best, and was dropped at once: ${CAUSE_WORDS[proposed.cause] ?? proposed.cause}.`;
+    const forced = never.forced;
+    const kept = forced
+      ? ` A search that keeps the best interpretation hearing it finds it ${ordinal(forced.rank ?? 0)} among the readings held when the readings are offered, ${gapWords(forced.gap ?? 0)} below ${forced.first ? readingName(forced.first) : "the reading ranked first"}, for these reasons.`
+      : "";
+    return `${none} ${dropped}${kept}`;
+  }
+  if (never.cut_at_proposal)
+    return `${none} The search proposed it, but more new readings were proposed at once than it considers, and only those that fit the notes best were kept.${chord}`;
+  return `${none} The search never proposed it here.${chord}`;
+}
+
+function chordKeysWords(keys: string[]): string {
+  if (keys.length === 0) return "";
+  return ` The interpretations held hear the same chord in ${listWords(keys.map((key) => keyWords(key)))}.`;
 }
 
 const CAUSE_WORDS: Record<string, string> = {

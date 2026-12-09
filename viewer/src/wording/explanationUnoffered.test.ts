@@ -2,7 +2,13 @@ import { expect, test } from "vitest";
 import type { RevisionRule } from "../analysisDocument";
 import { offer, reading } from "../testing/documentBuilders";
 import type { ExplanationInput } from "./explanationTypes";
-import { type Unoffered, type UnofferedContext, unofferedSection } from "./explanationUnoffered";
+import {
+  type NeverHeld,
+  type Unoffered,
+  type UnofferedContext,
+  unofferedSection,
+  withForced,
+} from "./explanationUnoffered";
 
 const FIRST = reading("C", "I", { root: "C" });
 const HELD = offer("a", "III", 2.4, { reading: reading("a", "III", { root: "C" }) });
@@ -59,10 +65,45 @@ test("a dropped reading says where the search let it go and why", () => {
   );
 });
 
-test("a reading the search never held says so", () => {
-  expect(texts({ status: "never_held", rules: [] })[0]).toContain(
-    "the search never kept such a reading here",
+function neverHeld(never: Partial<NeverHeld>, extra: Partial<Unoffered> = {}): Unoffered {
+  const base = { cut_at_proposal: false, chord_keys: [] };
+  return { status: "never_held", rules: [], never_held: { ...base, ...never }, ...extra };
+}
+
+test("a reading the search never proposed says so, with the keys that hear its chord", () => {
+  expect(texts(neverHeld({ chord_keys: ["C", "e"] }))[0]).toContain(
+    "The search never proposed it here. The interpretations held hear the same chord in C major and E minor.",
   );
+});
+
+test("a reading the limit on new readings left out says so", () => {
+  expect(texts(neverHeld({ cut_at_proposal: true }))[0]).toContain(
+    "more new readings were proposed at once than it considers",
+  );
+});
+
+test("a reading dropped as it was proposed gives its rank, gap and why", () => {
+  const proposed = { time: 8, measure: "3", cause: "beam_width", rank: 41, gap: 1.45 };
+  expect(texts(neverHeld({ proposed }))[0]).toContain(
+    "proposed it at m. 3, beat 1, but it ranked 41st among the interpretations competing there, 1.45 below the best",
+  );
+});
+
+test("a reading kept by a second search gives the reasons of that search", () => {
+  const proposed = { time: 8, measure: "3", cause: "beam_width", rank: 41, gap: 1.45 };
+  const forced = held([share("chord.strong_beat", 0.5)]);
+  const unoffered = withForced(neverHeld({ proposed, forced }));
+  expect(texts(unoffered)[1]).toBe(
+    "The rule “Prefer chord changes on strong beats” favours I in C (by 0.50).",
+  );
+});
+
+test("a reading held earlier whose holders heard the chord otherwise says how", () => {
+  const unoffered = neverHeld(
+    { last_held: { time: 8, measure: "3" }, then_heard_as: reading("C", "V2") },
+    { rank: 3, gap: 1.17, first: FIRST },
+  );
+  expect(texts(unoffered)[0]).toContain("hear the chord as V⁴₂ in C instead");
 });
 
 test("a rule without worded findings is given by its summary's first sentence", () => {
