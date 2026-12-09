@@ -15,7 +15,7 @@ use crate::pitch::Tpc;
 use crate::theory::chord::Chord;
 use crate::theory::key::Key;
 use serde::Serialize;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
 /// Why pruning dropped a hypothesis.
@@ -98,8 +98,10 @@ pub fn prune_deferring(
 ) -> (Vec<PendingKeyHypothesis>, Vec<Pruned>) {
     let rank_score =
         |(i, h): (usize, &PendingKeyHypothesis)| pending.score(h) - deferred.get(i).copied().unwrap_or(0.0);
-    let mut ranked: Vec<(f32, PendingKeyHypothesis)> =
-        pending.key.hypotheses.iter().enumerate().map(|ih| (rank_score(ih), *ih.1)).collect();
+    let ranked =
+        |ih: (usize, &PendingKeyHypothesis)| (rank_score(ih), *ih.1, pending.area_starts.get(ih.0).copied());
+    let mut ranked: Vec<(f32, PendingKeyHypothesis, Option<u32>)> =
+        pending.key.hypotheses.iter().enumerate().map(ranked).collect();
     ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut kept = Kept::new(config.width(Layer::Key), config.width(Layer::Chord));
     let collapse = recent.filter(|_| config.near_copies);
@@ -109,7 +111,7 @@ pub fn prune_deferring(
     };
     let best = ranked.first().map_or(0.0, |r| r.0);
     let mut dropped = Vec::new();
-    for (rank, (score, hypothesis)) in ranked.into_iter().enumerate() {
+    for (rank, (score, hypothesis, area)) in ranked.into_iter().enumerate() {
         let print = collapse.map(|r| r.print(pending.segment(&hypothesis), hypothesis.previous));
         let judged = match print {
             _ if config.beam_margin > 0.0 && best - score > config.beam_margin => Err(PruneCause::Margin),
@@ -117,11 +119,11 @@ pub fn prune_deferring(
             _ => kept.judge(&hypothesis),
         };
         match judged {
-            Ok(()) => kept.add(pending, hypothesis, print),
+            Ok(()) => kept.add(pending, hypothesis, print, area),
             Err(PruneCause::Width { .. } | PruneCause::Margin)
-                if kept.is_plausible(pending, &hypothesis, best - score, config) =>
+                if kept.is_plausible(pending, &hypothesis, best - score, config, area) =>
             {
-                kept.add(pending, hypothesis, print)
+                kept.add(pending, hypothesis, print, area)
             }
             Err(PruneCause::Width { layer: Layer::TOP } | PruneCause::Margin)
                 if !config.record_pruning && best - score > reach =>
@@ -168,7 +170,7 @@ pub fn prune_detail(
             continue;
         }
         match kept.judge(&hypothesis) {
-            Ok(()) => kept.add(pending, hypothesis, print),
+            Ok(()) => kept.add(pending, hypothesis, print, None),
             Err(PruneCause::Width { layer: Layer::TOP }) => break,
             Err(_) => {}
         }
@@ -187,6 +189,9 @@ struct Kept {
     prints: HashSet<u64>,
     /// The keys, and the chords with their basses, of the kept hypotheses' last segments.
     keys: HashSet<Key>,
+    /// For each key of the kept hypotheses' last segments, where each of their key areas began,
+    /// when it is known (see `Pending::area_starts`).
+    areas: HashMap<Key, Vec<u32>>,
     chords: HashSet<(Chord, Tpc)>,
 }
 
@@ -195,7 +200,8 @@ impl Kept {
     fn new(width: usize, chord_width: usize) -> Kept {
         let key_hypotheses = Vec::with_capacity(width);
         let (prints, keys, chords) = (HashSet::new(), HashSet::new(), HashSet::new());
-        Kept { key_hypotheses, width, chord_hypotheses: Held::new(chord_width), prints, keys, chords }
+        let areas = HashMap::new();
+        Kept { key_hypotheses, width, chord_hypotheses: Held::new(chord_width), prints, keys, areas, chords }
     }
 
     /// Returns why the hypothesis cannot be kept, if it cannot.
@@ -209,27 +215,50 @@ impl Kept {
         Ok(())
     }
 
-    fn add(&mut self, pending: &Pending, hypothesis: PendingKeyHypothesis, print: Option<u64>) {
+    fn add(
+        &mut self,
+        pending: &Pending,
+        hypothesis: PendingKeyHypothesis,
+        print: Option<u64>,
+        area: Option<u32>,
+    ) {
         self.chord_hypotheses.add(hypothesis.reads);
         self.key_hypotheses.push(hypothesis);
         self.prints.extend(print);
         let segment = pending.segment(&hypothesis);
         self.keys.insert(segment.function.key);
+        if let Some(start) = area {
+            let starts = self.areas.entry(segment.function.key).or_default();
+            if !starts.contains(&start) {
+                starts.push(start);
+            }
+        }
         self.chords.insert((segment.heard.chord, segment.heard.bass_tpc()));
     }
 
     /// Reports whether a hypothesis that falls `gap` below the best is the best of a key, or of a chord
     /// with its bass, that no kept hypothesis reads, with `each_key` or within that layer's plausible margin.
+    /// Where the hypothesis's key area start is known (`area`), it is also kept as the best of a key heard from
+    /// another start than any kept hypothesis of the key, while fewer than `Config::hearings_per_key` starts
+    /// of the key are kept.
     fn is_plausible(
         &self,
         pending: &Pending,
         hypothesis: &PendingKeyHypothesis,
         gap: f32,
         config: &Config,
+        area: Option<u32>,
     ) -> bool {
         let segment = pending.segment(hypothesis);
         let within = config.each_key || gap <= config.plausible_key_margin;
-        let new_key = within && !self.keys.contains(&segment.function.key);
+        let key = segment.function.key;
+        let new_key = within
+            && match (area, self.areas.get(&key)) {
+                (Some(start), Some(starts)) => {
+                    !starts.contains(&start) && starts.len() < config.hearings_per_key
+                }
+                _ => !self.keys.contains(&key),
+            };
         let chord = (segment.heard.chord, segment.heard.bass_tpc());
         new_key || (gap <= config.plausible_chord_margin && !self.chords.contains(&chord))
     }

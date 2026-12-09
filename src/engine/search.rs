@@ -39,9 +39,13 @@ pub struct Config {
     /// How far below the best a hypothesis's score may fall and still be kept, zero setting no margin:
     /// with a margin, the beam keeps every hypothesis within it, up to `beam_width`.
     pub beam_margin: f32,
-    /// Whether the beam also keeps, beyond its margin and width, the best hypothesis of each key
-    /// that no other hypothesis kept reads, whatever its score.
+    /// Whether the beam also keeps, beyond its margin and width, the best hypothesis of each way of hearing a key
+    /// that no other hypothesis kept hears, whatever its score: each key with where its key area began,
+    /// up to `hearings_per_key` places where it began for each key.
     pub each_key: bool,
+    /// With `each_key`, how many places where a key's area began the beam keeps a hypothesis for, per key.
+    /// One keeps the best hypothesis of each key alone.
+    pub hearings_per_key: usize,
     /// Number of chord hypotheses kept after each slice,
     /// each ranked by the best hypothesis that interprets it.
     /// Zero keeps every chord hypothesis that some kept hypothesis interprets.
@@ -130,6 +134,7 @@ impl Default for Config {
             beam_width: 200,
             beam_margin: 3.5,
             each_key: true,
+            hearings_per_key: 2,
             chord_hypothesis_width: 40,
             candidate_limit: 48,
             record_pruning: false,
@@ -177,7 +182,10 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     let pitch_params = rules.memory.of(&PITCH);
     for index in 0..slices.len() {
         layers.pitch.push(PitchMemory::after(layers.pitch.last(), slices, index, pitch_params));
-        let (pending, cut) = search.step(&Moment { slices, index, layers: &layers }, &beam, &detail);
+        let (mut pending, cut) = search.step(&Moment { slices, index, layers: &layers }, &beam, &detail);
+        if config.each_key && config.hearings_per_key > 1 {
+            pending.remember_area_starts(&layers);
+        }
         let moment = Moment { slices, index, layers: &layers };
         let deferred = if config.deferred_charge.horizon > 0.0 {
             deferred_charges(&pending, &moment, rules, config.deferred_charge)

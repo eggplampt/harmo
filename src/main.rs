@@ -502,6 +502,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
             beam_width: number("beam", defaults.engine.beam_width as f64)? as usize,
             beam_margin: number("beam-margin", defaults.engine.beam_margin as f64)? as f32,
             each_key: number("each-key", defaults.engine.each_key as u8 as f64)? != 0.0,
+            hearings_per_key: number("hearings-per-key", defaults.engine.hearings_per_key as f64)? as usize,
             chord_hypothesis_width: number("chord-hypotheses", defaults.engine.chord_hypothesis_width as f64)?
                 as usize,
             candidate_limit: number("candidates", defaults.engine.candidate_limit as f64)? as usize,
@@ -575,6 +576,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("beam", config.engine.beam_width as f64),
         ("beam_margin", config.engine.beam_margin as f64),
         ("each_key", config.engine.each_key as u8 as f64),
+        ("hearings_per_key", config.engine.hearings_per_key as f64),
         ("chord_hypotheses", config.engine.chord_hypothesis_width as f64),
         ("candidates", config.engine.candidate_limit as f64),
         ("chord_parents", config.engine.chord_parents as f64),
