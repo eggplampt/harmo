@@ -1,5 +1,5 @@
 //! Readings offered beyond the offer margin, from round 38: where nothing else is offered within the margin
-//! beside the first reading, the best reading of its chord in a key that one of the two readings tonicizes
+//! beside the first reading, the best-scoring reading of its chord in a key that one of the two readings tonicizes
 //! where the other modulates to it is offered after it, whatever its score gap. Among the readings the search holds, the gap to the first barely tells acceptable
 //! alternatives from unexplained ones, and for these readings not at all: they are acceptable about as often far
 //! below the first as close to it (round 38).

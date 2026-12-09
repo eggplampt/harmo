@@ -20,7 +20,7 @@ test("a segment that later music revises says only how the listener hears it at 
   );
 });
 
-test("a segment heard at the playhead selects what the listener holds, not a span of the final reading", () => {
+test("a segment heard at the playhead selects what the listener holds, not a span of the reading ranked first at the end", () => {
   expect(at(rowsOf(51, "numerals")[0]!, 36)?.selection).toEqual({
     kind: "held",
     start: 36,
@@ -28,7 +28,7 @@ test("a segment heard at the playhead selects what the listener holds, not a spa
   });
 });
 
-test("a segment ends where the listener holds it to end, not where the final reading divides it", () => {
+test("a segment ends where the listener holds it to end, not where the reading ranked first at the end divides it", () => {
   expect(at(rowsOf(50, "numerals")[0]!, 37)).toMatchObject({ start: 37, end: 40 });
 });
 
@@ -102,7 +102,7 @@ test("no label of the listener's view is marked as revised", () => {
   expect(boxes.filter((box) => box.revised || box.ghost)).toEqual([]);
 });
 
-test("no label of the listener's view selects anything of the final reading", () => {
+test("no label of the listener's view selects anything of the reading ranked first at the end", () => {
   const kinds = lanesAt(51).flatMap((lane) =>
     lane.rows.flat().flatMap((box) => box.selection?.kind ?? []),
   );
@@ -122,7 +122,7 @@ test("the final view keeps a trace of an ending that was heard at the time and g
   expect(final.rows[1]).toMatchObject([{ mark: 37, ghost: true }]);
 });
 
-test("after the last slice the listener holds the chords of the final reading", () => {
+test("after the last slice the listener holds the chords of the reading ranked first at the end", () => {
   const final = laneContentsAt(chorale001, undefined).find((lane) => lane.id === "chords")!
     .rows[0]!;
   expect(rowsOf(79, "chords")[0]?.map((box) => [box.start, box.label])).toEqual(

@@ -1102,7 +1102,7 @@ body:has(> #harmo-viewer) {
     sans-serif;
 }
 
-/* The expert lanes: a fixed reference in a colour of its own, with marks where the final reading differs. */
+/* The expert lanes: a fixed reference in a colour of its own, with marks where the reading ranked first at the end differs. */
 .harmo-viewer .lane-expert,
 .harmo-viewer .lane-expert .lane-name {
   background: var(--expert-bg);
@@ -1240,7 +1240,7 @@ body:has(> #harmo-viewer) {
   font-size: 11px;
   vertical-align: 0;
 }
-/* What the legend says of the final reading is shown only while the lanes show the final reading. */
+/* What the legend says of hindsight is shown only while the Whole piece switch is on. */
 .harmo-viewer:not(.final-view) .legend-final {
   display: none;
 }

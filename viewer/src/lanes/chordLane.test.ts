@@ -15,7 +15,7 @@ const offered = (offer: Reading, gap: number): JointOffer => ({
   rank_history: [],
 });
 
-/** A span read as V7/IV in G, with the other readings given, each at its gap behind the best. */
+/** A span read as V7/IV in G, with the other readings given, each at its gap behind the one ranked first. */
 function chordsOf(others: [Reading, number][], status: "Determined" | "Interpretive") {
   const own = reading("G", "V7/IV", g7);
   const joint = [offered(own, 0), ...others.map(([other, gap]) => offered(other, gap))];
@@ -34,7 +34,7 @@ test("a span open between readings of one chord is not open between chords", () 
   expect(rows[0]).toMatchObject({ uncertain: false, block: undefined });
 });
 
-test("readings that name different chords are stacked, the best first", () => {
+test("readings that name different chords are stacked in the order of their scores", () => {
   const rows = chordsOf([[reading("G", "I", gMajor), 0.3]], "Interpretive");
   expect(rows.map((box) => box?.label)).toEqual(["G7", "G"]);
 });
@@ -62,7 +62,7 @@ test("a chord's hover text names the readings that share it", () => {
   );
 });
 
-test("selecting a chord selects the best reading that names it", () => {
+test("selecting a chord selects the first reading listed that names it", () => {
   const rows = chordsOf([[reading("G", "I", gMajor), 0.3]], "Interpretive");
   expect(rows[1]?.selection).toEqual({ kind: "reading", span: 0, offer: 1 });
 });

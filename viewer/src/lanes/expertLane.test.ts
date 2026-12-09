@@ -92,7 +92,7 @@ test("the expert's cadences take the first row of the main expert's lane", () =>
   expect(rowLabels(labeled, 0)).toEqual(["PAC"]);
 });
 
-test("a cadence that the final reading lacks is marked", () => {
+test("a cadence that the reading ranked first at the end lacks is marked", () => {
   const missed = cadence({ is_found: false, engine_kind: null });
   const labeled = expert({ cadences: { are_phrase_endings: false, labels: [missed] } });
   expect(expertCadenceBoxes(labeled)).toMatchObject([
@@ -100,13 +100,13 @@ test("a cadence that the final reading lacks is marked", () => {
   ]);
 });
 
-test("a cadence that the final reading has with another type is marked", () => {
+test("a cadence that the reading ranked first at the end has with another type is marked", () => {
   const other = cadence({ engine_kind: "IAC" });
   const labeled = expert({ cadences: { are_phrase_endings: false, labels: [other] } });
   expect(expertCadenceBoxes(labeled)[0]!.longLabel).toBe("PAC in G ≠ harmo: IAC");
 });
 
-test("a phrase ending that the final reading has is not marked", () => {
+test("a phrase ending that the reading ranked first at the end has is not marked", () => {
   const ending = cadence({ kind: null, engine_kind: null });
   const labeled = expert({ cadences: { are_phrase_endings: true, labels: [ending] } });
   expect(expertCadenceBoxes(labeled)).toMatchObject([{ label: "ending", look: "expert-cadence" }]);

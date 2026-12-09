@@ -9,7 +9,7 @@ fn label(key: &str, root: &str) -> Label {
     Label::new(Key::parse(key, "major").unwrap(), None, chord, chord.root)
 }
 
-/// The best reading, G in C, then G in G at a gap of 0.7 and F in C at a gap of 5.
+/// The reading ranked first, G in C, then G in G at a gap of 0.7 and F in C at a gap of 5.
 fn held() -> GappedReadings {
     let whole = |key, root| LayerReading::Whole(label(key, root));
     let key = |key| LayerReading::Key(label(key, "C").key);
