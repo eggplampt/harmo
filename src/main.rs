@@ -29,6 +29,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
   harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT] [--expert] [--bars N]
+  harmo explain <score.mxl|musicxml> MEASURE.BEAT [--reading TEXT] [--sources] [--code]
   harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail]
   harmo diagnose [--set NAME]... [--json] [--limit N]
   harmo results [--out FILE] [--limit N]
