@@ -13,7 +13,7 @@ use super::runner::{BenchPiece, EvalConfig, now_frames};
 use crate::diagnose::error_kind::ErrorKind;
 use crate::diagnose::piece_context::PieceContext;
 use crate::diagnose::piece_errors::{describe, frame_kinds};
-use crate::engine::path::best_segments;
+use crate::engine::path::settled_segments;
 use crate::engine::ruleset::RuleSet;
 use crate::score::musicxml::read_score;
 use crate::theory::label::Label;
@@ -143,7 +143,7 @@ impl<'a> SiteFinder<'a> {
         for (index, &(start, end)) in runs.iter().enumerate() {
             run_of[start..end].fill(index);
         }
-        let segments = best_segments(&context.analysis, &context.piece.slices);
+        let segments = settled_segments(&context.analysis, &context.piece.slices);
         let covering = |&slice: &usize| segments.iter().rposition(|s| s.slices.0 <= slice).unwrap_or(0);
         let segment_of = context.frame_slices.iter().map(covering).collect();
         SiteFinder { context, runs, run_of, segments, segment_of }

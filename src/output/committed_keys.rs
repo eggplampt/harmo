@@ -6,6 +6,7 @@
 use crate::bench::committed_key::{HeldKey, KeyBelief, commit, held_keys};
 use crate::bench::runner::{EvalConfig, lagged_slice};
 use crate::engine::search::Analysis;
+use crate::heard::Heard;
 use crate::score::model::Score;
 use crate::score::slicing::Slice;
 use serde::Serialize;
@@ -42,8 +43,8 @@ type Stretch = (usize, String, String);
 /// A slice whose beam holds no key continues the stretch before it.
 pub fn committed_keys_output(context: &CommittedKeyContext) -> Vec<CommittedKeyOutput> {
     let (slices, config) = (context.slices, context.config);
-    let keys_at = |at| held_keys(context.analysis, slices, (at, config.offer_lag), KeyBelief::Best);
-    let held: Vec<Vec<HeldKey>> = (0..slices.len()).map(keys_at).collect();
+    let moments = Heard::moments(context.analysis, slices, config.offer_lag);
+    let held: Vec<Vec<HeldKey>> = moments.map(|heard| held_keys(&heard, KeyBelief::Best)).collect();
     let committed = commit(&held, config.interpretive_margin);
     let pairs = committed.iter().zip(&held).enumerate().filter_map(|(at, (committed, held))| {
         Some((at, committed.as_ref()?.key.name(), held.first()?.key.name()))

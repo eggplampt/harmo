@@ -2,11 +2,11 @@
 //! given as its changes from the reading held after the slice before.
 
 use super::analysis::{ReadingOutput, reading_output};
-use crate::engine::model::KeyHypothesisId;
-use crate::engine::path::{SegmentReading, segments_of};
+use crate::engine::path::SegmentReading;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
-use crate::engine::trace::{Contribution, trace_segment};
+use crate::engine::trace::Contribution;
+use crate::heard::Heard;
 use crate::score::slicing::Slice;
 use serde::Serialize;
 
@@ -45,27 +45,25 @@ pub struct MomentContext<'a> {
 
 /// Describes the reading held after each slice, in order.
 pub fn moments_output(analysis: &Analysis, context: &MomentContext) -> Vec<MomentOutput> {
-    let slices = context.slices;
     let mut held: Vec<SegmentReading> = Vec::new();
-    let mut moments = Vec::with_capacity(slices.len());
-    for at in 0..slices.len() {
-        let segments = best_hypothesis_after(analysis, slices, at)
-            .map_or(vec![], |hypothesis| segments_of(analysis, slices, hypothesis));
-        let kept = shared_segments(&held, &segments);
-        let listed = segments[kept..].iter().map(|segment| traced_held_segment(analysis, context, segment));
-        moments.push(MomentOutput { segments: listed.collect() });
-        held = segments;
-    }
-    moments
+    let moments = Heard::moments(analysis, context.slices, 0.0);
+    moments.map(|heard| moment_output(&heard, context.rules, &mut held)).collect()
+}
+
+/// Describes the reading held after the slice heard now, given the reading held after the slice before,
+/// which it then replaces.
+fn moment_output(heard: &Heard, rules: &RuleSet, held: &mut Vec<SegmentReading>) -> MomentOutput {
+    let segments = heard.held_reading();
+    let kept = shared_segments(held, &segments);
+    let listed = segments[kept..].iter().map(|segment| traced_held_segment(heard, rules, segment));
+    let moment = MomentOutput { segments: listed.collect() };
+    *held = segments;
+    moment
 }
 
 /// Describes a held segment with its trace as it stands in the hypothesis that holds it.
-fn traced_held_segment(
-    analysis: &Analysis,
-    context: &MomentContext,
-    segment: &SegmentReading,
-) -> HeldSegmentOutput {
-    let trace = shares_by_rule(&trace_segment(analysis, context.slices, context.rules, segment));
+fn traced_held_segment(heard: &Heard, rules: &RuleSet, segment: &SegmentReading) -> HeldSegmentOutput {
+    let trace = shares_by_rule(&heard.trace(rules, segment));
     HeldSegmentOutput { trace: Some(trace), ..held_segment(segment) }
 }
 
@@ -81,14 +79,6 @@ fn shares_by_rule(trace: &[Contribution]) -> Vec<RuleShareOutput> {
     }
     shares.retain(|share| share.weighted != 0.0);
     shares
-}
-
-/// Returns the hypothesis whose reading is held after slice `at`: the best of the beam after it,
-/// or after the last slice the best final hypothesis, which gives the final reading.
-pub fn best_hypothesis_after(analysis: &Analysis, slices: &[Slice], at: usize) -> Option<KeyHypothesisId> {
-    let is_last = at + 1 == slices.len();
-    let top = analysis.ranking.first().map(|&(hypothesis, _)| hypothesis).filter(|_| is_last);
-    top.or_else(|| analysis.layers.key.ranking(at)?.first())
 }
 
 /// Counts the leading segments of `current` that `previous` has with the same start, end and reading.

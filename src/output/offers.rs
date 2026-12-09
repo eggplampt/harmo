@@ -4,16 +4,17 @@
 use super::analysis::{ReadingOutput, history_for, reading_output};
 use super::offer_detail::{DetailOutput, detail_output};
 use super::rank_history::{HistoryContext, RankChangeOutput};
-use crate::bench::layer_frames::{layer_candidates, layer_offers_at};
+use crate::bench::layer_frames::{layer_candidates, layer_offers_heard};
 use crate::bench::layer_offers::ChordName;
 use crate::bench::offer_pool::OfferPool;
 use crate::bench::probe_figures_reading::triad_of;
-use crate::bench::runner::{EvalConfig, lagged_slice, offered_holders, reading_at};
+use crate::bench::runner::{EvalConfig, offered_holders};
 use crate::engine::history::ReadingHistory;
 use crate::engine::model::KeyHypothesisId;
-use crate::engine::path::{SegmentReading, segment_covering};
+use crate::engine::path::SegmentReading;
 use crate::engine::ruleset::RuleSet;
-use crate::engine::trace::{Contribution, trace_segment};
+use crate::engine::trace::Contribution;
+use crate::heard::Heard;
 use crate::pitch::tpc_name;
 use crate::theory::key::Key;
 use crate::theory::label::Label;
@@ -113,6 +114,9 @@ pub struct HolderOutput {
 
 /// What finding and explaining the offered readings of a slice needs.
 pub struct OfferContext<'a> {
+    /// What has been heard when the readings are offered: the slice offered for, and the music and beams
+    /// up to the offer lag after it.
+    pub heard: &'a Heard<'a>,
     pub history: &'a HistoryContext<'a>,
     pub histories: &'a [ReadingHistory],
     pub rules: &'a RuleSet,
@@ -121,9 +125,8 @@ pub struct OfferContext<'a> {
 
 /// Returns the readings offered for the context's slice, jointly and by layer.
 pub fn offers_output(context: &OfferContext) -> OffersOutput {
-    let (slices, at) = (context.history.slices, context.history.at);
     OffersOutput {
-        beam_slice: lagged_slice(slices, at, context.config.offer_lag),
+        beam_slice: context.heard.last(),
         joint: joint_offers(context),
         keys: key_offers(context),
         chords: chord_offers(context),
@@ -131,8 +134,8 @@ pub fn offers_output(context: &OfferContext) -> OffersOutput {
 }
 
 fn joint_offers(context: &OfferContext) -> Vec<JointOfferOutput> {
-    let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
-    let Some(pool) = OfferPool::after(analysis, beam_slice(context)) else {
+    let heard = context.heard;
+    let Some(pool) = OfferPool::heard(heard) else {
         return vec![];
     };
     let best = pool.best;
@@ -140,18 +143,17 @@ fn joint_offers(context: &OfferContext) -> Vec<JointOfferOutput> {
         let segment = covering(context, hypothesis);
         JointOfferOutput {
             reading: reading_output(&segment.label, segment.reading.function.category),
-            score_gap: best - analysis.layers.score(hypothesis),
-            trace: trace_segment(analysis, slices, context.rules, &segment),
+            score_gap: best - heard.score(hypothesis),
+            trace: heard.trace(context.rules, &segment),
             rank_history: history_for(context.histories, &segment.reading, context.history),
-            detail: detail_output(analysis, slices, (beam_slice(context), at), hypothesis),
+            detail: detail_output(heard, hypothesis),
         }
     };
-    offered_holders(analysis, &pool, at, context.config).into_iter().map(offer).collect()
+    offered_holders(heard, &pool, context.config).into_iter().map(offer).collect()
 }
 
 fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
-    let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
-    let keys = layer_offers_at(analysis, slices, at, context.config).keys;
+    let keys = layer_offers_heard(context.heard, context.config).keys;
     let offer = |key: Key| KeyOfferOutput {
         key: key.name(),
         holder: holder_output(
@@ -163,8 +165,7 @@ fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
 }
 
 fn chord_offers(context: &OfferContext) -> Vec<ChordOfferOutput> {
-    let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
-    let chords = layer_offers_at(analysis, slices, at, context.config).chords;
+    let chords = layer_offers_heard(context.heard, context.config).chords;
     let offer = |chord: ChordName| {
         let held = best_holder(context, &|label| ChordName::of(label) == chord);
         let in_harmony =
@@ -192,34 +193,28 @@ fn heard_reading(context: &OfferContext, holder: KeyHypothesisId, chord: ChordNa
 /// Returns the best hypothesis, among those offered by layer, whose reading `holds` accepts, if any.
 /// The bench offers a key, or a chord other than a figure heard at the beat, only when some such hypothesis holds it.
 fn best_holder(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Option<KeyHypothesisId> {
-    let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
-    let (_, candidates) =
-        layer_candidates(analysis, slices, at, context.config).expect("an offered reading has a beam");
-    let score = |hypothesis: KeyHypothesisId| analysis.layers.score(hypothesis);
-    let is_holder = |&n: &KeyHypothesisId| reading_at(analysis, n, at).is_some_and(|l| holds(&l));
+    let heard = context.heard;
+    let (_, candidates) = layer_candidates(heard, context.config).expect("an offered reading has a beam");
+    let score = |hypothesis: KeyHypothesisId| heard.score(hypothesis);
+    let is_holder = |&n: &KeyHypothesisId| heard.reading_at(n, heard.now()).is_some_and(|l| holds(&l));
     candidates.into_iter().filter(is_holder).reduce(|kept, n| if score(n) > score(kept) { n } else { kept })
 }
 
 /// Describes a hypothesis that holds an offered key or chord.
 fn holder_output(context: &OfferContext, holder: KeyHypothesisId) -> HolderOutput {
-    let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
-    let (best, _) =
-        layer_candidates(analysis, slices, at, context.config).expect("an offered reading has a beam");
+    let heard = context.heard;
+    let (best, _) = layer_candidates(heard, context.config).expect("an offered reading has a beam");
     let segment = covering(context, holder);
     HolderOutput {
-        shortfall: best - analysis.layers.score(holder),
+        shortfall: best - heard.score(holder),
         held_by: reading_output(&segment.label, segment.reading.function.category),
-        trace: trace_segment(analysis, slices, context.rules, &segment),
-        detail: detail_output(analysis, slices, (beam_slice(context), at), holder),
+        trace: heard.trace(context.rules, &segment),
+        detail: detail_output(heard, holder),
     }
 }
 
 /// Returns the slice whose beam offers the readings of the context's slice.
-fn beam_slice(context: &OfferContext) -> usize {
-    lagged_slice(context.history.slices, context.history.at, context.config.offer_lag)
-}
-
 fn covering(context: &OfferContext, hypothesis: KeyHypothesisId) -> SegmentReading {
-    let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
-    segment_covering(analysis, slices, hypothesis, at).expect("an offering hypothesis covers the slice")
+    let heard = context.heard;
+    heard.segment_covering(hypothesis, heard.now()).expect("an offering hypothesis covers the slice")
 }

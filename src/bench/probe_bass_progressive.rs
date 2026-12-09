@@ -9,7 +9,7 @@ use crate::diagnose::disagreement_class::{DisagreementClass, classify_disagreeme
 use crate::diagnose::piece_context::PieceContext;
 use crate::engine::hypothesis::HypothesisId;
 use crate::engine::model::ChordHypothesisId;
-use crate::engine::path::best_segments;
+use crate::engine::path::settled_segments;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::theory::label::Label;
@@ -71,7 +71,7 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Coun
 /// as of the last slice within `lag` quarter notes of the frame's slice.
 fn heard_frames(context: &PieceContext, lag: f64) -> Vec<Option<Label>> {
     let (analysis, slices) = (&context.analysis, &context.piece.slices);
-    let segments = best_segments(analysis, slices);
+    let segments = settled_segments(analysis, slices);
     let label_at = |&slice: &usize| {
         let segment = segments.iter().rev().find(|s| s.slices.0 <= slice)?;
         let last = analysis.layers.key.get(segment.hypothesis).reads;

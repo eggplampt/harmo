@@ -230,7 +230,7 @@ fn substitute_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) ->
     use super::splice::{SpliceSite, best_splice};
     use crate::engine::path_score::path_of;
     let context = PieceContext::new(piece, rules, config);
-    let Some(&(best, _)) = context.analysis.ranking.first() else { return vec![] };
+    let Some(&(best, _)) = context.analysis.settled.first() else { return vec![] };
     let top = path_of(&context.analysis, &piece.slices, best);
     let main = context.main_frames();
     let mut records = Vec::new();

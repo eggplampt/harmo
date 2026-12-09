@@ -11,7 +11,7 @@ use crate::cadence::trace::describe;
 use crate::cadence::{Cadence, CadenceKind};
 use crate::diagnose::line_texture::{LineTexture, find_line_stretches};
 use crate::engine::model::KeySegment;
-use crate::engine::path::best_segments;
+use crate::engine::path::settled_segments;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::analyze;
 use crate::phrase::reader::{Music, ending_slices};
@@ -111,7 +111,7 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
     let music = Music { slices, melody: &piece.melody };
     let fermatas = fermata_slices(slices, &piece.melody);
     let top_segments: Vec<KeySegment> =
-        best_segments(&analysis, slices).iter().map(|s| analysis.layers.segment(s.hypothesis)).collect();
+        settled_segments(&analysis, slices).iter().map(|s| analysis.layers.segment(s.hypothesis)).collect();
     let phrase_labels: Option<Vec<CadenceLabel>> = piece
         .phrase_ends
         .as_ref()

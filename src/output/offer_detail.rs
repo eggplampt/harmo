@@ -1,8 +1,8 @@
 //! How an offered reading held at another level of detail relates to the strongest reading's segmentation.
 
 use crate::engine::model::KeyHypothesisId;
-use crate::engine::path::{SegmentReading, segment_covering};
-use crate::engine::search::Analysis;
+use crate::engine::path::SegmentReading;
+use crate::heard::Heard;
 use crate::pitch::tpc_name;
 use crate::score::slicing::Slice;
 use serde::Serialize;
@@ -19,25 +19,21 @@ pub struct DetailOutput {
     pub role: String,
 }
 
-/// Describes the role of `hypothesis` for slice `at` if it is held at another level of detail
-/// in the beam after `beam_slice`.
-pub fn detail_output(
-    analysis: &Analysis,
-    slices: &[Slice],
-    (beam_slice, at): (usize, usize),
-    hypothesis: KeyHypothesisId,
-) -> Option<DetailOutput> {
-    analysis.layers.key.detail(beam_slice)?.position(hypothesis)?;
-    let top = analysis.layers.key.ranking(beam_slice)?.first()?;
-    let own = segment_covering(analysis, slices, hypothesis, at)?;
-    let top = segment_covering(analysis, slices, top, at)?;
+/// Describes the role of `hypothesis` for the slice heard now if it is held at another level of detail
+/// beside the latest beam heard.
+pub fn detail_output(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<DetailOutput> {
+    let (at, beam_slice) = (heard.now(), heard.last());
+    heard.detail(beam_slice)?.position(hypothesis)?;
+    let top = heard.latest_beam()?.first()?;
+    let own = heard.segment_covering(hypothesis, at)?;
+    let top = heard.segment_covering(top, at)?;
     let (own_chord, top_chord) = (chord_name(&own), chord_name(&top));
     let ((own_start, own_end), (top_start, top_end)) = (own.slices, top.slices);
     let is_within = own_start >= top_start && own_end <= top_end;
     let is_over = own_start <= top_start && own_end >= top_end;
     Some(if is_within && own.slices != top.slices {
         let role = format!("a shorter {own_chord} within the strongest reading's {top_chord}");
-        let role = match bass_motion(slices, own.slices, beam_slice) {
+        let role = match bass_motion(heard.slices(), own.slices, beam_slice) {
             Some(motion) => format!("{role} ({motion})"),
             None => role,
         };

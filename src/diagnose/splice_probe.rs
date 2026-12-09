@@ -93,7 +93,7 @@ fn outcome(context: &PieceContext, chord: &MissedChord, rules: &RuleSet) -> Outc
     let (analysis, slices) = (&context.analysis, &context.piece.slices);
     let onset = chord.onset as f64 * FRAME;
     let span = (nearest_slice(slices, onset), nearest_slice(slices, chord.end as f64 * FRAME));
-    let (Some(&(best, _)), true) = (analysis.ranking.first(), span.0 < span.1) else {
+    let (Some(&(best, _)), true) = (analysis.settled.first(), span.0 < span.1) else {
         return Outcome::NoSlice;
     };
     let label = context.main_frames()[chord.onset].expect("a missed chord's onset is labeled");

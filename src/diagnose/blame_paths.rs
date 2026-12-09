@@ -91,13 +91,13 @@ pub fn follow(keeper: &mut Keeper, from: usize, slice_count: usize) -> Option<Pa
             }
         }
     }
-    let ranked = analysis.ranking.iter().map(|&(h, _)| h).find(|&h| keeper.keeps(h));
+    let ranked = analysis.settled.iter().map(|&(h, _)| h).find(|&h| keeper.keeps(h));
     let loss = if ranked.is_some() { Loss::FinalRanking } else { Loss::Closing };
     Some(paths(analysis, loss, last, ranked.unwrap_or(best)))
 }
 
 fn paths(analysis: &Analysis, loss: Loss, last: usize, moment: KeyHypothesisId) -> Paths {
-    let top = ancestor_at(analysis, analysis.ranking[0].0, last);
+    let top = ancestor_at(analysis, analysis.settled[0].0, last);
     let beam = analysis.layers.key.ranking(last);
     let rank = |h: KeyHypothesisId| beam.as_ref().and_then(|b| b.position(h));
     let common = common_ancestor(analysis, moment, top).map(|h| slice_of(analysis, h));

@@ -3,7 +3,7 @@
 use crate::bench::groundtruth::load_labels;
 use crate::bench::manifest::Manifest;
 use crate::cli_args::Args;
-use crate::engine::path::best_segments;
+use crate::engine::path::settled_segments;
 use crate::engine::ruleset::{RuleSet, Weights};
 use crate::engine::search::{Config, analyze};
 use crate::pitch::tpc_name;
@@ -24,7 +24,7 @@ pub fn run(args: &Args, weights: &Weights) -> Result<(), String> {
     let slices = slice_score(&score);
     let rules = RuleSet::new(default_rules(), weights)?;
     let analysis = analyze(&slices, &rules, &Config::default());
-    let predicted = best_segments(&analysis, &slices);
+    let predicted = settled_segments(&analysis, &slices);
     println!("{} ({} vs engine)", entry.id, analyst);
     for (time, label) in &truth {
         let engine = predicted.iter().rev().find(|s| s.start <= time + 1e-6).map(|s| s.label);

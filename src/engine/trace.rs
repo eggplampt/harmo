@@ -130,7 +130,7 @@ mod tests {
             }
             None => score,
         };
-        analysis.ranking.iter().map(|entry| (traced(entry.0), expected(entry))).collect()
+        analysis.settled.iter().map(|entry| (traced(entry.0), expected(entry))).collect()
     }
 
     fn agree(pairs: &[(f32, f32)]) -> bool {

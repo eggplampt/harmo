@@ -5,7 +5,7 @@ use harmo::engine::history::{
     ChordReading, chord_reading_at, layer_rank_histories, rank_histories, reading_at, segment_at,
 };
 use harmo::engine::model::{ChordSegment, Function};
-use harmo::engine::path::{SegmentReading, best_segments};
+use harmo::engine::path::{SegmentReading, settled_segments};
 use harmo::engine::rank_history::RankChange;
 use harmo::engine::ranking::Ranking;
 use harmo::engine::ruleset::{RuleSet, Weights};
@@ -67,7 +67,7 @@ fn readings_that_leave_the_beam_say_why() {
 
 #[test]
 fn recording_pruning_leaves_the_ranking_unchanged() {
-    let ranking = |config: &Config| analyze_cadence(config).0.ranking;
+    let ranking = |config: &Config| analyze_cadence(config).0.settled;
     assert_eq!(ranking(&narrow(true)), ranking(&narrow(false)));
 }
 
@@ -131,7 +131,7 @@ fn every_span_has_a_rank_history_in_each_layer() {
 fn the_chord_layer_follows_each_span_with_the_bass_it_ends_with() {
     let (analysis, _) = analyze_cadence(&narrow(false));
     let slices = slice_score(&read_score(Path::new("tests/fixtures/cadence.musicxml")).unwrap());
-    let segments = best_segments(&analysis, &slices);
+    let segments = settled_segments(&analysis, &slices);
     let is_followed = |segment: &SegmentReading| {
         let heard = analysis.layers.chord_hypothesis_of(segment.hypothesis).unit;
         let reading = ChordReading { chord: heard.chord, bass: heard.bass_tpc() };

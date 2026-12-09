@@ -9,36 +9,31 @@ use super::rules::{AUTHENTIC_ARRIVAL, GOAL_OF_PASSAGE};
 use super::trace::{Finding, describe};
 use crate::bench::runner::lagged_slice;
 use crate::engine::model::{KeyHypothesisId, KeySegment};
-use crate::engine::path::segments_of;
-use crate::engine::search::Analysis;
+use crate::heard::Heard;
 use crate::score::slicing::Slice;
 
-/// Returns the cadence that the reading of `hypothesis` keeps arriving at slice `at`, judged as
-/// `judgments_of` judges it, or else what the rule that rejected a cadence there found.
-pub fn hearing_at(
-    analysis: &Analysis,
-    slices: &[Slice],
-    hypothesis: KeyHypothesisId,
-    at: usize,
-    lag: f64,
-) -> Result<Judgment, Finding> {
-    let horizon = lagged_slice(slices, at, lag);
+/// Returns the cadence that the reading of `hypothesis` keeps arriving at the slice heard now, judged as
+/// `judgments_of` judges it on the music heard `lag` quarter notes later, or else what the rule that
+/// rejected a cadence there found.
+pub fn hearing_at(heard: &Heard, hypothesis: KeyHypothesisId, lag: f64) -> Result<Judgment, Finding> {
+    let (slices, at, horizon) = (heard.slices(), heard.now(), heard.last());
     let first_endings = first_endings(slices);
     let replaced = replaced_by(&first_endings, at);
-    let recent = recent_segments(analysis, slices, hypothesis, at);
+    let recent = recent_segments(heard, hypothesis);
     let recent = if replaced.is_empty() { recent } else { heard_segments(&recent, slices, replaced) };
-    let heard = recent.partition_point(|s| s.heard.start as usize <= horizon);
+    let count = recent.partition_point(|s| s.heard.start as usize <= horizon);
     let Some(index) = recent.iter().position(|s| s.heard.start as usize == at) else {
         return Err(no_onset(&recent, slices, at));
     };
-    let path: Vec<KeySegment> = segments_of(analysis, slices, hypothesis)
+    let path: Vec<KeySegment> = heard
+        .segments_of(hypothesis)
         .iter()
-        .map(|s| analysis.layers.segment(s.hypothesis))
+        .map(|s| heard.segment(s.hypothesis))
         .take_while(|s| s.heard.start as usize <= horizon)
         .collect();
     let endings = arrivals_in(&path, slices, lag);
     let judgment = judge(&Moment {
-        segments: &recent[..heard],
+        segments: &recent[..count],
         index,
         slices,
         heard_until: f64::INFINITY,
@@ -46,10 +41,10 @@ pub fn hearing_at(
     })?;
     let earlier_in_window = |i: usize| {
         let start = recent[i].heard.start as usize;
-        let heard = recent.partition_point(|s| s.heard.start as usize <= lagged_slice(slices, start, lag));
+        let count = recent.partition_point(|s| s.heard.start as usize <= lagged_slice(slices, start, lag));
         bars_between(slices, replaced, start, at) < GOAL_BARS
             && judge(&Moment {
-                segments: &recent[..heard],
+                segments: &recent[..count],
                 index: i,
                 slices,
                 heard_until: f64::INFINITY,
@@ -72,17 +67,13 @@ pub fn hearing_at(
 /// bars within which `cadence.goal_of_passage` lets an earlier cadence keep one at slice `at` from being heard.
 /// The earlier cadences there decide whether one at `at` is heard, and the three segments before them
 /// are as many as a judgment reads before its arrival.
-fn recent_segments(
-    analysis: &Analysis,
-    slices: &[Slice],
-    hypothesis: KeyHypothesisId,
-    at: usize,
-) -> Vec<KeySegment> {
+fn recent_segments(heard: &Heard, hypothesis: KeyHypothesisId) -> Vec<KeySegment> {
+    let (slices, at) = (heard.slices(), heard.now());
     let window = (slices[at].measure + 1).saturating_sub(GOAL_BARS);
     let mut segments = Vec::new();
     let mut before_window = 0;
-    for last in analysis.layers.key.path_back(hypothesis) {
-        let segment = analysis.layers.segment(last);
+    for last in heard.path_back(hypothesis) {
+        let segment = heard.segment(last);
         before_window += usize::from(slices[segment.heard.start as usize].measure < window);
         segments.push(segment);
         if before_window >= 3 && !prolongs_own_dominant(&segment) {

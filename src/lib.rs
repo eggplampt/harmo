@@ -15,6 +15,7 @@ pub mod cli_review;
 pub mod cli_view;
 pub mod diagnose;
 pub mod engine;
+pub mod heard;
 pub mod labelfit;
 pub mod modulation;
 pub mod output;

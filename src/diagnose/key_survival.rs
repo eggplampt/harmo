@@ -232,7 +232,7 @@ fn gap_below_top(context: &PieceContext, (descent, top): Ancestry, held: &[KeyHy
 /// The top reading's hypothesis at each slice: the best final hypothesis and its ancestors.
 fn top_path(context: &PieceContext) -> Vec<KeyHypothesisId> {
     let store = &context.analysis.layers.key;
-    let Some(&(last, _)) = context.analysis.ranking.first() else {
+    let Some(&(last, _)) = context.analysis.settled.first() else {
         return Vec::new();
     };
     let linked = |&id: &KeyHypothesisId| Some(store.get(id).parent).filter(|&p| p != KeyHypothesisId::NONE);
@@ -280,7 +280,7 @@ fn add_fate(
     let index = best.0 as usize;
     if descent.last_slice[index] as usize == slices.len() - 1 {
         let best_final = held.iter().map(|h| descent.best_final[h.0 as usize]).fold(f32::MIN, f32::max);
-        let top = context.analysis.ranking.first().map_or(best_final, |r| r.1);
+        let top = context.analysis.settled.first().map_or(best_final, |r| r.1);
         return add("outscored", Some((top - best_final) as f64), None, None);
     }
     let dropped = slices[descent.last_slice[index] as usize + 1].start;

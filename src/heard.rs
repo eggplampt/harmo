@@ -1,0 +1,184 @@
+//! What the listener has heard at a moment, which is all that the readers after the search are given.
+//!
+//! The search ranks hypotheses slice by slice, so its beam after a slice was built from the music up to
+//! that slice. The readers that run after it (the cadence detector, the phrase reader, key changes,
+//! offered readings and what is held at each moment) work moment by moment, and each moment hands them a
+//! `Heard`: the slices up to the moment and those that begin within the lag after it, the beams after
+//! them, and the hypotheses those beams hold. Nothing later can be reached through it. The settled
+//! reading, ranked once the whole piece has been heard, is `Analysis::settled`, which only reports that
+//! may use hindsight read.
+
+use crate::engine::history::segment_at;
+use crate::engine::model::{Function, KeyHypothesisId, KeySegment};
+use crate::engine::path::{SegmentReading, segment_covering, segments_of};
+use crate::engine::ranking::Ranking;
+use crate::engine::ruleset::RuleSet;
+use crate::engine::search::Analysis;
+use crate::engine::trace::{Contribution, trace_segment};
+use crate::engine::trace_difference::{RuleDifference, trace_difference};
+use crate::score::slicing::Slice;
+use crate::theory::label::Label;
+
+/// The music and analysis heard at the moment of slice `now`: the slices up to the last one that begins
+/// within the lag after it, and the search's beams after them.
+#[derive(Clone, Copy)]
+pub struct Heard<'a> {
+    analysis: &'a Analysis,
+    slices: &'a [Slice],
+    /// The slices the search read, which only `trace` and `trace_difference` pass on, so that they score
+    /// each rule again as the search scored it (see `trace`).
+    searched: &'a [Slice],
+    now: usize,
+    /// Whether the last slice heard ends the piece, so that the listener knows the music to be over.
+    is_over: bool,
+    /// One past the last key hypothesis stored by the last slice heard.
+    stored: u32,
+    /// When the last slice heard ends.
+    end: f64,
+}
+
+impl<'a> Heard<'a> {
+    /// Returns what has been heard at slice `now` once `lag` quarter notes more have begun.
+    pub fn at(analysis: &'a Analysis, slices: &'a [Slice], now: usize, lag: f64) -> Heard<'a> {
+        Heard::through(analysis, slices, now, lagged_slice(slices, now, lag))
+    }
+
+    /// Returns what has been heard at slice `now` once slice `last` has sounded.
+    pub fn through(analysis: &'a Analysis, slices: &'a [Slice], now: usize, last: usize) -> Heard<'a> {
+        let key = &analysis.layers.key;
+        let stored = key.slice_starts.get(last + 1).copied().unwrap_or(key.hypotheses.len() as u32);
+        let is_over = last + 1 == slices.len();
+        let end = slices.get(last + 1).map_or(slices[last].start + slices[last].duration, |next| next.start);
+        Heard { analysis, slices: &slices[..=last], searched: slices, now, is_over, stored, end }
+    }
+
+    /// Returns what has been heard at each slice in turn, `lag` quarter notes after it begins.
+    pub fn moments(analysis: &'a Analysis, slices: &'a [Slice], lag: f64) -> impl Iterator<Item = Heard<'a>> {
+        (0..slices.len()).map(move |now| Heard::at(analysis, slices, now, lag))
+    }
+
+    /// The slice of the moment.
+    pub fn now(&self) -> usize {
+        self.now
+    }
+
+    /// The slices heard, up to the last that has begun.
+    pub fn slices(&self) -> &'a [Slice] {
+        self.slices
+    }
+
+    /// The last slice heard.
+    pub fn last(&self) -> usize {
+        self.slices.len() - 1
+    }
+
+    /// When the last slice heard ends.
+    pub fn end(&self) -> f64 {
+        self.end
+    }
+
+    /// Returns whether the music is over: the last slice heard ends the piece.
+    pub fn is_over(&self) -> bool {
+        self.is_over
+    }
+
+    /// Returns the beam after slice `after`, best first, which must have been heard.
+    pub fn beam(&self, after: usize) -> Option<Ranking<Function>> {
+        self.analysis.layers.key.ranking(self.checked(after))
+    }
+
+    /// Returns the hypotheses held beside the beam after slice `after` at another level of detail.
+    pub fn detail(&self, after: usize) -> Option<Ranking<Function>> {
+        self.analysis.layers.key.detail(self.checked(after))
+    }
+
+    /// Returns the beam after the last slice heard.
+    pub fn latest_beam(&self) -> Option<Ranking<Function>> {
+        self.beam(self.last())
+    }
+
+    /// Returns the hypothesis whose reading is held after slice `at`: the best of the beam after it, or,
+    /// once the piece is over, the best final hypothesis.
+    pub fn held_after(&self, at: usize) -> Option<KeyHypothesisId> {
+        let is_end = self.is_over && at == self.last();
+        let top = self.analysis.settled.first().map(|&(hypothesis, _)| hypothesis).filter(|_| is_end);
+        top.or_else(|| self.beam(at)?.first())
+    }
+
+    /// The segments of the reading held after the slice heard now (see `held_after`).
+    pub fn held_reading(&self) -> Vec<SegmentReading> {
+        self.held_after(self.now).map_or(vec![], |hypothesis| self.segments_of(hypothesis))
+    }
+
+    /// The score of the interpretation that ends in a hypothesis heard.
+    pub fn score(&self, hypothesis: KeyHypothesisId) -> f32 {
+        self.analysis.layers.score(self.stored(hypothesis))
+    }
+
+    /// The segment that a hypothesis heard ends in.
+    pub fn segment(&self, hypothesis: KeyHypothesisId) -> KeySegment {
+        self.analysis.layers.segment(self.stored(hypothesis))
+    }
+
+    /// The last hypothesis of each segment on the path to `last`, from `last` back to the first segment.
+    pub fn path_back(&self, last: KeyHypothesisId) -> impl Iterator<Item = KeyHypothesisId> + 'a {
+        self.analysis.layers.key.path_back(self.stored(last))
+    }
+
+    /// The segments of a hypothesis heard, in time order.
+    pub fn segments_of(&self, hypothesis: KeyHypothesisId) -> Vec<SegmentReading> {
+        segments_of(self.analysis, self.slices, self.stored(hypothesis))
+    }
+
+    /// The segment of a hypothesis heard that covers slice `at`.
+    pub fn segment_covering(&self, hypothesis: KeyHypothesisId, at: usize) -> Option<SegmentReading> {
+        segment_covering(self.analysis, self.slices, self.stored(hypothesis), at)
+    }
+
+    /// The segment of a hypothesis heard that covers slice `at`, as the key layer reads it.
+    pub fn segment_at(&self, hypothesis: KeyHypothesisId, at: usize) -> Option<KeySegment> {
+        segment_at(self.analysis, self.stored(hypothesis), at)
+    }
+
+    /// The label that a hypothesis heard gives slice `at`.
+    pub fn reading_at(&self, hypothesis: KeyHypothesisId, at: usize) -> Option<Label> {
+        self.segment_at(hypothesis, at).map(|segment| segment.label())
+    }
+
+    /// Each rule's contribution to a segment of a hypothesis heard, as the search scored it. The search
+    /// gave its rules the whole score, and each rule keeps to the music up to two quarter notes past the
+    /// slice it scores, so a trace scores them again on the same slices.
+    pub fn trace(&self, rules: &RuleSet, segment: &SegmentReading) -> Vec<Contribution> {
+        self.stored(segment.hypothesis);
+        trace_segment(self.analysis, self.searched, rules, segment)
+    }
+
+    /// The rules that score two hypotheses heard differently, and when their readings parted, from their
+    /// traces (see `trace`).
+    pub fn trace_difference(
+        &self,
+        rules: &RuleSet,
+        (first, second): (KeyHypothesisId, KeyHypothesisId),
+    ) -> (Vec<RuleDifference>, Option<f64>) {
+        let pair = (self.stored(first), self.stored(second));
+        trace_difference(self.analysis, self.searched, rules, pair)
+    }
+
+    fn checked(&self, slice: usize) -> usize {
+        assert!(slice < self.slices.len(), "slice {slice} has not been heard by slice {}", self.last());
+        slice
+    }
+
+    fn stored(&self, hypothesis: KeyHypothesisId) -> KeyHypothesisId {
+        let is_heard = hypothesis.0 < self.stored || hypothesis == KeyHypothesisId::NONE;
+        assert!(is_heard, "hypothesis {hypothesis:?} has not been heard by slice {}", self.last());
+        hypothesis
+    }
+}
+
+/// Returns the last slice that begins within `lag` quarter notes of the slice `at`.
+pub fn lagged_slice(slices: &[Slice], at: usize, lag: f64) -> usize {
+    let horizon = slices[at].start + lag;
+    let later = slices[at..].partition_point(|s| s.start <= horizon + 1e-6);
+    at + later.saturating_sub(1)
+}

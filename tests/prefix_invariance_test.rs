@@ -19,15 +19,15 @@ use harmo::bench::offer_pool::OfferPool;
 use harmo::bench::runner::{EvalConfig, lagged_slice, offered_from};
 use harmo::cadence::reader::cadences_now;
 use harmo::engine::history::ReadingHistory;
-use harmo::engine::path::segments_of;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::{Analysis, analyze};
+use harmo::heard::Heard as Moment;
 use harmo::modulation::key_changes;
 use harmo::output::cadence_offers::readings_in_beam;
 use harmo::output::cadences::CadenceContext;
 use harmo::output::cadences_held::cadences_held_by_slice;
 use harmo::output::key_status::key_status_output;
-use harmo::output::moments::best_hypothesis_after;
+
 use harmo::output::offers::{OfferContext, offers_output};
 use harmo::output::rank_history::HistoryContext;
 use harmo::phrase::Evidence;
@@ -178,8 +178,7 @@ fn held(run: &Context, heard: &mut Heard) {
     let music = Music { slices, melody: &melody };
     let endings = ending_slices_held(&music, &cadences, Evidence::ALL);
     for at in 0..slices.len() {
-        let segments =
-            best_hypothesis_after(analysis, slices, at).map_or(vec![], |h| segments_of(analysis, slices, h));
+        let segments = Moment::at(analysis, slices, at, 0.0).held_reading();
         let readings: Vec<String> = segments
             .iter()
             .map(|s| {
@@ -208,7 +207,9 @@ fn offered(run: &Context, heard: &mut Heard) {
     for at in 0..run.slices.len() {
         let beam = lagged_slice(run.slices, at, run.config.offer_lag);
         let history = HistoryContext { at, score: run.score, slices: run.slices, analysis: run.analysis };
+        let moment = Moment::at(run.analysis, run.slices, at, run.config.offer_lag);
         let context = OfferContext {
+            heard: &moment,
             history: &history,
             histories: &no_histories,
             rules: run.rules,
@@ -229,8 +230,8 @@ fn settled_offers(run: &Context, heard: &mut Heard) {
     let lag = run.config.settled_lag;
     for at in 0..run.slices.len() {
         let beam = lagged_slice(run.slices, at, lag);
-        let offered = OfferPool::after(run.analysis, beam)
-            .map(|pool| offered_from(run.analysis, &pool, at, run.config));
+        let moment = Moment::through(run.analysis, run.slices, at, beam);
+        let offered = OfferPool::heard(&moment).map(|pool| offered_from(&moment, &pool, run.config));
         heard.insert((beam, slice_kind("settled offers", at)), format!("{offered:?}"));
     }
 }
