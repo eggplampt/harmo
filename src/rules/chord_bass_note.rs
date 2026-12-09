@@ -38,7 +38,7 @@ pub const RULES: &[Rule] = &[Rule {
     }],
     explainers: &[],
     default_weight: 1.0,
-    params: &[ACCENT_LEVEL, ROOT_REGISTER],
+    params: &[ACCENT_LEVEL, ROOT_REGISTER, SEVENTH_YIELDS],
     hooks: &[Hook::Chord(ChordHook::Bass(hear))],
 }];
 
@@ -62,37 +62,51 @@ const ROOT_REGISTER: Param = Param {
                  bass depends on register); measured: round 7 against round7-base2, see the commit adding this rule (7 / 24: tune full +0.00 \
                  / +0.05 [-0.00, +0.12], inversion +0.00 / +0.10; no exception: full -0.44, inversion -0.77; kept)",
 };
+/// Whether an unaccented seventh below an accented root yields the bass to the root, as an offbeat fifth does:
+/// 1 to yield, 0 not to.
+const SEVENTH_YIELDS: Param =
+    Param { index: 2, name: "seventh_yields", default: 1.0, unit: "switch", provenance: "trial" };
 /// The chord member index of the root and of the fifth.
 const ROOT: usize = 0;
 const FIFTH: usize = 2;
+const SEVENTH: usize = 3;
+/// The metric level of a beat.
+const BEAT_LEVEL: u8 = 2;
 
 /// Records one more chord tone and decides the bass from the evidence so far.
 fn hear(mut bass: Bass, note: &BassNote, params: &[f64]) -> Bass {
     let accent_level = ACCENT_LEVEL.read(params) as u8;
     let register = ROOT_REGISTER.read(params) as i32;
     let is_accented = note.is_slice_bass && (note.opens_segment || note.metric_level >= accent_level);
+    let is_on_beat = note.is_slice_bass && (note.opens_segment || note.metric_level >= BEAT_LEVEL);
     if bass.lowest.is_none_or(|(midi, _)| note.midi < midi) {
         bass.lowest = Some((note.midi, note.tpc));
         bass.lowest_member = note.member;
         bass.lowest_accented = is_accented;
-    } else if bass.lowest.is_some_and(|(midi, _)| midi == note.midi) && is_accented {
-        bass.lowest_accented = true;
+        bass.lowest_on_beat = is_on_beat;
+    } else if bass.lowest.is_some_and(|(midi, _)| midi == note.midi) {
+        bass.lowest_accented |= is_accented;
+        bass.lowest_on_beat |= is_on_beat;
     }
     let is_lower_root = bass.accented_root.is_none_or(|(midi, _)| note.midi < midi);
     if note.member == ROOT && is_accented && is_lower_root {
         bass.accented_root = Some((note.midi, note.tpc));
     }
-    bass.note = bass_note(&bass, register);
+    let yielding = if SEVENTH_YIELDS.read(params) != 0.0 { &[FIFTH, SEVENTH][..] } else { &[FIFTH][..] };
+    bass.note = bass_note(&bass, register, yielding);
     bass
 }
 
 /// Returns the lowest chord tone,
 /// or the accented root when the lowest tone is an unaccented fifth within `register` semitones below it.
-fn bass_note(bass: &Bass, register: i32) -> Option<(i32, Tpc)> {
+fn bass_note(bass: &Bass, register: i32, yielding: &[usize]) -> Option<(i32, Tpc)> {
     let (Some((low, _)), Some(root)) = (bass.lowest, bass.accented_root) else {
         return bass.lowest;
     };
     let is_offbeat_fifth = !bass.lowest_accented && bass.lowest_member == FIFTH;
+    let is_passing_seventh =
+        !bass.lowest_on_beat && yielding.contains(&bass.lowest_member) && bass.lowest_member == SEVENTH;
+    let is_offbeat_fifth = is_offbeat_fifth || is_passing_seventh;
     if is_offbeat_fifth && root.0 - low <= register { Some(root) } else { bass.lowest }
 }
 
