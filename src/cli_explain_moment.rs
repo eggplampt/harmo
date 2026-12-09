@@ -2,6 +2,7 @@
 //! moment, how the hearing of that slice changed later, and, for a reading that is not offered there, why not:
 //! how far below the reading ranked first the search held it, or where the search dropped it.
 
+use crate::bench::offer_filter::{Candidate, Unheard, left_out_for};
 use crate::bench::offer_pool::OfferPool;
 use crate::bench::runner::offered_holders;
 use crate::cli_analyze::ScoreSearch;
@@ -36,6 +37,9 @@ pub struct UnofferedOutput {
     /// For a held reading, why it is left out: `margin`, `count` or `filter`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub left_out_by: Option<&'static str>,
+    /// For a reading the filter leaves out, the member of its chord not yet heard: `root` or `seventh`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unheard: Option<&'static str>,
     /// The reading as its best holder heard it, when it was last held, as an offer is described.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offer: Option<JointOfferOutput>,
@@ -97,6 +101,7 @@ impl Moment<'_> {
         self.held(wanted).or_else(|| self.dropped(wanted)).unwrap_or(UnofferedOutput {
             status: "never_held",
             left_out_by: None,
+            unheard: None,
             offer: None,
             first: None,
             rank: None,
@@ -114,17 +119,25 @@ impl Moment<'_> {
         let first = pool.hypotheses[0];
         let config = &self.search.config;
         let gap = pool.best - heard.score(holder);
-        let shown = offered_holders(&heard, &pool, config).len();
+        let offered = offered_holders(&heard, &pool, config);
         let left_out_by = if gap > config.offer_margin {
             "margin"
-        } else if shown >= config.offer_count {
+        } else if offered.len() >= config.offer_count {
             "count"
         } else {
             "filter"
         };
+        let unheard = heard.reading_at(holder, self.at).and_then(|label| {
+            let candidate = Candidate { hypothesis: holder, label: &label, at: self.at };
+            left_out_for(&heard, config.offer_filter, &candidate, &offered)
+        });
         Some(UnofferedOutput {
             status: "held",
             left_out_by: Some(left_out_by),
+            unheard: unheard.map(|member| match member {
+                Unheard::Root => "root",
+                Unheard::Seventh => "seventh",
+            }),
             ..self.compared(&heard, (first, holder), rank)
         })
     }
@@ -175,6 +188,7 @@ impl Moment<'_> {
         UnofferedOutput {
             status: "",
             left_out_by: None,
+            unheard: None,
             offer: Some(joint_offer(&context, holder, best)),
             first: first_reading,
             rank: Some(rank),

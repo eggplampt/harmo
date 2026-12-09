@@ -14,6 +14,8 @@ export interface Unoffered {
   status: "held" | "dropped" | "never_held";
   /** Why a held reading is left out: it lies beyond the offer margin, the list is full, or a filter. */
   left_out_by?: "margin" | "count" | "filter";
+  /** For a reading the filter leaves out, the member of its chord that has not sounded yet. */
+  unheard?: "root" | "seventh";
   /** The reading as its best holder heard it when it was last held. */
   offer?: JointOffer;
   /** The reading ranked first in the same beam. */
@@ -76,7 +78,9 @@ function standingSentence(unoffered: Unoffered, context: UnofferedContext): Sent
       ? `Only readings within ${margin} of the first are offered.`
       : unoffered.left_out_by === "count"
         ? `It lies within ${margin} of the first, but the ${count} places of the list are taken by readings ranked above it.`
-        : `It lies within ${margin} of the first, but it adds to the first reading's chord a seventh that has not sounded yet, and such a reading is left out.`;
+        : unoffered.unheard === "root"
+          ? `It lies within ${margin} of the first, but it names a seventh chord whose root has not sounded yet, and such a reading is left out.`
+          : `It lies within ${margin} of the first, but it names a seventh chord whose seventh has not sounded yet, and such a reading is left out.`;
   return said(`Heard as ${name}, the chord stands ${standing}. ${why}`);
 }
 

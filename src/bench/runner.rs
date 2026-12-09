@@ -197,7 +197,7 @@ impl Default for EvalConfig {
             interpretive_margin: 1.0,
             measure_calibration: false,
             measure_cadences: false,
-            offer_filter: OfferFilter::UnheardSeventhOnFirstChordInPlace,
+            offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
         }
     }
