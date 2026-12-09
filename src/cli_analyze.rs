@@ -95,6 +95,11 @@ fn offer_config(args: &Args) -> Result<EvalConfig, String> {
         interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
         figure_offers: args.value("figure-offers").map_or(Ok(defaults.figure_offers), FigureOffers::parse)?,
         offer_filter: args.value("offer-filter").map_or(Ok(defaults.offer_filter), OfferFilter::parse)?,
+        related_key_layer: 0,
+        related_key_offers: args.value("related-key-offers").map_or(
+            Ok(defaults.related_key_offers),
+            crate::bench::offer_related_keys::RelatedKeyOffers::parse,
+        )?,
         ..defaults
     })
 }

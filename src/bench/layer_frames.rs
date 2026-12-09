@@ -4,6 +4,7 @@
 use super::figure_offers::add_figures;
 use super::layer_offers::{LayerLimits, LayerOffers, layer_offers};
 use super::offer_pool::OfferPool;
+use super::offer_related_keys::RelatedKeyOffers;
 use super::runner::{BenchPiece, EvalConfig, reading_at, slice_values_by_frame};
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::search::Analysis;
@@ -48,7 +49,37 @@ pub fn layer_offers_from(heard: &Heard, pool: &OfferPool, config: &EvalConfig) -
     let (best, close) = candidates_from(heard, pool, config);
     let readings =
         close.into_iter().filter_map(|n| Some((heard.score(n), heard.reading_at(n, heard.now())?)));
-    layer_offers(&readings.collect::<Vec<_>>(), best, &config.layer_limits())
+    let mut offers = layer_offers(&readings.collect::<Vec<_>>(), best, &config.layer_limits());
+    if config.related_key_layer > 0 {
+        add_related_keys(&mut offers, heard, pool, config);
+    }
+    offers
+}
+
+/// Adds the keys of readings of the first reading's chord in a closely related key, beyond the key margin,
+/// as the trial form `related_key_layer` says.
+fn add_related_keys(offers: &mut LayerOffers, heard: &Heard, pool: &OfferPool, config: &EvalConfig) {
+    let form = config.related_key_layer;
+    let reading = |n: KeyHypothesisId| heard.reading_at(n, heard.now());
+    let Some(first) = pool.hypotheses.first().and_then(|&n| reading(n)) else { return };
+    if form == 3 && offers.keys.len() != 1 {
+        return;
+    }
+    let count = if form == 3 { 2 } else { config.offer_count };
+    for &n in &pool.hypotheses {
+        if offers.keys.len() >= count {
+            break;
+        }
+        let Some(label) = reading(n) else { continue };
+        let gap = pool.best - heard.score(n);
+        if !RelatedKeyOffers::Close.admits(&label, &first, gap) || offers.keys.contains(&label.key) {
+            continue;
+        }
+        offers.keys.push(label.key);
+        if form == 2 && offers.numerals.len() < config.offer_count && !offers.numerals.contains(&label) {
+            offers.numerals.push(label);
+        }
+    }
 }
 
 /// Returns the best score of the latest beam heard and the hypotheses of that beam whose readings may be

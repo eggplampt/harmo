@@ -78,6 +78,11 @@ common options: --data DIR (default: data) --pieces FILE (only the pieces whose 
     reading left out keeping its place; 9, 7 where the first reading is the same triad in the same key; 10, the
     default, 7 where the alternative adds an unheard seventh to the first reading's triad, in any key; 11, 7 where
     the alternative has the first reading's root; 0 none)
+  --related-key-offers 0..9 (round 38: also offer, whatever its score gap, a reading of the first reading's chord
+    in a closely related key: tonicized against modulated, relative or parallel. 9, the default: the best one
+    tonicized against modulated, where nothing else is offered within the margin; 8, the best in any of the three; 7, every one there; 1, every one, by score; 2, 1 within a gap
+    of 4; 3, 1 for tonicized against modulated or parallel only; 4, 1 listed right after the first; 5, 4 with the
+    relations of 3; 6, 4 in the places left free; 0 none)
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)
@@ -853,6 +858,11 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         offer_filter: args
             .value("offer-filter")
             .map_or(Ok(defaults.offer_filter), harmo::bench::offer_filter::OfferFilter::parse)?,
+        related_key_layer: number("related-key-layer", 0.0)? as u8,
+        related_key_offers: args.value("related-key-offers").map_or(
+            Ok(defaults.related_key_offers),
+            harmo::bench::offer_related_keys::RelatedKeyOffers::parse,
+        )?,
         offer_margin: offer_margin as f32,
         offer_lag: number("offer-lag", defaults.offer_lag)?,
         settled_lag: number("settled-lag", defaults.settled_lag)?,
@@ -931,6 +941,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("pivot_limit", config.pivot_limit),
         ("figure_offers", config.figure_offers as u8 as f64),
         ("offer_filter", config.offer_filter as u8 as f64),
+        ("related_key_offers", config.related_key_offers as u8 as f64),
         ("defer_change", config.engine.deferred_charge.horizon),
         ("key_reserve", reserve_mode_number(config.engine.key_reserve.mode)),
         ("key_reserve_margin", reserve_margin_number(config.engine.key_reserve.margin)),

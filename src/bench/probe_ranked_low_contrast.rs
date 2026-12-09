@@ -5,6 +5,7 @@
 
 use super::offer_pool::OfferPool;
 use super::practical_tally::PieceExperts;
+use super::probe_offers_relation::label_relation;
 use super::runner::{BenchPiece, EvalConfig, offered_holders, slice_values_by_frame};
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::ruleset::RuleSet;
@@ -33,6 +34,9 @@ pub struct HeldRecord {
     pub gap: f32,
     pub label: String,
     pub first: String,
+    /// How the reading differs from the reading ranked first: in key, in chord, or both, and how.
+    pub differs_in: &'static str,
+    pub relation: &'static str,
     pub rules: Vec<RuleDifference>,
     /// The gap the reading would have under a trial rule set (`--form`), for the same two hypotheses:
     /// the gap less the rules' differences under the engine's rules plus those under the trial's.
@@ -105,6 +109,8 @@ fn probe_piece(
                     |differences: &[RuleDifference]| differences.iter().map(|d| d.amount).sum::<f32>();
                 gap - total(&rules_apart) + total(&form_apart)
             });
+            let (differs_in, relation) =
+                first_reading.as_ref().map_or(("-", "-"), |first| label_relation(label, first));
             records.push(HeldRecord {
                 piece: piece.id.clone(),
                 time: slices[at].start,
@@ -115,6 +121,8 @@ fn probe_piece(
                 gap,
                 label: name(label),
                 first: first_label.clone(),
+                differs_in,
+                relation,
                 rules: rules_apart,
                 form_gap,
             });

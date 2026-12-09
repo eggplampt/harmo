@@ -3,6 +3,7 @@
 use harmo::bench::layer_frames::layer_offers_at;
 use harmo::bench::layer_offers::ChordName;
 use harmo::bench::offer_pool::OfferPool;
+use harmo::bench::offer_related_keys::RelatedKeyOffers;
 use harmo::bench::runner::{EvalConfig, offered_from};
 use harmo::engine::path::settled_segments;
 use harmo::engine::ruleset::{RuleSet, Weights};
@@ -105,8 +106,12 @@ fn every_offered_reading_key_and_chord_has_a_trace() {
 #[test]
 fn a_span_is_interpretive_exactly_when_another_reading_is_offered_within_the_interpretive_margin() {
     let defaults = EvalConfig::default();
-    let analyzed =
-        analyze_cadence_with(EvalConfig { offer_margin: defaults.interpretive_margin, ..defaults });
+    let within_margin = EvalConfig {
+        offer_margin: defaults.interpretive_margin,
+        related_key_offers: RelatedKeyOffers::Off,
+        ..defaults
+    };
+    let analyzed = analyze_cadence_with(within_margin);
     let agrees = |s: &SegmentOutput| {
         let has_rival = s.offered.joint.iter().any(|o| o.reading != s.reading);
         has_rival == (s.status == Status::Interpretive)
