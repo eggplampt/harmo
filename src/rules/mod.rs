@@ -24,6 +24,7 @@ pub mod chord_seventh_sonority;
 pub mod chord_six_four;
 pub mod chord_struck_triad;
 pub mod chord_unheard_member;
+pub mod explainers;
 pub mod function_arrival;
 pub mod function_cadential_rival;
 pub mod function_picardy_third;

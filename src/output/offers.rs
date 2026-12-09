@@ -9,6 +9,7 @@ use crate::bench::layer_offers::ChordName;
 use crate::bench::offer_pool::OfferPool;
 use crate::bench::probe_figures_reading::triad_of;
 use crate::bench::runner::{EvalConfig, offered_holders};
+use crate::engine::finding::Finding;
 use crate::engine::history::ReadingHistory;
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::path::SegmentReading;
@@ -70,6 +71,10 @@ pub struct JointOfferOutput {
     pub score_gap: f32,
     /// The rules behind the segment of that hypothesis that covers the slice.
     pub trace: Vec<Contribution>,
+    /// Where that segment begins and ends as heard by then, in quarter notes.
+    pub span: (f64, f64),
+    /// What the rules that report findings found in that segment.
+    pub findings: Vec<Finding>,
     pub rank_history: Vec<RankChangeOutput>,
     /// For a reading held at another level of detail than the beam's, its role relative to the reading ranked first at the end.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -145,6 +150,8 @@ fn joint_offers(context: &OfferContext) -> Vec<JointOfferOutput> {
             reading: reading_output(&segment.label, segment.reading.function.category),
             score_gap: best - heard.score(hypothesis),
             trace: heard.trace(context.rules, &segment),
+            span: (segment.start, segment.end),
+            findings: heard.findings(context.rules, &segment),
             rank_history: history_for(context.histories, &segment.reading, context.history),
             detail: detail_output(heard, hypothesis),
         }

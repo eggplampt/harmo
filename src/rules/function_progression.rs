@@ -2,6 +2,7 @@
 
 use super::function_arrival;
 use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023};
+use crate::engine::finding::{Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeyTransitionContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::{Category, Function, KeySegment, Reading};
@@ -140,13 +141,32 @@ fn is_contradicted(context: &KeyTransitionContext) -> bool {
 }
 
 fn diatonic_preference(context: &KeyTransitionContext, params: &[f64]) -> f32 {
+    assess_diatonic(context, params, &mut Silent)
+}
+
+/// Scores a transition as `diatonic_preference` does, and records the new reading's category
+/// and whether it continues a tonicization or borrows only the lowered sixth degree.
+pub fn assess_diatonic<R: Recorder>(context: &KeyTransitionContext, params: &[f64], recorder: &mut R) -> f32 {
     let next = context.next;
-    match next.function.category {
-        Category::Diatonic => 0.0,
-        Category::Mixture if borrows_only_lowered_sixth(next) => -LOWERED_SIXTH_MIXTURE.read(params) as f32,
-        Category::Applied if continues_tonicization(context) => -CONTINUED_TONICIZATION.read(params) as f32,
-        _ => -1.0,
+    let (condition, score) = match next.function.category {
+        Category::Diatonic => ("diatonic", 0.0),
+        Category::Mixture if borrows_only_lowered_sixth(next) => {
+            ("lowered_sixth_only", -LOWERED_SIXTH_MIXTURE.read(params) as f32)
+        }
+        Category::Applied if continues_tonicization(context) => {
+            ("continues_tonicization", -CONTINUED_TONICIZATION.read(params) as f32)
+        }
+        _ => ("altered", -1.0),
+    };
+    if R::ON {
+        let category = format!("{:?}", next.function.category).to_lowercase();
+        let mut finding = Finding::new("category", score).value("category", category).condition(condition);
+        if let Some(target) = next.function.tonicized {
+            finding = finding.value("tonicized", target.name());
+        }
+        recorder.record(finding);
     }
+    score
 }
 
 /// Reports whether an applied chord continues a tonicization already under way:

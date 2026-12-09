@@ -1,6 +1,7 @@
 //! Rules about changes of key.
 
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
+use crate::engine::finding::{Finding, Recorder, Silent};
 use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
@@ -114,9 +115,22 @@ pub(super) const ESTABLISHED_AREA: Param = Param {
     provenance: "chosen: 4e0fbe2, round 1 (four measures of common time; Kostka, Payne and Almen 2023, p. 299, name the time spent in the new key as evidence but give no length); measured: sweeps/round7-constants.json, round 7 (4 / 8 / 12 / 24 / 32: tune full -0.03 / -0.03 / +0.01 / -0.00 / +0.02; kept)",
 };
 
-fn modulation(context: &KeyTransitionContext, _: &[f64]) -> f32 {
+fn modulation(context: &KeyTransitionContext, params: &[f64]) -> f32 {
+    assess_modulation(context, params, &mut Silent)
+}
+
+/// Scores a transition as `modulation` does, and records a change of key with the keys on either side.
+pub fn assess_modulation<R: Recorder>(context: &KeyTransitionContext, _: &[f64], recorder: &mut R) -> f32 {
     match context.previous {
-        Some(previous) if previous.function.key != context.next.function.key => -1.0,
+        Some(previous) if previous.function.key != context.next.function.key => {
+            if R::ON {
+                let finding = Finding::new("change_of_key", -1.0)
+                    .value("from", previous.function.key.name())
+                    .value("to", context.next.function.key.name());
+                recorder.record(finding);
+            }
+            -1.0
+        }
         _ => 0.0,
     }
 }

@@ -5,6 +5,7 @@ use super::chord_ornament_figure::{OrnamentFigure, ornament_figure};
 use super::chord_pedal::PedalTest;
 use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::chord_hooks::{ChordHook, ChordSliceContext};
+use crate::engine::finding::{Finding, Recorder, Silent};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 use crate::score::slicing::{Slice, SliceNote};
 
@@ -143,6 +144,19 @@ const ENHARMONIC_SHARE: Param = Param {
 };
 
 fn compatibility(context: &ChordSliceContext, params: &[f64]) -> f32 {
+    assess_compatibility(context, params, &mut Silent)
+}
+
+/// The names of chord members by index, in the order root, third, fifth, seventh.
+const MEMBER_NAMES: [&str; 4] = ["root", "third", "fifth", "seventh"];
+
+/// Scores a slice as `compatibility` does, and records each note as the chord member it counts as,
+/// or as a nonchord tone, with the ornamental figure that lowers its weight.
+pub fn assess_compatibility<R: Recorder>(
+    context: &ChordSliceContext,
+    params: &[f64],
+    recorder: &mut R,
+) -> f32 {
     let notes = &context.slice.notes;
     if notes.is_empty() {
         return 0.0;
@@ -165,10 +179,25 @@ fn compatibility(context: &ChordSliceContext, params: &[f64]) -> f32 {
     let weights: Vec<f32> = notes.iter().map(weight).collect();
     let total: f32 = weights.iter().sum();
     let duration = context.slice.duration as f32 * line_weight(context.slice, params);
-    if total <= 0.0 {
-        return notes.iter().map(value).sum::<f32>() / notes.len() as f32 * duration;
+    let score = if total <= 0.0 {
+        notes.iter().map(value).sum::<f32>() / notes.len() as f32 * duration
+    } else {
+        notes.iter().zip(&weights).map(|(n, w)| value(n) * w).sum::<f32>() / total * duration
+    };
+    if R::ON {
+        let mut finding = Finding::new("slice_notes", score)
+            .at(context.index)
+            .condition_if(context.slice.is_single_line(), "single_line");
+        for (index, note) in notes.iter().enumerate() {
+            let member = chord.member_index_enharmonic(note.tpc);
+            let role = member.map_or("nonchord", |m| MEMBER_NAMES[m]);
+            finding = finding.note(context.index, index, role);
+            let figure = ornament_figure(context.slices, context.index, note);
+            finding = finding.condition_if(member.is_some() && figure.is_some(), "chord_tone_in_figure");
+        }
+        recorder.record(finding);
     }
-    notes.iter().zip(&weights).map(|(n, w)| value(n) * w).sum::<f32>() / total * duration
+    score
 }
 
 /// The share of a slice's evidence counted when only one pitch class sounds, as in a single line or a unison.
@@ -264,6 +293,12 @@ const RESTRUCK_DISCOUNT: Param = Param {
 /// Returns minus the mean cost of the slice's non-chord tones, times the slice's duration.
 /// The mean is taken over at least `MIN_NOTES` notes.
 fn ornamental_dissonance(context: &ChordSliceContext, params: &[f64]) -> f32 {
+    assess_dissonance(context, params, &mut Silent)
+}
+
+/// Scores a slice as `ornamental_dissonance` does, and records each nonchord tone with the conditions
+/// that set its cost and the note a step away that follows it, if any.
+pub fn assess_dissonance<R: Recorder>(context: &ChordSliceContext, params: &[f64], recorder: &mut R) -> f32 {
     let notes = &context.slice.notes;
     if notes.is_empty() {
         return 0.0;
@@ -271,16 +306,48 @@ fn ornamental_dissonance(context: &ChordSliceContext, params: &[f64]) -> f32 {
     let chord = context.chord;
     let pedal = PedalTest::read(DISSONANCE_PEDAL, params);
     let is_ornamental = |note: &&SliceNote| chord.member_index_enharmonic(note.tpc).is_none();
-    let cost: f32 = notes
-        .iter()
-        .filter(is_ornamental)
-        .map(|n| {
-            dissonance_cost(n, context.slice, resolves(context, n, params), params) * pedal.weight(context, n)
-        })
-        .sum();
     let heard: f32 = notes.iter().map(|n| pedal.weight(context, n)).sum();
     let count = f64::from(heard).max(MIN_NOTES.read(params));
+    let scale = context.slice.duration as f32 / count as f32;
+    let note_cost = |n: &SliceNote| {
+        dissonance_cost(n, context.slice, resolves(context, n, params), params) * pedal.weight(context, n)
+    };
+    let cost: f32 = notes.iter().filter(is_ornamental).map(note_cost).sum();
+    if R::ON {
+        for (index, note) in notes.iter().enumerate().filter(|(_, n)| is_ornamental(n)) {
+            recorder.record(nonchord_finding(context, (index, note), params, -note_cost(note) * scale));
+        }
+    }
     -cost / count as f32 * context.slice.duration as f32
+}
+
+/// Describes a nonchord tone as `assess_dissonance` judged it.
+fn nonchord_finding(
+    context: &ChordSliceContext,
+    (index, note): (usize, &SliceNote),
+    params: &[f64],
+    amount: f32,
+) -> Finding {
+    let level = BASS_LEVEL.read(params) as u8;
+    let step_to = context.next_slice.and_then(|next| {
+        let is_step = |other: &SliceNote| other.attacked && (1..=2).contains(&(other.midi - note.midi).abs());
+        next.notes.iter().position(is_step)
+    });
+    let mut finding = Finding::new("nonchord_tone", amount)
+        .at(context.index)
+        .note(context.index, index, "nonchord")
+        .condition_if(note.attacked, "attacked")
+        .condition_if(step_to.is_some(), "followed_by_step")
+        .condition_if(
+            is_arrival_figure(context.slices, context.index, note, context.chord, level),
+            "arrival_figure",
+        )
+        .condition_if(is_accented(note, context.slice), "accented")
+        .condition_if(is_strong_bass(note, context.slice, params), "strong_bass");
+    if let Some(step) = step_to {
+        finding = finding.note(context.index + 1, step, "step_to");
+    }
+    finding
 }
 
 /// Cost factor for a nonchord tone followed by a note a step away, as in passing and neighbor figures.

@@ -2,6 +2,7 @@
 
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018};
 use crate::engine::chord_hooks::{ChordCloseContext, ChordHook};
+use crate::engine::finding::{Finding, Recorder, Silent};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 use crate::pitch::Tpc;
 use crate::score::slicing::{Slice, SliceNote};
@@ -82,6 +83,12 @@ const LEAPING_SEVENTH_FACTOR: Param = Param {
 };
 
 fn seventh_evidence(context: &ChordCloseContext, params: &[f64]) -> f32 {
+    assess_seventh(context, params, &mut Silent)
+}
+
+/// Scores a segment as `seventh_evidence` does, and records how long the seventh sounded,
+/// whether it was struck with the root and whether it was approached or left by leap.
+pub fn assess_seventh<R: Recorder>(context: &ChordCloseContext, params: &[f64], recorder: &mut R) -> f32 {
     let chord = context.segment.chord;
     if !chord.quality.is_seventh() {
         return 0.0;
@@ -89,7 +96,22 @@ fn seventh_evidence(context: &ChordCloseContext, params: &[f64]) -> f32 {
     let Some(seventh) = chord.members().nth(3) else {
         return 0.0;
     };
-    if context.slices.iter().any(|s| attacks(s, seventh) && attacks(s, chord.root)) {
+    let first = context.segment.start as usize;
+    let sevenths = |finding: Finding| {
+        let notes = context.slices.iter().enumerate().flat_map(|(i, s)| {
+            s.notes
+                .iter()
+                .enumerate()
+                .filter(|(_, n)| n.tpc == seventh && n.attacked)
+                .map(move |(j, _)| (i, j))
+        });
+        notes.fold(finding, |f, (i, j)| f.note(first + i, j, "seventh"))
+    };
+    if let Some(i) = context.slices.iter().position(|s| attacks(s, seventh) && attacks(s, chord.root)) {
+        if R::ON {
+            recorder
+                .record(sevenths(Finding::new("seventh", 0.0).at(first + i).condition("struck_with_root")));
+        }
         return 0.0;
     }
     let leaps = is_left_by_leap(context, seventh) || is_approached_by_leap(context, seventh);
@@ -97,7 +119,19 @@ fn seventh_evidence(context: &ChordCloseContext, params: &[f64]) -> f32 {
     let sounds_seventh = |slice: &&Slice| slice.notes.iter().any(|n| n.tpc == seventh);
     let heard: f64 = context.slices.iter().filter(sounds_seventh).map(|s| s.duration).sum();
     let share = heard / context.segment.duration.max(1e-9);
-    factor * ((share / SEVENTH_SHARE_TARGET.read(params)).min(1.0) - 1.0) as f32
+    let target = SEVENTH_SHARE_TARGET.read(params);
+    let score = factor * ((share / target).min(1.0) - 1.0) as f32;
+    if R::ON {
+        let finding = Finding::new("seventh", score)
+            .value("heard", heard)
+            .value("duration", context.segment.duration)
+            .value("share_target", target)
+            .condition("never_struck_with_root")
+            .condition_if(leaps, "leap")
+            .condition_if(share >= target, "long_enough");
+        recorder.record(sevenths(finding));
+    }
+    score
 }
 
 /// Reports whether a note of the given spelling is attacked and then left by leap:
