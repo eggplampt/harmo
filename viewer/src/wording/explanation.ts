@@ -3,6 +3,7 @@ import { chordSection } from "./explanationChord";
 import { type Hindsight, hindsightSections } from "./explanationHindsight";
 import { figureWords, pitchName, readingName } from "./explanationNotes";
 import { goalSentences } from "./explanationGoal";
+import { otherFindingsSection, withOtherRules } from "./explanationOtherRules";
 import { keySection } from "./explanationKey";
 import { memorySection } from "./explanationMemory";
 import { bassSection, changeSection, whichChordSection } from "./explanationOtherChord";
@@ -25,13 +26,14 @@ import type {
 export function explanation(input: ExplanationInput, hindsight?: Hindsight): ExplanationSection[] {
   const questions = offerQuestions(input.offers, input.inspected);
   const asked = questions.flatMap((question) => {
-    const section = questionSection(input, question);
+    const section = withOtherRules(input, questions, question, questionSection(input, question));
     return section && section.sentences.length > 0 ? [section] : [];
   });
   const summary = summarySection(input, questions, asked);
   const later = hindsight ? hindsightSections(input, questions, hindsight) : [];
   const chord = chordSection(input, askedPitch(input, questions, asked));
-  const sections = [chord, memorySection(input), ...asked, summary, ...later].filter(
+  const other = otherFindingsSection(input);
+  const sections = [chord, memorySection(input), ...asked, summary, other, ...later].filter(
     (section): section is ExplanationSection => section !== null,
   );
   return condensed(sections, [...asked, ...later, ...(chord ? [chord] : [])]);
