@@ -190,7 +190,7 @@ impl Default for EvalConfig {
             measure_calibration: false,
             measure_cadences: false,
             figure_offers: FigureOffers::Leader,
-            offer_filter: OfferFilter::Off,
+            offer_filter: OfferFilter::UnheardSeventhOnFirstInPlace,
         }
     }
 }
@@ -581,17 +581,24 @@ pub fn offered_holders(
     config: &EvalConfig,
 ) -> Vec<(KeyHypothesisId, Label)> {
     let mut offered: Vec<(KeyHypothesisId, Label)> = Vec::new();
+    // Readings left out that still take up a place in the list, under a filter that holds places.
+    let mut held_places: Vec<Label> = Vec::new();
     for hypothesis in pool.within(analysis, config.offer_margin) {
-        if offered.len() == config.offer_count {
+        if offered.len() + held_places.len() == config.offer_count {
             break;
         }
         let Some(label) = reading_at(analysis, hypothesis, at) else {
             continue;
         };
         let candidate = Candidate { hypothesis, label: &label, at };
-        let is_new = !offered.iter().any(|(_, seen)| *seen == label);
-        if is_new && !is_left_out(analysis, config.offer_filter, &candidate, &offered) {
+        let is_new = !offered.iter().any(|(_, seen)| *seen == label) && !held_places.contains(&label);
+        if !is_new {
+            continue;
+        }
+        if !is_left_out(analysis, config.offer_filter, &candidate, &offered) {
             offered.push((hypothesis, label));
+        } else if config.offer_filter.holds_place() {
+            held_places.push(label);
         }
     }
     offered

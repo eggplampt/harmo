@@ -1,5 +1,7 @@
-//! Forms of a rule, tried in round 31, that leaves out of the readings offered
-//! an alternative that does not fit the music heard by the time it is offered. None is the default: under the checks of round 31's end, every form worsens the key-alone figures of the alternatives.
+//! Forms of a rule, tried in rounds 31 and 32, that leaves out of the readings offered
+//! an alternative that does not fit the music heard by the time it is offered. The default, from round 32, is
+//! `UnheardSeventhOnFirstInPlace`; under the checks of round 31's end, every form of round 31 worsens the key-alone
+//! figures of the alternatives (see docs/design/offered-alternatives.md).
 //! Only what is offered changes: the search, the final reading and the reading at the time stay the same.
 
 use crate::engine::history::segment_at;
@@ -33,6 +35,14 @@ pub enum OfferFilter {
     /// reading's segment differs from that of the segment before it on the same reading.
     /// The change of harmony is heard where the bass arrives (Burstein and Straus 2016, p. 285).
     HeldAcrossArrival,
+    /// As `UnheardSeventh`, but a reading left out keeps its place in the list, so that the reading after it
+    /// does not take its place: the list offers fewer readings rather than others.
+    UnheardSeventhInPlace,
+    /// As `UnheardRootOrSeventh`, a reading left out keeping its place in the list.
+    UnheardRootOrSeventhInPlace,
+    /// As `UnheardSeventhInPlace`, only where the first reading names the same triad in the same key,
+    /// so that the alternative adds nothing to it but a seventh not yet heard.
+    UnheardSeventhOnFirstInPlace,
 }
 
 impl OfferFilter {
@@ -45,8 +55,21 @@ impl OfferFilter {
             "4" => Ok(OfferFilter::MembersOrKeyAndChord),
             "5" => Ok(OfferFilter::UnheardRootOrSeventh),
             "6" => Ok(OfferFilter::HeldAcrossArrival),
-            other => Err(format!("unknown --offer-filter {other}: use 0 to 6")),
+            "7" => Ok(OfferFilter::UnheardSeventhInPlace),
+            "8" => Ok(OfferFilter::UnheardRootOrSeventhInPlace),
+            "9" => Ok(OfferFilter::UnheardSeventhOnFirstInPlace),
+            other => Err(format!("unknown --offer-filter {other}: use 0 to 9")),
         }
+    }
+
+    /// Reports whether a reading that the filter leaves out still takes up a place in the list.
+    pub fn holds_place(self) -> bool {
+        matches!(
+            self,
+            OfferFilter::UnheardSeventhInPlace
+                | OfferFilter::UnheardRootOrSeventhInPlace
+                | OfferFilter::UnheardSeventhOnFirstInPlace
+        )
     }
 }
 
@@ -71,7 +94,7 @@ pub fn is_left_out(
     candidate: &Candidate,
     offered: &[(KeyHypothesisId, Label)],
 ) -> bool {
-    let Some(&(first, _)) = offered.first() else {
+    let Some(&(first, first_label)) = offered.first() else {
         return false;
     };
     let unheard = |hypothesis: KeyHypothesisId| {
@@ -84,11 +107,18 @@ pub fn is_left_out(
         || offered.iter().all(|(_, label)| differs_in_key_and_chord(candidate.label, label));
     match filter {
         OfferFilter::Off => false,
-        OfferFilter::UnheardSeventh => unheard(candidate.hypothesis) & 0b1000 != 0,
+        OfferFilter::UnheardSeventh | OfferFilter::UnheardSeventhInPlace => {
+            unheard(candidate.hypothesis) & 0b1000 != 0
+        }
         OfferFilter::UnheardMembers => lacks(ESSENTIAL_MEMBERS),
         OfferFilter::KeyAndChord => differs_in_both(),
         OfferFilter::MembersOrKeyAndChord => lacks(ESSENTIAL_MEMBERS) || differs_in_both(),
-        OfferFilter::UnheardRootOrSeventh => lacks(ROOT_AND_SEVENTH),
+        OfferFilter::UnheardRootOrSeventh | OfferFilter::UnheardRootOrSeventhInPlace => {
+            lacks(ROOT_AND_SEVENTH)
+        }
+        OfferFilter::UnheardSeventhOnFirstInPlace => {
+            unheard(candidate.hypothesis) & 0b1000 != 0 && adds_seventh_to(&first_label, candidate.label)
+        }
         OfferFilter::HeldAcrossArrival => {
             lacks(ROOT_AND_SEVENTH) || is_held_across_arrival(analysis, candidate, first)
         }
@@ -118,6 +148,19 @@ pub fn is_held_across_arrival(analysis: &Analysis, candidate: &Candidate, first:
 fn unheard_members(segment: &ChordSegment) -> u8 {
     let members = segment.chord.members().count() as u32;
     !segment.members_heard & ((1u16 << members) - 1) as u8
+}
+
+/// Reports whether `alternative` is `first`'s triad, in the same key and on the same root, with a seventh added.
+fn adds_seventh_to(first: &Label, alternative: &Label) -> bool {
+    let pitch_classes =
+        |label: &Label| label.chord().members().fold(0u16, |set, tpc| set | 1 << pitch_class(tpc));
+    let (triad, seventh) = (pitch_classes(first), pitch_classes(alternative));
+    let same_place = first.key == alternative.key && first.tonicized == alternative.tonicized;
+    same_place
+        && first.root == alternative.root
+        && !first.quality.is_seventh()
+        && alternative.quality.is_seventh()
+        && triad & seventh == triad
 }
 
 fn differs_in_key_and_chord(a: &Label, b: &Label) -> bool {
@@ -153,6 +196,21 @@ mod tests {
     #[test]
     fn the_same_chord_in_another_key_differs_in_key_alone() {
         assert!(!differs_in_key_and_chord(&label(0, 1, Quality::Major), &label(1, 1, Quality::Major)));
+    }
+
+    #[test]
+    fn a_dominant_seventh_adds_a_seventh_to_the_major_triad_on_its_root() {
+        assert!(adds_seventh_to(&label(0, 1, Quality::Major), &label(0, 1, Quality::DominantSeventh)));
+    }
+
+    #[test]
+    fn a_seventh_chord_in_another_key_adds_nothing_to_the_first_reading() {
+        assert!(!adds_seventh_to(&label(0, 1, Quality::Major), &label(1, 1, Quality::DominantSeventh)));
+    }
+
+    #[test]
+    fn a_seventh_chord_on_another_triad_adds_nothing_to_the_first_reading() {
+        assert!(!adds_seventh_to(&label(0, 1, Quality::Minor), &label(0, 1, Quality::DominantSeventh)));
     }
 
     #[test]

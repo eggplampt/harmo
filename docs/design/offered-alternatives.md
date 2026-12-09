@@ -165,3 +165,30 @@ On `agreement-tune` the key-alone alternatives' unexplained share moves +0.2 [�
 
 - **The chord-fit rule ignores members that do not sound** while a segment is open. The attempt above to count them in the search was rejected; the offer filter stays the fix.
 - **Alternatives held across a cadence's arrival,** and alternatives for a rest, where every chord scores alike.
+
+## Round 32: a seventh not yet heard, its place kept
+
+**Where the alternatives go wrong.** On `tune`, two bars on, the alternatives offered after the first reading were sorted by how they differ from it. The largest group of unexplained ones differs in chord quality alone: 78,905 of 121,287 such alternatives are unexplained. Of those 78,905, 68,249 add a seventh to the first reading's triad, in the same key and on the same root, where the seventh is not sounding at that moment. Those 82,373 alternatives (adding a seventh that is not sounding) are right on only 1,775 and written differently on 8,315.
+
+**The forms,** each behind `--offer-filter`, against round 32 with `chord.struck_triad` (`runs/r32-struck-triad.json`). Changes are in points, or in alternatives per moment, with 95% intervals:
+
+| form | best offered unexplained, `tune` | alternatives unexplained, `tune` | key-alone alternatives unexplained per moment, `agreement-tune` |
+|---|---|---|---|
+| 1: a seventh chord whose segment has not heard its seventh | −0.006 [−0.015, +0.003] | −6.1 [−6.8, −5.4] | **+0.0016 [+0.0006, +0.0028]** |
+| 5: as round 31 | 0.000 [−0.013, +0.014] | −6.5 [−7.2, −5.9] | (not read) |
+| 7: form 1, a reading left out keeping its place | **+0.006 [+0.001, +0.012]** | −6.8 [−7.5, −6.1] | −0.0002 [−0.0005, 0.0000] |
+| 8: form 5, keeping its place | **+0.019 [+0.009, +0.031]** | −7.3 [−8.0, −6.7] | |
+| **9: form 7, only where the first reading is the same triad in the same key** | +0.000 [−0.000, +0.002] | −3.1 [−3.6, −2.8] | 0.0000 [0.0000, 0.0000] |
+
+Form 1 lets the next reading take the place left empty, and that reading is sometimes in a wrong key, as round 31 found for form 5. Keeping the place (forms 7 and 8) stops that, but then a seventh chord left out on its own, with the first reading on another chord, can be the only alternative that matched the expert, and the best offered gets worse. Form 9 leaves out only the seventh chord that adds nothing to the first reading but a seventh not yet heard: the first reading already offers that chord's triad. A seventh chord is named where the seventh sounds, for all or part of the chord's duration (Kostka, Payne and Almén 2023, p. 219).
+
+**Form 9 under the checks** (`bench --compare`):
+1. Best offered: `tune` right −0.0015 [−0.0048, 0.0000], unexplained +0.0004 [−0.0004, +0.0019]; `agreement-tune` unchanged.
+2. Alternatives: unexplained −3.1 [−3.6, −2.8] on `tune` and −3.0 [−3.8, −2.3] on `agreement-tune`, right +0.9 [+0.8, +1.0] and +1.0 [+0.8, +1.3], with 0.026 and 0.015 fewer readings offered per moment.
+3. Both views offered: unchanged.
+4. Unexplained alternatives per moment: chord alone −0.024 [−0.028, −0.021] on `tune` and −0.014 [−0.019, −0.010] on `agreement-tune`; key alone −0.0009 [−0.0014, −0.0005] on `tune` and 0.0000 on `agreement-tune`.
+- Order: −0.39 [−0.56, −0.26] on `tune`, −0.20 [−0.33, −0.11] on `agreement-tune`.
+- Collections: none worse. Key changes per bar: unchanged, as the search is untouched.
+- Cause: only alternatives that add an unheard seventh to the first reading are removed, by construction.
+
+**Verdict.** Kept, and made the default. The best offered right on `tune` has an interval that ends at zero: in a few places the seventh chord left out was the expert's.
