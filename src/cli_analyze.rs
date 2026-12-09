@@ -6,6 +6,7 @@ use crate::cli_analyze_key_changes::key_change_lines;
 use crate::cli_analyze_key_status::key_status_line;
 use crate::cli_analyze_phrases::phrase_lines;
 use crate::cli_args::Args;
+use crate::cli_config::eval_config;
 use crate::cli_overrides::load_overrides;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, Config, analyze};
@@ -86,24 +87,11 @@ pub fn search_score_with(
     Ok(ScoreSearch { slices, analysis, rules, config })
 }
 
-/// Returns the default settings with the offer settings given on the command line,
-/// recording pruning for the rank histories.
+/// Returns the settings given on the command line, as `bench` reads them, recording pruning for the rank
+/// histories.
 fn offer_config(args: &Args) -> Result<EvalConfig, String> {
-    let defaults = EvalConfig::default();
-    let number = |name: &str, default: f64| args.number(name).map(|n| n.unwrap_or(default));
-    let margin = number("offer-margin", defaults.offer_margin as f64)?;
-    Ok(EvalConfig {
-        engine: Config { record_pruning: true, ..Config::default() },
-        offer_count: number("offer-count", defaults.offer_count as f64)? as usize,
-        offer_margin: margin as f32,
-        offer_lag: number("offer-lag", defaults.offer_lag)?,
-        settled_lag: number("settled-lag", defaults.settled_lag)?,
-        key_offer_margin: number("key-offer-margin", defaults.key_offer_margin as f64)? as f32,
-        chord_offer_margin: number("chord-offer-margin", defaults.chord_offer_margin as f64)? as f32,
-        numeral_offer_margin: number("numeral-offer-margin", defaults.numeral_offer_margin as f64)? as f32,
-        interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
-        ..defaults
-    })
+    let config = eval_config(args)?;
+    Ok(EvalConfig { engine: Config { record_pruning: true, ..config.engine }, ..config })
 }
 
 /// Formats a span with a `?` when it is interpretive, then up to three other readings offered for it.

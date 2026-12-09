@@ -1,7 +1,7 @@
 //! Command-line entry point: `harmo analyze | view | explain | bench | compare-runs | differences | results | sweep | inspect | labelfit | rules`
 //! and the probes.
 
-use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
+use harmo::bench::equivalence::{Credit, EQUIVALENCES};
 use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
 use harmo::bench::report_headline::{DETAIL, Headline, print_headline, print_order_share};
@@ -14,15 +14,14 @@ use harmo::bench::{
 };
 use harmo::bench::{report_committed_key, report_key_status, report_offer_delay};
 use harmo::cli_args::Args;
+use harmo::cli_config::{eval_config, is_detail};
 use harmo::cli_overrides::load_overrides;
 use harmo::differences::alternatives_run;
 use harmo::differences::offered_summary::OfferedSetDifferences;
 use harmo::differences::report_text::print_report;
 use harmo::differences::report_text_offered::print_offered_report;
 use harmo::differences::summary as differences_summary;
-use harmo::engine::chord_hooks::RivalKind;
 use harmo::engine::ruleset::RuleSet;
-use harmo::engine::search::Config;
 use harmo::results::markdown::render;
 use harmo::results::record::ResultsRecord;
 use harmo::rules::default_rules;
@@ -32,7 +31,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
   harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT] [--expert] [--bars N]
-  harmo explain <score.mxl|musicxml> MEASURE.BEAT [--reading TEXT] [--sources] [--code]
+  harmo explain <score.mxl|musicxml> MEASURE.BEAT [--reading TEXT] [--sources] [--code] [--path]
   harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail]
   harmo compare-runs BEFORE.json [AFTER.json] [--piece TEXT] [--limit N] [--json]
     (AFTER is runs/latest.json by default)
@@ -524,90 +523,6 @@ fn expand_sets(names: &[String], default: &[&str]) -> Vec<String> {
         _ => vec![name.clone()],
     };
     names.iter().flat_map(expand).collect()
-}
-
-fn eval_config(args: &Args) -> Result<EvalConfig, String> {
-    if args.has("detail") && args.positional(0).is_some_and(|value| value.parse::<f64>().is_ok()) {
-        return Err("--detail takes no value".into());
-    }
-    let defaults = EvalConfig::default();
-    let number = |name: &str, default: f64| args.number(name).map(|n| n.unwrap_or(default));
-    let offer_margin = number("offer-margin", defaults.offer_margin as f64)?;
-    Ok(EvalConfig {
-        engine: Config {
-            beam_width: number("beam", defaults.engine.beam_width as f64)? as usize,
-            beam_margin: number("beam-margin", defaults.engine.beam_margin as f64)? as f32,
-            each_key: number("each-key", defaults.engine.each_key as u8 as f64)? != 0.0,
-            hearings_per_key: number("hearings-per-key", defaults.engine.hearings_per_key as f64)? as usize,
-            chord_hypothesis_width: number("chord-hypotheses", defaults.engine.chord_hypothesis_width as f64)?
-                as usize,
-            candidate_limit: number("candidates", defaults.engine.candidate_limit as f64)? as usize,
-            record_pruning: false,
-            chord_parents: number("chord-parents", defaults.engine.chord_parents as f64)? as usize,
-            chord_parent_kind: match number(
-                "chord-parent-detail",
-                is_detail(defaults.engine.chord_parent_kind),
-            )? {
-                0.0 => RivalKind::Reading,
-                _ => RivalKind::Detail,
-            },
-            history_parents: number("history-parents", defaults.engine.history_parents as f64)? as usize,
-            history_window: number("history-window", defaults.engine.history_window)?,
-            history_function: number("history-function", defaults.engine.history_function as u8 as f64)?
-                != 0.0,
-            history_parent_kind: match number(
-                "history-parent-detail",
-                is_detail(defaults.engine.history_parent_kind),
-            )? {
-                0.0 => RivalKind::Reading,
-                _ => RivalKind::Detail,
-            },
-            history_parent_margin: number("history-parent-margin", 0.0)? as f32,
-            hearing_parent_margin: number(
-                "hearing-parent-margin",
-                defaults.engine.hearing_parent_margin as f64,
-            )? as f32,
-            near_copies: number("near-copies", 0.0)? != 0.0,
-            plausible_key_margin: number("plausible-key-margin", 0.0)? as f32,
-            plausible_chord_margin: number("plausible-chord-margin", 0.0)? as f32,
-            deferred_charge: harmo::engine::deferred_charge::DeferredCharge {
-                horizon: number("defer-change", 0.0)?,
-                departures: args.has("defer-departures"),
-            },
-            ..defaults.engine
-        },
-        offer_count: number("offer-count", defaults.offer_count as f64)? as usize,
-        offer_margin: offer_margin as f32,
-        offer_lag: number("offer-lag", defaults.offer_lag)?,
-        settled_lag: number("settled-lag", defaults.settled_lag)?,
-        timing_tolerance: number("timing-tolerance", defaults.timing_tolerance)?,
-        detail_limit: number("detail-limit", defaults.detail_limit)?,
-        pivot_limit: number("pivot-limit", defaults.pivot_limit)?,
-        equivalences: equivalences(args)?,
-        measure_offer_delays: args.has("offer-delays"),
-        key_offer_margin: number("key-offer-margin", defaults.key_offer_margin as f64)? as f32,
-        chord_offer_margin: number("chord-offer-margin", defaults.chord_offer_margin as f64)? as f32,
-        numeral_offer_margin: number("numeral-offer-margin", defaults.numeral_offer_margin as f64)? as f32,
-        interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
-        measure_calibration: args.has("calibration"),
-        measure_cadences: args.has("cadences"),
-        ..defaults
-    })
-}
-
-/// Returns every equivalence except those named by `--without-equivalence`.
-fn equivalences(args: &Args) -> Result<Equivalences, String> {
-    let without = |set: Equivalences, name: &String| {
-        let credit =
-            Credit::named(name).ok_or(format!("--without-equivalence: no equivalence named {name}"))?;
-        Ok(set.without(credit))
-    };
-    args.values("without-equivalence").iter().try_fold(Equivalences::ALL, without)
-}
-
-/// Returns 1 for the `Detail` kind and 0 for the `Reading` kind, as the command line and runs give it.
-fn is_detail(kind: RivalKind) -> f64 {
-    (kind == RivalKind::Detail) as u8 as f64
 }
 
 fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {

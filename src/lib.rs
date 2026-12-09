@@ -9,6 +9,7 @@ pub mod cli_analyze_key_status;
 pub mod cli_analyze_phrases;
 pub mod cli_args;
 pub mod cli_compare_runs;
+pub mod cli_config;
 pub mod cli_explain;
 pub mod cli_explain_moment;
 pub mod cli_explain_path;

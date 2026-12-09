@@ -1,78 +1,35 @@
 import { expect, test } from "vitest";
-import type {
-  AnalysisDocument,
-  Cadence,
-  JointOffer,
-  KeyChange,
-  Rule,
-  Segment,
-  Source,
-} from "../analysisDocument";
-import { principleOf } from "../catalog";
+import type { JointOffer } from "../analysisDocument";
 import { conditionWords } from "./explanationFigures";
 import type { Hindsight } from "./explanationHindsight";
 import { figureWords } from "./explanationNotes";
 import moments from "../testing/explanationMoments.json";
+import {
+  type Moment,
+  hindsightFor,
+  inputFor as momentInput,
+  momentsOf,
+} from "../testing/explanationMoments";
 import { sentenceFaults } from "../testing/sentenceFaults";
 import { explanation } from "./explanation";
 import type { ExplanationInput, Sentence } from "./explanationTypes";
 
 /**
- * The readings offered at seven moments, as `harmo analyze --json` wrote them, each with the span ranked first
- * at the end and what later music did: K. 545/i, m. 15, beat 2 (key and seventh), and m. 14 (where the chord
- * changes); Bach's chorale 3 at m. 3, beat 2 (seventh); chorale 7 at m. 37, beat 1 (tonic six-four or dominant)
- * and m. 7, beat 2 (a suspension); chorale 10 at m. 9 (a pivot chord); chorale 12 at m. 6 (an applied chord or
- * a change of key).
+ * The readings offered at seven moments, as `harmo analyze --json` wrote them (`npm run moments` writes them
+ * again): K. 545/i, m. 15, beat 2 (key and seventh), and m. 14 (where the chord changes); Bach's chorale 3 at
+ * m. 3, beat 2 (seventh); chorale 7 at m. 37, beat 1 (tonic six-four or dominant) and m. 7, beat 2 (a
+ * suspension); chorale 10 at m. 9 (a pivot chord); chorale 12 at m. 6 (an applied chord or a change of key).
  */
-interface Moment {
-  inspected: number;
-  offers: JointOffer[];
-  measureStarts: Record<string, number>;
-  sliceMeasures: Record<string, string>;
-  sliceStarts: Record<string, number>;
-  segment: Segment;
-  cadences: Cadence[];
-  keyChanges: KeyChange[];
-}
-const DATA = moments as unknown as Record<string, unknown>;
-const CATALOG = DATA._catalog as { rules: Rule[]; sources: Source[] };
-const MOMENTS = Object.fromEntries(
-  Object.entries(DATA).filter(([name]) => name !== "_catalog"),
-) as Record<string, Moment>;
+const { catalog: CATALOG, moments: MOMENTS } = momentsOf(
+  moments as unknown as Record<string, unknown>,
+);
 
 function inputFor(
   moment: Moment,
   offers = moment.offers,
   inspected = moment.inspected,
 ): ExplanationInput {
-  const starts = Object.entries(moment.measureStarts).sort((a, b) => a[1] - b[1]);
-  return {
-    offers,
-    inspected,
-    beatOf: (time) => {
-      const [measure, start] = starts.findLast(([, start]) => start <= time + 1e-6) ?? ["0", 0];
-      return { measure, beat: 1 + time - start };
-    },
-    measureOf: (slice) => moment.sliceMeasures[String(slice)],
-    timeOf: (slice) => moment.sliceStarts[String(slice)],
-    principle: (rule, about) =>
-      principleOf(
-        CATALOG.rules.find((r) => r.id === rule),
-        CATALOG.sources,
-        about,
-      ),
-  };
-}
-
-function hindsightFor(moment: Moment): Hindsight {
-  return {
-    document: {
-      cadences: { top: moment.cadences },
-      key_changes: { top: moment.keyChanges },
-    } as unknown as AnalysisDocument,
-    segment: moment.segment,
-    place: (time, measure) => `m. ${measure} at ${time}`,
-  };
+  return momentInput(moment, CATALOG, offers, inspected);
 }
 
 /**
