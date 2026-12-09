@@ -29,7 +29,7 @@ fn credit(
     };
     let equivalents = ExpertEquivalents::new(&labels, &sounds);
     let equivalences = Equivalences::ALL.without(Credit::Applied);
-    let judging = Judging { reach: 0, detail_frames: 0, pivot_frames, equivalences };
+    let judging = Judging { reach: 0, detail_frames: 0, pivot_frames, equivalences, inversion_heard: false };
     let view = ExpertView { labels: &labels, equivalents: &equivalents, sounds: &sounds, judging };
     let reading_labels = frames_of(reading);
     view.credit_in(&JudgedReading::new(&reading_labels), frame)

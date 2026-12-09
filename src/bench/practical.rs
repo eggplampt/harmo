@@ -50,7 +50,9 @@ pub enum Kind {
     Equivalent,
     /// An equivalent of another expert's label under full eq, and of the main expert's in no way.
     EquivalentSecond,
-    /// The expert's chord in the expert's key with another numeral, such as II against V/V.
+    /// The expert's chord in the expert's key with another numeral, such as V/iv against I.
+    /// A different numeral names a different function, and judges called most such labels defensible
+    /// or wrong rather than written differently.
     SameChord,
     /// The expert's chord in a key that the expert holds nearby: a change of key placed elsewhere.
     KeyPlacement,
@@ -106,7 +108,7 @@ impl Kind {
     pub fn category(self) -> Category {
         match self {
             Kind::Exact | Kind::SecondExpert => Category::Right,
-            Kind::Equivalent | Kind::EquivalentSecond | Kind::SameChord => Category::Rewritten,
+            Kind::Equivalent | Kind::EquivalentSecond => Category::Rewritten,
             Kind::UnexplainedKey | Kind::UnexplainedChord | Kind::UnexplainedKeyAndChord | Kind::Unread => {
                 Category::Unexplained
             }
@@ -286,8 +288,8 @@ mod tests {
     }
 
     #[test]
-    fn the_same_key_and_chord_under_another_numeral_is_written_differently() {
-        assert_eq!(combine(KeyVerdict::Same, ChordVerdict::Same, false).category(), Category::Rewritten);
+    fn the_same_key_and_chord_under_another_numeral_is_defensible() {
+        assert_eq!(combine(KeyVerdict::Same, ChordVerdict::Same, false).category(), Category::Defensible);
     }
 
     #[test]

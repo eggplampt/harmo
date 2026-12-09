@@ -2,6 +2,25 @@
 
 Each entry records a change to the acceptance checks of [measures.md](measures.md#keeping-a-change) or to the labels that a measure scores against: when, in which round, the wording or labels before and after, the reason, and the evidence. Figures before and after a label change are given apart from any engine change.
 
+## Another inversion and another numeral judged more strictly (2026-12-09, approved by the user)
+
+- **Before:** in the practical verdicts, another inversion of the expert's chord counted as written differently wherever the inversion equivalence credited it, and so did the expert's chord in the expert's key under another numeral, such as V/iv against I.
+- **After:** another inversion counts as written differently only where the bass that the label names is the lowest note sounding at the moment; elsewhere the other rules decide, so the label may still be defensible or unexplained. The expert's chord in the expert's key under another numeral is defensible. Both rules apply to every reading judged, the reading ranked first included. Full or written differently (`full eq`) and the agreement figures are unchanged.
+- **Reason:** a judged sample of the alternatives offered two bars on ([offered-alternatives.md](design/offered-alternatives.md#the-alternatives-two-bars-on-judged)) found these two the most lenient rules of the group written differently, each judged wrong at 2.5 of 6 places. Another inversion was judged wrong where the bass it names does not sound, as root-position I where the bass holds the third; a chord's inversion is "determined only by what member of the chord is in the bass" (Kostka, Payne and Almén 2023, p. 43). The same chord under another numeral was judged practice at half a place of 6: another numeral names another function.
+- **Evidence:** `bench --set tune --set agreement-tune` before and after, on the same engine. On `tune`, in percent of the music:
+
+| figure | written differently | defensible | unexplained |
+|---|---|---|---|
+| best offered | 13.2 → 12.0 | 12.7 → 13.5 | 7.6 → 8.0 |
+| alternatives, share of all alternatives | 18.3 → 16.2 | 26.6 → 27.6 | 38.7 → 39.7 |
+| alternatives per moment | 0.072 → 0.064 | 0.105 → 0.109 | 0.153 → 0.157 |
+| the reading ranked first, two bars on | 14.2 → 12.8 | 14.6 → 15.5 | 11.0 → 11.5 |
+| the reading after the whole piece | 13.8 → 12.6 | 14.7 → 15.5 | 10.2 → 10.6 |
+| the reading at the time | 15.1 → 13.6 | 14.5 → 15.4 | 13.6 → 14.2 |
+| the second expert, judged against the first | 7.8 → 6.7 | 4.4 → 5.5 | 3.1 → 3.2 |
+
+  Right does not move, nor does any figure of the key alone. The order check moves +0.1 [+0.1, +0.2] on `tune` and +0.1 [0.0, +0.2] on `agreement-tune`, since some readings listed first are now unexplained where a reading listed after them is still right, written differently or defensible. On `agreement-tune` the best offered moves −1.0, +0.5 and +0.5 points.
+
 ## Key-alone and chord-alone alternatives counted per moment (2026-12-09, round 31)
 
 - **Before:** figure 4 of [Keeping a change](measures.md#keeping-a-change) judged the alternatives of the key alone and of the chord alone by their shares: right, written differently, defensible and unexplained, as shares of all alternatives.

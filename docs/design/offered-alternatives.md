@@ -333,3 +333,55 @@ uv run tools/practical/estimate_alternatives.py tools/practical/settled/scored-m
 ```
 
 `practical-sample` used to read `--alternatives` and `--trials` as taking a value, so an option after them was lost: round 31's draws gave `--alternatives` last, and an `--offer-lag` after it would have left the lag at two quarter notes.
+
+### The two rules changed (2026-12-09)
+
+The user approved the first two changes above, for every reading judged and not only the alternatives. Another inversion of the expert's chord now counts as written differently only where the bass that the label names is the lowest note sounding at the moment; elsewhere the other rules decide. The expert's chord in the expert's key under another numeral is now defensible. [check-changes.md](../check-changes.md) gives the figures before and after.
+
+Against the places judged above, the inversion rule moves 7 of the 8 alternatives that the inversion equivalence credited, including all four places that a judge called wrong (2.5 places of wrong verdicts) and two that both judges called practice (J067, F: V with E lowest; J068, c: i with E-flat lowest). It keeps J087, D: I over a sounding D. The third change, for chord fit and the relative key, was left until a second draw.
+
+### Chord fit and the relative key, drawn again
+
+**The draw.** Ten alternatives credited by each rule, offered two bars on, from the engine of this branch: `harmo practical-sample --set tune --alternatives --offer-lag 8 --seed 34 --count 10 --only RULE`, with RULE `chord: another chord that fits the notes as well` and then `key: the relative key, or the same key spelled another way`. None of the 20 places had been judged before. They were named K001 to K020 by `merge.py` and judged blind by two judges each (the default model, not Fable) without the engine's view (`packets.py --no-engine`), from the notes alone.
+
+| place | rule | expert | label judged | verdicts |
+|---|---|---|---|---|
+| K001 | chord fit | c: V7/V | G: iiø2 | W, W |
+| K005 | chord fit | F: I | F: vi6 | W, W |
+| K006 | chord fit | f: i | f: V7 | P, Q |
+| K007 | chord fit | Gb: iii | Gb: I | W, W |
+| K010 | chord fit | F: I | F: IV64 | W, W |
+| K015 | chord fit | C: I | C: IV6 | P, P |
+| K016 | chord fit | C: iv6 | C: I64 | P, P |
+| K017 | chord fit | E: viio6 | E: vi | W, Q |
+| K018 | chord fit | Bb: I | Bb: V/vi | P, P |
+| K019 | chord fit | g: i6 | g: V43 | P, P |
+| K002 | relative key | Gb: IV6 | eb: VI6 | D, D |
+| K003 | relative key | a: III | C: I | P, P |
+| K004 | relative key | A: I | f#: III | W, W |
+| K008 | relative key | a: i | C: vi | P, W |
+| K009 | relative key | a: VI65 | C: IV65 | W, P |
+| K011 | relative key | a: i64 | C: vi64 | W, P |
+| K012 | relative key | C: IV | a: VI | D, P |
+| K013 | relative key | C: IV | a: VI | D, P |
+| K014 | relative key | e: VI | G: IV | D, P |
+| K020 | relative key | Bb: V | g: VII | W, W |
+
+P is practice, D defensible, W wrong, Q expert questionable.
+
+| rule | places | practice | defensible | wrong | expert questionable | judged wrong | both draws |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| another chord that fits the notes as well | 10 | 4.5 | 0 | 4.5 | 1 | 45% [20, 73] | 8.5 of 18, 47% [27, 69] |
+| the relative key | 10 | 4 | 2.5 | 3.5 | 0 | 35% [14, 65] | 6 of 15, 40% [20, 64] |
+
+The two judges of a place gave the same verdict on 12 of 20 places and agreed on whether it was wrong on 16; on the relative key they gave the same verdict on only 4 of 10.
+
+**A narrower chord fit.** In a narrower form, another chord fits only if its root and third both sound at the moment. On `tune`, two bars on, chord fit credits 0.021 alternatives per labelled frame, and the narrower form would leave 0.006: it moves 71% of them to unexplained. Of the 18 chord-fit places judged in the two draws it moves 16, among them every place a judge called wrong (8.5 places of wrong verdicts), but also 3.5 of practice, 2 of defensible and 2 of expert questionable. It keeps only K006 and K016, where the chord's root and third sound. In both draws the wrong places are chords whose root or third is silent, and so are most of the places judged practice: in a thin texture the notes rarely decide, and the judges split.
+
+**What this suggests.** Chord fit was judged wrong at about half its places in both draws. That is too often for a defensible label, and the narrower form, which has a plain reason (a chord whose root and third are not heard is not shown by the notes), would leave about a quarter of its credits. The relative key was judged wrong less often in this draw, and the judges disagreed on most of its places, so the evidence for changing it is weaker. Neither rule has been changed.
+
+The draw and the verdicts are in `tools/practical/settled/confirmation/` (`fit.json` and `relative.json` as drawn, `sample.json` as judged, `verdicts/K1.json` and `K2.json`). To score them:
+
+```sh
+uv run tools/practical/score.py tools/practical/settled/confirmation/sample.json tools/practical/settled/confirmation/verdicts/K*.json
+```

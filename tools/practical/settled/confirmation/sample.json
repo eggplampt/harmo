@@ -1,0 +1,324 @@
+[
+ {
+  "name": "K001",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no3-1",
+  "time": 532.625,
+  "measure": "134",
+  "experts": [
+   "c: V7/V"
+  ],
+  "engine": "G: iiø2",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.086769932273855,
+  "draw": "fit",
+  "source": "A006"
+ },
+ {
+  "name": "K002",
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-09-ihr-bild",
+  "time": 77.125,
+  "measure": "20",
+  "experts": [
+   "Gb: IV6"
+  ],
+  "engine": "eb: VI6",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 0.8497433261062309,
+  "draw": "rel",
+  "source": "A005"
+ },
+ {
+  "name": "K003",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-10",
+  "time": 24.375,
+  "measure": "7",
+  "experts": [
+   "a: III"
+  ],
+  "engine": "C: I",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 0.8497433261062309,
+  "draw": "rel",
+  "source": "A003"
+ },
+ {
+  "name": "K004",
+  "piece": "quartets-beethoven-ludwig-van-op132-2",
+  "time": 684.5,
+  "measure": "226",
+  "experts": [
+   "A: I"
+  ],
+  "engine": "f#: III",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 0.8497433261062309,
+  "draw": "rel",
+  "source": "A008"
+ },
+ {
+  "name": "K005",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k398",
+  "time": 543.375,
+  "measure": "175",
+  "experts": [
+   "F: I",
+   "F: I"
+  ],
+  "engine": "F: vi6",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.086769932273855,
+  "draw": "fit",
+  "source": "A008"
+ },
+ {
+  "name": "K006",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op111-1",
+  "time": 440.75,
+  "measure": "111",
+  "experts": [
+   "f: i"
+  ],
+  "engine": "f: V7",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.086769932273855,
+  "draw": "fit",
+  "source": "A010"
+ },
+ {
+  "name": "K007",
+  "piece": "quartets-beethoven-ludwig-van-op130-1",
+  "time": 210.0,
+  "measure": "58",
+  "experts": [
+   "Gb: iii"
+  ],
+  "engine": "Gb: I",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.086769932273855,
+  "draw": "fit",
+  "source": "A007"
+ },
+ {
+  "name": "K008",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-01",
+  "time": 100.25,
+  "measure": "26",
+  "experts": [
+   "a: i"
+  ],
+  "engine": "C: vi",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 0.8497433261062309,
+  "draw": "rel",
+  "source": "A002"
+ },
+ {
+  "name": "K009",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-20",
+  "time": 432.0,
+  "measure": "109",
+  "experts": [
+   "a: VI65"
+  ],
+  "engine": "C: IV65",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 0.8497433261062309,
+  "draw": "rel",
+  "source": "A009"
+ },
+ {
+  "name": "K010",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k279-2",
+  "time": 219.875,
+  "measure": "74",
+  "experts": [
+   "F: I",
+   "F: I"
+  ],
+  "engine": "F: IV64",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.086769932273855,
+  "draw": "fit",
+  "source": "A002"
+ },
+ {
+  "name": "K011",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-1",
+  "time": 350.375,
+  "measure": "116",
+  "experts": [
+   "a: i64"
+  ],
+  "engine": "C: vi64",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 0.8497433261062309,
+  "draw": "rel",
+  "source": "A007"
+ },
+ {
+  "name": "K012",
+  "piece": "quartets-beethoven-ludwig-van-op132-5",
+  "time": 229.625,
+  "measure": "77",
+  "experts": [
+   "C: IV"
+  ],
+  "engine": "a: VI",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 0.8497433261062309,
+  "draw": "rel",
+  "source": "A010"
+ },
+ {
+  "name": "K013",
+  "piece": "quartets-beethoven-ludwig-van-op131-4",
+  "time": 924.125,
+  "measure": "229",
+  "experts": [
+   "C: IV"
+  ],
+  "engine": "a: VI",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 0.8497433261062309,
+  "draw": "rel",
+  "source": "A001"
+ },
+ {
+  "name": "K014",
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+  "time": 1230.75,
+  "measure": "308",
+  "experts": [
+   "e: VI"
+  ],
+  "engine": "G: IV",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 0.8497433261062309,
+  "draw": "rel",
+  "source": "A004"
+ },
+ {
+  "name": "K015",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-08",
+  "time": 197.25,
+  "measure": "50",
+  "experts": [
+   "C: I"
+  ],
+  "engine": "C: IV6",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.086769932273855,
+  "draw": "fit",
+  "source": "A004"
+ },
+ {
+  "name": "K016",
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-2",
+  "time": 220.625,
+  "measure": "84",
+  "experts": [
+   "C: iv6"
+  ],
+  "engine": "C: I64",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.086769932273855,
+  "draw": "fit",
+  "source": "A003"
+ },
+ {
+  "name": "K017",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-4",
+  "time": 99.375,
+  "measure": "25",
+  "experts": [
+   "E: viio6"
+  ],
+  "engine": "E: vi",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.086769932273855,
+  "draw": "fit",
+  "source": "A009"
+ },
+ {
+  "name": "K018",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 147.125,
+  "measure": "37",
+  "experts": [
+   "Bb: I"
+  ],
+  "engine": "Bb: V/vi",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.086769932273855,
+  "draw": "fit",
+  "source": "A005"
+ },
+ {
+  "name": "K019",
+  "piece": "early-choral-bach-johann-sebastian-chorales-227",
+  "time": 1.875,
+  "measure": "1",
+  "experts": [
+   "g: i6"
+  ],
+  "engine": "g: V43",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.086769932273855,
+  "draw": "fit",
+  "source": "A001"
+ },
+ {
+  "name": "K020",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-14",
+  "time": 202.5,
+  "measure": "51",
+  "experts": [
+   "Bb: V"
+  ],
+  "engine": "g: VII",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 0.8497433261062309,
+  "draw": "rel",
+  "source": "A006"
+ }
+]

@@ -1,6 +1,6 @@
 //! Judges the readings of a piece frame by frame and counts their practical verdicts.
 
-use super::equivalence::{Credit, ExpertView};
+use super::equivalence::{Credit, ExpertView, Judging};
 use super::equivalence_detail::JudgedReading;
 use super::frames::LabelRuns;
 use super::practical::{Category, ExpertRuns, Kind, ReadingRuns, Refinements, kind_against};
@@ -24,7 +24,7 @@ impl<'a> PieceExperts<'a> {
         let indices = 0..piece.analyses.len();
         PieceExperts {
             piece,
-            views: indices.map(|index| piece.expert_view(index, config.judging())).collect(),
+            views: indices.map(|index| piece.expert_view(index, practical_judging(config))).collect(),
             runs: piece.analyses.iter().map(|(_, labels)| LabelRuns::new(labels)).collect(),
             refinements: Refinements::ADOPTED,
         }
@@ -134,6 +134,12 @@ impl<'a> PieceExperts<'a> {
     pub fn is_offered(&self, offered: &[Label], frame: usize) -> bool {
         self.views.iter().any(|view| offered.iter().any(|label| view.credit(label, frame).is_some()))
     }
+}
+
+/// Returns how the practical verdicts judge a label: as full eq does, except that the inversion equivalence
+/// credits a label only where the bass it names is the lowest note sounding at the moment.
+fn practical_judging(config: &EvalConfig) -> Judging {
+    Judging { inversion_heard: true, ..config.judging() }
 }
 
 /// Counts the practical verdicts on the final reading and on the reading at the time at each of `DELAYS`,

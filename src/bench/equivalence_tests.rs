@@ -29,6 +29,8 @@ const VIIO: (&str, Quality) = ("B", Quality::Diminished);
 struct Fixture {
     labels: Vec<Option<Label>>,
     sounds: FrameSounds,
+    /// Whether the inversion equivalence asks that the bass named be the lowest note at the moment.
+    inversion_heard: bool,
 }
 
 impl Fixture {
@@ -41,7 +43,12 @@ impl Fixture {
             lowest: vec![Some(lowest); labels.len()],
             lowest_midi: vec![octaves(mask, lowest); labels.len()],
         };
-        Fixture { labels, sounds }
+        Fixture { labels, sounds, inversion_heard: false }
+    }
+
+    /// Judges the labels as the practical verdicts do: an inversion's bass must be the lowest note.
+    fn asking_the_inversion_heard(self) -> Fixture {
+        Fixture { inversion_heard: true, ..self }
     }
 
     /// Makes the given note, a MIDI pitch, the lowest of its pitch class at the given frames.
@@ -80,8 +87,13 @@ impl Fixture {
     }
 
     fn view<'a>(&'a self, equivalents: &'a ExpertEquivalents, reach: usize) -> ExpertView<'a> {
-        let judging =
-            Judging { reach, detail_frames: DETAIL_FRAMES, pivot_frames: 0, equivalences: Equivalences::ALL };
+        let judging = Judging {
+            reach,
+            detail_frames: DETAIL_FRAMES,
+            pivot_frames: 0,
+            equivalences: Equivalences::ALL,
+            inversion_heard: self.inversion_heard,
+        };
         ExpertView { labels: &self.labels, equivalents, sounds: &self.sounds, judging }
     }
 }
@@ -228,6 +240,23 @@ fn tonic_relabelled() -> Fixture {
 #[test]
 fn the_other_inversion_counts_over_a_relabelled_chord() {
     assert_eq!(tonic_relabelled().credit(label(I, "C"), 1, 0), Some(Credit::Inversion));
+}
+
+#[test]
+fn the_other_inversion_counts_where_its_bass_is_the_lowest_note_when_that_is_asked() {
+    let fixture = tonic_relabelled().lowest_at(4..8, "E").asking_the_inversion_heard();
+    assert_eq!(fixture.credit(label(I, "E"), 5, 0), Some(Credit::Inversion));
+}
+
+#[test]
+fn the_other_inversion_does_not_count_where_its_bass_is_not_the_lowest_note_when_that_is_asked() {
+    let fixture = tonic_relabelled().asking_the_inversion_heard();
+    assert_eq!(fixture.credit(label(I, "E"), 5, 0), None);
+}
+
+#[test]
+fn the_other_inversion_counts_whatever_the_lowest_note_under_full_eq() {
+    assert_eq!(tonic_relabelled().credit(label(I, "E"), 5, 0), Some(Credit::Inversion));
 }
 
 #[test]
@@ -589,7 +618,13 @@ fn the_dominant_does_not_count_with_its_equivalence_left_out() {
     let fixture = dominant_then_leading_tone_seventh();
     let equivalents = ExpertEquivalents::new(&fixture.labels, &fixture.sounds);
     let equivalences = Equivalences::ALL.without(Credit::Dominant);
-    let judging = Judging { reach: 0, detail_frames: DETAIL_FRAMES, pivot_frames: 0, equivalences };
+    let judging = Judging {
+        reach: 0,
+        detail_frames: DETAIL_FRAMES,
+        pivot_frames: 0,
+        equivalences,
+        inversion_heard: false,
+    };
     let view =
         ExpertView { labels: &fixture.labels, equivalents: &equivalents, sounds: &fixture.sounds, judging };
     assert_eq!(view.credit(&label(V7, "G"), 5), None);

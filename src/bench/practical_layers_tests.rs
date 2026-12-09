@@ -29,7 +29,13 @@ fn category(expert: Label, reading: Label) -> Option<Category> {
     let sounds = sounds();
     let labels = vec![Some(expert); 4];
     let equivalents = ExpertEquivalents::new(&labels, &sounds);
-    let judging = Judging { reach: 0, detail_frames: 0, pivot_frames: 4, equivalences: Equivalences::ALL };
+    let judging = Judging {
+        reach: 0,
+        detail_frames: 0,
+        pivot_frames: 4,
+        equivalences: Equivalences::ALL,
+        inversion_heard: false,
+    };
     let view = ExpertView { labels: &labels, equivalents: &equivalents, sounds: &sounds, judging };
     let expert_runs = LabelRuns::new(&labels);
     let reading_labels = vec![Some(reading); 4];

@@ -39,17 +39,17 @@ Each frame that an expert labels gets one verdict. Where a piece has two experts
 | category | the label | decided by |
 |---|---|---|
 | **Right** | is exactly an expert's label: key and Roman numeral | the labels |
-| **Written differently** | names what an expert's label names, written another way | the labels, by the equivalences listed in measures.md, or the expert's chord in the expert's key under another numeral |
+| **Written differently** | names what an expert's label names, written another way | the labels, by the equivalences listed in measures.md |
 | **Defensible** | differs from every expert's in a way that the sources leave open | the labels and the notes, by the rules below |
 | **Unexplained** | differs in none of these ways | nothing: it is what is left |
 
 ### Written differently
 
-These are the equivalences, each with its conditions and sources in [measures.md](../measures.md#full-eq): a seventh or an inversion that the expert writes on one side of a chord and the engine on the other, an applied chord against the same chord in the key it is applied to, a tonicization against a short modulation, a change of key placed at another shared chord, V7 against viio over the same bass, a cadential six-four, and the rest. One relation is added: the expert's chord in the expert's key under another numeral, such as II against V/V.
+These are the equivalences, each with its conditions and sources in [measures.md](../measures.md#full-eq): a seventh or an inversion that the expert writes on one side of a chord and the engine on the other, an applied chord against the same chord in the key it is applied to, a tonicization against a short modulation, a change of key placed at another shared chord, V7 against viio over the same bass, a cadential six-four, and the rest. One is narrowed: another inversion of the expert's chord counts only where the bass that the label names is the lowest note sounding at the moment, since a chord's inversion is "determined only by what member of the chord is in the bass" (Kostka, Payne and Almén 2023, p. 43). Until 2026-12-09 the expert's chord in the expert's key under another numeral, such as V/iv against I, also counted here; it is now defensible ([below](#defensible)). Both changes follow a judged sample ([offered-alternatives.md](offered-alternatives.md#the-alternatives-two-bars-on-judged)).
 
 ### Defensible
 
-A label is defensible when either its key or its chord is the expert's and the other differs in one of these ways:
+A label is defensible when it names the expert's chord in the expert's key under another numeral, such as V/iv against I or II against V/V: the notes are the same, but another numeral gives the chord another function, and judges called five and a half of six such labels defensible or wrong. It is also defensible when either its key or its chord is the expert's and the other differs in one of these ways:
 
 | | relation | when it holds | source |
 |---|---|---|---|

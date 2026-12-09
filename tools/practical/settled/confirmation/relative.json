@@ -1,0 +1,142 @@
+[
+  {
+    "name": "A001",
+    "piece": "quartets-beethoven-ludwig-van-op131-4",
+    "time": 924.125,
+    "measure": "229",
+    "experts": [
+      "C: IV"
+    ],
+    "engine": "a: VI",
+    "stratum": "alternative: defensible",
+    "kind": "key: the relative key, or the same key spelled another way",
+    "rule": "key: the relative key, or the same key spelled another way",
+    "stratum_share": 0.8497433261062309
+  },
+  {
+    "name": "A002",
+    "piece": "early-choral-monteverdi-claudio-madrigals-book-4-01",
+    "time": 100.25,
+    "measure": "26",
+    "experts": [
+      "a: i"
+    ],
+    "engine": "C: vi",
+    "stratum": "alternative: defensible",
+    "kind": "key: the relative key, or the same key spelled another way",
+    "rule": "key: the relative key, or the same key spelled another way",
+    "stratum_share": 0.8497433261062309
+  },
+  {
+    "name": "A003",
+    "piece": "early-choral-monteverdi-claudio-madrigals-book-4-10",
+    "time": 24.375,
+    "measure": "7",
+    "experts": [
+      "a: III"
+    ],
+    "engine": "C: I",
+    "stratum": "alternative: defensible",
+    "kind": "key: the relative key, or the same key spelled another way",
+    "rule": "key: the relative key, or the same key spelled another way",
+    "stratum_share": 0.8497433261062309
+  },
+  {
+    "name": "A004",
+    "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+    "time": 1230.75,
+    "measure": "308",
+    "experts": [
+      "e: VI"
+    ],
+    "engine": "G: IV",
+    "stratum": "alternative: defensible",
+    "kind": "key: the relative key, or the same key spelled another way",
+    "rule": "key: the relative key, or the same key spelled another way",
+    "stratum_share": 0.8497433261062309
+  },
+  {
+    "name": "A005",
+    "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-09-ihr-bild",
+    "time": 77.125,
+    "measure": "20",
+    "experts": [
+      "Gb: IV6"
+    ],
+    "engine": "eb: VI6",
+    "stratum": "alternative: defensible",
+    "kind": "key: the relative key, or the same key spelled another way",
+    "rule": "key: the relative key, or the same key spelled another way",
+    "stratum_share": 0.8497433261062309
+  },
+  {
+    "name": "A006",
+    "piece": "early-choral-monteverdi-claudio-madrigals-book-3-14",
+    "time": 202.5,
+    "measure": "51",
+    "experts": [
+      "Bb: V"
+    ],
+    "engine": "g: VII",
+    "stratum": "alternative: defensible",
+    "kind": "key: the relative key, or the same key spelled another way",
+    "rule": "key: the relative key, or the same key spelled another way",
+    "stratum_share": 0.8497433261062309
+  },
+  {
+    "name": "A007",
+    "piece": "quartets-beethoven-ludwig-van-op018-no5-1",
+    "time": 350.375,
+    "measure": "116",
+    "experts": [
+      "a: i64"
+    ],
+    "engine": "C: vi64",
+    "stratum": "alternative: defensible",
+    "kind": "key: the relative key, or the same key spelled another way",
+    "rule": "key: the relative key, or the same key spelled another way",
+    "stratum_share": 0.8497433261062309
+  },
+  {
+    "name": "A008",
+    "piece": "quartets-beethoven-ludwig-van-op132-2",
+    "time": 684.5,
+    "measure": "226",
+    "experts": [
+      "A: I"
+    ],
+    "engine": "f#: III",
+    "stratum": "alternative: defensible",
+    "kind": "key: the relative key, or the same key spelled another way",
+    "rule": "key: the relative key, or the same key spelled another way",
+    "stratum_share": 0.8497433261062309
+  },
+  {
+    "name": "A009",
+    "piece": "early-choral-monteverdi-claudio-madrigals-book-4-20",
+    "time": 432.0,
+    "measure": "109",
+    "experts": [
+      "a: VI65"
+    ],
+    "engine": "C: IV65",
+    "stratum": "alternative: defensible",
+    "kind": "key: the relative key, or the same key spelled another way",
+    "rule": "key: the relative key, or the same key spelled another way",
+    "stratum_share": 0.8497433261062309
+  },
+  {
+    "name": "A010",
+    "piece": "quartets-beethoven-ludwig-van-op132-5",
+    "time": 229.625,
+    "measure": "77",
+    "experts": [
+      "C: IV"
+    ],
+    "engine": "a: VI",
+    "stratum": "alternative: defensible",
+    "kind": "key: the relative key, or the same key spelled another way",
+    "rule": "key: the relative key, or the same key spelled another way",
+    "stratum_share": 0.8497433261062309
+  }
+]
