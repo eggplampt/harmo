@@ -10,6 +10,7 @@ use super::path::segments_of;
 use super::ruleset::RuleSet;
 use super::search::Analysis;
 use super::trace::trace_hooks;
+use crate::memory::pitch::PitchMemory;
 use crate::score::slicing::Slice;
 use std::collections::BTreeMap;
 
@@ -45,7 +46,8 @@ pub fn heard_by(layers: &Layers, last: KeyHypothesisId, at: usize) -> ChordSegme
 
 /// Returns layers that hold the path as one hypothesis per segment in each layer, linked in order,
 /// so that segment `i` ends in hypothesis `i` of both layers. Their scores are left at zero.
-pub fn path_layers(path: &[PathSegment]) -> Layers {
+/// The layers hold the given pitch memory of the slices, and each hypothesis's memory formed along the path.
+pub fn path_layers(path: &[PathSegment], (slices, pitch): (&[Slice], &[PitchMemory])) -> Layers {
     let chord = path.iter().enumerate().map(|(i, s)| Hypothesis {
         parent: previous(i),
         previous: previous(i),
@@ -60,7 +62,10 @@ pub fn path_layers(path: &[PathSegment]) -> Layers {
         unit: s.function,
         score: 0.0,
     });
-    Layers { chord: Store::of(chord.collect()), key: Store::of(key.collect()) }
+    let (chord, key) = (Store::of(chord.collect()), Store::of(key.collect()));
+    let mut layers = Layers { chord, key, pitch: pitch.to_vec(), ..Layers::default() };
+    layers.remember(slices);
+    layers
 }
 
 /// Returns the index of the segment before segment `i`, or `HypothesisId::NONE` for the first.
@@ -101,7 +106,7 @@ mod tests {
         let analysis = analyze(&slices, &rules, &Config::default());
         let (best, score) = analysis.settled[0];
         let path = path_of(&analysis, &slices, best);
-        let layers = path_layers(&path);
+        let layers = path_layers(&path, (&slices, &analysis.layers.pitch));
         let rescored = rule_scores((&layers, &slices), &rules, &path, (0, path.len())).values().sum();
         (score, rescored)
     }

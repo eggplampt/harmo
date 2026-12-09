@@ -7,6 +7,8 @@ use super::model::{
     ChordHypothesis, ChordHypothesisId, ChordSegment, Function, KeyHypothesis, KeyHypothesisId, KeySegment,
     Reading,
 };
+use crate::memory::MemoryParams;
+use crate::memory::pitch::{PITCH, PitchMemory};
 use crate::pitch::tpc_from_name;
 use crate::score::slicing::{Slice, SliceNote};
 use crate::theory::chord::Chord;
@@ -60,13 +62,18 @@ pub fn key_layer_of(
 /// segment i becomes the last segment of hypothesis i, which reads chord hypothesis i.
 /// Hypothesis i opened after hypothesis `previous[i]`, or after nothing if that is `KeyHypothesisId::NONE`,
 /// and its chord hypothesis after the chord hypothesis with the same index.
+/// Each hypothesis's memory is formed without the metric levels of slices, so it holds no authentic
+/// cadences; `path_heard` forms it from given slices.
 pub fn layers_of(segments: &[KeySegment], previous: &[KeyHypothesisId]) -> Layers {
     let chord_index = |id: &KeyHypothesisId| ChordHypothesisId::new(id.0);
     let chord_previous: Vec<ChordHypothesisId> = previous.iter().map(chord_index).collect();
     let heard: Vec<ChordSegment> = segments.iter().map(|s| s.heard).collect();
     let read: Vec<ChordHypothesisId> = (0..segments.len() as u32).map(ChordHypothesisId::new).collect();
     let functions: Vec<Function> = segments.iter().map(|s| s.function).collect();
-    Layers { chord: chord_layer_of(&heard, &chord_previous), key: key_layer_of(&read, &functions, previous) }
+    let chord = chord_layer_of(&heard, &chord_previous);
+    let mut layers = Layers { chord, key: key_layer_of(&read, &functions, previous), ..Layers::default() };
+    layers.remember(&[]);
+    layers
 }
 
 /// Holds segments in layers as the path of one hypothesis,
@@ -80,6 +87,19 @@ pub fn path_of(segments: &[KeySegment]) -> Layers {
         .map(|i| i.checked_sub(1).map_or(KeyHypothesisId::NONE, KeyHypothesisId::new))
         .collect();
     layers_of(&segments.iter().enumerate().map(opened).collect::<Vec<_>>(), &previous)
+}
+
+/// Holds segments in layers as `path_of` does, with each hypothesis's memory formed from the given slices.
+pub fn path_heard(segments: &[KeySegment], slices: &[Slice]) -> Layers {
+    let mut layers = path_of(segments);
+    layers.key_memory = Default::default();
+    layers.remember(slices);
+    layers
+}
+
+/// Returns the pitch memory of every slice, with the default parameters.
+pub fn pitch_of(slices: &[Slice]) -> Vec<PitchMemory> {
+    PitchMemory::of_every_slice(slices, MemoryParams::default().of(&PITCH))
 }
 
 /// A one-quarter-note slice on a downbeat, sounding the given notes, each as (spelling, MIDI number).

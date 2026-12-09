@@ -1,6 +1,6 @@
 //! Scores how well the music heard up to a slice fits the key of a reading.
 
-use super::key_modal_minor::modal_minor_tonics;
+use super::key_modal_minor::is_modal_minor;
 use super::key_profile::{natural_minor_logs, profile_logs};
 use super::sources::{
     BURSTEIN_STRAUS_2016, KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018, TEMPERLEY_2001, TEMPERLEY_2007,
@@ -10,26 +10,22 @@ use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::pitch_class;
-use crate::score::slicing::Slice;
 use crate::theory::key::Mode;
-use std::cell::Cell;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.context_profile",
     location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer keys that fit the music heard so far, not only the slice itself. Each slice \
-              scores the key profile against the pitch classes sounding in the slice and in the music \
-              before it. Earlier music counts for less the further back it is, half as much every \
-              sixteen quarter notes, and each note counts by its duration. The fit is multiplied by \
-              the slice's duration. A chord that briefly sounds like a tonic is then heard within \
-              what led up to it, and the music after a slice counts once it is heard, in the fit of \
-              the slices that follow. The window stops at a fermata, which ends a phrase in a chorale, \
-              so that each phrase is heard afresh. A minor key is scored with a natural minor \
-              profile, in which the subtonic and the raised leading tone exchange values, once the \
-              key has been established, by its raised leading tone earlier in the piece or by a \
-              piece that opens on its tonic triad over the tonic, and its raised leading tone has \
-              not sounded in the last 64 quarter notes. A stretch in natural minor \
+              scores the key profile against the pitch memory (memory.pitch): the pitch classes \
+              sounding in the slice and in its phrase before it, earlier music counting for less. \
+              The fit is multiplied by the slice's duration. A chord that briefly sounds like a \
+              tonic is then heard within what led up to it, and the music after a slice counts once \
+              it is heard, in the fit of the slices that follow. A minor key is scored with a \
+              natural minor profile, in which the subtonic and the raised leading tone exchange \
+              values, once the key has been established, by its raised leading tone earlier in the \
+              piece or by a piece that opens on its tonic triad over the tonic, and its raised \
+              leading tone has not sounded in the last 64 quarter notes. A stretch in natural minor \
               is then not heard as the relative major.",
     citations: &[
         Citation {
@@ -72,41 +68,18 @@ pub const RULES: &[Rule] = &[Rule {
         pages: "pp. 187–188",
     }],
     default_weight: 0.5,
-    params: &[HALF_LIFE, REACH, MODAL_LOOK_BACK],
+    params: &[MODAL_LOOK_BACK],
     hooks: &[Hook::Key(KeyHook::Slice(context_fit))],
 }];
 
-/// The distance back at which a slice's weight halves.
-const HALF_LIFE: Param = Param {
-    index: 0,
-    name: "half_life",
-    default: 16.0,
-    unit: "quarter notes",
-    provenance: "measured: 14ea08d, round 4 (6 / 10 / 16 at weight 1: tune full -0.59 / -0.32 / -0.26; 12 / 16 / 20 at weight 0.5: -0.14 / -0.03 / -0.04); measured: sweeps/round7-constants.json, round 7 (8 / 12 / 24 / 32: tune full -0.33 / -0.08 / -0.07 / -0.16; kept)",
-};
-/// How far back the window reaches.
-const REACH: Param = Param {
-    index: 1,
-    name: "reach",
-    default: 64.0,
-    unit: "quarter notes",
-    provenance: "chosen: 14ea08d, round 4 (four half-lives, where weights have fallen to a sixteenth); measured: sweeps/round7-constants.json, round 7 (32 / 48 / 96 / 128: tune full -0.20 / -0.06 / -0.02 / -0.02; kept)",
-};
 /// How far back a minor key's raised leading tone must be absent for the natural minor profile to apply.
 const MODAL_LOOK_BACK: Param = Param {
-    index: 2,
+    index: 0,
     name: "modal_look_back",
     default: 64.0,
     unit: "quarter notes",
     provenance: "measured: 6083e2a, round 5 (32 / 48 / 64 / 96: tune full +0.03 / +0.04 / +0.03 / +0.03, both offered 21.02 / 21.07 / 21.10 / 21.09); measured: sweeps/round7-constants.json and round7-constants-refine.json, round 7 (8 / 16 / 24 / 32 / 48 / 96 / 128: tune full +0.07 / +0.07 / +0.05 / +0.03 / +0.01 / +0.01 / -0.00; 16 gives +0.07 [-0.03, +0.20] and tune both offered -0.15 [-0.29, -0.05]; kept)",
 };
-
-/// The extent of the window before a slice, in quarter notes.
-#[derive(Clone, Copy, PartialEq, Debug)]
-struct Window {
-    half_life: f64,
-    reach: f64,
-}
 
 fn context_fit(context: &KeySliceContext, params: &[f64]) -> f32 {
     assess_context_fit(context, params, &mut Silent)
@@ -118,8 +91,7 @@ const KEY_NAMES: [&str; 12] = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", 
 /// Scores a slice as `context_fit` does, and records the key that the music heard so far fits best
 /// and whether the reading's key is scored as natural minor.
 pub fn assess_context_fit<R: Recorder>(context: &KeySliceContext, params: &[f64], recorder: &mut R) -> f32 {
-    let window = Window { half_life: HALF_LIFE.read(params), reach: REACH.read(params) };
-    let weights = cached_window_weights(context.slices, context.index, window);
+    let weights = context.pitch.weights;
     let total: f32 = weights.iter().sum();
     if total == 0.0 {
         return 0.0;
@@ -127,8 +99,7 @@ pub fn assess_context_fit<R: Recorder>(context: &KeySliceContext, params: &[f64]
     let key = context.reading.function.key;
     let tonic = pitch_class(key.tonic) as usize;
     let look_back = MODAL_LOOK_BACK.read(params);
-    let is_modal =
-        key.mode == Mode::Minor && modal_minor_tonics(context.slices, context.index, look_back)[tonic];
+    let is_modal = key.mode == Mode::Minor && is_modal_minor(context.pitch, context.slice, tonic, look_back);
     let logs = if is_modal { natural_minor_logs() } else { profile_logs(key.mode) };
     let fit: f32 = (0..12).map(|pc| weights[pc] * logs[(pc + 12 - tonic) % 12]).sum();
     let score = fit / total * context.slice.duration as f32;
@@ -146,67 +117,20 @@ pub fn assess_context_fit<R: Recorder>(context: &KeySliceContext, params: &[f64]
         let finding = Finding::new("music_so_far", score)
             .at(context.index)
             .value("best_key", name)
-            .value("half_life", window.half_life)
             .condition_if(is_modal, "natural_minor", Bears::Neither);
         recorder.record(finding);
     }
     score
 }
 
-/// Identifies a slice of a particular score:
-/// the addresses of the slice list and of the slice's notes,
-/// the list's length and the slice's index.
-type SliceIdentity = (usize, usize, usize, usize);
-
-thread_local! {
-    /// The most recent window. The engine scores many readings of one slice in a row,
-    /// so one entry avoids nearly all recomputation without changing any result.
-    static LAST_WINDOW: Cell<(SliceIdentity, Window, [f32; 12])> = const {
-        let window = Window { half_life: 0.0, reach: 0.0 };
-        Cell::new(((0, 0, 0, usize::MAX), window, [0.0; 12]))
-    };
-}
-
-fn cached_window_weights(slices: &[Slice], index: usize, window: Window) -> [f32; 12] {
-    let identity = (slices.as_ptr() as usize, slices[index].notes.as_ptr() as usize, slices.len(), index);
-    let (cached_identity, cached_window, weights) = LAST_WINDOW.get();
-    if cached_identity == identity && cached_window == window {
-        return weights;
-    }
-    let weights = window_weights(slices, index, window);
-    LAST_WINDOW.set((identity, window, weights));
-    weights
-}
-
-/// Sums the sounding duration of each pitch class in the slice
-/// and in the music of its phrase heard before it, tapering with distance.
-fn window_weights(slices: &[Slice], index: usize, window: Window) -> [f32; 12] {
-    let slice = &slices[index];
-    let in_phrase = |other: &&Slice| other.phrase == slice.phrase;
-    let before = slices[..index]
-        .iter()
-        .rev()
-        .take_while(in_phrase)
-        .take_while(|s| s.start + s.duration > slice.start - window.reach);
-    let mut weights = [0.0; 12];
-    let mut add = |other: &Slice, weight: f64| {
-        for note in &other.notes {
-            weights[pitch_class(note.tpc) as usize] += weight as f32;
-        }
-    };
-    add(slice, slice.duration);
-    for other in before {
-        let distance = slice.start - (other.start + other.duration / 2.0);
-        add(other, 0.5f64.powf(distance / window.half_life) * other.duration);
-    }
-    weights
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::engine::model::{Function, Reading};
+    use crate::memory::MemoryParams;
+    use crate::memory::pitch::{PITCH, PitchMemory};
     use crate::pitch::tpc_from_name;
+    use crate::score::slicing::Slice;
     use crate::score::slicing::SliceNote;
     use crate::theory::chord::{Chord, Quality};
     use crate::theory::key::Key;
@@ -257,14 +181,8 @@ mod tests {
     fn fit_in(slices: &[Slice], index: usize, key: Key) -> f32 {
         let chord = Chord::new(tpc_from_name("F").unwrap(), Quality::Major);
         let reading = Reading { chord, function: Function::diatonic(key) };
-        let context = KeySliceContext {
-            slice: &slices[index],
-            next_slice: slices.get(index + 1),
-            slices,
-            index,
-            reading: &reading,
-            is_opening: true,
-        };
+        let pitch = PitchMemory::of_every_slice(slices, MemoryParams::default().of(&PITCH));
+        let context = KeySliceContext::at((slices, &pitch), index, &reading, true);
         context_fit(&context, &RULES[0].default_params())
     }
 
@@ -287,33 +205,5 @@ mod tests {
         let a_minor = Key::new(tpc_from_name("A").unwrap(), Mode::Minor);
         let established = fit_in(&natural_minor_passage(&["A", "C", "E"]), 3, a_minor);
         assert!(established > fit_in(&natural_minor_passage(&["C", "E", "A"]), 3, a_minor));
-    }
-
-    fn default_window() -> Window {
-        Window { half_life: 16.0, reach: 64.0 }
-    }
-
-    fn weight(weights: &[f32; 12], name: &str) -> f32 {
-        weights[pitch_class(tpc_from_name(name).unwrap()) as usize]
-    }
-
-    #[test]
-    fn window_weights_stop_at_the_start_of_the_phrase() {
-        let mut slices = [slice(0.0, &["C"]), slice(4.0, &["D"])];
-        slices[1].phrase = 1;
-        assert_eq!(weight(&window_weights(&slices, 1, default_window()), "C"), 0.0);
-    }
-
-    #[test]
-    fn window_weights_fade_with_distance() {
-        let slices = [slice(0.0, &["C"]), slice(12.0, &["D"]), slice(16.0, &["E"])];
-        let weights = window_weights(&slices, 2, default_window());
-        assert!(weight(&weights, "D") > weight(&weights, "C"));
-    }
-
-    #[test]
-    fn window_weights_ignore_the_music_after_the_slice() {
-        let slices = [slice(0.0, &["C"]), slice(4.0, &["D"])];
-        assert_eq!(weight(&window_weights(&slices, 0, default_window()), "D"), 0.0);
     }
 }

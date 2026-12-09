@@ -69,7 +69,7 @@ fn probe_piece(piece: &BenchPiece, rules: FitRules, config: &EvalConfig) -> Piec
 fn path_totals(piece: &BenchPiece, analysis: &Analysis, rules: &RuleSet) -> PathTotals {
     let Some(&(best, _)) = analysis.settled.first() else { return PathTotals::default() };
     let path = path_of(analysis, &piece.slices, best);
-    let layers = path_layers(&path);
+    let layers = path_layers(&path, (&piece.slices, &analysis.layers.pitch));
     let totals = rule_scores((&layers, &piece.slices), rules, &path, (0, path.len()));
     let main = &piece.analyses[0].1;
     let frames = hypothesis_frames(analysis, piece, best, main.len());

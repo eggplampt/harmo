@@ -126,6 +126,7 @@ fn step_after(readings: &[Reading], rules: &RuleSet) -> Pending {
         slice_of(0.0, &[("G", 43), ("B", 62), ("D", 67)]),
         slice_of(1.0, &[("C", 48), ("E", 64), ("G", 67)]),
     ];
+    layers.pitch = crate::engine::test_layers::pitch_of(&slices);
     let beam: Vec<KeyHypothesisId> = (0..readings.len() as u32).map(KeyHypothesisId::new).collect();
     let config = Config::default();
     let mut search = Search { rules, config: &config, stopwatch: Stopwatch::start(), stretches: &[] };

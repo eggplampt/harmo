@@ -3,6 +3,8 @@
 
 use super::layer_history::History;
 use super::model::{Function, KeyHypothesisId, KeySegment, Reading};
+use crate::memory::key_memory::KeyMemory;
+use crate::memory::pitch::PitchMemory;
 use crate::score::slicing::Slice;
 
 pub struct KeySliceContext<'a> {
@@ -16,18 +18,21 @@ pub struct KeySliceContext<'a> {
     pub reading: &'a Reading,
     /// True when the slice opens the segment.
     pub is_opening: bool,
+    /// What the listener remembers of the pitch classes heard up to and including the slice.
+    pub pitch: &'a PitchMemory,
 }
 
 impl<'a> KeySliceContext<'a> {
-    /// Returns the context for scoring slice `index` of the score against a reading.
+    /// Returns the context for scoring slice `index` of the score against a reading,
+    /// given the score's slices and the pitch memory of each slice up to it at least.
     pub fn at(
-        slices: &'a [Slice],
+        (slices, pitch): (&'a [Slice], &'a [PitchMemory]),
         index: usize,
         reading: &'a Reading,
         is_opening: bool,
     ) -> KeySliceContext<'a> {
-        let (slice, next_slice) = (&slices[index], slices.get(index + 1));
-        KeySliceContext { slice, next_slice, slices, index, reading, is_opening }
+        let (slice, next_slice, pitch) = (&slices[index], slices.get(index + 1), &pitch[index]);
+        KeySliceContext { slice, next_slice, slices, index, reading, is_opening, pitch }
     }
 }
 
@@ -73,6 +78,18 @@ impl<'a> KeyHistory<'a> {
     pub fn segments(self) -> impl Iterator<Item = KeySegment> + 'a {
         let layers = self.layers;
         layers.key.path_back(self.last).map(|hypothesis| layers.segment(hypothesis))
+    }
+
+    /// Returns what the interpretation remembered as its most recent segment opened.
+    /// The history must hold a segment.
+    pub fn remembered_before(self) -> KeyMemory {
+        *self.layers.key_memory.get(self.last)
+    }
+
+    /// Returns what the interpretation remembers once its most recent segment closes, as it is now.
+    /// The history must hold a segment.
+    pub fn remembered(self) -> KeyMemory {
+        self.remembered_before().after(&self.layers.segment(self.last), self.slices)
     }
 
     /// Returns the history of the segments before the most recent one.

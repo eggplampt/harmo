@@ -5,6 +5,7 @@ use super::key_contexts::{KeyCloseContext, KeyHistory, KeySliceContext, KeyTrans
 use super::key_hooks::{KeyHook, KeySliceFn};
 use super::layers::Layers;
 use super::model::{KeyHypothesisId, KeySegment, Reading};
+use crate::memory::pitch::PitchMemory;
 use crate::score::slicing::Slice;
 
 /// What the key layer's hooks received when they scored one segment.
@@ -68,7 +69,9 @@ impl<'a> KeyTrace<'a> {
         };
         Some(match explainer {
             Explainer::KeySlice(f) => (first..end)
-                .map(|i| f(&KeySliceContext::at(self.slices, i, &self.reading, i == first), params, findings))
+                .map(|i| {
+                    f(&KeySliceContext::at(self.heard(), i, &self.reading, i == first), params, findings)
+                })
                 .sum(),
             Explainer::KeyTransition(f) => f(&transition, params, findings),
             Explainer::KeyDeparture(f) => {
@@ -83,9 +86,13 @@ impl<'a> KeyTrace<'a> {
         })
     }
 
+    fn heard(&self) -> (&'a [Slice], &'a [PitchMemory]) {
+        (self.slices, &self.layers.pitch)
+    }
+
     fn slice_sum(&self, f: KeySliceFn, params: &[f64]) -> f32 {
         let (first, end) = self.span;
-        let context = |i: usize| KeySliceContext::at(self.slices, i, &self.reading, i == first);
+        let context = |i: usize| KeySliceContext::at(self.heard(), i, &self.reading, i == first);
         (first..end).map(|i| f(&context(i), params)).sum()
     }
 }

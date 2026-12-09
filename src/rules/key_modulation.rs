@@ -2,10 +2,9 @@
 
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::finding::{Finding, Recorder, Silent};
-use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
+use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyTransitionContext};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
-use crate::theory::key::Key;
 
 pub const RULES: &[Rule] = &[
     Rule {
@@ -89,34 +88,21 @@ pub const ESTABLISHED: Rule = Rule {
 };
 
 fn established_area(context: &KeyCloseContext, params: &[f64]) -> f32 {
-    let (key, established) = (context.segment.function.key, ESTABLISHED_AREA.read(params));
-    let mut before = 0.0;
-    for segment in context.history.earlier().segments() {
-        if segment.function.key != key {
-            let reaches = before < established && before + context.segment.heard.duration >= established;
-            return if reaches { 1.0 } else { 0.0 };
-        }
-        before += segment.heard.duration;
-        if before >= established {
-            return 0.0;
-        }
-    }
-    0.0
+    let (held, established) = (context.history.remembered_before().held, ESTABLISHED_AREA.read(params));
+    let reaches = held.heard < established && held.heard + context.segment.heard.duration >= established;
+    if !held.opens_piece && reaches { 1.0 } else { 0.0 }
 }
 
 /// Charges a return to the key heard before the area just left, by how brief that area was.
 fn brief_return(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     let Some(previous) = context.previous else { return 0.0 };
-    let (area_key, next_key) = (previous.function.key, context.next.function.key);
-    if area_key == next_key {
-        return 0.0;
-    }
-    let mut segments = context.history.segments().skip_while(|s| s.function.key == area_key);
-    if segments.next().is_none_or(|before| before.function.key != next_key) {
+    let next_key = context.next.function.key;
+    let held = context.history.remembered().held;
+    if previous.function.key == next_key || held.before != Some(next_key) {
         return 0.0;
     }
     let established = ESTABLISHED_AREA.read(params);
-    -((1.0 - area_heard(context.history, area_key, established) / established).max(0.0) as f32)
+    -((1.0 - held.heard / established).max(0.0) as f32)
 }
 
 /// The duration at which a key area is long enough to cost nothing when it ends.
@@ -149,22 +135,8 @@ pub fn assess_modulation<R: Recorder>(context: &KeyTransitionContext, _: &[f64],
 }
 
 fn area_duration(context: &KeyDepartureContext, params: &[f64]) -> f32 {
-    let key = context.previous.function.key;
     let established = ESTABLISHED_AREA.read(params);
-    -((1.0 - area_heard(context.history, key, established) / established).max(0.0) as f32)
-}
-
-/// Sums the durations of the latest segments in the given key,
-/// stopping once the area is established, since a longer area costs no more.
-pub(super) fn area_heard(history: KeyHistory, key: Key, established: f64) -> f64 {
-    let mut area = 0.0;
-    for segment in history.segments().take_while(|s| s.function.key == key) {
-        area += segment.heard.duration;
-        if area >= established {
-            break;
-        }
-    }
-    area
+    -((1.0 - context.history.remembered().held.heard / established).max(0.0) as f32)
 }
 
 #[cfg(test)]
@@ -176,6 +148,7 @@ mod tests {
     use crate::pitch::tpc_from_name;
     use crate::score::slicing::Slice;
     use crate::theory::chord::{Chord, Quality};
+    use crate::theory::key::Key;
     use crate::theory::key::Mode;
 
     fn reading(tonic: &str) -> Reading {
@@ -194,7 +167,7 @@ mod tests {
     }
 
     fn heard(segments: &[(&str, f64)]) -> f64 {
-        area_heard(history_after(&path(segments), &[]), reading("C").function.key, 16.0)
+        history_after(&path(segments), &[]).remembered().held.heard
     }
 
     /// Scores leaving the key of the given segments.
@@ -216,13 +189,13 @@ mod tests {
     }
 
     #[test]
-    fn area_heard_sums_the_latest_segments_in_the_key() {
+    fn the_key_held_sums_the_latest_segments_in_the_key() {
         assert_eq!(heard(&[("G", 4.0), ("C", 2.0), ("C", 3.0)]), 5.0);
     }
 
     #[test]
-    fn area_heard_stops_once_the_area_is_established() {
-        assert_eq!(heard(&[("C", 10.0), ("C", 10.0), ("C", 10.0)]), 20.0);
+    fn the_key_held_sums_the_whole_area() {
+        assert_eq!(heard(&[("C", 10.0), ("C", 10.0), ("C", 10.0)]), 30.0);
     }
 
     #[test]

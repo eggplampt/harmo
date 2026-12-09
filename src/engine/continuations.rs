@@ -66,7 +66,7 @@ pub fn continuations(
         let chord = moment.layers.chord.get(hypothesis.reads).unit.chord;
         let reading = Reading { chord, function: hypothesis.unit };
         let key_fit = *key_fits.entry(reading).or_insert_with(|| {
-            rules.key.score_slice(&KeySliceContext::at(moment.slices, moment.index, &reading, false))
+            rules.key.score_slice(&KeySliceContext::at(moment.heard(), moment.index, &reading, false))
         });
         let (previous, unit, score) = (hypothesis.previous, hypothesis.unit, hypothesis.score + key_fit);
         for (reads, level) in all_reads {

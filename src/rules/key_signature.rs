@@ -157,6 +157,7 @@ fn names_key(named: NamedKeys, signature: KeySignature, key: Key) -> bool {
 mod tests {
     use super::*;
     use crate::engine::model::{Function, Reading};
+    use crate::engine::test_layers::pitch_of;
     use crate::pitch::tpc_from_name;
     use crate::score::slicing::SliceNote;
     use crate::theory::chord::{Chord, Quality};
@@ -207,7 +208,8 @@ mod tests {
         let key = Key::new(tpc_from_name(key.0).unwrap(), key.1);
         let chord = Chord::new(tpc_from_name("G").unwrap(), Quality::Major);
         let reading = Reading { chord, function: Function::diatonic(key) };
-        signature_key(&KeySliceContext::at(slices, index, &reading, false), &[])
+        let pitch = pitch_of(slices);
+        signature_key(&KeySliceContext::at((slices, &pitch), index, &reading, false), &[])
     }
 
     #[test]

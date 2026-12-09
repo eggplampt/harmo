@@ -1,7 +1,7 @@
 //! A round 30 trial: a brief key area heard inside the key around it, so that returning to that key is free.
 
-use super::key_confirmation::{STRONG_BEAT, is_area_confirmed};
-use super::key_modulation::{ESTABLISHED_AREA, area_heard};
+use super::key_confirmation::STRONG_BEAT;
+use super::key_modulation::ESTABLISHED_AREA;
 use super::sources::{BURSTEIN_STRAUS_2016, KOSTKA_PAYNE_ALMEN_2023};
 use crate::engine::key_contexts::KeyTransitionContext;
 use crate::engine::key_hooks::KeyHook;
@@ -47,20 +47,16 @@ const ONLY_UNCONFIRMED: Param = Param {
 /// Repays a change of key that returns to the key heard before a brief area.
 fn nested_return(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     let Some(previous) = context.previous else { return 0.0 };
-    let (area_key, next_key) = (previous.function.key, context.next.function.key);
-    if area_key == next_key {
+    let next_key = context.next.function.key;
+    let held = context.history.remembered().held;
+    if previous.function.key == next_key || held.before != Some(next_key) {
         return 0.0;
     }
-    let mut segments = context.history.segments().skip_while(|s| s.function.key == area_key);
-    if segments.next().is_none_or(|before| before.function.key != next_key) {
-        return 0.0;
-    }
-    let established = ESTABLISHED_AREA.read(params);
-    if area_heard(context.history, area_key, established) >= established {
+    if held.heard >= ESTABLISHED_AREA.read(params) {
         return 0.0;
     }
     let strong_beat = STRONG_BEAT.default as u8;
-    let is_confirmed = || is_area_confirmed(context.history, area_key, context.slice, strong_beat);
+    let is_confirmed = || held.confirmation(context.history.slices, context.slice, strong_beat).is_some();
     if ONLY_UNCONFIRMED.read(params) > 0.5 && is_confirmed() { 0.0 } else { 1.0 }
 }
 

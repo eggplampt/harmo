@@ -1,19 +1,26 @@
 //! The stores of the search's layers.
 
 use super::hypothesis::{Hypothesis, HypothesisId};
+use super::key_memories::KeyMemories;
 use super::model::{ChordHypothesis, ChordHypothesisId, ChordSegment, Function, KeyHypothesisId, KeySegment};
 use super::ranking::Ranking;
+use crate::memory::pitch::PitchMemory;
 
 /// What the search keeps of every layer, in order: the chord layer's hypotheses,
-/// and the key layer's hypotheses, each of which reads one chord hypothesis.
+/// and the key layer's hypotheses, each of which reads one chord hypothesis;
+/// with what the listener remembers: the pitch memory of each slice heard,
+/// and each key hypothesis's own memory.
 #[derive(Clone, Debug, Default)]
 pub struct Layers {
     pub chord: Store<ChordSegment, u32>,
     pub key: Store<Function, ChordHypothesisId>,
+    pub pitch: Vec<PitchMemory>,
+    pub key_memory: KeyMemories,
 }
 
 /// Layers that hold nothing.
-pub static NO_LAYERS: Layers = Layers { chord: Store::new(), key: Store::new() };
+pub static NO_LAYERS: Layers =
+    Layers { chord: Store::new(), key: Store::new(), pitch: Vec::new(), key_memory: KeyMemories::new() };
 
 /// The hypotheses of the layer whose unit is `U`, each reading an `R`,
 /// and each linked by index to its own layer's past.

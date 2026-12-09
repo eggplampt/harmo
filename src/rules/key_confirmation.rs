@@ -2,13 +2,11 @@
 
 use super::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::finding::{Bears, Finding, Recorder, Silent};
-use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory};
+use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext};
 use crate::engine::key_hooks::KeyHook;
-use crate::engine::model::{KeySegment, Reading};
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
+use crate::memory::key_memory::KeyMemory;
 use crate::score::slicing::Slice;
-use crate::theory::chord::Quality;
-use crate::theory::key::Key;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.unconfirmed_departure",
@@ -90,16 +88,17 @@ fn unconfirmed_departure(context: &KeyDepartureContext, params: &[f64]) -> f32 {
 /// and that the new key area opens unconfirmed.
 pub fn assess_departure<R: Recorder>(context: &KeyDepartureContext, params: &[f64], recorder: &mut R) -> f32 {
     let share = PROVISIONAL_SHARE.read(params) as f32;
-    let (key, strong_beat) = (context.previous.function.key, STRONG_BEAT.read(params) as u8);
-    let (condition, left) = match find_confirmation(context.history, key, context.slice, strong_beat) {
-        Confirmation::Confirmed => ("left_key_confirmed", 0.0),
-        Confirmation::FirstArea => ("left_key_opened_piece", -share),
-        Confirmation::Unconfirmed => ("left_key_unconfirmed", 1.0 - share),
+    let (held, strong_beat) = (context.history.remembered().held, STRONG_BEAT.read(params) as u8);
+    let confirmation = held.confirmation(context.history.slices, context.slice, strong_beat);
+    let (condition, left) = match confirmation {
+        Some(_) => ("left_key_confirmed", 0.0),
+        None if held.opens_piece => ("left_key_opened_piece", -share),
+        None => ("left_key_unconfirmed", 1.0 - share),
     };
     let score = -(share + left);
     if R::ON {
         let finding = Finding::new("unconfirmed_area", score)
-            .value("left", key.name())
+            .value("left", held.key.name())
             .condition(condition, Bears::Neither);
         recorder.record(finding);
     }
@@ -119,112 +118,24 @@ pub fn assess_confirmed_area<R: Recorder>(
 ) -> f32 {
     let strong_beat = STRONG_BEAT.read(params) as u8;
     let Some(opening) = context.slices.first() else { return 0.0 };
-    if !is_confirming(context, opening, strong_beat) {
+    let before = context.history.remembered_before();
+    if !is_confirming(context, &before, opening, strong_beat) {
         return 0.0;
     }
-    let key = context.segment.function.key;
-    let before = find_confirmation(context.history.earlier(), key, opening, strong_beat);
-    let score =
-        if matches!(before, Confirmation::Confirmed) { 0.0 } else { PROVISIONAL_SHARE.read(params) as f32 };
+    let was_confirmed = before.held.confirmation(context.history.slices, opening, strong_beat).is_some();
+    let score = if was_confirmed { 0.0 } else { PROVISIONAL_SHARE.read(params) as f32 };
     if R::ON && score != 0.0 {
-        recorder.record(Finding::new("area_confirmed", score).value("key", key.name()));
+        recorder.record(Finding::new("area_confirmed", score).value("key", before.held.key.name()));
     }
     score
 }
 
-/// Reports whether the closing segment, which opened on `opening`, ends at a phrase ending
-/// or at the end of the piece, or completes a cadence with the segment before it in the same key.
-fn is_confirming(context: &KeyCloseContext, opening: &Slice, strong_beat: u8) -> bool {
-    let (segment, slices) = (context.segment, context.history.slices);
+/// Reports whether the closing segment, which opened on `opening` with the memory `before`,
+/// ends at a phrase ending or at the end of the piece, or completes a cadence that confirms its key.
+fn is_confirming(context: &KeyCloseContext, before: &KeyMemory, opening: &Slice, strong_beat: u8) -> bool {
     let ends_phrase = context.next_slice.is_none_or(|next| next.phrase != opening.phrase);
-    let completes_cadence = |earlier: &KeySegment| {
-        earlier.function.key == segment.function.key
-            && (is_authentic_cadence(segment, earlier, slices, strong_beat)
-                || is_cadential_six_four(segment, earlier))
-    };
-    ends_phrase || context.history.segments().nth(1).as_ref().is_some_and(completes_cadence)
-}
-
-/// Reports whether the key area in `key` that the history ends with was confirmed by the given slice.
-pub(super) fn is_area_confirmed(history: KeyHistory, key: Key, slice: &Slice, strong_beat: u8) -> bool {
-    matches!(find_confirmation(history, key, slice, strong_beat), Confirmation::Confirmed)
-}
-
-enum Confirmation {
-    Confirmed,
-    /// Unconfirmed, but the area opens the piece.
-    FirstArea,
-    Unconfirmed,
-}
-
-/// Walks back through the area in `key` that the history ends with, most recent segment first,
-/// and stops at the first event that confirms it by the given slice.
-/// A cadential tonic must arrive at `strong_beat` or a stronger metric level.
-fn find_confirmation(history: KeyHistory, key: Key, slice: &Slice, strong_beat: u8) -> Confirmation {
-    let slices = history.slices;
-    let mut later: Option<KeySegment> = None;
-    for segment in history.segments() {
-        if segment.function.key != key {
-            return Confirmation::Unconfirmed;
-        }
-        let is_confirming = |later: &KeySegment| {
-            is_authentic_cadence(later, &segment, slices, strong_beat)
-                || is_cadential_six_four(later, &segment)
-        };
-        if crosses_phrase_end(&segment, slices, slice) || later.as_ref().is_some_and(is_confirming) {
-            return Confirmation::Confirmed;
-        }
-        later = Some(segment);
-    }
-    Confirmation::FirstArea
-}
-
-/// Reports whether a phrase ending falls between the segment's first slice and the given slice.
-/// Phrase numbers never decrease,
-/// so an area crosses a phrase end exactly when one of its segments does.
-fn crosses_phrase_end(segment: &KeySegment, slices: &[Slice], slice: &Slice) -> bool {
-    slices.get(segment.heard.start as usize).is_some_and(|start| start.phrase != slice.phrase)
-}
-
-/// Reports whether a root-position dominant is followed by a root-position tonic on a strong beat.
-fn is_authentic_cadence(later: &KeySegment, earlier: &KeySegment, slices: &[Slice], strong_beat: u8) -> bool {
-    is_cadential_tonic(later, slices, strong_beat) && is_dominant(earlier) && is_in_root_position(earlier)
-}
-
-/// Reports whether a tonic six-four is followed by a dominant.
-fn is_cadential_six_four(later: &KeySegment, earlier: &KeySegment) -> bool {
-    is_dominant(later) && is_tonic_six_four(earlier)
-}
-
-fn is_cadential_tonic(segment: &KeySegment, slices: &[Slice], strong_beat: u8) -> bool {
-    let is_strong = slices.get(segment.heard.start as usize).is_some_and(|s| s.metric_level >= strong_beat);
-    is_tonic(segment) && is_in_root_position(segment) && is_strong
-}
-
-fn is_tonic_six_four(segment: &KeySegment) -> bool {
-    let key = segment.function.key;
-    is_tonic(segment) && segment.heard.bass_tpc() == key.tonic + 1
-}
-
-/// Reports whether the segment is the tonic chord of its key, in any inversion.
-pub fn is_tonic(segment: &KeySegment) -> bool {
-    is_tonic_reading(&segment.reading())
-}
-
-/// Reports whether the reading is the tonic chord of its key, in any inversion.
-pub fn is_tonic_reading(reading: &Reading) -> bool {
-    reading.function.tonicized.is_none() && reading.chord.root == reading.function.key.tonic
-}
-
-fn is_dominant(segment: &KeySegment) -> bool {
-    let (chord, function) = (segment.heard.chord, segment.function);
-    function.tonicized.is_none()
-        && chord.root == function.key.tonic + 1
-        && matches!(chord.quality, Quality::Major | Quality::DominantSeventh)
-}
-
-fn is_in_root_position(segment: &KeySegment) -> bool {
-    segment.heard.bass_tpc() == segment.heard.chord.root
+    let completion = before.open.completed_by(context.segment, context.history.slices);
+    ends_phrase || completion.is_some_and(|completion| completion.confirms(strong_beat))
 }
 
 #[cfg(test)]
@@ -232,10 +143,12 @@ mod tests {
     use super::*;
     use crate::engine::bass::Bass;
     use crate::engine::model::{ChordSegment, Function};
+    use crate::engine::model::{KeySegment, Reading};
     use crate::engine::ruleset::RuleSet;
-    use crate::engine::test_layers::{history_after, key_segment, path_of};
+    use crate::engine::test_layers::{history_after, key_segment, path_heard};
     use crate::pitch::tpc_from_name;
     use crate::theory::chord::Chord;
+    use crate::theory::chord::Quality;
     use crate::theory::key::{Key, Mode};
 
     fn tpc(name: &str) -> i32 {
@@ -277,7 +190,7 @@ mod tests {
     /// Scores leaving the key of the last of a path of segments, as `depart` does,
     /// with the given provisional share.
     fn depart_with_share(chords: &[(&str, &str, Quality, &str)], slices: &[Slice], share: f64) -> f32 {
-        let path = path_of(&chords.iter().map(segment).collect::<Vec<_>>());
+        let path = path_heard(&chords.iter().map(segment).collect::<Vec<_>>(), slices);
         let history = history_after(&path, slices);
         let previous = path.segment(history.last);
         unconfirmed_departure(
@@ -289,7 +202,7 @@ mod tests {
     /// Scores closing the last of a path of segments, which opens on the slice of its index.
     /// The piece ends after it when there is no slice beyond the path.
     fn close(chords: &[(&str, &str, Quality, &str)], slices: &[Slice]) -> f32 {
-        let path = path_of(&chords.iter().map(segment).collect::<Vec<_>>());
+        let path = path_heard(&chords.iter().map(segment).collect::<Vec<_>>(), slices);
         let history = history_after(&path, slices);
         let (segment, last) = (path.segment(history.last), chords.len() - 1);
         let (span, next_slice) = (&slices[last..chords.len()], slices.get(chords.len()));
@@ -308,12 +221,12 @@ mod tests {
         let chords =
             [("C", "G", MAJOR, "G"), ("C", "C", MAJOR, "C"), ("G", "D", MAJOR, "D"), ("G", "G", MAJOR, "G")];
         let (segments, slices) = (chords.iter().map(segment).collect::<Vec<_>>(), strong(5));
-        let before = path_of(&segments[..2]);
+        let before = path_heard(&segments[..2], &slices);
         let history = history_after(&before, &slices);
         let previous = before.segment(history.last);
         let context = KeyDepartureContext { previous: &previous, slice: &slices[2], history };
         let entry: f32 = rules.key.score_departures(&context).iter().sum();
-        let path = path_of(&segments);
+        let path = path_heard(&segments, &slices);
         let history = history_after(&path, &slices);
         let tonic = path.segment(history.last);
         let context =

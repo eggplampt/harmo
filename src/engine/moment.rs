@@ -3,6 +3,7 @@
 use super::hypothesis::HypothesisId;
 use super::layer_history::History;
 use super::layers::Layers;
+use crate::memory::pitch::PitchMemory;
 use crate::score::slicing::Slice;
 
 /// The slice that the search hears now, within the score,
@@ -17,6 +18,11 @@ pub struct Moment<'a> {
 impl<'a> Moment<'a> {
     pub fn slice(&self) -> &'a Slice {
         &self.slices[self.index]
+    }
+
+    /// Returns the score's slices with the pitch memory of each slice heard.
+    pub fn heard(&self) -> (&'a [Slice], &'a [PitchMemory]) {
+        (self.slices, &self.layers.pitch)
     }
 
     /// Returns the history of a layer's segments up to and including the last segment of a hypothesis.

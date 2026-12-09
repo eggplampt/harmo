@@ -17,6 +17,7 @@ pub mod diagnose;
 pub mod engine;
 pub mod heard;
 pub mod labelfit;
+pub mod memory;
 pub mod modulation;
 pub mod output;
 pub mod phrase;

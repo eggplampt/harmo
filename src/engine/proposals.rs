@@ -100,7 +100,7 @@ fn readings(chords: &[ProposedChord], slice: &Slice, rules: &RuleSet) -> Vec<Rea
 fn fit_opening(reading: Reading, chords: &[ProposedChord], moment: &Moment, rules: &RuleSet) -> Opening {
     let chord_index =
         chords.binary_search_by_key(&reading.chord, |c| c.chord).expect("a reading's chord was proposed");
-    let context = KeySliceContext::at(moment.slices, moment.index, &reading, true);
+    let context = KeySliceContext::at(moment.heard(), moment.index, &reading, true);
     let fit = LayerScores { chord: chords[chord_index].fit, key: rules.key.score_slice(&context) };
     Opening { reading, fit, chord_index }
 }

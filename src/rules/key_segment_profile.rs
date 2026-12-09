@@ -238,6 +238,7 @@ fn measure_pitch_classes(slices: &[Slice], index: usize, look_ahead: f64) -> [bo
 mod tests {
     use super::*;
     use crate::engine::model::{Category, Function, Reading};
+    use crate::engine::test_layers::pitch_of;
     use crate::pitch::tpc_from_name;
     use crate::score::slicing::SliceNote;
 
@@ -333,14 +334,8 @@ mod tests {
         let chord = Chord::new(tpc("D"), Quality::DominantSeventh);
         let key = Key::new(tpc("C"), Mode::Major);
         let reading = Reading { chord, function: Function { key, tonicized, category: Category::Applied } };
-        let context = KeySliceContext {
-            slice: &slices[0],
-            next_slice: None,
-            slices: &slices,
-            index: 0,
-            reading: &reading,
-            is_opening: true,
-        };
+        let pitch = pitch_of(&slices);
+        let context = KeySliceContext::at((&slices, &pitch), 0, &reading, true);
         segment_fit(&context, &RULES[0].default_params())
     }
 
@@ -349,14 +344,8 @@ mod tests {
         let slices = [slice(0.0, 4.0, names)];
         let chord = Chord::new(tpc(root), quality);
         let reading = Reading { chord, function: Function::diatonic(key) };
-        let context = KeySliceContext {
-            slice: &slices[0],
-            next_slice: None,
-            slices: &slices,
-            index: 0,
-            reading: &reading,
-            is_opening: true,
-        };
+        let pitch = pitch_of(&slices);
+        let context = KeySliceContext::at((&slices, &pitch), 0, &reading, true);
         segment_fit(&context, &RULES[0].default_params())
     }
 

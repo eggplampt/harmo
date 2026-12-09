@@ -197,11 +197,13 @@ fn shared_chord_exits() -> Vec<usize> {
     let g_major = reading("G").chord;
     let in_g = Function::diatonic(Key::new(tpc_from_name("G").unwrap(), Mode::Major));
     let none = KeyHypothesisId::NONE;
-    let layers = Layers {
+    let mut layers = Layers {
         chord: chord_layer_of(&[chord_segment(g_major)], &[ChordHypothesisId::NONE]),
         key: key_layer_of(&[ChordHypothesisId::new(0); 2], &[reading("G").function, in_g], &[none; 2]),
+        ..Layers::default()
     };
     let slices = vec![slice_of(0.0, &[]); 2];
+    layers.remember(&slices);
     let moment = Moment { slices: &slices, index: 1, layers: &layers };
     let exits = Exits::of(&moment, &[KeyHypothesisId::new(0), KeyHypothesisId::new(1)], &[], &rules(false));
     exits.keys.iter().map(|exit| exit.chord_exit).collect()

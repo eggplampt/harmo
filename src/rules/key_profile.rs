@@ -98,6 +98,7 @@ fn key_fit(key: Key, context: &KeySliceContext) -> f32 {
 mod tests {
     use super::*;
     use crate::engine::model::{Category, Function, Reading};
+    use crate::engine::test_layers::pitch_of;
     use crate::pitch::tpc_from_name;
     use crate::score::slicing::{Slice, SliceNote};
     use crate::theory::chord::{Chord, Quality};
@@ -130,14 +131,8 @@ mod tests {
         let key = Key::new(tpc("C"), Mode::Major);
         let reading = Reading { chord, function: Function { key, tonicized, category: Category::Applied } };
         let slices = [slice];
-        let context = KeySliceContext {
-            slice: &slices[0],
-            next_slice: None,
-            slices: &slices,
-            index: 0,
-            reading: &reading,
-            is_opening: true,
-        };
+        let pitch = pitch_of(&slices);
+        let context = KeySliceContext::at((&slices, &pitch), 0, &reading, true);
         profile_fit(&context, &[])
     }
 

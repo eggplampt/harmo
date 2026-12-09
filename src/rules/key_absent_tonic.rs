@@ -1,6 +1,5 @@
 //! Rules about key areas whose tonic chord never sounds.
 
-use super::key_confirmation::is_tonic;
 use super::sources::{BURSTEIN_STRAUS_2016, KOSTKA_PAYNE_ALMEN_2023};
 use crate::engine::key_contexts::KeyDepartureContext;
 use crate::engine::key_hooks::KeyHook;
@@ -35,9 +34,7 @@ pub const RULES: &[Rule] = &[Rule {
 }];
 
 fn absent_tonic(context: &KeyDepartureContext, _: &[f64]) -> f32 {
-    let key = context.previous.function.key;
-    let mut area = context.history.segments().take_while(|s| s.function.key == key);
-    if area.any(|s| is_tonic(&s)) { 0.0 } else { -1.0 }
+    if context.history.remembered().held.tonic_heard { 0.0 } else { -1.0 }
 }
 
 #[cfg(test)]
