@@ -28,6 +28,8 @@ pub enum PruneCause {
     Width { layer: Layer },
     /// The hypothesis is a near-copy of one already kept (see `near_copies`).
     NearCopy,
+    /// The hypothesis's score falls further below the best than the beam's margin (see `Config::beam_margin`).
+    Margin,
 }
 
 impl PruneCause {
@@ -36,6 +38,7 @@ impl PruneCause {
             PruneCause::Width { layer: Layer::Key } => "beam_width",
             PruneCause::Width { layer: Layer::Chord } => "chord_hypothesis_width",
             PruneCause::NearCopy => "near_copy",
+            PruneCause::Margin => "beam_margin",
         }
     }
 }
@@ -65,7 +68,7 @@ pub struct Departure {
     pub competing_rank: usize,
     /// How far that hypothesis's score fell below the best competing hypothesis.
     pub score_gap: f32,
-    /// `beam_width` or `chord_hypothesis_width`.
+    /// `beam_width`, `chord_hypothesis_width` or `beam_margin`.
     pub cause: &'static str,
 }
 
@@ -84,8 +87,9 @@ pub fn prune(pending: &Pending, config: &Config) -> (Vec<PendingKeyHypothesis>, 
 /// (see `deferred_charge`), given in the order of the pending hypotheses, or none.
 /// The dropped hypotheses keep their own scores.
 /// With `Config::near_copies` and `recent`, a hypothesis that is a near-copy of one already kept is dropped;
-/// with the plausible margins, the best hypothesis of each key, or chord with its bass, that no hypothesis
-/// kept reads is kept beyond the beam's width while it falls within the margin of the best.
+/// with `Config::each_key` or the plausible margins, the best hypothesis of each key, or chord with its bass,
+/// that no hypothesis kept reads is kept beyond the beam's margin and width, whatever its score
+/// or while it falls within the plausible margin of the best.
 pub fn prune_deferring(
     pending: &Pending,
     config: &Config,
@@ -99,23 +103,27 @@ pub fn prune_deferring(
     ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut kept = Kept::new(config.width(Layer::Key), config.width(Layer::Chord));
     let collapse = recent.filter(|_| config.near_copies);
-    let reach = config.plausible_key_margin.max(config.plausible_chord_margin);
+    let reach = match config.each_key {
+        true => f32::INFINITY,
+        false => config.plausible_key_margin.max(config.plausible_chord_margin),
+    };
     let best = ranked.first().map_or(0.0, |r| r.0);
     let mut dropped = Vec::new();
     for (rank, (score, hypothesis)) in ranked.into_iter().enumerate() {
         let print = collapse.map(|r| r.print(pending.segment(&hypothesis), hypothesis.previous));
         let judged = match print {
+            _ if config.beam_margin > 0.0 && best - score > config.beam_margin => Err(PruneCause::Margin),
             Some(print) if kept.prints.contains(&print) => Err(PruneCause::NearCopy),
             _ => kept.judge(&hypothesis),
         };
         match judged {
             Ok(()) => kept.add(pending, hypothesis, print),
-            Err(PruneCause::Width { .. })
+            Err(PruneCause::Width { .. } | PruneCause::Margin)
                 if kept.is_plausible(pending, &hypothesis, best - score, config) =>
             {
                 kept.add(pending, hypothesis, print)
             }
-            Err(PruneCause::Width { layer: Layer::TOP })
+            Err(PruneCause::Width { layer: Layer::TOP } | PruneCause::Margin)
                 if !config.record_pruning && best - score > reach =>
             {
                 break;
@@ -211,7 +219,7 @@ impl Kept {
     }
 
     /// Reports whether a hypothesis that falls `gap` below the best is the best of a key, or of a chord
-    /// with its bass, that no kept hypothesis reads, within that layer's plausible margin.
+    /// with its bass, that no kept hypothesis reads, with `each_key` or within that layer's plausible margin.
     fn is_plausible(
         &self,
         pending: &Pending,
@@ -220,7 +228,8 @@ impl Kept {
         config: &Config,
     ) -> bool {
         let segment = pending.segment(hypothesis);
-        let new_key = gap <= config.plausible_key_margin && !self.keys.contains(&segment.function.key);
+        let within = config.each_key || gap <= config.plausible_key_margin;
+        let new_key = within && !self.keys.contains(&segment.function.key);
         let chord = (segment.heard.chord, segment.heard.bass_tpc());
         new_key || (gap <= config.plausible_chord_margin && !self.chords.contains(&chord))
     }

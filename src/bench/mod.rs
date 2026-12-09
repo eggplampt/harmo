@@ -72,6 +72,7 @@ pub mod probe_lost_facts;
 pub mod probe_offers_relation;
 pub mod probe_ranked_low;
 pub mod probe_ranked_low_contrast;
+pub mod probe_recovery;
 pub mod quantiles;
 pub mod report;
 pub mod report_committed_key;

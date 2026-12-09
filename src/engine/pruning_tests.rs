@@ -98,3 +98,29 @@ fn prune_records_hypotheses_cut_by_the_chord_hypothesis_limit() {
 fn prune_keeps_hypotheses_that_read_a_kept_chord_hypothesis_beyond_the_chord_hypothesis_limit() {
     assert_eq!(pruned(sharing(), &one_chord_hypothesis()).0, [-1.0, -3.0]);
 }
+
+/// The fixture with a third pending hypothesis that reads G in `tonic` major with score `score`,
+/// reading the same chord hypothesis as the best.
+fn with_third(tonic: &str, score: f32) -> Pending {
+    let mut pending = fixture();
+    let key = Key::new(tpc_from_name(tonic).unwrap(), Mode::Major);
+    let third = Hypothesis { unit: Function::diatonic(key), ..to_g(1, 1, score) };
+    pending.key.hypotheses.push(third);
+    pending
+}
+
+#[test]
+fn prune_records_hypotheses_beyond_the_beam_margin() {
+    assert_eq!(dropped_causes(with_third("C", -6.0), &Config::default()), [PruneCause::Margin]);
+}
+
+#[test]
+fn prune_keeps_the_best_hypothesis_of_another_key_beyond_the_beam_margin() {
+    assert_eq!(pruned(with_third("G", -20.0), &Config::default()).0, [-1.0, -2.0, -20.0]);
+}
+
+#[test]
+fn prune_drops_another_key_beyond_the_beam_margin_without_each_key() {
+    let config = Config { each_key: false, ..Config::default() };
+    assert_eq!(pruned(with_third("G", -20.0), &config).0, [-1.0, -2.0]);
+}

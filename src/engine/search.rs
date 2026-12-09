@@ -34,8 +34,14 @@ use crate::score::slicing::Slice;
 
 #[derive(Clone, Debug)]
 pub struct Config {
-    /// Number of hypotheses kept after each slice.
+    /// The most hypotheses kept after each slice, apart from those kept by `each_key`.
     pub beam_width: usize,
+    /// How far below the best a hypothesis's score may fall and still be kept, zero setting no margin:
+    /// with a margin, the beam keeps every hypothesis within it, up to `beam_width`.
+    pub beam_margin: f32,
+    /// Whether the beam also keeps, beyond its margin and width, the best hypothesis of each key
+    /// that no other hypothesis kept reads, whatever its score.
+    pub each_key: bool,
     /// Number of chord hypotheses kept after each slice,
     /// each ranked by the best hypothesis that interprets it.
     /// Zero keeps every chord hypothesis that some kept hypothesis interprets.
@@ -117,7 +123,9 @@ impl Config {
 impl Default for Config {
     fn default() -> Config {
         Config {
-            beam_width: 80,
+            beam_width: 200,
+            beam_margin: 3.5,
+            each_key: true,
             chord_hypothesis_width: 40,
             candidate_limit: 48,
             record_pruning: false,

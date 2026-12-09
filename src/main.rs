@@ -38,12 +38,13 @@ const USAGE: &str = "usage:
   harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X]
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-lost [--set NAME]... [--facts]
+  harmo probe-recovery [--set NAME]...
   harmo probe-ranked-low [--set NAME]... [--contrast [--form FILE]]
   harmo practical-sample [--set NAME]... [--count N] [--seed N] [--trials | --alternatives [--only RULE]] | --at PLACES.json
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --pieces FILE (only the pieces whose ids it lists, one to a line)
-  --beam N --chord-hypotheses N --candidates N
+  --beam N --beam-margin X --each-key 0|1 --chord-hypotheses N --candidates N
   --offer-count N --offer-margin X --offer-lag QUARTERS
   --settled-lag QUARTERS (bench: how long after each moment the readings offered are judged for the
     figures that decide whether a change is kept, 8 by default)
@@ -88,6 +89,7 @@ fn main() {
         Some("probe-fit") => probe_fit(&args),
         Some("probe-cadences") => probe_cadences(&args),
         Some("probe-lost") => probe_lost(&args),
+        Some("probe-recovery") => probe_recovery(&args),
         Some("probe-ranked-low") => probe_ranked_low(&args),
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
@@ -263,6 +265,26 @@ fn probe_lost(args: &Args) -> Result<(), String> {
         share(counts.none_offered_early, counts.frames)
     );
     println!("{}", serde_json::to_string(&counts).map_err(|e| e.to_string())?);
+    Ok(())
+}
+
+fn probe_recovery(args: &Args) -> Result<(), String> {
+    use harmo::bench::probe_recovery::{BAND, probe};
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let recovery = probe(&load(args, &sets)?, &rules, &config);
+    println!("gap from      held   recovered  share");
+    for (band, (&held, &recovered)) in recovery.held.iter().zip(&recovery.recovered).enumerate() {
+        let share = 100.0 * recovered as f64 / held.max(1) as f64;
+        println!("{:8.1} {held:9} {recovered:11} {share:6.2}%", band as f32 * BAND);
+    }
+    println!("rank  mean gap  hypotheses");
+    for (rank, (sum, count)) in
+        recovery.rank_gaps.iter().enumerate().filter(|(r, _)| (r + 1) % 10 == 0 || *r == 0)
+    {
+        println!("{:4} {:9.2} {count:11}", rank + 1, sum / (*count).max(1) as f64);
+    }
     Ok(())
 }
 
@@ -478,6 +500,8 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
     Ok(EvalConfig {
         engine: Config {
             beam_width: number("beam", defaults.engine.beam_width as f64)? as usize,
+            beam_margin: number("beam-margin", defaults.engine.beam_margin as f64)? as f32,
+            each_key: number("each-key", defaults.engine.each_key as u8 as f64)? != 0.0,
             chord_hypothesis_width: number("chord-hypotheses", defaults.engine.chord_hypothesis_width as f64)?
                 as usize,
             candidate_limit: number("candidates", defaults.engine.candidate_limit as f64)? as usize,
@@ -548,6 +572,8 @@ fn is_detail(kind: RivalKind) -> f64 {
 fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
     [
         ("beam", config.engine.beam_width as f64),
+        ("beam_margin", config.engine.beam_margin as f64),
+        ("each_key", config.engine.each_key as u8 as f64),
         ("chord_hypotheses", config.engine.chord_hypothesis_width as f64),
         ("candidates", config.engine.candidate_limit as f64),
         ("chord_parents", config.engine.chord_parents as f64),

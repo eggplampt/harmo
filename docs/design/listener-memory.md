@@ -1,6 +1,6 @@
 # Design: a listener's memory
 
-*Status: in progress. Step 1, a measurement, is done. Step 2 has built the memory and moved the key-area rules to it, with every result unchanged ([what step 2 built](#what-step-2-built)). Step 3 has made the first rule that the memory changes, crediting a dominant's goal from the open items ([what step 3 built](#what-step-3-built)).*
+*Status: in progress. Step 1, a measurement, is done. Step 2 has built the memory and moved the key-area rules to it, with every result unchanged ([what step 2 built](#what-step-2-built)). Step 3 has made the first rule that the memory changes, crediting a dominant's goal from the open items ([what step 3 built](#what-step-3-built)). Step 4 has replaced the beam's fixed count with a criterion of plausibility ([what step 4 built](#what-step-4-built)).*
 
 ## Summary
 
@@ -131,7 +131,7 @@ Three places in the Bach chorales show the kind of evidence memory adds. In each
 
 ## Changes to the search
 
-The search works as follows today. The engine moves through the score one **slice** at a time, a slice being a stretch of music in which no note starts or stops. At each slice it extends every interpretation so far that it holds by one step, scores the results, and keeps the best-scoring ones, about 80 of them. The memory changes it in two ways.
+The search works as follows today. The engine moves through the score one **slice** at a time, a slice being a stretch of music in which no note starts or stops. At each slice it extends every interpretation so far that it holds by one step, scores the results, and keeps the best-scoring ones (until step 4, the best 80). The memory changes it in two ways.
 
 **Each interpretation's memory is stored where its chord begins.** Most of what an interpretation remembers changes only when its chord or key changes, not at every slice. So we'll store each interpretation's memory where a new chord begins, and the slices that continue that chord will share it. The shared memory, pitch memory and metre, is the same for every interpretation, so we'll store it once per slice. This takes little space compared with what the search already stores. It will change how fast the engine runs, though, in one direction or the other, and we'll measure by how much when we first build it.
 
@@ -167,6 +167,13 @@ The facts that best separate good readings from poor ones will decide which kind
 - **Merging is still safe.** The rule scores as a new chord opens, and the search compares the interpretations that lead into a chord with that score included, so a merged interpretation's goal has already counted. What it leaves awaited depends only on the chord just heard, apart from where the run of dominants began, which no score reads.
 
 **Step 4: keep interpretations by plausibility instead of a fixed count.** The beam now keeps the best 80 interpretations so far at each slice. That number is a limit on running time, set in round 4, not a musical one: after a clear cadence only a handful of interpretations deserve keeping, and in an ambiguous passage many more do. Round 35 found that simply widening the beam mostly kept poor readings, because the scores that decide what to keep depend almost only on the notes of the moment. Once those scores use the memory, we'll replace the fixed count with a criterion: keep every interpretation that is plausible given what has been heard, such as every interpretation within some score distance of the best. A ceiling will remain, but only as a safety limit on running time. This also means interpretations that hear the present alike but remember differently no longer take room from the others. We'll set the criterion from a stated principle, check how sensitive the results are to it, and judge the change by the usual checks.
+
+<a id="what-step-4-built"></a>**What step 4 built.**
+- **A margin, not a count.** The beam keeps every interpretation within 3.5 of the best. Beyond that gap, fewer than one interpretation in a thousand still has a reading offered later, which `harmo probe-recovery` measures. The level is stricter than the offer margins' one in fifty, since an interpretation dropped never returns.
+- **One interpretation per key.** The beam also keeps the best interpretation of each key it would otherwise drop, whatever its score, since round 38 found that the gap does not tell apart readings of a chord in related keys. Without this, the margin alone dropped such readings and failed the checks.
+- **A ceiling for running time.** At most 200 interpretations within the margin are kept; at this margin the ceiling seldom binds, so interpretations that hear the present alike but remember differently seldom take room from others.
+- **Results and cost.** Against the fixed 80, more of the music has an acceptable reading offered, fewer alternatives are unexplained, and both experts' keys are offered more often where they differ, for about 38% more search time ([search.md](../search.md#how-each-value-was-set) gives the figures and the sensitivity to the margin).
+- **Merging unchanged.** Interpretations that hear a new chord alike are still merged without comparing their memories, for the reason step 3 gives.
 
 **Step 5: settling judgments later, for any rule.** We'll add unresolved items and cadences heard to the memory, and rewrite the two rules that already settle judgments later, `key.unconfirmed_departure` and `chord.implied_harmony`, to use the general mechanism, again with every figure unchanged. Then, for each new judgment that waits on something, we'll measure how much of it should count before it is settled. The risk is the one round 12 found: holding back penalties until later favours every early change of key, right or wrong.
 

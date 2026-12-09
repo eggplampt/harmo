@@ -126,7 +126,7 @@ export interface LeftBeam {
   time: number;
   measure: string;
   last_rank: number;
-  cause: "beam_width" | "chord_hypothesis_width";
+  cause: "beam_width" | "beam_margin" | "chord_hypothesis_width";
 }
 
 export interface RankStep {

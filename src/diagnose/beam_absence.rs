@@ -12,7 +12,8 @@ use crate::theory::label::Label;
 /// Why a reading is missing from the beam from which readings are offered.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Absence {
-    /// The last hypotheses holding it were pruned because the beam was full of better ones.
+    /// The last hypotheses holding it were pruned because the beam was full of better ones,
+    /// or because they fell further below the best than the beam's margin.
     /// `after` is how many quarter notes after the frame's slice began they were pruned.
     Width { after: f64 },
     /// The limit on chord hypotheses (see `Config::chord_hypothesis_width`) is what stopped
@@ -46,7 +47,9 @@ pub fn find_pruning(
     let (slice, cause) = last?;
     let after = slices[slice].start - slices[at].start;
     Some(match cause {
-        PruneCause::Width { layer: Layer::Key } | PruneCause::NearCopy => Absence::Width { after },
+        PruneCause::Width { layer: Layer::Key } | PruneCause::NearCopy | PruneCause::Margin => {
+            Absence::Width { after }
+        }
         PruneCause::Width { layer: Layer::Chord } => Absence::ChordHypotheses { after },
     })
 }
