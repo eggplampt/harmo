@@ -202,20 +202,21 @@ A change is kept when it improves at least one of the first four figures and wor
 **What decides**
 
 1. **A good reading is offered more often.** The share of the music where at least one reading offered is right, written differently or defensible. The readings offered are judged as they stand two bars (eight quarter notes) after each moment, once the engine has mostly settled.
-2. **The alternatives are better.** The share of the alternatives offered that are unexplained, with no more readings offered on average than before. A change that offers more readings must earn them: each extra reading must add more right, written-differently or defensible readings than unexplained ones.
+2. **The alternatives are better.** The share of the alternatives offered that are unexplained. A change may offer more readings on average than before only if it earns them (see below).
 3. **Both experts' views are offered more often** where the two experts disagree, for the key, the chord, or both. This figure still uses the readings offered two quarter notes after each moment.
-4. **Key alone and chord alone.** Figures 1 and 2, judged on the key alone and on the chord alone. A change aimed at the key or the chord is judged on that layer. For the alternatives of each layer, the figure is the number of unexplained alternatives per moment, not their share, since leaving out a whole reading changes the shares of the alternatives that remain: the layer is worse when that number rises.
+4. **Key alone and chord alone.** Figures 1 and 2, judged on the key alone and on the chord alone. A change aimed at the key or the chord is judged on that layer. For the alternatives of each layer, the figure is the number of unexplained alternatives per moment, not their share, since leaving out a whole reading changes the shares of the alternatives that remain: the layer is worse when that number rises, unless the change earns its extra alternatives in that layer.
+
+**Extra readings must be earned, two to one.** Keeping more genuine alternatives alive is what the engine is for, so a change may offer more readings, or more alternatives in one layer, as long as most of what it adds is acceptable. Per moment, the acceptable alternatives it adds (right, written differently or defensible) must be at least twice the unexplained ones it adds. `bench` prints this as one figure for whole readings, one for the key alone and one for the chord alone: the change in acceptable alternatives per moment less twice the change in unexplained alternatives per moment. The rule is met when the interval of that figure does not lie entirely below zero. Where it is met, a rise in the unexplained share (figure 2) or in the unexplained alternatives per moment (figure 4) does not count against the change. A change that offers fewer readings, or as many, is judged by figures 2 and 4 as before.
 
 **What must not get worse**
 
 - **Order:** how often an unexplained reading is listed ahead of an acceptable one.
 - **Collections:** no collection loses more than about one point of right, of right or written differently, or gains more than about one point of unexplained, in any of the figures above; for the key-alone and chord-alone alternatives, no collection gains more than about 0.01 unexplained alternatives per moment. A collection of only a few pieces moves a lot by chance; judge it with its interval.
-- **Key changes:** how often the settled key changes per bar stays close to how often the experts' key does.
 - **Cause:** the improvement comes mostly from the kind of place the change was aimed at. `harmo diagnose` shows where the differences are.
 
 **What does not decide**
 
-The reading ranked first, at the time or at the end, taken on its own, is reported but never used to keep or reject a change. Neither is exact agreement with one expert, which appears only in the comparison with published systems.
+The reading ranked first, at the time or at the end, taken on its own, is reported but never used to keep or reject a change. That includes how often its key changes per bar, which `bench --detail` still prints. Neither is exact agreement with one expert, which appears only in the comparison with published systems.
 
 **Rules for the rules.** What counts as written differently or defensible is fixed during a round. Changing it is a separate decision, made with a cited source, recorded in [check-changes.md](check-changes.md), and followed by a fresh judged sample of the places it affects.
 

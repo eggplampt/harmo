@@ -2,6 +2,42 @@
 
 Each entry records a change to the acceptance checks of [measures.md](measures.md#keeping-a-change) or to the labels that a measure scores against: when, in which round, the wording or labels before and after, the reason, and the evidence. Figures before and after a label change are given apart from any engine change.
 
+## Extra readings earned two to one, key changes dropped, chord fit narrowed (2026-12-09, approved by the user)
+
+Three changes, made together.
+
+**1. A change may offer more readings if it earns them.**
+
+- **Before:** figure 2 of [Keeping a change](measures.md#keeping-a-change) asked for no more readings offered on average than before, and figure 4 called a layer worse whenever its unexplained alternatives per moment rose.
+- **After:** a change may offer more readings, or more alternatives in one layer, if per moment the acceptable alternatives it adds (right, written differently or defensible) are at least twice the unexplained ones it adds. `bench --compare` prints one figure each for whole readings, the key alone and the chord alone: the change in acceptable alternatives per moment less twice the change in unexplained alternatives per moment, with its 95% interval from the same paired resampling of pieces as the other figures. The rule is met when that interval does not lie entirely below zero. A change that offers fewer readings, or as many, is judged by figures 2 and 4 as before. The order check is unchanged.
+- **Reason:** keeping several genuine readings alive is what the engine is for, and the old wording rejected every change that did so, however good the readings it added. Round 34 ([layered-search.md](design/layered-search.md)) was rejected this way. Two to one asks that most of what is added be acceptable, while allowing some unexplained readings to come with them.
+
+**2. Key changes per bar leave the checklist.**
+
+- **Before:** "Must not get worse" asked that the settled key change about as often per bar as the experts' key.
+- **After:** the figure is no longer a check, and `bench` prints it only with `--detail`.
+- **Reason:** it is measured on the reading ranked first, and the checks judge the set of readings offered. A figure of one reading taken on its own decides nothing elsewhere in the checklist.
+
+**3. Chord fit is narrowed.**
+
+- **Before:** another chord was defensible when it fitted the sounding notes at least as well as the expert's, over the span the two labels share and at the moment itself, over a bass that is the lowest note sounding or the expert's.
+- **After:** it is defensible only where the label's root and third both sound at the moment as well. Elsewhere the other rules decide, so the label is usually unexplained. The rule applies to every reading judged, whatever its rank.
+- **Reason:** a chord is known by the notes that sound; Kostka, Payne and Almén note that when an incomplete chord leaves out its root, "the resulting sonority might be heard not as an inverted triad but as a root-position triad" (2023, p. 121). Over two judged draws of alternatives offered two bars on ([offered-alternatives.md](design/offered-alternatives.md#chord-fit-and-the-relative-key-drawn-again)), chord fit was judged wrong at 8.5 of 18 places, 47% [27, 69]. Every place a judge called wrong was a chord whose root or third was silent, and the narrower form keeps only the two places where both sound.
+- **Evidence:** `bench --set tune --set agreement-tune` before and after, on the same engine. Only the defensible and unexplained groups move. On `tune`, in percent of the music:
+
+| figure | defensible | unexplained |
+|---|---|---|
+| best offered | 13.5 → 11.5 | 8.0 → 10.0 |
+| alternatives, share of all alternatives | 27.6 → 23.9 | 39.7 → 43.4 |
+| best offered, chord alone | 9.7 → 7.2 | 5.3 → 7.8 |
+| alternatives per moment, chord alone | 0.070 → 0.046 | 0.105 → 0.130 |
+| the reading ranked first, two bars on | 15.5 → 13.4 | 11.5 → 13.5 |
+| the reading after the whole piece | 15.5 → 13.3 | 10.6 → 12.8 |
+| the reading at the time | 15.4 → 13.4 | 14.2 → 16.1 |
+| the second expert, judged against the first | 5.5 → 4.6 | 3.2 → 4.1 |
+
+  Right, written differently, both views offered, the number of readings offered and every figure of the key alone are unchanged. On `agreement-tune` the best offered moves 1.4 points from defensible to unexplained, and the alternatives 4.0 points. The order check moves −0.1 [−0.1, 0.0] on `tune` and 0.0 [−0.1, +0.1] on `agreement-tune`. The new figure of change 1 moves −0.045 [−0.050, −0.040] for whole readings and −0.074 [−0.082, −0.065] for the chord alone on `tune`, as it should when alternatives move from acceptable to unexplained.
+
 ## Another inversion and another numeral judged more strictly (2026-12-09, approved by the user)
 
 - **Before:** in the practical verdicts, another inversion of the expert's chord counted as written differently wherever the inversion equivalence credited it, and so did the expert's chord in the expert's key under another numeral, such as V/iv against I.
