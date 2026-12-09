@@ -188,6 +188,17 @@ The facts that best separate good readings from poor ones will decide which kind
 
 **Step 7: measure fading in beats rather than quarter notes,** for pitch memory and the pace of chord changes, as an earlier review of the cognitive literature proposed. This changes the memory only, not any rule.
 
+## Working from the places where the engine goes wrong
+
+The steps above were chosen from the design's examples. A later study asked instead, at 100 places on `tune` where the engine falls short and some at random, what a skilled listener had heard by each moment that makes them hear it as the expert does (`tools/inspection/listener/`: the sample, the judges' brief and answers, and the tally). Of the 80 places where the engine falls short, 35 need nothing heard earlier: the notes of the moment decide them, or nothing heard so far would, or only what has been heard since bears the reading out. The key held and recent chromatic notes decide 20, patterns the piece has set up (the pace, the accompaniment figure, the bass line, a sequence, a return) decide 16, and familiar formulas, items awaiting completion and the place in the phrase decide 9.
+
+**The pace from the notes, tried and not kept.** The first memory built from this was the pace, from the notes alone (`src/memory/pace.rs`): the metric level at which the notes have been striking new harmonies, a new bass with at least one more new pitch class. It agrees with the pace of the main expert's chord changes in about half of the music, and where they differ it is mostly slower. Three uses were measured with `bench --expert-context`, each with the expert's pace and with the notes':
+- **A change judged against the pace** (`pace`), in place of the downbeat alone. Fewer unexplained alternatives and a better order, but fewer readings offered and both experts' chords offered less often (with the notes' pace, 3.0 points less), and no more music with an acceptable reading.
+- **Bass changes counted at the pace** (`pace_bass`). No figure moved.
+- **A chord charged for going on through a new harmony struck at the pace** (`pace_hold`). The same trade as the first: with the notes' pace at weight 0.5, unexplained alternatives fall by 1.7 points and the order improves by 0.5, but both experts' chords are offered 2.5 points less often, losing most where the experts differ on a seventh, an inversion or how long a chord lasts. Restricting it to beats, to half bars, or to new notes outside the chord kept the trade. At the sample's places it brought the expert's reading into the offer at two places and lost it at two to four others.
+
+So a pace that decides between levels of detail takes away the reading of the expert who hears the other level, even when the pace is the expert's own. The merging faults the judges found are mostly a matter of which note is the bass and which notes belong to the chord at the moment, more than of pace.
+
 ## Appendix: rules that use earlier music today
 
 | What they use | Rules | Span | Will use instead |

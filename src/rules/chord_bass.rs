@@ -52,7 +52,7 @@ const BASS_REGISTER: Param = Param {
 /// The bass is established by the segment's first bass note
 /// and by every later bass note that is attacked on a beat and held until the next beat.
 /// A change is an established bass on another chord member than the one before it.
-fn bass_change(context: &ChordCloseContext, params: &[f64]) -> f32 {
+pub(crate) fn bass_change(context: &ChordCloseContext, params: &[f64]) -> f32 {
     let beat = BEAT_LEVEL.read(params) as u8;
     let register = BASS_REGISTER.read(params) as i32;
     let chord = context.segment.chord;

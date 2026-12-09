@@ -17,7 +17,7 @@
 
 use super::expert_context_facts::{PieceContext, piece_context};
 use super::runner::BenchPiece;
-use crate::engine::chord_hooks::{ChordHook, ChordSliceContext, ChordTransitionContext};
+use crate::engine::chord_hooks::{ChordCloseContext, ChordHook, ChordSliceContext, ChordTransitionContext};
 use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Hook, Param, Rule, Topic};
@@ -51,8 +51,32 @@ pub const RULES: &[Rule] = &[
         citations: &[],
         principles: &[],
         default_weight: 0.5,
-        params: &[PACE_SHIFT, PACE_FLOOR],
+        params: &[PACE_SHIFT, PACE_FLOOR, PACE_SOURCE],
         hooks: &[Hook::Chord(ChordHook::Transition(pace))],
+    },
+    Rule {
+        id: "probe.expert_pace_bass",
+        location: concat!(file!(), ":", line!()),
+        topic: Topic::Chord,
+        summary: "Probe only: rescores chord.bass_change, counting bass changes at the metric level of the \
+                  pace heard before the segment rather than on every beat.",
+        citations: &[],
+        principles: &[],
+        default_weight: 0.5,
+        params: &[PACE_SOURCE_FIRST, BASS_FLOOR],
+        hooks: &[Hook::Chord(ChordHook::Close(pace_bass))],
+    },
+    Rule {
+        id: "probe.expert_pace_hold",
+        location: concat!(file!(), ":", line!()),
+        topic: Topic::Chord,
+        summary: "Probe only: charges a chord that goes on through a slice where the notes sound a new \
+                  harmony at a metric level as strong as the pace heard before it.",
+        citations: &[],
+        principles: &[],
+        default_weight: 0.5,
+        params: &[PACE_SOURCE_FIRST, HOLD_FLOOR, HOLD_FOREIGN],
+        hooks: &[Hook::Chord(ChordHook::Slice(pace_hold))],
     },
     Rule {
         id: "probe.expert_explained",
@@ -75,6 +99,23 @@ const PACE_SHIFT: Param =
 /// The weakest metric level the pace may set as the reference.
 const PACE_FLOOR: Param =
     Param { index: 1, name: "floor", default: 0.0, unit: "metric level", provenance: "probe setting" };
+
+/// Where the pace comes from: 0, the expert's chord changes; 1, the new harmonies the notes sound.
+const PACE_SOURCE: Param =
+    Param { index: 2, name: "source", default: 0.0, unit: "switch", provenance: "probe setting" };
+const PACE_SOURCE_FIRST: Param = Param { index: 0, ..PACE_SOURCE };
+
+/// The weakest metric level at which `probe.expert_pace_bass` counts a bass change.
+const BASS_FLOOR: Param =
+    Param { index: 1, name: "floor", default: 1.0, unit: "metric level", provenance: "probe setting" };
+
+/// The weakest metric level at which `probe.expert_pace_hold` charges a chord for going on.
+const HOLD_FLOOR: Param =
+    Param { index: 1, name: "floor", default: 1.0, unit: "metric level", provenance: "probe setting" };
+
+/// How many of the new pitch classes must lie outside the chord for `probe.expert_pace_hold` to charge it.
+const HOLD_FOREIGN: Param =
+    Param { index: 2, name: "foreign", default: 0.0, unit: "pitch classes", provenance: "probe setting" };
 
 /// The share of an explained note's weight taken out of the pitch memory for the key it was explained in.
 const EXPLAINED_SHARE: Param =
@@ -129,6 +170,16 @@ pub fn install(piece: &BenchPiece) {
         MUSIC[probe][0].fetch_add(at, Ordering::Relaxed);
         MUSIC[probe][1].fetch_add(total, Ordering::Relaxed);
     }
+    for (i, slice) in piece.slices.iter().enumerate() {
+        let weight = (slice.duration * 1000.0) as u64;
+        let both = context.pace_level[i].zip(context.notes_pace[i]);
+        PACE_AGREEMENT[0].fetch_add(weight, Ordering::Relaxed);
+        if let Some((expert, notes)) = both {
+            PACE_AGREEMENT[1].fetch_add(weight, Ordering::Relaxed);
+            let index = 2 + usize::from(notes > expert) + 2 * usize::from(notes < expert);
+            PACE_AGREEMENT[index].fetch_add(weight, Ordering::Relaxed);
+        }
+    }
     CONTEXT.with(|c| *c.borrow_mut() = (piece.slices.as_ptr() as usize, context));
 }
 
@@ -142,11 +193,15 @@ fn with_context<T>(slice: &Slice, read: impl FnOnce(&PieceContext, usize) -> T) 
 }
 
 /// Counts, for each probe, the scorings at the places it targets, those it changed, and the total change.
-pub static TALLIES: [[AtomicU64; 3]; 3] = [const { [const { AtomicU64::new(0) }; 3] }; 3];
+pub static TALLIES: [[AtomicU64; 3]; 5] = [const { [const { AtomicU64::new(0) }; 3] }; 5];
 
 /// For each probe, the quarter notes where the expert's own label is in the place the probe targets,
 /// and the quarter notes of all the pieces, in thousandths.
 static MUSIC: [[AtomicU64; 2]; 3] = [const { [const { AtomicU64::new(0) }; 2] }; 3];
+
+/// The quarter notes, in thousandths, of all slices, of those where both paces are known, and of those
+/// where the notes' pace equals the expert's, is stronger, and is weaker.
+static PACE_AGREEMENT: [AtomicU64; 5] = [const { AtomicU64::new(0) }; 5];
 
 fn tally(probe: usize, change: f32) {
     let tallies = &TALLIES[probe];
@@ -159,7 +214,7 @@ fn tally(probe: usize, change: f32) {
 
 /// Prints the tallies: how many scorings each probe met at its places and how much it changed them.
 pub fn print_tallies() {
-    let names = ["phrase_tonic", "pace", "explained"];
+    let names = ["phrase_tonic", "pace", "explained", "pace_bass", "pace_hold"];
     for (name, music) in names.iter().zip(&MUSIC) {
         let [at, total] = music.each_ref().map(|t| t.load(Ordering::Relaxed));
         if at > 0 {
@@ -168,6 +223,17 @@ pub fn print_tallies() {
                 100.0 * at as f64 / total as f64
             );
         }
+    }
+    let [all, both, same, stronger, weaker] =
+        PACE_AGREEMENT.each_ref().map(|t| t.load(Ordering::Relaxed) as f64);
+    if both > 0.0 {
+        println!(
+            "pace: both known in {:.1}% of the music; there the notes' pace equals the expert's in {:.1}%, is stronger in {:.1}%, weaker in {:.1}%",
+            100.0 * both / all,
+            100.0 * same / both,
+            100.0 * stronger / both,
+            100.0 * weaker / both
+        );
     }
     for (name, tallies) in names.iter().zip(&TALLIES) {
         let [targeted, changed, total] = tallies.each_ref().map(|t| t.load(Ordering::Relaxed));
@@ -199,7 +265,8 @@ fn pace(context: &ChordTransitionContext, params: &[f64]) -> f32 {
     if context.previous.is_none() {
         return 0.0;
     }
-    let Some(Some(pace_level)) = with_context(context.slice, |c, i| c.pace_level[i]) else { return 0.0 };
+    let source = PACE_SOURCE.read(params);
+    let Some(Some(pace_level)) = with_context(context.slice, |c, i| c.pace(source, i)) else { return 0.0 };
     let shift = PACE_SHIFT.read(params) as f32;
     let pace_level = pace_level.max(PACE_FLOOR.read(params) as u8).min(4);
     let reference = 4.0 - shift * (4.0 - f32::from(pace_level));
@@ -207,6 +274,49 @@ fn pace(context: &ChordTransitionContext, params: &[f64]) -> f32 {
     let change = ((level - reference).min(0.0) - (level - 4.0)) / 4.0;
     tally(1, change);
     change
+}
+
+fn pace_bass(context: &ChordCloseContext, params: &[f64]) -> f32 {
+    let Some(first) = context.slices.first() else { return 0.0 };
+    let source = PACE_SOURCE_FIRST.read(params);
+    let Some(Some(level)) = with_context(first, |c, i| c.pace(source, i)) else { return 0.0 };
+    let bass_params = crate::rules::chord_bass::RULES[0].default_params();
+    let level = level.max(BASS_FLOOR.read(params) as u8).min(4);
+    let paced = [f64::from(level), bass_params[1]];
+    let change = crate::rules::chord_bass::bass_change(context, &paced)
+        - crate::rules::chord_bass::bass_change(context, &bass_params);
+    tally(3, change);
+    change
+}
+
+fn pace_hold(context: &ChordSliceContext, params: &[f64]) -> f32 {
+    if context.is_opening {
+        return 0.0;
+    }
+    let source = PACE_SOURCE_FIRST.read(params);
+    let floor = HOLD_FLOOR.read(params) as u8;
+    let Some(Some(level)) =
+        with_context(context.slice, |c, i| c.new_harmony[i].then(|| c.pace(source, i)).flatten())
+    else {
+        return 0.0;
+    };
+    let foreign = HOLD_FOREIGN.read(params) as usize;
+    let is_foreign = foreign == 0 || new_outside(context) >= foreign;
+    let change = if is_foreign && context.slice.metric_level >= level.max(floor) { -1.0 } else { 0.0 };
+    tally(4, change);
+    change
+}
+
+/// Counts the pitch classes struck in the slice, absent from the slice before, that the chord leaves out.
+fn new_outside(context: &ChordSliceContext) -> usize {
+    let class = |tpc| crate::pitch::pitch_class(tpc);
+    let before: u16 = context.index.checked_sub(1).map_or(0, |previous| {
+        context.slices[previous].notes.iter().fold(0, |set, n| set | (1 << class(n.tpc)))
+    });
+    let struck = context.slice.notes.iter().filter(|n| n.attacked && before & (1 << class(n.tpc)) == 0);
+    let outside = struck.filter(|n| context.chord.member_index_enharmonic(n.tpc).is_none());
+    let set: u16 = outside.fold(0, |set, n| set | (1 << class(n.tpc)));
+    set.count_ones() as usize
 }
 
 fn explained(context: &KeySliceContext, params: &[f64]) -> f32 {

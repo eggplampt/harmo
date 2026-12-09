@@ -8,6 +8,7 @@
 
 pub mod key_memory;
 pub mod kind;
+pub mod pace;
 pub mod pitch;
 
 pub use kind::{KINDS, MemoryKind, MemoryParams};

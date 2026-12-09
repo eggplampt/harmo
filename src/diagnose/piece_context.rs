@@ -35,6 +35,7 @@ impl<'a> PieceContext<'a> {
     pub fn new(piece: &'a BenchPiece, rules: &RuleSet, config: &EvalConfig) -> PieceContext<'a> {
         let engine = Config { record_pruning: true, ..config.engine.clone() };
         crate::bench::oracle::install(piece);
+        crate::bench::expert_context::install(piece);
         let analysis = analyze(&piece.slices, rules, &engine);
         let top = top_frames(&analysis, piece);
         let frame_slices = frame_slices(&piece.slices, top.len());

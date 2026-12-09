@@ -52,6 +52,7 @@ pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec
 }
 
 fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<RankedLowRecord> {
+    super::expert_context::install(piece);
     let analysis = analyze(&piece.slices, rules, &config.engine);
     let slices = &piece.slices;
     let count = piece.analyses[0].1.len();

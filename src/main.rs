@@ -294,7 +294,7 @@ fn probe_recovery(args: &Args) -> Result<(), String> {
 
 fn probe_ranked_low(args: &Args) -> Result<(), String> {
     let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let rules = RuleSet::new(catalog_with_oracle(args), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
     if args.has("contrast") {

@@ -28,11 +28,20 @@ pub struct PieceContext {
     /// For each key, the fading weight of each pitch class that the expert heard before the slice,
     /// in its phrase, as a chromatic member of an earlier chord in that key.
     pub explained: Vec<Vec<(Key, [f32; 12])>>,
+    /// The metric level at which the notes have been sounding new harmonies before the slice.
+    pub notes_pace: Vec<Option<u8>>,
+    /// Whether the slice sounds a new harmony by the notes alone.
+    pub new_harmony: Vec<bool>,
 }
 
 impl PieceContext {
     pub fn len(&self) -> usize {
         self.phrase_tonic.len()
+    }
+
+    /// The pace before slice `index`: the expert's (source 0) or the notes' (source 1).
+    pub fn pace(&self, source: f64, index: usize) -> Option<u8> {
+        if source == 0.0 { self.pace_level[index] } else { self.notes_pace[index] }
     }
 }
 
@@ -42,6 +51,8 @@ pub fn piece_context(piece: &BenchPiece) -> PieceContext {
         phrase_tonic: phrase_tonics(piece),
         pace_level: pace_levels(piece),
         explained: (0..piece.slices.len()).map(|i| explained_at(&piece.slices, &labels, i)).collect(),
+        notes_pace: crate::memory::pace::pace_from_notes(&piece.slices),
+        new_harmony: crate::memory::pace::new_harmonies(&piece.slices),
     }
 }
 
