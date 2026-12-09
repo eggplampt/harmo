@@ -229,6 +229,12 @@ fn add_rows(table: &mut Table, values: &(Values, Vec<usize>)) {
     add_labelled_rows(table, "  ", values);
 }
 
+/// The decimals added to every change and its interval, from `HARMO_EXTRA_DECIMALS`, so that an interval
+/// whose bound rounds to zero can be read on its side of zero.
+fn extra_decimals() -> usize {
+    std::env::var("HARMO_EXTRA_DECIMALS").ok().and_then(|value| value.parse().ok()).unwrap_or(0)
+}
+
 /// Adds the rows before, after and change, each label after `prefix`.
 fn add_labelled_rows(table: &mut Table, prefix: &str, (values, decimals): &(Values, Vec<usize>)) {
     if let Some(before) = &values.before {
@@ -236,7 +242,9 @@ fn add_labelled_rows(table: &mut Table, prefix: &str, (values, decimals): &(Valu
     }
     table.row(&format!("{prefix}after"), value_cells(&values.after, decimals));
     if let Some(changes) = &values.changes {
-        let cells = changes.iter().zip(decimals).map(|(change, &d)| interval_cell(change, d)).collect();
+        let extra = extra_decimals();
+        let cells =
+            changes.iter().zip(decimals).map(|(change, &d)| interval_cell(change, d + extra)).collect();
         table.row(&format!("{prefix}change"), cells);
     }
 }
