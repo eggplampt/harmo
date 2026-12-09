@@ -588,9 +588,9 @@ pub fn offered_holders(
         let Some(label) = heard.reading_at(hypothesis, heard.now()) else {
             continue;
         };
-        let candidate = Candidate { hypothesis, label: &label, at };
+        let candidate = Candidate { hypothesis, label: &label, at: heard.now() };
         let is_new = !offered.iter().any(|(_, seen)| *seen == label);
-        if is_new && !is_left_out(analysis, config.offer_filter, &candidate, &offered) {
+        if is_new && !is_left_out(heard, config.offer_filter, &candidate, &offered) {
             offered.push((hypothesis, label));
         }
     }

@@ -2,9 +2,8 @@
 //! an alternative that does not fit the music heard by the time it is offered. None is the default: under the checks of round 31's end, every form worsens the key-alone figures of the alternatives.
 //! Only what is offered changes: the search, the final reading and the reading at the time stay the same.
 
-use crate::engine::history::segment_at;
 use crate::engine::model::{ChordSegment, KeyHypothesisId};
-use crate::engine::search::Analysis;
+use crate::heard::Heard;
 use crate::pitch::pitch_class;
 use crate::theory::label::Label;
 
@@ -66,7 +65,7 @@ pub struct Candidate<'a> {
 
 /// Reports whether the filter leaves the candidate out, given the readings already offered, the first first.
 pub fn is_left_out(
-    analysis: &Analysis,
+    heard: &Heard,
     filter: OfferFilter,
     candidate: &Candidate,
     offered: &[(KeyHypothesisId, Label)],
@@ -75,7 +74,7 @@ pub fn is_left_out(
         return false;
     };
     let unheard = |hypothesis: KeyHypothesisId| {
-        segment_at(analysis, hypothesis, candidate.at).map_or(0, |s| unheard_members(&s.heard))
+        heard.segment_at(hypothesis, candidate.at).map_or(0, |s| unheard_members(&s.heard))
     };
     let lacks = |members: u8| {
         (unheard(candidate.hypothesis) & members).count_ones() > (unheard(first) & members).count_ones()
@@ -90,16 +89,15 @@ pub fn is_left_out(
         OfferFilter::MembersOrKeyAndChord => lacks(ESSENTIAL_MEMBERS) || differs_in_both(),
         OfferFilter::UnheardRootOrSeventh => lacks(ROOT_AND_SEVENTH),
         OfferFilter::HeldAcrossArrival => {
-            lacks(ROOT_AND_SEVENTH) || is_held_across_arrival(analysis, candidate, first)
+            lacks(ROOT_AND_SEVENTH) || is_held_across_arrival(heard, candidate, first)
         }
     }
 }
 
 /// Reports whether the candidate holds, from before it, a chord on another root across a change of chord
 /// and of bass that the first reading hears, the first reading's new root having sounded.
-pub fn is_held_across_arrival(analysis: &Analysis, candidate: &Candidate, first: KeyHypothesisId) -> bool {
-    let segment =
-        |hypothesis: KeyHypothesisId, at: usize| segment_at(analysis, hypothesis, at).map(|s| s.heard);
+pub fn is_held_across_arrival(heard: &Heard, candidate: &Candidate, first: KeyHypothesisId) -> bool {
+    let segment = |hypothesis: KeyHypothesisId, at: usize| heard.segment_at(hypothesis, at).map(|s| s.heard);
     let (Some(held), Some(arrival)) =
         (segment(candidate.hypothesis, candidate.at), segment(first, candidate.at))
     else {
