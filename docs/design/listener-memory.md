@@ -1,6 +1,6 @@
 # Design: a listener's memory
 
-*Status: proposed. No engine code has changed yet.*
+*Status: proposed. Step 1, a measurement, is done; no engine code has changed yet.*
 
 ## Summary
 
@@ -146,6 +146,28 @@ We'll do the work in seven steps. The first is a measurement that tells us which
 - **Readings the search throws away.** `harmo probe-lost`, from round 35, finds good readings that the search dropped. We'll extend it to record the facts for the last interpretation that still held such a reading, and for the interpretations that outscored it. This shows which facts would have kept good readings, which matters most, since round 38 found that this is where most expert readings are lost.
 
 The facts that best separate good readings from poor ones will decide which kinds of memory we build first, and whether our first use of them is in what the search keeps or in how readings are ranked.
+
+#### Step 1 findings
+
+Measured on `tune` with `probe-ranked-low --contrast` and `probe-lost --facts`, summed by `tools/inspection/memory_facts.py`; `src/bench/memory_facts.rs` defines each fact. Each pair sets a reading against one ranked above it: among readings ranked low, the reading ranked first; among readings lost, up to eight readings that outscored a lost alternative the last time it was held. The table gives how many unexplained readings a fact favours over an acceptable one ranked above them for each acceptable reading it favours over an unexplained one, counted in frames, and that ratio as a multiple of chance; the second and last facts favour the other reading of the pair. By chance the figure is 17.4 among readings ranked low (37,617 pairs with the acceptable reading below, 564,263 with it above) and 2.7 among readings lost (104,961 and 305,279).
+
+| Fact | Ranked low | × chance | Lost | × chance |
+|---|---|---|---|---|
+| The goal of this reading's dominant heard since | 4.2 | 4.2 | 1.15 | 2.4 |
+| The chord before, heard after parting, left open | 7.1 | 2.5 | 1.8 | 1.5 |
+| A cadence of its own (control) | 8.9 | 2.0 | 1.4 | 1.9 |
+| Pace of the chords heard in common | 11.0 | 1.6 | 1.5 | 1.8 |
+| Key held in common | 12.0 | 1.5 | 2.5 | 1.1 |
+| A dominant heard in common, this chord its goal | 13.1 | 1.3 | 1.5 | 1.8 |
+| A cadence heard in common | 19.0 | 0.9 | 2.8 | 1.0 |
+| A phrase closed on this tonic | 19.1 | 0.9 | 2.0 | 1.3 |
+| The goal of this reading's dominant not heard since | 21.8 | 0.8 | 5.1 | 0.5 |
+
+- **Open items come first.** Hearing a dominant's goal is the strongest fact in both places. Not hearing it is no evidence against a reading, since a dominant is often left without its goal, as at a half or deceptive cadence, so an open item should raise a reading whose goal was heard, not lower one whose goal was not.
+- **The key held comes next, between readings of the same chord in different keys only.** There it favours one acceptable reading for 2.9 unexplained ones among readings ranked low (4.7 times chance); where the chord differs too, it does worse than chance. Whether a cadence confirmed the key made no difference.
+- **Pace helps a little; a recent cadence and a closed phrase do not.** Phrase endings come only from fermatas, so the phrase fact rarely applies.
+- **First use should be in what the search keeps.** Among readings lost, the best facts favour nearly as many acceptable readings as unexplained ones, and more where key and chord both differ. Among readings ranked low, the best fact does twice as well as round 37's one in nine, but would still lift four unexplained readings for each acceptable one.
+- **Pair counts are not enough.** The control, a reward for an interpretation's own cadences, separates twice as well as chance, yet such rewards made the engine worse in rounds 10 to 12; and the open-item facts also rest partly on each interpretation's own hearing of the chords around the moment. Each use must still pass [the checks](../measures.md#keeping-a-change).
 
 **Step 2: build the memory without changing any result.** We'll build the shared pitch memory and each interpretation's memory of its key, and change the four rules that currently compute these for themselves (`key.context_profile`, `key.area_duration`, `key.unconfirmed_departure` and `key.absent_tonic`) to take them from the memory instead. Every figure from `harmo bench` must stay exactly the same, and we'll measure how much faster or slower the engine runs. `harmo explain` will then be able to name the key remembered, where it began and what confirmed it. We'll add a test that lists the rules still computing from earlier music for themselves, and move them over in groups, each move again leaving every figure the same. The risks are small differences from adding numbers in a different order, and lookups that turn out slower than expected.
 
