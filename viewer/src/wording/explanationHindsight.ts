@@ -342,7 +342,10 @@ function answerSentences(
     const cadence = cadences[confirming];
     if (cadence)
       sentences.push({
-        text: `${capitalized(cadenceInKeyWords(cadence))} at ${place(cadence.time, cadence.measure)} confirms ${keyWords(key)}, which settles the key.`,
+        text:
+          cadence.status === "Determined"
+            ? `${capitalized(cadenceInKeyWords(cadence))} at ${place(cadence.time, cadence.measure)} confirms ${keyWords(key)}, which settles the key.`
+            : `${capitalized(cadenceInKeyWords(cadence))} at ${place(cadence.time, cadence.measure)} confirms ${keyWords(key)} in the reading ranked first, but other readings hear that arrival otherwise, so the key stays open to interpretation.`,
         sources: [{ kind: "cadence", index: confirming }],
         notes: [],
       });
