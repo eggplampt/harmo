@@ -49,6 +49,9 @@ pub struct Exits {
     /// The position in `keys` of the first exit of a hypothesis held at another level of detail
     /// than the beam's: those before it are the beam's.
     pub detail_start: usize,
+    /// For each exit in `keys`, a fingerprint of how its hypothesis reads the recent music
+    /// (see `Config::history_parents`), or empty when no parents are found by history.
+    pub histories: Vec<u64>,
 }
 
 /// A hypothesis that a new reading opens after.
@@ -107,7 +110,7 @@ impl ChordExits {
             keys.push(key_exit_from_start());
         }
         let detail_start = keys.len();
-        Exits { chords: self.chords, keys, detail_start }
+        Exits { chords: self.chords, keys, detail_start, histories: Vec::new() }
     }
 }
 
@@ -122,6 +125,30 @@ fn key_exit_from_start() -> KeyExit {
     let departures = Vec::new();
     let none = KeyHypothesisId::NONE;
     KeyExit { hypothesis: none, chord_exit: 0, score: 0.0, segment: None, close: 0.0, departures }
+}
+
+/// Returns a fingerprint of how a hypothesis reads the music from `window` quarter notes before the moment's
+/// slice: where each of its segments that sounds in that span begins, and its chord, bass and function.
+pub fn history_print(moment: &Moment, hypothesis: KeyHypothesisId, window: f64, function: bool) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    let since = moment.slice().start - window;
+    let mut last = hypothesis;
+    while last != KeyHypothesisId::NONE {
+        let segment = moment.layers.segment(last);
+        let start = moment.slices[segment.heard.start as usize].start;
+        segment.heard.chord.hash(&mut hasher);
+        segment.heard.bass_tpc().hash(&mut hasher);
+        if function {
+            segment.function.hash(&mut hasher);
+        }
+        if start <= since {
+            break;
+        }
+        segment.heard.start.hash(&mut hasher);
+        last = moment.layers.key.get(last).previous;
+    }
+    hasher.finish()
 }
 
 impl Exits {

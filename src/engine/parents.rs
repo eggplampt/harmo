@@ -91,7 +91,9 @@ impl Exits {
                 found.push(Parent { position, cost, level: rival_level });
             }
         }
-        self.add_key_parents(scored, positions, &mut found, config);
+        self.add_key_parents(scored, positions.clone(), &mut found, config);
+        self.add_chord_parents(scored, positions.clone(), &mut found, config);
+        self.add_history_parents(scored, positions, &mut found, config);
         found
     }
 
@@ -119,6 +121,90 @@ impl Exits {
             keys.push(key_of(parent));
             let is_found = |p: &Parent| p.position == parent && p.level == level;
             if !found.iter().any(is_found) {
+                found.push(Parent { position: parent, cost: 0.0, level });
+            }
+        }
+    }
+}
+
+impl Exits {
+    /// Adds to the parents among the exits at `positions`, until `Config::chord_parents` chords
+    /// (with their bass) are represented among the last segments of the parents found, the best hypothesis
+    /// whose last segment holds a chord that none of them holds, its new segment held at the level
+    /// that `Config::chord_parent_kind` gives.
+    fn add_chord_parents(
+        &self,
+        scored: &[Predecessor],
+        positions: Range<usize>,
+        found: &mut Vec<Parent>,
+        config: &Config,
+    ) {
+        if config.chord_parents <= 1 {
+            return;
+        }
+        let Some(level) = rival_level(config.chord_parent_kind, found[0].level, &config.detail) else {
+            return;
+        };
+        let follows = |p: &Predecessor| self.chords[self.keys[p.exit].chord_exit].follows_bass;
+        let chord_of = |i: usize| {
+            let segment = self.keys[scored[i].exit].segment.as_ref();
+            segment.map(|s| (s.heard.chord, s.heard.bass_tpc()))
+        };
+        let mut chords: Vec<_> = Vec::new();
+        for parent in found.iter() {
+            let chord = chord_of(parent.position);
+            if !chords.contains(&chord) {
+                chords.push(chord);
+            }
+        }
+        while chords.len() < config.chord_parents {
+            let with_new_chord = |i: &usize| !chords.contains(&chord_of(*i));
+            let Some(parent) = best_of(scored, &mut positions.clone().filter(with_new_chord), &follows)
+            else {
+                break;
+            };
+            chords.push(chord_of(parent));
+            if !found.iter().any(|p| p.position == parent) {
+                found.push(Parent { position: parent, cost: 0.0, level });
+            }
+        }
+    }
+}
+
+impl Exits {
+    /// Adds to the parents among the exits at `positions`, `Config::history_parents - 1` times, the best
+    /// hypothesis that reads the recent music otherwise than every parent found so far, its new segment
+    /// held at the level that `Config::history_parent_kind` gives.
+    fn add_history_parents(
+        &self,
+        scored: &[Predecessor],
+        positions: Range<usize>,
+        found: &mut Vec<Parent>,
+        config: &Config,
+    ) {
+        if config.history_parents <= 1 || self.histories.is_empty() {
+            return;
+        }
+        let Some(level) = rival_level(config.history_parent_kind, found[0].level, &config.detail) else {
+            return;
+        };
+        let follows = |p: &Predecessor| self.chords[self.keys[p.exit].chord_exit].follows_bass;
+        let history_of = |i: usize| self.histories[scored[i].exit];
+        let mut histories: Vec<u64> = Vec::new();
+        for parent in found.iter() {
+            let history = history_of(parent.position);
+            if !histories.contains(&history) {
+                histories.push(history);
+            }
+        }
+        for _ in 1..config.history_parents {
+            let with_new_history = |i: &usize| !histories.contains(&history_of(*i));
+            let Some(parent) = best_of(scored, &mut positions.clone().filter(with_new_history), &follows)
+            else {
+                break;
+            };
+            histories.push(history_of(parent));
+            if !found.iter().any(|p| p.position == parent) {
                 found.push(Parent { position: parent, cost: 0.0, level });
             }
         }

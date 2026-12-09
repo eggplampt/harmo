@@ -39,6 +39,18 @@ impl Search<'_> {
         let held: Vec<KeyHypothesisId> = beam.iter().chain(detail).copied().collect();
         let mut exits = self.exits(moment, &held, &proposals);
         exits.detail_start = exits.keys.len() - detail.len();
+        if self.config.history_parents > 1 {
+            let (window, function) = (self.config.history_window, self.config.history_function);
+            let print = |exit: &super::exits::KeyExit| {
+                let hypothesis = exit.hypothesis;
+                if hypothesis == KeyHypothesisId::NONE {
+                    0
+                } else {
+                    super::exits::history_print(moment, hypothesis, window, function)
+                }
+            };
+            exits.histories = exits.keys.iter().map(print).collect();
+        }
         let at = |level: Level| move |&hypothesis: &KeyHypothesisId| (hypothesis, level);
         let levels: Vec<(KeyHypothesisId, Level)> =
             beam.iter().map(at(Level::Beam)).chain(detail.iter().map(at(Level::Detail))).collect();
