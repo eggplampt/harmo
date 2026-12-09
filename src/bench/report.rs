@@ -82,6 +82,9 @@ pub struct SetRecord {
     /// in percent, from resampling the set's pieces. Older runs lack them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub practical_intervals: Option<Vec<(f64, f64)>>,
+    /// The practical verdicts on the readings offered once settled. Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offered: Option<OfferedCounts>,
 }
 
 /// The column names of the expert-agreement figures: the matched features, then "full eq".
@@ -171,8 +174,10 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
     let mut key_status = KeyStatusCounts::default();
     let mut surface = SurfaceCounts::default();
     let mut practical = PracticalCounts::default();
+    let mut offered = OfferedCounts::default();
     for result in &members {
         surface.merge(&result.surface);
+        offered.merge(&result.offered);
         practical.merge(&result.practical);
         stability.merge(&result.stability);
         key_status.merge(&result.key_status);
@@ -209,6 +214,7 @@ fn summarize_set(results: &[PieceResult], name: &str) -> SetRecord {
         surface: Some(surface),
         practical: Some(practical),
         practical_intervals: share_intervals(&members.iter().map(|r| &r.practical).collect::<Vec<_>>()),
+        offered: Some(offered),
     }
 }
 

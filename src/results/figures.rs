@@ -18,9 +18,13 @@ const ABOUT_HALF: (f64, f64) = (40.0, 60.0);
 /// Every number RESULTS.md states, as percentages, and those that its wording rests on.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Figures {
-    /// The four categories on `tune` of the final reading, the reading at the time and the best offered.
+    /// The four categories on `tune` of the final reading, the reading at the time and the best of the
+    /// readings still offered two bars later.
     pub rows: [[f64; 4]; 3],
-    pub mean_offered: f64,
+    /// The readings offered of each moment on `tune`, on average: two quarter notes after it, and two bars
+    /// after it.
+    pub early_offered: f64,
+    pub settled_offered: f64,
     pub tune_pieces: usize,
     pub test_pieces: usize,
     pub test_right: f64,
@@ -103,15 +107,17 @@ impl Figures {
             .map(|(_, k)| k.frames)
             .sum();
         let largest = diagnosis.groups.iter().filter(|(g, _)| g != "disagreement").max_by_key(|(_, f)| *f);
-        let alternatives: u64 = on_tune.alternatives.iter().sum();
+        let settled = tune.offered.as_ref().ok_or("tune has no settled offers")?;
+        let alternatives: u64 = settled.alternatives.whole.iter().sum();
         let test_shares = shares(&on_test.any, on_test.frames);
         Ok(Figures {
             rows: [
                 shares(&on_tune.any, on_tune.frames),
                 shares(&on_tune.at_time[STANDARD_DELAY], on_tune.frames),
-                shares(&on_tune.offered_best, on_tune.frames),
+                settled.best.whole.map(|count| 100.0 * count as f64 / settled.frames.max(1) as f64),
             ],
-            mean_offered: mean_offered(&on_tune),
+            early_offered: mean_offered(&on_tune),
+            settled_offered: settled.readings as f64 / settled.frames.max(1) as f64,
             tune_pieces: tune.pieces,
             test_pieces: test.pieces,
             test_right: test_shares[0],
@@ -130,18 +136,24 @@ impl Figures {
             comparison,
             largest_group: largest.map_or(String::new(), |(g, _)| g.clone()),
             key_related: 100.0 * (key_frames - unrelated) as f64 / key_frames.max(1) as f64,
-            alternatives_unexplained: shares(&on_tune.alternatives, alternatives)[3],
+            alternatives_unexplained: 100.0 * settled.alternatives.whole[3] as f64
+                / alternatives.max(1) as f64,
             tune_chord: rate(tune, CHORD)?,
         })
     }
 
-    /// Names the number of readings offered on average, as the text gives it.
-    pub fn offered_word(&self) -> &'static str {
-        match self.mean_offered.round() as u32 {
+    /// Names the number of readings offered two quarter notes on, on average, as the text gives it.
+    pub fn early_offered_word(&self) -> &'static str {
+        match self.early_offered.round() as u32 {
             2 => "two",
             3 => "three",
             _ => "four",
         }
+    }
+
+    /// Gives the number of readings still offered two bars on, on average, to one decimal place.
+    pub fn settled_offered_text(&self) -> String {
+        format!("{:.1}", self.settled_offered)
     }
 
     /// Checks every sentence of RESULTS.md whose wording depends on the figures, and names those the figures
@@ -174,8 +186,12 @@ impl Figures {
                 "\"Cadences are harder than chords\": a cadence F1 is not below the chord accuracy",
             ),
             (
-                (2.0..4.5).contains(&self.mean_offered),
-                "\"The best of the N readings it offers\": the mean offered is not near two, three or four",
+                (2.0..4.5).contains(&self.early_offered),
+                "\"it offers about N readings of a moment\": the mean offered is not near two, three or four",
+            ),
+            (
+                self.settled_offered < self.early_offered - 0.5,
+                "\"It drops most of its alternatives within two bars\": it keeps about as many as it offered",
             ),
             (
                 self.published > 0,

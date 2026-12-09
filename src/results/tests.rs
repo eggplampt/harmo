@@ -5,8 +5,9 @@ use super::markdown_text::document;
 
 fn figures() -> Figures {
     Figures {
-        rows: [[61.1, 13.9, 14.6, 10.4], [56.7, 15.1, 14.4, 13.7], [75.9, 10.7, 9.3, 4.1]],
-        mean_offered: 3.05,
+        rows: [[61.1, 13.9, 14.6, 10.4], [56.7, 15.1, 14.4, 13.7], [66.5, 13.2, 12.6, 7.7]],
+        early_offered: 3.05,
+        settled_offered: 1.45,
         tune_pieces: 975,
         test_pieces: 60,
         test_right: 58.0,
@@ -46,8 +47,17 @@ fn fills_the_text_with_whole_percentages() {
 }
 
 #[test]
-fn names_the_mean_number_offered_in_words() {
-    assert!(document(&figures()).contains("The best of the three readings it offers"));
+fn names_the_mean_numbers_offered() {
+    let text = document(&figures());
+    assert!(text.contains("it offers about three readings of it; two bars later, 1.4 on average"));
+    assert!(
+        text.contains("| The best of the readings it still offers two bars later | 66% | 13% | 13% | 8% |")
+    );
+}
+
+#[test]
+fn refuses_alternatives_kept_as_long_as_offered() {
+    assert!(fails(|f| f.settled_offered = 2.9));
 }
 
 #[test]
@@ -112,5 +122,5 @@ fn refuses_to_say_cadences_are_harder_when_they_are_not() {
 
 #[test]
 fn refuses_a_mean_offered_it_cannot_name() {
-    assert!(fails(|f| f.mean_offered = 1.2));
+    assert!(fails(|f| f.early_offered = 1.2));
 }
