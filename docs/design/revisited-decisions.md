@@ -51,3 +51,9 @@ Changes on `tune` against `base0.json`, with 95% intervals. "Best offered" and "
 ## Recommendation
 
 `chord.bass_restruck` and the rootless diminished seventh pass the figures of the new checks. Each needs `diagnose` run for the cause before it is turned on, the diminished seventh especially, given its record. The fitted weights stay rejected, and the round 25 line weight stays.
+
+## Decision after the cause check
+
+`harmo diagnose --set tune` was run with each change against the base (`runs/round31/cause/`), and each was benched again alone and together.
+- **`chord.bass_restruck` is turned on at weight 1.** It cuts the final reading's frames lost by 622 on `tune`; the largest share is the kind it aims at, inversion (−216), with fewer places where the experts disagree (−136), key errors (−128) and roots a third away (−128), and 40 more frames with a seventh missing. Its figures under the new checks are those above, and nothing gets worse.
+- **The diminished seventh without its root stays off.** It does cut the kinds it aims at (a seventh missing −582, another root −302), but adds 590 frames of key errors (another key +314, the dominant key +276) and 205 of inversion, as rounds 21 and 23 found. On top of `chord.bass_restruck` it improves no figure of the checks with an interval clear of zero except the right alternatives of the chord alone (+0.2 [+0.1, +0.3]), and the three pieces of other keyboard music lose 1.7 points of key alternatives that are right or written differently.
