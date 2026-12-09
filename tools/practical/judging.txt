@@ -18,9 +18,10 @@ What you are given for each place NAME:
   expert's analysis in the lanes named EXPERT. The moment is the highlighted column. The panel on
   the right explains the final reading there, which is not always the label you are judging.
 - shots/NAME-moment.png: the same place as the engine heard it at the time, before later music.
-- text/NAME.txt: the same place as text. It lists each expert's labels beside the engine's, the
-  notes that begin on each beat (lowest first, with octaves; "~" marks a note tied over), and the
-  readings the engine offered. Read the notes here: they are exact, and the score image is small.
+- text/NAME.txt: the same place as text. It lists each expert's labels beside the engine's; at
+  every onset, the notes struck there and, in brackets, the notes still sounding from before (each
+  lowest first, with octaves); and the readings the engine offered. Read the notes here: they are
+  exact, and the score image is small.
 
 Judge the label you are given at the moment, against the notes and against the expert's label.
 Give one of four verdicts:
