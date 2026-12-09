@@ -28,7 +28,7 @@ These are the 975 pieces we develop on. On 60 pieces held back for testing, the 
 - **Where nothing it offers is acceptable, the chord is usually the problem, not the key.** Two bars after a moment, none of its readings has an acceptable chord for 7.6% of the music, and none has an acceptable key for 0.9%.
 - **Some of the readings it offers are poor.** Of every reading it still offers two bars later, 22% are unexplained, which matters if a student is shown them as plausible.
 - **It drops most of its readings within two bars.** Two quarter notes after a moment, it offers about three readings of it; two bars later, 1.4 on average.
-- **Where two experts disagree, it often offers only one of their readings.** On the 150 pieces with two analyses, where the experts differ, it offers both their keys for 76% of the music, both their chords for 38%, and both whole labels for 30%.
+- **Where two experts disagree, it often offers only one of their readings.** On the 150 pieces with two analyses, where the experts differ, it offers both their keys for 75% of the music, both their chords for 38%, and both whole labels for 29%.
 
 ## Compared with other systems
 
@@ -36,7 +36,7 @@ AugmentedNet, a neural network trained for the same task, gives one label for ea
 
 | Collection | harmo | AugmentedNet |
 |---|---:|---:|
-| Songs, chorales and madrigals | 60% | 56% |
+| Songs, chorales and madrigals | 59% | 56% |
 | Beethoven string quartets | 51% | 44% |
 | Mozart piano sonatas | 67% | – |
 | Bach, The Well-Tempered Clavier | 51% | 46% |
