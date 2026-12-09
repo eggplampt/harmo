@@ -1,6 +1,6 @@
 # Design: a listener's memory
 
-*Status: in progress. Step 1, a measurement, is done. Step 2 has built the memory and moved the key-area rules to it, with every result unchanged ([what step 2 built](#what-step-2-built)).*
+*Status: in progress. Step 1, a measurement, is done. Step 2 has built the memory and moved the key-area rules to it, with every result unchanged ([what step 2 built](#what-step-2-built)). Step 3 has made the first rule that the memory changes, crediting a dominant's goal from the open items ([what step 3 built](#what-step-3-built)).*
 
 ## Summary
 
@@ -159,6 +159,11 @@ The facts that best separate good readings from poor ones will decide which kind
 - **Not yet changed.** The search still merges interpretations that hear a new chord alike without comparing their memories, since no rule yet scores the memory differently from the earlier music it replaced; merging only where memories agree waits for the first rule that does.
 
 **Step 3: the first rules that use memory to change a score.** Guided by step 1, we'll write new versions of rules that let the memory change how they score. Step 1 points first to open items, raising a reading whose goal has been heard (a goal not heard is no evidence against a reading, as at a half or deceptive cadence), and then to the key held, between readings of the same chord in different keys only. It also points to what the search keeps rather than to how readings are ranked, since these facts separate good readings from poor ones better among those the search drops than among those it ranks low. Each must pass the usual checks, and we'll compare the explanations from `harmo explain` before and after at the places it was aimed at. A change aimed at ranking also changes what the search keeps, so we'll judge every change on all the checks, not only those for the part it targets.
+
+<a id="what-step-3-built"></a>**What step 3 built.**
+- **A goal awaited.** The open items now also hold a dominant chord, in its key or applied to another degree, waiting for the chord it points to. The item outlasts a change of key, since the goal may be heard in a new key, and it is remembered from the first of a run of dominants on the same root.
+- **One rule in place of two.** `function.goal_reached` reads the item and replaces `function.applied_resolution` and `function.dominant_resolution`. It credits the goal's arrival as they did, but no longer charges an applied chord whose goal is not heard.
+- **Merging is still safe.** The rule scores as a new chord opens, and the search compares the interpretations that lead into a chord with that score included, so a merged interpretation's goal has already counted. What it leaves awaited depends only on the chord just heard, apart from where the run of dominants began, which no score reads.
 
 **Step 4: keep interpretations by plausibility instead of a fixed count.** The beam now keeps the best 80 interpretations so far at each slice. That number is a limit on running time, set in round 4, not a musical one: after a clear cadence only a handful of interpretations deserve keeping, and in an ambiguous passage many more do. Round 35 found that simply widening the beam mostly kept poor readings, because the scores that decide what to keep depend almost only on the notes of the moment. Once those scores use the memory, we'll replace the fixed count with a criterion: keep every interpretation that is plausible given what has been heard, such as every interpretation within some score distance of the best. A ceiling will remain, but only as a safety limit on running time. This also means interpretations that hear the present alike but remember differently no longer take room from the others. We'll set the criterion from a stated principle, check how sensitive the results are to it, and judge the change by the usual checks.
 

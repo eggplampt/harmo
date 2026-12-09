@@ -15,9 +15,9 @@ We sort each reading into four groups:
 
 | | Right | Written differently | Defensible | Unexplained |
 |---|---:|---:|---:|---:|
-| The best of the readings it offers as it hears each moment, about three | 76% | 10% | 9% | 6% |
-| The best of the readings it still offers two bars later, 1.4 on average | 67% | 12% | 11% | 10% |
-| Every reading it still offers two bars later | 47% | 14% | 16% | 22% |
+| The best of the readings it offers as it hears each moment, about three | 76% | 10% | 9% | 5% |
+| The best of the readings it still offers two bars later, 1.4 on average | 67% | 12% | 12% | 10% |
+| Every reading it still offers two bars later | 47% | 14% | 17% | 22% |
 
 The first two rows take, at each moment, the best of the readings offered for it. The last row counts every reading offered, each on its own, so its shares are of all the readings offered rather than of the music.
 
@@ -25,20 +25,20 @@ These are the 975 pieces we develop on. On 60 pieces held back for testing, the 
 
 ## Where it is weak
 
-- **Where nothing it offers is acceptable, the chord is usually the problem, not the key.** Two bars after a moment, none of its readings has an acceptable chord for 7.8% of the music, and none has an acceptable key for 1.0%.
+- **Where nothing it offers is acceptable, the chord is usually the problem, not the key.** Two bars after a moment, none of its readings has an acceptable chord for 7.7% of the music, and none has an acceptable key for 1.0%.
 - **Some of the readings it offers are poor.** Of every reading it still offers two bars later, 22% are unexplained, which matters if a student is shown them as plausible.
 - **It drops most of its readings within two bars.** Two quarter notes after a moment, it offers about three readings of it; two bars later, 1.4 on average.
-- **Where two experts disagree, it often offers only one of their readings.** On the 150 pieces with two analyses, where the experts differ, it offers both their keys for 73% of the music, both their chords for 38%, and both whole labels for 29%.
+- **Where two experts disagree, it often offers only one of their readings.** On the 150 pieces with two analyses, where the experts differ, it offers both their keys for 74% of the music, both their chords for 38%, and both whole labels for 29%.
 
 ## Compared with other systems
 
-AugmentedNet, a neural network trained for the same task, gives one label for each moment and reports how often it is exactly the expert's, on the 60 test pieces. To compare, we take one of our engine's readings at each moment: the one its rules score highest once the whole piece is heard. The scores only put the readings it offers in order, so this comparison leaves out the others. On this measure the engine is right for 57% of the music, and higher than AugmentedNet on 5 of the 6 collections it reports.
+AugmentedNet, a neural network trained for the same task, gives one label for each moment and reports how often it is exactly the expert's, on the 60 test pieces. To compare, we take one of our engine's readings at each moment: the one its rules score highest once the whole piece is heard. The scores only put the readings it offers in order, so this comparison leaves out the others. On this measure the engine is right for 57% of the music, and higher than AugmentedNet on 6 of the 6 collections it reports.
 
 | Collection | harmo | AugmentedNet |
 |---|---:|---:|
-| Songs, chorales and madrigals | 61% | 56% |
+| Songs, chorales and madrigals | 60% | 56% |
 | Beethoven string quartets | 51% | 44% |
-| Mozart piano sonatas | 65% | – |
+| Mozart piano sonatas | 67% | – |
 | Bach, The Well-Tempered Clavier | 51% | 46% |
 | Haydn string quartets, Op. 20 | 49% | 49% |
 | Mozart and Beethoven variations | 62% | 43% |
