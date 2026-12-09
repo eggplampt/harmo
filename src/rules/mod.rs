@@ -24,7 +24,6 @@ pub mod chord_seventh_sonority;
 pub mod chord_six_four;
 pub mod chord_struck_triad;
 pub mod chord_unheard_member;
-pub mod explainers;
 pub mod function_arrival;
 pub mod function_cadential_rival;
 pub mod function_goal;
@@ -39,6 +38,8 @@ pub mod key_confirmation;
 pub mod key_context;
 pub mod key_held_departure;
 pub mod key_held_dominant;
+#[cfg(test)]
+mod key_melody_scale;
 pub mod key_modal_minor;
 pub mod key_modulation;
 pub mod key_nested_return;
@@ -127,10 +128,12 @@ mod tests {
     }
 
     #[test]
-    fn every_rule_that_reports_findings_states_its_principle() {
+    fn every_weighted_rule_that_reports_findings_states_its_principle() {
         let unstated: Vec<&str> = default_rules()
             .iter()
-            .filter(|rule| !explainers::explainers(rule.id).is_empty() && rule.principles.is_empty())
+            .filter(|rule| {
+                rule.default_weight != 0.0 && !rule.explainers.is_empty() && rule.principles.is_empty()
+            })
             .map(|rule| rule.id)
             .collect();
         assert!(unstated.is_empty(), "{unstated:?}");

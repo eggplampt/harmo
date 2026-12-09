@@ -18,6 +18,7 @@ pub const RULES: &[Rule] = &[Rule {
         locator: "p. 237 (seventh chords ranked by frequency: V7, ii7, viiø7, IVM7, vi7, IM7, iii7)",
     }],
     principles: &[],
+    explainers: &[],
     default_weight: 1.5,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Transition(rare_seventh))],

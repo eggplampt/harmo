@@ -28,6 +28,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 0.5,
     params: &[STRONG_BEAT],
     hooks: &[Hook::Key(KeyHook::Transition(six_four_tonicization))],

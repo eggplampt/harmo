@@ -25,6 +25,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[HALF_CADENCE],
     hooks: &[Hook::Key(KeyHook::Close(phrase_close))],

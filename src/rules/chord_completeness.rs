@@ -2,7 +2,7 @@
 
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018};
 use crate::engine::chord_hooks::{ChordCloseContext, ChordHook};
-use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::Tpc;
 use crate::score::slicing::{Slice, SliceNote};
@@ -25,6 +25,7 @@ pub const RULES: &[Rule] = &[
             },
         ],
         principles: &[],
+        explainers: &[],
         default_weight: 1.5,
         params: &[MISSING_THIRD],
         hooks: &[Hook::Chord(ChordHook::Close(completeness))],
@@ -78,6 +79,7 @@ pub const RULES: &[Rule] = &[
                 pages: "pp. 68–69",
             },
         ],
+        explainers: &[Explainer::ChordClose(assess_seventh)],
         default_weight: 1.0,
         params: &[SEVENTH_SHARE_TARGET, LEAPING_SEVENTH_FACTOR],
         hooks: &[Hook::Chord(ChordHook::Close(seventh_evidence))],

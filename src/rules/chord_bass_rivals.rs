@@ -31,6 +31,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[OPENING_RIVAL, LOWEST_RIVAL, KIND, PART_RIVAL],
     hooks: &[Hook::Chord(ChordHook::BassRival(hear_rivals))],

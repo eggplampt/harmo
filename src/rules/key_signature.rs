@@ -3,7 +3,7 @@
 use super::sources::{
     BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001, TEMPERLEY_2007,
 };
-use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Principle, Rule, Topic};
@@ -67,6 +67,7 @@ pub const RULES: &[Rule] = &[Rule {
         citation: 0,
         pages: "p. 306",
     }],
+    explainers: &[Explainer::KeySlice(assess_signature)],
     default_weight: 0.1,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Slice(signature_key))],

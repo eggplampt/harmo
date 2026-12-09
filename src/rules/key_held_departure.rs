@@ -1,7 +1,7 @@
 //! A rule about leaving the key held at a chord that still belongs to it.
 
 use super::sources::KOSTKA_PAYNE_ALMEN_2023;
-use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::key_contexts::{KeyDepartureContext, KeyTransitionContext};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::{KeyHypothesisId, Reading};
@@ -52,6 +52,7 @@ pub const RULES: &[Rule] = &[Rule {
             pages: "p. 299",
         },
     ],
+    explainers: &[Explainer::KeyTransition(assess_held_departure), Explainer::KeyDeparture(assess_area_left)],
     default_weight: 0.25,
     params: &[PROVISIONAL_SHARE],
     hooks: &[Hook::Key(KeyHook::Transition(held_departure)), Hook::Key(KeyHook::Departure(area_left))],

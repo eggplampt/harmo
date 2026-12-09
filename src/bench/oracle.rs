@@ -24,6 +24,7 @@ pub const RULES: &[Rule] = &[Rule {
               at the slices the oracle's mode selects.",
     citations: &[],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Slice(oracle)), Hook::Key(KeyHook::Close(inversion_correction))],

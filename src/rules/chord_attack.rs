@@ -34,6 +34,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 0.0,
     params: &[FULL_ATTACK_NOTES, COST],
     hooks: &[Hook::Chord(ChordHook::Rival(full_attack_rival))],

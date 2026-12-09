@@ -20,6 +20,7 @@ pub const RULES: &[Rule] = &[Rule {
               of each change of the main analyst's chord.",
     citations: &[],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Chord(ChordHook::Transition(reward))],

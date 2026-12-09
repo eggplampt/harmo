@@ -3,7 +3,7 @@
 //! Rules are pure, so the search stores only scores and the trace is rebuilt on demand.
 
 use super::chord_trace::ChordTrace;
-use super::finding::{ExplainerLookup, Finding, FoundNote};
+use super::finding::{Finding, FoundNote};
 use super::key_trace::KeyTrace;
 use super::layers::Layers;
 use super::model::KeyHypothesisId;
@@ -75,7 +75,7 @@ const MEMBERS: [&str; 4] = ["root", "third", "fifth", "seventh"];
 pub fn trace_findings(
     layers: &Layers,
     (slices, span): (&[Slice], (usize, usize)),
-    (rules, explainers): (&RuleSet, ExplainerLookup),
+    rules: &RuleSet,
     last: KeyHypothesisId,
 ) -> Vec<Finding> {
     let chord = ChordTrace::of(layers, slices, layers.key.get(last).reads, span);
@@ -84,7 +84,7 @@ pub fn trace_findings(
     let rules_with_params = rules.rules.iter().zip(&rules.weights).zip(&rules.params);
     for ((rule, &weight), params) in rules_with_params.filter(|((_, w), _)| **w != 0.0) {
         let mut found = Vec::new();
-        for &explainer in explainers(rule.id) {
+        for &explainer in rule.explainers {
             let _ = chord
                 .explain(explainer, params, &mut found)
                 .or_else(|| key.explain(explainer, params, &mut found));
@@ -209,18 +209,13 @@ mod tests {
         let (slices, rules) =
             (i_v_i(), RuleSet::new(crate::rules::default_rules(), &Default::default()).unwrap());
         let analysis = analyze(&slices, &rules, &Config::default());
-        let explainers = crate::rules::explainers::explainers;
         let mut pairs = Vec::new();
         for &(hypothesis, _) in &analysis.settled {
             for segment in segments_of(&analysis, &slices, hypothesis) {
                 let traced = trace_segment(&analysis, &slices, &rules, &segment);
-                let found = trace_findings(
-                    &analysis.layers,
-                    (&slices, segment.slices),
-                    (&rules, explainers),
-                    segment.hypothesis,
-                );
-                for rule in rules.rules.iter().filter(|r| !explainers(r.id).is_empty()) {
+                let found =
+                    trace_findings(&analysis.layers, (&slices, segment.slices), &rules, segment.hypothesis);
+                for rule in rules.rules.iter().filter(|r| !r.explainers.is_empty()) {
                     let raw = traced.iter().filter(|c| c.rule == rule.id).map(|c| c.raw).sum();
                     pairs.push((raw, found.iter().filter(|f| f.rule == rule.id).map(|f| f.raw).sum()));
                 }

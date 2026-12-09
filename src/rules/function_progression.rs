@@ -1,7 +1,7 @@
 //! Rules about how chords function in succession.
 
 use super::sources::KOSTKA_PAYNE_ALMEN_2023;
-use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeyTransitionContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::{Category, KeySegment, Reading};
@@ -48,6 +48,7 @@ pub const RULES: &[Rule] = &[Rule {
             pages: "p. 278",
         },
     ],
+    explainers: &[Explainer::KeyTransition(assess_diatonic)],
     default_weight: 1.0,
     params: &[LOWERED_SIXTH_MIXTURE, CONTINUED_TONICIZATION],
     hooks: &[Hook::Key(KeyHook::Transition(diatonic_preference))],

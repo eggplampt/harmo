@@ -30,6 +30,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 0.0,
     params: &[ESTABLISHED_AREA, ONLY_UNCONFIRMED],
     hooks: &[Hook::Key(KeyHook::Transition(nested_return))],

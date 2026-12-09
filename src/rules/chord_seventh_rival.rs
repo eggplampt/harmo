@@ -27,6 +27,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[KIND],
     hooks: &[Hook::Chord(ChordHook::Rival(seventh_rival))],

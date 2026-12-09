@@ -33,6 +33,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[PROVISIONAL_SHARE],
     hooks: &[Hook::Key(KeyHook::Departure(absent_tonic)), Hook::Key(KeyHook::Transition(tonic_arrives))],

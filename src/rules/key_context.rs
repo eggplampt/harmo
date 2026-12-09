@@ -5,7 +5,7 @@ use super::key_profile::{natural_minor_logs, profile_logs};
 use super::sources::{
     BURSTEIN_STRAUS_2016, KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018, TEMPERLEY_2001, TEMPERLEY_2007,
 };
-use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
@@ -67,6 +67,7 @@ pub const RULES: &[Rule] = &[Rule {
         citation: 0,
         pages: "pp. 187–188",
     }],
+    explainers: &[Explainer::KeySlice(assess_context_fit)],
     default_weight: 0.5,
     params: &[MODAL_LOOK_BACK],
     hooks: &[Hook::Key(KeyHook::Slice(context_fit))],

@@ -44,6 +44,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[HORIZON, COST],
     hooks: &[Hook::Chord(ChordHook::Rival(segmentation_rival))],

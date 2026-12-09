@@ -1,6 +1,7 @@
 //! The interface between the engine and the rules it hooks into.
 
 use super::chord_hooks::ChordHook;
+use super::finding::Explainer;
 use super::key_hooks::KeyHook;
 use serde::Serialize;
 
@@ -75,6 +76,9 @@ pub struct Rule {
     pub citations: &'static [Citation],
     /// The rule's reasoning in a teacher's words, one statement for each kind of finding that explains it.
     pub principles: &'static [Principle],
+    /// The rule's scoring hooks run with a recorder, so that a trace can say what the rule found;
+    /// empty for a rule that reports no findings.
+    pub explainers: &'static [Explainer],
     pub default_weight: f32,
     /// The constants inside the rule that can be overridden at runtime, in the order of their `index`.
     pub params: &'static [Param],

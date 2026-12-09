@@ -30,6 +30,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 0.0,
     params: &[LOOK_AHEAD_SWITCH],
     hooks: &[Hook::Chord(ChordHook::Slice(unheard_member))],

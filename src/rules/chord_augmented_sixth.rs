@@ -16,6 +16,7 @@ pub const RULES: &[Rule] = &[Rule {
         locator: "pp. 383–386, 391 (augmented sixths and other bass positions)",
     }],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Chord(ChordHook::Transition(augmented_sixth_bass))],

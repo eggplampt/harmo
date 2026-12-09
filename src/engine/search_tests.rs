@@ -106,6 +106,7 @@ fn rules_with(rival_hook: bool) -> RuleSet {
         summary: "",
         citations: &[],
         principles: &[],
+        explainers: &[],
         default_weight: 1.0,
         params: &[],
         hooks: &[Hook::Chord(ChordHook::Rival(same_group))],

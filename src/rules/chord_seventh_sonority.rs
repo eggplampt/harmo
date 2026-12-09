@@ -25,6 +25,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 1.25,
     params: &[SHARE_TARGET],
     hooks: &[Hook::Chord(ChordHook::Close(seventh_sonority))],

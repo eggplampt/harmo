@@ -36,6 +36,7 @@ pub const RULES: &[Rule] = &[Rule {
         citation: 1,
         pages: "p. 115",
     }],
+    explainers: &[],
     default_weight: 1.0,
     params: &[ACCENT_LEVEL, ROOT_REGISTER],
     hooks: &[Hook::Chord(ChordHook::Bass(hear))],

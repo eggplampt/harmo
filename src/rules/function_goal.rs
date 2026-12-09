@@ -2,7 +2,7 @@
 
 use super::function_arrival;
 use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023};
-use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeyTransitionContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::KeyHypothesisId;
@@ -67,6 +67,7 @@ pub const RULES: &[Rule] = &[Rule {
         citation: 3,
         pages: "pp. 256–260",
     }],
+    explainers: &[Explainer::KeyTransition(assess_goal)],
     default_weight: 0.75,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Transition(goal_reached))],

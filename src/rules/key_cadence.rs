@@ -19,6 +19,7 @@ pub const RULES: &[Rule] = &[Rule {
         locator: "pp. 298–299 (evidence that convinces the listener of a modulation)",
     }],
     principles: &[],
+    explainers: &[],
     default_weight: 0.375,
     params: &[STRONG_BEAT, PERFECT, PREPARED],
     hooks: &[Hook::Key(KeyHook::Transition(cadential_confirmation))],

@@ -29,6 +29,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 0.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Slice(profile_fit))],

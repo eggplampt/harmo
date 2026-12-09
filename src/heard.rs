@@ -218,8 +218,7 @@ impl<'a> Heard<'a> {
     /// What the rules that report findings found in a segment of a hypothesis heard by now (see `trace`).
     pub fn findings(&self, rules: &RuleSet, segment: &SegmentReading) -> Vec<Finding> {
         let last = self.stored(segment.hypothesis);
-        let explainers = crate::rules::explainers::explainers;
-        trace_findings(&self.analysis.layers, (self.searched, segment.slices), (rules, explainers), last)
+        trace_findings(&self.analysis.layers, (self.searched, segment.slices), rules, last)
     }
 
     /// The rules that score two hypotheses heard differently, and when their readings parted, from their

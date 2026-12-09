@@ -23,6 +23,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 0.5,
     params: &[],
     hooks: &[Hook::Chord(ChordHook::Close(six_four))],

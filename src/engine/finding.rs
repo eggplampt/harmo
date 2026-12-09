@@ -161,6 +161,3 @@ impl Explainer {
         }
     }
 }
-
-/// Returns the explainers of a rule, by its id; empty for a rule that reports no findings.
-pub type ExplainerLookup = fn(&str) -> &'static [Explainer];

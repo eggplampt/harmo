@@ -1,7 +1,7 @@
 //! Rules about changes of key.
 
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
-use crate::engine::finding::{Finding, Recorder, Silent};
+use crate::engine::finding::{Explainer, Finding, Recorder, Silent};
 use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyTransitionContext};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
@@ -22,6 +22,7 @@ pub const RULES: &[Rule] = &[
             citation: 0,
             pages: "p. 188",
         }],
+        explainers: &[Explainer::KeyTransition(assess_modulation)],
         default_weight: 1.0,
         params: &[],
         hooks: &[Hook::Key(KeyHook::Transition(modulation))],
@@ -38,6 +39,7 @@ pub const RULES: &[Rule] = &[
             locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
         }],
         principles: &[],
+        explainers: &[],
         default_weight: 0.1875,
         params: &[ESTABLISHED_AREA],
         hooks: &[Hook::Key(KeyHook::Departure(area_duration))],
@@ -61,6 +63,7 @@ pub const RULES: &[Rule] = &[
             },
         ],
         principles: &[],
+        explainers: &[],
         default_weight: 0.0,
         params: &[ESTABLISHED_AREA],
         hooks: &[Hook::Key(KeyHook::Transition(brief_return))],
@@ -82,6 +85,7 @@ pub const ESTABLISHED: Rule = Rule {
         locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
     }],
     principles: &[],
+    explainers: &[],
     default_weight: 0.0,
     params: &[ESTABLISHED_AREA],
     hooks: &[Hook::Key(KeyHook::Close(established_area))],

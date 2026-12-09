@@ -24,6 +24,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 0.5,
     params: &[BEAT_LEVEL, BASS_REGISTER],
     hooks: &[Hook::Chord(ChordHook::Close(bass_change))],

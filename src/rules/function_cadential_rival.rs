@@ -20,6 +20,7 @@ pub const RULES: &[Rule] = &[Rule {
               label, so each is weighed in the search on its own merits.",
     citations: &[CADENTIAL_SIX_FOUR],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::RivalCandidate(cadential_rival))],

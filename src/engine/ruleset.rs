@@ -117,6 +117,7 @@ mod tests {
             summary: "",
             citations: &[],
             principles: &[],
+            explainers: &[],
             default_weight: 0.5,
             params: &[COST],
             hooks: &[Hook::Key(KeyHook::Departure(departure_cost))],

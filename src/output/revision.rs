@@ -244,17 +244,11 @@ pub fn rule_shares(
     let (differences, parted) = trace_difference(analysis, slices, rules, (new, old));
     let Some(parted) = parted else { return (vec![], None) };
     let found = |hypothesis: KeyHypothesisId| -> Vec<Finding> {
-        let explainers = crate::rules::explainers::explainers;
         segments_of(analysis, slices, hypothesis)
             .into_iter()
             .filter(|segment| segment.start >= parted - 1e-6)
             .flat_map(|segment| {
-                trace_findings(
-                    &analysis.layers,
-                    (slices, segment.slices),
-                    (rules, explainers),
-                    segment.hypothesis,
-                )
+                trace_findings(&analysis.layers, (slices, segment.slices), rules, segment.hypothesis)
             })
             .filter(|finding| !LEFT_OUT.contains(&finding.rule))
             .collect()

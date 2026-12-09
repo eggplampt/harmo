@@ -5,7 +5,7 @@ use super::chord_ornament_figure::{OrnamentFigure, ornament_figure};
 use super::chord_pedal::PedalTest;
 use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::chord_hooks::{ChordHook, ChordSliceContext};
-use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::score::slicing::{Slice, SliceNote};
 
@@ -64,6 +64,7 @@ pub const RULES: &[Rule] = &[
                 pages: "p. 468",
             },
         ],
+        explainers: &[Explainer::ChordSlice(assess_compatibility)],
         default_weight: 1.0,
         params: &[
             THIRD_VALUE,
@@ -149,6 +150,7 @@ pub const RULES: &[Rule] = &[
                 pages: "p. 285",
             },
         ],
+        explainers: &[Explainer::ChordSlice(assess_dissonance)],
         default_weight: 2.625,
         params: &[
             STEP_RESOLUTION,

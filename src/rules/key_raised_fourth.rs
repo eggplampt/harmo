@@ -33,6 +33,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 0.5,
     params: &[WAIVER_TIME, PROVISIONAL_SHARE],
     hooks: &[Hook::Key(KeyHook::Transition(raised_fourth)), Hook::Key(KeyHook::Close(fourth_heard_after))],

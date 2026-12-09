@@ -27,6 +27,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[MIN_DELAY],
     hooks: &[Hook::Chord(ChordHook::Close(seventh_delay))],

@@ -23,6 +23,7 @@ pub const RULES: &[Rule] = &[Rule {
                   that dominant, with its sixth and fourth resolving to the fifth and third.",
     citations: &[CADENTIAL_SIX_FOUR],
     principles: &[],
+    explainers: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Chord(ChordHook::Propose(propose_cadential_dominant))],

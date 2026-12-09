@@ -1,7 +1,7 @@
 //! Rules about whether a key area was confirmed before the music leaves it.
 
 use super::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
-use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::provisional::{Provisional, share_param};
@@ -58,6 +58,7 @@ pub const RULES: &[Rule] = &[Rule {
             pages: "p. 23",
         },
     ],
+    explainers: &[Explainer::KeyDeparture(assess_departure), Explainer::KeyClose(assess_confirmed_area)],
     default_weight: 0.5,
     params: &[STRONG_BEAT, PROVISIONAL_SHARE],
     hooks: &[Hook::Key(KeyHook::Departure(unconfirmed_departure)), Hook::Key(KeyHook::Close(confirmed_area))],

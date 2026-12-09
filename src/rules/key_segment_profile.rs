@@ -2,7 +2,7 @@
 
 use super::key_profile::profile_proportions;
 use super::sources::{CAPLIN_2024, TEMPERLEY_2001, TEMPERLEY_2007};
-use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
@@ -56,6 +56,7 @@ pub const RULES: &[Rule] = &[Rule {
         citation: 0,
         pages: "pp. 181–182",
     }],
+    explainers: &[Explainer::KeySlice(assess_segment_fit)],
     default_weight: 0.25,
     params: &[LOOK_AHEAD, TONICIZED_SHARE, DOMINANT_ALLOWANCE],
     hooks: &[Hook::Key(KeyHook::Slice(segment_fit))],
