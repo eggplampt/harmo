@@ -69,7 +69,8 @@ Only reports that may use hindsight read the whole analysis: the reading ranked 
 A **prefix-invariance test** (`tests/prefix_invariance_test.rs`) checks the result for every reader at once, including the phrase reader. It runs the engine on real pieces from each corpus of `tune`, and again on each piece cut off at several points, some at barlines and some within a bar, as a listener who has heard only that much. For every moment that ends at least two quarter notes before the cut, it compares what the two runs report as heard there:
 - the reading held after the moment, and the cadences, phrase endings and key changes of that reading;
 - the cadences and phrase endings heard at the moment, as the bench measures them;
-- the readings offered for each slice, its key status, and the cadence readings that the beam implies for it, from the beam two quarter notes later.
+- the readings offered for each slice, its key status, and the cadence readings that the beam implies for it, from the beam two quarter notes later;
+- the readings offered for each slice once settled, as the bench judges them, with the cadence and phrase ending that each one's hypothesis hears there, from the beam two bars later.
 
 The two runs must agree exactly. A difference means that some reader used music that the listener had not yet heard. `cargo test` runs it on the first 40 bars of ten pieces when `data/` is present; `HARMO_PREFIX_SET=tune cargo test --release --test prefix_invariance_test` runs it on every piece of a set, and `HARMO_PREFIX_BARS=N` limits each piece to its first N bars.
 

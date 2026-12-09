@@ -13,15 +13,17 @@ use crate::heard::Heard;
 use crate::score::slicing::Slice;
 
 /// Returns the cadence that the reading of `hypothesis` keeps arriving at the slice heard now, judged as
-/// `reader::judgments_in` judges it on the music heard `lag` quarter notes later, or else what the rule that
-/// rejected a cadence there found.
+/// `reader::judgments_in` judges it on the music heard by then: the arrival on the segments that begin within
+/// `lag` quarter notes of it, and whether it is a goal on all the segments heard. Otherwise returns what the rule
+/// that rejected a cadence there found.
 pub fn hearing_at(heard: &Heard, hypothesis: KeyHypothesisId, lag: f64) -> Result<Judgment, Finding> {
     let (slices, at, horizon) = (heard.slices(), heard.now(), heard.last());
     let first_endings = first_endings(slices);
     let replaced = replaced_by(&first_endings, at);
     let recent = recent_segments(heard, hypothesis);
     let recent = if replaced.is_empty() { recent } else { heard_segments(&recent, slices, replaced) };
-    let count = recent.partition_point(|s| s.heard.start as usize <= horizon);
+    let judged_through = lagged_slice(slices, at, lag).min(horizon);
+    let count = recent.partition_point(|s| s.heard.start as usize <= judged_through);
     let Some(index) = recent.iter().position(|s| s.heard.start as usize == at) else {
         return Err(no_onset(&recent, slices, at));
     };
