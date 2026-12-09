@@ -16,6 +16,8 @@ use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::{Contribution, trace_segment};
 use crate::engine::trace_difference::{RuleDifference, trace_difference};
+use crate::phrase::melody::MelodyNote;
+use crate::score::model::Measure;
 use crate::score::slicing::Slice;
 use crate::theory::label::Label;
 
@@ -35,6 +37,10 @@ pub struct Heard<'a> {
     stored: u32,
     /// When the last slice heard ends.
     end: f64,
+    /// The melody notes begun by then (see `with_score` and `with_bars`), as the score writes them.
+    melody: &'a [MelodyNote],
+    /// The bars begun by then (see `with_score` and `with_bars`).
+    bars: &'a [Measure],
 }
 
 impl<'a> Heard<'a> {
@@ -49,12 +55,56 @@ impl<'a> Heard<'a> {
         let stored = key.slice_starts.get(last + 1).copied().unwrap_or(key.hypotheses.len() as u32);
         let is_over = last + 1 == slices.len();
         let end = slices.get(last + 1).map_or(slices[last].start + slices[last].duration, |next| next.start);
-        Heard { analysis, slices: &slices[..=last], searched: slices, now, is_over, stored, end }
+        let (melody, bars) = (&[][..], &[][..]);
+        Heard {
+            analysis,
+            slices: &slices[..=last],
+            searched: slices,
+            now,
+            is_over,
+            stored,
+            end,
+            melody,
+            bars,
+        }
     }
 
     /// Returns what has been heard at each slice in turn, `lag` quarter notes after it begins.
     pub fn moments(analysis: &'a Analysis, slices: &'a [Slice], lag: f64) -> impl Iterator<Item = Heard<'a>> {
         (0..slices.len()).map(move |now| Heard::at(analysis, slices, now, lag))
+    }
+
+    /// Adds the score's bars, of which only those begun by the end of the last slice heard are kept.
+    pub fn with_bars(self, bars: &'a [Measure]) -> Heard<'a> {
+        Heard { bars: &bars[..bars.partition_point(|bar| self.is_begun(bar.start))], ..self }
+    }
+
+    /// Adds the score's melody and bars, of which only those begun by the end of the last slice heard are kept.
+    pub fn with_score(self, melody: &'a [MelodyNote], bars: &'a [Measure]) -> Heard<'a> {
+        let melody = &melody[..melody.partition_point(|note| self.is_begun(note.onset))];
+        Heard { melody, ..self.with_bars(bars) }
+    }
+
+    fn is_begun(&self, start: f64) -> bool {
+        start < self.end - 1e-6
+    }
+
+    /// The melody notes begun so far, in order. A note still sounding is cut off at the end of the music heard.
+    pub fn melody_note(&self, index: usize) -> Option<MelodyNote> {
+        let note = *self.melody.get(index)?;
+        let is_cut = note.onset + note.duration > self.end;
+        Some(if is_cut { MelodyNote { duration: self.end - note.onset, ..note } } else { note })
+    }
+
+    /// The phrase (see `Slice::phrase`) of the music that begins where the music heard ends, which counts
+    /// the fermatas whose notes have been released by then; none once the piece is over.
+    pub fn next_phrase(&self) -> Option<usize> {
+        (!self.is_over).then(|| self.searched[self.slices.len()].phrase)
+    }
+
+    /// The bars begun so far, each with its written length.
+    pub fn bars(&self) -> &'a [Measure] {
+        self.bars
     }
 
     /// The slice of the moment.

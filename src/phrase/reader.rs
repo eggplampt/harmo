@@ -1,5 +1,5 @@
-//! Applies the phrase reader to the key layer's readings: those held at each moment, with the cadences
-//! heard at each moment, and the top reading, with its cadences.
+//! Applies the phrase reader to the top reading, with its cadences, which may use hindsight. The
+//! readings held and heard at each moment are read by `listener`.
 
 use super::alternatives::alternatives;
 use super::candidates::{Candidate, candidates};
@@ -41,41 +41,12 @@ pub fn phrases_top(
     endings.iter().zip(others).enumerate().map(ending).collect()
 }
 
-/// The phrase endings heard at each moment, from the cadences heard at each moment.
-pub fn phrases_now(music: &Music, cadences: &[Cadence], evidence: Evidence) -> Vec<PhraseEnding> {
-    let read = Reading::new(music, cadences, evidence);
-    let phrasing = read.phrasing();
-    let division = phrasing.divide();
-    let ending = |to: usize| {
-        let from = division.previous[to];
-        let before = from.map(|index| division.previous[index]);
-        let slice = read.candidates[to].slice;
-        PhraseEnding { slice, findings: findings(&phrasing, before, from, to), alternatives: vec![] }
-    };
-    phrasing.endings_now(&division).into_iter().map(|(to, _)| ending(to)).collect()
-}
-
-/// The slices of the phrase endings heard at each moment, each with the time at which it is heard.
-pub fn ending_slices_now(music: &Music, cadences: &[Cadence], evidence: Evidence) -> Vec<(usize, f64)> {
-    let read = Reading::new(music, cadences, evidence);
-    let phrasing = read.phrasing();
-    let division = phrasing.divide();
-    let heard = phrasing.endings_now(&division).into_iter();
-    heard.map(|(index, time)| (read.candidates[index].slice, time)).collect()
-}
-
-/// The slices of the phrase endings of the top reading and of those heard at each moment, without their
-/// findings, for measuring.
-pub fn ending_slices(music: &Music, cadences: &[Cadence], evidence: Evidence, is_top: bool) -> Vec<usize> {
+/// The slices of the phrase endings of the top reading, without their findings, for measuring.
+pub fn ending_slices_top(music: &Music, cadences: &[Cadence], evidence: Evidence) -> Vec<usize> {
     let read = Reading::new(music, cadences, evidence);
     let phrasing = read.phrasing();
     let division: Division = phrasing.divide();
-    let endings = if is_top {
-        phrasing.top_endings(&division)
-    } else {
-        phrasing.endings_now(&division).into_iter().map(|(index, _)| index).collect()
-    };
-    endings.into_iter().map(|index| read.candidates[index].slice).collect()
+    phrasing.top_endings(&division).into_iter().map(|index| read.candidates[index].slice).collect()
 }
 
 /// The candidates of a piece and the score of ending a phrase at each.
@@ -104,6 +75,7 @@ impl Reading {
             weights: &WEIGHTS,
             end: self.end,
             first_endings: &self.first_endings,
+            last: self.candidates.len().checked_sub(1),
         }
     }
 }

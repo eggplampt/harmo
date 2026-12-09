@@ -29,7 +29,7 @@ use super::stability::{Stability, StabilitySources, stability};
 use super::surface_counts::{AnalysisFrames, SurfaceCounts, count_surface};
 use super::surface_fit::SurfaceClass;
 use super::surface_split::surface_classes;
-use crate::cadence::reader::{cadences_now, cadences_top};
+use crate::cadence::reader::cadences_top;
 use crate::engine::history::segment_at;
 use crate::engine::model::{Function, KeyHypothesisId};
 use crate::engine::path::segments_of;
@@ -38,6 +38,8 @@ use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, Config, analyze};
 use crate::engine::search_timing::SearchTiming;
 use crate::heard::Heard;
+use crate::phrase::Evidence;
+use crate::phrase::listener::{HeardNow, hear_now};
 use crate::phrase::melody::{MelodyNote, melody_of};
 use crate::phrase::reader::Music;
 use crate::score::model::Measure;
@@ -404,13 +406,18 @@ fn piece_cadences(
 ) -> (Option<PieceCadences>, Option<PiecePhrases>, Option<PieceClosure>) {
     let labels = piece.cadence_labels.as_ref();
     let count = |cadences: &[crate::cadence::Cadence]| count_cadences(labels, cadences, &piece.slices);
-    let now = cadences_now(analysis, &piece.slices, config.offer_lag);
+    let moments = Heard::moments(analysis, &piece.slices, config.offer_lag);
+    let moments = moments.map(|heard| heard.with_score(&piece.melody, &piece.measures));
+    let evidences: Vec<Evidence> = Evidence::ADDED.iter().map(|&(_, evidence)| evidence).collect();
+    let HeardNow { cadences: now, endings } = hear_now(moments, config.offer_lag, &evidences);
+    let now_endings: Vec<Vec<usize>> =
+        endings.iter().map(|heard| heard.iter().map(|ending| ending.slice).collect()).collect();
     let top = cadences_top(analysis, &piece.slices, config.offer_lag);
     let bars = piece.measures.len() as u64;
     let offered = count_offered(analysis, &piece.slices, config, labels);
     let cadences =
         PieceCadences { bars, source: labels.map(|l| l.source), now: count(&now), top: count(&top), offered };
-    let heard = HeardCadences { now: &now, top: &top };
+    let heard = HeardCadences { now_endings: &now_endings, now: &now, top: &top };
     let music = Music { slices: &piece.slices, melody: &piece.melody };
     let phrases = piece.phrase_ends.as_ref().map(|ends| piece_phrases(&music, ends, &heard, bars));
     let second = piece

@@ -22,8 +22,9 @@ pub struct HeldKeyChangeOutput {
 pub fn held_key_changes(context: &CadenceContext) -> Vec<HeldKeyChangeOutput> {
     let mut held: Vec<HeldKeyChangeOutput> = Vec::new();
     for heard in Heard::moments(context.analysis, context.slices, 0.0) {
+        let heard = heard.with_bars(&context.score.measures);
         let at = heard.now();
-        for change in key_change_readings(&context.score.measures, &heard.held_reading()) {
+        for change in key_change_readings(heard.bars(), &heard.held_reading()) {
             let known = held.iter().rposition(|other| other.change == change);
             let index = known.unwrap_or_else(|| {
                 held.push(HeldKeyChangeOutput { change, moments: Vec::new() });

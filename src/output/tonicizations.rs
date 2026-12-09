@@ -131,8 +131,9 @@ fn tonicization_reading(
 fn held_tonicizations(context: &CadenceContext) -> Vec<HeldTonicizationOutput> {
     let mut held: Vec<HeldTonicizationOutput> = Vec::new();
     for heard in Heard::moments(context.analysis, context.slices, 0.0) {
+        let heard = heard.with_bars(&context.score.measures);
         let at = heard.now();
-        for reading in tonicizations_held_after(&context.score.measures, &heard) {
+        for reading in tonicizations_held_after(&heard) {
             let known = held.iter().rposition(|other| other.reading == reading);
             let index = known.unwrap_or_else(|| {
                 held.push(HeldTonicizationOutput { reading, moments: Vec::new() });
@@ -145,7 +146,9 @@ fn held_tonicizations(context: &CadenceContext) -> Vec<HeldTonicizationOutput> {
     held
 }
 
-fn tonicizations_held_after(measures: &[Measure], heard: &Heard) -> Vec<TonicizationReading> {
+/// Returns the tonicizations of the reading held, placed in the bars heard.
+fn tonicizations_held_after(heard: &Heard) -> Vec<TonicizationReading> {
+    let measures = heard.bars();
     let segments = heard.held_reading();
     let found = tonicizations(&chords_of(&segments));
     found.iter().map(|tonicization| tonicization_reading(measures, &segments, tonicization)).collect()

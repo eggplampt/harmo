@@ -8,7 +8,7 @@ use super::score::{PIECE_END, Weights, length_score, open_length_score, parallel
 
 /// The longest phrase, in quarter notes, compared directly with the others. Endings further back are
 /// still reached through the best of them.
-const LONGEST: f64 = 96.0;
+pub(super) const LONGEST: f64 = 96.0;
 
 /// The phrases the reader may weigh: candidates, the score of ending a phrase at each, and the weights.
 pub struct Phrasing<'a> {
@@ -20,6 +20,8 @@ pub struct Phrasing<'a> {
     pub end: f64,
     /// The first endings that later endings replace (`phrase.later_ending`).
     pub first_endings: &'a [FirstEnding],
+    /// The candidate that ends the piece, once the listener knows it.
+    pub last: Option<usize>,
 }
 
 /// For each candidate, the score of the best division whose last phrase ends there,
@@ -46,7 +48,7 @@ impl Phrasing<'_> {
 
     /// Returns whether a phrase heard at `time` may begin after the ending at `from`: no later ending has
     /// replaced it by then.
-    fn may_follow(&self, from: Option<usize>, time: f64) -> bool {
+    pub(super) fn may_follow(&self, from: Option<usize>, time: f64) -> bool {
         from.is_none_or(|index| !is_replaced(self.first_endings, index, time))
     }
 
@@ -72,7 +74,7 @@ impl Phrasing<'_> {
 
     /// The score of a division that ended its last phrase at `from` and, at `time`, has not ended the next.
     /// A fermata over the ending that has not ended by `time` is not yet heard, and does not count.
-    fn open_score(&self, division: &Division, from: Option<usize>, time: f64) -> f32 {
+    pub(super) fn open_score(&self, division: &Division, from: Option<usize>, time: f64) -> f32 {
         let best = from.map_or(0.0, |index| division.best[index] - self.unheard_fermata(index, time));
         let length = self.length(from, time);
         let open = if self.evidence.shape { open_length_score(length, self.weights) } else { 0.0 };
@@ -89,10 +91,10 @@ impl Phrasing<'_> {
     /// after it, then once a fermata over it has ended, and for the last candidate, which ends the piece,
     /// once the music has ended. An ending in a first ending is judged at the latest just before the later
     /// ending begins, while the listener still hears the first ending as what follows the music before it.
-    fn judging_times(&self, index: usize) -> Vec<f64> {
+    pub(super) fn judging_times(&self, index: usize) -> Vec<f64> {
         let candidate = &self.candidates[index];
         let first = candidate.time + super::LOOK_AHEAD;
-        let is_last = index + 1 == self.candidates.len();
+        let is_last = self.last == Some(index);
         let later = candidate.fermata_end.into_iter().chain(is_last.then_some(self.end));
         let mut times = vec![first];
         times.extend(later.filter(|&time| time > first + 1e-6));
@@ -107,8 +109,8 @@ impl Phrasing<'_> {
 
     /// The score of the evidence for an ending at candidate `index` that is not yet heard at `time`: a
     /// fermata that has not ended, and the end of the piece before the music has ended.
-    fn unheard(&self, index: usize, time: f64) -> f32 {
-        let is_last = index + 1 == self.candidates.len();
+    pub(super) fn unheard(&self, index: usize, time: f64) -> f32 {
+        let is_last = self.last == Some(index);
         let piece_end = if is_last && time < self.end - 1e-6 { PIECE_END } else { 0.0 };
         self.unheard_fermata(index, time) + piece_end
     }
@@ -169,8 +171,9 @@ impl Phrasing<'_> {
         endings_back_from(division, last)
     }
 
-    /// Returns the endings heard at the moment: each candidate that ends the last phrase of the best
+    /// Returns the endings heard at the moment, from the division of the whole piece: each candidate that ends the last phrase of the best
     /// division heard at one of the times it is judged (`judging_times`), with the first such time.
+    #[cfg(test)]
     pub fn endings_now(&self, division: &Division) -> Vec<(usize, f64)> {
         let mut heard = Vec::new();
         let mut far: Option<usize> = None;
@@ -197,7 +200,10 @@ impl Phrasing<'_> {
 }
 
 /// Keeps the earlier of two equally good choices, so that a tie favors fewer phrase endings.
-fn keep_first_best(kept: (Option<usize>, f32), next: (Option<usize>, f32)) -> (Option<usize>, f32) {
+pub(super) fn keep_first_best(
+    kept: (Option<usize>, f32),
+    next: (Option<usize>, f32),
+) -> (Option<usize>, f32) {
     if next.1 > kept.1 { next } else { kept }
 }
 
@@ -213,7 +219,7 @@ fn endings_back_from(division: &Division, last: Option<usize>) -> Vec<usize> {
     endings
 }
 
-fn better(division: &Division, kept: Option<usize>, next: Option<usize>) -> Option<usize> {
+pub(super) fn better(division: &Division, kept: Option<usize>, next: Option<usize>) -> Option<usize> {
     let score = |ending: Option<usize>| ending.map_or(f32::NEG_INFINITY, |index| division.best[index]);
     if score(next) > score(kept) { next } else { kept }
 }
