@@ -90,7 +90,68 @@ The last row counts the verdicts of both samples at the places they share. Most 
 
 The samples are in `tools/practical/round31/` and the verdicts in `tools/practical/round31/verdicts/`.
 
+## The chord-fit rule and members not heard
+
+The offer filter fixes the list, not the search. A second branch, `r31-unheard-members`, tried to fix the search. Figures are against `runs/round31/base2.json` (round 31 with offer filter 5), on `tune` and `agreement-tune`, with runs in `runs/round31/unheard-members/`.
+
+**Why the gap exists.** Two rules already charge a chord for a root or seventh that never sounds: `chord.completeness` (1.5 for a missing root) and `chord.seventh_evidence` (up to 1 for a seventh heard too little), with `chord.seventh_sonority` for the other seventh chords. All three are close rules, scored only once the segment ends. A hypothesis whose segment is still open is pruned, ranked and offered without them, and the readings are offered two quarter notes after the moment, when the segment holding it is often still open. Until then the only chord rule that sees the notes is `chord.compatibility`, which averages over the notes that sound, so a seventh chord over its triad's notes scores as the triad does.
+
+**The form, written down before the runs.** `chord.unheard_member`, a slice rule: each slice costs its duration for the root, and in a seventh chord for the seventh, that the segment has not heard by the end of the slice (Kostka, Payne and Almén 2023: p. 219, a seventh chord is named where its 7th sounds for all or part of the chord; p. 224, neither root nor 7th can be left out; p. 237, an incomplete seventh chord keeps its root and 7th). It uses no music after the slice. To read the segment's members, the chord layer's slice hooks now receive the members heard so far. Targets: `quality: extra seventh` (25,479 frames on `tune`, 1.9%, mostly V where the engine has V7) and the part of `root: third` where the engine's root is not heard (viio or viio7 read as V7, about 5,600 frames), on the final reading; and on the offers, the alternatives whose seventh or root has not sounded. The close rules already charge these in the final reading, so most of the effect was expected in the reading at the time and the offers. **The fallback**, also written down before: the same, but a member that sounds in a slice beginning within two quarter notes of the slice counts as heard, the look-ahead the engine allows, so that an arpeggiated chord whose seventh or root arrives within the beat is not charged.
+
+**The sweep**, on `tune`, full with 95% intervals:
+
+| weight | form, full | form, chord | fallback, full | fallback, chord | fallback, open share |
+|---|---:|---:|---:|---:|---:|
+| 0.0625 | +0.05 [−0.07, +0.18] | +0.07 [−0.03, +0.17] | +0.08 [−0.02, +0.17] | +0.14 [+0.07, +0.21] | +0.16 [+0.08, +0.24] |
+| 0.125 | +0.11 [−0.06, +0.27] | +0.15 [+0.00, +0.29] | +0.16 [+0.02, +0.29] | +0.21 [+0.11, +0.31] | +0.27 [+0.16, +0.38] |
+| 0.1875 | +0.13 [−0.07, +0.32] | +0.13 [−0.05, +0.30] | | | |
+| 0.25 | +0.09 [−0.13, +0.30] | +0.12 [−0.09, +0.30] | +0.28 [+0.12, +0.43] | +0.31 [+0.18, +0.43] | +0.42 [+0.28, +0.57] |
+| 0.5 | −0.35 [−0.63, −0.09] | −0.42 [−0.71, −0.15] | +0.31 [+0.14, +0.48] | +0.36 [+0.21, +0.51] | +0.47 [+0.31, +0.63] |
+| 1 | −1.55 [−1.93, −1.20] | −1.74 [−2.14, −1.35] | +0.28 [+0.08, +0.47] | +0.35 [+0.19, +0.52] | +0.47 [+0.30, +0.65] |
+
+No source gives a value; 0.125 is the form's best. In every run the reading at the time gains more than the final reading (full at the time +0.81 [+0.64, +0.97] for the form at 0.125), as the gap above predicts.
+
+**The form at 0.125 under the checks:**
+- **Accuracy** passes on its layer only: chord +0.15 [+0.003, +0.29]; full +0.11 [−0.06, +0.27].
+- **No corpus harmed** passes: the largest loss is Variations and grounds, −0.62 full.
+- **Coverage** passes: on `agreement-tune`, keys +0.23 [−1.28, +1.68] at an equal number offered (key margin 2.45, 2.095 against 2.103), chords −0.34 [−1.07, +0.22] at fewer offered (2.95 against 3.03), and full in the joint list +0.24 [−0.61, +0.95] at 2.75 against 2.77.
+- **Mechanism fails.** `diagnose` gives `quality: extra seventh` −4,247 frames but `quality: missing seventh` +3,961: the rule moves the line between triad and seventh chord rather than hearing it better, since a seventh that arrives later in the chord is now charged for the slices before it. The two kinds together give −286 of a net −1,529 frames.
+- **Not a convention** passes: full eq +0.24 [+0.08, +0.39].
+- **Second expert** does not apply: `seventh added` has a ratio of 2.9 [2.1, 4.1] on `tune`.
+- **Nothing made unexplained** passes: unexplained −0.20 [−0.32, −0.08].
+- **Stability** passes by a hair: the open share rises +0.154 [+0.031, +0.270] against a gain in key at the time of +0.032, and settled key changes move away from the experts' rate by +0.0007 [−0.0000, +0.0014].
+- **Offered:** best of the offered gains right +0.24 [+0.01, +0.41] and loses unexplained −0.22 [−0.29, −0.14], with 0.025 [0.012, 0.044] fewer alternatives per frame, of them 0.028 fewer unexplained; the share of alternatives unexplained falls 0.89 points.
+
+**The fallback** fixes the trade between the two seventh kinds and raises full significantly from 0.125 up. At 0.25: full +0.28 [+0.12, +0.43], full eq +0.25 [+0.10, +0.39], unexplained −0.27 [−0.39, −0.16], best of the offered unexplained −0.19 [−0.27, −0.11], no corpus losing more than 0.08, and on `agreement-tune` full in the joint list +0.71 [−0.08, +1.51]. `diagnose` gives −3,804 frames net, of which `extra seventh` −2,332 and `missing seventh` +1,000, while `root: third` rises by 838; most of the gain lies in key kinds outside the target. **It fails stability** at every weight: the share of frames whose key is marked open rises 0.16 to 0.47 points while key at the time does not move (at 0.25, +0.42 [+0.28, +0.57] against +0.01).
+
+**Rejected under the checks of the time.** The form failed the mechanism check and the fallback the stability check.
+
+**Under the new checks** ([measures.md](../measures.md#keeping-a-change)), against `runs/round31/rescore/base0.json` (round 31 with main merged, offer filter off), with the readings offered judged two bars on (`runs/round31/unheard-members/w0.125-f0.txt` and `la0.25-f0.txt`). The final reading is unchanged from the runs above, so `diagnose` gives the same counts.
+
+| figure, on `tune` | form at 0.125 | fallback at 0.25 |
+|---|---:|---:|
+| best offered, unexplained | −0.2 [−0.3, −0.1] | −0.3 [−0.4, −0.2] |
+| alternatives, unexplained | −5.0 [−5.7, −4.4] | −6.6 [−7.4, −5.9] |
+| readings offered | −0.03 [−0.04, −0.03] | −0.04 [−0.05, −0.03] |
+| both views offered, key and chord | +0.6 [0.0, +1.3] | +1.0 [+0.2, +1.8] |
+| best offered, chord alone, unexplained | −0.1 [−0.2, −0.1] | −0.2 [−0.2, −0.1] |
+| alternatives, chord alone, unexplained | −6.6 [−7.3, −5.9] | −8.4 [−9.3, −7.5] |
+| best offered, key alone, unexplained | 0.0 [−0.1, 0.0] | 0.0 [−0.1, 0.0] |
+| **alternatives, key alone, unexplained** | **+0.7 [+0.5, +1.0]** | **+0.8 [+0.5, +1.1]** |
+| alternatives, key alone, right | −3.3 [−3.8, −2.7] | −4.1 [−4.7, −3.5] |
+| order | −0.6 [−0.8, −0.4] | −0.6 [−0.9, −0.4] |
+| settled key changes per bar | −0.001 [−0.001, 0.000] | 0.000 [−0.001, +0.001] |
+| worst collection: Textbooks, alternatives, key alone, right | −18.1 | −21.6 |
+
+On `agreement-tune` the key-alone alternatives' unexplained share moves +0.2 [−0.2, +0.6] for the form and +0.5 [+0.1, +0.9] for the fallback.
+
+- **Both forms improve what they aim at:** far fewer unexplained alternatives, with fewer readings offered, and both experts' views offered more often.
+- **Both fail on the key alone,** as the offer filter did: the alternatives' keys get worse. Leaving out chords whose root or seventh has not sounded lets other readings of the same chord in other keys take their places.
+- **Cause.** For the form, `quality: extra seventh` −4,247 frames is offset by `quality: missing seventh` +3,961, of a net −1,529; for the fallback, −2,332 and +1,000 of −3,804, with `root: third` +838 and most of the rest in kinds of key error.
+
+**Rejected.** `chord.unheard_member` stays in the catalog at weight 0, with its look-ahead switch off. Charging an unheard member as the segment goes cleans the chord alternatives and the reading at the time, so the gap is real. A form that keeps it needs to stop the keys offered beside the first reading from getting worse, and, under the checks of the time, to raise the share of frames marked open no more than key at the time gains. Why the open share rises was not traced.
+
 ## Left open
 
-- **The chord-fit rule ignores members that do not sound.** That is why these alternatives score so well. Counting a missing root or seventh in the search itself would fix the model rather than the offers, and might also change the final reading.
+- **The chord-fit rule ignores members that do not sound** while a segment is open. The attempt above to count them in the search was rejected; the offer filter stays the fix.
 - **Alternatives held across a cadence's arrival,** and alternatives for a rest, where every chord scores alike.
