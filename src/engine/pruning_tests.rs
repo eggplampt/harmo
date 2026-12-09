@@ -38,7 +38,7 @@ fn fixture() -> Pending {
     };
     let chord = Proposed { hypotheses: vec![chord_hypothesis(0, 1), chord_hypothesis(1, 2)] };
     let key = Proposed { hypotheses: vec![to_g(0, 0, -2.0), to_g(1, 1, -1.0)] };
-    Pending { chord, key, detail: Proposed { hypotheses: Vec::new() } }
+    Pending { chord, key, detail: Proposed { hypotheses: Vec::new() }, area_starts: Vec::new() }
 }
 
 /// Returns the scores of the hypotheses that pruning keeps, and the causes of those it drops.
@@ -123,4 +123,30 @@ fn prune_keeps_the_best_hypothesis_of_another_key_beyond_the_beam_margin() {
 fn prune_drops_another_key_beyond_the_beam_margin_without_each_key() {
     let config = Config { each_key: false, ..Config::default() };
     assert_eq!(pruned(with_third("G", -20.0), &config).0, [-1.0, -2.0]);
+}
+
+/// The fixture, whose hypotheses hear C major from slices 0 and 1, with two more hypotheses in G major far beyond
+/// the beam margin, scoring -20 and -21: the first hears G from slice 1, the second from `second_start`.
+fn with_hearings_of_g(second_start: u32) -> Pending {
+    let mut pending = with_third("G", -20.0);
+    let key = Key::new(tpc_from_name("G").unwrap(), Mode::Major);
+    pending.key.hypotheses.push(Hypothesis { unit: Function::diatonic(key), ..to_g(1, 1, -21.0) });
+    pending.area_starts = vec![0, 1, 1, second_start];
+    pending
+}
+
+#[test]
+fn prune_keeps_the_best_hypothesis_of_a_key_heard_from_another_place_beyond_the_beam_margin() {
+    assert_eq!(pruned(with_hearings_of_g(2), &Config::default()).0, [-1.0, -2.0, -20.0, -21.0]);
+}
+
+#[test]
+fn prune_keeps_one_hypothesis_of_a_key_heard_from_one_place_beyond_the_beam_margin() {
+    assert_eq!(pruned(with_hearings_of_g(1), &Config::default()).0, [-1.0, -2.0, -20.0]);
+}
+
+#[test]
+fn prune_keeps_one_hypothesis_of_a_key_beyond_the_beam_margin_with_one_hearing_per_key() {
+    let config = Config { hearings_per_key: 1, ..Config::default() };
+    assert_eq!(pruned(with_hearings_of_g(2), &config).0, [-1.0, -2.0, -20.0]);
 }

@@ -4,6 +4,7 @@ use super::bass::Bass;
 use super::candidate_cut::CandidateCut;
 use super::continuations::{continuations, extend_chord_hypotheses};
 use super::exits::{ChordExits, Exits, Predecessor};
+use super::hearing_parents::hearings;
 use super::hypothesis::Hypothesis;
 use super::model::{ChordHypothesisId, KeyHypothesisId};
 use super::moment::Moment;
@@ -62,6 +63,9 @@ impl Search<'_> {
                 }
             };
             exits.histories = exits.keys.iter().map(print).collect();
+        }
+        if self.config.hearing_parent_margin > 0.0 {
+            exits.hearings = hearings(&exits, moment, self.config.history_window);
         }
         let at = |level: Level| move |&hypothesis: &KeyHypothesisId| (hypothesis, level);
         let levels: Vec<(KeyHypothesisId, Level)> =

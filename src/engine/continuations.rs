@@ -59,6 +59,7 @@ pub fn continuations(
         chord: chords.pending,
         key: Proposed::with_capacity(held.len()),
         detail: Proposed::with_capacity(0),
+        area_starts: Vec::new(),
     };
     let mut key_fits: HashMap<Reading, f32> = HashMap::new();
     for (&(parent, _), all_reads) in held.iter().zip(chords.reads) {

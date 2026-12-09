@@ -122,6 +122,9 @@ pub struct Pending {
     pub chord: Proposed<ChordSegment, u32>,
     pub key: Proposed<Function, PendingChordHypothesisId>,
     pub detail: Proposed<Function, PendingChordHypothesisId>,
+    /// For each hypothesis in `key`, the first slice of the key area its last segment is heard in,
+    /// or empty where pruning does not need it (see `Config::hearings_per_key`).
+    pub area_starts: Vec<u32>,
 }
 
 impl Pending {
@@ -137,6 +140,22 @@ impl Pending {
     /// its chord hypothesis's score plus its own.
     pub fn score(&self, hypothesis: &PendingKeyHypothesis) -> f32 {
         self.chord.get(hypothesis.reads).score + hypothesis.score
+    }
+
+    /// Records where the key area of each hypothesis in `key` began: where the listener holding it began to hear
+    /// the music in the key of its last segment. A hypothesis that continues its segment, or opens one in the key
+    /// held before it, keeps its area; one that opens a segment in another key begins one.
+    pub fn remember_area_starts(&mut self, layers: &Layers) {
+        let start = |hypothesis: &PendingKeyHypothesis| {
+            let segment = self.segment(hypothesis);
+            if hypothesis.parent == KeyHypothesisId::NONE {
+                return segment.heard.start;
+            }
+            let held = layers.key_memory.get(hypothesis.parent).held;
+            let opens_area = hypothesis.parent == hypothesis.previous && held.key != segment.function.key;
+            if opens_area { segment.heard.start } else { held.start }
+        };
+        self.area_starts = self.key.hypotheses.iter().map(start).collect();
     }
 
     /// Returns the segment that a proposed hypothesis ends in, as the key layer reads it.
