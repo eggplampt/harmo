@@ -1,7 +1,6 @@
 //! Weight sweeps: evaluate many weight settings on pieces that are loaded only once.
 
 use super::practical::Category;
-use super::practical_counts::by_category;
 use super::report::{SetRecord, summarize};
 use super::runner::{BenchPiece, EvalConfig, evaluate};
 use crate::engine::rule::Rule;
@@ -38,8 +37,8 @@ pub struct SweepResult {
 
 /// The figures a sweep can rank settings by, each a share of the music on the objective set:
 /// where a reading offered two bars on is acceptable (right, written differently or defensible), the first figure that
-/// decides whether a change is kept; and where the reading ranked first at the end is acceptable.
-pub const OBJECTIVES: [&str; 2] = ["acceptable offered", "acceptable at the end"];
+/// decides whether a change is kept. The reading ranked first never decides a change, so no sweep ranks settings by it.
+pub const OBJECTIVES: [&str; 1] = ["acceptable offered"];
 
 pub fn settings(spec: &SweepSpec) -> Vec<BTreeMap<String, f32>> {
     if spec.one_at_a_time {
@@ -95,7 +94,6 @@ fn objective(sets: &[SetRecord], spec: &SweepSpec) -> Result<f64, String> {
     let set = set.ok_or_else(|| format!("objective set {} has no pieces", spec.objective_set))?;
     let categories = match spec.objective.as_str() {
         "acceptable offered" => set.offered.as_ref().map(|offered| offered.best.whole),
-        "acceptable at the end" => set.practical.as_ref().map(|practical| by_category(&practical.any)),
         other => return Err(format!("unknown objective {other}; use one of {}", OBJECTIVES.join(", "))),
     };
     let categories = categories.ok_or_else(|| format!("{} has no verdicts", set.name))?;
