@@ -1,4 +1,4 @@
-//! Applies the phrase reader to the top reading, with its cadences, which may use hindsight. The
+//! Applies the phrase reader to the reading ranked first at the end, with its cadences, which may use hindsight. The
 //! readings held and heard at each moment are read by `listener`.
 
 use super::alternatives::alternatives;
@@ -19,7 +19,7 @@ pub struct Music<'a> {
     pub melody: &'a [MelodyNote],
 }
 
-/// The phrase endings of the top reading, with the alternatives within `margin` of each.
+/// The phrase endings of the reading ranked first at the end, with the alternatives within `margin` of each.
 pub fn phrases_top(
     music: &Music,
     cadences: &[Cadence],
@@ -41,7 +41,7 @@ pub fn phrases_top(
     endings.iter().zip(others).enumerate().map(ending).collect()
 }
 
-/// The slices of the phrase endings of the top reading, without their findings, for measuring.
+/// The slices of the phrase endings of the reading ranked first at the end, without their findings, for measuring.
 pub fn ending_slices_top(music: &Music, cadences: &[Cadence], evidence: Evidence) -> Vec<usize> {
     let read = Reading::new(music, cadences, evidence);
     let phrasing = read.phrasing();

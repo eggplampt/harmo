@@ -1,6 +1,6 @@
 //! Tallies what later listening corrects and what it spoils: frames by whether the reading held at
-//! the moment (the one behind `full now`) and the top reading are right, under full and full eq,
-//! with the spoiled frames split by the top reading's error and the corrected ones by the moment's.
+//! the moment (the one behind `full now`) and the reading ranked first at the end are right, under full and full eq,
+//! with the spoiled frames split by the first-ranked reading's error and the corrected ones by the moment's.
 //! It is report-only: no check uses it.
 
 use super::flow_shape::{NeighbourKeys, shape_of};
@@ -14,8 +14,8 @@ use crate::theory::label::Label;
 use serde::Serialize;
 use std::collections::BTreeMap;
 
-/// Frames by flow: right in both readings, corrected (wrong at the moment, right in the top),
-/// spoiled (right at the moment, wrong in the top) and wrong in both.
+/// Frames by flow: right in both readings, corrected (wrong at the moment, right at the end),
+/// spoiled (right at the moment, wrong at the end) and wrong in both.
 #[derive(Clone, Copy, Debug, Default, Serialize)]
 pub struct Flows {
     pub both_right: u64,
@@ -28,11 +28,11 @@ pub struct Flows {
 pub struct FlowTally {
     pub full: Flows,
     pub full_eq: Flows,
-    /// Spoiled frames under full by the diagnose error kind of the top reading.
+    /// Spoiled frames under full by the diagnose error kind of the reading ranked first at the end.
     pub spoiled_kinds: BTreeMap<String, u64>,
     /// Corrected frames under full by the diagnose error kind of the reading held at the moment.
     pub corrected_kinds: BTreeMap<String, u64>,
-    /// Spoiled frames under full by how the top reading differs (see `flow_shape`).
+    /// Spoiled frames under full by how the reading ranked first at the end differs (see `flow_shape`).
     pub spoiled_shapes: BTreeMap<String, u64>,
     /// Corrected frames under full by how the reading held at the moment differs.
     pub corrected_shapes: BTreeMap<String, u64>,

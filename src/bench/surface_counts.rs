@@ -1,4 +1,4 @@
-//! Counts the top reading's accuracy, and the agreement of a piece's two analysts,
+//! Counts the first-ranked reading's accuracy, and the agreement of a piece's two analysts,
 //! separately in each class of the surface split.
 
 use super::metrics::feature_matches;
@@ -15,7 +15,7 @@ const CHORD: usize = 6;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ClassCounts {
     pub frames: u64,
-    /// Frames where the top reading has the main analyst's root, chord and full numeral.
+    /// Frames where the reading ranked first at the end has the main analyst's root, chord and full numeral.
     pub root: u64,
     pub chord: u64,
     pub full: u64,
@@ -24,7 +24,7 @@ pub struct ClassCounts {
     /// Those frames where the two analysts agree on the root and on the chord.
     pub agree_root: u64,
     pub agree_chord: u64,
-    /// Frames where the analysts agree on the root, or the chord, and the top reading has it too.
+    /// Frames where the analysts agree on the root, or the chord, and the reading ranked first at the end has it too.
     pub consensus_root: u64,
     pub consensus_chord: u64,
 }
@@ -41,7 +41,7 @@ pub struct SurfaceCounts {
 }
 
 impl ClassCounts {
-    /// Adds a frame, given the top reading, the main analyst's label and a second analyst's, if any.
+    /// Adds a frame, given the reading ranked first at the end, the main analyst's label and a second analyst's, if any.
     pub fn add_frame(&mut self, top: Option<&Label>, main: &Label, second: Option<&Label>) {
         let none = [false; 7];
         let top_matches = top.map_or(none, |t| feature_matches(t, main));
@@ -127,7 +127,7 @@ impl SurfaceCounts {
 /// The labels a piece's frames are judged by: the main analysis's, and a second analysis's if any.
 pub type AnalysisFrames<'a> = (&'a [Option<Label>], Option<&'a [Option<Label>]>);
 
-/// Counts every labelled frame of a piece in its class, given the top reading at each frame.
+/// Counts every labelled frame of a piece in its class, given the reading ranked first at the end at each frame.
 pub fn count_surface(
     classes: &[Option<SurfaceClass>],
     top: &[Option<Label>],

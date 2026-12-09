@@ -66,7 +66,7 @@ function placeOf(context: InspectorContext, span: Segment): string {
   return context.place({ time: span.start, measure: span.measure });
 }
 
-/** Builds the note on a span of the final reading that belongs to a tonicization. */
+/** Builds the note on a span of the reading ranked first at the end that belongs to a tonicization. */
 export function tonicizationSection(context: InspectorContext, span: number): HTMLElement | null {
   const turns = context.document.tonicizations?.top ?? [];
   const index = turns.findIndex(({ spans }) => spans[0] <= span && span <= spans[1]);

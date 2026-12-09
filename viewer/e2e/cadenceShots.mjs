@@ -1,4 +1,4 @@
-// Takes a screenshot of each place of a cadence survey, with the final reading and the expert's lanes:
+// Takes a screenshot of each place of a cadence survey, with the reading ranked first at the end and the expert's lanes:
 //   node e2e/cadenceShots.mjs PLACES.json PAGES_DIR OUT_DIR [NAME...]
 // PLACES.json lists {name, piece, time}, as tools/inspection/cadence_sample.py writes them; the time is
 // in quarter notes from the start of the piece. PAGES_DIR holds PIECE.html, written by

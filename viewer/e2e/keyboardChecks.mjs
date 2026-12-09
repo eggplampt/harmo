@@ -39,7 +39,7 @@ function readState(page) {
 }
 
 /**
- * Lists the times of the final reading that the keys jump to.
+ * Lists the times of the reading ranked first at the end that the keys jump to.
  * A cadence, a phrase ending, a key change or a tonicization is listed with the time at which the playhead stops for it:
  * the start of the moment at which the listener first held it, or its arrival when it was only found later.
  * The way into or out of a tonicization that the reading writes as a key area is not a key change.
@@ -215,7 +215,7 @@ async function inspect(page) {
   };
 }
 
-/** Uses the switches: the final reading, playing, and the list of keys. */
+/** Uses the switches: the reading ranked first at the end, playing, and the list of keys. */
 async function useSwitches(page) {
   const final = await after(page, "Home", "f");
   const heard = await after(page, "f");
@@ -238,7 +238,7 @@ async function useSwitches(page) {
 
 /**
  * Uses every key of the viewer and reports, by name, whether each did what it should.
- * It leaves the playhead at the end of the piece, where the lanes show the final reading.
+ * It leaves the playhead at the end of the piece, where the lanes show the reading ranked first at the end.
  */
 export async function useKeyboard(page) {
   const checks = {

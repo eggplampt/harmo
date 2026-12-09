@@ -1,5 +1,5 @@
-//! Probe for round 24: what the final ranking's closing charges change, by comparing the top
-//! reading with the hypothesis that leads the beam at the last slice, where they differ.
+//! Probe for round 24: what the closing charges of the ranking at the end change, by comparing the
+//! reading ranked first at the end with the hypothesis that leads the beam at the last slice, where they differ.
 
 use crate::bench::metrics::is_rn_match;
 use crate::bench::oracle;
@@ -10,14 +10,14 @@ use crate::theory::label::Label;
 use rayon::prelude::*;
 use serde::Serialize;
 
-/// The frames of one piece that the top reading and the last slice's leader each have right.
+/// The frames of one piece that the reading ranked first at the end and the last slice's leader each have right.
 #[derive(Clone, Debug, Serialize)]
 pub struct FinalSwitch {
     pub piece: String,
     pub labelled: u64,
     pub top_right: u64,
     pub leader_right: u64,
-    /// Whether the top reading is another hypothesis than the leader at the last slice.
+    /// Whether the reading ranked first at the end is another hypothesis than the leader at the last slice.
     pub differs: bool,
 }
 

@@ -1,5 +1,5 @@
 //! Round 19 probe: lists the places where full eq's bass practice, level of detail, cadential six-four,
-//! dominant, tonicization and pivot equivalences credit the top reading against the main analyst, so that they can be checked by eye,
+//! dominant, tonicization and pivot equivalences credit the reading ranked first at the end against the main analyst, so that they can be checked by eye,
 //! and tells whether each brief chord credited by level of detail lasts a whole beat or bar.
 
 use super::equivalence::{Credit, EXPLAINED_EQUIVALENCES};
@@ -38,7 +38,7 @@ pub struct Instance {
     pub credited: [String; 2],
 }
 
-/// Lists the instances in the engine's top reading, or with `second` in the second analyst's labels,
+/// Lists the instances in the engine's first-ranked reading, or with `second` in the second analyst's labels,
 /// on the pieces that have a second analysis.
 pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig, second: bool) -> Vec<Instance> {
     let reading = |piece: &BenchPiece| match second {

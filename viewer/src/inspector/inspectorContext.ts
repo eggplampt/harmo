@@ -11,7 +11,7 @@ export interface InspectorContext {
   catalog: Catalog;
   /** What the listener held as the piece went on, when the document says. */
   listening?: Listening;
-  /** The point of view of the lanes: the listener at the playhead, or undefined for the final reading. */
+  /** The point of view of the lanes: the listener at the playhead, or undefined for the reading ranked first at the end. */
   heard(): Heard;
   /** Names a place in words, such as "m. 14, beat 3". */
   place(place: TimedPlace): string;

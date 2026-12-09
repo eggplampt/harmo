@@ -6,7 +6,7 @@
 // with its stretch, its hover text, its look and what it selects, the marks on the map, and the inspector
 // opened on the labels nearest the playhead. A difference means the view of the whole piece
 // tells something that only later music decides.
-// The view of the whole piece must also show no mark of the final reading while it steps through.
+// The view of the whole piece must also show no mark of the reading ranked first at the end while it steps through.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -48,7 +48,7 @@ function pieceOf(page) {
 
 /**
  * Returns up to `PLACES` slices that end before a time, evenly spread and with the last of them.
- * The slice that ends at the cut is left out: there the cut piece is over, and its page shows its final reading.
+ * The slice that ends at the cut is left out: there the cut piece is over, and its page shows its first-ranked reading.
  */
 function placesBefore(slices, time) {
   const comparable = slices

@@ -1,9 +1,9 @@
-//! The lines that `analyze` prints last: the final reading's key changes, each with its pivot chord
+//! The lines that `analyze` prints last: the first-ranked reading's key changes, each with its pivot chord
 //! or the reason it has none.
 
 use crate::output::key_changes::{KeyChangeOutput, KeyChangesOutput, PassageKind};
 
-/// Returns the key change section: a line per key change of the final reading.
+/// Returns the key change section: a line per key change of the reading ranked first at the end.
 pub fn key_change_lines(key_changes: &KeyChangesOutput) -> Vec<String> {
     let mut lines = vec!["key changes:".to_string()];
     lines.extend(key_changes.top.iter().map(key_change_line));

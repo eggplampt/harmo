@@ -1,5 +1,5 @@
 //! Each rule's total along two paths of a piece, for fitting the rule weights together
-//! (see docs/design/fitted-weights.md): the final reading's path, and the best path
+//! (see docs/design/fitted-weights.md): the first-ranked reading's path, and the best path
 //! that reads as the main expert does wherever the rules can write the expert's label.
 //! With a cost, the first path is instead the best when each slice read as the expert reads it is charged,
 //! the path a margin-based fit compares with the expert's.
@@ -65,7 +65,7 @@ fn probe_piece(piece: &BenchPiece, rules: FitRules, config: &EvalConfig) -> Piec
     }
 }
 
-/// Scores the best final hypothesis of `analysis` with `rules`, rule by rule.
+/// Scores the hypothesis ranked first at the end of `analysis` with `rules`, rule by rule.
 fn path_totals(piece: &BenchPiece, analysis: &Analysis, rules: &RuleSet) -> PathTotals {
     let Some(&(best, _)) = analysis.settled.first() else { return PathTotals::default() };
     let path = path_of(analysis, &piece.slices, best);

@@ -2,7 +2,7 @@ import { el } from "../dom/element";
 
 /**
  * Builds the line under the strip that explains the marks and the keys.
- * The entries about the final reading are shown only while the lanes show it.
+ * The entries about the reading ranked first at the end are shown only while the lanes show it.
  */
 export function legendView(hasPlayhead: boolean, hasExpert = false): HTMLElement {
   const keys = hasPlayhead
@@ -39,7 +39,7 @@ function expertEntries(): HTMLElement[] {
   const entry = (look: string, mark: string, words: string) =>
     el("span", "legend-final", [el("i", `swatch swatch-mark look-${look}`, mark), ` ${words}`]);
   return [
-    entry("differs", "≠", "harmo's final reading differs from the expert's"),
+    entry("differs", "≠", "harmo's reading ranked first differs from the expert's"),
     entry("alternative", "≠", "differs, but the expert's reading is among harmo's alternatives"),
     entry("equivalent", "≈", "differs only in notation"),
   ];

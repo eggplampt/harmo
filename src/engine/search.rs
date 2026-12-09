@@ -83,7 +83,7 @@ pub struct Config {
 /// They never enter the beam, never lead a hypothesis of the beam, and take no part in the reading
 /// at the moment, so the beam is the same with or without them.
 /// Readings are offered from them beside the beam's.
-/// They take part in the final ranking only when `ranked` is set.
+/// They take part in the ranking at the end only when `ranked` is set.
 #[derive(Clone, Copy, Debug)]
 pub struct DetailConfig {
     /// The most hypotheses held at another level of detail after each slice.
@@ -95,7 +95,7 @@ pub struct DetailConfig {
     /// of the `Detail` kind, or only after the best hypothesis held at that level.
     pub nested: bool,
     /// Whether the hypotheses held at another level of detail after the last slice
-    /// compete with the beam's in the final ranking, so that one of them can become the top reading.
+    /// compete with the beam's in the ranking at the end, so that one of them can become the reading ranked first at the end.
     pub ranked: bool,
 }
 
@@ -142,7 +142,7 @@ pub struct Analysis {
     /// and every chord hypothesis that one of them interprets.
     /// The key layer's ranking at each slice is the beam after it.
     pub layers: Layers,
-    /// The settled reading: the final hypotheses, best first, each with its score once its last segment
+    /// The settled reading: the hypotheses left at the end, best first, each with its score once its last segment
     /// is closed. They are ranked after the whole piece has been heard, so only reports that may use
     /// hindsight read them; what is heard at a moment is read through `Heard`.
     pub settled: Vec<(KeyHypothesisId, f32)>,
@@ -198,7 +198,7 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     Analysis { layers, settled: ranking, pruned, candidate_cuts, timing: search.stopwatch.timing() }
 }
 
-/// Ranks the final hypotheses by their scores once their last segments are closed, best first.
+/// Ranks the hypotheses left at the end by their scores once their last segments are closed, best first.
 fn rank_final(
     slices: &[Slice],
     layers: &Layers,

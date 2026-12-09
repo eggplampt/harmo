@@ -19,7 +19,7 @@ const LANE = { id: "phrases", name: "Phrases" } as const;
 
 /**
  * Builds the phrase lane: a bracket per phrase, from the ending before it to its own.
- * For the final reading a second row holds a trace of each ending that was held at some moment and given up.
+ * For the reading ranked first at the end a second row holds a trace of each ending that was held at some moment and given up.
  * For the listener at a moment the brackets are those of the division held then,
  * over the chords of the reading held then, followed by the phrase that has not ended yet.
  */

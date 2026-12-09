@@ -65,20 +65,20 @@ pub struct SetRecord {
     /// How often readings at each score gap match the main analyst, when measured.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub calibration: Option<Calibration>,
-    /// How many spans of the top reading would be marked open at each margin, when measured.
+    /// How many spans of the reading ranked first at the end would be marked open at each margin, when measured.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub interpretive_spans: Option<InterpretiveSpans>,
     /// How often the key held at the moment is open, and how often it is right when open and when settled.
     /// Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key_status: Option<KeyStatusCounts>,
-    /// The top reading's accuracy in each class of the surface split. Older runs lack it.
+    /// The first-ranked reading's accuracy in each class of the surface split. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface: Option<SurfaceCounts>,
-    /// The practical verdicts on the final reading and on the reading at the time. Older runs lack them.
+    /// The practical verdicts on the reading ranked first at the end and on the reading at the time. Older runs lack them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub practical: Option<PracticalCounts>,
-    /// The low and high ends of the 95% interval of each practical category's share of the final reading,
+    /// The low and high ends of the 95% interval of each practical category's share of the reading ranked first at the end,
     /// in percent, from resampling the set's pieces. Older runs lack them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub practical_intervals: Option<Vec<(f64, f64)>>,
@@ -101,7 +101,7 @@ pub struct PieceRecord {
     /// Where the piece's analysts disagree, per feature. Older runs and single-analysis pieces lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub coverage: Option<PieceCoverage>,
-    /// The top reading's accuracy in each class of the surface split. Older runs lack it.
+    /// The first-ranked reading's accuracy in each class of the surface split. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface: Option<SurfaceCounts>,
     /// The counts behind the piece's settled key changes per bar and share of open frames.
@@ -294,10 +294,10 @@ pub fn print_agreement(sets: &[SetRecord]) {
             ("experts agree", &summary.analyst_agreement),
             ("target: a third expert gives their label", &summary.target_consensus_rate),
             ("gap: points below the experts' agreement", &gap),
-            ("final reading matches where they agree", &summary.consensus_rate),
-            ("reading at the time matches where they agree", now),
+            ("ranked first matches where they agree", &summary.consensus_rate),
+            ("ranked first at the time matches where they agree", now),
             ("disagreements: both readings offered", &summary.disagreement_coverage),
-            ("disagreements: final reading matches either", &summary.disagreement_top_matches_either),
+            ("disagreements: ranked first matches either", &summary.disagreement_top_matches_either),
         ];
         for (name, values) in rows {
             println!("{name:<46} {}", percentages(values));
@@ -372,7 +372,7 @@ fn print_layers(title: &str, summary: Option<&LayerSummary>) {
 /// and how often the key and chord change per bar.
 pub fn print_listener(sets: &[SetRecord]) {
     println!(
-        "\n{:<28} {:>9} {:>9}   changes per bar: key expert/at the time/final/settled, chord expert/at the time/final",
+        "\n{:<28} {:>9} {:>9}   changes per bar: key expert/at the time/at the end/settled, chord expert/at the time/at the end",
         "revision window (quarters)", "median", "90%"
     );
     for set in sets {

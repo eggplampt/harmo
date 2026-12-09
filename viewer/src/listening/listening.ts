@@ -31,7 +31,7 @@ export function listeningOf(document: AnalysisDocument): Listening | undefined {
   return { slices, held, places: placesOf(document) };
 }
 
-/** Gathers what was offered at the start of each span of the final reading and at every other held start. */
+/** Gathers what was offered at the start of each span of the reading ranked first at the end and at every other held start. */
 function placesOf(document: AnalysisDocument): Map<number, OfferedPlace> {
   const places = new Map<number, OfferedPlace>();
   for (const { start, measure, offered, key_status } of document.segments)

@@ -12,7 +12,7 @@ export function cadencesHeldAt(
     );
 }
 
-/** Returns the cadence of the final reading that a held cadence is, with its index, if the final reading keeps it. */
+/** Returns the cadence of the reading ranked first at the end that a held cadence is, with its index, if the reading ranked first at the end keeps it. */
 export function finalCadenceOf(
   document: AnalysisDocument,
   held: HeldCadence,
@@ -25,7 +25,7 @@ export function finalCadenceOf(
 }
 
 /**
- * Returns the slice after which the listener first held a cadence of the final reading,
+ * Returns the slice after which the listener first held a cadence of the reading ranked first at the end,
  * or undefined for a cadence that was not heard at the time and only found later.
  */
 export function firstHeldAfter(document: AnalysisDocument, cadence: Cadence): number | undefined {

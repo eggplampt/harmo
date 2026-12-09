@@ -54,7 +54,7 @@ pub fn print_key_split(set: &SetDiagnosis) {
     }
     let f = &set.key_split.footing;
     println!(
-        "  key areas of the final reading: {} without a tonic, {:.2}% of frames, key right {:.1}%; {} with one, key right {:.1}%",
+        "  key areas of the reading ranked first: {} without a tonic, {:.2}% of frames, key right {:.1}%; {} with one, key right {:.1}%",
         f.areas_without_tonic,
         percent(f.frames_without_tonic, set.frames),
         percent(f.right_without_tonic, f.frames_without_tonic),

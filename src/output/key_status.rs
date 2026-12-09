@@ -17,7 +17,7 @@ pub struct KeyStatusOutput {
     /// The key of the best hypothesis of the beam.
     pub leading_key: String,
     /// The best hypothesis's reading of the slice.
-    /// It can differ from the span's `reading`, which comes from the best final hypothesis traced back.
+    /// It can differ from the span's `reading`, which comes from the hypothesis ranked first at the end traced back.
     pub leading_reading: ReadingOutput,
     /// The best hypothesis holding another key, when it lies within the key offer margin of the best.
     pub rival: Option<RivalKeyOutput>,

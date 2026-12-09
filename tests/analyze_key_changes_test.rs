@@ -1,7 +1,7 @@
 //! End-to-end tests of the key changes and pivot chords in the analysis document.
 //!
 //! The modulation fixture is in C for four measures and in G for four more.
-//! Its final reading begins G with the dominant seventh of measure 5, after the C major triad that ends measure 4.
+//! Its first-ranked reading begins G with the dominant seventh of measure 5, after the C major triad that ends measure 4.
 
 use harmo::bench::runner::EvalConfig;
 use harmo::engine::ruleset::{RuleSet, Weights};
@@ -23,7 +23,7 @@ fn analyze_fixture(name: &str) -> Value {
     serde_json::to_value(build_output(&score, &slices, &analysis, &rules, &config)).unwrap()
 }
 
-/// The only key change of the modulation fixture's final reading.
+/// The only key change of the modulation fixture's first-ranked reading.
 fn modulation() -> Value {
     analyze_fixture("modulation")["key_changes"]["top"][0].clone()
 }

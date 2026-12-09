@@ -1,5 +1,5 @@
 //! How the best hypothesis holding the analyst's key for a wrong frame
-//! fares against the top reading's own hypothesis as the music goes on.
+//! fares against the first-ranked reading's own hypothesis as the music goes on.
 
 use super::piece_context::PieceContext;
 use crate::bench::quantiles::{Quantiles, quantiles};
@@ -10,7 +10,7 @@ use serde::Serialize;
 pub const OFFSETS: [f64; 7] = [0.0, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0];
 
 /// For each of `OFFSETS`: how many frames still had a descendant in the beam,
-/// and the gap of the best one below the top reading's hypothesis there.
+/// and the gap of the best one below the first-ranked reading's hypothesis there.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Trajectory {
     pub frames: u64,
@@ -52,7 +52,7 @@ impl Trajectory {
 }
 
 /// Follows the descendants of `held`, stored at `slice`, and returns the gap of the best of them
-/// below the top reading's hypothesis at each of `OFFSETS`, or `None` once none is left.
+/// below the first-ranked reading's hypothesis at each of `OFFSETS`, or `None` once none is left.
 pub fn follow(
     context: &PieceContext,
     top: &[KeyHypothesisId],

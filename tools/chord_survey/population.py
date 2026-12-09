@@ -2,8 +2,8 @@
 
 usage: uv run tools/chord_survey/population.py WORK_DIR
 
-For each piece it runs `harmo view --expert` and writes WORK_DIR/pieces/PIECE.json with the final
-reading's segments, the experts' labels with the differences the page marks, and the notes.
+For each piece it runs `harmo view --expert` and writes WORK_DIR/pieces/PIECE.json with the
+segments of the reading ranked first at the end, the experts' labels with the differences the page marks, and the notes.
 """
 
 import json

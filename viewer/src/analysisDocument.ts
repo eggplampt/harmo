@@ -6,18 +6,18 @@ export interface AnalysisDocument {
   segments: Segment[];
   cadences: Revisable<Cadence, CadencePlace> & { held?: HeldCadence[] };
   phrases: Revisable<PhraseEnding, Place> & { held?: HeldPlace[] };
-  /** Where the final reading changes key, and the key changes of the readings held after each slice. */
+  /** Where the reading ranked first at the end changes key, and the key changes of the readings held after each slice. */
   key_changes?: { top: KeyChange[]; held: HeldKeyChange[] };
   /**
    * The stretches that turn toward another key for a moment and are heard within the key around them,
-   * in the final reading and in the readings held after each slice.
+   * in the reading ranked first at the end and in the readings held after each slice.
    */
   tonicizations?: { top: Tonicization[]; held: HeldTonicization[] };
   /** The stretches in which no note starts or stops. Every slice index in the document is a position here. */
   slices?: Slice[];
   /** For each slice, the segments of the reading held after it, from the first that changed. */
   moments?: Moment[];
-  /** What was offered where a reading held after some slice begins a chord and the final reading does not. */
+  /** What was offered where a reading held after some slice begins a chord and the reading ranked first at the end does not. */
   held_starts?: HeldStart[];
   /** The key the listener is committed to and the key that leads at the time, as stretches in time order. */
   committed_keys?: CommittedKey[];
@@ -183,7 +183,7 @@ export interface PrunedAlternative {
   rank_history: RankStep[];
 }
 
-/** A span of the final reading: one chord in one key. */
+/** A span of the reading ranked first at the end: one chord in one key. */
 export interface Segment {
   start: number;
   end: number;
@@ -290,7 +290,7 @@ export interface KeyChangeReading {
   pivot: Pivot | null;
 }
 
-/** A key change of the final reading. */
+/** A key change of the reading ranked first at the end. */
 export interface KeyChange extends KeyChangeReading {
   /** The index of the first span in the new key. */
   span: number;
@@ -325,7 +325,7 @@ export interface TonicizationReading {
   notation: "applied_chords" | "brief_key_area";
 }
 
-/** A tonicization of the final reading. */
+/** A tonicization of the reading ranked first at the end. */
 export interface Tonicization extends TonicizationReading {
   end: number;
   /** The indices of the first and the last span of the stretch. */

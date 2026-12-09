@@ -1,4 +1,4 @@
-//! The expert analyses of a corpus piece, compared with the engine's final reading as the bench compares them.
+//! The expert analyses of a corpus piece, compared with the engine's first-ranked reading as the bench compares them.
 
 use super::expert_cadences::{ExpertCadences, expert_cadences};
 use super::expert_differences::{Difference, differences};
@@ -23,7 +23,7 @@ pub struct ExpertOutput {
     pub cadences: Option<ExpertCadences>,
 }
 
-/// One analyst's labels, and where the engine's final reading differs from them.
+/// One analyst's labels, and where the engine's first-ranked reading differs from them.
 #[derive(Serialize)]
 pub struct AnalystOutput {
     pub name: String,
@@ -32,7 +32,7 @@ pub struct AnalystOutput {
     /// The stretches of the analyst's labels that turn toward another key within the key around them,
     /// decided as for the engine's reading.
     pub tonicizations: Vec<ExpertTonicization>,
-    /// The stretches in which the bench's `full` measure counts the engine's final reading wrong.
+    /// The stretches in which the bench's `full` measure counts the engine's first-ranked reading wrong.
     pub differences: Vec<Difference>,
 }
 
@@ -97,7 +97,7 @@ pub fn piece_of_score<'a>(manifest: &'a Manifest, score: &Path) -> Option<&'a Ma
 pub struct EngineReading<'a> {
     pub analysis: &'a Analysis,
     pub config: &'a EvalConfig,
-    /// When the phrase endings of the final reading fall, in quarter notes from the start of the piece.
+    /// When the phrase endings of the reading ranked first at the end fall, in quarter notes from the start of the piece.
     pub phrase_ends: &'a [f64],
 }
 

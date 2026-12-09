@@ -1,11 +1,11 @@
-//! The lines that `analyze` prints after the spans: the final reading's cadences and those later music revised.
+//! The lines that `analyze` prints after the spans: the first-ranked reading's cadences and those later music revised.
 
 use crate::cadence::judgment::Role;
 use crate::output::analysis::Status;
 use crate::output::cadence_alternatives::Ranked;
 use crate::output::cadences::{CadenceOutput, CadencePlaceOutput, CadencesOutput};
 
-/// Returns the cadence section: a line per cadence of the final reading, then a line per revised cadence.
+/// Returns the cadence section: a line per cadence of the reading ranked first at the end, then a line per revised cadence.
 pub fn cadence_lines(cadences: &CadencesOutput) -> Vec<String> {
     let mut lines = vec!["cadences:".to_string()];
     lines.extend(cadences.top.iter().map(cadence_line));

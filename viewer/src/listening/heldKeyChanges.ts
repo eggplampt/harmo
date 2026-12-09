@@ -33,7 +33,7 @@ export function hasSamePivot(a: KeyChangeReading, b: KeyChangeReading): boolean 
   return a.from === b.from && a.to === b.to && isSameChord;
 }
 
-/** Returns the key change of the final reading that has the pivot chord of a held one, with its index, if any. */
+/** Returns the key change of the reading ranked first at the end that has the pivot chord of a held one, with its index, if any. */
 export function finalKeyChangeOf(
   document: AnalysisDocument,
   held: KeyChangeReading,

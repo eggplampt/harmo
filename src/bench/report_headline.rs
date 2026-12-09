@@ -15,8 +15,8 @@ if it stays on one side of zero, the change is unlikely to be chance.";
 pub const DETAIL: &str = "Full detail: harmo bench --detail";
 
 const BEST: &str =
-    "Is a good reading offered? For each moment, the best of the readings the engine offers there, by group.";
-const ALTERNATIVES: &str = "Are the offered readings good ones? Every alternative beside the engine's first choice, \
+    "Is a good reading offered? For each moment, the best group that any reading offered there falls in.";
+const ALTERNATIVES: &str = "Are the offered readings good ones? Every reading offered beside the one ranked first, \
 judged on its own, by group; and the mean number of readings offered at each moment.";
 const BOTH: &str = "When experts disagree, are both views offered? Where two experts give different readings, \
 the share of the music where the engine offers both.";
@@ -26,7 +26,7 @@ const ORDER: &str = "Order: the share of the music where the engine lists an une
 that is right, written differently or defensible.";
 const KEY_CHANGES: &str = "Key changes: how often the settled key changes per bar, beside the experts' rate.";
 const AT_TIME: &str =
-    "The answer at the time: the reading the engine holds two quarter notes after each moment, by group.";
+    "Ranked first at the time: the reading ranked first two quarter notes after each moment, by group.";
 
 /// The pieces evaluated now, the previous run's pieces by id, and the sets to report.
 pub struct Headline<'a> {

@@ -14,7 +14,7 @@ const PLAYHEAD: KeyHelpGroup = {
   lines: [
     { keys: ["←", "→"], does: "Back or on by one change in the notes" },
     { keys: ["B", "b"], does: "Back or on by a beat" },
-    { keys: [",", "."], does: "Back or on by a chord of the final reading" },
+    { keys: [",", "."], does: "Back or on by a chord of the reading ranked first at the end" },
     { keys: ["Shift ←", "Shift →"], does: "Back or on by a bar" },
     { keys: ["C", "c"], does: "To the cadence before or after" },
     { keys: ["P", "p"], does: "To the phrase ending before or after" },
@@ -30,7 +30,7 @@ const PLAYHEAD: KeyHelpGroup = {
     { keys: ["l"], does: "Bring the playhead to the middle of the view" },
     {
       keys: ["f"],
-      does: "Show the final reading everywhere, or the reading as heard up to the playhead",
+      does: "Show the readings once the whole piece is heard, or as heard up to the playhead",
     },
   ],
 };

@@ -18,7 +18,7 @@ import { offeredSection } from "./offeredSection";
 import { tonicizationSection } from "./tonicizationInspector";
 import { readingAtTheTime } from "../lanes/numeralLane";
 
-/** Builds the inspector for a Roman-numeral reading of a span: the final reading's, or another one offered for the span. */
+/** Builds the inspector for a Roman-numeral reading of a span: the first-ranked reading's, or another one offered for the span. */
 export function numeralInspector(
   context: InspectorContext,
   span: number,
@@ -43,7 +43,7 @@ export function numeralInspector(
     offeredSection({
       offered: segment.offered,
       top: segment.reading,
-      topTag: "final reading",
+      topTag: "ranked first",
       selected: { offer: offerIndex },
       lag: context.document.offer_settings.lag,
       choose: (choice) =>
@@ -71,7 +71,7 @@ function atTheTimeSection(context: InspectorContext, segment: Segment): HTMLElem
     el(
       "p",
       "",
-      `${capitalized(lag)} after this chord began, the listener heard it as ${readingInKey(before)}. Later music changed the hearing: the final reading is ${readingInKey(segment.reading)}.`,
+      `${capitalized(lag)} after this chord began, the listener heard it as ${readingInKey(before)}. Later music changed the hearing: once the whole piece is heard, the reading ranked first is ${readingInKey(segment.reading)}.`,
     ),
   ]);
 }

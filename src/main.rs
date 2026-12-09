@@ -61,13 +61,13 @@ common options: --data DIR (default: data) --pieces FILE (only the pieces whose 
   --detail-width N --detail-chords N --detail-nested 0|1 (hypotheses held beside the beam at another level
     of detail, the chord hypotheses they may read, and whether they open after their own rivals)
   --key-reserve 0|1|2 [--key-reserve-margin X] (round 22 probe: also hold beside the beam the best
-    hypothesis in each key, within X of the best, or at any gap if X is 0; 2 also lets those compete in the final ranking)
-  --detail-ranked 0|1 (whether those hypotheses also compete in the final ranking at the piece's end)
+    hypothesis in each key, within X of the best, or at any gap if X is 0; 2 also lets those compete in the ranking at the end)
+  --detail-ranked 0|1 (whether those hypotheses also compete in the ranking at the piece's end)
   --offer-count N --offer-margin X --offer-lag QUARTERS
   --settled-lag QUARTERS (bench: how long after each moment the readings offered are judged for the
     figures that decide whether a change is kept, 8 by default)
   --figure-offers 0|1|2|3 (round 30: add to the chords offered the figure heard at the beat inside
-    the leading harmony, the default 1; 0 none; 2 inside the two best harmonies; 3 the leader's within
+    the harmony ranked first, the default 1; 0 none; 2 inside the two best-scoring harmonies; 3 the first-ranked harmony's within
     the limit on chords)
   --offer-filter 0..11 (rounds 31 to 33: leave out of the joint list an alternative whose seventh its
     segment has not heard (1), that has not heard more of its root, third and seventh than the first reading (2),

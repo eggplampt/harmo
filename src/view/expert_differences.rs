@@ -1,4 +1,4 @@
-//! Where the engine's final reading differs from an analyst's labels, judged frame by frame as the bench judges it.
+//! Where the engine's first-ranked reading differs from an analyst's labels, judged frame by frame as the bench judges it.
 
 use crate::bench::equivalence::{Credit, ExpertView};
 use crate::bench::equivalence_detail::JudgedReading;
@@ -7,7 +7,7 @@ use crate::bench::metrics::is_rn_match;
 use crate::theory::label::Label;
 use serde::Serialize;
 
-/// A stretch in which the bench's `full` measure counts the engine's final reading wrong,
+/// A stretch in which the bench's `full` measure counts the engine's first-ranked reading wrong,
 /// and in which the analyst's label, the engine's and the judgment stay the same.
 /// Times are in quarter notes from the start of the piece.
 #[derive(Serialize, PartialEq, Debug)]
@@ -22,7 +22,7 @@ pub struct Difference {
     pub key_differs: bool,
 }
 
-/// How one frame of the engine's final reading differs from the analyst's label.
+/// How one frame of the engine's first-ranked reading differs from the analyst's label.
 #[derive(Clone, Copy, PartialEq)]
 struct FrameDifference {
     expert: Label,
@@ -31,7 +31,7 @@ struct FrameDifference {
     offered: bool,
 }
 
-/// Returns the stretches in which `top`, the engine's final reading by frame, does not match the expert's
+/// Returns the stretches in which `top`, the engine's first-ranked reading by frame, does not match the expert's
 /// labels, given the readings offered at each frame.
 pub fn differences(expert: &ExpertView, top: &[Option<Label>], offered: &[Vec<Label>]) -> Vec<Difference> {
     let reading = JudgedReading::new(top);

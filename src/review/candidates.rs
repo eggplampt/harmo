@@ -18,9 +18,9 @@ const MISPLACED_BY: usize = 32;
 /// Where a reading on the sheet comes from.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize)]
 pub enum Source {
-    /// The engine's top reading where it departs from the main analyst and from the second, if any.
+    /// The engine's first-ranked reading where it departs from the main analyst and from the second, if any.
     Engine,
-    /// The engine's top reading where it departs from the main analyst and matches the second.
+    /// The engine's first-ranked reading where it departs from the main analyst and matches the second.
     EngineShared,
     /// One analyst's reading where the piece's two analysts depart from each other.
     ExpertContested,
@@ -51,7 +51,7 @@ pub struct Candidate {
     pub shown: Vec<Option<Label>>,
 }
 
-/// Returns every candidate of a piece, given the engine's top reading of it.
+/// Returns every candidate of a piece, given the engine's first-ranked reading of it.
 pub fn candidates(piece: &BenchPiece, top: &[Option<Label>], config: &EvalConfig) -> Vec<Candidate> {
     let main = &piece.analyses[0].1;
     let second = piece.analyses.get(1).map(|(_, labels)| labels.as_slice());

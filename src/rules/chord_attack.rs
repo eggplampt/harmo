@@ -14,7 +14,7 @@ pub const RULES: &[Rule] = &[Rule {
               often the same harmony in a new inversion or with its seventh added, \
               or keep the chord that was already sounding. When the next chord opens, it also opens after \
               the best hypothesis of the other kind, and that segmentation is held beside the beam, \
-              at the other level of detail, so that its readings are offered without changing the top reading.",
+              at the other level of detail, so that its readings are offered without changing the order of the beam's.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,

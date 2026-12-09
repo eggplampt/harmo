@@ -3,7 +3,7 @@
 // PLACES.json lists {name, piece, time, moment?}, as tools/inspection/places.json does:
 //   time    the place, in quarter notes from the start of the piece; the view is centred on it
 //   moment  a time for a second screenshot with the playhead there, showing what the listener held
-// For each place it writes NAME-final.png, the final reading with the inspector open on the span
+// For each place it writes NAME-final.png, the reading ranked first at the end with the inspector open on the span
 // at the place, and NAME-moment.png when a moment is given.
 // PAGES_DIR holds PIECE.html and PIECE.expert.json, written by tools/inspection/pages.py.
 // The expert lanes are drawn by this script; the viewer itself has no such lane.
@@ -87,7 +87,7 @@ async function showAllLanes(page) {
   await page.waitForTimeout(300);
 }
 
-/** Takes one screenshot of a place: the final reading, or what the listener held with the playhead at a time. */
+/** Takes one screenshot of a place: the reading ranked first at the end, or what the listener held with the playhead at a time. */
 async function takeShot(browser, place, playhead) {
   const page = (
     await openPage(browser, join(pagesDir, `${place.piece}.html`), {

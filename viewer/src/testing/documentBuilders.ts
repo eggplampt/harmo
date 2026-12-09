@@ -23,7 +23,7 @@ export function offer(
   return { reading: reading(key, figure), score_gap: gap, trace: [], rank_history: [], ...extra };
 }
 
-/** Builds a span of the final reading that offers its own reading and any others given. */
+/** Builds a span of the reading ranked first at the end that offers its own reading and any others given. */
 export function segment(
   start: number,
   end: number,
@@ -77,7 +77,7 @@ export function phraseEnding(time: number, extra: Partial<PhraseEnding> = {}): P
 }
 
 /**
- * Builds a key change of the final reading between two keys, whose new key begins at a time.
+ * Builds a key change of the reading ranked first at the end between two keys, whose new key begins at a time.
  * Given a time and the chord's Roman numeral in each key, it passes through a pivot chord there.
  */
 export function keyChange(
@@ -112,7 +112,7 @@ export function keyChange(
 }
 
 /**
- * Builds a tonicization of the final reading: a stretch that turns from the first key toward the second.
+ * Builds a tonicization of the reading ranked first at the end: a stretch that turns from the first key toward the second.
  * It is written with applied chords unless told otherwise.
  */
 export function tonicization(

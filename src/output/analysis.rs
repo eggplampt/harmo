@@ -45,16 +45,16 @@ pub struct AnalysisOutput {
     pub segments: Vec<SegmentOutput>,
     pub cadences: CadencesOutput,
     pub phrases: PhrasesOutput,
-    /// Where the final reading changes key, each change with its pivot chord or the reason it has none.
+    /// Where the reading ranked first at the end changes key, each change with its pivot chord or the reason it has none.
     pub key_changes: KeyChangesOutput,
     /// The stretches that turn toward another key for a moment and are heard within the key around them,
-    /// in the top reading and in the reading held after each slice.
+    /// in the reading ranked first at the end and in the reading held after each slice.
     pub tonicizations: TonicizationsOutput,
     /// When each slice sounds. Slice indices elsewhere in the document are positions in this list.
     pub slices: Vec<SliceOutput>,
     /// The reading held after each slice, one entry per slice.
     pub moments: Vec<MomentOutput>,
-    /// What was offered where a reading held after some slice begins a chord and the final reading does not.
+    /// What was offered where a reading held after some slice begins a chord and the reading ranked first at the end does not.
     pub held_starts: Vec<HeldStartOutput>,
     /// The key the listener is committed to and the key that leads at the time, over the piece.
     pub committed_keys: Vec<CommittedKeyOutput>,
@@ -129,7 +129,7 @@ struct Context<'a> {
     config: &'a EvalConfig,
 }
 
-/// Describes each span of the best final hypothesis,
+/// Describes each span of the hypothesis ranked first at the end,
 /// offering readings under the offer settings of `config`.
 pub fn build_output(
     score: &Score,

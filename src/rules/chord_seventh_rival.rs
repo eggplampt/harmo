@@ -37,7 +37,7 @@ const KIND: Param = Param {
     name: "kind",
     default: 0.0,
     unit: "switch",
-    provenance: "measured: round 16, held beside the beam the top reading stays the same (tune full +0.01 \
+    provenance: "measured: round 16, held beside the beam the reading ranked first stays the same (tune full +0.01 \
                  [-0.04,+0.06]) while agreement-tune chords offered by layer fall 1.22 [-1.77,-0.71] \
                  at an equal number offered; in the beam",
 };

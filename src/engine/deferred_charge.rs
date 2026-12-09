@@ -1,7 +1,7 @@
 //! A round 12 probe, off by default: pruning that leaves out the charges for a change of key
 //! until the change has lasted a while, so that a hypothesis that changed key lately is compared
 //! with one that has not changed yet as if neither had paid. Only pruning sees the difference:
-//! stored scores, the final ranking and every reported score keep the charges.
+//! stored scores, the ranking at the end and every reported score keep the charges.
 
 use super::key_contexts::KeyDepartureContext;
 use super::model::KeyHypothesisId;

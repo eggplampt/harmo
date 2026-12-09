@@ -148,7 +148,7 @@ impl<'a> Heard<'a> {
     }
 
     /// Returns the hypothesis whose reading is held after slice `at`: the best of the beam after it, or,
-    /// once the piece is over, the best final hypothesis.
+    /// once the piece is over, the hypothesis ranked first at the end.
     pub fn held_after(&self, at: usize) -> Option<KeyHypothesisId> {
         let is_end = self.is_over && at == self.last();
         let top = self.analysis.settled.first().map(|&(hypothesis, _)| hypothesis).filter(|_| is_end);

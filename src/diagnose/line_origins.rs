@@ -1,6 +1,6 @@
-//! Probe for round 26: where the wrong key that the top reading holds through a single line or a
+//! Probe for round 26: where the wrong key that the reading ranked first at the end holds through a single line or a
 //! unison began. For each frame of such a stretch whose key is wrong, it walks back to the start of
-//! the run in which the top reading holds that key and the main analyst does not, and gathers the
+//! the run in which the reading ranked first at the end holds that key and the main analyst does not, and gathers the
 //! frames by that origin, with what the beam held at the origin and which rules led there.
 //! Not part of the benchmark.
 
@@ -32,8 +32,8 @@ pub struct Origin {
     pub set: String,
     pub time: f64,
     pub measure: String,
-    /// engine moved (the top reading changes key there), expert moved (the analyst changes key
-    /// and the top reading holds its key), or opening (no labeled frame before).
+    /// engine moved (the reading ranked first at the end changes key there), expert moved (the analyst changes key
+    /// and the reading ranked first at the end holds its key), or opening (no labeled frame before).
     pub how: &'static str,
     pub relation: &'static str,
     pub expert: String,
@@ -57,7 +57,7 @@ pub struct Origin {
     /// The start of the first stretch the origin carries into, in quarter notes.
     pub line_start: Option<f64>,
     /// The first time, from the origin on, at which the best hypothesis of the beam reads the
-    /// origin's slice in the top reading's key.
+    /// origin's slice in the first-ranked reading's key.
     pub taken_over: Option<f64>,
     /// The length of the wrong-key run from the origin, in quarter notes.
     pub run_quarters: f64,
@@ -241,7 +241,7 @@ fn texture_at(context: &PieceContext, slice: usize) -> &'static str {
         .map_or("chords", |s| s.texture.name())
 }
 
-/// Returns the first frame of the run, ending at `frame`, over which the top reading holds its key
+/// Returns the first frame of the run, ending at `frame`, over which the reading ranked first at the end holds its key
 /// at `frame` and the analyst holds another, or `None` when the key at `frame` is right or unlabeled.
 /// Frames that either side leaves unlabeled do not end the run.
 pub fn wrong_key_origin(expert: &[Option<Label>], top: &[Option<Label>], frame: usize) -> Option<usize> {

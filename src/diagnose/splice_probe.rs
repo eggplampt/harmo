@@ -1,4 +1,4 @@
-//! Splices the analyst's chord into the top reading at each missed chord of a piece
+//! Splices the analyst's chord into the reading ranked first at the end at each missed chord of a piece
 //! (see `splice` and `splice_search`) and records what each finds, with where the chord lies.
 
 use super::missed_chord::{MissedChord, find_missed_chords};
@@ -27,7 +27,7 @@ pub struct SpliceRecord {
     pub beat: f64,
     /// The chord's length in quarter notes.
     pub length: f64,
-    /// Its frames where the analysts agree and the top reading has another root.
+    /// Its frames where the analysts agree and the reading ranked first at the end has another root.
     pub frames: usize,
     pub metric_level: u8,
     pub key_right: bool,
@@ -35,20 +35,20 @@ pub struct SpliceRecord {
     pub detail: bool,
     /// The analyst's labels from the one before the chord to the one after it, as key:figure.
     pub analyst: Vec<String>,
-    /// The top reading's labels over the same frames.
+    /// The first-ranked reading's labels over the same frames.
     pub top: Vec<String>,
     pub outcome: Outcome,
 }
 
 #[derive(Clone, Debug, Serialize)]
 pub enum Outcome {
-    /// The rules allow the analyst's chord in no function in the top reading's key.
+    /// The rules allow the analyst's chord in no function in the first-ranked reading's key.
     Unreadable,
     /// The chord does not span a whole slice.
     NoSlice,
     Scored {
         delta: f32,
-        /// Each rule's score along the top reading less that along the spliced path.
+        /// Each rule's score along the reading ranked first at the end less that along the spliced path.
         shares: BTreeMap<&'static str, f32>,
         top_changes_inside: bool,
         fate: Fate,

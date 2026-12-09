@@ -16,9 +16,9 @@ export function readingStatusSentence(document: AnalysisDocument, segment: Segme
   return `Open to interpretation: the Roman-numeral readings ${listWords(names)} are close.`;
 }
 
-/** Says how an offered reading that is not the final one relates to the final one. */
+/** Says how an offered reading that is not ranked first relates to the one that is. */
 export function otherReadingSentence(segment: Segment): string {
-  return `This is one of the other Roman-numeral readings offered here; the final reading is ${readingInKey(segment.reading)}.`;
+  return `This is one of the other Roman-numeral readings offered here; the one ranked first once the whole piece is heard is ${readingInKey(segment.reading)}.`;
 }
 
 /** Says whether a cadence is settled, and if not, how else its arrival may be heard. */

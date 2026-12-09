@@ -1,29 +1,29 @@
 //! How far before the end of a piece the search still holds more than one past.
 //!
-//! The final hypotheses are followed back slice by slice, through their parents,
+//! The hypotheses left at the end are followed back slice by slice, through their parents,
 //! until they meet in one hypothesis: their latest common ancestor.
 //! Every slice after that ancestor's is held by at least two different hypotheses that last to the end,
 //! so the search could still change how it reads that slice.
 //! The revision window is the time from the start of the first such slice to the end of the piece.
-//! It is 0 when a single final hypothesis is left,
-//! and the whole piece when the final hypotheses have no common ancestor.
+//! It is 0 when a single hypothesis at the end is left,
+//! and the whole piece when the hypotheses left at the end have no common ancestor.
 
 use crate::engine::layers::Store;
 use crate::engine::model::{ChordHypothesisId, Function, KeyHypothesisId};
 use crate::engine::search::Analysis;
 use crate::score::slicing::Slice;
 
-/// Where the final hypotheses of a piece meet.
+/// Where the hypotheses left at the end of a piece meet.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum CommonAncestor {
     /// The latest common ancestor is stored at this slice.
     At(usize),
-    /// The final hypotheses descend from different hypotheses of the first slice.
+    /// The hypotheses left at the end descend from different hypotheses of the first slice.
     None,
 }
 
 /// Returns the revision window of the piece in quarter notes,
-/// or `None` when the search left no final hypothesis.
+/// or `None` when the search left no hypothesis at the end.
 pub fn revision_window(analysis: &Analysis, slices: &[Slice]) -> Option<f64> {
     let finals: Vec<KeyHypothesisId> = analysis.settled.iter().map(|&(hypothesis, _)| hypothesis).collect();
     let last = slices.last()?;
@@ -36,7 +36,7 @@ pub fn revision_window(analysis: &Analysis, slices: &[Slice]) -> Option<f64> {
 }
 
 /// Follows `finals`, stored at slice `last`, back through their parents until they meet,
-/// or returns `None` if there are no final hypotheses.
+/// or returns `None` if there are no hypotheses left at the end.
 pub fn common_ancestor(
     store: &Store<Function, ChordHypothesisId>,
     finals: &[KeyHypothesisId],

@@ -1,4 +1,4 @@
-//! Writes what splicing the analyst's chord into the top reading found (see `splice_probe`),
+//! Writes what splicing the analyst's chord into the reading ranked first at the end found (see `splice_probe`),
 //! for each set and split, as plain text.
 
 use super::missed_chord_tally::LENGTH_BANDS;
@@ -39,7 +39,7 @@ struct Group {
     no_slice: Count,
     /// The spliced path scores higher: the search lost it.
     search: Count,
-    /// The top reading scores higher or equal: the rules prefer it.
+    /// The reading ranked first at the end scores higher or equal: the rules prefer it.
     scoring: Count,
     deltas: Vec<f64>,
     /// Fates of the analyst's chord where the spliced path scores higher, in chords.
@@ -56,7 +56,7 @@ struct Group {
     never: Count,
     never_proposed: Count,
     never_opened_later: Count,
-    /// Each rule's summed share where the top reading scores higher.
+    /// Each rule's summed share where the reading ranked first at the end scores higher.
     shares: BTreeMap<&'static str, f64>,
 }
 
@@ -120,7 +120,7 @@ pub fn report(records: &[SpliceRecord], sets: &[String], rules: &RuleSet) -> Str
 
 fn write_set(out: &mut String, records: &[&SpliceRecord], rules: &RuleSet) {
     let splits: Vec<Split> = splits();
-    writeln!(out, "split: chords/frames all; unreadable; no slice; search (spliced higher); scoring (top higher); delta quantiles 10/25/50/75/90").unwrap();
+    writeln!(out, "split: chords/frames all; unreadable; no slice; search (spliced higher); scoring (first-ranked higher); delta quantiles 10/25/50/75/90").unwrap();
     for (name, keeps) in &splits {
         let group = group_of(records, keeps.as_ref());
         write_counts(out, name, &group);
@@ -129,7 +129,11 @@ fn write_set(out: &mut String, records: &[&SpliceRecord], rules: &RuleSet) {
     for (name, keeps) in splits.iter().filter(|(n, _)| !n.starts_with("level 0")) {
         write_search(out, name, &group_of(records, keeps.as_ref()));
     }
-    writeln!(out, "\nscoring side (top higher): mean share per chord, + favours the top reading").unwrap();
+    writeln!(
+        out,
+        "\nscoring side (first-ranked higher): mean share per chord, + favours the reading ranked first"
+    )
+    .unwrap();
     for (name, keeps) in &splits {
         write_shares(out, name, &group_of(records, keeps.as_ref()), rules);
     }
@@ -153,8 +157,8 @@ fn splits() -> Vec<Split> {
     splits.push(("detail does not credit".into(), Box::new(|r| !r.detail)));
     let changes_inside =
         |r: &SpliceRecord| matches!(r.outcome, Outcome::Scored { top_changes_inside: true, .. });
-    splits.push(("top changes segment inside".into(), Box::new(changes_inside)));
-    splits.push(("top holds one segment".into(), Box::new(move |r| !changes_inside(r))));
+    splits.push(("first-ranked changes segment inside".into(), Box::new(changes_inside)));
+    splits.push(("first-ranked holds one segment".into(), Box::new(move |r| !changes_inside(r))));
     splits
 }
 

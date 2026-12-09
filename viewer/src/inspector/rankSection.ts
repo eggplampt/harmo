@@ -32,7 +32,7 @@ export function rankSection(
       ? "Still kept in mind when the piece ends."
       : "Still kept in mind at the playhead.";
   const outcome = chart.dropped ? droppedWords(chart.dropped) : kept;
-  const note = `Its place among the readings the listener kept in mind, from m. ${startMeasure} on; 1 is the strongest reading.${slices ? " The line marks the playhead." : ""}`;
+  const note = `Its place among the readings the listener kept in mind, from m. ${startMeasure} on; 1 is the reading ranked first.${slices ? " The line marks the playhead." : ""}`;
   return section(
     "How its rank moved",
     [drawChart(chart, slices), el("p", "outcome", outcome)],

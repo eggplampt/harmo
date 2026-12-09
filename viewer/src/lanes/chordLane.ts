@@ -80,7 +80,7 @@ function chordHint(group: ChordGroup, isOpen: boolean): string {
   return isOpen ? withOpenNote(hint, "chords") : hint;
 }
 
-/** Reports whether the listener heard another chord at the time than the one a box of the final reading shows. */
+/** Reports whether the listener heard another chord at the time than the one a box of the reading ranked first at the end shows. */
 function wasAnotherChord(box: LaneBox): boolean {
   if (!box.before || !box.reading) return false;
   return chordSymbol(box.before) !== chordSymbol(box.reading);

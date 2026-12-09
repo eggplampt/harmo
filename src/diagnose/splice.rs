@@ -1,9 +1,9 @@
 //! Asks whether the rules or the search lose a missed chord (see `missed_chord`):
-//! puts the analyst's chord into the top reading's path over the chord's span,
-//! scores the spliced path with every rule, and compares it with the top reading's path.
+//! puts the analyst's chord into the first-ranked reading's path over the chord's span,
+//! scores the spliced path with every rule, and compares it with the first-ranked reading's path.
 //!
-//! The spliced path keeps the top reading's key. After the analyst's chord it resumes what the top
-//! reading holds at the analyst's next change of root, opened as a new segment there.
+//! The spliced path keeps the first-ranked reading's key. After the analyst's chord it resumes what the
+//! first-ranked reading holds at the analyst's next change of root, opened as a new segment there.
 
 use crate::engine::bass::Bass;
 use crate::engine::model::{ChordSegment, Function};
@@ -14,31 +14,31 @@ use crate::score::slicing::Slice;
 use crate::theory::chord::Chord;
 use std::collections::BTreeMap;
 
-/// The top reading's path and the analyst's chord to splice into it over the slices `span`.
+/// The first-ranked reading's path and the analyst's chord to splice into it over the slices `span`.
 pub struct SpliceSite<'a> {
     pub slices: &'a [Slice],
     pub top: &'a [PathSegment],
     /// Index of the slice where the analyst's chord begins, and one past its last.
     pub span: (usize, usize),
     pub chord: Chord,
-    /// What the top reading's segment covering the span's first slice had heard by the slice before,
+    /// What the first-ranked reading's segment covering the span's first slice had heard by the slice before,
     /// where that segment begins earlier.
     pub truncated: Option<ChordSegment>,
 }
 
-/// The spliced path scored against the top reading's.
+/// The spliced path scored against the first-ranked reading's.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Splice {
-    /// The spliced path's score less the top reading's.
+    /// The spliced path's score less the first-ranked reading's.
     pub delta: f32,
-    /// Each rule's weighted score along the top reading's path less that along the spliced path:
-    /// positive where the rule favours the top reading.
+    /// Each rule's weighted score along the first-ranked reading's path less that along the spliced path:
+    /// positive where the rule favours the reading ranked first at the end.
     pub shares: BTreeMap<&'static str, f32>,
-    /// Whether the top reading opens a segment inside the span.
+    /// Whether the reading ranked first at the end opens a segment inside the span.
     pub top_changes_inside: bool,
 }
 
-/// Splices the analyst's chord in each function that the rules allow it in the top reading's key,
+/// Splices the analyst's chord in each function that the rules allow it in the first-ranked reading's key,
 /// and returns the best-scoring splice, or `None` if the rules allow it in no function there.
 pub fn best_splice(site: &SpliceSite, rules: &RuleSet) -> Option<Splice> {
     let first = covering(site.top, site.span.0);
@@ -48,7 +48,7 @@ pub fn best_splice(site: &SpliceSite, rules: &RuleSet) -> Option<Splice> {
     splices.max_by(|a, b| a.delta.total_cmp(&b.delta))
 }
 
-/// Scores the spliced path with the analyst's chord in one function against the top reading's path.
+/// Scores the spliced path with the analyst's chord in one function against the first-ranked reading's path.
 fn splice(site: &SpliceSite, function: Function, rules: &RuleSet) -> Splice {
     let spliced = spliced_path(site, function, rules);
     let top_layers = path_layers(site.top);
@@ -64,7 +64,7 @@ fn splice(site: &SpliceSite, function: Function, rules: &RuleSet) -> Splice {
 }
 
 /// A spliced path, with the segments it changes:
-/// from index `from` up to `until`, in place of the top reading's from `from` up to `top_until`.
+/// from index `from` up to `until`, in place of the first-ranked reading's from `from` up to `top_until`.
 #[derive(Debug)]
 pub struct SplicedPath {
     pub path: Vec<PathSegment>,
@@ -73,7 +73,7 @@ pub struct SplicedPath {
     pub top_until: usize,
 }
 
-/// Builds the top reading's path with the analyst's chord in `function` over the span.
+/// Builds the first-ranked reading's path with the analyst's chord in `function` over the span.
 pub fn spliced_path(site: &SpliceSite, function: Function, rules: &RuleSet) -> SplicedPath {
     let (top, (first, end)) = (site.top, site.span);
     let from = covering(top, first);
@@ -133,7 +133,7 @@ mod tests {
     use crate::pitch::tpc_from_name;
     use crate::theory::chord::Quality;
 
-    /// Splices a chord on F over the given slices of I–V–I's top reading and returns the spliced path's spans.
+    /// Splices a chord on F over the given slices of I–V–I's first-ranked reading and returns the spliced path's spans.
     fn spliced_spans(span: (usize, usize)) -> Vec<(usize, usize)> {
         let (slices, rules) =
             (i_v_i(), RuleSet::new(crate::rules::default_rules(), &Default::default()).unwrap());

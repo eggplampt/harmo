@@ -95,10 +95,10 @@ ANCHOR = "chord.compatibility"
 # reads less so, both found by the search with the oracle's `full` mode at a weight per slice
 # (see `probe-fit`), and moves each log factor by the difference of the rule's totals along them:
 # - expert: the best path that reads as the expert wherever the rules can (oracle weight 100)
-#   against the final reading. This was fixed first; it failed, as docs/design/fitted-weights.md records,
+#   against the reading ranked first at the end. This was fixed first; it failed, as docs/design/fitted-weights.md records,
 #   and the other two were fixed after it.
 # - hope: the best path once each slice read as the expert reads it earns HOPE ("hope" path)
-#   against the final reading, a local update in the manner of Liang et al. (2006) and Chiang (2012).
+#   against the reading ranked first at the end, a local update in the manner of Liang et al. (2006) and Chiang (2012).
 # - hope-fear: the hope path against the best path once each slice read as the expert reads it
 #   costs HOPE ("fear" path), so that the expert's reading must win by a margin (Chiang 2012).
 # Each step is the gradient over its root mean square across rules, times STEP over the square root
@@ -188,7 +188,7 @@ def probe(pieces: list[str], weights: dict[str, float], variant: dict) -> list[d
 def gradient_of(records: list[dict], current: dict[str, float], violations_only: bool) -> tuple[dict, dict]:
     """Sums each rule's total along the path that reads more as the expert does, less its total along
     the compared path. A rule's weighted total is the derivative of the path's score by the rule's log factor.
-    Without a cost, pieces where the first path outscores the final reading are left out:
+    Without a cost, pieces where the first path outscores the reading ranked first at the end are left out:
     there the search lost that path, and the weights are not to blame.
     With a cost, every piece counts, since the compared path wins only once the cost is added."""
     gradient: dict[str, float] = {}

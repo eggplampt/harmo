@@ -30,7 +30,7 @@ pub struct CadenceCounts {
     pub key_agreements: u64,
 }
 
-/// The cadence figures of one piece, for the readings held at each moment and for the top reading.
+/// The cadence figures of one piece, for the readings held at each moment and for the reading ranked first at the end.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct PieceCadences {
     pub bars: u64,
@@ -38,7 +38,7 @@ pub struct PieceCadences {
     pub source: Option<CadenceSource>,
     pub now: CadenceCounts,
     pub top: CadenceCounts,
-    /// The labels that the top reading's cadences offer with their alternatives.
+    /// The labels that the first-ranked reading's cadences offer with their alternatives.
     pub offered: OfferedCadences,
 }
 

@@ -1,6 +1,6 @@
 //! Describes where a missed chord (see `missed_chord`) begins: the metric level of its onset,
 //! whether the bass moves there, how the notes sounding there fit the analyst's new chord,
-//! and what the top reading holds instead.
+//! and what the reading ranked first at the end holds instead.
 
 use super::piece_context::PieceContext;
 use crate::pitch::pitch_class;
@@ -20,7 +20,7 @@ pub enum UpperFit {
     AttackedOutside,
 }
 
-/// What sounds and what the top reading holds where a missed chord begins.
+/// What sounds and what the reading ranked first at the end holds where a missed chord begins.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct OnsetFeatures {
     pub metric_level: u8,
@@ -28,9 +28,9 @@ pub struct OnsetFeatures {
     pub is_bass_moving: bool,
     /// The lowest note at the onset is a member of the analyst's chord.
     pub is_bass_in_analyst_chord: bool,
-    /// The lowest note at the onset is a member of the top reading's chord.
+    /// The lowest note at the onset is a member of the first-ranked reading's chord.
     pub is_bass_in_top_chord: bool,
-    /// The top reading's root at the onset is the analyst's root before it,
+    /// The first-ranked reading's root at the onset is the analyst's root before it,
     /// so the engine holds the previous harmony through the change.
     pub is_top_previous_root: bool,
     pub upper: UpperFit,
@@ -43,7 +43,7 @@ pub struct OnsetTally {
     pub bass_moving: u64,
     pub bass_in_analyst_chord: u64,
     pub bass_in_top_chord: u64,
-    /// The bass moves to a member of the analyst's chord that the top reading's chord lacks.
+    /// The bass moves to a member of the analyst's chord that the first-ranked reading's chord lacks.
     pub new_bass_against_top: u64,
     pub top_previous_root: u64,
     /// Chords by `UpperFit`: members, held outside, attacked outside.

@@ -2,7 +2,7 @@
 //! an alternative that does not fit the music heard by the time it is offered. The default, from round 33, is
 //! `UnheardSeventhOnFirstChordInPlace`; under the checks of round 31's end, every form of round 31 worsens the key-alone
 //! figures of the alternatives (see docs/design/offered-alternatives.md).
-//! Only what is offered changes: the search, the final reading and the reading at the time stay the same.
+//! Only what is offered changes: the search, the reading ranked first at the end and the reading at the time stay the same.
 
 use crate::engine::model::{ChordSegment, KeyHypothesisId};
 use crate::heard::Heard;

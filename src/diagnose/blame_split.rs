@@ -1,4 +1,4 @@
-//! Splits the score gap between the top's path and the moment's path by rule, by hook, by where the
+//! Splits the score gap between the first-ranked path and the moment's path by rule, by hook, by where the
 //! scored segment lies against the stretch, by when the music each charge reads is heard, and by
 //! whether the two paths read that music alike.
 
@@ -15,7 +15,7 @@ use serde::Serialize;
 /// the lag that offered readings and look-ahead rules already allow.
 pub const NEAR: f64 = 2.0;
 
-/// One rule's share of the gap from one hook, place, time and reading, positive where it favours the top.
+/// One rule's share of the gap from one hook, place, time and reading, positive where it favours the first-ranked path.
 #[derive(Clone, Debug, Serialize)]
 pub struct Blame {
     pub rule: &'static str,

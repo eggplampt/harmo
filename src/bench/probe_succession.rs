@@ -1,5 +1,5 @@
 //! Probe for round 14: whether a score of chord succession favours the analyst's chords where the
-//! top reading misses them more often than it favours the top reading's chords where the analyst
+//! first-ranked reading misses them more often than it favours the first-ranked reading's chords where the analyst
 //! has none. Not part of the benchmark.
 //!
 //! At each site where the two readings differ about a change of root, each reading's moves heard from
@@ -23,7 +23,7 @@ pub struct ScoredSite {
     pub site: Site,
     /// The frames of the site where the two readings' roots differ.
     pub frames: usize,
-    /// The summed scores of the analyst's and the top reading's moves, by scoring.
+    /// The summed scores of the analyst's and the first-ranked reading's moves, by scoring.
     pub sums: [(i32, i32); 3],
     /// The score of the move into the extra chord itself, by scoring, for missed and false chords.
     pub own: [Option<i32>; 3],

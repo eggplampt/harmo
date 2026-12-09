@@ -1,5 +1,5 @@
 //! Probe for round 27: for each stretch that later listening spoils or corrects, the path that held
-//! the moment's reading and the path of the top reading, where they part, where the moment's path is
+//! the moment's reading and the path of the reading ranked first at the end, where they part, where the moment's path is
 //! lost, and which rules' charges, on which segments and from which music, make up the gap there.
 //! Not part of the benchmark.
 
@@ -33,14 +33,14 @@ pub struct BlamedStretch {
     pub frames: u64,
     /// `spoiled` or `corrected`.
     pub flow: &'static str,
-    /// The `diagnose` kind and shape of the wrong reading: the top for spoiled, the moment's for corrected.
+    /// The `diagnose` kind and shape of the wrong reading: the first-ranked reading for spoiled, the moment's for corrected.
     pub kind: String,
     pub shape: &'static str,
     pub now: String,
     pub top: String,
     /// Whether full eq credits the wrong reading at the first frame.
     pub wrong_credited: bool,
-    /// `pruned`, `renamed`, `final ranking`, `closing`, or `no keeper` when no hypothesis held the moment's
+    /// `pruned`, `renamed`, `ranking at the end`, `closing`, or `no keeper` when no hypothesis held the moment's
     /// reading of the whole stretch at its moment.
     pub loss: &'static str,
     /// From the stretch's end to the start of the slice where the moment's path was lost, in quarter notes.
@@ -51,16 +51,16 @@ pub struct BlamedStretch {
     /// The two paths' places in the beam where the moment's path was last held (0 = first).
     pub moment_rank: Option<usize>,
     pub top_rank: Option<usize>,
-    /// The top's path's score minus the moment's path's score there.
+    /// The first-ranked path's score minus the moment's path's score there.
     pub gap: f32,
     /// What the split does not account for (the gap minus the sum of the blames).
     pub untraced: f32,
     pub blames: Vec<Blame>,
     /// The same against the best hypothesis that reads the stretch as the moment's path does and
-    /// the music after the near window as the top reading does; absent where none was held.
+    /// the music after the near window as the reading ranked first at the end does; absent where none was held.
     pub hybrid: Option<HybridGap>,
-    /// Where the top's path opened the segment the hybrid would have needed, the gap between the
-    /// top's path and the hybrid that would have opened it; absent where that segment began by the
+    /// Where the first-ranked path opened the segment the hybrid would have needed, the gap between the
+    /// first-ranked path and the hybrid that would have opened it; absent where that segment began by the
     /// stretch's end, or the hybrid was held to the end.
     pub merge: Option<MergeGap>,
 }
@@ -92,11 +92,11 @@ struct Describer<'a> {
     rules: &'a RuleSet,
     neighbours: NeighbourKeys,
     now_runs: Vec<usize>,
-    /// The top reading and the reading held at the moment, for full eq.
+    /// The reading ranked first at the end and the reading held at the moment, for full eq.
     readings: (JudgedReading<'a>, JudgedReading<'a>),
     now: &'a [Option<Label>],
     lag: f64,
-    /// The top reading of each slice.
+    /// The reading ranked first at the end of each slice.
     top_slices: Vec<Option<Label>>,
     /// A copy of the analysis's layers, to add hypothetical hypotheses to.
     scratch: RefCell<Layers>,
@@ -186,7 +186,7 @@ impl Describer<'_> {
         (described.hybrid, described.merge) = (hybrid, merge.flatten());
     }
 
-    /// Compares the top's path with the hybrid where the hybrid was last held.
+    /// Compares the first-ranked path with the hybrid where the hybrid was last held.
     fn hybrid(&self, stretch: &Stretch, paths: &Paths, end: f64) -> Option<(HybridGap, Option<MergeGap>)> {
         let (analysis, slices) = (&self.context.analysis, &self.context.piece.slices);
         let keeper = Keeper::new(analysis, stretch.slices, stretch.moment?);

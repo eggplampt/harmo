@@ -13,7 +13,7 @@ function hintOf(extra: Partial<Difference>, name = "main"): string {
   return differenceBox({ ...difference, ...extra }, analyst, document).hint;
 }
 
-const READINGS = "The expert reads V7 in G; harmo's final reading is V in G.";
+const READINGS = "The expert reads V7 in G; harmo's reading ranked first is V in G.";
 const COUNTED_EQUIVALENT =
   "The strict measure (full) counts harmo wrong here, and the measure that allows such equivalents (full eq) counts it right.";
 

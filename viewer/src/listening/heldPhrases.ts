@@ -15,12 +15,12 @@ export function endingsHeldAt(document: AnalysisDocument, slice: number): Indexe
     );
 }
 
-/** Returns the index of the final reading's phrase ending at a place, or -1 when it has none there. */
+/** Returns the index of the first-ranked reading's phrase ending at a place, or -1 when it has none there. */
 export function finalEndingAt(document: AnalysisDocument, place: Place): number {
   return document.phrases.top.findIndex((ending) => ending.slice === place.slice);
 }
 
-/** Returns the phrase endings that the listener held at some moment and the final reading does not keep. */
+/** Returns the phrase endings that the listener held at some moment and the reading ranked first at the end does not keep. */
 export function endingsGivenUp(document: AnalysisDocument): IndexedHeldEnding[] {
   return (document.phrases.held ?? [])
     .map((ending, index) => ({ ending, index }))

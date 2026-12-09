@@ -1,5 +1,5 @@
-//! Tallies, for each texture of music where one pitch class sounds, how the top reading fares
-//! against the main analyst, how the analyst and the top reading label it against the label held
+//! Tallies, for each texture of music where one pitch class sounds, how the reading ranked first at the end fares
+//! against the main analyst, how the analyst and the reading ranked first at the end label it against the label held
 //! before it began, and how much of the key split's error and of the chord error falls there.
 //! It is report-only: no check uses it.
 
@@ -36,7 +36,7 @@ pub struct Labelling {
     pub key_kept: u64,
 }
 
-/// A stretch where the top reading's key is error, for inspection in the viewer.
+/// A stretch where the first-ranked reading's key is error, for inspection in the viewer.
 #[derive(Clone, Debug, Serialize)]
 pub struct LineExample {
     pub piece: String,
@@ -48,7 +48,7 @@ pub struct LineExample {
     pub engine: String,
 }
 
-/// Frames of one texture: accuracy of the top reading, labelling, and error.
+/// Frames of one texture: accuracy of the reading ranked first at the end, labelling, and error.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct TextureCounts {
     pub frames: u64,

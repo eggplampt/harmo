@@ -1,5 +1,5 @@
-//! Finds the chords that the main analyst hears and the top reading does not:
-//! the analyst changes root, the top reading keeps its own root through the change,
+//! Finds the chords that the main analyst hears and the reading ranked first at the end does not:
+//! the analyst changes root, the reading ranked first at the end keeps its own root through the change,
 //! and so reads a wrong root under the analyst's new chord.
 //!
 //! This is a tag that cuts across the error kinds: a frame under a missed chord keeps its own kind
@@ -9,18 +9,18 @@ use crate::bench::frames::FRAME;
 use crate::pitch::Tpc;
 use crate::theory::label::Label;
 
-/// How far, in quarter notes, the top reading's root change may fall from the analyst's
+/// How far, in quarter notes, the first-ranked reading's root change may fall from the analyst's
 /// for the chord to count as heard: a sixteenth note.
 pub const ONSET_REACH: f64 = 0.25;
 
-/// A chord of the main analyst that the top reading does not hear.
+/// A chord of the main analyst that the reading ranked first at the end does not hear.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MissedChord {
     /// The frame at which the analyst's root changes.
     pub onset: usize,
     /// One past the last frame before the analyst's next root change or unlabeled frame.
     pub end: usize,
-    /// The frames of the chord where the analysts agree and the top reading has another root.
+    /// The frames of the chord where the analysts agree and the reading ranked first at the end has another root.
     pub frames: Vec<usize>,
 }
 
@@ -31,7 +31,7 @@ impl MissedChord {
     }
 }
 
-/// Returns the missed chords of a piece, given the main analyst's labels, the top reading's,
+/// Returns the missed chords of a piece, given the main analyst's labels, the first-ranked reading's,
 /// and whether the piece's analysts agree at each frame (or it has only one analyst).
 pub fn find_missed_chords(
     main: &[Option<Label>],
@@ -71,7 +71,7 @@ fn root_onsets(main: &[Option<Label>]) -> Vec<usize> {
     onsets
 }
 
-/// Reports whether the top reading's root changes within `reach` frames of `frame`.
+/// Reports whether the first-ranked reading's root changes within `reach` frames of `frame`.
 pub fn has_root_change_near(top: &[Option<Label>], frame: usize, reach: usize) -> bool {
     let root = |f: usize| top.get(f).copied().flatten().map(|l| l.root);
     let first = frame.saturating_sub(reach).max(1);

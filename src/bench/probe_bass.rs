@@ -1,4 +1,4 @@
-//! Round 17 probe: splits the top reading's inversion errors, where the analysts agree, by what the
+//! Round 17 probe: splits the first-ranked reading's inversion errors, where the analysts agree, by what the
 //! score sounds in the bass, where the engine's bass comes from, the texture, the search and the
 //! bass rule that decided. Not part of the benchmark.
 
@@ -24,7 +24,7 @@ use std::collections::BTreeMap;
 /// One run of inversion-error frames under one analyst's label and one engine segment.
 #[derive(Serialize, Clone, Debug)]
 pub struct SpanRecord {
-    /// "inversion" for an error, "right" for frames the top reading gets right, kept as a control.
+    /// "inversion" for an error, "right" for frames the reading ranked first at the end gets right, kept as a control.
     pub kind: &'static str,
     pub piece: String,
     pub corpus: String,
@@ -96,7 +96,7 @@ fn probe_piece(
     records
 }
 
-/// Profiles the spans the top reading gets right where the analysts agree, as a control:
+/// Profiles the spans the reading ranked first at the end gets right where the analysts agree, as a control:
 /// how often the analyst's bass is a lower chord tone that undercuts the one struck at the onset.
 fn right_spans(context: &PieceContext, sites: &SiteFinder, piece: &BenchPiece) -> Vec<SpanRecord> {
     let main = context.main_frames();
@@ -127,7 +127,7 @@ pub fn load_score(manifest: &Manifest, id: &str) -> Option<crate::score::model::
     read_score(&manifest.root.join(&entry.score)).ok()
 }
 
-/// Finds, for each frame, the analyst's label run and the top reading's segment that cover it.
+/// Finds, for each frame, the analyst's label run and the first-ranked reading's segment that cover it.
 pub struct SiteFinder<'a> {
     context: &'a PieceContext<'a>,
     runs: Vec<(usize, usize)>,

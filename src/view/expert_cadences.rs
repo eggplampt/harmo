@@ -1,4 +1,4 @@
-//! A piece's labeled cadences or phrase endings, each with what the bench pairs it with in the engine's final reading.
+//! A piece's labeled cadences or phrase endings, each with what the bench pairs it with in the engine's first-ranked reading.
 
 use super::expert::EngineReading;
 use crate::bench::cadence_labels::{CadenceLabel, CadenceSource};
@@ -11,7 +11,7 @@ use serde::Serialize;
 #[derive(Serialize)]
 pub struct ExpertCadences {
     /// True when the labels are phrase endings, which name no cadence type.
-    /// They are compared with the final reading's phrase endings, and labeled cadences with its cadences.
+    /// They are compared with the first-ranked reading's phrase endings, and labeled cadences with its cadences.
     pub are_phrase_endings: bool,
     pub labels: Vec<ExpertCadence>,
 }
@@ -24,9 +24,9 @@ pub struct ExpertCadence {
     /// The cadence's type as DCML abbreviates it, or `None` for a phrase ending.
     pub kind: Option<&'static str>,
     pub key: Option<String>,
-    /// Whether the final reading has a cadence, or for a phrase ending an ending, within the bench's tolerance.
+    /// Whether the reading ranked first at the end has a cadence, or for a phrase ending an ending, within the bench's tolerance.
     pub is_found: bool,
-    /// The type of the final reading's cadence there, when the label is a cadence and one is found.
+    /// The type of the first-ranked reading's cadence there, when the label is a cadence and one is found.
     pub engine_kind: Option<&'static str>,
 }
 
@@ -45,7 +45,7 @@ pub fn expert_cadences(piece: &BenchPiece, engine: &EngineReading) -> Option<Exp
     Some(ExpertCadences { are_phrase_endings, labels: paired })
 }
 
-/// Pairs each label with what the final reading has at one of `times`, of the type in `kinds` if any are given.
+/// Pairs each label with what the reading ranked first at the end has at one of `times`, of the type in `kinds` if any are given.
 fn paired(labels: &[CadenceLabel], times: &[f64], kinds: &[&'static str]) -> Vec<ExpertCadence> {
     let pairs = match_pairs(labels, times);
     let found_for = |label: usize| pairs.iter().find(|(paired, _)| *paired == label).map(|&(_, found)| found);

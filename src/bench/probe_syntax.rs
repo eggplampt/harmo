@@ -1,5 +1,5 @@
 //! Probe for round 13: whether the analyst's reading of a sustained wrong-key run is more syntactic,
-//! chord to chord, than the top reading's, and how the analysts and the engine read cadential six-fours
+//! chord to chord, than the first-ranked reading's, and how the analysts and the engine read cadential six-fours
 //! and cadences. Not part of the benchmark.
 
 use super::frames::FRAME;
@@ -26,7 +26,7 @@ pub struct PieceSyntax {
     pub cadences: Vec<CadenceConfusion>,
 }
 
-/// One sustained wrong-key run, with the analyst's and the top reading's chords over it.
+/// One sustained wrong-key run, with the analyst's and the first-ranked reading's chords over it.
 #[derive(Serialize)]
 pub struct RunSyntax {
     pub piece: String,

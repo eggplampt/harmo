@@ -1,5 +1,5 @@
-//! Finds the stretches of a piece where the reading held at the moment and the top reading differ
-//! and exactly one of them is right: spoiled (right at the moment) or corrected (right in the top).
+//! Finds the stretches of a piece where the reading held at the moment and the reading ranked first at the end differ
+//! and exactly one of them is right: spoiled (right at the moment) or corrected (right at the end).
 
 use super::piece_context::PieceContext;
 use crate::bench::metrics::is_rn_match;
@@ -14,7 +14,7 @@ pub struct Stretch {
     /// The first frame, for the labels and the measure.
     pub frame: usize,
     pub frames: u64,
-    /// The reading held at the moment and the top reading.
+    /// The reading held at the moment and the reading ranked first at the end.
     pub moment: Option<Label>,
     pub top: Option<Label>,
 }

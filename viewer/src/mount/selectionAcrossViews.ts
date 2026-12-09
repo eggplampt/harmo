@@ -13,8 +13,8 @@ import {
 } from "../selection";
 
 /**
- * Returns the selection that shows the same thing from a point of view: a label of the final reading
- * for the final view, or a label of what the listener holds for the listener at a moment.
+ * Returns the selection that shows the same thing from a point of view: a label of the reading ranked first at the end
+ * for the whole-piece view, or a label of what the listener holds for the listener at a moment.
  * It is undefined when that point of view has nothing to show for it.
  */
 export function selectionFor(
@@ -26,7 +26,7 @@ export function selectionFor(
   return isHeldSelection(selection) ? finalFor(document, selection) : selection;
 }
 
-/** Finds what the listener at a moment holds of a label of the final reading. */
+/** Finds what the listener at a moment holds of a label of the reading ranked first at the end. */
 function heldFor(
   document: AnalysisDocument,
   heard: NonNullable<Heard>,
@@ -63,7 +63,7 @@ function heldFor(
   return found && { kind: "heldTonicization", tonicization: found.index };
 }
 
-/** Finds what the final reading has of a label of what the listener held. */
+/** Finds what the reading ranked first at the end has of a label of what the listener held. */
 function finalFor(
   document: AnalysisDocument,
   selection: HeldSelection,

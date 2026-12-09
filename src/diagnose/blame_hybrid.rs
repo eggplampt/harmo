@@ -1,5 +1,5 @@
 //! Finds the hybrid of a stretch's two paths: the best hypothesis that reads the stretch as it was
-//! read at the moment and the music after the near window as the top reading does, and the last
+//! read at the moment and the music after the near window as the reading ranked first at the end does, and the last
 //! slice where the search held one.
 
 use super::blame_paths::Keeper;
@@ -9,21 +9,21 @@ use crate::theory::label::Label;
 use serde::Serialize;
 use std::collections::HashMap;
 
-/// The gap between the top's path and the hybrid where the hybrid was last held.
+/// The gap between the first-ranked path and the hybrid where the hybrid was last held.
 #[derive(Clone, Debug, Serialize)]
 pub struct HybridGap {
     /// Whether a hybrid was held as long as the moment's path.
     pub held_to_loss: bool,
     /// From the stretch's end to the start of the slice after the hybrid was last held, in quarter notes.
     pub lost_after: f64,
-    /// The top's path's score minus the hybrid's there.
+    /// The first-ranked path's score minus the hybrid's there.
     pub gap: f32,
     pub blames: Vec<Blame>,
-    /// At the next slice, what became of the hybrid's extension that reads that slice as the top
-    /// reading does: `beam_width` or `chord_hypothesis_width` (pruned), or `not proposed`.
+    /// At the next slice, what became of the hybrid's extension that reads that slice as the
+    /// first-ranked reading does: `beam_width` or `chord_hypothesis_width` (pruned), or `not proposed`.
     pub next: &'static str,
     /// Where it was pruned, its rank among the hypotheses that competed for the beam (1 = best),
-    /// and the top's path's score minus its own.
+    /// and the first-ranked path's score minus its own.
     pub next_rank: Option<usize>,
     pub next_gap: Option<f32>,
 }
@@ -31,7 +31,7 @@ pub struct HybridGap {
 /// Tells, with a cache, whether a hypothesis is a hybrid.
 pub struct Hybrids<'a> {
     pub keeper: Keeper<'a>,
-    /// The top reading of each slice.
+    /// The reading ranked first at the end of each slice.
     top: &'a [Option<Label>],
     /// The first slice after the near window.
     far: usize,
@@ -56,7 +56,7 @@ impl<'a> Hybrids<'a> {
     }
 
     /// Finds, among the hypotheses pruned at `slice`, the best that extends a hybrid and reads the
-    /// slice as the top reading does: its rank and score.
+    /// slice as the reading ranked first at the end does: its rank and score.
     pub fn pruned_at(&mut self, slice: usize) -> Option<(usize, f32, &'static str)> {
         let analysis = self.keeper.analysis;
         let dropped = analysis.pruned.get(slice)?;
@@ -79,7 +79,7 @@ impl<'a> Hybrids<'a> {
         beam.iter().chain(detail.iter()).find(|&h| self.keeper.keeps(h) && self.agrees(h, slice))
     }
 
-    /// Tells whether a hypothesis at `slice` reads every slice from `far` up to it as the top reading does.
+    /// Tells whether a hypothesis at `slice` reads every slice from `far` up to it as the reading ranked first at the end does.
     fn agrees(&mut self, hypothesis: KeyHypothesisId, slice: usize) -> bool {
         let layers = &self.keeper.analysis.layers;
         let mut unknown = Vec::new();

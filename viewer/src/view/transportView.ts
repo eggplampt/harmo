@@ -1,6 +1,6 @@
 import { el } from "../dom/element";
 
-/** The controls of the playhead: play or pause with its sound and pace, where it stands, and the switch to the final reading. */
+/** The controls of the playhead: play or pause with its sound and pace, where it stands, and the switch to the reading ranked first at the end. */
 export interface Transport {
   element: HTMLElement;
   setPlaying(playing: boolean): void;
@@ -36,8 +36,8 @@ export function transportView(actions: TransportActions): Transport {
   const sound = el("input", "", [], { type: "checkbox", checked: "" });
   const speed = speedSelect();
   const final = el("input", "", [], { type: "checkbox" });
-  const finalLabel = el("label", "transport-final", [final, " Final reading"], {
-    title: "Show the final reading of the whole piece, wherever the playhead stands",
+  const finalLabel = el("label", "transport-final", [final, " Whole piece"], {
+    title: "Show the readings once the whole piece is heard, wherever the playhead stands",
   });
   const soundLabel = el("label", "transport-sound", [sound, " Sound"], {
     title: "Sound the notes while playing (m)",

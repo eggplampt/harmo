@@ -1,4 +1,4 @@
-//! Prints how two analysts place the same changes of key, beside the top reading's late and early runs,
+//! Prints how two analysts place the same changes of key, beside the first-ranked reading's late and early runs,
 //! on pieces with a second analysis (see `key_timing`).
 
 use super::key_timing::{PeerBoundary, PieceTiming};
@@ -6,7 +6,7 @@ use super::key_timing_report::describe;
 use super::report_text::percent;
 use crate::bench::quantiles::quantiles;
 
-/// How a second analyst's change of key lies against a late or early run of the top reading.
+/// How a second analyst's change of key lies against a late or early run of the reading ranked first at the end.
 const PEER_NAMES: [&str; 4] = [
     "second analyst makes no such change",
     "same frame",
@@ -42,7 +42,7 @@ pub fn print_peer(pieces: &[&PieceTiming]) {
         engine.iter_mut().zip(boundary.engine).for_each(|(e, b)| *e += b);
     }
     println!(
-        "    top reading there: main analyst's key {} · second analyst's {} · neither {}",
+        "    reading ranked first there: main analyst's key {} · second analyst's {} · neither {}",
         engine[0], engine[1], engine[2]
     );
     let shifts: Vec<f64> = displaced.iter().map(|b| b.shift.abs()).collect();

@@ -31,7 +31,7 @@ fn analyze_cadence_with(config: EvalConfig) -> Analyzed {
     Analyzed { slices, analysis, output, config }
 }
 
-/// The bench's key status of the first slice of each span of the best final hypothesis.
+/// The bench's key status of the first slice of each span of the hypothesis ranked first at the end.
 fn bench_statuses(analyzed: &Analyzed) -> Vec<KeyStatus> {
     let config = &analyzed.config;
     let status =

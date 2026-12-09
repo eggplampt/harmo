@@ -28,7 +28,7 @@ pub fn chord_held(
     reason.into()
 }
 
-/// Whether the reading held at the moment has the analyst's chord, the top reading's, or another.
+/// Whether the reading held at the moment has the analyst's chord, the first-ranked reading's, or another.
 pub fn now_inversion(now: Option<&Label>, expert: &Label, engine: &Label) -> String {
     let same =
         |a: &Label, b: &Label| a.root == b.root && a.quality == b.quality && a.inversion == b.inversion;

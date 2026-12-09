@@ -1,4 +1,4 @@
-//! Probe for round 11: what follows each sustained wrong-key region of the top reading,
+//! Probe for round 11: what follows each sustained wrong-key region of the reading ranked first at the end,
 //! and how the score gap between the best hypothesis and the best one reading the analyst's key
 //! there moves as that music is heard. Not part of the benchmark.
 
@@ -45,9 +45,9 @@ pub struct Region {
     pub previous_is_engine_key: bool,
     /// DCML or phrase-end labels from the region's start to the area's end: (time, kind, key is expert's).
     pub labeled: Vec<(f64, &'static str, bool)>,
-    /// Cadences detected in the top reading from the region's start to the area's end (time, kind, key).
+    /// Cadences detected in the reading ranked first at the end from the region's start to the area's end (time, kind, key).
     pub top_cadences: Vec<(f64, &'static str, String)>,
-    /// Cadences in the expert's key detected in the best final hypothesis holding it, from the region's start
+    /// Cadences in the expert's key detected in the hypothesis ranked first at the end holding it, from the region's start
     /// to the area's end.
     pub right_cadences: Vec<(f64, &'static str)>,
     pub checkpoints: Vec<Checkpoint>,
@@ -61,7 +61,7 @@ pub struct Region {
     pub last_evidence: BTreeMap<&'static str, f32>,
     /// How pruning dropped the last holders, at the slice where they were lost.
     pub prune: Option<PruneAt>,
-    /// The first time, from the region's start to the area's end, at which the top reading
+    /// The first time, from the region's start to the area's end, at which the reading ranked first at the end
     /// reads the analyst's key, if it does.
     pub top_enters: Option<f64>,
 }

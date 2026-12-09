@@ -1,4 +1,4 @@
-//! Applies the cadence detector to the key layer's readings: those held at each moment, and the top reading.
+//! Applies the cadence detector to the key layer's readings: those held at each moment, and the reading ranked first at the end.
 
 use super::detector::{Moment, detect};
 use super::judgment::Judgment;
@@ -75,13 +75,13 @@ fn judged_now(
     detect(&Moment { segments: &segments, index, slices, heard_until, endings })
 }
 
-/// Returns the cadences in the top reading, each judged on the segments that begin by `lag` quarter notes
+/// Returns the cadences in the reading ranked first at the end, each judged on the segments that begin by `lag` quarter notes
 /// after it opens.
 pub fn cadences_top(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cadence> {
     judgments_top(analysis, slices, lag).iter().map(Judgment::cadence).collect()
 }
 
-/// Returns the cadences in the reading of one hypothesis, judged as `cadences_top` judges the top reading.
+/// Returns the cadences in the reading of one hypothesis, judged as `cadences_top` judges the reading ranked first at the end.
 pub fn cadences_of(
     analysis: &Analysis,
     slices: &[Slice],

@@ -33,7 +33,7 @@ const NO_READING: usize = KINDS.len() - 1;
 /// How often readings depart from an analyst's label in one way.
 #[derive(Clone, Copy, Debug, Default, Serialize)]
 pub struct DepartureCounts {
-    /// The engine's top reading departs from an analyst.
+    /// The engine's first-ranked reading departs from an analyst.
     pub engine: u64,
     /// Of those, the departures that match the piece's other analyst.
     pub engine_shared: u64,

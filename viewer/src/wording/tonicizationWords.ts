@@ -50,7 +50,7 @@ export function turnHeardSentence(turn: TonicizationReading, place: string | und
   return `The listener first heard this turn as lying within ${home} at ${place}, once the music had come back to ${home}. Until then it could have been the start of a change of key to ${keyWords(turn.key)}.`;
 }
 
-/** Says that a chord of the final reading belongs to a tonicization. */
+/** Says that a chord of the reading ranked first at the end belongs to a tonicization. */
 export function turnMemberSentence(turn: Turn): string {
   return `This chord belongs to a tonicization of ${turn.degree} in ${keyWords(turn.home)}: a brief turn toward ${keyWords(turn.key)} that does not change the key.`;
 }

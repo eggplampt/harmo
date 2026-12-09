@@ -10,7 +10,7 @@ use crate::theory::label::Label;
 use rayon::prelude::*;
 use std::collections::BTreeMap;
 
-/// Compares the top reading under two rule sets, frame by frame,
+/// Compares the reading ranked first at the end under two rule sets, frame by frame,
 /// in its key for the modes that reward a key and in its full reading for the others,
 /// and tallies the frames gained and lost by how far they lie from the nearest labeled cadence.
 /// For the modes that reward a full reading or a role,

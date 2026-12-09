@@ -1,5 +1,5 @@
 //! Lists the analyst's dominant and leading-tone chords where the analysts agree,
-//! with what the top reading holds over them and whether the dominant's root sounds there.
+//! with what the reading ranked first at the end holds over them and whether the dominant's root sounds there.
 
 use super::piece_context::PieceContext;
 use crate::bench::equivalence_detail::JudgedReading;
@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 /// How far before and after a chord the dominant's root is looked for, in quarter notes.
 const NEIGHBOURHOOD: f64 = 2.0;
 
-/// One analyst label of the dominant family and what the top reading holds over it.
+/// One analyst label of the dominant family and what the reading ranked first at the end holds over it.
 #[derive(Clone, Debug, Serialize)]
 pub struct DominantRecord {
     pub piece: String,
@@ -31,7 +31,7 @@ pub struct DominantRecord {
     pub frames: usize,
     pub right: usize,
     pub credited: usize,
-    /// Frames of the top reading's labels, by family member when it names the same dominant.
+    /// Frames of the first-ranked reading's labels, by family member when it names the same dominant.
     pub engine: BTreeMap<String, usize>,
     /// Where the dominant's root sounds: "span", "before", "after", "around" or "absent".
     pub root: &'static str,
@@ -45,7 +45,7 @@ pub struct DominantRecord {
     /// The share of the span in which the leading tone sounds.
     pub leading_share: f64,
     /// Frames where the second analyst names the same dominant on the other side (V against vii),
-    /// then of those, the frames where the top reading has the main analyst's label and the second's.
+    /// then of those, the frames where the reading ranked first at the end has the main analyst's label and the second's.
     pub rival: [usize; 3],
     /// The share of the span in which the minor ninth above the root sounds.
     pub ninth_share: f64,
@@ -195,7 +195,7 @@ fn share_where(
     inside / (to - from).max(1e-9)
 }
 
-/// One top-reading segment that names the analyst's dominant on the other side (V against vii),
+/// One segment of the reading ranked first that names the analyst's dominant on the other side (V against vii),
 /// rescored with the analyst's chord in its place.
 #[derive(Clone, Debug, Serialize)]
 pub struct SubstitutionRecord {
@@ -209,7 +209,7 @@ pub struct SubstitutionRecord {
     /// Where the dominant's root sounds in the segment, as in `DominantRecord`.
     pub root: &'static str,
     pub root_share: f64,
-    /// The analyst's chord's path score less the top reading's, or `None` if no function allows it.
+    /// The analyst's chord's path score less the first-ranked reading's, or `None` if no function allows it.
     pub delta: Option<f32>,
     pub shares: BTreeMap<&'static str, f32>,
 }
@@ -280,7 +280,7 @@ fn substitute_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) ->
 }
 
 /// Counts the frames where the second analyst names the same dominant on the other side,
-/// and those where the top reading has the main analyst's label or the second's.
+/// and those where the reading ranked first at the end has the main analyst's label or the second's.
 fn rival_frames(
     context: &PieceContext,
     (start, end): (usize, usize),

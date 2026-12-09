@@ -1,5 +1,5 @@
 //! Tables of the round 14 succession probe: at each kind of site, how often the succession score
-//! favours the analyst's reading, the top reading's, or neither, counted in sites and in frames.
+//! favours the analyst's reading, the first-ranked reading's, or neither, counted in sites and in frames.
 
 use super::probe_succession::{KINDS, SCORINGS, ScoredSite};
 use super::probe_succession_score::Scoring;

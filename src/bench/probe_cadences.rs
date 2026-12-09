@@ -1,4 +1,4 @@
-//! A probe of the cadence detector's errors: for each labeled cadence or phrase ending, what the top reading
+//! A probe of the cadence detector's errors: for each labeled cadence or phrase ending, what the reading ranked first at the end
 //! detects near it and, where it detects nothing, which rule rejected a cadence there; and for each detected
 //! cadence that matches no label, the chords it read and the analyst's labels around it.
 
@@ -38,7 +38,7 @@ pub struct CadenceSite {
     pub chords: Vec<String>,
     /// The analyst's labels at the site and the two distinct labels before it.
     pub expert: Vec<String>,
-    /// For a label that nothing matches, what the detector found on the top reading's segment that begins
+    /// For a label that nothing matches, what the detector found on the first-ranked reading's segment that begins
     /// nearest the label, within the tolerance: the rule that rejected it and what it found.
     pub rejected: Option<(String, String)>,
     /// For a site with a detection, the melody at its arrival: the time from the melody note sounding there
@@ -178,7 +178,7 @@ fn expert_labels(piece: &BenchPiece, time: f64) -> Vec<String> {
     found
 }
 
-/// What the detector finds on the top reading's segment that begins nearest `time`, within the tolerance.
+/// What the detector finds on the first-ranked reading's segment that begins nearest `time`, within the tolerance.
 fn rejection(
     piece: &BenchPiece,
     (segments, endings): (&[KeySegment], &[Arrival]),
@@ -190,7 +190,10 @@ fn rejection(
         .filter(|&i| (start(&segments[i]) - time).abs() <= CADENCE_TOLERANCE + 1e-6)
         .min_by(|&a, &b| (start(&segments[a]) - time).abs().total_cmp(&(start(&segments[b]) - time).abs()));
     let Some(index) = index else {
-        return Some(("none".into(), "no segment of the top reading begins within the tolerance".into()));
+        return Some((
+            "none".into(),
+            "no segment of the reading ranked first begins within the tolerance".into(),
+        ));
     };
     let horizon = lagged_slice(&piece.slices, segments[index].heard.start as usize, config.offer_lag);
     let heard = segments.partition_point(|s| s.heard.start as usize <= horizon);

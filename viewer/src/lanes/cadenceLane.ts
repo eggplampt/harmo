@@ -11,7 +11,7 @@ const UNKNOWN_APPROACH = 1;
 
 /**
  * Builds the cadence lane: a box from the first chord of each cadence to its arrival.
- * For the final reading it adds, as traces, the cadences heard at the time and given up.
+ * For the reading ranked first at the end it adds, as traces, the cadences heard at the time and given up.
  * For the listener at a moment it shows the cadences held then.
  */
 export function cadenceLane(document: AnalysisDocument, heard: Heard): Lane {

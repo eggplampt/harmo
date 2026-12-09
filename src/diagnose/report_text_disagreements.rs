@@ -22,7 +22,7 @@ pub fn print_disagreements(classes: &[(String, ClassTally)]) {
         "class",
         "layer",
         "frames",
-        "top∈either",
+        "first∈either",
         "both",
         "unprod",
         "below (rank, gap)",

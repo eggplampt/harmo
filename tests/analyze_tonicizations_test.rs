@@ -1,7 +1,7 @@
 //! End-to-end tests of the tonicizations in the analysis document.
 //!
 //! The modulation fixture is in C for four measures and in G for four more.
-//! In measure 3 its top reading has V7/V and then V in C, a tonicization of V within C,
+//! In measure 3 its first-ranked reading has V7/V and then V in C, a tonicization of V within C,
 //! and from measure 5 a modulation to G, which is confirmed and is not a tonicization.
 
 use harmo::bench::runner::EvalConfig;

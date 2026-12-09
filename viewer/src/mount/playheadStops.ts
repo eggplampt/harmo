@@ -66,7 +66,7 @@ function firstHeardAt(piece: Piece, { selection }: Landmark): number | undefined
 }
 
 /**
- * Lists the key changes of the final reading, each where the listener first held it,
+ * Lists the key changes of the reading ranked first at the end, each where the listener first held it,
  * with its pivot chord when it has one and otherwise the first chord in the new key.
  * The way into or out of a tonicization is left out: the key around it stays, as the Key lane shows.
  */
@@ -80,7 +80,7 @@ function keyChangeStops(piece: Piece): Stop[] {
   });
 }
 
-/** Lists the tonicizations of the final reading, each where the listener first held it. */
+/** Lists the tonicizations of the reading ranked first at the end, each where the listener first held it. */
 function tonicizationStops(piece: Piece): Stop[] {
   return (piece.analysis.tonicizations?.top ?? []).map((turn, index) => ({
     position: turn.heard?.slice ?? positionAt(piece, turn.start),

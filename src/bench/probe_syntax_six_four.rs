@@ -1,4 +1,4 @@
-//! The cadential six-fours of the main analysis and of the top reading, and how the other reads them.
+//! The cadential six-fours of the main analysis and of the reading ranked first at the end, and how the other reads them.
 //!
 //! A cadential six-four is a tonic six-four over the dominant that moves to the dominant over the same bass
 //! (Kostka, Payne and Almén 2023, pp. 137–138). Analysts write it either as I64 followed by V,

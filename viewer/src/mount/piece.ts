@@ -17,11 +17,11 @@ export interface Piece {
   end: number;
   /** What the listener held as the piece went on, when the document tells it. */
   listening?: Listening;
-  /** The lanes of the expert analyses with the marks where the final reading differs. */
+  /** The lanes of the expert analyses with the marks where the reading ranked first at the end differs. */
   expertLanes: Lane[];
   /** The lanes of the expert analyses alone, as they are shown beside what the listener holds at the playhead. */
   expertLabels: Lane[];
-  /** The lanes of the final reading, with the expert lanes. */
+  /** The lanes of the reading ranked first at the end, with the expert lanes. */
   finalLanes: Lane[];
   spanDurations: number[];
   /** The tempos at which the score is played. */

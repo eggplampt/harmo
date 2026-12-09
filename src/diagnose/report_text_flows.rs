@@ -1,5 +1,5 @@
 //! Prints what later listening corrects and spoils on each set: the reading held at the moment
-//! against the top reading, and the kinds of the frames that change between them.
+//! against the reading ranked first at the end, and the kinds of the frames that change between them.
 
 use super::flows::{FlowTally, Flows};
 use super::report_text::percent;
@@ -11,7 +11,9 @@ const KIND_LIMIT: usize = 10;
 
 /// Prints the four flows under full and full eq for every set.
 pub fn print_flows_overview(sets: &[SetDiagnosis]) {
-    println!("\nthe reading held at the moment against the top reading (% of frames)");
+    println!(
+        "\nthe reading ranked first at the moment against the reading ranked first at the end (% of frames)"
+    );
     let header = format!("{:>8} {:>8} {:>8} {:>8}", "both", "correct", "spoil", "neither");
     println!("{:<28} {:<7} {header}", "set", "measure");
     for set in sets {
@@ -25,8 +27,8 @@ pub fn print_flows_overview(sets: &[SetDiagnosis]) {
 pub fn print_flow_kinds(set: &SetDiagnosis) {
     let FlowTally { spoiled_kinds, corrected_kinds, spoiled_shapes, corrected_shapes, .. } = &set.flows;
     let lists = [
-        ("spoiled, by the top reading's error kind", spoiled_kinds),
-        ("spoiled, by how the top reading differs", spoiled_shapes),
+        ("spoiled, by the error kind at the end", spoiled_kinds),
+        ("spoiled, by how the reading at the end differs", spoiled_shapes),
         ("corrected, by the moment's error kind", corrected_kinds),
         ("corrected, by how the moment's reading differs", corrected_shapes),
     ];

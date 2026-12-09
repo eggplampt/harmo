@@ -1,4 +1,4 @@
-//! Classes a run of wrong-key frames by where the top reading's key stands
+//! Classes a run of wrong-key frames by where the first-ranked reading's key stands
 //! relative to the main analyst's key areas.
 
 use super::key_areas::KeyArea;
@@ -27,7 +27,7 @@ pub struct RunFacts {
     pub engine_key: Key,
     /// Whether the analyst applies a chord in the run to the engine's key.
     pub expert_tonicizes: bool,
-    /// Whether the top reading applies a chord in the run to the analyst's key.
+    /// Whether the reading ranked first at the end applies a chord in the run to the analyst's key.
     pub engine_tonicizes: bool,
 }
 

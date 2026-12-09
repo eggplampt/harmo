@@ -1,4 +1,4 @@
-//! Counts how many labeled cadences the cadences of the top reading offer, counting their alternatives:
+//! Counts how many labeled cadences the cadences of the reading ranked first at the end offer, counting their alternatives:
 //! those their own key reading may make, and those the beam's other hypotheses imply for the same arrival.
 
 use super::cadence_labels::CadenceLabels;
@@ -12,14 +12,14 @@ use crate::score::slicing::Slice;
 
 const KINDS: usize = CadenceKind::ALL.len();
 
-/// Labeled cadences offered by the top reading's cadences and their alternatives, by the label's type.
+/// Labeled cadences offered by the first-ranked reading's cadences and their alternatives, by the label's type.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct OfferedCadences {
-    /// Labels whose type and arrival a cadence of the top reading, or one of its alternatives, gives.
+    /// Labels whose type and arrival a cadence of the reading ranked first at the end, or one of its alternatives, gives.
     pub offered: [u64; KINDS],
-    /// Labels that the top reading's cadences and the alternatives of their own key reading give.
+    /// Labels that the first-ranked reading's cadences and the alternatives of their own key reading give.
     pub offered_within: [u64; KINDS],
-    /// Cadences of the top reading, and the cadence readings offered for them, counting no cadence.
+    /// Cadences of the reading ranked first at the end, and the cadence readings offered for them, counting no cadence.
     pub arrivals: u64,
     pub readings: u64,
 }
@@ -35,14 +35,14 @@ impl OfferedCadences {
     }
 }
 
-/// A cadence reading offered at a time, and whether the top reading's own key reading holds it.
+/// A cadence reading offered at a time, and whether the first-ranked reading's own key reading holds it.
 struct Offer {
     time: f64,
     kind: CadenceKind,
     is_within: bool,
 }
 
-/// Counts the labels of a piece that the top reading's cadences offer, with their alternatives.
+/// Counts the labels of a piece that the first-ranked reading's cadences offer, with their alternatives.
 pub fn count_offered(
     analysis: &Analysis,
     slices: &[Slice],

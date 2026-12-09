@@ -1,4 +1,4 @@
-//! The cadences of the analysis document: those of the final reading, with the chords that make them,
+//! The cadences of the analysis document: those of the reading ranked first at the end, with the chords that make them,
 //! their traces and the cadence readings that other hypotheses of the beam imply for the same arrival,
 //! and the cadences that later music revised.
 
@@ -20,11 +20,11 @@ use serde::Serialize;
 
 #[derive(Serialize)]
 pub struct CadencesOutput {
-    /// The cadences of the final reading, in time order.
+    /// The cadences of the reading ranked first at the end, in time order.
     pub top: Vec<CadenceOutput>,
-    /// Cadences that the readings at the time heard but the final reading does not: revised away.
+    /// Cadences that the readings at the time heard but the reading ranked first at the end does not: revised away.
     pub only_held_at_moment: Vec<CadencePlaceOutput>,
-    /// Cadences of the final reading that the readings at the time did not hear: revised in.
+    /// Cadences of the reading ranked first at the end that the readings at the time did not hear: revised in.
     pub only_in_top: Vec<CadencePlaceOutput>,
     /// Every cadence that the reading held after some slice has, with the moments at which it is held.
     pub held: Vec<HeldCadenceOutput>,
@@ -75,7 +75,7 @@ pub struct CadenceContext<'a> {
     pub config: &'a EvalConfig,
 }
 
-/// Describes the cadences of the final reading, those that later music revised,
+/// Describes the cadences of the reading ranked first at the end, those that later music revised,
 /// and those held after each slice, given as `held_by_slice`.
 pub fn cadences_output(context: &CadenceContext, held_by_slice: &[Vec<Cadence>]) -> CadencesOutput {
     let (analysis, slices, lag) = (context.analysis, context.slices, context.config.offer_lag);

@@ -1,7 +1,7 @@
-//! Where the top reading's change of key lands against the main analyst's,
+//! Where the first-ranked reading's change of key lands against the main analyst's,
 //! for runs that are late or early against it.
 //!
-//! The top reading is traced back from the end of the piece,
+//! The reading ranked first at the end is traced back from the end of the piece,
 //! so it may take the analyst's new key and still place the change too late or too early.
 
 use super::key_areas::KeyArea;
@@ -10,7 +10,7 @@ use crate::theory::key::Key;
 use crate::theory::label::Label;
 use serde::Serialize;
 
-/// The top reading's key at a frame.
+/// The first-ranked reading's key at a frame.
 type KeyAt<'a> = &'a dyn Fn(usize) -> Option<Key>;
 
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -21,17 +21,17 @@ pub struct Placement {
     /// for early runs, from the run's start to the analyst's change. Also in bars.
     pub distance: f64,
     pub distance_bars: f64,
-    /// For late runs, whether the top reading holds the old key from the analyst's change to the run.
+    /// For late runs, whether the reading ranked first at the end holds the old key from the analyst's change to the run.
     pub touches_boundary: bool,
     pub outcome: &'static str,
-    /// For late runs, the top reading's first frame in the analyst's new key after the run;
-    /// for early runs, the start of the top reading's stretch in the next key that holds the run.
+    /// For late runs, the first-ranked reading's first frame in the analyst's new key after the run;
+    /// for early runs, the start of the first-ranked reading's stretch in the next key that holds the run.
     /// In quarter notes from the analyst's change (negative before it), if any, and in bars.
     pub offset: Option<f64>,
     pub offset_bars: Option<f64>,
 }
 
-/// Finds where the top reading changes key, for runs of class "late" or "early" in area `index`.
+/// Finds where the reading ranked first at the end changes key, for runs of class "late" or "early" in area `index`.
 pub fn place_boundary(
     top: &[Option<Label>],
     areas: &[KeyArea],

@@ -12,7 +12,7 @@ export type OfferedChoice = { offer: number | null } | { beat: number };
 /** What the list of readings offered at a place shows, and what choosing one does. */
 export interface OfferedView {
   offered: Offered;
-  /** The reading at the top of the stack here, with what the list calls it, such as "final reading". */
+  /** The reading at the top of the stack here, with what the list calls it, such as "ranked first". */
   top: Reading;
   topTag: string;
   selected: OfferedChoice;
@@ -45,7 +45,7 @@ export function offeredSection(view: OfferedView): HTMLElement {
     : el(
         "p",
         "insp-note",
-        `The ${view.topTag}, ${readingInKey(top)}, was not among them at that time.`,
+        `The reading ${view.topTag}, ${readingInKey(top)}, was not among them at that time.`,
       );
   return section(
     "Roman-numeral readings offered here",

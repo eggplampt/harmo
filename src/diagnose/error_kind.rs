@@ -5,7 +5,7 @@ use super::key_relation::{KeyRelation, relate_keys};
 use super::producibility::Gap;
 use crate::theory::label::Label;
 
-/// Why the engine's top reading differs from the expert's label at a frame.
+/// Why the engine's first-ranked reading differs from the expert's label at a frame.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ErrorKind {
     /// The piece's analysts label the frame differently, so it is judged separately.

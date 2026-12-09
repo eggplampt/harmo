@@ -1,4 +1,4 @@
-//! Sorts the frames of the final reading by how its figure stands against the main expert's.
+//! Sorts the frames of the reading ranked first at the end by how its figure stands against the main expert's.
 
 use super::frames::LabelRuns;
 use super::metrics::is_rn_match;
@@ -7,11 +7,11 @@ use crate::theory::label::Label;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum FigureClass {
-    /// The final reading has the expert's label.
+    /// The reading ranked first at the end has the expert's label.
     Right,
-    /// The same harmony, another figure, and the expert changes figure inside the final reading's label.
+    /// The same harmony, another figure, and the expert changes figure inside the first-ranked reading's label.
     ExpertChanges,
-    /// The same harmony, another figure, and the final reading changes figure inside the expert's label.
+    /// The same harmony, another figure, and the reading ranked first at the end changes figure inside the expert's label.
     EngineChanges,
     /// The same harmony, another figure, and each changes figure inside the other's label.
     BothChange,
@@ -34,7 +34,7 @@ impl FigureClass {
     }
 }
 
-/// Classes each frame that both the expert and the final reading label.
+/// Classes each frame that both the expert and the reading ranked first at the end label.
 pub fn figure_classes(expert: &[Option<Label>], top: &[Option<Label>]) -> Vec<Option<FigureClass>> {
     let (expert_runs, top_runs) = (LabelRuns::new(expert), LabelRuns::new(top));
     let classify = |frame: usize| {

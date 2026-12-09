@@ -2,7 +2,7 @@
 //!
 //! Two analysts who agree with each other at some rate set the rate at which a further analyst
 //! of the same standing would agree with either of them, whatever makes them differ.
-//! The engine's top reading is compared with each analyst in turn and its rates set beside theirs.
+//! The engine's first-ranked reading is compared with each analyst in turn and its rates set beside theirs.
 //! Where the engine departs from one analyst, the other analyst shows whether an expert reads
 //! the music the engine's way, and the kinds of departure can be compared with the analysts' own.
 //! Nothing here reads the engine's scores or rules, and no other figure depends on it.
@@ -76,7 +76,7 @@ impl PeerMatches {
 }
 
 impl PeerCounts {
-    /// Adds a frame, given the top reading, the two analysts' labels
+    /// Adds a frame, given the reading ranked first at the end, the two analysts' labels
     /// and how the three match under full eq.
     pub fn add_frame(&mut self, top: Option<&Label>, analysts: (&Label, &Label), eq: EquivalentMatches) {
         let (first, second) = analysts;

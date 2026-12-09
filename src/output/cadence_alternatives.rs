@@ -41,7 +41,7 @@ impl Ranked {
     }
 }
 
-/// The ranking of one arrival's cadence readings against the reading the final reading holds.
+/// The ranking of one arrival's cadence readings against the reading the reading ranked first at the end holds.
 #[derive(PartialEq, Debug)]
 pub struct Ranking {
     /// The score gap of the held reading, when some hypothesis implies it.

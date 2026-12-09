@@ -6,7 +6,7 @@ use super::area_passages::{Leaving, PassageKind};
 use crate::bench::quantiles::quantiles;
 use std::collections::BTreeSet;
 
-/// The four groups: the analyst's kind of passage, and whether the top reading agrees.
+/// The four groups: the analyst's kind of passage, and whether the reading ranked first at the end agrees.
 const GROUPS: [(PassageKind, bool, &str); 4] = [
     (PassageKind::Modulation, true, "mod right"),
     (PassageKind::Modulation, false, "mod wrong"),
@@ -38,9 +38,11 @@ fn share(part: usize, whole: usize) -> f64 {
 }
 
 fn print_counts(passages: &[Passage], labeled: u64) {
-    println!("passages by the main analyst's reading and whether the top reading takes the new key");
+    println!("passages by the main analyst's reading and whether the reading ranked first takes the new key");
     println!("(it takes it when the new key is its local key on at least half the passage's frames);");
-    println!("'% set' is the passages' frames, 'lost' the frames whose local key the top reading gets wrong");
+    println!(
+        "'% set' is the passages' frames, 'lost' the frames whose local key the reading ranked first gets wrong"
+    );
     println!("against the passage's kind, both as % of the set's labeled frames ({labeled})");
     println!(
         "{:<12}{:>9}{:>9}{:>8}{:>12}{:>8}{:>8}{:>8}",
@@ -71,7 +73,7 @@ fn print_counts(passages: &[Passage], labeled: u64) {
 }
 
 fn print_by_corpus(passages: &[Passage]) {
-    println!("\nby corpus: passages, and the share the top reading gets right");
+    println!("\nby corpus: passages, and the share the reading ranked first gets right");
     println!("{:<26}{:>8}{:>9}{:>8}{:>9}", "corpus", "mods", "% right", "tons", "% right");
     for corpus in corpora(passages) {
         let mine: Vec<Passage> = passages.iter().filter(|p| p.corpus == corpus).cloned().collect();
@@ -138,7 +140,7 @@ fn print_checks(passages: &[Passage]) {
     let engine = balanced_accuracy(passages, &|p: &Passage| p.engine_modulates());
     println!("\nfeatures: % of passages in each group where each holds; LR is % in mods over % in tons;");
     println!(
-        "bal is the balanced accuracy of reading a modulation where it holds (the top reading's own: {engine:.1})"
+        "bal is the balanced accuracy of reading a modulation where it holds (the first-ranked reading's own: {engine:.1})"
     );
     println!(
         "scope: 'passage' is measured within the analyst's passage, 'heard' from its start over the chords"
@@ -171,7 +173,7 @@ fn print_checks(passages: &[Passage]) {
 }
 
 /// Prints the best rules that combine two features of the given scopes, by balanced accuracy,
-/// with how many of the top reading's wrong passages each gets right.
+/// with how many of the first-ranked reading's wrong passages each gets right.
 fn print_rules(passages: &[Passage], scopes: &[Scope]) {
     let usable: Vec<usize> = (0..CHECKS.len()).filter(|&i| scopes.contains(&CHECKS[i].scope)).collect();
     let mut rules = Vec::new();
@@ -191,7 +193,7 @@ fn print_rules(passages: &[Passage], scopes: &[Scope]) {
     };
     println!("\nbest two-feature rules over {scopes:?} features (read a modulation where the rule holds);");
     println!(
-        "'fixes' is the share of the top reading's wrong passages the rule gets right, 'keeps' of its right ones"
+        "'fixes' is the share of the first-ranked reading's wrong passages the rule gets right, 'keeps' of its right ones"
     );
     println!("{:<70}{:>6}{:>7}{:>7}", "rule", "bal", "fixes", "keeps");
     for &(bal, a, b, form) in rules.iter().take(6) {
@@ -201,7 +203,7 @@ fn print_rules(passages: &[Passage], scopes: &[Scope]) {
     }
 }
 
-/// Prints, for each corpus, the balanced accuracy of the top reading and of the two features
+/// Prints, for each corpus, the balanced accuracy of the reading ranked first at the end and of the two features
 /// of each scope that best separate the kinds over all corpora,
 /// and the share of tonicizations that apply chords other than dominants to the new key.
 fn print_check_corpora(passages: &[Passage]) {
@@ -212,7 +214,9 @@ fn print_check_corpora(passages: &[Passage]) {
         ranked.into_iter().take(2)
     };
     let shown: Vec<&Check> = best(Scope::Passage).chain(best(Scope::Heard)).collect();
-    println!("\nbalanced accuracy by corpus: the top reading's, then features; 'ton beyond V' is the % of");
+    println!(
+        "\nbalanced accuracy by corpus: the first-ranked reading's, then features; 'ton beyond V' is the % of"
+    );
     println!("tonicizations that apply chords other than dominants to the new key (an annotation habit)");
     for (i, check) in shown.iter().enumerate() {
         println!("  f{}: {}", i + 1, check.name);

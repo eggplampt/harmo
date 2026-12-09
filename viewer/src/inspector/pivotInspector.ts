@@ -45,7 +45,7 @@ function findingsOf(context: InspectorContext, change: KeyChange): HTMLElement[]
 }
 
 /**
- * Builds the note on a span of the final reading that a key change touches:
+ * Builds the note on a span of the reading ranked first at the end that a key change touches:
  * the span is the pivot chord, or the new key begins with it.
  * The way into or out of a tonicization is not a key change, so it has no note.
  */

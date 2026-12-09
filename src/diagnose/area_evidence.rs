@@ -1,5 +1,5 @@
 //! Probe for round 23: what in the music separates the main analyst's short modulations
-//! from their tonicizations, and whether the top reading modulates in each.
+//! from their tonicizations, and whether the reading ranked first at the end modulates in each.
 //! Not part of the benchmark.
 
 use super::area_features::{Features, features};
@@ -14,7 +14,7 @@ use rayon::prelude::*;
 use serde::Serialize;
 
 /// A passage where the main analyst departs to another key, with its features
-/// and whether the top reading and the second analyst take the new key as the local key.
+/// and whether the reading ranked first at the end and the second analyst take the new key as the local key.
 #[derive(Clone, Debug, Serialize)]
 pub struct Passage {
     pub piece: String,
@@ -27,7 +27,7 @@ pub struct Passage {
     pub to: String,
     /// Where the analyst's local key goes after the passage, known only once it is over.
     pub leaving: Leaving,
-    /// Share of the passage's frames on which the top reading's local key is the new key.
+    /// Share of the passage's frames on which the first-ranked reading's local key is the new key.
     pub engine_share: f64,
     pub peer_share: Option<f64>,
     /// Whether the analyst labels a chord in the passage as applied to the new key on a degree other than V or VII.
@@ -41,7 +41,7 @@ impl Passage {
         (self.end - self.start) as u64
     }
 
-    /// About how many of the passage's frames the top reading gets wrong against the analyst's kind:
+    /// About how many of the passage's frames the reading ranked first at the end gets wrong against the analyst's kind:
     /// those without the new key in a modulation, with it in a tonicization.
     pub fn lost_frames(&self) -> f64 {
         let wrong =
@@ -49,12 +49,12 @@ impl Passage {
         wrong * self.frames() as f64
     }
 
-    /// Whether the top reading takes the new key as the local key over most of the passage.
+    /// Whether the reading ranked first at the end takes the new key as the local key over most of the passage.
     pub fn engine_modulates(&self) -> bool {
         self.engine_share >= 0.5
     }
 
-    /// Whether the top reading agrees with the main analyst on modulating or not.
+    /// Whether the reading ranked first at the end agrees with the main analyst on modulating or not.
     pub fn engine_is_right(&self) -> bool {
         self.engine_modulates() == (self.kind == PassageKind::Modulation)
     }

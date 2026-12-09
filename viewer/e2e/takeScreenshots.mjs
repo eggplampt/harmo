@@ -30,7 +30,7 @@ async function playheadAt(page, time) {
   await page.waitForTimeout(1300);
 }
 
-/** A time after the end of any piece, which puts the playhead at the end, where the lanes show the final reading. */
+/** A time after the end of any piece, which puts the playhead at the end, where the lanes show the reading ranked first at the end. */
 const PAST_THE_END = 1e9;
 
 const SHOTS = [
