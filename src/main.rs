@@ -121,6 +121,7 @@ fn bench(args: &Args) -> Result<(), String> {
     let previous = report::load(&previous_path).ok();
     let headline = Headline::new(&results, previous.as_ref(), headline_sets(&args.values("set"), &sets));
     print_headline(&headline);
+    harmo::bench::expert_context::print_tallies();
     if config.measure_cadences {
         print_cadences(&results, previous.as_ref());
     }
@@ -208,6 +209,9 @@ fn catalog_with_oracle(args: &Args) -> Vec<harmo::engine::rule::Rule> {
     let mut catalog = default_rules();
     if let Some(mode) = args.value("oracle") {
         catalog.extend_from_slice(harmo::bench::oracle::rules_for(mode));
+    }
+    if let Some(uses) = args.value("expert-context") {
+        catalog.extend(harmo::bench::expert_context::rules_for(uses));
     }
     catalog
 }

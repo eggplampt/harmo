@@ -1,0 +1,220 @@
+//! An upper-bound probe, not a rule of the analysis: it gives the conditional forms of three rules
+//! what the main expert's analysis says of the music heard before each slice, in place of the
+//! listener's own memory, to measure the most each form could gain if the memory were as good as the
+//! expert's reading. It reads the ground truth, so it is only switched on by `bench --expert-context`
+//! and is never part of the rule catalog.
+//!
+//! The three forms, from the listener-memory design's examples:
+//! - `probe.expert_phrase_tonic`: a tonic at the start of a phrase that follows a cadence on it
+//!   is not charged for its notes outside the chord as `chord.ornamental_dissonance` charges them.
+//! - `probe.expert_pace`: a chord change is judged by `chord.strong_beat` against the metric level at
+//!   which the chords have been changing, not against the downbeat alone.
+//! - `probe.expert_explained`: notes heard earlier as chromatic members of a chord in a key do not count
+//!   against that key in `key.context_profile`.
+//!
+//! Each probe scores the difference between the conditional form and the rule it modifies,
+//! so that with the probe at the modified rule's weight, the two together score as the conditional form.
+
+use super::expert_context_facts::{PieceContext, piece_context};
+use super::runner::BenchPiece;
+use crate::engine::chord_hooks::{ChordHook, ChordSliceContext, ChordTransitionContext};
+use crate::engine::key_contexts::KeySliceContext;
+use crate::engine::key_hooks::KeyHook;
+use crate::engine::rule::{Hook, Param, Rule, Topic};
+use crate::memory::pitch::PitchMemory;
+use crate::rules::chord_fit::assess_dissonance;
+use crate::rules::key_context::assess_context_fit;
+use crate::score::slicing::Slice;
+use std::cell::RefCell;
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+pub const RULES: &[Rule] = &[
+    Rule {
+        id: "probe.expert_phrase_tonic",
+        location: concat!(file!(), ":", line!()),
+        topic: Topic::Key,
+        summary: "Probe only: takes back chord.ornamental_dissonance's charge for a tonic at the start of a \
+                  phrase that follows the expert's cadence on that tonic.",
+        citations: &[],
+        principles: &[],
+        default_weight: 2.625,
+        params: &[],
+        hooks: &[Hook::Key(KeyHook::Slice(phrase_tonic))],
+    },
+    Rule {
+        id: "probe.expert_pace",
+        location: concat!(file!(), ":", line!()),
+        topic: Topic::Chord,
+        summary: "Probe only: rescores chord.strong_beat against the metric level at which the expert's \
+                  chords have changed so far.",
+        citations: &[],
+        principles: &[],
+        default_weight: 0.5,
+        params: &[PACE_SHIFT, PACE_FLOOR],
+        hooks: &[Hook::Chord(ChordHook::Transition(pace))],
+    },
+    Rule {
+        id: "probe.expert_explained",
+        location: concat!(file!(), ":", line!()),
+        topic: Topic::Key,
+        summary: "Probe only: rescores key.context_profile without the notes that the expert heard earlier \
+                  as chromatic members of a chord in the reading's key.",
+        citations: &[],
+        principles: &[],
+        default_weight: 0.5,
+        params: &[EXPLAINED_SHARE],
+        hooks: &[Hook::Key(KeyHook::Slice(explained))],
+    },
+];
+
+/// How far the reference level moves from the downbeat toward the pace's level: 1 moves it all the way.
+const PACE_SHIFT: Param =
+    Param { index: 0, name: "shift", default: 1.0, unit: "ratio", provenance: "probe setting" };
+
+/// The weakest metric level the pace may set as the reference.
+const PACE_FLOOR: Param =
+    Param { index: 1, name: "floor", default: 0.0, unit: "metric level", provenance: "probe setting" };
+
+/// The share of an explained note's weight taken out of the pitch memory for the key it was explained in.
+const EXPLAINED_SHARE: Param =
+    Param { index: 0, name: "share", default: 1.0, unit: "ratio", provenance: "probe setting" };
+
+/// Which uses are on, as a comma-separated list of `phrase_tonic`, `pace` and `explained`.
+pub static USES: OnceLock<String> = OnceLock::new();
+
+/// Sets the uses that are on and returns their probe rules.
+pub fn rules_for(uses: &str) -> Vec<Rule> {
+    let _ = USES.set(uses.to_string());
+    let is_on = |rule: &&Rule| uses.split(',').any(|u| rule.id == format!("probe.expert_{u}"));
+    RULES.iter().filter(is_on).copied().collect()
+}
+
+thread_local! {
+    /// The address of the slices of the piece being analyzed on this thread, and its context.
+    static CONTEXT: RefCell<(usize, PieceContext)> = RefCell::new((0, PieceContext::default()));
+}
+
+/// Prepares the probe for a piece about to be analyzed on this thread, if it is on.
+pub fn install(piece: &BenchPiece) {
+    if USES.get().is_none() {
+        return;
+    }
+    let context = piece_context(piece);
+    let quarters = |at: &dyn Fn(usize) -> bool| -> u64 {
+        let duration: f64 =
+            (0..piece.slices.len()).filter(|&i| at(i)).map(|i| piece.slices[i].duration).sum();
+        (duration * 1000.0) as u64
+    };
+    let label = |i: usize| super::expert_context_facts::label_at(piece, piece.slices[i].start);
+    let is_tonic_there = |i: usize| {
+        context.phrase_tonic[i].is_some_and(|key| {
+            label(i).is_some_and(|l| l.key == key && l.tonicized.is_none() && l.root == key.tonic)
+        })
+    };
+    let has_explained =
+        |i: usize| label(i).is_some_and(|l| context.explained[i].iter().any(|(k, _)| *k == l.key));
+    let total = quarters(&|_| true);
+    for (probe, at) in [(0, quarters(&is_tonic_there)), (2, quarters(&has_explained))] {
+        MUSIC[probe][0].fetch_add(at, Ordering::Relaxed);
+        MUSIC[probe][1].fetch_add(total, Ordering::Relaxed);
+    }
+    CONTEXT.with(|c| *c.borrow_mut() = (piece.slices.as_ptr() as usize, context));
+}
+
+/// Calls `read` with the context and the index of `slice` in the piece installed on this thread.
+fn with_context<T>(slice: &Slice, read: impl FnOnce(&PieceContext, usize) -> T) -> Option<T> {
+    CONTEXT.with(|c| {
+        let (base, context) = &*c.borrow();
+        let index = (slice as *const Slice as usize).checked_sub(*base)? / size_of::<Slice>();
+        (index < context.len()).then(|| read(context, index))
+    })
+}
+
+/// Counts, for each probe, the scorings at the places it targets, those it changed, and the total change.
+pub static TALLIES: [[AtomicU64; 3]; 3] = [const { [const { AtomicU64::new(0) }; 3] }; 3];
+
+/// For each probe, the quarter notes where the expert's own label is in the place the probe targets,
+/// and the quarter notes of all the pieces, in thousandths.
+static MUSIC: [[AtomicU64; 2]; 3] = [const { [const { AtomicU64::new(0) }; 2] }; 3];
+
+fn tally(probe: usize, change: f32) {
+    let tallies = &TALLIES[probe];
+    tallies[0].fetch_add(1, Ordering::Relaxed);
+    if change.abs() > 1e-6 {
+        tallies[1].fetch_add(1, Ordering::Relaxed);
+        tallies[2].fetch_add((change.abs() * 1000.0) as u64, Ordering::Relaxed);
+    }
+}
+
+/// Prints the tallies: how many scorings each probe met at its places and how much it changed them.
+pub fn print_tallies() {
+    let names = ["phrase_tonic", "pace", "explained"];
+    for (name, music) in names.iter().zip(&MUSIC) {
+        let [at, total] = music.each_ref().map(|t| t.load(Ordering::Relaxed));
+        if at > 0 {
+            println!(
+                "expert context {name}: the expert's label is at its places in {:.2}% of the music",
+                100.0 * at as f64 / total as f64
+            );
+        }
+    }
+    for (name, tallies) in names.iter().zip(&TALLIES) {
+        let [targeted, changed, total] = tallies.each_ref().map(|t| t.load(Ordering::Relaxed));
+        if targeted == 0 {
+            continue;
+        }
+        let mean = total as f64 / 1000.0 / changed.max(1) as f64;
+        println!(
+            "expert context {name}: {targeted} scorings at its places, {changed} changed ({:.1}%), mean change {mean:.3} (unweighted)",
+            100.0 * changed as f64 / targeted as f64
+        );
+    }
+}
+
+fn phrase_tonic(context: &KeySliceContext, _: &[f64]) -> f32 {
+    let Some(Some(key)) = with_context(context.slice, |c, i| c.phrase_tonic[i]) else { return 0.0 };
+    let (chord, function) = (context.reading.chord, context.reading.function);
+    if function.key != key || function.tonicized.is_some() || chord.root != key.tonic {
+        return 0.0;
+    }
+    let params = crate::rules::chord_fit::RULES[1].default_params();
+    let chord_context = ChordSliceContext::at(context.slices, context.index, chord, context.is_opening);
+    let refund = -assess_dissonance(&chord_context, &params, &mut crate::engine::finding::Silent);
+    tally(0, refund);
+    refund
+}
+
+fn pace(context: &ChordTransitionContext, params: &[f64]) -> f32 {
+    if context.previous.is_none() {
+        return 0.0;
+    }
+    let Some(Some(pace_level)) = with_context(context.slice, |c, i| c.pace_level[i]) else { return 0.0 };
+    let shift = PACE_SHIFT.read(params) as f32;
+    let pace_level = pace_level.max(PACE_FLOOR.read(params) as u8).min(4);
+    let reference = 4.0 - shift * (4.0 - f32::from(pace_level));
+    let level = f32::from(context.slice.metric_level);
+    let change = ((level - reference).min(0.0) - (level - 4.0)) / 4.0;
+    tally(1, change);
+    change
+}
+
+fn explained(context: &KeySliceContext, params: &[f64]) -> f32 {
+    let key = context.reading.function.key;
+    let weights = with_context(context.slice, |c, i| {
+        c.explained[i].iter().find(|(k, _)| *k == key).map(|(_, weights)| *weights)
+    });
+    let Some(Some(explained)) = weights else { return 0.0 };
+    let share = EXPLAINED_SHARE.read(params) as f32;
+    let mut pitch: PitchMemory = *context.pitch;
+    for (weight, taken) in pitch.weights.iter_mut().zip(explained) {
+        *weight = (*weight - share * taken).max(0.0);
+    }
+    let fit_params = crate::rules::key_context::RULES[0].default_params();
+    let silent = &mut crate::engine::finding::Silent;
+    let without = KeySliceContext { pitch: &pitch, ..*context };
+    let change =
+        assess_context_fit(&without, &fit_params, silent) - assess_context_fit(context, &fit_params, silent);
+    tally(2, change);
+    change
+}
