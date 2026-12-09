@@ -42,7 +42,8 @@ pub struct PieceTotals {
     pub frames: usize,
     /// The compared path's score as the search ranked it, to check the rescoring against.
     pub ranked_score: f32,
-    #[serde(rename = "final")]
+    /// The path ranked first at the end, or with `--cost` the best path once reading as the expert costs that much.
+    #[serde(rename = "ranked_first")]
     pub top: PathTotals,
     pub expert: PathTotals,
 }

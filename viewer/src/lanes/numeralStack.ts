@@ -13,7 +13,7 @@ import { withOpenNote } from "../wording/openNote";
 import { isSameReading, readingBeside, readingInKey } from "../wording/readingWords";
 import type { LaneBox } from "./lane";
 
-/** The gap up to which a reading counts as level with the best one. */
+/** The gap up to which a reading counts as level with the one ranked first. */
 const LEVEL_GAP = 0.1;
 
 /** The reading at the top of a stack, with what selecting it shows. */
@@ -42,7 +42,7 @@ export interface IndexedOffer {
   index: number;
 }
 
-/** Returns the readings offered at a place that differ from a given one, best first. */
+/** Returns the readings offered at a place that differ from a given one, in the order of their scores. */
 export function offersBeside(offered: Offered, top: Reading): IndexedOffer[] {
   return offered.joint
     .map((offer, index) => ({ offer, index }))

@@ -23,7 +23,7 @@ const lanes = laneContentsAt(
 const times = (kind: Parameters<typeof landmarksOf>[1]) =>
   landmarksOf(lanes, kind).map((landmark) => landmark.time);
 
-test("every chord of the final reading is a landmark where it begins", () => {
+test("every chord of the reading ranked first at the end is a landmark where it begins", () => {
   expect(times("chord")).toEqual([0, 2, 4, 6, 8]);
 });
 

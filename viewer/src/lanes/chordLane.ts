@@ -7,7 +7,7 @@ import { type Lane, type LaneBox, rowsOfStacks } from "./lane";
 
 const LANE = { id: "chords", name: "Chords", note: "whatever the key" } as const;
 
-/** The Roman-numeral boxes of one stack that name the same chord, the best first. */
+/** The Roman-numeral boxes of one stack that name the same chord, in the order of their scores. */
 interface ChordGroup {
   symbol: string;
   boxes: LaneBox[];
@@ -15,7 +15,7 @@ interface ChordGroup {
 
 /**
  * Builds the lane of chords from the stacks of Roman-numeral readings: each chord as a chord symbol,
- * whatever key it is read in. Readings that name the same chord become one box, at the place of the best of them,
+ * whatever key it is read in. Readings that name the same chord become one box, at the place of the highest-ranked of them,
  * so a span whose readings differ only in key shows one chord, and a span open between chords shows them in one block.
  */
 export function chordLane(numeralStacks: LaneBox[][]): Lane {

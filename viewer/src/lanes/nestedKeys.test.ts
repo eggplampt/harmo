@@ -88,7 +88,7 @@ test("a reading without tonicizations keeps its key changes and their pivot chor
   expect(rowsAt(documentWith([], []))[3]).toHaveLength(2);
 });
 
-test("selecting a tonicization selects it by its index in the final reading", () => {
+test("selecting a tonicization selects it by its index in the reading ranked first at the end", () => {
   expect(rowsAt(nested)[1]![0]!.selection).toEqual({ kind: "tonicization", tonicization: 0 });
 });
 

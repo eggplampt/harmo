@@ -11,7 +11,7 @@ const names = (moment: number) =>
 const plain = (segments: { start: number; end: number; reading: unknown }[]) =>
   segments.map(({ start, end, reading }) => ({ start, end, reading }));
 
-test("the reading held after the last slice is the final reading", () => {
+test("the reading held after the last slice is the reading ranked first at the end", () => {
   expect(plain(listening.held.at(-1)!)).toEqual(plain(chorale001.segments));
 });
 
@@ -42,11 +42,11 @@ test("a cadence is held from the slice that confirms it", () => {
   expect(held).toEqual([[19], [19, 37]]);
 });
 
-test("a held cadence of the final reading is found among its cadences", () => {
+test("a held cadence of the reading ranked first at the end is found among its cadences", () => {
   expect(finalCadenceOf(chorale001, chorale001.cadences.held![1]!)?.index).toBe(1);
 });
 
-test("a cadence of the final reading is first held after the slice that confirms it", () => {
+test("a cadence of the reading ranked first at the end is first held after the slice that confirms it", () => {
   expect(firstHeldAfter(chorale001, chorale001.cadences.top[1]!)).toBe(50);
 });
 

@@ -2,9 +2,10 @@
 
 usage: uv run tools/chord_survey/bass.py WORK_DIR
 
-"Under the label" is the stretch that the expert's label and harmo's span share. For each class
-it prints the frames that are not written differently and those it credits, and the most frequent
-pairs of labels (the expert's, then harmo's). A bass written as a grace note is found in the score
+"Under the label" is the stretch that the expert's label and the span ranked first share. For each class
+it prints the frames with no acceptable reading and those with one (the reading ranked first is acceptable,
+or an acceptable reading is offered; see `survey.py`), and the most frequent pairs of labels
+(the expert's, then the one ranked first). A bass written as a grace note is found in the score
 file: harmo does not read grace notes.
 """
 
@@ -66,7 +67,7 @@ def bass_class(piece, graces, label, segment):
         span_lowest = piece.notes.lowest(segment["start"], segment["end"])
         elsewhere = span_lowest % 12 == engine and span_lowest < lowest
         tail = (
-            "a lower chord tone sounds elsewhere in harmo's span"
+            "a lower chord tone sounds elsewhere in the span ranked first"
             if elsewhere
             else "harmo names a higher note"
         )
@@ -74,10 +75,10 @@ def bass_class(piece, graces, label, segment):
     if lowest % 12 != engine:
         return "the lowest note under the label is neither bass"
     if expert not in piece.notes.classes(start, end):
-        return "harmo's bass is the lowest note under the label; the expert's does not sound there"
+        return "the bass ranked first is the lowest note under the label; the expert's does not sound there"
     first = first_lowest(piece, start, end) % 12 == expert
     tail = "is the lowest note struck first" if first else "sounds above it"
-    return f"harmo's bass is the lowest note under the label; the expert's {tail}"
+    return f"the bass ranked first is the lowest note under the label; the expert's {tail}"
 
 
 def main():
@@ -87,19 +88,21 @@ def main():
     for piece in survey.pieces(sys.argv[1]):
         total += piece.frames()
         graces = grace_notes(piece.score)
-        for _time, label, segment, how, credited in piece.chord_errors():
+        for _time, label, segment, how, acceptable in piece.chord_errors():
             name = how == "inversion" and bass_class(piece, graces, label, segment)
             if not name:
                 continue
-            counts[credited][name] += 1
-            if not credited:
+            counts[acceptable][name] += 1
+            if not acceptable:
                 figures = (label["reading"]["figure"], segment["reading"]["figure"])
                 pairs[name][" > ".join(figure.split("/")[0] for figure in figures)] += 1
-    print("frames not credited | credited by an equivalence, as shares of the labelled frames")
+    print(
+        "frames with no acceptable reading | with one ranked first or offered, as shares of the labelled frames"
+    )
     for name, frames in counts[False].most_common():
-        credited = counts[True][name]
+        acceptable = counts[True][name]
         print(
-            f"{frames:7d} {100 * frames / total:5.2f}% | {credited:7d} {100 * credited / total:5.2f}%  {name}"
+            f"{frames:7d} {100 * frames / total:5.2f}% | {acceptable:7d} {100 * acceptable / total:5.2f}%  {name}"
         )
         print("        " + ", ".join(f"{pair} {count}" for pair, count in pairs[name].most_common(6)))
 

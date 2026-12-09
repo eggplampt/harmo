@@ -10,11 +10,13 @@ import os
 import pathlib
 import re
 import subprocess
+import tempfile
 
 HARMO = os.environ.get("HARMO", "target/release/harmo")
 DATA = pathlib.Path(os.environ.get("HARMO_DATA", "data"))
 ROW = re.compile(r"^m(\S+)\s+([\d.]+)\s+(.*)$")
-LABELS = re.compile(r"^(≠ )?\s*(\S+): (\S+) \[(.+?)\]\s+(\S+): (\S+) \[(.+?)\]\s*$")
+# The two labels of a row, before the `|` after which `inspect` gives the readings offered.
+LABELS = re.compile(r"^(≠ )?\s*(\S+): (\S+) \[(.+?)\]\s+(\S+): (\S+) \[(.+?)\]\s*(?:\|.*)?$")
 
 
 def manifest():
@@ -39,11 +41,12 @@ def inspect_text(work, pid, analyst="main"):
 
 
 def rows(work, pid, analyst="main"):
-    """Returns the rows of `harmo inspect`: where each begins, with the expert's and the engine's label.
+    """Returns the rows of `harmo inspect`: where each begins, with the expert's label and the label ranked first.
 
     A row is a dict with `measure`, `time` (quarter notes), `differs`, `length` (to the next row;
-    the last row counts as one quarter note), and `expert` and `engine`, each a dict with `key`,
-    `figure` and `chord`. Both are None where either side has no label, which `inspect` does not compare.
+    the last row counts as one quarter note), and `expert` and `engine` (the label ranked first),
+    each a dict with `key`, `figure` and `chord`.
+    Both are None where either side has no label, which `inspect` does not compare.
     """
     found = []
     for line in inspect_text(work, pid, analyst).splitlines():
@@ -67,7 +70,7 @@ def labels_of(rest):
 
 
 def labelled_rows(work, pid, analyst="main"):
-    """Returns the rows where both the expert and the engine have a label."""
+    """Returns the rows where both the expert and the reading ranked first have a label."""
     return [row for row in rows(work, pid, analyst) if row["expert"]]
 
 
@@ -79,14 +82,51 @@ def analysis(pid, pieces):
     )
 
 
+def differences(work, pid, pieces, analyst="main"):
+    """Returns the differences that `harmo view --expert` marks under an analyst's labels, running it once.
+
+    Each is a dict with `start` and `end` (quarter notes), `verdict`, `reason` and `acceptable_offered`,
+    as docs/commands.md describes the page's expert document.
+    """
+    cached = pathlib.Path(work) / "expert" / f"{pid}.json"
+    if not cached.exists():
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory() as folder:
+            page = pathlib.Path(folder) / "page.html"
+            command = [HARMO, "view", str(DATA / pieces[pid]["score"]), "--expert", "--data", str(DATA)]
+            command += ["--out", str(page)]
+            subprocess.run(command, check=True, capture_output=True)
+            document = re.search(r'id="harmo-expert"[^>]*>(.*?)</script>', page.read_text(), re.DOTALL)
+            cached.write_text(document.group(1))
+    analysts = json.loads(cached.read_text())["analysts"]
+    return next(found["differences"] for found in analysts if found["name"] == analyst)
+
+
+def difference_at(found, time):
+    """Returns the difference that covers a time, or None."""
+    return next((difference for difference in found if difference["start"] <= time < difference["end"]), None)
+
+
+def segments(work, pid, pieces):
+    """Returns the spans of `harmo analyze --json` for a piece, with their offered readings, running it once."""
+    cached = pathlib.Path(work) / "analyze" / f"{pid}.json"
+    if not cached.exists():
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps(analysis(pid, pieces)["segments"]))
+    return json.loads(cached.read_text())
+
+
+def span_at(spans, time):
+    """Returns the span that covers a time, or None."""
+    return next((span for span in reversed(spans) if span["start"] <= time < span["end"]), None)
+
+
 def label(reading):
     """Writes a reading as `inspect` does, such as `C: V7`."""
     return f"{reading['key']}: {reading['figure']}" if reading else None
 
 
-def reading_at(segments, time):
-    """Returns the reading of the segment that covers a time, or None."""
-    for segment in reversed(segments):
-        if segment["start"] <= time < segment["end"]:
-            return segment["reading"]
-    return None
+def reading_at(spans, time):
+    """Returns the reading of the span that covers a time, or None."""
+    span = span_at(spans, time)
+    return span and span["reading"]

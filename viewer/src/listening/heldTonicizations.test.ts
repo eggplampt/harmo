@@ -19,11 +19,11 @@ test("a document that lists no tonicizations has none held", () => {
   expect(tonicizationsHeldAt(analysis([]), 0)).toEqual([]);
 });
 
-test("a held tonicization is the final reading's when it turns toward the same key from the same place", () => {
+test("a held tonicization is that of the reading ranked first at the end when it turns toward the same key from the same place", () => {
   expect(finalTonicizationOf(document, heldLater)?.index).toBe(0);
 });
 
-test("a held tonicization that the final reading lacks has none there", () => {
+test("a held tonicization that the reading ranked first at the end lacks has none there", () => {
   expect(finalTonicizationOf(document, heldEarly)).toBeUndefined();
 });
 

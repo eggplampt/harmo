@@ -3,9 +3,12 @@ import { withOpenNote, withoutOpenNote } from "./openNote";
 
 test("a hover text that ends a sentence gets the note as a sentence of its own", () => {
   expect(
-    withOpenNote("V in C, m. 4. Revised at m. 6: the final reading here is I in G.", "readings"),
+    withOpenNote(
+      "V in C, m. 4. Revised at m. 6: the reading ranked first at the end here is I in G.",
+      "readings",
+    ),
   ).toBe(
-    "V in C, m. 4. Revised at m. 6: the final reading here is I in G. Open to interpretation: these readings are close.",
+    "V in C, m. 4. Revised at m. 6: the reading ranked first at the end here is I in G. Open to interpretation: these readings are close.",
   );
 });
 

@@ -99,7 +99,9 @@ fn main() {
         Some("probe-ranked-low") => probe_ranked_low(&args),
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
-        Some("inspect") => load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w)),
+        Some("inspect") => {
+            load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w, &eval_config(&args)?))
+        }
         Some("labelfit") => harmo::cli_labelfit::run(&args, &expand_sets(&args.values("set"), &[])),
         Some("rules") => {
             harmo::cli_analyze::print_rules();

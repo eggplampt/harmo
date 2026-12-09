@@ -203,19 +203,19 @@ def gradient_of(records: list[dict], current: dict[str, float], violations_only:
     gradient: dict[str, float] = {}
     used = search_errors = 0
     for record in records:
-        if violations_only and record["final"]["score"] < record["expert"]["score"] - 1e-3:
+        if violations_only and record["ranked_first"]["score"] < record["expert"]["score"] - 1e-3:
             search_errors += 1
             continue
         used += 1
         for rule in current:
-            difference = record["expert"]["rules"].get(rule, 0.0) - record["final"]["rules"].get(rule, 0.0)
+            difference = record["expert"]["rules"].get(rule, 0.0) - record["ranked_first"]["rules"].get(rule, 0.0)
             gradient[rule] = gradient.get(rule, 0.0) + difference
     frames = sum(r["frames"] for r in records)
     summary = {
         "pieces": len(records),
         "used": used,
         "search_errors": search_errors,
-        "right": round(100 * sum(r["final"]["right"] for r in records) / frames, 2),
+        "right": round(100 * sum(r["ranked_first"]["right"] for r in records) / frames, 2),
         "expert_path_right": round(100 * sum(r["expert"]["right"] for r in records) / frames, 2),
     }
     return gradient, summary

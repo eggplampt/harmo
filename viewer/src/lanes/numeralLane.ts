@@ -9,13 +9,13 @@ import { type StackPlace, boxesUnder, topBox } from "./numeralStack";
 
 const LANE = { id: "numerals", name: "Roman numerals", note: "ranked by score" } as const;
 
-/** Builds the lane of Roman numerals from its stacks: the best reading of each in the first row. */
+/** Builds the lane of Roman numerals from its stacks: the reading ranked first of each in the first row. */
 export function numeralLane(stacks: LaneBox[][]): Lane {
   return { ...LANE, rows: rowsOfStacks(stacks) };
 }
 
 /**
- * Returns for each chord one stack of Roman-numeral readings (a key and a Roman numeral), the best first.
+ * Returns for each chord one stack of Roman-numeral readings (a key and a Roman numeral), in the order of their scores.
  * For the reading ranked first at the end the first of each stack is a span of it.
  * For the listener at a moment it is a segment of the reading held then, as long as it is held then,
  * with the readings that had been offered for it by then under it.

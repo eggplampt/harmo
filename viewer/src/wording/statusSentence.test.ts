@@ -58,7 +58,7 @@ test.each(READING_CASES)("the status of a span that is %s is well formed", (name
   expect(sentenceFaults(readingCase(name))).toEqual([]);
 });
 
-test("another reading names the final one", () => {
+test("another reading names the one ranked first at the end", () => {
   expect(otherReadingSentence(segment(0, 1, "I"))).toBe(
     "This is one of the other Roman-numeral readings offered here; the one ranked first once the whole piece is heard is I in G.",
   );

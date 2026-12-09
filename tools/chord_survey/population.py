@@ -3,7 +3,8 @@
 usage: uv run tools/chord_survey/population.py WORK_DIR
 
 For each piece it runs `harmo view --expert` and writes WORK_DIR/pieces/PIECE.json with the
-segments of the reading ranked first at the end, the experts' labels with the differences the page marks, and the notes.
+segments of the reading ranked first at the end, each with the readings offered for it, the experts' labels
+with the differences the page marks, and the notes. The offered readings are kept without their traces.
 """
 
 import json
@@ -23,7 +24,23 @@ def embedded(page, name):
 
 
 def segment_of(span):
-    return {key: span[key] for key in ("start", "end", "measure", "reading")}
+    segment = {key: span[key] for key in ("start", "end", "measure", "reading")}
+    segment["offered"] = offered_of(span["offered"])
+    return segment
+
+
+def offered_of(offered):
+    """Keeps the readings offered for a span, whole and by layer, without their traces."""
+    chord_fields = ("chord", "inversion", "heard_at_beat", "heard_as", "shortfall", "held_by")
+    return {
+        "joint": [
+            {"reading": entry["reading"], "score_gap": entry["score_gap"]} for entry in offered["joint"]
+        ],
+        "keys": [{"key": entry["key"], "shortfall": entry["shortfall"]} for entry in offered["keys"]],
+        "chords": [
+            {field: entry[field] for field in chord_fields if field in entry} for entry in offered["chords"]
+        ],
+    }
 
 
 def write_piece(entry, out):

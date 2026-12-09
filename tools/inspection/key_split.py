@@ -4,8 +4,10 @@ usage: uv run tools/inspection/key_split.py WORK_DIR
 
 It prints three things, each as a share of the labelled music:
 - the kinds of key difference: whether the chord (root, quality and inversion) is the same, and
-  if so whether the keys share a tonic, whether the expert has the engine's key within eight
+  if so whether the keys share a tonic, whether the expert has the key ranked first within eight
   quarter notes, or whether one side writes the chord as an applied chord;
+  each kind is split by whether the expert's key is among the keys offered by layer
+  on the span of `harmo analyze --json` that covers it;
 - how often the key is right in the key areas of the reading ranked first at the end, by their length and by whether
   the reading ranked first at the end labels any chord in them as the tonic;
 - the pieces whose last chord the expert reads as a tonic in a key the reading ranked first at the end does not end in.
@@ -22,7 +24,7 @@ TONIC = re.compile(r"^[Ii](6|7|65|\+)?$")
 
 
 def kind_of_difference(rows, at):
-    """Names how the engine's key differs from the expert's on one row."""
+    """Names how the key ranked first differs from the expert's on one row."""
     expert, engine = rows[at]["expert"], rows[at]["engine"]
     if expert["chord"] != engine["chord"]:
         return "the chord differs too"
@@ -30,14 +32,14 @@ def kind_of_difference(rows, at):
         return "same chord: the same tonic in the other mode"
     near = (row for row in rows if abs(row["time"] - rows[at]["time"]) <= NEAR)
     if any(row["expert"]["key"] == engine["key"] for row in near):
-        return f"same chord: the expert has the engine's key within {NEAR:g} quarter notes"
+        return f"same chord: the expert has the key ranked first within {NEAR:g} quarter notes"
     if "/" in expert["figure"] or "/" in engine["figure"]:
         return "same chord: one side writes it as an applied chord"
     return "same chord: another key, not near"
 
 
 def key_areas(rows):
-    """Returns the stretches the engine reads in one key: (length, length with the key right, tonic sounds)."""
+    """Returns the stretches the reading ranked first has in one key: (length, length with the key right, tonic sounds)."""
     areas = []
     for row in rows:
         if not areas or areas[-1]["key"] != row["engine"]["key"]:
@@ -49,6 +51,12 @@ def key_areas(rows):
     return areas
 
 
+def is_key_offered(spans, row):
+    """Reports whether the expert's key on a row is among the keys offered by layer on the span that covers it."""
+    span = corpus.span_at(spans, row["time"])
+    return bool(span) and row["expert"]["key"] in {key["key"] for key in span["offered"]["keys"]}
+
+
 def length_class(length):
     return "under 4 quarter notes" if length < 4 else "4 to 16" if length < 16 else "16 or more"
 
@@ -57,12 +65,14 @@ def main():
     work = sys.argv[1]
     kinds, areas, endings = collections.Counter(), collections.defaultdict(lambda: [0.0, 0.0, 0]), []
     music = 0.0
-    for pid in corpus.tune_pieces(corpus.manifest()):
+    pieces = corpus.manifest()
+    for pid in corpus.tune_pieces(pieces):
         rows = corpus.labelled_rows(work, pid)
+        spans = corpus.segments(work, pid, pieces) if rows else []
         music += sum(row["length"] for row in rows)
         for at, row in enumerate(rows):
             if row["expert"]["key"] != row["engine"]["key"]:
-                kinds[kind_of_difference(rows, at)] += row["length"]
+                kinds[kind_of_difference(rows, at), is_key_offered(spans, row)] += row["length"]
         for area in key_areas(rows):
             cell = areas[length_class(area["length"]), area["tonic"]]
             cell[0] += area["length"]
@@ -73,8 +83,10 @@ def main():
             endings.append(f"{pid}: {corpus.label(last['expert'])} | {corpus.label(last['engine'])}")
     share = lambda length: f"{100 * length / music:5.2f}%"
     print(f"in another key than the expert: {share(sum(kinds.values()))} of {music:.0f} quarter notes")
-    for kind, length in kinds.most_common():
-        print(f"  {share(length)} {kind}")
+    offered = sum(length for (_, found), length in kinds.items() if found)
+    print(f"  of which the expert's key is offered by layer: {share(offered)}")
+    for (kind, found), length in kinds.most_common():
+        print(f"  {share(length)} {kind}; the expert's key {'offered' if found else 'not offered'}")
     print("key areas of the reading ranked first at the end:")
     for (length, tonic), (total, right, count) in sorted(areas.items()):
         sounds = "its tonic sounds" if tonic else "no tonic chord"

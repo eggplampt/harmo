@@ -65,14 +65,14 @@ test("an open span and the readings that keep it open form one block", () => {
   expect(blocks).toEqual(["first", "middle", "last"]);
 });
 
-test("the question mark sits once on the block, on the final reading", () => {
+test("the question mark sits once on the block, on the reading ranked first at the end", () => {
   const marks = numeralsOf(document, undefined).rows.map(
     (row) => row.find((box) => box.start === 4)?.uncertain,
   );
   expect(marks).toEqual([true, false, false]);
 });
 
-test("a reading level with the best is as strong as it, and one behind it is close", () => {
+test("a reading level with the one ranked first is as strong as it, and one behind it is close", () => {
   const strengths = numeralsOf(document, undefined).rows.map(
     (row) => row.find((box) => box.start === 4)?.strength,
   );

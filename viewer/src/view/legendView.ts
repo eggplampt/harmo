@@ -42,6 +42,6 @@ function expertEntries(): HTMLElement[] {
     entry("rewritten", "≈", "harmo's reading ranked first is the expert's, written differently"),
     entry("defensible", "~", "differs from the expert's in a way the sources leave open"),
     entry("unexplained", "≠", "differs in a way no rule accounts for"),
-    entry("unexplained-offered", "≠", "the same, but an acceptable reading is offered"),
+    entry("unexplained-offered", "≠", "the same, but another reading offered here is acceptable"),
   ];
 }

@@ -6,7 +6,7 @@ import { selectionFor } from "./selectionAcrossViews";
 const listening = listeningOf(chorale001)!;
 const heard = { listening, slice: 50 };
 
-test("a span of the final reading is taken as the chord the listener holds over its start", () => {
+test("a span of the reading ranked first at the end is taken as the chord the listener holds over its start", () => {
   expect(selectionFor(chorale001, heard, { kind: "reading", span: 34, offer: null })).toEqual({
     kind: "held",
     start: 37,
@@ -14,13 +14,13 @@ test("a span of the final reading is taken as the chord the listener holds over 
   });
 });
 
-test("a span of the final reading that the listener has not heard yet has nothing to show", () => {
+test("a span of the reading ranked first at the end that the listener has not heard yet has nothing to show", () => {
   expect(
     selectionFor(chorale001, heard, { kind: "reading", span: 40, offer: null }),
   ).toBeUndefined();
 });
 
-test("a chord the listener holds is taken as the span of the final reading over its start", () => {
+test("a chord the listener holds is taken as the span of the reading ranked first at the end over its start", () => {
   expect(selectionFor(chorale001, undefined, { kind: "held", start: 38, offer: 1 })).toEqual({
     kind: "reading",
     span: 34,

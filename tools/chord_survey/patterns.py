@@ -1,13 +1,15 @@
-"""Sorts the frames of chord error that is not written differently by what sounds under them.
+"""Sorts the frames of chord error with no acceptable reading by what sounds under them.
 
 usage: uv run tools/chord_survey/patterns.py WORK_DIR
 
 It prints three tables, each as frames and as a share of the labelled frames of `tune`:
 - the frames by kind of difference and by collection;
 - the frames by how the notes under the expert's label fit the two chords. "Under the label" is
-  the stretch that the expert's label and harmo's span share;
-- the frames where no tone that separates harmo's chord from the expert's sounds under the label,
-  by where in harmo's span such a tone does sound.
+  the stretch that the expert's label and the span ranked first share;
+- the frames where no tone that separates the chord ranked first from the expert's sounds under the label,
+  by where in the span ranked first such a tone does sound.
+A frame has no acceptable reading when the reading ranked first is unexplained and no acceptable reading
+is offered there (see `survey.py`).
 """
 
 import collections
@@ -21,7 +23,7 @@ def inversion_class(piece, label, segment, shared):
     if lowest == survey.bass_of(label["reading"]):
         return "inversion: the lowest note under the label is the expert's bass"
     if lowest == survey.bass_of(segment["reading"]):
-        return "inversion: the lowest note under the label is harmo's bass"
+        return "inversion: the lowest note under the label is the bass ranked first"
     return "inversion: the lowest note under the label is neither bass"
 
 
@@ -48,11 +50,11 @@ def root_class(label, segment, expert, engine, sounding):
     if not outside_expert and not outside_engine:
         return "root: every note fits both chords"
     if not outside_expert:
-        return "root: every note fits the expert's chord and not harmo's"
+        return "root: every note fits the expert's chord and not the one ranked first"
     if not outside_engine:
-        return "root: every note fits harmo's chord and not the expert's"
+        return "root: every note fits the chord ranked first and not the expert's"
     longer = segment["end"] - segment["start"] > label["end"] - label["start"] + 1e-6
-    return f"root: neither chord holds every note; harmo's span is {'longer' if longer else 'as short or shorter'}"
+    return f"root: neither chord holds every note; the span ranked first is {'longer' if longer else 'as short or shorter'}"
 
 
 def note_class(piece, label, segment, how):
@@ -72,7 +74,7 @@ def note_class(piece, label, segment, how):
 
 
 def pooled_class(piece, label, segment, how):
-    """Names where the tones that only harmo's chord has sound, when none sounds under the label."""
+    """Names where the tones that only the chord ranked first has sound, when none sounds under the label."""
     expert, engine = survey.members(label["reading"]), survey.members(segment["reading"])
     if how == "inversion" or not expert or not engine:
         return None
@@ -85,11 +87,11 @@ def pooled_class(piece, label, segment, how):
     later = piece.notes.classes(end, segment["end"]) if segment["end"] > end else set()
     before, after = any(tone in earlier for tone in own), any(tone in later for tone in own)
     where = (
-        "earlier in harmo's span"
+        "earlier in the span ranked first"
         if before
-        else "only later in harmo's span"
+        else "only later in the span ranked first"
         if after
-        else "nowhere in harmo's span"
+        else "nowhere in the span ranked first"
     )
     what = "seventh" if how.startswith("seventh") else "root or quality"
     fits = "holds every note" if not sounding - set(expert) else "has other notes"
@@ -103,8 +105,8 @@ def main():
     for piece in survey.pieces(sys.argv[1]):
         total += piece.frames()
         music[survey.collection(piece.score)] += piece.frames()
-        for _time, label, segment, how, credited in piece.chord_errors():
-            if credited:
+        for _time, label, segment, how, acceptable in piece.chord_errors():
+            if acceptable:
                 continue
             kinds[how] += 1
             groups[survey.collection(piece.score)] += 1
@@ -114,7 +116,7 @@ def main():
                 pooled[where] += 1
     errors = sum(kinds.values())
     print(
-        f"labelled frames {total:.0f}; frames of chord error not credited {errors} ({100 * errors / total:.2f}%)"
+        f"labelled frames {total:.0f}; frames of chord error with no acceptable reading {errors} ({100 * errors / total:.2f}%)"
     )
     print("\nby kind")
     survey.report(kinds, total)
@@ -125,7 +127,9 @@ def main():
         )
     print("\nby how the notes under the expert's label fit the two chords")
     survey.report(classes, total)
-    print(f"\nno tone that only harmo's chord has sounds under the label: {sum(pooled.values())} frames")
+    print(
+        f"\nno tone that only the chord ranked first has sounds under the label: {sum(pooled.values())} frames"
+    )
     survey.report(pooled, total)
 
 

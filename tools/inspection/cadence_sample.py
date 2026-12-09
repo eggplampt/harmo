@@ -103,7 +103,7 @@ def labeled_endings(entry):
 
 
 def ending_sites(lone):
-    """Yields the first-ranked reading's unmatched phrase endings, and DCML's phrase endings that none matches."""
+    """Yields the unmatched phrase endings of the reading ranked first at the end, and DCML's phrase endings that none matches."""
     placed = {}
     for row in lone:
         if row["what"] == "phrase" and row["reading"] == "top":

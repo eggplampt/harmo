@@ -3,8 +3,10 @@
 usage: uv run tools/inspection/pages.py WORK_DIR PAGES_DIR
 
 PAGES_DIR gets PIECE.html, written by `harmo view`, and PIECE.expert.json, which holds for each
-analyst the start (in quarter notes), key and figure of every label, and whether the reading ranked first at the end
-differs there. The pages load Verovio from PAGES_DIR/verovio-toolkit-wasm.js, so put a copy of
+analyst the start (in quarter notes), key and figure of every label; whether the reading ranked first at the end
+differs there (`differs`, which the screenshots mark); and, from the differences of `harmo view --expert`,
+the verdict that reading gets there (`verdict`) and whether an acceptable reading is offered there
+(`acceptable_offered`), both None where that reading is the expert's label. The pages load Verovio from PAGES_DIR/verovio-toolkit-wasm.js, so put a copy of
 that file there (see "view" in docs/commands.md). `viewer/e2e/expertShots.mjs` takes the
 screenshots from these files.
 """
@@ -17,10 +19,20 @@ import sys
 import corpus
 
 
-def expert_labels(work, pid, analyst):
-    """Returns an analyst's labels as the screenshot script draws them."""
-    rows = corpus.labelled_rows(work, pid, analyst)
-    return [dict(time=row["time"], differs=row["differs"], **row["expert"]) for row in rows]
+def expert_labels(work, pid, pieces, analyst):
+    """Returns an analyst's labels as the screenshot script draws them, each with its verdict."""
+    found = corpus.differences(work, pid, pieces, analyst)
+    return [
+        dict(time=row["time"], differs=row["differs"], **row["expert"], **verdict_at(found, row["time"]))
+        for row in corpus.labelled_rows(work, pid, analyst)
+    ]
+
+
+def verdict_at(found, time):
+    difference = corpus.difference_at(found, time)
+    if not difference:
+        return {"verdict": None, "acceptable_offered": None}
+    return {key: difference[key] for key in ("verdict", "acceptable_offered")}
 
 
 def write_piece(work, pages, pieces, pid):
@@ -37,7 +49,7 @@ def write_piece(work, pages, pieces, pid):
             "verovio-toolkit-wasm.js",
         ]
         subprocess.run(command, check=True, capture_output=True)
-    experts = {analyst: expert_labels(work, pid, analyst) for analyst in pieces[pid]["analyses"]}
+    experts = {analyst: expert_labels(work, pid, pieces, analyst) for analyst in pieces[pid]["analyses"]}
     (pages / f"{pid}.expert.json").write_text(json.dumps(experts))
 
 

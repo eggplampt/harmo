@@ -9,8 +9,8 @@ changed. Each such label is scored by the surface split's fit (src/bench/surface
 every note; with the pedal's notes in the bass register removed for every chord ("removed"); and with
 them removed only for chords that leave the pedal out ("neutral"), so that it still counts for the
 chords it belongs to. For the frames of chord error over these labels, it counts those where the
-expert's chord fits better than the engine's; for the frames the engine reads right, those where the
-expert's chord fits better than every chord on another root.
+expert's chord fits better than the one ranked first;
+for the frames the reading ranked first has right, those where the expert's chord fits better than every chord on another root.
 """
 
 import collections
@@ -91,8 +91,8 @@ def main():
     counts = collections.Counter()
     for piece in survey.pieces(sys.argv[1]):
         errors, kinds = {}, {}
-        for time, label, segment, how, credited in piece.chord_errors():
-            if not credited:
+        for time, label, segment, how, acceptable in piece.chord_errors():
+            if not acceptable:
                 errors[round(time / survey.STEP)] = segment["reading"]
                 kinds[round(time / survey.STEP)] = how
         for label, pedal in pedal_labels(piece):
@@ -128,7 +128,7 @@ def count_label(piece, label, pedal, errors, counts):
 
 
 def is_right(piece, label, frame):
-    """Reports whether the engine's first-ranked reading names the expert's chord, any inversion, at a frame."""
+    """Reports whether the reading ranked first at the end names the expert's chord, any inversion, at a frame."""
     segment = piece.segments.at(frame * survey.STEP)
     same = ("root", "quality")
     return bool(segment) and all(segment["reading"][k] == label["reading"][k] for k in same)
@@ -140,7 +140,7 @@ def report(counts):
         if key[0] == "kind":
             print(f"  {frames:6d}  {key[1]}")
     print("frames over a known pedal; expert's chord contains the pedal (inside) or not (outside)")
-    for kind, what in (("error", "beats the engine's chord"), ("right", "beats every other root")):
+    for kind, what in (("error", "beats the chord ranked first"), ("right", "beats every other root")):
         for where in ("inside", "outside"):
             frames = counts[(kind, where, "frames")]
             shares = "  ".join(

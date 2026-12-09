@@ -35,7 +35,7 @@ pub fn print_practical_intervals(sets: &[SetRecord], results: &[PieceResult], pr
     let old: HashMap<&str, &PracticalCounts> =
         previous.pieces.iter().filter_map(|p| Some((p.id.as_str(), p.practical.as_ref()?))).collect();
     if old.is_empty() {
-        println!("practical verdict, 95% vs previous: the previous run lacks the verdicts");
+        println!("verdict ranked first at the end, 95% vs previous: the previous run lacks the verdicts");
         return;
     }
     for set in sets {
@@ -50,7 +50,7 @@ pub fn print_practical_intervals(sets: &[SetRecord], results: &[PieceResult], pr
             .zip(bootstrap(&pieces, RESAMPLES, SEED))
             .map(|(category, interval)| format!("{} {}", category.name(), format_interval(&interval)))
             .collect();
-        println!("practical verdict, 95% vs previous: {:<22} {}", set.name, cells.join("   "));
+        println!("verdict ranked first at the end, 95% vs previous: {:<22} {}", set.name, cells.join("   "));
     }
 }
 

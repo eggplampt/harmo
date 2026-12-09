@@ -3,13 +3,14 @@
 usage: uv run tools/chord_survey/context.py WORK_DIR
 
 It prints, over `tune`:
-- the frames of uncredited chord error with another root where one reading is an applied chord
+- the frames of chord error with no acceptable reading (see `survey.py`) and another root,
+  where one reading is an applied chord
   and the other a diatonic one, by whether a tone of the applied chord outside the key's scale
-  sounds, with the most frequent pairs of labels (the expert's, then harmo's);
+  sounds, with the most frequent pairs of labels (the expert's, then the one ranked first);
 - the frames over a pedal, and the share of them with a chord error. A label is over a pedal when
   its lowest note is also the lowest note of a neighbouring label with another root, the two
   last two quarter notes or more together, and the note is outside one of the two chords;
-- how long the experts and harmo read each chord quality and each Roman numeral.
+- how long the experts and the reading ranked first read each chord quality and each Roman numeral.
 """
 
 import collections
@@ -71,8 +72,8 @@ def main():
     for piece in survey.pieces(sys.argv[1]):
         total += piece.frames()
         errors = set()
-        for time, label, segment, how, credited in piece.chord_errors():
-            if credited:
+        for time, label, segment, how, acceptable in piece.chord_errors():
+            if acceptable:
                 continue
             errors.add(round(time / survey.STEP))
             both = survey.members(label["reading"]) and survey.members(segment["reading"])

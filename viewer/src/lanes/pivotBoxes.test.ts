@@ -44,7 +44,7 @@ function pivotsAt(document: AnalysisDocument, slice?: number): LaneBox[] {
   return keyLane(document, heard).rows[3]!;
 }
 
-test("the final reading marks the pivot chord under its music with a double label", () => {
+test("the reading ranked first at the end marks the pivot chord under its music with a double label", () => {
   expect(pivotsAt(documentWith([heardLater]))).toMatchObject([
     { start: 2, end: 4, label: "IV = I", longLabel: "pivot C: IV = G: I", look: "pivot" },
   ]);
