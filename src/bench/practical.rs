@@ -68,6 +68,10 @@ pub enum Kind {
     ChordDominant,
     /// Another chord that fits the notes sounding at least as well as the expert's.
     ChordFit,
+    /// An alternative offered after the first reading that names the expert's chord in the expert's key
+    /// with another numeral, such as V/iv against I. A different numeral names a different function,
+    /// and judges called most such alternatives defensible or wrong rather than written differently.
+    AlternativeNumeral,
     /// The key and the chord both differ, each in one of the defensible ways above.
     /// The refinement in use counts such a label as unexplained, so no frame has this kind.
     KeyAndChord,
@@ -81,7 +85,7 @@ pub enum Kind {
     Unread,
 }
 
-pub const KINDS: [Kind; 18] = [
+pub const KINDS: [Kind; 19] = [
     Kind::Exact,
     Kind::SecondExpert,
     Kind::Equivalent,
@@ -95,6 +99,7 @@ pub const KINDS: [Kind; 18] = [
     Kind::ChordSeventh,
     Kind::ChordDominant,
     Kind::ChordFit,
+    Kind::AlternativeNumeral,
     Kind::KeyAndChord,
     Kind::UnexplainedKey,
     Kind::UnexplainedChord,
@@ -129,6 +134,7 @@ impl Kind {
             Kind::ChordSeventh => "chord: with or without the seventh",
             Kind::ChordDominant => "chord: V against vii",
             Kind::ChordFit => "chord: another chord that fits the notes as well",
+            Kind::AlternativeNumeral => "alternative: same key and chord, another numeral",
             Kind::KeyAndChord => "key and chord, each defensible",
             Kind::UnexplainedKey => "key",
             Kind::UnexplainedChord => "chord",
@@ -197,6 +203,8 @@ impl Refinements {
 
 /// Returns how the reading's label at the frame stands against the expert's,
 /// or `None` where the expert gives no label.
+/// Where the expert's view judges alternatives, the expert's chord in the expert's key under another numeral
+/// is defensible rather than written differently.
 pub fn kind_against(
     expert: &ExpertRuns,
     judged: &ReadingRuns,
@@ -214,9 +222,17 @@ pub fn kind_against(
         None => {
             let key = key_verdict(expert.view, judged.reading, frame, refinements.related_keys);
             let spans = [judged.runs.span_at(frame), expert.runs.span_at(frame)];
-            combine(key, chord_verdict(&truth, &label, place, spans), refinements.joint_unexplained)
+            let kind =
+                combine(key, chord_verdict(&truth, &label, place, spans), refinements.joint_unexplained);
+            as_alternative(kind, expert.view.judging.alternative)
         }
     })
+}
+
+/// Returns the kind of a verdict on an alternative where `alternative` holds, and the kind unchanged otherwise:
+/// the expert's chord in the expert's key under another numeral is then defensible.
+pub fn as_alternative(kind: Kind, alternative: bool) -> Kind {
+    if alternative && kind == Kind::SameChord { Kind::AlternativeNumeral } else { kind }
 }
 
 /// Joins the verdicts on the key and on the chord of a label that full eq does not credit.
@@ -288,6 +304,18 @@ mod tests {
     #[test]
     fn the_same_key_and_chord_under_another_numeral_is_written_differently() {
         assert_eq!(combine(KeyVerdict::Same, ChordVerdict::Same, false).category(), Category::Rewritten);
+    }
+
+    #[test]
+    fn an_alternative_in_the_same_key_and_chord_under_another_numeral_is_defensible() {
+        let kind = combine(KeyVerdict::Same, ChordVerdict::Same, true);
+        assert_eq!(as_alternative(kind, true).category(), Category::Defensible);
+    }
+
+    #[test]
+    fn the_first_reading_in_the_same_key_and_chord_under_another_numeral_stays_written_differently() {
+        let kind = combine(KeyVerdict::Same, ChordVerdict::Same, true);
+        assert_eq!(as_alternative(kind, false).category(), Category::Rewritten);
     }
 
     #[test]

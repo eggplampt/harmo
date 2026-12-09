@@ -1,7 +1,8 @@
 //! Counts of frames by practical verdict, for the final reading and for the reading at several delays.
 
 use super::practical::{CATEGORIES, Category, KINDS, Kind};
-use serde::{Deserialize, Serialize};
+use serde::de::Error;
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// The delays, in quarter notes, at which the reading at the time is judged.
 /// The third is the standard delay of the other figures at the time.
@@ -25,22 +26,29 @@ pub struct PracticalCounts {
     /// Frames that the main expert labels.
     pub frames: u64,
     /// The final reading against the main expert alone.
+    #[serde(deserialize_with = "kind_counts")]
     pub main: KindCounts,
     /// The final reading against every expert of the piece, each frame taking its best verdict.
+    #[serde(deserialize_with = "kind_counts")]
     pub any: KindCounts,
     /// Of `any`, the frames where an expert's reading or an equivalent of it is among those offered.
+    #[serde(deserialize_with = "kind_counts")]
     pub offered: KindCounts,
     /// The reading at the time against every expert, at each of `DELAYS`.
+    #[serde(deserialize_with = "kind_counts_by_delay")]
     pub at_time: [KindCounts; DELAYS.len()],
     /// The readings offered at each frame, the frame taking the best verdict among them.
+    #[serde(deserialize_with = "kind_counts")]
     pub offered_best: KindCounts,
     /// The readings offered, summed over the frames.
     pub offered_readings: u64,
     /// The readings offered after the first, each counted at each frame by its own verdict.
+    #[serde(deserialize_with = "kind_counts")]
     pub alternatives: KindCounts,
     /// Frames that the main expert and a second expert both label.
     pub peer_frames: u64,
     /// The second expert's labels on those frames, judged against the main expert's as a reading is.
+    #[serde(deserialize_with = "kind_counts")]
     pub peer: KindCounts,
     /// The key alone of the final reading, by category, against every expert, each frame taking its best.
     #[serde(default)]
@@ -109,6 +117,30 @@ pub fn by_category(kinds: &KindCounts) -> CategoryCounts {
         categories[kind.category() as usize] += frames;
     }
     categories
+}
+
+/// Reads the frames of each kind as saved by this version, or by one from before `Kind::AlternativeNumeral`.
+fn kind_counts<'de, D: Deserializer<'de>>(deserializer: D) -> Result<KindCounts, D::Error> {
+    upgraded(Vec::deserialize(deserializer)?).map_err(D::Error::custom)
+}
+
+/// Reads the frames of each kind at each delay, as `kind_counts` reads them.
+fn kind_counts_by_delay<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<[KindCounts; DELAYS.len()], D::Error> {
+    let stored: Vec<Vec<u64>> = Vec::deserialize(deserializer)?;
+    let counts: Vec<KindCounts> =
+        stored.into_iter().map(upgraded).collect::<Result<_, _>>().map_err(D::Error::custom)?;
+    counts.try_into().map_err(|_| D::Error::custom("expected the frames of each delay"))
+}
+
+/// Gives counts saved before `Kind::AlternativeNumeral` existed a zero count of it.
+fn upgraded(mut stored: Vec<u64>) -> Result<KindCounts, String> {
+    if stored.len() == KINDS.len() - 1 {
+        stored.insert(Kind::AlternativeNumeral.index(), 0);
+    }
+    let found = stored.len();
+    stored.try_into().map_err(|_| format!("expected {} kinds of verdict, found {found}", KINDS.len()))
 }
 
 fn add(counts: &mut KindCounts, other: &KindCounts) {
@@ -180,6 +212,21 @@ mod tests {
         let mut counts = PracticalCounts::default();
         counts.add_peer(kinds(Kind::KeyPlacement, Kind::SecondExpert));
         assert_eq!(by_category(&counts.peer), [0, 0, 1, 0]);
+    }
+
+    #[test]
+    fn counts_saved_before_the_alternative_numeral_kind_still_load() {
+        let mut counts = counts();
+        counts.alternatives[Kind::UnexplainedKey.index()] = 3;
+        let mut json = serde_json::to_value(&counts).unwrap();
+        let drop_new_kind = |value: &mut serde_json::Value| {
+            value.as_array_mut().unwrap().remove(Kind::AlternativeNumeral.index());
+        };
+        for field in ["main", "any", "offered", "offered_best", "alternatives", "peer"] {
+            drop_new_kind(&mut json[field]);
+        }
+        json["at_time"].as_array_mut().unwrap().iter_mut().for_each(drop_new_kind);
+        assert_eq!(serde_json::from_value::<PracticalCounts>(json).unwrap(), counts);
     }
 
     #[test]

@@ -24,21 +24,23 @@ impl PieceExperts<'_> {
     /// As in `offered_kinds`, the readings of one rank are judged together as a reading of the piece,
     /// and a label also counts as right or written differently wherever it is credited on its own.
     /// The key and the chord of a label that is right or written differently count as written differently at least.
+    /// The readings after the first are judged as alternatives.
     pub fn offered_verdicts(&self, offered: &[Vec<Label>]) -> Vec<Vec<OfferedVerdict>> {
         let ranks = offered.iter().map(Vec::len).max().unwrap_or(0);
         let mut verdicts: Vec<Vec<OfferedVerdict>> = vec![Vec::new(); offered.len()];
         for rank in 0..ranks {
             let labels: Vec<Option<Label>> = offered.iter().map(|at| at.get(rank).copied()).collect();
-            let kinds = self.kinds_of(&labels);
-            let keys = self.key_categories_of(&labels);
-            let chords = self.chord_categories_of(&labels);
+            let alternative = rank > 0;
+            let kinds = self.kinds_as(&labels, alternative);
+            let keys = self.key_categories_as(&labels, alternative);
+            let chords = self.chord_categories_as(&labels, alternative);
             for (frame, label) in labels.iter().enumerate() {
                 let (Some(label), Some(kinds), Some(key), Some(chord)) =
                     (label, kinds[frame], keys[frame], chords[frame])
                 else {
                     continue;
                 };
-                let kind = self.better(kinds.any, label, frame);
+                let kind = self.better(kinds.any, label, (frame, alternative));
                 let floor = credited_floor(kind);
                 verdicts[frame].push(OfferedVerdict { kind, key: key.min(floor), chord: chord.min(floor) });
             }
@@ -49,17 +51,22 @@ impl PieceExperts<'_> {
     /// Returns the category of the chord alone of the reading at each frame, the best against any expert,
     /// or `None` where the main expert gives no label.
     pub fn chord_categories_of(&self, labels: &[Option<Label>]) -> Vec<Option<Category>> {
+        self.chord_categories_as(labels, false)
+    }
+
+    fn chord_categories_as(&self, labels: &[Option<Label>], alternative: bool) -> Vec<Option<Category>> {
+        let views = self.views(alternative);
         let (reading, runs) = (JudgedReading::new(labels), LabelRuns::new(labels));
         let judged = ReadingRuns { reading: &reading, runs: &runs };
         let fit_at_frame = self.refinements.fit_at_frame;
         let at = |frame: usize| {
             let place = ChordPlace { sounds: &self.piece.sounds, frame, fit_at_frame };
             let against = |index: usize| {
-                let expert = ExpertRuns { view: &self.views[index], runs: &self.runs[index] };
+                let expert = ExpertRuns { view: &views[index], runs: &self.runs[index] };
                 chord_category(&expert, &judged, &place)
             };
             let main = against(0)?;
-            (1..self.views.len()).filter_map(against).chain([main]).min()
+            (1..views.len()).filter_map(against).chain([main]).min()
         };
         (0..labels.len()).map(at).collect()
     }

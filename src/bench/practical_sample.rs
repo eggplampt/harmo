@@ -58,9 +58,11 @@ impl Stratum {
             Kind::KeyPlacement | Kind::KeyTonicization | Kind::KeyParallel | Kind::KeyRelated => {
                 Stratum::DefensibleKey
             }
-            Kind::ChordBass | Kind::ChordSeventh | Kind::ChordDominant | Kind::ChordFit => {
-                Stratum::DefensibleChord
-            }
+            Kind::ChordBass
+            | Kind::ChordSeventh
+            | Kind::ChordDominant
+            | Kind::ChordFit
+            | Kind::AlternativeNumeral => Stratum::DefensibleChord,
             Kind::KeyAndChord => Stratum::DefensibleKeyAndChord,
             Kind::UnexplainedKey | Kind::UnexplainedKeyAndChord => Stratum::UnexplainedKey,
             Kind::UnexplainedChord | Kind::Unread => Stratum::UnexplainedChord,

@@ -1,6 +1,6 @@
 //! Judges the readings of a piece frame by frame and counts their practical verdicts.
 
-use super::equivalence::{Credit, ExpertView};
+use super::equivalence::{Credit, ExpertView, Judging};
 use super::equivalence_detail::JudgedReading;
 use super::frames::LabelRuns;
 use super::practical::{Category, ExpertRuns, Kind, ReadingRuns, Refinements, kind_against};
@@ -15,16 +15,21 @@ use crate::theory::label::Label;
 pub struct PieceExperts<'a> {
     piece: &'a BenchPiece,
     views: Vec<ExpertView<'a>>,
+    /// The same experts, judging alternatives: the readings offered after the first.
+    alternative_views: Vec<ExpertView<'a>>,
     runs: Vec<LabelRuns>,
     refinements: Refinements,
 }
 
 impl<'a> PieceExperts<'a> {
     pub fn new(piece: &'a BenchPiece, config: &EvalConfig) -> PieceExperts<'a> {
-        let indices = 0..piece.analyses.len();
+        let views_judging = |judging: Judging| -> Vec<ExpertView<'a>> {
+            (0..piece.analyses.len()).map(|index| piece.expert_view(index, judging)).collect()
+        };
         PieceExperts {
             piece,
-            views: indices.map(|index| piece.expert_view(index, config.judging())).collect(),
+            views: views_judging(config.judging()),
+            alternative_views: views_judging(Judging { alternative: true, ..config.judging() }),
             runs: piece.analyses.iter().map(|(_, labels)| LabelRuns::new(labels)).collect(),
             refinements: Refinements::ADOPTED,
         }
@@ -37,20 +42,31 @@ impl<'a> PieceExperts<'a> {
 
     /// Returns the verdicts on the reading at each frame, or `None` where the main expert gives no label.
     pub fn kinds_of(&self, labels: &[Option<Label>]) -> Vec<Option<FrameKinds>> {
-        let (reading, runs) = (JudgedReading::new(labels), LabelRuns::new(labels));
-        let judged = ReadingRuns { reading: &reading, runs: &runs };
-        (0..labels.len()).map(|frame| self.kinds_at(&judged, frame)).collect()
+        self.kinds_as(labels, false)
     }
 
-    fn kinds_at(&self, judged: &ReadingRuns, frame: usize) -> Option<FrameKinds> {
+    /// Returns the verdicts on the labels at each frame, judged as alternatives where `alternative` holds.
+    fn kinds_as(&self, labels: &[Option<Label>], alternative: bool) -> Vec<Option<FrameKinds>> {
+        let (reading, runs) = (JudgedReading::new(labels), LabelRuns::new(labels));
+        let judged = ReadingRuns { reading: &reading, runs: &runs };
+        (0..labels.len()).map(|frame| self.kinds_at(&judged, frame, alternative)).collect()
+    }
+
+    /// Returns the experts' views that judge a reading, or an alternative where `alternative` holds.
+    fn views(&self, alternative: bool) -> &[ExpertView<'a>] {
+        if alternative { &self.alternative_views } else { &self.views }
+    }
+
+    fn kinds_at(&self, judged: &ReadingRuns, frame: usize, alternative: bool) -> Option<FrameKinds> {
         let fit_at_frame = self.refinements.fit_at_frame;
         let place = ChordPlace { sounds: &self.piece.sounds, frame, fit_at_frame };
+        let views = self.views(alternative);
         let against = |index: usize| {
-            let expert = ExpertRuns { view: &self.views[index], runs: &self.runs[index] };
+            let expert = ExpertRuns { view: &views[index], runs: &self.runs[index] };
             kind_against(&expert, judged, &place, self.refinements)
         };
         let main = against(0)?;
-        let others = (1..self.views.len()).filter_map(against).map(Kind::from_another_expert);
+        let others = (1..views.len()).filter_map(against).map(Kind::from_another_expert);
         let any = others.fold(main, |best, kind| if kind.category() < best.category() { kind } else { best });
         Some(FrameKinds { main, any })
     }
@@ -61,15 +77,16 @@ impl<'a> PieceExperts<'a> {
     /// The readings of one rank are judged together as a reading of the piece, so that the rules
     /// that look at a label's neighbours see the labels offered beside it at the same rank.
     /// A label also counts as right or written differently wherever it is credited on its own.
+    /// The readings after the first are judged as alternatives.
     pub fn offered_kinds(&self, offered: &[Vec<Label>]) -> Vec<Vec<Kind>> {
         let ranks = offered.iter().map(Vec::len).max().unwrap_or(0);
         let mut kinds: Vec<Vec<Kind>> = vec![Vec::new(); offered.len()];
         for rank in 0..ranks {
             let labels: Vec<Option<Label>> = offered.iter().map(|at| at.get(rank).copied()).collect();
-            let judged = self.kinds_of(&labels);
+            let judged = self.kinds_as(&labels, rank > 0);
             for (frame, label) in labels.iter().enumerate() {
                 if let (Some(label), Some(in_reading)) = (label, judged[frame]) {
-                    kinds[frame].push(self.better(in_reading.any, label, frame));
+                    kinds[frame].push(self.better(in_reading.any, label, (frame, rank > 0)));
                 }
             }
         }
@@ -79,11 +96,16 @@ impl<'a> PieceExperts<'a> {
     /// Returns the equivalence that credits the reading at each frame, against any expert,
     /// or `None` where no equivalence credits it. A label credited on its own counts, as in `offered_kinds`.
     pub fn credits_of(&self, labels: &[Option<Label>]) -> Vec<Option<Credit>> {
+        self.credits_as(labels, false)
+    }
+
+    fn credits_as(&self, labels: &[Option<Label>], alternative: bool) -> Vec<Option<Credit>> {
         let reading = JudgedReading::new(labels);
+        let views = self.views(alternative);
         let credit = |(frame, label): (usize, &Option<Label>)| {
             let label = label.as_ref()?;
-            let in_reading = self.views.iter().filter_map(|view| view.credit_in(&reading, frame));
-            let alone = self.views.iter().filter_map(|view| view.credit(label, frame));
+            let in_reading = views.iter().filter_map(|view| view.credit_in(&reading, frame));
+            let alone = views.iter().filter_map(|view| view.credit(label, frame));
             in_reading.chain(alone).find(|credit| *credit != Credit::Exact)
         };
         labels.iter().enumerate().map(credit).collect()
@@ -96,7 +118,7 @@ impl<'a> PieceExperts<'a> {
         let mut credits: Vec<Vec<Option<Credit>>> = vec![Vec::new(); offered.len()];
         for rank in 0..ranks {
             let labels: Vec<Option<Label>> = offered.iter().map(|at| at.get(rank).copied()).collect();
-            for (frame, credit) in self.credits_of(&labels).into_iter().enumerate() {
+            for (frame, credit) in self.credits_as(&labels, rank > 0).into_iter().enumerate() {
                 if labels[frame].is_some() {
                     credits[frame].push(credit);
                 }
@@ -105,9 +127,10 @@ impl<'a> PieceExperts<'a> {
         credits
     }
 
-    /// Returns the verdict of a label that is credited on its own at the frame, where that is better.
-    fn better(&self, kind: Kind, label: &Label, frame: usize) -> Kind {
-        let credits = self.views.iter().filter_map(|view| view.credit(label, frame));
+    /// Returns the verdict of a label that is credited on its own at the frame, where that is better,
+    /// judging it as an alternative where that holds.
+    fn better(&self, kind: Kind, label: &Label, (frame, alternative): (usize, bool)) -> Kind {
+        let credits = self.views(alternative).iter().filter_map(|view| view.credit(label, frame));
         let alone =
             credits.map(|credit| if credit == Credit::Exact { Kind::Exact } else { Kind::Equivalent });
         alone.chain([kind]).min_by_key(|kind| kind.category()).unwrap_or(kind)
@@ -116,11 +139,16 @@ impl<'a> PieceExperts<'a> {
     /// Returns the category of the key alone of the reading at each frame, the best against any expert,
     /// or `None` where the main expert gives no label.
     pub fn key_categories_of(&self, labels: &[Option<Label>]) -> Vec<Option<Category>> {
+        self.key_categories_as(labels, false)
+    }
+
+    fn key_categories_as(&self, labels: &[Option<Label>], alternative: bool) -> Vec<Option<Category>> {
         let reading = JudgedReading::new(labels);
         let related = self.refinements.related_keys;
+        let views = self.views(alternative);
         let at = |frame: usize| {
-            key_category(&self.views[0], &reading, frame, related)?;
-            self.views.iter().filter_map(|view| key_category(view, &reading, frame, related)).min()
+            key_category(&views[0], &reading, frame, related)?;
+            views.iter().filter_map(|view| key_category(view, &reading, frame, related)).min()
         };
         (0..labels.len()).map(at).collect()
     }
