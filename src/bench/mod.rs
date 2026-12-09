@@ -30,6 +30,7 @@ pub mod expert_context;
 mod expert_context_facts;
 pub mod figure_offers;
 pub mod fit_totals;
+pub mod frame_table;
 pub mod frames;
 pub mod groundtruth;
 mod groundtruth_fragments;

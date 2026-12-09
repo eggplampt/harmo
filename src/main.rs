@@ -32,7 +32,7 @@ const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
   harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT] [--expert] [--bars N]
   harmo explain <score.mxl|musicxml> MEASURE.BEAT [--reading TEXT] [--sources] [--code] [--path]
-  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail]
+  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail] [--frames FILE.tsv]
   harmo compare-runs BEFORE.json [AFTER.json] [--piece TEXT] [--effect NAME] [--limit N] [--json]
     (AFTER is runs/latest.json by default)
   harmo differences [--set NAME]... [--ranked-first] [--compare FILE] [--json] [--limit N]
@@ -155,6 +155,11 @@ fn bench(args: &Args) -> Result<(), String> {
     report::save(&record, &path)?;
     report::save(&record, Path::new("runs/latest.json"))?;
     println!("saved {}", path.display());
+    if let Some(frames) = args.value("frames") {
+        let table = harmo::bench::frame_table::table(&pieces, &record)?;
+        std::fs::write(frames, table).map_err(|e| format!("cannot write {frames}: {e}"))?;
+        println!("wrote the labels and readings offered at each labelled frame to {frames}");
+    }
     Ok(())
 }
 
