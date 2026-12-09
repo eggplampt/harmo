@@ -213,16 +213,20 @@ export function reasonClause(
   const reason = (clause: string, about: string) => [{ clause, rule, about, source }];
   if (rule.startsWith("key.") && winner.key === loser.key) return [];
   if (rule === "function.diatonic_preference") {
-    const borrowed = lost.filter((f) => !has(f, "diatonic"));
-    if (borrowed.length === 0) return [];
-    const where = measuresOf(input, borrowed);
-    const roots = [...new Set(borrowed.map((f) => f.values?.chord as string | undefined))];
+    const altered = lost.filter((f) => !has(f, "diatonic"));
+    if (altered.length === 0) return [];
+    const borrowed = altered.filter((f) => !has(f, "notes_in_key"));
+    const named = borrowed.length > 0 ? borrowed : altered;
+    const heard =
+      borrowed.length > 0 ? "be borrowed" : "be heard as pointing toward another degree";
+    const where = measuresOf(input, named);
+    const roots = [...new Set(named.map((f) => f.values?.chord as string | undefined))];
     const chord = roots.length === 1 && roots[0] ? `${noteWords(roots[0])} chord` : "chord";
     return reason(
-      borrowed.length > 1
-        ? `in ${keyWords(loser.key)} the ${chord}s of ${where} would each be borrowed`
-        : `in ${keyWords(loser.key)} the ${chord} in ${where} would be borrowed`,
-      "category.altered",
+      named.length > 1
+        ? `in ${keyWords(loser.key)} the ${chord}s of ${where} would each ${heard}`
+        : `in ${keyWords(loser.key)} the ${chord} in ${where} would ${heard}`,
+      borrowed.length > 0 ? "category.altered" : "category.applied",
     );
   }
   if (rule === "key.segment_profile") {

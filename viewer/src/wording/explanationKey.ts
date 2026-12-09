@@ -14,6 +14,7 @@ import {
   type Sentence,
   because,
   findingsOf,
+  has,
   sentence,
 } from "./explanationTypes";
 
@@ -131,6 +132,13 @@ function functionSentences(input: ExplanationInput, offers: [number, number]): S
       )
         ? `, continuing a turn toward ${tonicized} already under way`
         : "";
+      if (has(category.finding, "notes_in_key"))
+        return [
+          sentence(
+            `In ${noteWords(reading.key)}, its notes all lie in the key, but it is heard as pointing toward ${noteWords(tonicized)}: ${what}${continues}.`,
+            [category],
+          ),
+        ];
       return [
         sentence(
           `In ${noteWords(reading.key)}${lacking} it is borrowed from ${noteWords(tonicized)} to point toward it: ${what}${continues}.`,

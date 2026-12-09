@@ -7,6 +7,7 @@ use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::{Category, KeySegment, Reading};
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::Tpc;
+use crate::theory::diatonic::is_diatonic;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "function.diatonic_preference",
@@ -75,8 +76,9 @@ fn diatonic_preference(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     assess_diatonic(context, params, &mut Silent)
 }
 
-/// Scores a transition as `diatonic_preference` does, and records the new reading's category
-/// and whether it continues a tonicization or borrows only the lowered sixth degree.
+/// Scores a transition as `diatonic_preference` does, and records the new reading's category,
+/// whether it continues a tonicization or borrows only the lowered sixth degree,
+/// and whether an applied chord's notes all lie in the key.
 pub fn assess_diatonic<R: Recorder>(context: &KeyTransitionContext, params: &[f64], recorder: &mut R) -> f32 {
     let next = context.next;
     let (condition, score) = match next.function.category {
@@ -94,13 +96,19 @@ pub fn assess_diatonic<R: Recorder>(context: &KeyTransitionContext, params: &[f6
         let mut finding = Finding::new("category", score)
             .value("category", category)
             .value("chord", crate::pitch::tpc_name(next.chord.root))
-            .condition(condition.0, condition.1);
+            .condition(condition.0, condition.1)
+            .condition_if(is_applied_within_key(next), "notes_in_key", Bears::Neither);
         if let Some(target) = next.function.tonicized {
             finding = finding.value("tonicized", target.name());
         }
         recorder.record(finding);
     }
     score
+}
+
+/// Reports whether an applied chord has all its notes in the key, as V7/III does in minor.
+fn is_applied_within_key(reading: &Reading) -> bool {
+    reading.function.category == Category::Applied && is_diatonic(reading.chord, reading.function.key)
 }
 
 /// Reports whether an applied chord continues a tonicization already under way:
@@ -195,6 +203,23 @@ mod tests {
     fn an_applied_chord_after_its_target_alone_costs_in_full() {
         let chords = [("C", Quality::Major, None), ("G", Quality::Major, None)];
         assert_eq!(secondary_dominant_after(&chords), -1.0);
+    }
+
+    /// A dominant seventh read in a minor key as applied to the given target.
+    fn applied_in_minor(key: &str, root: &str, target: (&str, &str)) -> Reading {
+        let chord = Chord::new(tpc_from_name(root).unwrap(), Quality::DominantSeventh);
+        let (key, tonicized) = (Key::parse(key, "minor").unwrap(), Key::parse(target.0, target.1));
+        Reading { chord, function: Function { key, tonicized, category: Category::Applied } }
+    }
+
+    #[test]
+    fn the_dominant_of_the_mediant_in_minor_has_its_notes_in_the_key() {
+        assert!(is_applied_within_key(&applied_in_minor("C", "Bb", ("Eb", "major"))));
+    }
+
+    #[test]
+    fn the_dominant_of_the_dominant_in_minor_has_a_note_outside_the_key() {
+        assert!(!is_applied_within_key(&applied_in_minor("C", "D", ("G", "major"))));
     }
 
     #[test]
