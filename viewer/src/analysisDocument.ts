@@ -73,7 +73,19 @@ export interface OfferSettings {
 
 export interface Source {
   id: string;
+  /** The authors as a short reference in running text names them, such as "Kostka, Payne and Almén". */
+  short?: string;
   reference: string;
+}
+
+/** A rule's reasoning in a teacher's words, for one kind of finding, with the page of one of its citations. */
+export interface Principle {
+  /** A finding's kind, or a kind and one of its conditions, as "seventh.short". */
+  about: string;
+  text: string;
+  /** The index of the citation, among the rule's, that states it. */
+  citation: number;
+  pages: string;
 }
 
 export interface Citation {
@@ -86,6 +98,9 @@ export interface Rule {
   topic: string;
   summary: string;
   citations: Citation[];
+  principles?: Principle[];
+  /** Where a search rule is registered in the source, as "file:line". */
+  location?: string;
   weight?: number;
 }
 
@@ -126,10 +141,83 @@ export interface Detail {
   role: string;
 }
 
+/** A note that a rule's finding names, with what the rule judged it to be. */
+export interface FoundNote {
+  slice: number;
+  /** The note's name with its octave, such as "C4" or "F#5". */
+  name: string;
+  midi: number;
+  /** Where the note begins, in quarter notes, which may be before the slice. */
+  onset: number;
+  part: number;
+  melody: boolean;
+  /** Such as "root", "third", "nonchord", or "step_to" for the note a nonchord tone moves to. */
+  role: string;
+}
+
+/** A condition of a rule that applied, and whether the rule lets it count for the reading, against it, or neither. */
+export interface Condition {
+  name: string;
+  bears: "for" | "against" | "neither";
+}
+
+/** What a rule found in a segment as it scored it, with its share of the rule's contribution. */
+export interface RuleFinding {
+  rule: string;
+  kind: string;
+  slice?: number;
+  found_notes?: FoundNote[];
+  values?: Record<string, unknown>;
+  conditions?: Condition[];
+  raw: number;
+  weighted: number;
+}
+
+/** A segment that follows an offered reading's segment in the same hypothesis, as heard by then. */
+export interface FollowingSegment {
+  reading: Reading;
+  span: [number, number];
+  findings: RuleFinding[];
+}
+
+/** One rule's share of the gap between a new hearing and the old one since they parted, with what it found in each. */
+export interface RevisionRule {
+  rule: string;
+  amount: number;
+  to: RuleFinding[];
+  from: RuleFinding[];
+}
+
+/** How the listener came round to hearing a span's chord or key as it is heard at the end. */
+export interface Revision {
+  /** What changed: "chord", "key" or both. */
+  about: string[];
+  slice: number;
+  time: number;
+  measure: string;
+  from: Reading;
+  to: Reading;
+  /** How the new hearing reads the music where the change is heard. */
+  heard_there: Reading;
+  parted?: number;
+  parted_measure?: string;
+  rules: RevisionRule[];
+  /** Where the hearing comes round to the reading for the last time, when it turns away and back. */
+  kept_from?: { slice: number; time: number; measure: string };
+  /** The earlier measure that the measure of the change repeats note for note. */
+  repeats?: string;
+}
+
 export interface JointOffer {
   reading: Reading;
   score_gap: number;
   trace: TraceEntry[];
+  /** Where the segment of the offering hypothesis begins and ends as heard by then. */
+  span?: [number, number];
+  /** What the rules that report findings found in that segment. */
+  findings?: RuleFinding[];
+  /** The segments of that hypothesis heard by then after that segment. */
+  following?: FollowingSegment[];
   rank_history: RankStep[];
   detail?: Detail | null;
 }
@@ -195,6 +283,7 @@ export interface Segment {
   trace: TraceEntry[];
   rank_history: RankStep[];
   pruned_alternatives: PrunedAlternative[];
+  revisions?: Revision[];
 }
 
 export interface Place {

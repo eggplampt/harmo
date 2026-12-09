@@ -15,12 +15,14 @@ pub(super) const CADENTIAL_SIX_FOUR: Citation = Citation {
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.propose_cadential_dominant",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Where a slice sounds only a six-four (the bass with a perfect fourth above it, and \
                   perhaps a sixth), also propose the major triad and the dominant seventh chord on the \
                   bass. A cadential six-four delays the dominant on its bass, and it can be labeled as \
                   that dominant, with its sixth and fourth resolving to the fifth and third.",
     citations: &[CADENTIAL_SIX_FOUR],
+    principles: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Chord(ChordHook::Propose(propose_cadential_dominant))],

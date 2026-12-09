@@ -115,6 +115,7 @@ fn main() {
     let result = match args.command() {
         Some("analyze") => harmo::cli_analyze::run(&args),
         Some("view") => harmo::cli_view::run(&args),
+        Some("explain") => harmo::cli_explain::run(&args),
         Some("bench") => bench(&args),
         Some("diagnose") => diagnose(&args),
         Some("probe-bass") => probe_bass(&args),

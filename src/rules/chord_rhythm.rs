@@ -10,16 +10,19 @@ use crate::theory::chord::{Chord, Quality};
 pub const RULES: &[Rule] = &[
     Rule {
         id: "chord.strong_beat",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "Prefer chord changes on strong beats. Every change costs something; a change on a \
                   downbeat costs nothing and one on the weakest positions costs the most.",
         citations: &[Citation { source: TEMPERLEY_2001, locator: "pp. 151, 157 (HPR 2, Strong Beat Rule)" }],
+        principles: &[],
         default_weight: 0.5,
         params: &[],
         hooks: &[Hook::Chord(ChordHook::Transition(strong_beat))],
     },
     Rule {
         id: "chord.harmonic_variance",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "Prefer roots close to the previous root on the line of fifths. Optionally (off by \
                   default), a diminished seventh chord is measured from the root of the dominant \
@@ -34,12 +37,14 @@ pub const RULES: &[Rule] = &[
                           and no root, \"a well-established\" interpretation)",
             },
         ],
+        principles: &[],
         default_weight: 0.1875,
         params: &[MAX_DISTANCE, ROOTLESS_DIMINISHED_SEVENTH],
         hooks: &[Hook::Chord(ChordHook::Transition(harmonic_variance))],
     },
     Rule {
         id: "chord.thin_texture_rhythm",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "In a thin texture, where the slice sounds no more than two pitch classes (a single \
                   line, octaves or two voices), avoid chord changes between beats. Each note of a \
@@ -50,6 +55,7 @@ pub const RULES: &[Rule] = &[
             locator: "pp. 158–159 (in an unaccompanied melody the strong beat rule keeps the harmonic \
                       rhythm slow, so that single notes do not become chord spans of their own)",
         }],
+        principles: &[],
         default_weight: 0.5,
         params: &[THIN_PITCH_CLASSES, SUBDIVISION_LEVEL],
         hooks: &[Hook::Chord(ChordHook::Transition(thin_texture_rhythm))],

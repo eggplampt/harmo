@@ -14,6 +14,7 @@ use super::rank_history::{
     HistoryContext, PrunedAlternativeOutput, RankChangeOutput, RankHistoriesByLayerOutput,
     pruned_alternatives, rank_histories_by_layer, rank_history_output,
 };
+use super::revision::{RevisionContext, RevisionOutput, revisions_output};
 use super::slices::{SliceOutput, slices_output};
 use super::tonicizations::{TonicizationsOutput, tonicizations_output};
 use crate::bench::interpretive_spans::is_interpretive;
@@ -22,7 +23,7 @@ use crate::cadence::rules::{CADENCE_RULES, CadenceRule};
 use crate::engine::history::{ReadingHistory, rank_histories};
 use crate::engine::model::{Category, Reading};
 use crate::engine::path::{SegmentReading, settled_segments};
-use crate::engine::rule::{Citation, Rule, Topic};
+use crate::engine::rule::{Citation, Principle, Rule, Topic};
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::{Contribution, trace_segment};
@@ -65,11 +66,17 @@ pub struct AnalysisOutput {
 #[derive(Serialize)]
 pub struct RuleInfo {
     pub id: &'static str,
+    /// Where a search rule is registered in the source, as `file:line`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub location: Option<&'static str>,
     /// Chord, Key or Function for the search's rules; Cadence, Phrase, Modulation or Tonicization for the readers'.
     pub topic: &'static str,
     pub hooks: Vec<&'static str>,
     pub summary: &'static str,
     pub citations: &'static [Citation],
+    /// The rule's reasoning in a teacher's words, for each kind of finding that it explains.
+    #[serde(skip_serializing_if = "<[_]>::is_empty")]
+    pub principles: &'static [Principle],
     /// The rule's weight in the search. The readers' rules score nothing in the search and have none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weight: Option<f32>,
@@ -102,6 +109,10 @@ pub struct SegmentOutput {
     pub pruned_alternatives: Vec<PrunedAlternativeOutput>,
     /// The rank histories of the span's reading in each layer's own rankings.
     pub rank_histories_by_layer: RankHistoriesByLayerOutput,
+    /// How the listener came round to hearing the span's chord and key so, where it heard them otherwise
+    /// when the readings were offered.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub revisions: Vec<RevisionOutput>,
 }
 
 #[derive(Serialize, Clone, PartialEq, Debug)]
@@ -199,6 +210,13 @@ fn segment_output(segment: &SegmentReading, context: &Context) -> SegmentOutput 
         config: context.config,
     };
     let offered = offers_output(&offer_context);
+    let revision_context = RevisionContext {
+        score: context.score,
+        slices: context.slices,
+        analysis: context.analysis,
+        rules: context.rules,
+    };
+    let revisions = revisions_output(&revision_context, segment, &histories, offered.beam_slice);
     let is_open = is_interpretive(context.analysis, context.slices, segment, context.config);
     let measures = &context.score.measures;
     SegmentOutput {
@@ -213,6 +231,7 @@ fn segment_output(segment: &SegmentReading, context: &Context) -> SegmentOutput 
         rank_history: history_for(&histories, &segment.reading, &history_context),
         pruned_alternatives: pruned_alternatives(&histories, &history_context, PRUNED_ALTERNATIVES),
         rank_histories_by_layer: rank_histories_by_layer(segment, &history_context),
+        revisions,
     }
 }
 
@@ -242,42 +261,52 @@ pub fn reading_output(label: &Label, category: Category) -> ReadingOutput {
 fn rule_infos(rules: &RuleSet) -> Vec<RuleInfo> {
     let info = |(rule, weight): (&Rule, &f32)| RuleInfo {
         id: rule.id,
+        location: Some(rule.location),
         topic: topic_name(rule.topic),
         hooks: rule.hook_kinds(),
         summary: rule.summary,
         citations: rule.citations,
+        principles: rule.principles,
         weight: Some(*weight),
     };
     let cadence_info = |rule: &CadenceRule| RuleInfo {
         id: rule.id,
+        location: None,
         topic: "Cadence",
         hooks: vec![],
         summary: rule.summary,
         citations: rule.citations,
+        principles: &[],
         weight: None,
     };
     let phrase_info = |rule: &PhraseRule| RuleInfo {
         id: rule.id,
+        location: None,
         topic: "Phrase",
         hooks: vec![],
         summary: rule.summary,
         citations: rule.citations,
+        principles: &[],
         weight: None,
     };
     let modulation_info = |rule: &&ModulationRule| RuleInfo {
         id: rule.id,
+        location: None,
         topic: "Modulation",
         hooks: vec![],
         summary: rule.summary,
         citations: rule.citations,
+        principles: &[],
         weight: None,
     };
     let tonicization_info = |rule: &&TonicizationRule| RuleInfo {
         id: rule.id,
+        location: None,
         topic: "Tonicization",
         hooks: vec![],
         summary: rule.summary,
         citations: rule.citations,
+        principles: &[],
         weight: None,
     };
     let search = rules.rules.iter().zip(&rules.weights).map(info);

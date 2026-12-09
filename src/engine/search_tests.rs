@@ -101,9 +101,11 @@ fn same_group(context: &ChordRivalContext, _: &[f64]) -> Option<Rival> {
 fn rules_with(rival_hook: bool) -> RuleSet {
     let rival = Rule {
         id: "test.rival",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "",
         citations: &[],
+        principles: &[],
         default_weight: 1.0,
         params: &[],
         hooks: &[Hook::Chord(ChordHook::Rival(same_group))],

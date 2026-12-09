@@ -227,6 +227,13 @@ The reading ranked first, at the time or at the end, taken on its own, is report
 
 A change that also touches the harmonic search must pass the checks above as well. No corpus here has a second, independent analysis of cadences or phrases, so these figures have no expert target and no second-expert check.
 
+## Explanations
+
+The explanations that `harmo explain` and the viewer's inspector give are checked in two ways.
+
+- **A fixed set of moments.** Seven moments, each raising a different question (a key left open over a possible seventh, a seventh or a passing note, a cadential six-four, a pivot chord, a suspension, an applied chord against a change of key, and where a chord changes), are listed in `viewer/src/testing/explanationMoments.json` and tested in `viewer/src/wording/explanation.test.ts`. When a change alters what they say, the new text is read before the change is kept: it must still be true to the notes, and any reason it gives must be sound.
+- **A judged sample of the reasoning,** run now and then rather than every round. Judges read the explanation of a sampled place and say, step by step, whether each claim is musically sound: is this note really a neighbour note, is the key evidence described correctly. A label can be acceptable while the reasoning behind it is wrong, and a faulty step names the rule to fix. These judges see the engine's reasoning by design, so this sample is kept apart from the blind judging of labels in [Practical verdicts](#practical-verdicts).
+
 ## Runtime
 
 Runtime splits the search's CPU time between the chord layer (proposing chords and the chord rules), the key layer (proposing readings in keys and the key rules) and the work they share (pruning, storing and the ranking at the end). `bench` prints it after each run. `harmo results` also runs the sets a second time with no limit on chord hypotheses (`--chord-hypotheses 0`), to show what the limit costs in accuracy and coverage and what it saves in time.

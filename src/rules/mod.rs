@@ -24,6 +24,7 @@ pub mod chord_seventh_sonority;
 pub mod chord_six_four;
 pub mod chord_struck_triad;
 pub mod chord_unheard_member;
+pub mod explainers;
 pub mod function_arrival;
 pub mod function_cadential_rival;
 pub mod function_picardy_third;
@@ -110,6 +111,22 @@ mod tests {
     fn every_parameter_is_read_from_its_own_position() {
         let is_in_place = |rule: &Rule| rule.params.iter().enumerate().all(|(i, p)| p.index == i);
         assert!(default_rules().iter().all(is_in_place));
+    }
+
+    #[test]
+    fn every_principle_points_to_one_of_its_rules_citations() {
+        let is_cited = |rule: &Rule| rule.principles.iter().all(|p| p.citation < rule.citations.len());
+        assert!(default_rules().iter().all(is_cited));
+    }
+
+    #[test]
+    fn every_rule_that_reports_findings_states_its_principle() {
+        let unstated: Vec<&str> = default_rules()
+            .iter()
+            .filter(|rule| !explainers::explainers(rule.id).is_empty() && rule.principles.is_empty())
+            .map(|rule| rule.id)
+            .collect();
+        assert!(unstated.is_empty(), "{unstated:?}");
     }
 
     /// Returns the rules whose hook receives the state of another layer than that of the rule's topic.

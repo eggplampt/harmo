@@ -1,5 +1,6 @@
 //! Re-evaluates the key layer's scoring hooks on one segment of a key hypothesis.
 
+use super::finding::{Explainer, Finding};
 use super::key_contexts::{KeyCloseContext, KeyHistory, KeySliceContext, KeyTransitionContext};
 use super::key_hooks::{KeyHook, KeySliceFn};
 use super::layers::Layers;
@@ -52,6 +53,33 @@ impl<'a> KeyTrace<'a> {
                 f(&KeyCloseContext { segment: &self.segment, slices, next_slice, history }, params)
             }
             KeyHook::Propose(_) | KeyHook::Interpret(_) | KeyHook::RivalCandidate(_) => return None,
+        })
+    }
+
+    /// Runs a key explainer on the segment as its hook was run, recording what it finds,
+    /// and returns its unweighted evidence, or `None` for an explainer of the chord layer.
+    pub fn explain(&self, explainer: Explainer, params: &[f64], findings: &mut Vec<Finding>) -> Option<f32> {
+        let (first, end) = self.span;
+        let transition = KeyTransitionContext {
+            previous: self.previous.as_ref(),
+            next: &self.reading,
+            slice: &self.slices[first],
+            history: KeyHistory::new(self.layers, self.slices, self.previous_hypothesis),
+        };
+        Some(match explainer {
+            Explainer::KeySlice(f) => (first..end)
+                .map(|i| f(&KeySliceContext::at(self.slices, i, &self.reading, i == first), params, findings))
+                .sum(),
+            Explainer::KeyTransition(f) => f(&transition, params, findings),
+            Explainer::KeyDeparture(f) => {
+                transition.departure().map_or(0.0, |context| f(&context, params, findings))
+            }
+            Explainer::KeyClose(f) => {
+                let (slices, next_slice) = (&self.slices[first..end], self.slices.get(end));
+                let history = KeyHistory::new(self.layers, self.slices, self.last);
+                f(&KeyCloseContext { segment: &self.segment, slices, next_slice, history }, params, findings)
+            }
+            _ => return None,
         })
     }
 

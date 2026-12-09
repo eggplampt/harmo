@@ -3,9 +3,10 @@
 use super::sources::{
     BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001, TEMPERLEY_2007,
 };
+use crate::engine::finding::{Bears, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
-use crate::engine::rule::{Citation, Hook, Rule, Topic};
+use crate::engine::rule::{Citation, Hook, Principle, Rule, Topic};
 use crate::pitch::{Tpc, pitch_class};
 use crate::score::model::KeySignature;
 use crate::score::slicing::Slice;
@@ -13,6 +14,7 @@ use crate::theory::key::{Key, Mode};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.signature",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer the keys of the key signature in force: its major key and its relative \
               minor. Each slice in a named key earns its duration. The signature names the main key \
@@ -59,6 +61,12 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 201 (in modal styles a piece on the C major scale may have its tonal center on D, the Dorian mode)",
         },
     ],
+    principles: &[Principle {
+        about: "signature",
+        text: "The key signature shows the main key of a piece and is usually kept through its modulations, so another key has to be shown by the music itself.",
+        citation: 0,
+        pages: "p. 306",
+    }],
     default_weight: 0.1,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Slice(signature_key))],
@@ -75,14 +83,41 @@ enum NamedKeys {
     DorianMinor,
 }
 
-fn signature_key(context: &KeySliceContext, _: &[f64]) -> f32 {
+fn signature_key(context: &KeySliceContext, params: &[f64]) -> f32 {
+    assess_signature(context, params, &mut Silent)
+}
+
+/// Scores a slice as `signature_key` does, and records the signature, the keys it names
+/// and whether the reading's key is among them.
+pub fn assess_signature<R: Recorder>(context: &KeySliceContext, _: &[f64], recorder: &mut R) -> f32 {
     let Some(signature) = context.slice.key_signature else { return 0.0 };
     let named = named_keys(context.slices, context.index, signature);
-    if names_key(named, signature, context.reading.function.key) {
-        context.slice.duration as f32
-    } else {
-        0.0
+    let is_named = names_key(named, signature, context.reading.function.key);
+    let score = if is_named { context.slice.duration as f32 } else { 0.0 };
+    if R::ON {
+        let named_names: Vec<String> = [Mode::Major, Mode::Minor]
+            .into_iter()
+            .flat_map(|mode| (0..12).map(move |pc| (pc, mode)))
+            .filter_map(|(pc, mode)| {
+                let tonic = (signature.fifths - 7..signature.fifths + 7).find(|&t| pitch_class(t) == pc)?;
+                let key = Key::new(tonic, mode);
+                names_key(named, signature, key).then(|| key.name())
+            })
+            .collect();
+        let opening = match named {
+            NamedKeys::Major => Some("opens_on_tonic"),
+            NamedKeys::DorianMinor => Some("opens_on_second_degree"),
+            NamedKeys::MajorAndRelativeMinor => None,
+        };
+        let finding = Finding::new("signature", score)
+            .at(context.index)
+            .value("fifths", signature.fifths)
+            .value("names", named_names)
+            .condition_if(is_named, "names_key", Bears::For)
+            .condition_if(opening.is_some(), opening.unwrap_or(""), Bears::Neither);
+        recorder.record(finding);
     }
+    score
 }
 
 /// Returns the keys that the signature names, as the lowest note of the piece's first sounding slice decides,

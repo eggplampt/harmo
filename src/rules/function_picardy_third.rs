@@ -11,6 +11,7 @@ use crate::theory::key::Mode;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "function.picardy_third",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Function,
     summary: "Hear a major tonic triad that ends a phrase in minor as a Picardy third rather than \
               as a change of mode. A phrase ends at a fermata or at the end of the piece. The rule \
@@ -25,6 +26,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 357 (the Picardy third ended most compositions in minor from the early 1500s until around 1750)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Close(picardy_third))],

@@ -9,6 +9,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.seventh_rival",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Keep a major triad and the dominant seventh chord on its root as rival chords of a span in which \
               the seventh sounds for only part of the span, however it is approached. Either chord is then \
@@ -25,6 +26,7 @@ pub const RULES: &[Rule] = &[Rule {
                       figure, or else an appoggiatura figure)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[KIND],
     hooks: &[Hook::Chord(ChordHook::Rival(seventh_rival))],

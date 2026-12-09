@@ -10,6 +10,7 @@ use crate::theory::key::Mode;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "function.rare_mediant",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Function,
     summary: "Avoid reading the mediant triad (iii) in major, the least used diatonic triad. A third or \
               sixth over the third degree in the bass is almost always I6 rather than iii. In minor, \
@@ -28,6 +29,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 58 (the common diatonic triads in minor include III but no augmented triad)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Close(rare_mediant))],

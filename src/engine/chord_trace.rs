@@ -4,6 +4,7 @@ use super::chord_hooks::{
     ChordCloseContext, ChordHistory, ChordHook, ChordSliceContext, ChordSliceFn, ChordTransitionContext,
     members_sounding,
 };
+use super::finding::{Explainer, Finding};
 use super::layers::Layers;
 use super::model::{ChordHypothesisId, ChordSegment};
 use crate::score::slicing::Slice;
@@ -55,6 +56,35 @@ impl<'a> ChordTrace<'a> {
             }
             ChordHook::BassRival(_) => -f32::from(self.segment.bass.follows > 0),
             ChordHook::Propose(_) | ChordHook::Bass(_) | ChordHook::Rival(_) => return None,
+        })
+    }
+
+    /// Runs a chord explainer on the segment as its hook was run, recording what it finds,
+    /// and returns its unweighted evidence, or `None` for an explainer of the key layer.
+    pub fn explain(&self, explainer: Explainer, params: &[f64], findings: &mut Vec<Finding>) -> Option<f32> {
+        let (first, end) = self.span;
+        Some(match explainer {
+            Explainer::ChordSlice(f) => {
+                (first..end).map(|i| f(&self.slice_context(i, first), params, findings)).sum()
+            }
+            Explainer::ChordClose(f) => {
+                let (slices, next_slice, history) =
+                    (&self.slices[first..end], self.slices.get(end), self.history);
+                f(&ChordCloseContext { segment: self.segment, slices, next_slice, history }, params, findings)
+            }
+            _ => return None,
+        })
+    }
+
+    /// Returns the segment's bass note as the bass rules decided it, as (slice index, note index, member),
+    /// at the first slice of the segment where it sounds.
+    pub fn bass_note(&self) -> Option<(usize, usize, usize)> {
+        let (midi, tpc) = self.segment.bass.note?;
+        let member = self.segment.chord.member_index(tpc)?;
+        let (first, end) = self.span;
+        (first..end).find_map(|i| {
+            let index = self.slices[i].notes.iter().position(|n| n.midi == midi)?;
+            Some((i, index, member))
         })
     }
 

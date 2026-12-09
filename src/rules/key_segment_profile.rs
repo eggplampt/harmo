@@ -2,10 +2,11 @@
 
 use super::key_profile::profile_proportions;
 use super::sources::{CAPLIN_2024, TEMPERLEY_2001, TEMPERLEY_2007};
+use crate::engine::finding::{Bears, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
-use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
-use crate::pitch::pitch_class;
+use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
+use crate::pitch::{pitch_class, tpc_name};
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::key::{Key, Mode};
@@ -13,6 +14,7 @@ use std::cell::Cell;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.segment_profile",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer keys under which the set of pitch classes heard in a slice's measure is likely. \
               The set holds every pitch class sounding in the measure, from its start to at most two \
@@ -48,6 +50,12 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 38 (after a half cadence, a standing on the dominant prolongs dominant harmony)",
         },
     ],
+    principles: &[Principle {
+        about: "measure_set",
+        text: "The notes heard over about a bar suggest a key: notes outside its scale count against it.",
+        citation: 0,
+        pages: "pp. 181–182",
+    }],
     default_weight: 0.25,
     params: &[LOOK_AHEAD, TONICIZED_SHARE, DOMINANT_ALLOWANCE],
     hooks: &[Hook::Key(KeyHook::Slice(segment_fit))],
@@ -85,17 +93,65 @@ const DOMINANT_ALLOWANCE: Param = Param {
 const SEGMENT: f64 = 4.0;
 
 fn segment_fit(context: &KeySliceContext, params: &[f64]) -> f32 {
-    let (present, scores) = cached_key_scores(context.slices, context.index, LOOK_AHEAD.read(params));
+    assess_segment_fit(context, params, &mut Silent)
+}
+
+/// Key names by tonic pitch class, as the finding names the keys the set fits best.
+const KEY_NAMES: [&str; 12] = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+
+/// Scores a slice as `segment_fit` does, and records the pitch-class set of its measure,
+/// the notes outside the reading's key, and the key the set fits best.
+pub fn assess_segment_fit<R: Recorder>(context: &KeySliceContext, params: &[f64], recorder: &mut R) -> f32 {
+    let look_ahead = LOOK_AHEAD.read(params);
+    let (present, scores) = cached_key_scores(context.slices, context.index, look_ahead);
     let chord = context.reading.chord;
     let allowance = DOMINANT_ALLOWANCE.read(params) as f32;
     let fit_in = |key| key_score(&scores, key) + allowance * dominant_allowance(&present, key, chord);
-    let home = fit_in(context.reading.function.key);
+    let key = context.reading.function.key;
+    let home = fit_in(key);
     let share = TONICIZED_SHARE.read(params) as f32;
     let fit = match context.reading.function.tonicized {
         Some(local) => share * fit_in(local) + (1.0 - share) * home,
         None => home,
     };
-    fit * (context.slice.duration / SEGMENT) as f32
+    let score = fit * (context.slice.duration / SEGMENT) as f32;
+    if R::ON {
+        let spelled = measure_spellings(context.slices, context.index, look_ahead);
+        let outside: Vec<String> =
+            spelled.iter().filter(|&&t| key.degree_of(t).alteration != 0).map(|&t| tpc_name(t)).collect();
+        let best = (0..24).max_by(|&a, &b| scores[a].total_cmp(&scores[b])).unwrap_or(0);
+        let best_name =
+            if best < 12 { KEY_NAMES[best].to_string() } else { KEY_NAMES[best - 12].to_lowercase() };
+        let finding = Finding::new("measure_set", score)
+            .at(context.index)
+            .value("measure", context.slice.measure)
+            .value("pitches", spelled.iter().map(|&t| tpc_name(t)).collect::<Vec<_>>())
+            .value("outside_key", outside)
+            .value("best_key", best_name)
+            .value("fit", home)
+            .condition_if(context.reading.function.tonicized.is_some(), "applied_half", Bears::Neither)
+            .condition_if(dominant_allowance(&present, key, chord) > 0.0, "dominant_allowance", Bears::For);
+        recorder.record(finding);
+    }
+    score
+}
+
+/// Returns the spellings sounding in the slice's measure and phrase, up to `look_ahead` past the slice,
+/// one for each pitch class, in the order of the line of fifths.
+fn measure_spellings(slices: &[Slice], index: usize, look_ahead: f64) -> Vec<crate::pitch::Tpc> {
+    let slice = &slices[index];
+    let horizon = slice.start + slice.duration + look_ahead;
+    let together = |other: &&Slice| other.measure == slice.measure && other.phrase == slice.phrase;
+    let before = slices[..index].iter().rev().take_while(together);
+    let after = slices[index + 1..].iter().take_while(together).take_while(|s| s.start < horizon);
+    let mut spelled: Vec<crate::pitch::Tpc> = Vec::new();
+    for note in before.chain(after).chain(std::iter::once(slice)).flat_map(|s| &s.notes) {
+        if !spelled.iter().any(|&t| pitch_class(t) == pitch_class(note.tpc)) {
+            spelled.push(note.tpc);
+        }
+    }
+    spelled.sort();
+    spelled
 }
 
 /// Returns the charge for an absent tonic that a dominant chord of the key is spared.

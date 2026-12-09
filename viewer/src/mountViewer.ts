@@ -1,8 +1,9 @@
 import { catalogOf } from "./catalog";
+import { listenForNoteHighlights } from "./mount/noteHighlight";
 import { centreOn, redraw, showMapWindow, showPieceMap } from "./mount/drawing";
 import { movePlayhead, playerOf, setSound, showFinalReading, togglePlaying } from "./mount/actions";
 import { onKey, onScorePointer } from "./mount/controls";
-import { type Piece, lanesAt, pieceOf, placeIn } from "./mount/piece";
+import { type Piece, beatIn, lanesAt, pieceOf, placeIn } from "./mount/piece";
 import { showScore } from "./mount/scoreLoading";
 import { select } from "./mount/selecting";
 import { type Viewer, type ViewerState, heardOf, positionAt } from "./mount/viewer";
@@ -34,6 +35,7 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
       listening: piece.listening,
       heard: () => heardOf(viewer),
       place: (timed) => placeIn(piece, timed),
+      beatOf: (time) => beatIn(piece, time),
       select: (target) => select(viewer, target),
     },
     player: playerOf(piece, () => viewer),
@@ -42,6 +44,7 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
   container.replaceChildren(viewer.parts.root);
   viewer.state.axis = plainAxis(viewer);
   const stopListening = listen(viewer);
+  listenForNoteHighlights(viewer);
   redraw(viewer);
   return {
     select: viewer.select,

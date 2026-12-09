@@ -4,7 +4,8 @@ import { el } from "../dom/element";
 import { detailSentence } from "../wording/detailWords";
 import { droppedWords } from "../wording/droppedWords";
 import { capitalized, countWords } from "../wording/grammar";
-import { readingInKey } from "../wording/readingWords";
+import { isSameReading, readingInKey } from "../wording/readingWords";
+import { explanationView, withEarlierSections } from "./explanationView";
 import { givenUpSummary } from "../wording/countSentences";
 import { keyEvidenceNote, keyOpenSentences, keyOpenTitle } from "../wording/rivalryWords";
 import { otherReadingSentence, readingStatusSentence } from "../wording/statusSentence";
@@ -27,10 +28,13 @@ export function numeralInspector(
   const segment = context.document.segments[span]!;
   const offer = offerIndex === null ? undefined : segment.offered.joint[offerIndex];
   const reading = offer?.reading ?? segment.reading;
-  return [
-    el("h2", "", readingInKey(reading)),
-    el("p", "insp-place", context.place({ time: segment.start, measure: segment.measure })),
-    chordLine(reading),
+  const inspected =
+    offerIndex ?? segment.offered.joint.findIndex((joint) => isSameReading(joint.reading, reading));
+  const explained = explanationView(context, segment.offered.joint, inspected, {
+    document: context.document,
+    segment,
+  });
+  const earlier = [
     el(
       "p",
       "insp-status",
@@ -59,6 +63,12 @@ export function numeralInspector(
       slices: context.document.slices,
     }),
     offer ? null : droppedSection(segment.pruned_alternatives),
+  ].filter((node): node is HTMLElement => node !== null);
+  return [
+    el("h2", "", readingInKey(reading)),
+    el("p", "insp-place", context.place({ time: segment.start, measure: segment.measure })),
+    chordLine(reading),
+    ...withEarlierSections(explained, earlier),
   ].filter((node): node is HTMLElement => node !== null);
 }
 

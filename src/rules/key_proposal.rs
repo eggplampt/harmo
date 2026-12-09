@@ -8,6 +8,7 @@ use crate::theory::key::{Key, all_keys};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.propose_all",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Consider every key on every slice, from B𝄫 to B♯ in both modes, so that the keys \
               available never depend on music not yet heard. Enharmonically equivalent keys are \
@@ -23,6 +24,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 187 (with spelled pitches, enharmonically related keys have different key profiles)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Propose(propose_all))],

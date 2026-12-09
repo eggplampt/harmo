@@ -8,6 +8,7 @@ use crate::theory::chord::Chord;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.implied_harmony",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Where a single line sounds alone (one pitch class, in unison or octaves), keep the \
               harmony already heard unless the line's notes over the next two quarter notes fit the \
@@ -30,6 +31,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 213 (the harmonies implied by an unaccompanied melodic line)",
         },
     ],
+    principles: &[],
     default_weight: 0.25,
     params: &[SPAN],
     hooks: &[

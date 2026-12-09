@@ -9,6 +9,7 @@ use crate::theory::chord::Quality;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.six_four_tonicization",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer not to hear a cadential six-four only as a tonicization. A major or minor triad \
               in second inversion on a strong beat, followed on a weaker beat by a root-position \
@@ -26,6 +27,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 299 (a cadential I64–V in the new key as evidence of a modulation)",
         },
     ],
+    principles: &[],
     default_weight: 0.5,
     params: &[STRONG_BEAT],
     hooks: &[Hook::Key(KeyHook::Transition(six_four_tonicization))],

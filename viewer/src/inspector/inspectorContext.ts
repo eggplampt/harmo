@@ -15,5 +15,7 @@ export interface InspectorContext {
   heard(): Heard;
   /** Names a place in words, such as "m. 14, beat 3". */
   place(place: TimedPlace): string;
+  /** Gives the measure number and beat of a time, when the score's outline is known. */
+  beatOf?(time: number): { measure: string; beat: number } | undefined;
   select(selection: Selection): void;
 }

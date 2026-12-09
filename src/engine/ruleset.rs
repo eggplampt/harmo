@@ -100,9 +100,11 @@ mod tests {
     fn rule_set_with(overrides: &[(&str, f32)]) -> Result<RuleSet, String> {
         let rule = Rule {
             id: "test.departure",
+            location: concat!(file!(), ":", line!()),
             topic: Topic::Key,
             summary: "",
             citations: &[],
+            principles: &[],
             default_weight: 0.5,
             params: &[COST],
             hooks: &[Hook::Key(KeyHook::Departure(departure_cost))],

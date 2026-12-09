@@ -1,16 +1,18 @@
 //! Rules about whether a key area was confirmed before the music leaves it.
 
 use super::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
+use crate::engine::finding::{Bears, Finding, Recorder, Silent};
 use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::{KeySegment, Reading};
-use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
+use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::score::slicing::Slice;
 use crate::theory::chord::Quality;
 use crate::theory::key::Key;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.unconfirmed_departure",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer not to leave a key area that no cadence has confirmed. A key area is confirmed \
                   by a phrase ending (a fermata), a root-position V–I with the tonic on a strong beat, \
@@ -43,6 +45,20 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "pp. 205–206, 214 (at each moment the preferred analysis is the best analysis of what has been heard; provisional key sections may later be revised)",
         },
     ],
+    principles: &[
+        Principle {
+            about: "unconfirmed_area",
+            text: "A new key is confirmed by a cadence in it; a brief turn to a key that no cadence confirms is better heard as a tonicization within the first key.",
+            citation: 1,
+            pages: "p. 316",
+        },
+        Principle {
+            about: "area_confirmed",
+            text: "A cadence confirms the key it closes in.",
+            citation: 2,
+            pages: "p. 23",
+        },
+    ],
     default_weight: 0.5,
     params: &[STRONG_BEAT, PROVISIONAL_SHARE],
     hooks: &[Hook::Key(KeyHook::Departure(unconfirmed_departure)), Hook::Key(KeyHook::Close(confirmed_area))],
@@ -67,19 +83,40 @@ const PROVISIONAL_SHARE: Param = Param {
 };
 
 fn unconfirmed_departure(context: &KeyDepartureContext, params: &[f64]) -> f32 {
+    assess_departure(context, params, &mut Silent)
+}
+
+/// Scores leaving a key as `unconfirmed_departure` does, and records whether the key left was confirmed
+/// and that the new key area opens unconfirmed.
+pub fn assess_departure<R: Recorder>(context: &KeyDepartureContext, params: &[f64], recorder: &mut R) -> f32 {
     let share = PROVISIONAL_SHARE.read(params) as f32;
     let (key, strong_beat) = (context.previous.function.key, STRONG_BEAT.read(params) as u8);
-    let left = match find_confirmation(context.history, key, context.slice, strong_beat) {
-        Confirmation::Confirmed => 0.0,
-        Confirmation::FirstArea => -share,
-        Confirmation::Unconfirmed => 1.0 - share,
+    let (condition, left) = match find_confirmation(context.history, key, context.slice, strong_beat) {
+        Confirmation::Confirmed => ("left_key_confirmed", 0.0),
+        Confirmation::FirstArea => ("left_key_opened_piece", -share),
+        Confirmation::Unconfirmed => ("left_key_unconfirmed", 1.0 - share),
     };
-    -(share + left)
+    let score = -(share + left);
+    if R::ON {
+        let finding = Finding::new("unconfirmed_area", score)
+            .value("left", key.name())
+            .condition(condition, Bears::Neither);
+        recorder.record(finding);
+    }
+    score
+}
+
+fn confirmed_area(context: &KeyCloseContext, params: &[f64]) -> f32 {
+    assess_confirmed_area(context, params, &mut Silent)
 }
 
 /// Repays the provisional share when the closing segment confirms a key area
-/// that was unconfirmed when the segment opened.
-fn confirmed_area(context: &KeyCloseContext, params: &[f64]) -> f32 {
+/// that was unconfirmed when the segment opened, and records the confirmation.
+pub fn assess_confirmed_area<R: Recorder>(
+    context: &KeyCloseContext,
+    params: &[f64],
+    recorder: &mut R,
+) -> f32 {
     let strong_beat = STRONG_BEAT.read(params) as u8;
     let Some(opening) = context.slices.first() else { return 0.0 };
     if !is_confirming(context, opening, strong_beat) {
@@ -87,7 +124,12 @@ fn confirmed_area(context: &KeyCloseContext, params: &[f64]) -> f32 {
     }
     let key = context.segment.function.key;
     let before = find_confirmation(context.history.earlier(), key, opening, strong_beat);
-    if matches!(before, Confirmation::Confirmed) { 0.0 } else { PROVISIONAL_SHARE.read(params) as f32 }
+    let score =
+        if matches!(before, Confirmation::Confirmed) { 0.0 } else { PROVISIONAL_SHARE.read(params) as f32 };
+    if R::ON && score != 0.0 {
+        recorder.record(Finding::new("area_confirmed", score).value("key", key.name()));
+    }
+    score
 }
 
 /// Reports whether the closing segment, which opened on `opening`, ends at a phrase ending
