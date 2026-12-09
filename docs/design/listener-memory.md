@@ -127,11 +127,13 @@ Three places in the Bach chorales show the kind of evidence memory adds. In each
 
 ## Changes to the search
 
-The search works as follows today. The engine moves through the score one **slice** at a time, a slice being a stretch of music in which no note starts or stops. At each slice it extends every interpretation it holds by one step, scores the results, and keeps the best-scoring ones, about 80 of them. The memory changes this in a few ways.
+The search works as follows today. The engine moves through the score one **slice** at a time, a slice being a stretch of music in which no note starts or stops. At each slice it extends every interpretation it holds by one step, scores the results, and keeps the best-scoring ones, about 80 of them. The memory changes it in two ways, and two constraints carry over unchanged.
 
 **Each interpretation's memory is stored where its chord begins.** Most of what an interpretation remembers changes only when its chord or key changes, not at every slice. So we'll store each interpretation's memory where a new chord begins, and the slices that continue that chord will share it. The shared memory, pitch memory and metre, is the same for every interpretation, so we'll store it once per slice. This takes little space compared with what the search already stores. It will change how fast the engine runs, though, in one direction or the other, and we'll measure by how much when we first build it.
 
 **Interpretations are merged only when their memories agree.** When a new chord begins, several interpretations may hear it the same way, as the same chord in the same key, while disagreeing about the music before it. The search then continues only the highest-scoring of them, and the others' version of the earlier music is dropped, on the reasoning that the music still to come will affect them all in the same way. Once rules use memory, that reasoning no longer holds: a dropped interpretation may remember a different past, such as a cadence that only it heard, and a rule using the memory would score what follows differently. So we'll merge interpretations only when they hear the new chord the same way and their memories agree on everything a rule uses; otherwise each continues. The cost is room in the beam, which holds a fixed number of interpretations: some of that room will go to interpretations that hear the present alike and differ only in what they remember. We'll measure how much, and whether it pushes out interpretations that hear the present differently.
+
+Two things stay as they are.
 
 **The memory uses only music already heard.** Every memory item is formed from music already heard, plus the two quarter notes after each moment that rules may already use. So the existing test that what is heard at each moment does not change when later music is removed will cover the memory without change.
 
