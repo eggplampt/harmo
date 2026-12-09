@@ -1,5 +1,6 @@
 //! The check on collections: for each figure that decides whether a change is kept, and for the order,
-//! the collection that a change leaves worst off, and in which group.
+//! the collection that a change leaves worst off, and in which group. The alternatives of the key alone and
+//! of the chord alone are judged per moment, by their unexplained alternatives.
 
 use super::headline_figures::{Figure, Layer};
 use super::headline_table::Table;
@@ -15,8 +16,8 @@ const FIGURES: [(&str, Figure); 8] = [
     ("both views offered", Figure::BothOffered),
     ("best offered, key", Figure::Best(Layer::Key)),
     ("best offered, chord", Figure::Best(Layer::Chord)),
-    ("alternatives, key", Figure::Alternatives(Layer::Key)),
-    ("alternatives, chord", Figure::Alternatives(Layer::Chord)),
+    ("alternatives per moment, key", Figure::AlternativesPerMoment(Layer::Key)),
+    ("alternatives per moment, chord", Figure::AlternativesPerMoment(Layer::Chord)),
     ("order", Figure::Order),
 ];
 
@@ -30,6 +31,9 @@ const BY_GROUP: [Worsening; 3] =
     [("right", |d| -d[0]), ("right or written differently", |d| -(d[0] + d[1])), ("unexplained", |d| d[3])];
 const BY_LAYER: [Worsening; 3] = [("key", |d| -d[0]), ("chord", |d| -d[1]), ("key and chord", |d| -d[2])];
 const BY_SHARE: [Worsening; 1] = [("share", |d| d[0])];
+/// Leaving out a reading lowers the acceptable alternatives per moment without harm, so only a rise in the
+/// unexplained ones per moment counts.
+const PER_MOMENT: [Worsening; 1] = [("unexplained", |d| d[3])];
 
 /// Prints, for each set with collections, the collection worst off in each figure: its group and change.
 pub fn print_collections(headline: &Headline) {
@@ -39,7 +43,9 @@ pub fn print_collections(headline: &Headline) {
         let mut table = Table::new(set, columns);
         for (name, figure) in FIGURES {
             if let Some((collection, group, change)) = worst(headline, collections, figure) {
-                table.row(name, vec![row_name(&collection), group.to_string(), format!("{change:+.1}")]);
+                let decimals = if matches!(figure, Figure::AlternativesPerMoment(_)) { 4 } else { 1 };
+                let change = format!("{change:+.decimals$}");
+                table.row(name, vec![row_name(&collection), group.to_string(), change]);
             }
         }
         print!("\n{}", table.render());
@@ -52,6 +58,7 @@ fn worst(headline: &Headline, collections: &[String], figure: Figure) -> Option<
     let ways: &[Worsening] = match figure {
         Figure::BothOffered => &BY_LAYER,
         Figure::Order => &BY_SHARE,
+        Figure::AlternativesPerMoment(_) => &PER_MOMENT,
         _ => &BY_GROUP,
     };
     let candidates = collections.iter().filter_map(|collection| {

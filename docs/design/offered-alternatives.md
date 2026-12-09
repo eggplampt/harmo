@@ -6,7 +6,7 @@ Round 31 looked at why the readings offered beside the first are so often poor, 
 
 - **Most alternatives were wrong.** Judges called an estimated 62% of the readings offered after the first wrong, about 1.27 per labelled frame (a blind sample of 36 alternatives, two judges each). Alternatives the rules call unexplained were judged wrong 96% of the time, against 11–14% for the final reading's unexplained labels.
 - **The largest single cause is a seventh chord whose seventh has not sounded.** Such alternatives make up 0.32 per frame, 90% of them unexplained and none right. The engine's chord-fit rule averages over the notes that do sound, so a chord member that never sounds costs nothing, and such a chord scores about as well as the chord that the notes spell.
-- **Leaving them out of the joint list improves the offers, but is not kept.** An alternative is left out when its segment has not yet heard its chord's root or seventh and the first reading's segment has heard its own (`--offer-filter 5`). Under the checks of the time, best of the offered gained 0.69 points of right and lost 0.26 of unexplained with 0.20 fewer readings offered per frame, and the change was adopted. The checks were then replaced ([check-changes.md](../check-changes.md)); under the new ones the alternatives improve on the chord but worsen on the key alone, and the filter is off again. [Under the new checks](#under-the-new-checks) gives the figures.
+- **Leaving them out of the joint list improves the offers, but is not kept.** An alternative is left out when its segment has not yet heard its chord's root or seventh and the first reading's segment has heard its own (`--offer-filter 5`). Under the checks of the time, best of the offered gained 0.69 points of right and lost 0.26 of unexplained with 0.20 fewer readings offered per frame, and the change was adopted. The checks were then replaced ([check-changes.md](../check-changes.md)); under the new ones the alternatives improve on the chord but add unexplained keys on `agreement-tune`, and the filter is off. [Under the new checks](#under-the-new-checks) gives the figures.
 - **Judged again, fewer alternatives are wrong:** an estimated 0.84 per frame (45%) after the change, or 0.91 if each category's judged rate is pooled over both samples, against 1.09 on the same pooled rates before.
 
 ## Where poor alternatives come from
@@ -71,6 +71,16 @@ The checks of [Keeping a change](../measures.md#keeping-a-change) were replaced 
 | **collection Textbooks, alternatives, key alone: right** | **−21.3 [−24.4, −18.3]** |
 
 Figure 4 worsens on the key alone, and a collection loses far more than a point of right in it, so form 5 is not kept. Every other form fails the same way (forms 3, 4 and 6 also worsen the best offered), since each leaves out alternatives in the first reading's key whose chord is wrong. Those alternatives have the key right, so the key-alone share of right among the alternatives falls as they go, although no reading of the key changes. Whether the key-alone figures should judge a change aimed at the chord is a question for the checks, brought to the user with this record.
+
+**Judged again per moment.** The check was then clarified ([check-changes.md](../check-changes.md)): the key-alone and chord-alone alternatives are judged by the number of unexplained alternatives per moment, since a share falls whenever good readings are left out. Form 5 was benched again against round 31 with `chord.bass_restruck` on and the filter off (`runs/round31/perm/f5-vs-f0.txt`):
+
+| alternatives per moment | `tune` | `agreement-tune` |
+|---|---|---|
+| key alone, unexplained | 0.0398 → 0.0399, +0.0002 [−0.0006, +0.0010] | **0.0069 → 0.0087, +0.0017 [+0.0007, +0.0030]** |
+| key alone, right | 0.247 → 0.206 | 0.205 → 0.179 |
+| chord alone, unexplained | 0.148 → 0.100, −0.048 [−0.054, −0.043] | 0.100 → 0.073, −0.027 [−0.034, −0.022] |
+
+On `tune` the key is no worse, and the Textbooks collection no longer stands out: the collection worst off on the key, Early choral, gains 0.006 unexplained alternatives per moment. On `agreement-tune`, though, unexplained keys are added. The list holds at most a fixed number of readings, so a reading left out lets the next one in, and that one is sometimes in a wrong key. The rise is small, about one alternative in 600 moments, but its interval is above zero, so **form 5 fails** and the filter stays off. A form that leaves the place empty instead of filling it might pass.
 
 ## The judged samples
 

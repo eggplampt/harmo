@@ -53,6 +53,9 @@ pub enum Figure {
     Best(Layer),
     /// Each alternative beside the first reading offered, by group.
     Alternatives(Layer),
+    /// The alternatives of each group per moment. Leaving out a whole reading changes the shares of the
+    /// other alternatives but not their number per moment.
+    AlternativesPerMoment(Layer),
     /// The mean number of readings offered at each moment.
     MeanOffered,
     /// Where two experts differ, how often both their readings are offered: key, chord, key and chord.
@@ -94,6 +97,11 @@ impl Figure {
             Figure::Alternatives(layer) => {
                 let counts = of_layer(&piece.offered?.alternatives, layer);
                 shares(counts, counts.iter().sum())
+            }
+            Figure::AlternativesPerMoment(layer) => {
+                let offered = piece.offered?;
+                let counts = of_layer(&offered.alternatives, layer);
+                counts.iter().map(|&part| Ratio::per(part, offered.frames)).collect()
             }
             Figure::MeanOffered => {
                 let offered = piece.offered?;
@@ -156,5 +164,17 @@ mod tests {
         let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None, stability: None };
         let ratios = Figure::Alternatives(Layer::Whole).ratios(&piece).unwrap();
         assert_eq!(ratios[0].whole, 2.0);
+    }
+
+    #[test]
+    fn the_alternatives_per_moment_divide_by_the_moments() {
+        let offered = OfferedCounts {
+            frames: 4,
+            alternatives: LayerCounts { key: [1, 0, 0, 2], ..LayerCounts::default() },
+            ..OfferedCounts::default()
+        };
+        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None, stability: None };
+        let ratios = Figure::AlternativesPerMoment(Layer::Key).ratios(&piece).unwrap();
+        assert_eq!((ratios[3].part, ratios[3].whole, ratios[3].scale), (2.0, 4.0, 1.0));
     }
 }
