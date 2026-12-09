@@ -48,14 +48,19 @@ function soundingSentences(
   const start = input.offers[input.inspected]?.span?.[0] ?? notes[0]?.onset ?? 0;
   const melody = notes.filter((note) => note.melody);
   const below = notes.filter((note) => !note.melody);
-  const melodyWords = melody.map((note) =>
-    note.onset < start - 1e-6
-      ? `holds ${noteWords(note.name)}`
-      : `has ${noteWords(note.name)} on ${onsetsWords(input, [note.onset])}`,
-  );
+  const held = melody
+    .filter((note) => note.onset < start - 1e-6)
+    .map((note) => noteWords(note.name));
+  const struck = melody
+    .filter((note) => note.onset >= start - 1e-6)
+    .map((note) => `${noteWords(note.name)} on ${onsetsWords(input, [note.onset])}`);
+  const melodyWords = [
+    held.length > 0 ? `holds ${listWords(held)}` : "",
+    struck.length > 0 ? `has ${listWords(struck)}` : "",
+  ].filter(Boolean);
   const sentences: Sentence[] = [];
   if (melody.length > 0)
-    sentences.push(sentence(`The melody ${listWords(melodyWords)}.`, from, melody));
+    sentences.push(sentence(`The melody ${melodyWords.join(", then ")}.`, from, melody));
   const beats = groupByBeat(input, below, start);
   if (beats.length > 0) {
     const lead = melody.length > 0 ? "Below it" : "The music sounds";
