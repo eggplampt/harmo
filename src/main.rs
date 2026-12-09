@@ -15,7 +15,10 @@ use harmo::bench::{
 use harmo::bench::{report_committed_key, report_key_status, report_offer_delay};
 use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
+use harmo::diagnose::alternatives_run;
+use harmo::diagnose::offered_summary::OfferedSetDiagnosis;
 use harmo::diagnose::report_text::print_report;
+use harmo::diagnose::report_text_offered::print_offered_report;
 use harmo::diagnose::summary as diagnosis;
 use harmo::engine::chord_hooks::RivalKind;
 use harmo::engine::ruleset::RuleSet;
@@ -33,7 +36,7 @@ const USAGE: &str = "usage:
   harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail]
   harmo compare-runs BEFORE.json [AFTER.json] [--piece TEXT] [--limit N] [--json]
     (AFTER is runs/latest.json by default)
-  harmo diagnose [--set NAME]... [--json] [--limit N]
+  harmo diagnose [--set NAME]... [--ranked-first] [--compare FILE] [--json] [--limit N]
   harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
@@ -381,11 +384,24 @@ fn diagnose(args: &Args) -> Result<(), String> {
     let pieces = load(args, &sets)?;
     let diagnoses = diagnosis::diagnose_pieces(&pieces, &rules, &config);
     let summaries = diagnosis::summarize(&diagnoses, &sets);
-    if args.has("json") {
-        println!("{}", serde_json::to_string_pretty(&summaries).map_err(|e| e.to_string())?);
-    } else {
-        print_report(&summaries);
+    let saved = alternatives_run::save(&diagnoses, now())?;
+    match (args.has("ranked-first"), args.has("json")) {
+        (true, true) => println!("{}", serde_json::to_string_pretty(&summaries).map_err(|e| e.to_string())?),
+        (true, false) => print_report(&summaries),
+        (false, true) => {
+            let offered: Vec<_> = summaries.iter().map(OfferedSetDiagnosis::of).collect();
+            println!("{}", serde_json::to_string_pretty(&offered).map_err(|e| e.to_string())?)
+        }
+        (false, false) => print_offered_report(&summaries, config.settled_lag),
     }
+    if let Some(previous) = args.value("compare") {
+        alternatives_run::print_comparison(
+            &summaries,
+            &diagnoses,
+            &alternatives_run::load(Path::new(previous))?,
+        );
+    }
+    eprintln!("saved the alternatives of each piece to {}", saved.display());
     Ok(())
 }
 

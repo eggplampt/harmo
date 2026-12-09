@@ -56,7 +56,7 @@ pub fn print_detail(set: &SetDiagnosis) {
     print_examples(set);
 }
 
-fn common_pairs(kind: &KindTally) -> String {
+pub fn common_pairs(kind: &KindTally) -> String {
     let mut pairs: Vec<(&String, &u64)> = kind.pairs.iter().collect();
     pairs.sort_by(|a, b| b.1.cmp(a.1));
     let named: Vec<String> =
@@ -85,7 +85,7 @@ fn print_examples(set: &SetDiagnosis) {
     }
 }
 
-fn format_example(example: &Example) -> String {
+pub fn format_example(example: &Example) -> String {
     format!(
         "{} m{} {}: {} / {}",
         example.piece, example.measure, example.frames, example.expert, example.engine

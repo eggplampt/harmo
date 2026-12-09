@@ -15,7 +15,7 @@ use crate::theory::label::Label;
 const TIMING_REACH: f64 = 1.0;
 
 /// A wrong frame: its error kind, the expert's label and the engine's.
-type WrongFrame = (ErrorKind, Label, Option<Label>);
+pub type WrongFrame = (ErrorKind, Label, Option<Label>);
 
 pub fn tally_errors(context: &PieceContext) -> ErrorTally {
     let main = context.main_frames();
@@ -92,12 +92,12 @@ pub fn classify_reading(
     }
 }
 
-fn kind_entry(tally: &mut ErrorTally, kind: ErrorKind) -> &mut KindTally {
+pub fn kind_entry(tally: &mut ErrorTally, kind: ErrorKind) -> &mut KindTally {
     let group = kind.group().to_string();
     tally.kinds.entry(kind.name()).or_insert_with(|| KindTally { group, ..KindTally::default() })
 }
 
-fn add_span(tally: &mut ErrorTally, context: &PieceContext, span: &Span<WrongFrame>) {
+pub fn add_span(tally: &mut ErrorTally, context: &PieceContext, span: &Span<WrongFrame>) {
     let (kind, expert, engine) = span.value;
     let kind_tally = kind_entry(tally, kind);
     kind_tally.frames += span.frames as u64;

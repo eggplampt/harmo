@@ -11,7 +11,7 @@ use super::summary::SetDiagnosis;
 use crate::bench::equivalence::EQUIVALENCES;
 
 /// Error groups in the order of the overview table, with their column names.
-const GROUPS: [(&str, &str); 9] = [
+pub const GROUPS: [(&str, &str); 9] = [
     ("key", "key"),
     ("root", "root"),
     ("quality", "quality"),
@@ -114,7 +114,7 @@ fn group_share(set: &SetDiagnosis, group: &str) -> f64 {
 }
 
 /// Reports whether the set is a per-corpus subset of another listed set, such as "tune-wir" of "tune".
-fn is_subset(name: &str, sets: &[SetDiagnosis]) -> bool {
+pub fn is_subset(name: &str, sets: &[SetDiagnosis]) -> bool {
     sets.iter().any(|s| name.strip_prefix(s.name.as_str()).is_some_and(|rest| rest.starts_with('-')))
 }
 

@@ -1,6 +1,8 @@
 //! Diagnoses pieces in parallel and merges the results by benchmark set, ranked by frames lost.
 
+use super::alternative_kinds::AlternativeTally;
 use super::beam_diversity::{BeamTally, tally_beam};
+use super::best_offered::{BestOfferedTally, tally_best_offered};
 use super::flows::{FlowTally, tally_flows};
 use super::key_dependence::{KeyDependence, tally_key_dependence};
 use super::key_onset::{OnsetTally, tally_key_onsets};
@@ -11,6 +13,7 @@ use super::missed_chord_tally::{MissedTally, tally_missed_chords};
 use super::piece_context::PieceContext;
 use super::piece_disagreements::tally_disagreements;
 use super::piece_errors::{frame_kinds, tally_errors};
+use super::settled_offers::SettledOffers;
 use super::surface_tally::{SurfaceTally, tally_surface};
 use super::tally::{ErrorTally, KindTally};
 use super::tally_class::ClassTally;
@@ -21,7 +24,10 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 
 pub struct PieceDiagnosis {
+    pub id: String,
     pub sets: Vec<String>,
+    pub best_offered: BestOfferedTally,
+    pub alternatives: AlternativeTally,
     pub errors: ErrorTally,
     pub disagreements: BTreeMap<String, ClassTally>,
     pub beam: BeamTally,
@@ -68,14 +74,26 @@ pub struct SetDiagnosis {
     pub key_split: KeySplitTally,
     /// What later listening corrects and spoils: the reading held at the moment against the reading ranked first at the end.
     pub flows: FlowTally,
+    /// The best of the readings offered once settled, as the bench judges them.
+    #[serde(skip)]
+    pub best_offered: BestOfferedTally,
+    /// The alternatives offered once settled, by how each differs from the first reading.
+    #[serde(skip)]
+    pub alternatives: AlternativeTally,
 }
 
 pub fn diagnose_pieces(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec<PieceDiagnosis> {
     let diagnose = |piece: &BenchPiece| {
         let context = PieceContext::new(piece, rules, config);
         let kinds = frame_kinds(&context);
+        let offers = SettledOffers::new(&context, config);
+        let mut alternatives = AlternativeTally::default();
+        offers.labelled_frames().for_each(|(_, frame)| alternatives.add_frame(frame));
         PieceDiagnosis {
+            id: piece.id.clone(),
             sets: piece.sets.clone(),
+            best_offered: tally_best_offered(&context, &offers),
+            alternatives,
             errors: tally_errors(&context),
             disagreements: tally_disagreements(&context, config),
             beam: tally_beam(&context.analysis),
@@ -111,7 +129,11 @@ fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
     let mut key_split = KeySplitTally::default();
     let mut lines = LineTally::default();
     let mut flows = FlowTally::default();
+    let mut best_offered = BestOfferedTally::default();
+    let mut alternatives = AlternativeTally::default();
     for member in &members {
+        best_offered.merge(&member.best_offered);
+        alternatives.merge(&member.alternatives);
         surface.merge(&member.surface);
         key_split.merge(&member.key_split);
         lines.merge(&member.lines);
@@ -154,6 +176,8 @@ fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
         surface,
         key_split,
         flows,
+        best_offered,
+        alternatives,
     }
 }
 
