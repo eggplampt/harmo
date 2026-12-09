@@ -126,10 +126,40 @@ export interface Detail {
   role: string;
 }
 
+/** A note that a rule's finding names, with what the rule judged it to be. */
+export interface FoundNote {
+  slice: number;
+  /** The note's name with its octave, such as "C4" or "F#5". */
+  name: string;
+  midi: number;
+  /** Where the note begins, in quarter notes, which may be before the slice. */
+  onset: number;
+  part: number;
+  melody: boolean;
+  /** Such as "root", "third", "nonchord", or "step_to" for the note a nonchord tone moves to. */
+  role: string;
+}
+
+/** What a rule found in a segment as it scored it, with its share of the rule's contribution. */
+export interface RuleFinding {
+  rule: string;
+  kind: string;
+  slice?: number;
+  found_notes?: FoundNote[];
+  values?: Record<string, unknown>;
+  conditions?: string[];
+  raw: number;
+  weighted: number;
+}
+
 export interface JointOffer {
   reading: Reading;
   score_gap: number;
   trace: TraceEntry[];
+  /** Where the segment of the offering hypothesis begins and ends as heard by then. */
+  span?: [number, number];
+  /** What the rules that report findings found in that segment. */
+  findings?: RuleFinding[];
   rank_history: RankStep[];
   detail?: Detail | null;
 }

@@ -5,7 +5,7 @@ import type { Heard } from "../lanes/heard";
 import type { Lane } from "../lanes/lane";
 import { laneContentsAt } from "../lanes/laneContentsAt";
 import { type Listening, listeningOf } from "../listening/listening";
-import { type ScoreOutline, outlineEnd } from "../scoreOutline";
+import { type ScoreOutline, beatAt, measureAt, outlineEnd } from "../scoreOutline";
 import type { ViewerInput } from "../viewerInput";
 import { placeWords } from "../wording/placeWords";
 
@@ -48,6 +48,12 @@ export function pieceOf({ analysis, expert, outline }: ViewerInput): Piece {
 export function lanesAt(piece: Piece, heard: Heard): Lane[] {
   if (!heard) return piece.finalLanes;
   return besideExpert(laneContentsAt(piece.analysis, heard), piece.expertLabels);
+}
+
+/** Returns the measure number and beat of a time, when the score's outline is known. */
+export function beatIn(piece: Piece, time: number): { measure: string; beat: number } | undefined {
+  const measure = piece.outline && measureAt(piece.outline, time);
+  return measure && { measure: measure.number, beat: beatAt(measure, time) };
 }
 
 /** Names a time in the piece by measure and beat. */

@@ -1237,3 +1237,46 @@ body:has(> #harmo-viewer) {
 .harmo-viewer .lane-key .box.selected {
   box-shadow: inset 0 0 0 1.5px var(--sel);
 }
+.harmo-viewer .insp-mark {
+  color: var(--mut);
+  font-size: 10px;
+  text-decoration: none;
+  margin-left: 1px;
+}
+.harmo-viewer .insp-favours {
+  margin: 0 0 6px;
+  padding-left: 16px;
+}
+.harmo-viewer .insp-readings {
+  border-collapse: collapse;
+  margin: 4px 0 6px;
+}
+.harmo-viewer .insp-readings th,
+.harmo-viewer .insp-readings td {
+  border: 1px solid var(--line);
+  padding: 2px 8px;
+  text-align: left;
+  font-weight: normal;
+}
+.harmo-viewer .insp-readings th {
+  color: var(--mut);
+}
+.harmo-viewer .insp-dev,
+.harmo-viewer .insp-earlier {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.harmo-viewer .insp-dev summary,
+.harmo-viewer .insp-earlier summary {
+  cursor: pointer;
+  color: var(--mut);
+  font-size: 12px;
+}
+.harmo-viewer .insp-dev-rows {
+  padding-left: 20px;
+  font-size: 12px;
+}
+.harmo-viewer .insp-dev-flash {
+  background: var(--line);
+}

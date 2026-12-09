@@ -1,0 +1,249 @@
+import type { Reading } from "../analysisDocument";
+import { listWords } from "./grammar";
+import { keyWords } from "./keyWords";
+import { noteWords } from "./explanationNotes";
+import type { Question } from "./explanationQuestions";
+import {
+  type ExplanationInput,
+  type ExplanationSection,
+  type Located,
+  type Sentence,
+  findingsOf,
+  sentence,
+} from "./explanationTypes";
+
+/** The smallest difference in a rule's contribution that counts as favouring one key. */
+const FAVOURS = 0.005;
+
+/** The rules whose findings can favour one key over another, in the order their sentences are given. */
+const KEY_RULES = [
+  "key.segment_profile",
+  "function.diatonic_preference",
+  "key.signature",
+  "key.modulation",
+  "key.unconfirmed_departure",
+];
+
+/** Writes the section on which key the chord is heard in: what it is in each, and what favours each. */
+export function keySection(input: ExplanationInput, question: Question): ExplanationSection | null {
+  const [home, away] = ordered(input, question.pair);
+  const keys = [home, away].map((offer) => input.offers[offer]!.reading.key);
+  const evidence = KEY_RULES.flatMap((rule) => favourSentence(input, [home, away], rule));
+  const sentences = [
+    ...functionSentences(input, [home, away]),
+    ...[0, 1].flatMap((side) =>
+      evidence
+        .filter((item) => item.side === side)
+        .map((item) => ({ ...item.sentence, lead: `Toward ${keys[side]}:` })),
+    ),
+  ];
+  if (evidence.length > 0)
+    sentences.push(
+      sentence(
+        "At this point the music leaves the question open.",
+        [0, 1].flatMap(
+          (side) => evidence.find((item) => item.side === side)?.from.slice(0, 1) ?? [],
+        ),
+      ),
+    );
+  const settle = settleSentence(input, away);
+  if (settle) sentences.push(settle);
+  return { title: `${keyWords(keys[0]!)} or ${keyWords(keys[1]!)}?`, sentences };
+}
+
+/** Puts first the reading that stays in the key heard before, if one of them changes key. */
+function ordered(input: ExplanationInput, [a, b]: [number, number]): [number, number] {
+  return findingsOf(input, a, "key.modulation", "change_of_key").length > 0 ? [b, a] : [a, b];
+}
+
+const DEGREE_NAMES: Record<string, string> = {
+  i: "tonic",
+  ii: "supertonic",
+  iii: "mediant",
+  iv: "subdominant",
+  v: "dominant",
+  vi: "submediant",
+  vii: "leading-tone chord",
+};
+
+/** Names the function of a Roman numeral: "dominant" for V7, "dominant of the dominant" for V/V. */
+export function functionName(figure: string): string | undefined {
+  const [own, target] = figure.split("/");
+  const name = (numeral: string) => DEGREE_NAMES[numeral.replace(/[^ivIV]/g, "").toLowerCase()];
+  const ownName = own && name(own);
+  if (!ownName) return undefined;
+  if (!target) return ownName;
+  const targetName = name(target);
+  return targetName ? `${ownName} of the ${targetName}` : undefined;
+}
+
+/** Says what the chord is in each key, from what the diatonic preference found about each reading. */
+function functionSentences(input: ExplanationInput, offers: [number, number]): Sentence[] {
+  const isDiatonic = (offer: number) =>
+    findingsOf(
+      input,
+      offer,
+      "function.diatonic_preference",
+      "category",
+    )[0]?.finding.conditions?.includes("diatonic") ?? false;
+  const diatonicFirst = [...offers].sort((a, b) => Number(isDiatonic(b)) - Number(isDiatonic(a)));
+  return diatonicFirst.flatMap((offer) => {
+    const category = findingsOf(input, offer, "function.diatonic_preference", "category")[0];
+    if (!category) return [];
+    const reading = category.reading;
+    const name = functionName(reading.figure);
+    const what = name ? `the ${name}, ${reading.figure}` : reading.figure;
+    const tonicized = category.finding.values?.tonicized as string | undefined;
+    if (category.finding.conditions?.includes("diatonic"))
+      return [
+        sentence(
+          `In ${reading.key}, the ${chordName(reading)} chord belongs to the key: it is ${what}.`,
+          [category],
+        ),
+      ];
+    if (tonicized) {
+      const profile = findingsOf(input, offer, "key.segment_profile", "measure_set")[0];
+      const outside = (profile?.finding.values?.outside_key as string[] | undefined) ?? [];
+      const lacking =
+        outside.length > 0 ? `, which has no ${listWords(outside.map(noteWords))},` : "";
+      const continues = category.finding.conditions?.includes("continues_tonicization")
+        ? `, continuing a turn toward ${tonicized} already under way`
+        : "";
+      return [
+        sentence(
+          `In ${reading.key}${lacking} it is borrowed from ${tonicized} to point toward it: ${what}${continues}.`,
+          profile ? [category, profile] : [category],
+        ),
+      ];
+    }
+    return [sentence(`In ${reading.key}, it is an altered chord, ${what}.`, [category])];
+  });
+}
+
+function chordName(reading: Reading): string {
+  return noteWords(reading.root ?? reading.chord);
+}
+
+/** Sums a rule's weighted findings over the slices that both offers' segments cover. */
+function sharedSum(
+  input: ExplanationInput,
+  offer: number,
+  rule: string,
+  shared: [number, number],
+): Located[] {
+  return findingsOf(input, offer, rule).filter((located) => {
+    const first = located.finding.slice ?? 0;
+    return first >= shared[0] && first <= shared[1];
+  });
+}
+
+/** Returns the share of a finding's weight that falls within the shared slices. */
+function weightWithin(located: Located, shared: [number, number]): number {
+  const first = located.finding.slice ?? 0;
+  const last = (located.finding.values?.last_slice as number | undefined) ?? first;
+  const covered = Math.min(last, shared[1]) - Math.max(first, shared[0]) + 1;
+  return (located.finding.weighted * Math.max(0, covered)) / (last - first + 1);
+}
+
+/** The slices that both offers' findings cover. */
+function sharedSlices(input: ExplanationInput, offers: [number, number]): [number, number] {
+  const range = (offer: number): [number, number] => {
+    const slices = (input.offers[offer]!.findings ?? []).flatMap((f) => [
+      f.slice ?? 0,
+      (f.values?.last_slice as number | undefined) ?? f.slice ?? 0,
+    ]);
+    return [Math.min(...slices), Math.max(...slices)];
+  };
+  const [a, b] = offers.map(range) as [[number, number], [number, number]];
+  return [Math.max(a[0], b[0]), Math.min(a[1], b[1])];
+}
+
+/** Writes what a rule found that favours one of the two keys, and which, if its findings differ. */
+function favourSentence(
+  input: ExplanationInput,
+  offers: [number, number],
+  rule: string,
+): { side: number; sentence: Sentence; from: Located[] }[] {
+  const shared = sharedSlices(input, offers);
+  const found = offers.map((offer) => sharedSum(input, offer, rule, shared));
+  const sums = found.map((list) => list.reduce((sum, l) => sum + weightWithin(l, shared), 0));
+  const difference = sums[0]! - sums[1]!;
+  if (Math.abs(difference) < FAVOURS) return [];
+  const side = difference > 0 ? 0 : 1;
+  const from = [...found[0]!, ...found[1]!];
+  const keys = offers.map((offer) => input.offers[offer]!.reading.key);
+  const text = favourWords(input, rule, found, [keys[side]!, keys[1 - side]!]);
+  return text ? [{ side, sentence: sentence(text, from), from }] : [];
+}
+
+/** Words for what a rule found, given the key it favours and the other. */
+function favourWords(
+  input: ExplanationInput,
+  rule: string,
+  found: Located[][],
+  [favoured, other]: [string, string],
+): string | undefined {
+  const all = found.flat();
+  const values = (kind: string) => all.find((l) => l.finding.kind === kind)?.finding.values ?? {};
+  if (rule === "key.segment_profile") {
+    const measures = [
+      ...new Set(all.map((l) => input.measureOf(l.finding.slice ?? 0)).filter(Boolean)),
+    ];
+    const pitches = sortedFromC((values("measure_set").pitches as string[] | undefined) ?? []).map(
+      noteWords,
+    );
+    const outside = all
+      .filter((l) => l.reading.key === other)
+      .flatMap((l) => (l.finding.values?.outside_key as string[] | undefined) ?? []);
+    const foreign = [...new Set(outside)].map(noteWords);
+    const place = measures.length > 0 ? `of m. ${listWords(measures as string[])} ` : "";
+    const because = foreign.length > 0 ? `, because of the ${listWords(foreign)}` : "";
+    return `The notes ${place}(${listWords(pitches)}) fit ${keyWords(favoured)} better than ${keyWords(other)}${because}.`;
+  }
+  if (rule === "function.diatonic_preference")
+    return `In ${favoured} the chord belongs to the key; in ${other} it is a borrowed chord, and a borrowed chord is heard only when the notes call for one.`;
+  if (rule === "key.signature") {
+    const signature = values("signature");
+    const names = ((signature.names as string[] | undefined) ?? []).map(keyWords);
+    const fifths = (signature.fifths as number | undefined) ?? 0;
+    const opening = all.some((l) => l.finding.conditions?.includes("opens_on_tonic"))
+      ? `, and the piece began on its tonic`
+      : "";
+    return `The key signature, with ${signatureWords(fifths)}, names ${listWords(names)}${opening}.`;
+  }
+  if (rule === "key.modulation") {
+    const change = values("change_of_key");
+    return `The music has been in ${change.from} until now; hearing ${change.to} means the key has changed.`;
+  }
+  if (rule === "key.unconfirmed_departure") {
+    if (all.some((l) => l.finding.kind === "area_confirmed"))
+      return `A cadence in ${favoured} confirms it here.`;
+    return `No cadence in ${other} has been heard yet to confirm it.`;
+  }
+  return undefined;
+}
+
+/** Orders note names as a scale from C: C, D, F#, G, A, B. */
+function sortedFromC(names: string[]): string[] {
+  const letter = (name: string) => "CDEFGAB".indexOf(name.charAt(0));
+  return [...names].sort((a, b) => letter(a) - letter(b) || a.localeCompare(b));
+}
+
+function signatureWords(fifths: number): string {
+  if (fifths === 0) return "no sharps or flats";
+  const count = Math.abs(fifths);
+  const sign = fifths > 0 ? "sharp" : "flat";
+  return `${count === 1 ? "one" : count} ${sign}${count === 1 ? "" : "s"}`;
+}
+
+/** Says what would settle the key, from the finding that the new key is not yet confirmed. */
+function settleSentence(input: ExplanationInput, away: number): Sentence | null {
+  const unconfirmed = findingsOf(input, away, "key.unconfirmed_departure", "unconfirmed_area")[0];
+  if (!unconfirmed) return null;
+  const to = unconfirmed.reading.key;
+  const from = unconfirmed.finding.values?.left as string;
+  return sentence(
+    `A cadence in ${to} would settle the key as ${to}. A return to ${from} before any cadence in ${to} would make the passage a brief turn toward ${to} within ${from}.`,
+    [unconfirmed],
+  );
+}
