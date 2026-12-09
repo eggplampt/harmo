@@ -19,7 +19,7 @@ We sort the engine's labels into four groups:
 | Its answer at the time, before hearing what follows | 57% | 15% | 14% | 14% |
 | The best of the three readings it offers | 76% | 11% | 9% | 4% |
 
-These are the 975 pieces we develop on. On 60 pieces held back for testing, the main answer is 58% right and 13% unexplained.
+These are the 975 pieces we develop on. On 60 pieces held back for testing, the main answer is 58% right and 12% unexplained.
 
 To estimate how much is actually wrong, we had a random sample of 96 places judged against the score. About 3% of the music was judged wrong, or about 6% by a stricter standard we used earlier. This is an estimate from a small sample, judged by AI models rather than people.
 
@@ -39,9 +39,9 @@ AugmentedNet, a neural network trained for the same task, reports exact matches 
 |---|---:|---:|
 | Songs, chorales and madrigals | 61% | 56% |
 | Beethoven string quartets | 51% | 44% |
-| Mozart piano sonatas | 66% | – |
+| Mozart piano sonatas | 65% | – |
 | Bach, The Well-Tempered Clavier | 51% | 46% |
-| Haydn string quartets, Op. 20 | 48% | 49% |
+| Haydn string quartets, Op. 20 | 49% | 49% |
 | Mozart and Beethoven variations | 62% | 43% |
 | Beethoven piano sonatas, first movements | 59% | 45% |
 
