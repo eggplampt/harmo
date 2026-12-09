@@ -57,6 +57,10 @@ Design records explain past decisions and the measurements behind them:
 - [defensible-readings.md](docs/design/defensible-readings.md): how to tell a reading that a competent teacher would accept from an error where the engine differs from the expert, what the second analyses and a blind review show, and what was tested about the two-expert target.
 - [cognitive-review.md](docs/design/cognitive-review.md): how the engine's architecture compares with what is known about how listeners hear harmony, and which changes of architecture that comparison suggests.
 
+## Not yet checked by people
+
+Some figures rest on judgements made by AI models, not by musicians. RESULTS.md's estimate of how much of the music is wrong comes from a sample of places judged by AI models acting as theory teachers, and so do the checks of whether the alternatives the engine offers are any good ([practical-measures.md](docs/design/practical-measures.md#the-judged-samples)). Two such judges usually agree with each other, but nobody has yet compared their verdicts with a musician's. If a musician or theory teacher can judge some of the same places, about 15 to 20 is enough for a first comparison: the places, the instructions the models followed ([tools/practical/judging.txt](tools/practical/judging.txt)) and their verdicts are all in `tools/practical/`.
+
 ## Development
 
 - `cargo test` runs the unit tests and an end-to-end test on `tests/fixtures/cadence.musicxml`.

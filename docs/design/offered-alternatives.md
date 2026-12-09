@@ -192,3 +192,46 @@ Form 1 lets the next reading take the place left empty, and that reading is some
 - Cause: only alternatives that add an unheard seventh to the first reading are removed, by construction.
 
 **Verdict.** Kept, and made the default. The best offered right on `tune` has an interval that ends at zero: in a few places the seventh chord left out was the expert's.
+
+## Round 33: a seventh not yet heard, in any key
+
+**Where the alternatives go wrong.** After round 32, on `tune` two quarter notes on (`probe-offers`), the alternatives whose seventh their segment has not heard are still 91.7% unexplained: 199,000 of 217,000 frames, 0.2% right. Most of them add that seventh to the first reading's triad in another key or tonicization, which round 32's form leaves in: V7/IV in E-flat beside I in E-flat, V7 in A-flat beside the same triad, or V7/V beside V. 121,000 of the 217,000 differ from the first reading as an applied chord against an unapplied one, 95.0% unexplained.
+
+**The forms,** written down before they were run, each behind `--offer-filter` and judged against round 32's default (`r33-base`). Changes are in points with 95% intervals; the best offered is given to four decimals, read with the bench's own resampling:
+
+| form | best offered unexplained, `tune` | alternatives unexplained, `tune` | `agreement-tune` | key-alone alternatives unexplained per moment, `tune` |
+|---|---|---|---|---|
+| **10: form 9 in any key and tonicization: the alternative's chord is the first reading's triad with a seventh added that its segment has not heard** | +0.0006 [0.0000, +0.0018] | −3.0 [−3.4, −2.7] | −3.1 [−3.8, −2.5] | −0.0014 [−0.0018, −0.0010] |
+| 11: form 7 where the alternative has the first reading's root | **+0.0014 [+0.0002, +0.0030]** | −3.2 [−3.5, −2.8] | −3.1 [−3.8, −2.5] | −0.0017 [−0.0023, −0.0012] |
+| 7: round 32's form, any seventh chord whose seventh is unheard, its place kept | **+0.0053 [+0.0010, +0.0114]** | −3.6 [−4.1, −3.3] | −3.5 [−4.3, −2.8] | −0.0025 [−0.0031, −0.0019] |
+| 1: as 7, the next reading taking the place | 0.0 [0.0, 0.0] | −2.9 [−3.3, −2.6] | −2.7 [−3.5, −2.0] | **+0.0009 [+0.0001, +0.0016]** |
+| 12: form 10, or any chord holding the first reading's chord and members beside it that its segment has not heard (vi7 beside I), its place kept | **+0.0030 [+0.0006, +0.0062]** | −3.1 [−3.5, −2.8] | −3.1 [−3.9, −2.5] | −0.0016 [−0.0020, −0.0012] |
+
+Forms 7, 11 and 12 leave out, in a few places, a seventh chord of another quality than the first reading's triad that was the only good reading offered, as round 32 found for form 7; form 12's best offered unexplained is read with a resampling outside the bench, the others with the bench's own. Form 1 again lets readings in other keys take the empty places. Form 10 leaves out only a seventh chord that adds nothing to the first reading's chord but a seventh not yet heard, whatever key it is read in: until the seventh sounds, the triad is all that is heard, and the key that the seventh chord implies (an applied dominant, or a dominant of another key) rests on a note that has not sounded. A seventh chord is named where the seventh sounds, for all or part of the chord's duration (Kostka, Payne and Almén 2023, p. 219).
+
+**Form 10 under the checks** (`bench --compare runs/r33-base`):
+1. Best offered: on `tune`, defensible −0.0006 [−0.0018, 0.0000] and unexplained +0.0006 [0.0000, +0.0018], 8 frames of the Pathétique's first movement; right and written differently unchanged; `agreement-tune` unchanged.
+2. Alternatives: unexplained −3.0 [−3.4, −2.7] on `tune` and −3.1 [−3.8, −2.5] on `agreement-tune`; right +0.8 [+0.7, +0.9] and +1.0 [+0.8, +1.3]; 0.021 and 0.013 fewer readings offered per moment.
+3. Both views offered: unchanged.
+4. Unexplained alternatives per moment: key alone −0.0014 [−0.0018, −0.0010] on `tune` and 0.0000 [−0.0002, 0.0000] on `agreement-tune`; chord alone −0.021 [−0.023, −0.018] and −0.013 [−0.016, −0.010]. Best offered by layer: unchanged within 0.001 point.
+- Order: −0.3 [−0.3, −0.2] on `tune`, −0.2 [−0.3, −0.1] on `agreement-tune`.
+- Collections: none worse. Key changes per bar: unchanged, as the search is untouched.
+- Cause: of the 141,000 alternative frames removed on `tune` (`probe-offers`), 98% were unexplained: applied against unapplied 102,000, the same chord a fifth apart in key 22,000, tonicization against modulation 7,000, and the rest in relative, parallel and other keys.
+
+**Verdict.** Kept, and made the default. `HARMO_PREFIX_SET=tune` prefix invariance passes.
+
+### Round 33: the added sixth as a rival chord (rejected)
+
+**Where the best offered goes wrong.** Of the 7.6% of `tune` where no reading offered two bars on is acceptable, the largest groups name the expert's root in the expert's key with another inversion or seventh (0.30 points for the dominant), or a root a third away. Among the latter, about 0.2 points are a seventh chord that the expert hears where the engine offers only the triad it contains: ii65 against IV (432 frames), ii2 against IV64, vi7 against I, iiø65 against iv, VI7 against i. The sixth added to the triad sounds, and the engine hears it as a non-chord tone.
+
+**The rule.** `chord.added_sixth_rival` keeps a major or minor triad and the seventh chord a third below it, whose upper notes the triad forms, as rival chords of a span in which the seventh chord's root sounds, as `chord.seventh_rival` does for a triad and its own seventh. Kostka, Payne and Almén hear a iiø65 closing a plagal cadence as perhaps better explained as a iv with an added sixth (2023, p. 240), and report Rameau's IV with an added sixth beside the ii65 that one might prefer: "whichever analysis you choose" (p. 419).
+
+**The forms,** at rule weight 1, against form 10 above (`r33-f10`):
+
+| form | both chords offered where experts differ, `tune` | best offered | unexplained chord-alone alternatives per moment, `tune` |
+|---|---|---|---|
+| R0: rivals in the beam (`kind` 0) | +0.2 [+0.1, +0.3] | unchanged | **+0.0007 [+0.0004, +0.0011]** |
+| R1: rivals beside the beam (`kind` 1) | +0.1 [0.0, +0.2] | unchanged | **+0.0006 [+0.0004, +0.0008]** |
+| R2: R0, only where the added sixth is never the lowest note, so that both chords share a bass (`above_bass` 1) | +0.1 [0.0, +0.2] | unchanged | **+0.0004 [+0.0001, +0.0006]** |
+
+**Verdict.** Rejected: every form adds unexplained chord alternatives, and none makes a good reading offered more often. Keeping the rival lineage alive brings its chord into the joint list at places where the expert hears the triad, as often as where the expert hears the seventh chord. The rule stays in the catalog at weight 0.

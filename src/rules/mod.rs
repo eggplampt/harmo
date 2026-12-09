@@ -1,5 +1,6 @@
 //! The rule catalog. Each file holds the rules of one topic, and its name is prefixed by the topic.
 
+pub mod chord_added_sixth_rival;
 pub mod chord_attack;
 pub mod chord_augmented_sixth;
 pub mod chord_bass;
@@ -72,6 +73,7 @@ pub fn default_rules() -> Vec<Rule> {
         key_proposal::RULES,
         chord_seventh_delay::RULES,
         chord_seventh_rival::RULES,
+        chord_added_sixth_rival::RULES,
         chord_segmentation_rival::RULES,
         key_profile::RULES,
         key_context::RULES,
