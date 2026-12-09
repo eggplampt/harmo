@@ -48,7 +48,7 @@ To estimate how much is actually wrong, we had a random sample of {} places judg
 ## Where it is weak
 
 - **Keys** cause the most differences from the experts, mostly by choosing a closely related key, such as the dominant or the relative minor.
-- **Its alternatives are often poor.** About half of the extra readings it offers are unexplained, which matters if a student is shown them as plausible.
+- **Its alternatives are often poor.** Of the extra readings it still offers two bars later, {}% are unexplained, which matters if a student is shown them as plausible.
 - **It drops most of its alternatives within two bars.** Two quarter notes after a moment, it offers about {} readings of it; two bars later, {} on average, counting its main answer.
 - **It is less accurate while listening than after the piece ends** ({}% right against {}%). Some of this is expected: the experts wrote their analyses with the whole score in front of them.
 - **Two experts agree with each other more than the engine agrees with either.** On the {} pieces with two analyses, the experts give the same label for {}% of the music, and the engine matches one of them for {}%.
@@ -80,6 +80,7 @@ All figures on this page are produced by `harmo results`; the numbers change eac
         f.judged_places,
         whole(f.judged_wrong),
         whole(f.judged_stricter),
+        whole(f.alternatives_unexplained),
         f.early_offered_word(),
         f.settled_offered_text(),
         whole(now[0]),

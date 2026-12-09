@@ -28,7 +28,7 @@ To estimate how much is actually wrong, we had a random sample of 96 places judg
 ## Where it is weak
 
 - **Keys** cause the most differences from the experts, mostly by choosing a closely related key, such as the dominant or the relative minor.
-- **Its alternatives are often poor.** About half of the extra readings it offers are unexplained, which matters if a student is shown them as plausible.
+- **Its alternatives are often poor.** Of the extra readings it still offers two bars later, 42% are unexplained, which matters if a student is shown them as plausible.
 - **It drops most of its alternatives within two bars.** Two quarter notes after a moment, it offers about three readings of it; two bars later, 1.4 on average, counting its main answer.
 - **It is less accurate while listening than after the piece ends** (57% right against 61%). Some of this is expected: the experts wrote their analyses with the whole score in front of them.
 - **Two experts agree with each other more than the engine agrees with either.** On the 150 pieces with two analyses, the experts give the same label for 82% of the music, and the engine matches one of them for 68%.

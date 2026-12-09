@@ -100,9 +100,12 @@ fn refuses_to_say_key_differences_are_mostly_related_keys_when_they_are_not() {
 }
 
 #[test]
-fn refuses_to_say_about_half_of_the_alternatives_are_unexplained_when_they_are_not() {
-    assert!(fails(|f| f.alternatives_unexplained = 30.0));
-    assert!(fails(|f| f.alternatives_unexplained = 70.0));
+fn refuses_to_call_the_alternatives_often_poor_when_few_are_unexplained() {
+    assert!(fails(|f| f.alternatives_unexplained = 20.0));
+    assert!(
+        document(&figures())
+            .contains("Of the extra readings it still offers two bars later, 53% are unexplained")
+    );
 }
 
 #[test]

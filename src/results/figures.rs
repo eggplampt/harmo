@@ -12,8 +12,8 @@ use crate::bench::report_practical::{STANDARD_DELAY, mean_offered};
 const FULL: usize = 5;
 const CHORD: usize = 6;
 
-/// The share of the extra readings offered that "about half" may describe.
-const ABOUT_HALF: (f64, f64) = (40.0, 60.0);
+/// The smallest unexplained share of the extra readings offered that "often poor" may describe.
+const OFTEN_POOR: f64 = 25.0;
 
 /// Every number RESULTS.md states, as percentages, and those that its wording rests on.
 #[derive(Clone, Debug, PartialEq)]
@@ -170,8 +170,8 @@ impl Figures {
                 "\"mostly by choosing a closely related key\": half or more of key differences are unrelated keys",
             ),
             (
-                (ABOUT_HALF.0..=ABOUT_HALF.1).contains(&self.alternatives_unexplained),
-                "\"About half of the extra readings it offers are unexplained\": the share is not near half",
+                self.alternatives_unexplained >= OFTEN_POOR,
+                "\"Its alternatives are often poor\": few of the extra readings offered are unexplained",
             ),
             (
                 now[0] < main[0],
