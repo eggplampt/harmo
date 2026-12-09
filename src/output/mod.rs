@@ -16,6 +16,7 @@ pub mod offers;
 pub mod phrases;
 pub mod phrases_held;
 pub mod rank_history;
+pub mod remembered;
 pub mod revision;
 pub mod slices;
 pub mod tonicizations;

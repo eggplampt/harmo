@@ -28,6 +28,7 @@ use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::{Contribution, trace_segment};
 use crate::heard::Heard;
+use crate::memory::{KINDS, MemoryKind};
 use crate::modulation::rules::{MODULATION_RULES, ModulationRule};
 use crate::phrase::rules::{PHRASE_RULES, PhraseRule};
 use crate::pitch::tpc_name;
@@ -62,14 +63,16 @@ pub struct AnalysisOutput {
 }
 
 /// A rule of the catalog: the search's rules, then the cadence detector's, the phrase reader's,
-/// those that find pivot chords and those that tell a tonicization from a change of key.
+/// those that find pivot chords and those that tell a tonicization from a change of key,
+/// and last the kinds of memory, which the explanations cite like rules.
 #[derive(Serialize)]
 pub struct RuleInfo {
     pub id: &'static str,
     /// Where a search rule is registered in the source, as `file:line`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub location: Option<&'static str>,
-    /// Chord, Key or Function for the search's rules; Cadence, Phrase, Modulation or Tonicization for the readers'.
+    /// Chord, Key or Function for the search's rules; Cadence, Phrase, Modulation or Tonicization for the readers';
+    /// Memory for the kinds of memory.
     pub topic: &'static str,
     pub hooks: Vec<&'static str>,
     pub summary: &'static str,
@@ -309,11 +312,21 @@ fn rule_infos(rules: &RuleSet) -> Vec<RuleInfo> {
         principles: &[],
         weight: None,
     };
+    let memory_info = |kind: &MemoryKind| RuleInfo {
+        id: kind.id,
+        location: None,
+        topic: "Memory",
+        hooks: vec![],
+        summary: kind.summary,
+        citations: kind.citations,
+        principles: &[],
+        weight: None,
+    };
     let search = rules.rules.iter().zip(&rules.weights).map(info);
     let readers = CADENCE_RULES.iter().map(cadence_info).chain(PHRASE_RULES.iter().map(phrase_info));
     let key_readers =
         MODULATION_RULES.iter().map(modulation_info).chain(TONICIZATION_RULES.iter().map(tonicization_info));
-    search.chain(readers).chain(key_readers).collect()
+    search.chain(readers).chain(key_readers).chain(KINDS.iter().map(memory_info)).collect()
 }
 
 fn topic_name(topic: Topic) -> &'static str {

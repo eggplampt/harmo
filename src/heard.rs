@@ -10,6 +10,7 @@
 
 use crate::engine::finding::Finding;
 use crate::engine::history::segment_at;
+use crate::engine::key_contexts::KeyHistory;
 use crate::engine::model::{Function, KeyHypothesisId, KeySegment};
 use crate::engine::path::{SegmentReading, segment_covering, segments_of};
 use crate::engine::ranking::Ranking;
@@ -17,6 +18,7 @@ use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::{Contribution, trace_findings, trace_segment};
 use crate::engine::trace_difference::{RuleDifference, trace_difference};
+use crate::memory::key_memory::KeyMemory;
 use crate::phrase::melody::MelodyNote;
 use crate::score::model::Measure;
 use crate::score::slicing::Slice;
@@ -194,6 +196,15 @@ impl<'a> Heard<'a> {
     /// The label that a hypothesis heard gives slice `at`.
     pub fn reading_at(&self, hypothesis: KeyHypothesisId, at: usize) -> Option<Label> {
         self.segment_at(hypothesis, at).map(|segment| segment.label())
+    }
+
+    /// What the hypothesis of a segment heard remembered as the segment's chord arrived, once the segment
+    /// before it closed; none for the piece's first segment.
+    pub fn remembered(&self, segment: &SegmentReading) -> Option<KeyMemory> {
+        let layers = &self.analysis.layers;
+        let previous = layers.key.get(self.stored(segment.hypothesis)).previous;
+        let is_first = previous == KeyHypothesisId::NONE;
+        (!is_first).then(|| KeyHistory::new(layers, self.slices, previous).remembered())
     }
 
     /// Each rule's contribution to a segment of a hypothesis heard, as the search scored it. The search

@@ -169,7 +169,7 @@ function findingOf(
     : offer.following![source.following]!.findings[source.finding]!;
 }
 
-/** Describes what a mark leads to: a rule's findings in one reading, a key change, a cadence or a rank history. */
+/** Describes what a mark leads to: a rule's findings in one reading, a key change, a cadence, a rank history or what a reading remembered of its key. */
 function sourceRow(
   context: InspectorContext,
   offers: JointOffer[],
@@ -231,6 +231,14 @@ function sourceRow(
     ]);
   }
   const offer = offers[source.offer]!;
+  if (source.kind === "memory") {
+    const kind = "memory.key_held";
+    const reading = `${offer.reading.figure} in ${offer.reading.key}`;
+    return row([
+      ruleDetails(context.catalog, kind, [ruleName(kind), ` in ${reading}`]),
+      el("p", "insp-note", JSON.stringify(offer.remembered)),
+    ]);
+  }
   const steps = offer.rank_history;
   const left = steps.find((step) => step.left_beam)?.left_beam;
   const last = steps.at(-1);

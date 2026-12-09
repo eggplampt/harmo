@@ -4,6 +4,7 @@
 use super::analysis::{ReadingOutput, history_for, reading_output};
 use super::offer_detail::{DetailOutput, detail_output};
 use super::rank_history::{HistoryContext, RankChangeOutput};
+use super::remembered::{RememberedOutput, remembered_output};
 use crate::bench::beat_figure::triad_of;
 use crate::bench::layer_frames::{layer_candidates, layer_offers_heard};
 use crate::bench::layer_offers::ChordName;
@@ -83,6 +84,9 @@ pub struct JointOfferOutput {
     /// For a reading held at another level of detail than the beam's, its role relative to the reading ranked first at the end.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<DetailOutput>,
+    /// The key that hypothesis held in memory as the segment's chord arrived; none for the piece's first segment.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remembered: Option<RememberedOutput>,
 }
 
 /// A segment that follows an offered reading's segment in the same hypothesis, as heard by then.
@@ -167,6 +171,7 @@ fn joint_offers(context: &OfferContext) -> Vec<JointOfferOutput> {
             following: following(context, hypothesis, &segment),
             rank_history: history_for(context.histories, &segment.reading, context.history),
             detail: detail_output(heard, hypothesis),
+            remembered: remembered_output(heard, context.rules, &segment),
         }
     };
     offered_holders(heard, &pool, context.config).into_iter().map(offer).collect()

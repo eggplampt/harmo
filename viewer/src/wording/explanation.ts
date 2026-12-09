@@ -3,6 +3,7 @@ import { chordSection } from "./explanationChord";
 import { type Hindsight, hindsightSections } from "./explanationHindsight";
 import { figureWords, pitchName, readingName } from "./explanationNotes";
 import { keySection } from "./explanationKey";
+import { memorySection } from "./explanationMemory";
 import { bassSection, changeSection, whichChordSection } from "./explanationOtherChord";
 import { type Question, offerQuestions } from "./explanationQuestions";
 import { seventhSection } from "./explanationSeventh";
@@ -16,7 +17,7 @@ import type {
 
 /**
  * Explains the readings offered for a chord as a teacher would: what sounds and which notes form the chord,
- * then each question on which the readings disagree, with the evidence on each side and what would settle it,
+ * the key the listener holds as it arrives, then each question on which the readings disagree, with the evidence on each side and what would settle it,
  * then the readings as the answers to those questions. With hindsight, it adds how later music answers them.
  * Every sentence is written from findings that the document records for these readings.
  */
@@ -29,7 +30,7 @@ export function explanation(input: ExplanationInput, hindsight?: Hindsight): Exp
   const summary = summarySection(input, questions, asked);
   const later = hindsight ? hindsightSections(input, questions, hindsight) : [];
   const chord = chordSection(input, askedPitch(input, questions, asked));
-  const sections = [chord, ...asked, summary, ...later].filter(
+  const sections = [chord, memorySection(input), ...asked, summary, ...later].filter(
     (section): section is ExplanationSection => section !== null,
   );
   return condensed(sections, [...asked, ...later, ...(chord ? [chord] : [])]);

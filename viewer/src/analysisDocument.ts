@@ -220,6 +220,33 @@ export interface JointOffer {
   following?: FollowingSegment[];
   rank_history: RankStep[];
   detail?: Detail | null;
+  /** The key that hypothesis held in memory as the segment's chord arrived; absent for the piece's first segment. */
+  remembered?: Remembered;
+}
+
+/**
+ * The key that a hypothesis held in memory as a chord arrived (the memory kind `memory.key_held`).
+ * Times are in quarter notes.
+ */
+export interface Remembered {
+  key: string;
+  /** When the key's area began. */
+  since: number;
+  /** The key of the piece's first area. */
+  home: string;
+  /** The key of the area before, if any. */
+  before?: string;
+  /** What had confirmed the key by then, if anything. */
+  confirmed_by?: KeyConfirmation;
+}
+
+/**
+ * What confirmed a key, and when: where the last slice of a phrase that ended at a fermata begins, where the
+ * tonic of an authentic cadence arrived, or where the dominant that resolved a cadential six-four arrived.
+ */
+export interface KeyConfirmation {
+  kind: "phrase_ending" | "authentic_cadence" | "cadential_six_four";
+  at: number;
 }
 
 /** A chord offered whatever its key, with the strongest reading that holds it. */

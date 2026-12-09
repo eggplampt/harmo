@@ -335,3 +335,35 @@ test("without hindsight an explanation says nothing of what later music did", ()
   expect(titles).not.toContain("Why the hearing changed");
   expect(titles).not.toContain("What later music settles");
 });
+
+test("the key so far names the key each moment's inspected reading holds, where it began and what confirmed it", () => {
+  const texts = Object.fromEntries(
+    Object.entries(MOMENTS).map(([name, moment]) => [
+      name,
+      explanation(inputFor(moment)).find((section) => section.title === "The key so far")
+        ?.sentences[0]?.text,
+    ]),
+  );
+  expect(texts).toEqual({
+    k545: "Up to this chord, the listener has held C major since the opening, confirmed by the cadential six-four that resolved to V on m. 11, beat 3.",
+    chorale003:
+      "Up to this chord, the listener has held A minor since the opening, confirmed by the phrase ending at the fermata on m. 2, beat 3.",
+    chorale007:
+      "Up to this chord, the listener has held A major since m. 33, beat 1, after E major, confirmed by the phrase ending at the fermata on m. 34, beat 1.",
+    pivot:
+      "Up to this chord, the listener has held C major since m. 9, beat 2, after A minor, the home key, not yet confirmed by a cadence or a phrase ending.",
+    suspension:
+      "Up to this chord, the listener has held A major since the opening, confirmed by the phrase ending at the fermata on m. 4, beat 1.",
+    applied:
+      "Up to this chord, the listener has held C major since m. 2, beat 1, after A minor, the home key, confirmed by the phrase ending at the fermata on m. 4, beat 1.",
+    change:
+      "Up to this chord, the listener has held C major since the opening, confirmed by the cadential six-four that resolved to V on m. 11, beat 3.",
+  });
+});
+
+test("the key so far is left out for the piece's first chord, which no memory precedes", () => {
+  const moment = MOMENTS.k545!;
+  const offers = moment.offers.map((offer) => ({ ...offer, remembered: undefined }));
+  const titles = explanation(inputFor(moment, offers)).map((section) => section.title);
+  expect(titles).not.toContain("The key so far");
+});
