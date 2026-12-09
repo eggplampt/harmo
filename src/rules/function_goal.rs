@@ -86,14 +86,11 @@ pub fn assess_goal<R: Recorder>(context: &KeyTransitionContext, _: &[f64], recor
         return 0.0;
     }
     if R::ON {
-        let mut finding = Finding::new("goal_reached", 1.0)
+        let finding = Finding::new("goal_reached", 1.0)
             .value("dominant", crate::pitch::tpc_name(awaited.root))
             .value("goal", awaited.key.name())
             .value("dominant_slice", awaited.at)
             .condition_if(is_tonic_six_four(context), "delayed_by_six_four", Bears::For);
-        if let Some(slice) = context.history.slices.get(awaited.at as usize) {
-            finding = finding.value("dominant_measure", slice.measure + 1);
-        }
         recorder.record(finding);
     }
     1.0

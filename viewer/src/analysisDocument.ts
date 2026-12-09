@@ -220,13 +220,13 @@ export interface JointOffer {
   following?: FollowingSegment[];
   rank_history: RankStep[];
   detail?: Detail | null;
-  /** The key that hypothesis held in memory as the segment's chord arrived; absent for the piece's first segment. */
+  /** What that hypothesis remembered as the segment's chord arrived; absent for the piece's first segment. */
   remembered?: Remembered;
 }
 
 /**
- * The key that a hypothesis held in memory as a chord arrived (the memory kind `memory.key_held`).
- * Times are in quarter notes.
+ * What a hypothesis remembered as a chord arrived: the key it held (the memory kind `memory.key_held`), and the
+ * dominant chord whose goal it awaited (`memory.open_items`). Times are in quarter notes.
  */
 export interface Remembered {
   key: string;
@@ -238,6 +238,22 @@ export interface Remembered {
   before?: string;
   /** What had confirmed the key by then, if anything. */
   confirmed_by?: KeyConfirmation;
+  /** The dominant chord, in its key or applied, whose goal was awaited then, if any. */
+  awaited?: AwaitedDominant;
+}
+
+/** A dominant chord heard and the goal it points to, the tonic chord of the key it is the dominant of. */
+export interface AwaitedDominant {
+  /** When the dominant began: the first of a run of dominants on its root. */
+  at: number;
+  /** Its Roman numeral as heard there, such as "V2/IV". */
+  figure: string;
+  /** The key it was heard in. */
+  key: string;
+  /** The key it points to. */
+  goal: string;
+  /** Whether it was heard as applied to another degree. */
+  applied: boolean;
 }
 
 /**
