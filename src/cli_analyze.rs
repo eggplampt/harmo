@@ -1,6 +1,7 @@
 //! The `analyze` and `rules` commands.
 
 use crate::bench::figure_offers::FigureOffers;
+use crate::bench::offer_filter::OfferFilter;
 use crate::bench::runner::EvalConfig;
 use crate::cli_analyze_cadences::cadence_lines;
 use crate::cli_analyze_key_changes::key_change_lines;
@@ -93,6 +94,7 @@ fn offer_config(args: &Args) -> Result<EvalConfig, String> {
         numeral_offer_margin: number("numeral-offer-margin", defaults.numeral_offer_margin as f64)? as f32,
         interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
         figure_offers: args.value("figure-offers").map_or(Ok(defaults.figure_offers), FigureOffers::parse)?,
+        offer_filter: args.value("offer-filter").map_or(Ok(defaults.offer_filter), OfferFilter::parse)?,
         ..defaults
     })
 }

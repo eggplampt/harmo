@@ -12,8 +12,7 @@ pub const RULES: &[Rule] = &[Rule {
     summary: "When the same chord tone has been struck as the lowest note on every strong beat of a \
               segment, at least twice, a lower chord tone that is never an accented bass note and is \
               struck less often does not replace it as the bass: touched between the beats, within an \
-              octave below, it embellishes the bass that the strong beats restate. Off by default \
-              (round 24 trial).",
+              octave below, it embellishes the bass that the strong beats restate. Tried in round 24, on since round 31.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -30,7 +29,7 @@ pub const RULES: &[Rule] = &[Rule {
                       real bass, struck on the beat before it)",
         },
     ],
-    default_weight: 0.0,
+    default_weight: 1.0,
     params: &[STRONG_LEVEL, STRIKES],
     hooks: &[Hook::Chord(ChordHook::Bass(hear))],
 }];

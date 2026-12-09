@@ -18,6 +18,7 @@ use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::{Accuracy, Agreement, EquivalentMatches};
 use super::offer_delay::{OfferDelays, offer_delays};
+use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
 use super::offered_counts::{OfferedCounts, offered_counts};
 use super::phrase_labels::{load_phrase_ends, load_second_phrase_ends};
@@ -132,6 +133,8 @@ pub struct EvalConfig {
     pub measure_cadences: bool,
     /// Which figures heard at the beat are added to the chords offered (see `figure_offers`).
     pub figure_offers: FigureOffers,
+    /// Which alternatives are left out of the joint list (see `offer_filter`).
+    pub offer_filter: OfferFilter,
 }
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -187,6 +190,7 @@ impl Default for EvalConfig {
             measure_calibration: false,
             measure_cadences: false,
             figure_offers: FigureOffers::Leader,
+            offer_filter: OfferFilter::Off,
         }
     }
 }
@@ -584,7 +588,9 @@ pub fn offered_holders(
         let Some(label) = reading_at(analysis, hypothesis, at) else {
             continue;
         };
-        if !offered.iter().any(|(_, seen)| *seen == label) {
+        let candidate = Candidate { hypothesis, label: &label, at };
+        let is_new = !offered.iter().any(|(_, seen)| *seen == label);
+        if is_new && !is_left_out(analysis, config.offer_filter, &candidate, &offered) {
             offered.push((hypothesis, label));
         }
     }

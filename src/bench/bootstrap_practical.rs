@@ -8,7 +8,8 @@ use super::report::{RunRecord, SetRecord};
 use super::runner::PieceResult;
 use std::collections::HashMap;
 
-const SEED: u64 = 5;
+/// The seed of the practical intervals, shared by those of the readings offered.
+pub const SEED: u64 = 5;
 
 /// Returns the low and high ends of the 95% interval of each category's share of the final reading,
 /// in percent, from resampling the pieces with replacement. A set without frames has none.

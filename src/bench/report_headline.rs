@@ -20,8 +20,8 @@ const ALTERNATIVES: &str = "Are the offered readings good ones? Every alternativ
 judged on its own, by group; and the mean number of readings offered at each moment.";
 const BOTH: &str = "When experts disagree, are both views offered? Where two experts give different readings, \
 the share of the music where the engine offers both.";
-const LAYERS: &str =
-    "Key alone and chord alone: measures 1 and 2, judging only the key, then only the chord.";
+const LAYERS: &str = "Key alone and chord alone: measures 1 and 2, judging only the key, then only the chord. \
+For the alternatives, the last lines count them per moment, since leaving out a reading changes the shares of the rest.";
 const ORDER: &str = "Order: the share of the music where the engine lists an unexplained reading ahead of one \
 that is right, written differently or defensible.";
 const KEY_CHANGES: &str = "Key changes: how often the settled key changes per bar, beside the experts' rate.";
@@ -132,6 +132,13 @@ fn print_layers(headline: &Headline, groups: &[&str]) {
             };
             table.row(name, vec![]);
             add_rows(&mut table, &(values, decimals(figure)));
+            let Figure::Alternatives(layer) = figure else {
+                continue;
+            };
+            let per_moment = Figure::AlternativesPerMoment(layer);
+            if let Some(values) = headline.values(set, per_moment) {
+                add_labelled_rows(&mut table, "  per moment, ", &(values, decimals(per_moment)));
+            }
         }
         print!("\n{}", table.render());
     }
@@ -153,19 +160,25 @@ fn joined(figures: &[(Figure, &[&str])], parts: &[Values]) -> (Values, Vec<usize
 fn decimals(figure: Figure) -> Vec<usize> {
     let decimals = match figure {
         Figure::KeyChanges => 3,
+        Figure::AlternativesPerMoment(_) => 4,
         Figure::MeanOffered => 2,
         _ => 1,
     };
     vec![decimals; 4]
 }
 
-fn add_rows(table: &mut Table, (values, decimals): &(Values, Vec<usize>)) {
+fn add_rows(table: &mut Table, values: &(Values, Vec<usize>)) {
+    add_labelled_rows(table, "  ", values);
+}
+
+/// Adds the rows before, after and change, each label after `prefix`.
+fn add_labelled_rows(table: &mut Table, prefix: &str, (values, decimals): &(Values, Vec<usize>)) {
     if let Some(before) = &values.before {
-        table.row("  before", value_cells(before, decimals));
+        table.row(&format!("{prefix}before"), value_cells(before, decimals));
     }
-    table.row("  after", value_cells(&values.after, decimals));
+    table.row(&format!("{prefix}after"), value_cells(&values.after, decimals));
     if let Some(changes) = &values.changes {
         let cells = changes.iter().zip(decimals).map(|(change, &d)| interval_cell(change, d)).collect();
-        table.row("  change", cells);
+        table.row(&format!("{prefix}change"), cells);
     }
 }

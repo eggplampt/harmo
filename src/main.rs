@@ -48,6 +48,7 @@ const USAGE: &str = "usage:
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
   harmo probe-spoils [--set NAME]... [--final | --blame]
+  harmo probe-offers [--set NAME]...
   harmo review [--set NAME]... --out DIR [--seed N] [--items N]
   harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
   harmo practical-sample [--set NAME]... [--count N] [--seed N] [--trials | --alternatives] | --at PLACES.json
@@ -68,6 +69,10 @@ common options: --data DIR (default: data) --pieces FILE (only the pieces whose 
   --figure-offers 0|1|2|3 (round 30: add to the chords offered the figure heard at the beat inside
     the leading harmony, the default 1; 0 none; 2 inside the two best harmonies; 3 the leader's within
     the limit on chords)
+  --offer-filter 0|1|2|3|4|5|6 (round 31: leave out of the joint list an alternative whose seventh its
+    segment has not heard (1), that has not heard more of its root, third and seventh than the first reading (2),
+    that differs in key and chord from every reading before it (3), 2 or 3 (4), as 2 with the root and seventh alone (5),
+    or 5 or held across a change of chord and bass that the first reading hears (6); 0, the default, none)
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)
@@ -123,6 +128,7 @@ fn main() {
         Some("probe-key-timing") => probe_key_timing(&args),
         Some("probe-area-evidence") => probe_area_evidence(&args),
         Some("probe-spoils") => probe_spoils(&args),
+        Some("probe-offers") => probe_offers(&args),
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
         Some("inspect") => load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w)),
@@ -212,6 +218,7 @@ fn print_detail(sets_summary: &[report::SetRecord], results: &[PieceResult], pre
         bootstrap_coverage::print_layer_coverage_intervals(sets_summary, results, previous);
         bootstrap_surface::print_surface_intervals(sets_summary, results, previous);
         harmo::bench::bootstrap_practical::print_practical_intervals(sets_summary, results, previous);
+        harmo::bench::bootstrap_offered::print_offered_intervals(sets_summary, results, previous);
         bootstrap_stability::print_stability_intervals(sets_summary, results, previous);
         bootstrap_peer::print_peer_intervals(sets_summary, results, previous);
         bootstrap_delay::print_delay_intervals(sets_summary, results, previous);
@@ -475,6 +482,17 @@ fn probe_runs(args: &Args) -> Result<(), String> {
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
     for record in harmo::diagnose::label_runs_probe::probe(&pieces, &rules, &config) {
+        println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
+    }
+    Ok(())
+}
+
+fn probe_offers(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    for record in harmo::bench::probe_offers::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
     }
     Ok(())
@@ -746,6 +764,9 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         figure_offers: args
             .value("figure-offers")
             .map_or(Ok(defaults.figure_offers), harmo::bench::figure_offers::FigureOffers::parse)?,
+        offer_filter: args
+            .value("offer-filter")
+            .map_or(Ok(defaults.offer_filter), harmo::bench::offer_filter::OfferFilter::parse)?,
         offer_margin: offer_margin as f32,
         offer_lag: number("offer-lag", defaults.offer_lag)?,
         settled_lag: number("settled-lag", defaults.settled_lag)?,
@@ -814,6 +835,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("detail_limit", config.detail_limit),
         ("pivot_limit", config.pivot_limit),
         ("figure_offers", config.figure_offers as u8 as f64),
+        ("offer_filter", config.offer_filter as u8 as f64),
         ("defer_change", config.engine.deferred_charge.horizon),
         ("key_reserve", reserve_mode_number(config.engine.key_reserve.mode)),
         ("key_reserve_margin", reserve_margin_number(config.engine.key_reserve.margin)),

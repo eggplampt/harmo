@@ -110,6 +110,8 @@ Where a piece has two experts, the better verdict counts. Shares are of frames, 
 - **the reading at the time,** two quarter notes after the moment, which is the fair comparison for a listener. `bench` also prints it at 0, 1, 4 and 8 quarter notes;
 - **the best of the readings offered:** each frame takes the best category among the up to four whole readings of the joint list. Offering more makes this easier, so it is read beside the mean number offered and beside the **offered alternatives**: every reading offered after the first, counted by its own category, so that a list padded with poor readings shows as a large unexplained share.
 
+`bench --compare` gives a 95% interval, paired by piece, for the change in each of these figures: the shares of the final reading and of the best offered, the alternatives per labelled frame in all and by category, each category's share of the alternatives, and the mean number offered.
+
 [docs/design/practical-measures.md](design/practical-measures.md) gives each rule with its source and the judged samples that check them. The checks in [Keeping a change](#keeping-a-change) are built on these groups.
 
 **The judged sample.** How much of the music is wrong cannot be computed, so it is estimated: judges read a seeded sample of places where the final reading differs from the experts and call each a difference of practice, defensible, wrong, or a questionable expert label. RESULTS.md reports the estimate beside the four shares, labelled as an estimate by AI judges. The sample is fixed: 96 moments drawn with seed 1, in `tools/practical/sample.json`. At the end of each round `harmo practical-sample --set tune --at tools/practical/sample.json` gives the engine's label at each of them, the places whose label has changed are judged again in the same way, blind and by two judges, and `tools/practical/estimate.py` writes the new estimate. It is read for drift only: a large shift in what the judges call wrong, or in how often they agree with a category, is a reason to look at the rules of the categories. It never decides whether a change is kept, for the reasons that [defensible-readings.md](design/defensible-readings.md#a-language-model-judge-in-place-of-a-teacher) gives for language-model judges.
@@ -202,12 +204,12 @@ A change is kept when it improves at least one of the first four figures and wor
 1. **A good reading is offered more often.** The share of the music where the best reading offered is right, written differently or defensible. The readings offered are judged as they stand two bars (eight quarter notes) after each moment, once the engine has mostly settled.
 2. **The alternatives are better.** The share of the alternatives offered that are unexplained, with no more readings offered on average than before. A change that offers more readings must earn them: each extra reading must add more right, written-differently or defensible readings than unexplained ones.
 3. **Both experts' views are offered more often** where the two experts disagree, for the key, the chord, or both. This figure still uses the readings offered two quarter notes after each moment.
-4. **Key alone and chord alone.** Figures 1 and 2, judged on the key alone and on the chord alone. A change aimed at the key or the chord is judged on that layer.
+4. **Key alone and chord alone.** Figures 1 and 2, judged on the key alone and on the chord alone. A change aimed at the key or the chord is judged on that layer. For the alternatives of each layer, the figure is the number of unexplained alternatives per moment, not their share, since leaving out a whole reading changes the shares of the alternatives that remain: the layer is worse when that number rises.
 
 **What must not get worse**
 
 - **Order:** how often an unexplained reading is listed ahead of an acceptable one.
-- **Collections:** no collection loses more than about one point of right, of right or written differently, or gains more than about one point of unexplained, in any of the figures above. A collection of only a few pieces moves a lot by chance; judge it with its interval.
+- **Collections:** no collection loses more than about one point of right, of right or written differently, or gains more than about one point of unexplained, in any of the figures above; for the key-alone and chord-alone alternatives, no collection gains more than about 0.01 unexplained alternatives per moment. A collection of only a few pieces moves a lot by chance; judge it with its interval.
 - **Key changes:** how often the settled key changes per bar stays close to how often the experts' key does.
 - **Cause:** the improvement comes mostly from the kind of place the change was aimed at. `harmo diagnose` shows where the differences are.
 
