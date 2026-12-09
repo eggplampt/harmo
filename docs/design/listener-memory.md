@@ -1,6 +1,6 @@
 # Design: a listener's memory
 
-*Status: in progress. Step 1, a measurement, is done. Step 2 has built the memory and moved the key-area rules to it, with every result unchanged ([what step 2 built](#what-step-2-built)). Step 3 has made the first rule that the memory changes, crediting a dominant's goal from the open items ([what step 3 built](#what-step-3-built)). Step 4 has replaced the beam's fixed count with a criterion of plausibility ([what step 4 built](#what-step-4-built)). Step 5 has made one mechanism for judgments that settle later, and used it to count part of a tonicless key area as the area opens ([what step 5 built](#what-step-5-built)).*
+*Status: in progress. Step 1, a measurement, is done. Step 2 has built the memory and moved the key-area rules to it, with every result unchanged ([what step 2 built](#what-step-2-built)). Step 3 has made the first rule that the memory changes, crediting a dominant's goal from the open items ([what step 3 built](#what-step-3-built)). Step 4 has replaced the beam's fixed count with a criterion of plausibility ([what step 4 built](#what-step-4-built)). Step 5 has made one mechanism for judgments that settle later, and used it to count part of a tonicless key area as the area opens ([what step 5 built](#what-step-5-built)). Steps 6 and 7 are not being pursued.*
 
 ## Summary
 
@@ -186,7 +186,11 @@ The facts that best separate good readings from poor ones will decide which kind
 
 **Step 6: where the listener is in the phrase.** First we'll measure how much is at stake by giving the engine the experts' phrase endings, on the collections that mark them, as if it had heard them. If that helps enough, we'll have each interpretation recognise phrase endings from its own cadences. The risk is that phrase endings recognised as the music is heard are unreliable outside the chorales.
 
+*Not pursued.* With the experts' phrase endings, a rule for the tonic at the start of a phrase changed no figure, and the place in the phrase decided only 2 of the 80 places where the engine goes wrong ([working from the places](#working-from-the-places-where-the-engine-goes-wrong)).
+
 **Step 7: measure fading in beats rather than quarter notes,** for pitch memory and the pace of chord changes, as an earlier review of the cognitive literature proposed. This changes the memory only, not any rule.
+
+*Not pursued.* Every use of the pace tried, with the experts' pace or a pace from the notes, traded offering fewer readings for losing one expert's chord where the experts differ, so measuring it in beats is not expected to help.
 
 ## Working from the places where the engine goes wrong
 
