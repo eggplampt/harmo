@@ -26,6 +26,8 @@ export function explanationView(
     inspected,
     beatOf: (time: number) => context.beatOf?.(time),
     measureOf: (slice: number) => context.document.slices?.[slice]?.measure,
+    timeOf: (slice: number) => context.document.slices?.[slice]?.start,
+    principle: (rule: string, about: string) => context.catalog.principle(rule, about),
   };
   const place = (time: number, measure: string) => context.place({ time, measure });
   const sections = explanation(input, hindsight && { ...hindsight, place });
@@ -44,13 +46,14 @@ export function explanationView(
     return mark;
   };
   const developer = el("details", "insp-dev");
-  const nodes = sections.map((item) => sectionView(item, markOf, developer));
+  const stated = new Set<string>();
+  const nodes = sections.map((item) => sectionView(item, markOf, developer, stated));
   developer.append(
     el("summary", "", "Rules and findings behind each sentence (developer's view)"),
     el(
       "ol",
       "insp-dev-rows",
-      sources.map((group, index) => sourceRow(context, offers, group, index + 1)),
+      sources.map((group, index) => sourceRow(context, offers, group, index + 1, hindsight)),
     ),
   );
   return [...nodes, developer];
@@ -76,6 +79,7 @@ function sectionView(
   item: ExplanationSection,
   markOf: (source: Source) => number,
   developer: HTMLDetailsElement,
+  stated: Set<string>,
 ): HTMLElement {
   const plain = item.sentences.filter((s) => !s.lead);
   const grouped = item.sentences.filter((s) => s.lead);
@@ -87,7 +91,7 @@ function sectionView(
         " ",
         ...grouped
           .filter((s) => s.lead === lead)
-          .flatMap((s) => [...sentenceNodes(s, markOf, developer), " "]),
+          .flatMap((s) => [...sentenceNodes(s, markOf, developer, stated), " "]),
       ]),
     ]),
   );
@@ -101,7 +105,7 @@ function sectionView(
       ? el(
           "p",
           "",
-          sentences.flatMap((s) => [...sentenceNodes(s, markOf, developer), " "]),
+          sentences.flatMap((s) => [...sentenceNodes(s, markOf, developer, stated), " "]),
         )
       : null;
   return section(item.title, [
@@ -116,6 +120,7 @@ function sentenceNodes(
   item: Sentence,
   markOf: (source: Source) => number,
   developer: HTMLDetailsElement,
+  stated: Set<string>,
 ): (Node | string)[] {
   const numbers = [...new Set(item.sources.map(markOf))];
   const links = numbers.map((n, i) => {
@@ -141,7 +146,12 @@ function sentenceNodes(
     text.addEventListener("mouseenter", () => ask(item.notes));
     text.addEventListener("mouseleave", () => ask([]));
   }
-  return [text, el("sup", "", links)];
+  const why = item.why && !stated.has(item.why.text) ? item.why : undefined;
+  if (why) stated.add(why.text);
+  const reason = why
+    ? [" ", el("span", "insp-why", `${why.text.replace(/\.$/, "")} (${why.reference}).`)]
+    : [];
+  return [text, el("sup", "", links), ...reason];
 }
 
 function tableView(table: NonNullable<ExplanationSection["table"]>): HTMLElement {
@@ -155,8 +165,20 @@ function tableView(table: NonNullable<ExplanationSection["table"]>): HTMLElement
 
 /** Groups the findings of one rule in one reading under one mark. */
 function markKey(offers: JointOffer[], source: Source): string {
+  if (source.kind === "revision") return `revision ${source.revision} ${source.rule}`;
   if (source.kind !== "finding") return JSON.stringify(source);
-  return `${source.offer} ${offers[source.offer]!.findings![source.finding]!.rule}`;
+  return `${source.offer} ${source.following ?? ""} ${findingOf(offers, source).rule}`;
+}
+
+/** The finding a source points to, in an offer's own segment or in one that follows it. */
+function findingOf(
+  offers: JointOffer[],
+  source: Extract<Source, { kind: "finding" }>,
+): RuleFinding {
+  const offer = offers[source.offer]!;
+  return source.following === undefined
+    ? offer.findings![source.finding]!
+    : offer.following![source.following]!.findings[source.finding]!;
 }
 
 /** Describes what a mark leads to: a rule's findings in one reading, a key change, a cadence or a rank history. */
@@ -165,6 +187,7 @@ function sourceRow(
   offers: JointOffer[],
   group: Source[],
   mark: number,
+  hindsight?: Omit<Hindsight, "place">,
 ): HTMLElement {
   const document: AnalysisDocument = context.document;
   const row = (children: (Node | string | null)[]) =>
@@ -172,16 +195,34 @@ function sourceRow(
   const source = group[0]!;
   if (source.kind === "finding") {
     const offer = offers[source.offer]!;
-    const findings = group.flatMap((s) =>
-      s.kind === "finding" ? [offer.findings![s.finding]!] : [],
-    );
+    const findings = group.flatMap((s) => (s.kind === "finding" ? [findingOf(offers, s)] : []));
     const rule = findings[0]!.rule;
-    const reading = `${offer.reading.figure} in ${offer.reading.key}`;
+    const held =
+      source.following === undefined ? offer.reading : offer.following![source.following]!.reading;
+    const reading = `${held.figure} in ${held.key}`;
     const total = findings.reduce((sum, finding) => sum + finding.weighted, 0);
     return row([
       ruleDetails(context.catalog, rule, [ruleName(rule), ` in ${reading}: ${signed(total)}`]),
       ...findings.map((finding) =>
         el("p", "insp-note", `${finding.kind} · ${findingWords(context, finding)}`),
+      ),
+    ]);
+  }
+  if (source.kind === "revision") {
+    const revision = hindsight?.segment.revisions?.[source.revision];
+    const share = revision?.rules[source.rule];
+    const what = `change of hearing at ${revision?.measure}: ${revision?.from.figure} in ${revision?.from.key} to ${revision?.to.figure} in ${revision?.to.key}`;
+    if (!share) return row([el("b", "", what)]);
+    return row([
+      ruleDetails(context.catalog, share.rule, [
+        ruleName(share.rule),
+        ` in the ${what}: ${signed(share.amount)}`,
+      ]),
+      ...[
+        ...share.to.map((f) => ["new", f] as const),
+        ...share.from.map((f) => ["old", f] as const),
+      ].map(([side, finding]) =>
+        el("p", "insp-note", `${side} · ${finding.kind} · ${findingWords(context, finding)}`),
       ),
     ]);
   }
@@ -224,7 +265,9 @@ function findingWords(context: InspectorContext, finding: RuleFinding): string {
   const parts = [
     finding.slice === undefined ? "" : `slice ${finding.slice}`,
     notes.length > 0 ? `notes: ${notes.join("; ")}` : "",
-    finding.conditions?.length ? `conditions: ${finding.conditions.join(", ")}` : "",
+    finding.conditions?.length
+      ? `conditions: ${finding.conditions.map((c) => `${c.name} (${c.bears})`).join(", ")}`
+      : "",
     finding.values ? `values: ${JSON.stringify(finding.values)}` : "",
     `raw ${finding.raw.toFixed(3)}, weighted ${finding.weighted.toFixed(3)}`,
   ];

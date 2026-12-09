@@ -73,7 +73,19 @@ export interface OfferSettings {
 
 export interface Source {
   id: string;
+  /** The authors as a short reference in running text names them, such as "Kostka, Payne and Almén". */
+  short?: string;
   reference: string;
+}
+
+/** A rule's reasoning in a teacher's words, for one kind of finding, with the page of one of its citations. */
+export interface Principle {
+  /** A finding's kind, or a kind and one of its conditions, as "seventh.short". */
+  about: string;
+  text: string;
+  /** The index of the citation, among the rule's, that states it. */
+  citation: number;
+  pages: string;
 }
 
 export interface Citation {
@@ -86,6 +98,7 @@ export interface Rule {
   topic: string;
   summary: string;
   citations: Citation[];
+  principles?: Principle[];
   weight?: number;
 }
 
@@ -140,6 +153,12 @@ export interface FoundNote {
   role: string;
 }
 
+/** A condition of a rule that applied, and whether the rule lets it count for the reading, against it, or neither. */
+export interface Condition {
+  name: string;
+  bears: "for" | "against" | "neither";
+}
+
 /** What a rule found in a segment as it scored it, with its share of the rule's contribution. */
 export interface RuleFinding {
   rule: string;
@@ -147,9 +166,42 @@ export interface RuleFinding {
   slice?: number;
   found_notes?: FoundNote[];
   values?: Record<string, unknown>;
-  conditions?: string[];
+  conditions?: Condition[];
   raw: number;
   weighted: number;
+}
+
+/** A segment that follows an offered reading's segment in the same hypothesis, as heard by then. */
+export interface FollowingSegment {
+  reading: Reading;
+  span: [number, number];
+  findings: RuleFinding[];
+}
+
+/** One rule's share of the gap between a new hearing and the old one since they parted, with what it found in each. */
+export interface RevisionRule {
+  rule: string;
+  amount: number;
+  to: RuleFinding[];
+  from: RuleFinding[];
+}
+
+/** How the listener came round to hearing a span's chord or key as it is heard at the end. */
+export interface Revision {
+  /** What changed: "chord", "key" or both. */
+  about: string[];
+  slice: number;
+  time: number;
+  measure: string;
+  from: Reading;
+  to: Reading;
+  /** How the new hearing reads the music where the change is heard. */
+  heard_there: Reading;
+  parted?: number;
+  parted_measure?: string;
+  rules: RevisionRule[];
+  /** Where the hearing comes round to the reading for the last time, when it turns away and back. */
+  kept_from?: { slice: number; time: number; measure: string };
 }
 
 export interface JointOffer {
@@ -160,6 +212,8 @@ export interface JointOffer {
   span?: [number, number];
   /** What the rules that report findings found in that segment. */
   findings?: RuleFinding[];
+  /** The segments of that hypothesis heard by then after that segment. */
+  following?: FollowingSegment[];
   rank_history: RankStep[];
   detail?: Detail | null;
 }
@@ -225,6 +279,7 @@ export interface Segment {
   trace: TraceEntry[];
   rank_history: RankStep[];
   pruned_alternatives: PrunedAlternative[];
+  revisions?: Revision[];
 }
 
 export interface Place {

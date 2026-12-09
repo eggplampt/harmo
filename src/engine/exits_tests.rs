@@ -40,9 +40,11 @@ fn rules(rival_hook: bool) -> RuleSet {
 fn rules_with_hook(hook: Option<crate::engine::chord_hooks::ChordRivalFn>) -> RuleSet {
     let rule = |hook| Rule {
         id: "test.rival",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "",
         citations: &[],
+        principles: &[],
         default_weight: 1.0,
         params: &[],
         hooks: Vec::leak(vec![Hook::Chord(ChordHook::Rival(hook))]),
@@ -120,9 +122,11 @@ fn without_room_for_another_level_of_detail_a_new_segment_after_its_rival_joins_
 fn parents_of_both_kinds() -> Vec<(u32, Level)> {
     let rule = Rule {
         id: "test.rivals",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "",
         citations: &[],
+        principles: &[],
         default_weight: 1.0,
         params: &[],
         hooks: &[Hook::Chord(ChordHook::Rival(same_detail_group)), Hook::Chord(ChordHook::Rival(same_group))],

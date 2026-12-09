@@ -80,3 +80,15 @@ export function chordWords(reading: Reading): string {
     ? `${root} ${words}, ${position} (${bass} in the bass)`
     : `${root} ${words}, ${position}`;
 }
+
+/** Names a chord with its position, as running text does: "a D major triad in second inversion". */
+export function chordPhrase(reading: Reading): string {
+  const { root, quality = "" } = reading;
+  const words = QUALITIES[quality]?.words ?? AUGMENTED_SIXTHS[quality]?.words;
+  if (root === undefined || !words) return reading.chord;
+  const name = `${root.charAt(0)}${root.slice(1).replaceAll("#", "♯").replaceAll("b", "♭")} ${words}`;
+  if (AUGMENTED_SIXTHS[quality]) return `an ${words}`;
+  const position = INVERSIONS[reading.inversion] ?? "inversion";
+  const article = /^[AEF]/.test(name) ? "an" : "a";
+  return `${article} ${name} in ${position}`;
+}

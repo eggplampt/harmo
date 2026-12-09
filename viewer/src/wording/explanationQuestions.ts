@@ -4,7 +4,7 @@ import type { JointOffer, Reading } from "../analysisDocument";
  * What the offered readings of a chord can disagree on: which chord it is, whether it has a seventh,
  * which of its notes is the bass, and which key it is in.
  */
-export type QuestionKind = "chord" | "seventh" | "bass" | "key";
+export type QuestionKind = "chord" | "change" | "seventh" | "bass" | "key";
 
 /** A question on which the offered readings disagree, with the offers that give each answer. */
 export interface Question {
@@ -14,10 +14,11 @@ export interface Question {
   pair: [number, number];
 }
 
-const ORDER: QuestionKind[] = ["chord", "seventh", "bass", "key"];
+const ORDER: QuestionKind[] = ["chord", "change", "seventh", "bass", "key"];
 
 /** The answer a reading gives to each question. */
-function answerOf(reading: Reading, kind: QuestionKind): string {
+function answerOf(reading: Reading, kind: QuestionKind, span?: [number, number]): string {
+  if (kind === "change") return String(span?.[0] ?? "");
   if (kind === "key") return reading.key;
   if (kind === "chord") return reading.root ?? reading.chord;
   if (kind === "seventh") return hasSeventh(reading) ? "seventh" : "triad";
@@ -31,6 +32,7 @@ export function hasSeventh(reading: Reading): boolean {
 /** The questions on which two readings must agree to make a fair pair for a question, best first. */
 const PAIRED_ON: Record<QuestionKind, QuestionKind[][]> = {
   chord: [["key"], []],
+  change: [["key", "chord"], ["chord"]],
   seventh: [["key", "chord"]],
   bass: [["key", "chord", "seventh"]],
   key: [["chord", "seventh", "bass"], ["chord"]],
@@ -38,18 +40,22 @@ const PAIRED_ON: Record<QuestionKind, QuestionKind[][]> = {
 
 /** Returns the questions on which the offered readings disagree, in the order an explanation takes them. */
 export function offerQuestions(offers: JointOffer[], inspected: number): Question[] {
-  return ORDER.flatMap((kind) => {
+  const asked = ORDER.flatMap((kind) => {
     const pair = pairFor(offers, kind, inspected);
     if (!pair) return [];
-    const values = [...new Set(offers.map((offer) => answerOf(offer.reading, kind)))];
+    const values = [...new Set(offers.map((offer) => answerOf(offer.reading, kind, offer.span)))];
     const answers = values.map((value) => ({
       value,
       offers: offers.flatMap((offer, index) =>
-        answerOf(offer.reading, kind) === value ? [index] : [],
+        answerOf(offer.reading, kind, offer.span) === value ? [index] : [],
       ),
     }));
-    return [{ kind, answers, pair }];
+    return [{ kind, answers, pair } as Question];
   });
+  const change = asked.find((q) => q.kind === "change");
+  const sameAsChange = (q: Question) =>
+    q.kind === "bass" && change !== undefined && q.pair.every((o) => change.pair.includes(o));
+  return asked.filter((q) => !sameAsChange(q));
 }
 
 /** Finds two offers that answer a question differently and agree on the questions it is paired on. */
@@ -64,10 +70,12 @@ function pairFor(
     for (const first of byPreference) {
       const a = offers[first]?.reading;
       if (!a) continue;
+      const spanA = offers[first]!.span;
       const second = indices.find((index) => {
         const b = offers[index]!.reading;
+        const spanB = offers[index]!.span;
         return (
-          answerOf(a, kind) !== answerOf(b, kind) &&
+          answerOf(a, kind, spanA) !== answerOf(b, kind, spanB) &&
           agreeing.every((other) => answerOf(a, other) === answerOf(b, other))
         );
       });

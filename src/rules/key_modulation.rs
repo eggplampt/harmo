@@ -4,24 +4,32 @@ use super::sources::{KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::finding::{Finding, Recorder, Silent};
 use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
 use crate::engine::key_hooks::KeyHook;
-use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
+use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::theory::key::Key;
 
 pub const RULES: &[Rule] = &[
     Rule {
         id: "key.modulation",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Key,
         summary: "Prefer to stay in the same key from one chord to the next.",
         citations: &[
             Citation { source: TEMPERLEY_2001, locator: "p. 188 (KPR 2, Modulation Rule)" },
             Citation { source: KOSTKA_PAYNE_ALMEN_2023, locator: "p. 298 (modulation and tonicization)" },
         ],
+        principles: &[Principle {
+            about: "change_of_key",
+            text: "Music tends to stay in the key it is in: a change of key needs the notes to show it.",
+            citation: 0,
+            pages: "p. 188",
+        }],
         default_weight: 1.0,
         params: &[],
         hooks: &[Hook::Key(KeyHook::Transition(modulation))],
     },
     Rule {
         id: "key.area_duration",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Key,
         summary: "Prefer key areas that last. Leaving a key that has lasted less than four quarter-note \
                   measures costs in proportion to the shortfall; briefer areas are better heard as \
@@ -30,12 +38,14 @@ pub const RULES: &[Rule] = &[
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
         }],
+        principles: &[],
         default_weight: 0.1875,
         params: &[ESTABLISHED_AREA],
         hooks: &[Hook::Key(KeyHook::Departure(area_duration))],
     },
     Rule {
         id: "key.brief_return",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Key,
         summary: "Prefer not to hear a brief key area that returns at once to the key before it as a \
                   modulation. Returning to the key heard before an area that lasted less than four \
@@ -51,6 +61,7 @@ pub const RULES: &[Rule] = &[
                 locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
             },
         ],
+        principles: &[],
         default_weight: 0.0,
         params: &[ESTABLISHED_AREA],
         hooks: &[Hook::Key(KeyHook::Transition(brief_return))],
@@ -62,6 +73,7 @@ pub const RULES: &[Rule] = &[
 /// `established_area` quarter notes, when the segment that closes takes it past that length.
 pub const ESTABLISHED: Rule = Rule {
     id: "key.established_area",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer a change of key after which the music stays in the new key. A key area entered \
               from another key earns this once it has lasted four quarter-note measures, as the \
@@ -70,6 +82,7 @@ pub const ESTABLISHED: Rule = Rule {
         source: KOSTKA_PAYNE_ALMEN_2023,
         locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
     }],
+    principles: &[],
     default_weight: 0.0,
     params: &[ESTABLISHED_AREA],
     hooks: &[Hook::Key(KeyHook::Close(established_area))],

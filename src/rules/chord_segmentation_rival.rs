@@ -7,6 +7,7 @@ use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.segmentation_rival",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Hear a chord that changed lately and a chord held longer as two levels of detail of the \
               latest music, since a brief chord may be labeled as a harmony of its own or left as an \
@@ -42,6 +43,7 @@ pub const RULES: &[Rule] = &[Rule {
                       some theorists give them no Roman numeral)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[HORIZON, COST],
     hooks: &[Hook::Chord(ChordHook::Rival(segmentation_rival))],

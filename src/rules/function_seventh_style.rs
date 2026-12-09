@@ -9,6 +9,7 @@ use crate::theory::key::Mode;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "function.rare_seventh",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Function,
     summary: "Avoid reading the rarest diatonic seventh chords: those on the tonic, mediant and \
               submediant (IM7, iii7 and vi7 in major; i7, III7 and VI7 in minor).",
@@ -16,6 +17,7 @@ pub const RULES: &[Rule] = &[Rule {
         source: KOSTKA_PAYNE_ALMEN_2023,
         locator: "p. 237 (seventh chords ranked by frequency: V7, ii7, viiø7, IVM7, vi7, IM7, iii7)",
     }],
+    principles: &[],
     default_weight: 1.5,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Transition(rare_seventh))],

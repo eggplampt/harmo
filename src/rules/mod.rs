@@ -113,6 +113,22 @@ mod tests {
         assert!(default_rules().iter().all(is_in_place));
     }
 
+    #[test]
+    fn every_principle_points_to_one_of_its_rules_citations() {
+        let is_cited = |rule: &Rule| rule.principles.iter().all(|p| p.citation < rule.citations.len());
+        assert!(default_rules().iter().all(is_cited));
+    }
+
+    #[test]
+    fn every_rule_that_reports_findings_states_its_principle() {
+        let unstated: Vec<&str> = default_rules()
+            .iter()
+            .filter(|rule| !explainers::explainers(rule.id).is_empty() && rule.principles.is_empty())
+            .map(|rule| rule.id)
+            .collect();
+        assert!(unstated.is_empty(), "{unstated:?}");
+    }
+
     /// Returns the rules whose hook receives the state of another layer than that of the rule's topic.
     fn rules_outside_their_layer() -> Vec<&'static str> {
         let is_outside = |rule: &&Rule| rule.hooks.iter().any(|hook| hook.layer() != rule.topic.layer());

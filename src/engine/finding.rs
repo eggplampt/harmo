@@ -28,9 +28,9 @@ pub struct Finding {
     /// The quantities measured, by name.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub values: BTreeMap<&'static str, serde_json::Value>,
-    /// The conditions of the rule that applied, such as `followed_by_step`.
+    /// The conditions of the rule that applied, such as `followed_by_step`, each with the way it bears on the reading.
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub conditions: Vec<&'static str>,
+    pub conditions: Vec<Condition>,
     /// The finding's share of the rule's unweighted evidence.
     pub raw: f32,
     /// The finding's share of the rule's weighted contribution, filled in by the trace.
@@ -66,15 +66,37 @@ impl Finding {
         self
     }
 
-    pub fn condition(mut self, condition: &'static str) -> Finding {
-        self.conditions.push(condition);
+    pub fn condition(mut self, name: &'static str, bears: Bears) -> Finding {
+        self.conditions.push(Condition { name, bears });
         self
     }
 
     /// Adds the condition when `applies` holds.
-    pub fn condition_if(self, applies: bool, condition: &'static str) -> Finding {
-        if applies { self.condition(condition) } else { self }
+    pub fn condition_if(self, applies: bool, name: &'static str, bears: Bears) -> Finding {
+        if applies { self.condition(name, bears) } else { self }
     }
+
+    /// Reports whether a condition of the given name applied.
+    pub fn has(&self, name: &str) -> bool {
+        self.conditions.iter().any(|c| c.name == name)
+    }
+}
+
+/// A condition of a rule that applied, and how the rule lets it bear on the reading it scores.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct Condition {
+    pub name: &'static str,
+    pub bears: Bears,
+}
+
+/// How a condition bears on the reading a rule scores: in the rule, it lowers the reading's cost or raises
+/// its evidence (`For`), raises its cost (`Against`), or only says how the finding was taken (`Neither`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Bears {
+    For,
+    Against,
+    Neither,
 }
 
 /// A note that a finding names, located in the score.

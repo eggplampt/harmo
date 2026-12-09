@@ -2,10 +2,10 @@
 
 use super::key_profile::profile_proportions;
 use super::sources::{CAPLIN_2024, TEMPERLEY_2001, TEMPERLEY_2007};
-use crate::engine::finding::{Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
-use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
+use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::{pitch_class, tpc_name};
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
@@ -14,6 +14,7 @@ use std::cell::Cell;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.segment_profile",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer keys under which the set of pitch classes heard in a slice's measure is likely. \
               The set holds every pitch class sounding in the measure, from its start to at most two \
@@ -49,6 +50,12 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 38 (after a half cadence, a standing on the dominant prolongs dominant harmony)",
         },
     ],
+    principles: &[Principle {
+        about: "measure_set",
+        text: "The notes heard over about a bar suggest a key: notes outside its scale count against it.",
+        citation: 0,
+        pages: "pp. 181–182",
+    }],
     default_weight: 0.25,
     params: &[LOOK_AHEAD, TONICIZED_SHARE, DOMINANT_ALLOWANCE],
     hooks: &[Hook::Key(KeyHook::Slice(segment_fit))],
@@ -122,8 +129,8 @@ pub fn assess_segment_fit<R: Recorder>(context: &KeySliceContext, params: &[f64]
             .value("outside_key", outside)
             .value("best_key", best_name)
             .value("fit", home)
-            .condition_if(context.reading.function.tonicized.is_some(), "applied_half")
-            .condition_if(dominant_allowance(&present, key, chord) > 0.0, "dominant_allowance");
+            .condition_if(context.reading.function.tonicized.is_some(), "applied_half", Bears::Neither)
+            .condition_if(dominant_allowance(&present, key, chord) > 0.0, "dominant_allowance", Bears::For);
         recorder.record(finding);
     }
     score

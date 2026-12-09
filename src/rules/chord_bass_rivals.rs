@@ -8,6 +8,7 @@ use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.bass_rivals",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Hear the lowest chord tone struck in a segment's opening slice as a rival to its bass, \
               opened as its own chord hypothesis, a little less likely, once a lower chord tone takes \
@@ -29,6 +30,7 @@ pub const RULES: &[Rule] = &[Rule {
                       so analysts may hear it differently)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[OPENING_RIVAL, LOWEST_RIVAL, KIND, PART_RIVAL],
     hooks: &[Hook::Chord(ChordHook::BassRival(hear_rivals))],

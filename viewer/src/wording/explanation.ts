@@ -1,8 +1,9 @@
 import { listWords } from "./grammar";
 import { chordSection } from "./explanationChord";
-import { type Hindsight, hindsightSection } from "./explanationHindsight";
+import { type Hindsight, hindsightSections } from "./explanationHindsight";
+import { figureWords, readingName } from "./explanationNotes";
 import { keySection } from "./explanationKey";
-import { bassSection, whichChordSection } from "./explanationOtherChord";
+import { bassSection, changeSection, whichChordSection } from "./explanationOtherChord";
 import { type Question, offerQuestions } from "./explanationQuestions";
 import { seventhSection } from "./explanationSeventh";
 import type {
@@ -25,8 +26,8 @@ export function explanation(input: ExplanationInput, hindsight?: Hindsight): Exp
     return section && section.sentences.length > 0 ? [section] : [];
   });
   const summary = summarySection(input, questions, asked);
-  const later = hindsight ? hindsightSection(input, questions, hindsight) : null;
-  return [chordSection(input), ...asked, summary, later].filter(
+  const later = hindsight ? hindsightSections(input, questions, hindsight) : [];
+  return [chordSection(input), ...asked, summary, ...later].filter(
     (section): section is ExplanationSection => section !== null,
   );
 }
@@ -35,6 +36,7 @@ function questionSection(input: ExplanationInput, question: Question): Explanati
   if (question.kind === "seventh") return seventhSection(input, question);
   if (question.kind === "key") return keySection(input, question);
   if (question.kind === "chord") return whichChordSection(input, question);
+  if (question.kind === "change") return changeSection(input, question);
   return bassSection(input, question);
 }
 
@@ -48,12 +50,11 @@ function summarySection(
   const sources: Source[] = asked.flatMap(
     (section) => section.sentences[0]?.sources.slice(0, 1) ?? [],
   );
-  const name = (offer: number) => {
-    const reading = input.offers[offer]!.reading;
-    return `${reading.figure} in ${reading.key}`;
-  };
+  const name = (offer: number) => readingName(input.offers[offer]!.reading);
   const counted = questions.length === 2 && questions.every((q) => q.answers.length === 2);
-  const text = `Put together, the ${countName(asked.length)} questions give ${countName(input.offers.length)} readings: ${listWords(input.offers.map((_, offer) => name(offer)))}.`;
+  const text = counted
+    ? `The two questions give ${countName(input.offers.length)} readings, one for each pair of answers: ${listWords(input.offers.map((_, offer) => name(offer)))}.`
+    : `The ${countName(asked.length)} questions give ${countName(input.offers.length)} readings: ${listWords(input.offers.map((_, offer) => name(offer)))}.`;
   const table = counted ? readingTable(input, questions as [Question, Question]) : undefined;
   return { title: "The readings", sentences: [{ text, sources, notes: [] }], table };
 }
@@ -81,7 +82,7 @@ function readingTable(
       answer: label(rows, row.value),
       cells: columns.answers.map((column) => {
         const offer = row.offers.find((index) => column.offers.includes(index));
-        return offer === undefined ? "" : input.offers[offer]!.reading.figure;
+        return offer === undefined ? "" : figureWords(input.offers[offer]!.reading.figure);
       }),
     })),
   };

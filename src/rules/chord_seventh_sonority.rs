@@ -9,6 +9,7 @@ use crate::theory::chord::Quality;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.seventh_sonority",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Read a seventh chord other than the dominant and diminished sevenths only when its root \
               and seventh sound together for a substantial share of the span (five eighths or \
@@ -23,6 +24,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 247 (a 7th approached as a passing tone may be an NCT; relative duration decides)",
         },
     ],
+    principles: &[],
     default_weight: 1.25,
     params: &[SHARE_TARGET],
     hooks: &[Hook::Chord(ChordHook::Close(seventh_sonority))],

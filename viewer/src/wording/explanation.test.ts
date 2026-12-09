@@ -1,20 +1,50 @@
 import { expect, test } from "vitest";
-import type { JointOffer } from "../analysisDocument";
+import type {
+  AnalysisDocument,
+  Cadence,
+  JointOffer,
+  KeyChange,
+  Rule,
+  Segment,
+  Source,
+} from "../analysisDocument";
+import { principleOf } from "../catalog";
+import { conditionWords } from "./explanationFigures";
+import type { Hindsight } from "./explanationHindsight";
+import { figureWords } from "./explanationNotes";
 import moments from "../testing/explanationMoments.json";
 import { sentenceFaults } from "../testing/sentenceFaults";
 import { explanation } from "./explanation";
 import type { ExplanationInput, Sentence } from "./explanationTypes";
 
-/** The readings offered at three moments, as `harmo analyze --json` wrote them: K. 545/i, m. 15, beat 2,
- * Bach's chorale 3 at m. 3, beat 2, and chorale 7 at m. 37, beat 1. */
+/**
+ * The readings offered at seven moments, as `harmo analyze --json` wrote them, each with the span ranked first
+ * at the end and what later music did: K. 545/i, m. 15, beat 2 (key and seventh), and m. 14 (where the chord
+ * changes); Bach's chorale 3 at m. 3, beat 2 (seventh); chorale 7 at m. 37, beat 1 (tonic six-four or dominant)
+ * and m. 7, beat 2 (a suspension); chorale 10 at m. 9 (a pivot chord); chorale 12 at m. 6 (an applied chord or
+ * a change of key).
+ */
 interface Moment {
+  inspected: number;
   offers: JointOffer[];
   measureStarts: Record<string, number>;
   sliceMeasures: Record<string, string>;
+  sliceStarts: Record<string, number>;
+  segment: Segment;
+  cadences: Cadence[];
+  keyChanges: KeyChange[];
 }
-const MOMENTS = moments as unknown as Record<string, Moment>;
+const DATA = moments as unknown as Record<string, unknown>;
+const CATALOG = DATA._catalog as { rules: Rule[]; sources: Source[] };
+const MOMENTS = Object.fromEntries(
+  Object.entries(DATA).filter(([name]) => name !== "_catalog"),
+) as Record<string, Moment>;
 
-function inputFor(moment: Moment, offers = moment.offers, inspected = 0): ExplanationInput {
+function inputFor(
+  moment: Moment,
+  offers = moment.offers,
+  inspected = moment.inspected,
+): ExplanationInput {
   const starts = Object.entries(moment.measureStarts).sort((a, b) => a[1] - b[1]);
   return {
     offers,
@@ -24,6 +54,24 @@ function inputFor(moment: Moment, offers = moment.offers, inspected = 0): Explan
       return { measure, beat: 1 + time - start };
     },
     measureOf: (slice) => moment.sliceMeasures[String(slice)],
+    timeOf: (slice) => moment.sliceStarts[String(slice)],
+    principle: (rule, about) =>
+      principleOf(
+        CATALOG.rules.find((r) => r.id === rule),
+        CATALOG.sources,
+        about,
+      ),
+  };
+}
+
+function hindsightFor(moment: Moment): Hindsight {
+  return {
+    document: {
+      cadences: { top: moment.cadences },
+      key_changes: { top: moment.keyChanges },
+    } as unknown as AnalysisDocument,
+    segment: moment.segment,
+    place: (time, measure) => `m. ${measure} at ${time}`,
   };
 }
 
@@ -39,8 +87,8 @@ function withNotesMasked(text: string): string {
   });
 }
 
-function sentencesOf(input: ExplanationInput): Sentence[] {
-  return explanation(input).flatMap((section) => section.sentences);
+function sentencesOf(input: ExplanationInput, hindsight?: Hindsight): Sentence[] {
+  return explanation(input, hindsight).flatMap((section) => section.sentences);
 }
 
 /** Returns each offer without the findings of one rule. */
@@ -48,23 +96,76 @@ function withoutRule(offers: JointOffer[], rule: string): JointOffer[] {
   return offers.map((offer) => ({
     ...offer,
     findings: (offer.findings ?? []).filter((finding) => finding.rule !== rule),
+    following: (offer.following ?? []).map((segment) => ({
+      ...segment,
+      findings: segment.findings.filter((finding) => finding.rule !== rule),
+    })),
   }));
 }
 
 /** Names the rule a sentence's source cites, or the kind of record it cites. */
 function citedRule(input: ExplanationInput, sentence: Sentence): string[] {
-  return sentence.sources.map((source) =>
-    source.kind === "finding"
-      ? input.offers[source.offer]!.findings![source.finding]!.rule
-      : source.kind,
-  );
+  return sentence.sources.map((source) => {
+    if (source.kind !== "finding") return source.kind;
+    const offer = input.offers[source.offer]!;
+    const findings =
+      source.following === undefined
+        ? offer.findings!
+        : offer.following![source.following]!.findings;
+    return findings[source.finding]!.rule;
+  });
 }
 
 for (const [name, moment] of Object.entries(MOMENTS)) {
   const input = inputFor(moment);
 
+  const whole = hindsightFor(moment);
+
   test(`every sentence about ${name} cites at least one finding`, () => {
-    expect(sentencesOf(input).filter((sentence) => sentence.sources.length === 0)).toEqual([]);
+    const sentences = sentencesOf(input, whole);
+    expect(sentences.filter((sentence) => sentence.sources.length === 0)).toEqual([]);
+  });
+
+  test(`every reason a sentence about ${name} gives bears the way its conclusion goes`, () => {
+    const wrong = sentencesOf(input).flatMap((sentence) => {
+      const argument = sentence.argument;
+      if (!argument) return [];
+      const reasons = argument.reasons.filter((c) => c.bears !== argument.conclusion);
+      const concessions = argument.concessions.filter(
+        (c) => c.bears === argument.conclusion || c.bears === "neither",
+      );
+      const conceded = argument.concessions.flatMap((c) => conditionWords(c.name) ?? []);
+      const beforeAlthough = sentence.text.split(/although|even though/)[0]!;
+      const misplaced = conceded.filter((words) => beforeAlthough.includes(words));
+      return [...reasons, ...concessions, ...misplaced].map(
+        (c) => `${JSON.stringify(c)}: ${sentence.text}`,
+      );
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  test(`every note the chord section about ${name} names is explained there`, () => {
+    const chord = explanation(input).find((section) => section.title === "The chord");
+    const [sounding, ...rest] = [
+      chord!.sentences.slice(0, 2).flatMap((s) => s.notes),
+      ...chord!.sentences.slice(2).map((s) => s.notes),
+    ];
+    const explained = new Set(rest.flat().map((note) => `${note.name} ${note.onset}`));
+    const pitch = (name: string) => name.replace(/-?\d+$/, "");
+    const explainedPitches = new Set(rest.flat().map((note) => pitch(note.name)));
+    const unexplained = sounding!.filter(
+      (note) =>
+        !explained.has(`${note.name} ${note.onset}`) && !explainedPitches.has(pitch(note.name)),
+    );
+    expect(unexplained.map((note) => `${note.name} at ${note.onset}`)).toEqual([]);
+  });
+
+  test(`what later music did at ${name} is told only from what settles it or changed the hearing`, () => {
+    const later = explanation(input, whole).filter((section) =>
+      ["Why the hearing changed", "What later music settles"].includes(section.title),
+    );
+    const texts = later.flatMap((section) => section.sentences.map((s) => s.text));
+    expect(texts.filter((text) => /stops hearing|left the|search/.test(text))).toEqual([]);
   });
 
   test(`every finding a sentence about ${name} cites is in the document`, () => {
@@ -84,6 +185,14 @@ for (const [name, moment] of Object.entries(MOMENTS)) {
         ),
       ),
     );
+    const following = input.offers.flatMap((offer) =>
+      (offer.following ?? []).flatMap((segment) =>
+        segment.findings.flatMap((finding) =>
+          (finding.found_notes ?? []).map((note) => `${note.name} ${note.onset}`),
+        ),
+      ),
+    );
+    following.forEach((note) => found.add(note));
     const named = sentencesOf(input).flatMap((sentence) => sentence.notes);
     expect(named.filter((note) => !found.has(`${note.name} ${note.onset}`))).toEqual([]);
   });
@@ -105,32 +214,76 @@ for (const [name, moment] of Object.entries(MOMENTS)) {
   });
 
   test(`the sentences about ${name} are well formed`, () => {
-    const faulty = sentencesOf(input).flatMap((sentence) =>
-      sentenceFaults(withNotesMasked(sentence.text)).map((fault) => `${fault}: ${sentence.text}`),
+    const faulty = sentencesOf(input, whole).flatMap((sentence) =>
+      [sentence.text, sentence.why?.text ?? "Fine."].flatMap((text) =>
+        sentenceFaults(withNotesMasked(text)).map((fault) => `${fault}: ${text}`),
+      ),
     );
     expect(faulty).toEqual([]);
   });
 }
 
-test("the explanation of K. 545/i, m. 15 asks whether the C is a seventh and which key the chord is in", () => {
-  const titles = explanation(inputFor(MOMENTS.k545!)).map((section) => section.title);
-  expect(titles).toEqual([
-    "The chord",
-    "Is the C a seventh?",
-    "C major or G major?",
-    "The readings",
-  ]);
+test("each moment's questions are headed as a teacher would ask them", () => {
+  const titles = Object.fromEntries(
+    Object.entries(MOMENTS).map(([name, moment]) => [
+      name,
+      explanation(inputFor(moment))
+        .map((section) => section.title)
+        .filter((title) => title.endsWith("?")),
+    ]),
+  );
+  expect(titles).toEqual({
+    k545: ["Is the C a seventh?", "C major or G major?"],
+    chorale003: ["Is the D a seventh?"],
+    chorale007: ["Tonic six-four or dominant?"],
+    pivot: ["C major or A minor?"],
+    suspension: ["Supertonic seventh or dominant seventh?"],
+    applied: ["C major or G major?"],
+    change: ["Does the chord change at m. 14, beat 1?"],
+  });
 });
 
 test("the readings of K. 545/i, m. 15 are laid out as the answers to two questions", () => {
   const table = explanation(inputFor(MOMENTS.k545!)).find((section) => section.table)?.table;
   expect(table?.rows.map((row) => row.cells)).toEqual([
-    ["V43/V", "V64/V"],
-    ["V43", "V64"],
+    ["V⁴₃/V", "V⁶₄/V"],
+    ["V⁴₃", "V⁶₄"],
   ]);
 });
 
-test("without hindsight an explanation says nothing of how later music answers", () => {
+test("figures are set as a theory text sets them", () => {
+  expect(["V64", "V43/V", "I64", "V65", "V2", "viio7", "V7/vi", "iiø65"].map(figureWords)).toEqual([
+    "V⁶₄",
+    "V⁴₃/V",
+    "I⁶₄",
+    "V⁶₅",
+    "V⁴₂",
+    "vii°⁷",
+    "V⁷/vi",
+    "iiø⁶₅",
+  ]);
+});
+
+test("a seventh that sounds long enough is a reason for the seventh, and one never struck with the root is not", () => {
+  const sentence = sentencesOf(inputFor(MOMENTS.chorale003!)).find((s) =>
+    s.text.includes("seventh, which makes"),
+  );
+  expect(sentence?.text).toMatch(
+    /at least half of the chord, so .* even though it is never struck/,
+  );
+});
+
+test("the change of hearing at K. 545/i, m. 17 is told from what the rules found", () => {
+  const changed = explanation(inputFor(MOMENTS.k545!), hindsightFor(MOMENTS.k545!)).find(
+    (section) => section.title === "Why the hearing changed",
+  );
+  const texts = changed!.sentences.map((s) => s.text);
+  expect(texts).toContain("Heard in C, each D chord is a borrowed chord, in mm. 15 and 17.");
+  expect(texts).toContain("The F♯ of mm. 15 and 17 lies outside C major but belongs to G major.");
+});
+
+test("without hindsight an explanation says nothing of what later music did", () => {
   const titles = explanation(inputFor(MOMENTS.k545!)).map((section) => section.title);
-  expect(titles).not.toContain("How the music answers");
+  expect(titles).not.toContain("Why the hearing changed");
+  expect(titles).not.toContain("What later music settles");
 });

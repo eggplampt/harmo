@@ -1289,3 +1289,8 @@ body:has(> #harmo-viewer) {
   fill: #d0302f;
   color: #d0302f;
 }
+
+.insp-why {
+  color: #555;
+  font-style: italic;
+}

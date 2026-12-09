@@ -63,3 +63,45 @@ export function voiceWords(note: FoundNote, lowest: boolean): string {
   if (note.melody) return " in the melody";
   return lowest ? " in the bass" : "";
 }
+
+const FIGURES: [RegExp, string][] = [
+  [/64$/, "⁶₄"],
+  [/65$/, "⁶₅"],
+  [/43$/, "⁴₃"],
+  [/42$/, "⁴₂"],
+  [/2$/, "⁴₂"],
+  [/6$/, "⁶"],
+  [/7$/, "⁷"],
+];
+
+/** Writes a Roman numeral with its figures set as a theory text sets them: "V64/V" as "V⁶₄/V", "viio7" as "vii°⁷". */
+export function figureWords(figure: string): string {
+  return figure
+    .split("/")
+    .map((part, index) => {
+      if (index > 0) return part.replace(/o/g, "°").replace(/ø/g, "ø");
+      const numeral = part.replace(/o(?=\d|$)/, "°");
+      const found = FIGURES.find(([pattern]) => pattern.test(numeral));
+      return found ? numeral.replace(found[0], found[1]) : numeral;
+    })
+    .join("/");
+}
+
+/** Names a reading by its figure and key: "V⁶₄ in G". */
+export function readingName(reading: { figure: string; key: string }): string {
+  return `${figureWords(reading.figure)} in ${reading.key}`;
+}
+
+/** Says how much of a whole a part is, in words: "less than a quarter", "at least half". */
+export function shareWords(part: number, whole: number): string {
+  const share = whole > 0 ? part / whole : 0;
+  if (share >= 0.5) return share >= 0.99 ? "the whole" : "at least half";
+  if (share < 0.25) return "less than a quarter";
+  if (share < 1 / 3) return "less than a third";
+  return "less than half";
+}
+
+/** Puts "a" or "an" before words that begin with a note letter: "an E major triad". */
+export function articled(words: string): string {
+  return /^[AEF]/.test(words) ? `an ${words}` : `a ${words}`;
+}

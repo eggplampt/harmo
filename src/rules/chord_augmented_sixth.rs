@@ -8,12 +8,14 @@ use crate::theory::chord::Quality;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.augmented_sixth_bass",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Prefer augmented sixth chords with the lowered sixth degree in the bass.",
     citations: &[Citation {
         source: KOSTKA_PAYNE_ALMEN_2023,
         locator: "pp. 383–386, 391 (augmented sixths and other bass positions)",
     }],
+    principles: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Chord(ChordHook::Transition(augmented_sixth_bass))],

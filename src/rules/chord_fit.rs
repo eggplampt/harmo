@@ -5,13 +5,14 @@ use super::chord_ornament_figure::{OrnamentFigure, ornament_figure};
 use super::chord_pedal::PedalTest;
 use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::chord_hooks::{ChordHook, ChordSliceContext};
-use crate::engine::finding::{Finding, Recorder, Silent};
-use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
+use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::score::slicing::{Slice, SliceNote};
 
 pub const RULES: &[Rule] = &[
     Rule {
         id: "chord.compatibility",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "Prefer chords whose members account for the sounding notes, valuing chord members in \
                   the order root, fifth, third, seventh. Each slice scores the mean value of its chord \
@@ -49,6 +50,20 @@ pub const RULES: &[Rule] = &[
                 locator: "p. 468 (where the texture thins to a single line, the harmony before it continues to be prolonged)",
             },
         ],
+        principles: &[
+            Principle {
+                about: "slice_notes",
+                text: "The chord heard is the one whose notes account for most of what sounds, the root and fifth above all.",
+                citation: 0,
+                pages: "pp. 149–154",
+            },
+            Principle {
+                about: "slice_notes.single_line",
+                text: "A single line does not by itself name its chords: the harmony already heard goes on under it.",
+                citation: 5,
+                pages: "p. 468",
+            },
+        ],
         default_weight: 1.0,
         params: &[
             THIRD_VALUE,
@@ -67,6 +82,7 @@ pub const RULES: &[Rule] = &[
     },
     Rule {
         id: "chord.ornamental_dissonance",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "Notes outside the chord cost less when a note a step away is attacked in the next \
                   slice, and more when they are attacked on a beat or held into a stronger beat \
@@ -93,6 +109,44 @@ pub const RULES: &[Rule] = &[
                 source: BURSTEIN_STRAUS_2016,
                 locator: "p. 285 (the change of harmony is heard where the bass arrives, and the upper notes \
                           held over it are suspensions)",
+            },
+        ],
+        principles: &[
+            Principle {
+                about: "nonchord_tone",
+                text: "A note outside the chord is heard as decoration when it fits one of the usual figures, such as a passing note, a neighbour note or a suspension.",
+                citation: 1,
+                pages: "pp. 185–216",
+            },
+            Principle {
+                about: "nonchord_tone.followed_by_step",
+                text: "A note outside the chord that moves on by step, as passing and neighbour notes do, is easily heard as decoration.",
+                citation: 0,
+                pages: "pp. 153–154",
+            },
+            Principle {
+                about: "nonchord_tone.accented",
+                text: "Decorating notes usually fall between the beats; one that falls on the beat draws more attention to itself.",
+                citation: 0,
+                pages: "pp. 153–154",
+            },
+            Principle {
+                about: "nonchord_tone.suspension",
+                text: "A suspension is held over from the chord before into an accented beat and then falls by step.",
+                citation: 3,
+                pages: "pp. 195–196",
+            },
+            Principle {
+                about: "nonchord_tone.arrival_figure",
+                text: "Where the bass arrives on a strong beat, the change of harmony is heard there, and the upper notes held over it are suspensions.",
+                citation: 4,
+                pages: "p. 285",
+            },
+            Principle {
+                about: "nonchord_tone.strong_bass",
+                text: "A bass note struck on a strong beat is heard as the new harmony, not as decoration.",
+                citation: 4,
+                pages: "p. 285",
             },
         ],
         default_weight: 2.625,
@@ -185,15 +239,21 @@ pub fn assess_compatibility<R: Recorder>(
         notes.iter().zip(&weights).map(|(n, w)| value(n) * w).sum::<f32>() / total * duration
     };
     if R::ON {
-        let mut finding = Finding::new("slice_notes", score)
-            .at(context.index)
-            .condition_if(context.slice.is_single_line(), "single_line");
+        let mut finding = Finding::new("slice_notes", score).at(context.index).condition_if(
+            context.slice.is_single_line(),
+            "single_line",
+            Bears::Neither,
+        );
         for (index, note) in notes.iter().enumerate() {
             let member = chord.member_index_enharmonic(note.tpc);
             let role = member.map_or("nonchord", |m| MEMBER_NAMES[m]);
             finding = finding.note(context.index, index, role);
             let figure = ornament_figure(context.slices, context.index, note);
-            finding = finding.condition_if(member.is_some() && figure.is_some(), "chord_tone_in_figure");
+            finding = finding.condition_if(
+                member.is_some() && figure.is_some(),
+                "chord_tone_in_figure",
+                Bears::Neither,
+            );
         }
         recorder.record(finding);
     }
@@ -336,16 +396,24 @@ fn nonchord_finding(
     let mut finding = Finding::new("nonchord_tone", amount)
         .at(context.index)
         .note(context.index, index, "nonchord")
-        .condition_if(note.attacked, "attacked")
-        .condition_if(step_to.is_some(), "followed_by_step")
+        .condition_if(note.attacked, "attacked", Bears::Neither)
+        .condition_if(step_to.is_some(), "followed_by_step", Bears::For)
         .condition_if(
             is_arrival_figure(context.slices, context.index, note, context.chord, level),
             "arrival_figure",
+            Bears::For,
         )
-        .condition_if(is_accented(note, context.slice), "accented")
-        .condition_if(is_strong_bass(note, context.slice, params), "strong_bass");
+        .condition_if(is_accented(note, context.slice), "accented", Bears::Against)
+        .condition_if(is_strong_bass(note, context.slice, params), "strong_bass", Bears::Against);
     if let Some(step) = step_to {
         finding = finding.note(context.index + 1, step, "step_to");
+    } else if let Some(next) = context.next_slice {
+        let same_part = |(_, other): &(usize, &SliceNote)| other.attacked && other.part == note.part;
+        let nearest =
+            next.notes.iter().enumerate().filter(same_part).min_by_key(|(_, o)| (o.midi - note.midi).abs());
+        if let Some((index, _)) = nearest {
+            finding = finding.note(context.index + 1, index, "moves_to");
+        }
     }
     finding
 }

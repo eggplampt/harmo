@@ -5,10 +5,10 @@ use super::key_profile::{natural_minor_logs, profile_logs};
 use super::sources::{
     BURSTEIN_STRAUS_2016, KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018, TEMPERLEY_2001, TEMPERLEY_2007,
 };
-use crate::engine::finding::{Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
-use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
+use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::pitch_class;
 use crate::score::slicing::Slice;
 use crate::theory::key::Mode;
@@ -16,6 +16,7 @@ use std::cell::Cell;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.context_profile",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer keys that fit the music heard so far, not only the slice itself. Each slice \
               scores the key profile against the pitch classes sounding in the slice and in the music \
@@ -64,6 +65,12 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 368 (pieces usually begin and end in the same key, the main key)",
         },
     ],
+    principles: &[Principle {
+        about: "music_so_far",
+        text: "A key, once heard, tends to persist: each passage is heard in the light of the music before it.",
+        citation: 0,
+        pages: "pp. 187–188",
+    }],
     default_weight: 0.5,
     params: &[HALF_LIFE, REACH, MODAL_LOOK_BACK],
     hooks: &[Hook::Key(KeyHook::Slice(context_fit))],
@@ -140,7 +147,7 @@ pub fn assess_context_fit<R: Recorder>(context: &KeySliceContext, params: &[f64]
             .at(context.index)
             .value("best_key", name)
             .value("half_life", window.half_life)
-            .condition_if(is_modal, "natural_minor");
+            .condition_if(is_modal, "natural_minor", Bears::Neither);
         recorder.record(finding);
     }
     score

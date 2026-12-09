@@ -2,14 +2,15 @@
 
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018};
 use crate::engine::chord_hooks::{ChordCloseContext, ChordHook};
-use crate::engine::finding::{Finding, Recorder, Silent};
-use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
+use crate::engine::finding::{Bears, Finding, Recorder, Silent};
+use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::Tpc;
 use crate::score::slicing::{Slice, SliceNote};
 
 pub const RULES: &[Rule] = &[
     Rule {
         id: "chord.completeness",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "Prefer segments in which the root and third are heard. The fifth is often omitted; \
               the root and third rarely are.",
@@ -23,12 +24,14 @@ pub const RULES: &[Rule] = &[
                 locator: "pp. 121–122 (incomplete triads in first inversion)",
             },
         ],
+        principles: &[],
         default_weight: 1.5,
         params: &[MISSING_THIRD],
         hooks: &[Hook::Chord(ChordHook::Close(completeness))],
     },
     Rule {
         id: "chord.seventh_evidence",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "Read a seventh chord only when the seventh sounds for a substantial share of the span \
                   (half or more costs nothing; a passing seventh is better read as a nonchord tone), \
@@ -47,6 +50,32 @@ pub const RULES: &[Rule] = &[
             Citation {
                 source: SCHULTZ_ET_AL_2018,
                 locator: "pp. 68–69 (a nonchord tone must fit a passing, neighbor, suspension or similar figure; only the escape tone is left by leap)",
+            },
+        ],
+        principles: &[
+            Principle {
+                about: "seventh.short",
+                text: "A seventh that sounds only briefly is usually heard as a passing or neighbour note rather than as part of the chord.",
+                citation: 0,
+                pages: "p. 247",
+            },
+            Principle {
+                about: "seventh.long_enough",
+                text: "A seventh that sounds for a good part of the chord is heard as part of it.",
+                citation: 0,
+                pages: "p. 247",
+            },
+            Principle {
+                about: "seventh.struck_with_root",
+                text: "A seventh began as a melodic figure, a passing note or a suspension; struck together with the root, it sounds as part of the chord instead.",
+                citation: 1,
+                pages: "p. 219",
+            },
+            Principle {
+                about: "seventh.leap",
+                text: "A note reached or left by a leap fits none of the usual figures of decoration, so a seventh that leaps is more likely part of the chord.",
+                citation: 2,
+                pages: "pp. 68–69",
             },
         ],
         default_weight: 1.0,
@@ -109,8 +138,9 @@ pub fn assess_seventh<R: Recorder>(context: &ChordCloseContext, params: &[f64], 
     };
     if let Some(i) = context.slices.iter().position(|s| attacks(s, seventh) && attacks(s, chord.root)) {
         if R::ON {
-            recorder
-                .record(sevenths(Finding::new("seventh", 0.0).at(first + i).condition("struck_with_root")));
+            recorder.record(sevenths(
+                Finding::new("seventh", 0.0).at(first + i).condition("struck_with_root", Bears::For),
+            ));
         }
         return 0.0;
     }
@@ -126,9 +156,10 @@ pub fn assess_seventh<R: Recorder>(context: &ChordCloseContext, params: &[f64], 
             .value("heard", heard)
             .value("duration", context.segment.duration)
             .value("share_target", target)
-            .condition("never_struck_with_root")
-            .condition_if(leaps, "leap")
-            .condition_if(share >= target, "long_enough");
+            .condition("never_struck_with_root", Bears::Against)
+            .condition_if(leaps, "leap", Bears::For)
+            .condition_if(share >= target, "long_enough", Bears::For)
+            .condition_if(share < target, "short", Bears::Against);
         recorder.record(sevenths(finding));
     }
     score

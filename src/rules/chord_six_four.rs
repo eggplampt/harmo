@@ -10,6 +10,7 @@ use crate::theory::chord::Quality;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.six_four",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Avoid second-inversion triads, in proportion to how long the fifth is the lowest note. \
               A six-four chord costs nothing when its bass is held or repeated into the next chord \
@@ -21,6 +22,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "pp. 135–141 (cadential, passing and pedal six-four chords)",
         },
     ],
+    principles: &[],
     default_weight: 0.5,
     params: &[],
     hooks: &[Hook::Chord(ChordHook::Close(six_four))],

@@ -18,10 +18,12 @@ use std::sync::OnceLock;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "probe.oracle_cadence",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Probe only: rewards reading what the main analyst reads \
               at the slices the oracle's mode selects.",
     citations: &[],
+    principles: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Slice(oracle)), Hook::Key(KeyHook::Close(inversion_correction))],

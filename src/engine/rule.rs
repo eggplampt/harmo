@@ -44,6 +44,19 @@ pub struct Citation {
     pub locator: &'static str,
 }
 
+/// A rule's reasoning as a teacher would put it to a student, for one kind of finding,
+/// with the page of one of the rule's citations that states it.
+#[derive(Clone, Copy, Debug, Serialize)]
+pub struct Principle {
+    /// The finding it explains: a finding's kind, or a kind and one of its conditions, as `seventh.short`.
+    pub about: &'static str,
+    pub text: &'static str,
+    /// The index of the citation, among the rule's, that states it.
+    pub citation: usize,
+    /// The page or pages of that citation that state it, such as "p. 247".
+    pub pages: &'static str,
+}
+
 /// A rule: one judgment, documented with its sources, made at one or more hooks of one layer.
 ///
 /// Scoring hooks return unweighted evidence; the engine multiplies it by the rule's weight.
@@ -54,9 +67,14 @@ pub struct Citation {
 #[derive(Clone, Copy)]
 pub struct Rule {
     pub id: &'static str,
+    /// Where the rule is registered in the source, as `file:line`, from `file!()` and `line!()`,
+    /// so that it cannot go stale; its hooks are the functions it names there.
+    pub location: &'static str,
     pub topic: Topic,
     pub summary: &'static str,
     pub citations: &'static [Citation],
+    /// The rule's reasoning in a teacher's words, one statement for each kind of finding that explains it.
+    pub principles: &'static [Principle],
     pub default_weight: f32,
     /// The constants inside the rule that can be overridden at runtime, in the order of their `index`.
     pub params: &'static [Param],

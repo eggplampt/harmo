@@ -7,6 +7,7 @@ use crate::pitch::pitch_class;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.struck_triad",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Where the bass is struck on a new note on a downbeat or half bar, and the notes sounding with it are \
               exactly a major or minor triad in root position or first inversion, avoid a chord that leaves out \
@@ -29,6 +30,7 @@ pub const RULES: &[Rule] = &[Rule {
                       first inversion); p. 135 (the cadential six-four does not represent a tonic triad)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[LEVEL],
     hooks: &[Hook::Chord(ChordHook::Slice(struck_triad))],

@@ -9,6 +9,7 @@ use crate::theory::chord::Quality;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.cadential_confirmation",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer keys confirmed by a perfect authentic cadence: a root-position V or V7 followed by \
               a root-position I on a strong beat. A cadence in a new key is what confirms a modulation, \
@@ -17,6 +18,7 @@ pub const RULES: &[Rule] = &[Rule {
         source: KOSTKA_PAYNE_ALMEN_2023,
         locator: "pp. 298–299 (evidence that convinces the listener of a modulation)",
     }],
+    principles: &[],
     default_weight: 0.375,
     params: &[STRONG_BEAT, PERFECT, PREPARED],
     hooks: &[Hook::Key(KeyHook::Transition(cadential_confirmation))],

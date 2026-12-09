@@ -8,6 +8,7 @@ use crate::pitch::Tpc;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.bass_restruck",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "When the same chord tone has been struck as the lowest note on every strong beat of a \
               segment, at least twice, a lower chord tone that is never an accented bass note and is \
@@ -29,6 +30,7 @@ pub const RULES: &[Rule] = &[Rule {
                       real bass, struck on the beat before it)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[STRONG_LEVEL, STRIKES],
     hooks: &[Hook::Chord(ChordHook::Bass(hear))],

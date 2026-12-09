@@ -2,11 +2,11 @@
 
 use super::function_arrival;
 use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023};
-use crate::engine::finding::{Finding, Recorder, Silent};
+use crate::engine::finding::{Bears, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeyTransitionContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::{Category, Function, KeySegment, Reading};
-use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
+use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::Tpc;
 use crate::theory::chord::Quality;
 use crate::theory::key::Key;
@@ -14,6 +14,7 @@ use crate::theory::key::Key;
 pub const RULES: &[Rule] = &[
     Rule {
         id: "function.diatonic_preference",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Function,
         summary: "Prefer diatonic readings. Altered chords (applied chords, mixture, the Neapolitan and \
                   augmented sixths) are read only when the notes call for them. Mixture chords whose only \
@@ -37,12 +38,27 @@ pub const RULES: &[Rule] = &[
                 locator: "p. 361 (ii°, iiø7, iv and vii°7 are the most frequent borrowed chords in major)",
             },
         ],
+        principles: &[
+            Principle {
+                about: "category.altered",
+                text: "A chord borrowed from another key, such as a secondary dominant, is heard only when its notes call for it.",
+                citation: 0,
+                pages: "p. 255",
+            },
+            Principle {
+                about: "category.continues_tonicization",
+                text: "A run of chords pointing to the same degree is heard as one turn toward it, not as a new choice at each chord.",
+                citation: 1,
+                pages: "p. 278",
+            },
+        ],
         default_weight: 1.0,
         params: &[LOWERED_SIXTH_MIXTURE, CONTINUED_TONICIZATION],
         hooks: &[Hook::Key(KeyHook::Transition(diatonic_preference))],
     },
     Rule {
         id: "function.applied_resolution",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Function,
         summary: "An applied chord should be followed by the chord it tonicizes. A chord applied to V \
                   may move first to a tonic six-four, since the cadential I64 delays V and stands for it. \
@@ -62,12 +78,14 @@ pub const RULES: &[Rule] = &[
                 locator: "p. 286 (secondary functions also resolve deceptively, most often V7/x to the submediant of x)",
             },
         ],
+        principles: &[],
         default_weight: 0.75,
         params: &[UNRESOLVED_COST],
         hooks: &[Hook::Key(KeyHook::Transition(applied_resolution))],
     },
     Rule {
         id: "function.dominant_resolution",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Function,
         summary: "Prefer readings in which a dominant-function chord (V, V7, or the leading-tone triad \
                   or seventh chord) is followed by I (or i) of the same key. A tonic six-four does not \
@@ -102,6 +120,7 @@ pub const RULES: &[Rule] = &[
                 locator: "p. 151 (the final tonic replaced by another harmony, most often VI over the sixth degree)",
             },
         ],
+        principles: &[],
         default_weight: 0.75,
         params: &[],
         hooks: &[Hook::Key(KeyHook::Transition(dominant_resolution))],
@@ -149,18 +168,21 @@ fn diatonic_preference(context: &KeyTransitionContext, params: &[f64]) -> f32 {
 pub fn assess_diatonic<R: Recorder>(context: &KeyTransitionContext, params: &[f64], recorder: &mut R) -> f32 {
     let next = context.next;
     let (condition, score) = match next.function.category {
-        Category::Diatonic => ("diatonic", 0.0),
+        Category::Diatonic => (("diatonic", Bears::For), 0.0),
         Category::Mixture if borrows_only_lowered_sixth(next) => {
-            ("lowered_sixth_only", -LOWERED_SIXTH_MIXTURE.read(params) as f32)
+            (("lowered_sixth_only", Bears::Against), -LOWERED_SIXTH_MIXTURE.read(params) as f32)
         }
         Category::Applied if continues_tonicization(context) => {
-            ("continues_tonicization", -CONTINUED_TONICIZATION.read(params) as f32)
+            (("continues_tonicization", Bears::Against), -CONTINUED_TONICIZATION.read(params) as f32)
         }
-        _ => ("altered", -1.0),
+        _ => (("altered", Bears::Against), -1.0),
     };
     if R::ON {
         let category = format!("{:?}", next.function.category).to_lowercase();
-        let mut finding = Finding::new("category", score).value("category", category).condition(condition);
+        let mut finding = Finding::new("category", score)
+            .value("category", category)
+            .value("chord", crate::pitch::tpc_name(next.chord.root))
+            .condition(condition.0, condition.1);
         if let Some(target) = next.function.tonicized {
             finding = finding.value("tonicized", target.name());
         }

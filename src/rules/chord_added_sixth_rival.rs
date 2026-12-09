@@ -11,6 +11,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.added_sixth_rival",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Keep a major or minor triad and the seventh chord a third below it, whose upper notes it forms, \
               as rival chords of a span in which the seventh chord's root sounds: IV beside ii65, I beside vi7, \
@@ -28,6 +29,7 @@ pub const RULES: &[Rule] = &[Rule {
                       a ii65; whichever analysis you choose, the cadence is plagal)",
         },
     ],
+    principles: &[],
     default_weight: 0.0,
     params: &[KIND, ABOVE_BASS],
     hooks: &[Hook::Chord(ChordHook::Rival(added_sixth_rival))],

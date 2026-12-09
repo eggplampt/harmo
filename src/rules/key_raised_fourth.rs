@@ -11,6 +11,7 @@ use crate::theory::chord::Quality;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.raised_fourth",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer not to hear a dominant triad moving to its tonic as V–I of a key whose fourth \
               degree was last heard raised. The raised fourth degree is the leading tone of the \
@@ -30,6 +31,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 304 (the point of modulation is often a chord with an accidental not found in the first key; F♯° functions more naturally in G than in C, and the C chord before it is I in C and IV in G)",
         },
     ],
+    principles: &[],
     default_weight: 0.5,
     params: &[WAIVER_TIME],
     hooks: &[Hook::Key(KeyHook::Transition(raised_fourth)), Hook::Key(KeyHook::Close(fourth_heard_after))],

@@ -10,6 +10,7 @@ use std::sync::LazyLock;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.profile",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer keys whose key profile favors the sounding pitch classes. Each slice scores the mean \
               log profile value of its distinct pitch classes, relative to the profile's average, times \
@@ -27,6 +28,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 256 (a secondary function belongs more closely to another key)",
         },
     ],
+    principles: &[],
     default_weight: 0.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Slice(profile_fit))],
