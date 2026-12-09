@@ -3,23 +3,22 @@
 
 use super::record::ResultsRecord;
 use super::set_names::{family, row_name};
-use crate::bench::closure_intervals::{Figure, Reading};
 use crate::bench::practical_counts::{KindCounts, by_category};
 use crate::bench::report::{AUGMENTEDNET_REFERENCE, SetRecord};
-use crate::bench::report_practical::{STANDARD_DELAY, mean_offered};
+use crate::bench::report_practical::mean_offered;
 
-/// The positions of full and of the chord among the features.
+/// The position of full among the features.
 const FULL: usize = 5;
-const CHORD: usize = 6;
 
-/// The smallest unexplained share of the extra readings offered that "often poor" may describe.
-const OFTEN_POOR: f64 = 25.0;
+/// The smallest unexplained share of the readings offered that "some are poor" may describe.
+const SOME_POOR: f64 = 10.0;
 
 /// Every number RESULTS.md states, as percentages, and those that its wording rests on.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Figures {
-    /// The four categories on `tune` of the final reading, the reading at the time and the best of the
-    /// readings still offered two bars later.
+    /// The four groups on `tune` of the best of the readings offered two quarter notes after each moment,
+    /// of the best of those still offered two bars after it, and of every reading still offered two bars
+    /// after it, each counted on its own.
     pub rows: [[f64; 4]; 3],
     /// The readings offered of each moment on `tune`, on average: two quarter notes after it, and two bars
     /// after it.
@@ -27,30 +26,23 @@ pub struct Figures {
     pub settled_offered: f64,
     pub tune_pieces: usize,
     pub test_pieces: usize,
+    /// The best of the readings still offered two bars on, on the test pieces: right and unexplained.
     pub test_right: f64,
     pub test_unexplained: f64,
-    pub judged_places: usize,
-    pub judged_wrong: f64,
-    pub judged_stricter: f64,
+    /// The music on `tune` where no reading still offered two bars on has an acceptable key, and where none
+    /// has an acceptable chord.
+    pub no_key: f64,
+    pub no_chord: f64,
+    /// On the pieces with two analyses, where the experts differ, how often both their readings are
+    /// offered: the key, the chord, and the whole label.
     pub agreement_pieces: usize,
-    pub experts_agree: f64,
-    pub engine_matches_expert: f64,
-    /// The F1 of cadences of any type in the final reading, on the MPS and BPS pieces of `tune`.
-    pub cadences_mps: f64,
-    pub cadences_bps: f64,
-    /// Exact match of the full label on the test pieces, and each collection beside AugmentedNet's figure.
+    pub both_offered: [f64; 3],
+    /// Exact match of the full label of the reading ranked first, on the test pieces, and each collection
+    /// beside AugmentedNet's figure.
     pub test_exact: f64,
     pub comparison: Vec<(String, f64, Option<f64>)>,
     pub published: usize,
     pub higher_than_published: usize,
-    /// The group of differences from the main expert on `tune` that covers the most music.
-    pub largest_group: String,
-    /// The share of key differences on `tune` in which the engine's key is closely related to the expert's.
-    pub key_related: f64,
-    /// The unexplained share of the readings offered after the first, on `tune`.
-    pub alternatives_unexplained: f64,
-    /// Exact match of the chord on `tune`, beside which the cadence figures are called harder.
-    pub tune_chord: f64,
 }
 
 /// Formats a percentage as a whole number.
@@ -62,31 +54,28 @@ fn shares(kinds: &KindCounts, frames: u64) -> [f64; 4] {
     by_category(kinds).map(|count| 100.0 * count as f64 / frames.max(1) as f64)
 }
 
+fn category_shares(counts: &[u64; 4]) -> [f64; 4] {
+    let total: u64 = counts.iter().sum();
+    counts.map(|count| 100.0 * count as f64 / total.max(1) as f64)
+}
+
 impl Figures {
     /// Gathers the figures from a run, or says which one is missing.
     pub fn gather(record: &ResultsRecord) -> Result<Figures, String> {
         let find = |name: &str| {
             record.accuracy.iter().find(|s| s.name == name).ok_or(format!("RESULTS.md needs the set {name}"))
         };
-        let practical =
-            |set: &SetRecord| set.practical.clone().ok_or(format!("{} has no categories", set.name));
-        let (tune, test, agreement) = (find("tune")?, find("anet-test")?, find("agreement")?);
-        let (on_tune, on_test) = (practical(tune)?, practical(test)?);
-        let judged = record.judged.as_ref().ok_or("RESULTS.md needs the judged estimate")?;
-        let summary = agreement.agreement.as_ref().ok_or("agreement has no agreement figures")?;
-        let gap = summary.gap_to_analysts().ok_or("agreement has no gap to the experts")?;
-        let diagnosis =
-            record.diagnoses.iter().find(|d| d.name == "tune").ok_or("RESULTS.md needs tune diagnosed")?;
-        let cadences = |corpus: &str| {
-            record
-                .closure
-                .iter()
-                .filter(|t| t.split == "tune" && t.corpus == corpus)
-                .flat_map(|t| &t.rows)
-                .find(|r| r.figure == Figure::AnyType && r.reading == Reading::Top)
-                .map(|r| r.rates[2].change)
-                .ok_or(format!("RESULTS.md needs the cadences of {corpus} in tune"))
+        let settled = |set: &SetRecord| {
+            set.offered.clone().ok_or(format!("{} has no readings offered two bars on", set.name))
         };
+        let (tune, test, agreement) = (find("tune")?, find("anet-test")?, find("agreement")?);
+        let on_tune = tune.practical.clone().ok_or("tune has no practical verdicts")?;
+        let (tune_settled, test_settled) = (settled(tune)?, settled(test)?);
+        let layers = agreement
+            .agreement
+            .as_ref()
+            .and_then(|a| a.layers.as_ref())
+            .ok_or("agreement has no figures for both experts' readings offered")?;
         let rate = |set: &SetRecord, index: usize| {
             set.rates.get(index).map(|r| 100.0 * r).ok_or(format!("{} has no feature {index}", set.name))
         };
@@ -98,47 +87,29 @@ impl Figures {
             comparison.push((row_name(&set.name), rate(set, FULL)?, published.map(|(_, r)| 100.0 * r[FULL])));
         }
         let published: Vec<_> = comparison.iter().filter_map(|(_, e, p)| p.map(|p| (*e, p))).collect();
-        let key_frames: u64 =
-            diagnosis.kinds.iter().filter(|(_, k)| k.group == "key").map(|(_, k)| k.frames).sum();
-        let unrelated: u64 = diagnosis
-            .kinds
-            .iter()
-            .filter(|(name, k)| k.group == "key" && name.starts_with("key: other"))
-            .map(|(_, k)| k.frames)
-            .sum();
-        let largest = diagnosis.groups.iter().filter(|(g, _)| g != "disagreement").max_by_key(|(_, f)| *f);
-        let settled = tune.offered.as_ref().ok_or("tune has no settled offers")?;
-        let alternatives: u64 = settled.alternatives.whole.iter().sum();
-        let test_shares = shares(&on_test.any, on_test.frames);
+        let per_frame = |count: u64, frames: u64| 100.0 * count as f64 / frames.max(1) as f64;
+        let test_best = category_shares(&test_settled.best.whole);
+        let coverage = |layer: usize| layers.coverage.get(layer).map(|c| 100.0 * c).unwrap_or(f64::NAN);
         Ok(Figures {
             rows: [
-                shares(&on_tune.any, on_tune.frames),
-                shares(&on_tune.at_time[STANDARD_DELAY], on_tune.frames),
-                settled.best.whole.map(|count| 100.0 * count as f64 / settled.frames.max(1) as f64),
+                shares(&on_tune.offered_best, on_tune.frames),
+                category_shares(&tune_settled.best.whole),
+                category_shares(&tune_settled.every.whole),
             ],
             early_offered: mean_offered(&on_tune),
-            settled_offered: settled.readings as f64 / settled.frames.max(1) as f64,
+            settled_offered: tune_settled.readings as f64 / tune_settled.frames.max(1) as f64,
             tune_pieces: tune.pieces,
             test_pieces: test.pieces,
-            test_right: test_shares[0],
-            test_unexplained: test_shares[3],
-            judged_places: judged.places,
-            judged_wrong: judged.wrong,
-            judged_stricter: judged.stricter_wrong,
+            test_right: test_best[0],
+            test_unexplained: test_best[3],
+            no_key: per_frame(tune_settled.best.key[3], tune_settled.frames),
+            no_chord: per_frame(tune_settled.best.chord[3], tune_settled.frames),
             agreement_pieces: agreement.pieces,
-            experts_agree: 100.0 * summary.analyst_agreement[FULL],
-            engine_matches_expert: 100.0 * (summary.analyst_agreement[FULL] - gap[FULL]),
-            cadences_mps: cadences("MPS")?,
-            cadences_bps: cadences("BPS")?,
+            both_offered: [coverage(0), coverage(1), coverage(2)],
             test_exact: rate(test, FULL)?,
             published: published.len(),
             higher_than_published: published.iter().filter(|(e, p)| e > p).count(),
             comparison,
-            largest_group: largest.map_or(String::new(), |(g, _)| g.clone()),
-            key_related: 100.0 * (key_frames - unrelated) as f64 / key_frames.max(1) as f64,
-            alternatives_unexplained: 100.0 * settled.alternatives.whole[3] as f64
-                / alternatives.max(1) as f64,
-            tune_chord: rate(tune, CHORD)?,
         })
     }
 
@@ -151,6 +122,16 @@ impl Figures {
         }
     }
 
+    /// Gives the music with no acceptable chord offered two bars on, to one decimal place.
+    pub fn no_chord_text(&self) -> String {
+        format!("{:.1}", self.no_chord)
+    }
+
+    /// Gives the music with no acceptable key offered two bars on, to one decimal place.
+    pub fn no_key_text(&self) -> String {
+        format!("{:.1}", self.no_key)
+    }
+
     /// Gives the number of readings still offered two bars on, on average, to one decimal place.
     pub fn settled_offered_text(&self) -> String {
         format!("{:.1}", self.settled_offered)
@@ -159,39 +140,30 @@ impl Figures {
     /// Checks every sentence of RESULTS.md whose wording depends on the figures, and names those the figures
     /// no longer support.
     pub fn check(&self) -> Result<(), String> {
-        let [main, now, _] = self.rows;
         let claims = [
             (
-                self.largest_group == "key",
-                "\"Keys cause the most differences\": the largest group is not the key",
+                self.no_chord > self.no_key,
+                "\"the chord is usually the problem, not the key\": the key fails as often as the chord",
             ),
             (
-                self.key_related > 50.0,
-                "\"mostly by choosing a closely related key\": half or more of key differences are unrelated keys",
-            ),
-            (
-                self.alternatives_unexplained >= OFTEN_POOR,
-                "\"Its alternatives are often poor\": few of the extra readings offered are unexplained",
-            ),
-            (
-                now[0] < main[0],
-                "\"less accurate while listening\": the reading at the time is right as often as the final reading",
-            ),
-            (
-                self.experts_agree > self.engine_matches_expert,
-                "\"Two experts agree with each other more than the engine agrees with either\": they do not",
-            ),
-            (
-                self.cadences_mps < self.tune_chord && self.cadences_bps < self.tune_chord,
-                "\"Cadences are harder than chords\": a cadence F1 is not below the chord accuracy",
+                self.rows[2][3] >= SOME_POOR,
+                "\"Some of the readings it offers are poor\": few of the readings offered are unexplained",
             ),
             (
                 (2.0..4.5).contains(&self.early_offered),
-                "\"it offers about N readings of a moment\": the mean offered is not near two, three or four",
+                "\"about N readings of a moment\": the mean offered is not near two, three or four",
             ),
             (
                 self.settled_offered < self.early_offered - 0.5,
-                "\"It drops most of its alternatives within two bars\": it keeps about as many as it offered",
+                "\"It drops most of its readings within two bars\": it keeps about as many as it offered",
+            ),
+            (
+                self.both_offered[2] < 50.0,
+                "\"it often offers only one of their readings\": it offers both whole labels for half the music or more",
+            ),
+            (
+                self.both_offered.iter().all(|c| c.is_finite()),
+                "\"both experts' readings\": the figures are missing",
             ),
             (
                 self.published > 0,

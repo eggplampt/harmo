@@ -1,42 +1,38 @@
 # Results
 
-harmo reads a score from beginning to end, the way a listener hears it, and labels the harmony: the key at each point, and each chord as a Roman numeral in that key. Where more than one reading fits, it offers a few alternatives beside its main answer.
+harmo reads a score from beginning to end, the way a listener hears it, and labels the harmony: the key at each point, and each chord as a Roman numeral in that key. Where more than one reading fits the music, it offers each of them, up to four at a time.
 
-We check its labels against analyses written by music experts. Every figure below is a share of the music's length.
+We check the readings against analyses written by music experts. Most figures below are shares of the music's length.
 
-## How often it is right
+## How good the readings are
 
-We sort the engine's labels into four groups:
+We sort each reading into four groups:
 
-- **Right:** the same label an expert wrote.
+- **Right:** the label an expert wrote.
 - **Same reading, written differently:** for example V7 where the expert wrote V for a chord whose seventh sounds only briefly.
 - **A defensible alternative:** a different reading that the textbooks accept, such as placing a key change a chord earlier.
 - **Unexplained:** a difference that none of our rules accounts for. Not all of these are mistakes; many are readings a musician would also accept.
 
 | | Right | Written differently | Defensible | Unexplained |
 |---|---:|---:|---:|---:|
-| Its main answer, after hearing the whole piece | 61% | 13% | 16% | 11% |
-| Its answer at the time, before hearing what follows | 57% | 14% | 15% | 14% |
-| The best of the readings it still offers two bars later | 67% | 12% | 13% | 8% |
+| The best of the readings it offers as it hears each moment, about three | 76% | 10% | 10% | 4% |
+| The best of the readings it still offers two bars later, 1.4 on average | 67% | 12% | 13% | 8% |
+| Every reading it still offers two bars later | 48% | 14% | 19% | 19% |
 
-The last row takes, at each moment, the best of the readings the engine still offers for that moment two bars later, its main answer among them.
+The first two rows take, at each moment, the best of the readings offered for it. The last row counts every reading offered, each on its own, so its shares are of all the readings offered rather than of the music.
 
-These are the 975 pieces we develop on. On 60 pieces held back for testing, the main answer is 58% right and 13% unexplained.
-
-To estimate how much is actually wrong, we had a random sample of 96 places judged against the score. About 3% of the music was judged wrong, or about 6% by a stricter standard we used earlier. This is an estimate from a small sample, judged by AI models rather than people.
+These are the 975 pieces we develop on. On 60 pieces held back for testing, the best of the readings still offered two bars later is 64% right and 9% unexplained.
 
 ## Where it is weak
 
-- **Keys** cause the most differences from the experts, mostly by choosing a closely related key, such as the dominant or the relative minor.
-- **Its alternatives are often poor.** Of the extra readings it still offers two bars later, 40% are unexplained, which matters if a student is shown them as plausible.
-- **It drops most of its alternatives within two bars.** Two quarter notes after a moment, it offers about three readings of it; two bars later, 1.4 on average, counting its main answer.
-- **It is less accurate while listening than after the piece ends** (57% right against 61%). Some of this is expected: the experts wrote their analyses with the whole score in front of them.
-- **Two experts agree with each other more than the engine agrees with either.** On the 150 pieces with two analyses, the experts give the same label for 82% of the music, and the engine matches one of them for 68%.
-- **Cadences are harder than chords.** Its cadences match the experts' about 64% of the time in Mozart's sonatas and 53% in Beethoven's, counting both missed cadences and false ones.
+- **Where nothing it offers is acceptable, the chord is usually the problem, not the key.** Two bars after a moment, none of its readings has an acceptable chord for 5.3% of the music, and none has an acceptable key for 1.0%.
+- **Some of the readings it offers are poor.** Of every reading it still offers two bars later, 19% are unexplained, which matters if a student is shown them as plausible.
+- **It drops most of its readings within two bars.** Two quarter notes after a moment, it offers about three readings of it; two bars later, 1.4 on average.
+- **Where two experts disagree, it often offers only one of their readings.** On the 150 pieces with two analyses, where the experts differ, it offers both their keys for 73% of the music, both their chords for 38%, and both whole labels for 29%.
 
 ## Compared with other systems
 
-AugmentedNet, a neural network trained for the same task, reports exact matches with one expert on the 60 test pieces. On that stricter measure the engine is right for 57% of the music, and higher than AugmentedNet on 5 of the 6 collections it reports.
+AugmentedNet, a neural network trained for the same task, gives one label for each moment and reports how often it is exactly the expert's, on the 60 test pieces. To compare, we take one of our engine's readings at each moment: the one its rules score highest once the whole piece is heard. The scores only put the readings it offers in order, so this comparison leaves out the others. On this measure the engine is right for 57% of the music, and higher than AugmentedNet on 5 of the 6 collections it reports.
 
 | Collection | harmo | AugmentedNet |
 |---|---:|---:|
@@ -52,6 +48,6 @@ A dash means AugmentedNet reports no figure for that collection.
 
 ## How these figures are made
 
-The expert analyses come from published collections: Bach's chorales, the piano sonatas of Mozart and Beethoven, string quartets, songs, and others. We compare the engine's label with the expert's at every thirty-second note, so a chord that lasts longer counts for more. The rules that decide what counts as written differently or defensible, and the sources behind each, are in [How we measure](docs/measures.md).
+The expert analyses come from published collections: Bach's chorales, the piano sonatas of Mozart and Beethoven, string quartets, songs, and others. We compare each reading with the expert's label at every thirty-second note, so a chord that lasts longer counts for more. Every reading is put in its group by the same rules, whatever its place in the list. The rules that decide what counts as written differently or defensible, and the sources behind each, are in [How we measure](docs/measures.md).
 
 All figures on this page are produced by `harmo results`; the numbers change each time it runs, and the text is not edited by hand.
