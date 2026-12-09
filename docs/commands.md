@@ -8,7 +8,7 @@ cargo build --release
 ./target/release/harmo analyze score.mxl --json   # full document: offered readings, traces, rank histories
 ./target/release/harmo view score.mxl --out page.html   # a page that shows the score with its analysis
 ./target/release/harmo view data/sources/.../score.mxl --out page.html --expert   # the same, with the piece's expert analyses and where harmo differs
-./target/release/harmo inspect k282-3             # ground truth beside the engine's readings
+./target/release/harmo inspect k282-3             # ground truth beside the reading ranked first
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
 ./target/release/harmo bench --set tune --label my-change
 ./target/release/harmo bench --set test --set agreement --label my-change

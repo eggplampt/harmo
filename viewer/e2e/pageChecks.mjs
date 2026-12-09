@@ -146,7 +146,7 @@ export function checkNestedKeys(page) {
         .map((box) => `${box.textContent} at ${box.dataset.start} (${when})`);
     const shown = (selector) => document.querySelectorAll(selector).length;
     viewer.showFinalReading(true);
-    const strays = stray("final reading");
+    const strays = stray("whole piece");
     const counts = {
       top: top.length,
       topShown: shown(".lane-key .look-nested"),

@@ -99,7 +99,9 @@ async function checkExpert(page, failures) {
     failures.push("the expert's labels change with the playhead");
   const whileListening = (await countExpert(page)).differencesShown;
   if (whileListening > 0)
-    failures.push(`${whileListening} differences from the final reading marked while listening`);
+    failures.push(
+      `${whileListening} differences from the reading ranked first marked while listening`,
+    );
   return `${counts.analysts} expert analyses: ${counts.labels} labels, ${counts.differences} differences marked`;
 }
 
@@ -111,7 +113,9 @@ async function checkNested(page, failures) {
       `${nested.strays.length} tonicizations lie outside the band of their key (${nested.strays.slice(0, 3).join("; ")})`,
     );
   if (nested.topShown !== nested.top)
-    failures.push(`${nested.topShown} of ${nested.top} tonicizations shown in the final reading`);
+    failures.push(
+      `${nested.topShown} of ${nested.top} tonicizations shown with the Whole piece switch on`,
+    );
   if (nested.expertShown !== nested.expert)
     failures.push(`${nested.expertShown} of ${nested.expert} expert tonicizations shown`);
   return `${nested.top} tonicizations and ${nested.expert} of the experts', each inside the band of its key, also at ${nested.moments} moments of listening`;
@@ -190,7 +194,7 @@ async function checkPlayhead(page, failures) {
   const final = await readLanes(page);
   await page.evaluate(() => window.harmoViewer.showFinalReading(false));
   if (JSON.stringify(atEnd) !== JSON.stringify(final))
-    failures.push("the lanes at the end of the piece differ from the final reading");
+    failures.push("the lanes at the end of the piece differ from the Whole piece view");
   const times = await timeSteps(page, Number(process.env.HARMO_STEPS ?? 400));
   const mean = times.reduce((sum, time) => sum + time, 0) / Math.max(1, times.length);
   if (mean > STEP_BUDGET)

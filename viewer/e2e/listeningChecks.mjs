@@ -1,7 +1,8 @@
 // What the step-through view of a page shows at a place of the playhead, read for comparing two pages.
 
 /** What a label of the reading ranked first at the end says or looks like, which the step-through view must not show. */
-const FINAL_WORDS = /revised later|only later|final reading|what replaced/i;
+const FINAL_WORDS =
+  /revised later|only later|final reading|whole piece is heard|ranked first at the end|harmo.s reading ranked first|what replaced/i;
 
 /**
  * Moves the playhead of a page to a slice and reads what the page shows there, by name:
@@ -44,7 +45,7 @@ export function readListening(page, place) {
               box.matches(".box-revised, .box-ghost") ||
               new RegExp(finalWords, "i").test(box.title)
             )
-              finalMarks.push(`${label} shows a mark of the final reading: ${box.title}`);
+              finalMarks.push(`${label} shows a mark of hindsight: ${box.title}`);
           }
           // A row left empty is kept for the height of the lane and shows nothing.
           const open = row.querySelectorAll(".q-tab").length;
@@ -65,9 +66,7 @@ export function readListening(page, place) {
         shown[`inspector on ${label} (${key})`] = panel.hidden ? "closed" : panel.innerHTML;
         const said = new RegExp(`.{0,60}(${finalWords}).{0,60}`, "i").exec(panel.textContent);
         if (said)
-          finalMarks.push(
-            `the inspector on ${label} (${key}) speaks of the final reading: ${said[0]}`,
-          );
+          finalMarks.push(`the inspector on ${label} (${key}) speaks of hindsight: ${said[0]}`);
       }
       viewer.select(null);
       return { shown, finalMarks };
