@@ -1,0 +1,73 @@
+100 places judged; the failure strata cover 25.1% of the music
+
+Primary kind
+kind              all  share      none     order  held-low   dropped    random  music
+moment             25    25%   7/30      3/20      0/15      3/15     12/20     4.7%
+key-held           16    16%   6/30      4/20      3/15      2/15      1/20     4.5%
+nothing            14    14%   3/30      2/20      3/15      5/15      1/20     4.7%
+heard-since         8     8%   4/30      1/20      2/15      0/15      1/20     1.8%
+formula             7     7%   1/30      0/20      3/15      0/15      3/20     0.7%
+texture             6     6%   1/30      3/20      0/15      1/15      1/20     1.7%
+recent-pitches      4     4%   0/30      1/20      2/15      1/15      0/20     1.1%
+phrase-place        3     3%   0/30      2/20      0/15      0/15      1/20     0.5%
+return              3     3%   0/30      1/20      2/15      0/15      0/20     0.5%
+open-item           3     3%   1/30      1/20      0/15      1/15      0/20     1.1%
+sequence            3     3%   3/30      0/20      0/15      0/15      0/20     1.0%
+bass-line           3     3%   1/30      1/20      0/15      1/15      0/20     1.1%
+doubtful-label      2     2%   1/30      0/20      0/15      1/15      0/20     0.9%
+pace                2     2%   1/30      1/20      0/15      0/15      0/20     0.6%
+prior-hearing       1     1%   1/30      0/20      0/15      0/15      0/20     0.3%
+
+Named at all
+kind              all  share      none     order  held-low   dropped    random  music
+moment             37    37%  10/30      6/20      2/15      6/15     13/20     8.4%
+key-held           36    36%   8/30      7/20      9/15      4/15      8/20     7.8%
+texture            31    31%  14/30     10/20      0/15      3/15      4/20     8.7%
+heard-since        27    27%  12/30      4/20      6/15      4/15      1/20     7.9%
+bass-line          27    27%   8/30      9/20      2/15      4/15      4/20     7.4%
+nothing            25    25%   7/30      3/20      6/15      7/15      2/20     7.7%
+return             22    22%   4/30      3/20      3/15      7/15      5/20     6.4%
+formula            22    22%   5/30      3/20      5/15      1/15      8/20     3.6%
+phrase-place       17    17%   2/30      6/20      6/15      0/15      3/20     2.9%
+recent-pitches     17    17%   6/30      2/20      4/15      1/15      4/20     3.5%
+prior-hearing      12    12%   5/30      0/20      3/15      3/15      1/20     3.7%
+pace               11    11%   3/30      4/20      1/15      1/15      2/20     2.7%
+doubtful-label     10    10%   4/30      3/20      0/15      2/15      1/20     3.2%
+open-item           9     9%   2/30      2/20      2/15      2/15      1/20     2.5%
+sequence            8     8%   4/30      1/20      1/15      2/15      0/20     2.8%
+
+Would the context fix it, by primary kind:
+  bass-line       partly  1
+  bass-line       yes     2
+  doubtful-label  n/a     1
+  doubtful-label  partly  1
+  formula         n/a     2
+  formula         partly  2
+  formula         yes     3
+  heard-since     n/a     1
+  heard-since     no      3
+  heard-since     partly  4
+  key-held        n/a     2
+  key-held        partly  8
+  key-held        yes     6
+  moment          n/a     16
+  moment          no      1
+  moment          partly  8
+  nothing         n/a     3
+  nothing         no      7
+  nothing         partly  4
+  open-item       partly  2
+  open-item       yes     1
+  pace            partly  1
+  pace            yes     1
+  phrase-place    partly  2
+  phrase-place    yes     1
+  prior-hearing   partly  1
+  recent-pitches  partly  3
+  recent-pitches  yes     1
+  return          partly  1
+  return          yes     2
+  sequence        partly  2
+  sequence        yes     1
+  texture         partly  2
+  texture         yes     4
