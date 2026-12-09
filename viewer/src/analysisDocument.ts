@@ -225,8 +225,9 @@ export interface JointOffer {
 }
 
 /**
- * What a hypothesis remembered as a chord arrived: the key it held (the memory kind `memory.key_held`), and the
- * dominant chord whose goal it awaited (`memory.open_items`). Times are in quarter notes.
+ * What a hypothesis remembered as a chord arrived: the key it held (the memory kind `memory.key_held`), the
+ * dominant chord whose goal it awaited (`memory.open_items`), and the last cadence it heard
+ * (`memory.cadences_heard`). Times are in quarter notes.
  */
 export interface Remembered {
   key: string;
@@ -240,6 +241,15 @@ export interface Remembered {
   confirmed_by?: KeyConfirmation;
   /** The dominant chord, in its key or applied, whose goal was awaited then, if any. */
   awaited?: AwaitedDominant;
+  /** The last cadence heard before then, in any key, if any. */
+  last_cadence?: CadenceHeard;
+}
+
+/** A cadence heard, in the key it was heard in, and when its last chord arrived. */
+export interface CadenceHeard {
+  kind: "authentic_cadence" | "cadential_six_four";
+  key: string;
+  at: number;
 }
 
 /** A dominant chord heard and the goal it points to, the tonic chord of the key it is the dominant of. */

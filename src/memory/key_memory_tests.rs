@@ -131,3 +131,17 @@ fn a_chord_that_is_not_a_dominant_closes_the_goal() {
     let goal = goal_entering(&[segment("C", "G", 0), segment("C", "F", 1)], "C");
     assert_eq!(goal, None);
 }
+
+#[test]
+fn the_last_cadence_heard_outlasts_a_change_of_key() {
+    let segments = [segment("C", "G", 0), segment("C", "C", 1), segment("G", "D", 2)];
+    let cadence = through(&segments, &slices(&[4; 3])).cadence.map(|heard| heard.key);
+    assert_eq!(cadence, Some(key("C")));
+}
+
+#[test]
+fn a_later_cadence_replaces_the_last_one_heard() {
+    let segments = [segment("C", "G", 0), segment("C", "C", 1), segment("G", "D", 2), segment("G", "G", 3)];
+    let cadence = through(&segments, &slices(&[4; 4])).cadence.map(|heard| heard.completion);
+    assert_eq!(cadence, Some(Completion::AuthenticCadence(Arrival { at: 3, level: 4 })));
+}

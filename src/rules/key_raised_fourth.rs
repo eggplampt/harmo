@@ -4,6 +4,7 @@ use super::sources::KOSTKA_PAYNE_ALMEN_2023;
 use crate::engine::key_contexts::{KeyCloseContext, KeyTransitionContext};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::Reading;
+use crate::engine::provisional::{Provisional, share_param};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 use crate::pitch::Tpc;
 use crate::score::slicing::Slice;
@@ -16,10 +17,10 @@ pub const RULES: &[Rule] = &[Rule {
     summary: "Prefer not to hear a dominant triad moving to its tonic as V–I of a key whose fourth \
               degree was last heard raised. The raised fourth degree is the leading tone of the \
               dominant key, so after it the same two chords are better heard as I–IV in that key, \
-              as when G and C follow an F♯ in C major. The charge is repaid when the key's own \
-              fourth degree sounds within two quarter notes of the tonic's arrival, which shows the \
-              old key still in force: the tonic's segment repays it as it closes, if the fourth \
-              degree sounded in it within that time. A dominant seventh is not charged, since its seventh is the \
+              as when G and C follow an F♯ in C major. The charge is counted as the tonic arrives \
+              and withdrawn when the key's own fourth degree sounds within two quarter notes of the \
+              tonic's arrival, which shows the old key still in force: the tonic's segment settles it \
+              as it closes, by whether the fourth degree sounded in it within that time. A dominant seventh is not charged, since its seventh is the \
               fourth degree itself.",
     citations: &[
         Citation {
@@ -33,7 +34,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     principles: &[],
     default_weight: 0.5,
-    params: &[WAIVER_TIME],
+    params: &[WAIVER_TIME, PROVISIONAL_SHARE],
     hooks: &[Hook::Key(KeyHook::Transition(raised_fourth)), Hook::Key(KeyHook::Close(fourth_heard_after))],
 }];
 
@@ -46,20 +47,33 @@ const WAIVER_TIME: Param = Param {
     provenance: "chosen: 7e35101, round 6, as a look-ahead within the two quarter notes the listener could then hear ahead; measured: 7e35101, round 6 (no waiver: tune full +0.09 against +0.11 at weight 0.5); measured: sweeps/round7-constants.json, round 7 (0 / 1: tune full -0.01 / -0.00; kept)",
 };
 
+/// The share of the charge counted as the tonic arrives, before the music after it is heard.
+const PROVISIONAL_SHARE: Param = share_param(
+    1,
+    1.0,
+    "chosen: the whole charge, as the rule counted it before memory step 5; not yet measured",
+);
+
+/// What a V–I heard after a raised fourth degree costs.
+const AFTER_RAISED: f32 = -1.0;
+
 const EPSILON: f64 = 1e-6;
 
-fn raised_fourth(context: &KeyTransitionContext, _: &[f64]) -> f32 {
+fn raised_fourth(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     let Some(previous) = context.previous else { return 0.0 };
     if !is_dominant_triad_to_tonic(&previous.reading(), context.next) {
         return 0.0;
     }
     let slices = context.history.slices;
     let opening = slices.partition_point(|s| s.start < context.slice.start - EPSILON);
-    if is_charged(&previous.reading(), context.next, &slices[..opening]) { -1.0 } else { 0.0 }
+    if !is_charged(&previous.reading(), context.next, &slices[..opening]) {
+        return 0.0;
+    }
+    Provisional::from_param(&PROVISIONAL_SHARE, params).counted(AFTER_RAISED)
 }
 
-/// Repays the charge when the segment is a charged tonic
-/// and the key's own fourth degree sounded in it soon after the tonic's arrival.
+/// Settles the charge when the segment is a charged tonic: the key's own fourth degree sounding in it
+/// soon after the tonic's arrival withdraws it, and otherwise the rest is charged.
 fn fourth_heard_after(context: &KeyCloseContext, params: &[f64]) -> f32 {
     let (segment, slices) = (context.segment, context.history.slices);
     if segment.function.tonicized.is_some() || segment.heard.chord.root != segment.function.key.tonic {
@@ -73,7 +87,8 @@ fn fourth_heard_after(context: &KeyCloseContext, params: &[f64]) -> f32 {
     let fourth = segment.function.key.tonic - 1;
     let horizon = slices[opening].start + WAIVER_TIME.read(params) - EPSILON;
     let soon = context.slices.iter().take_while(|s| s.start < horizon);
-    if soon.into_iter().any(|s| sounds(s, fourth)) { 1.0 } else { 0.0 }
+    let withdrawn = if soon.into_iter().any(|s| sounds(s, fourth)) { 1.0 } else { 0.0 };
+    Provisional::from_param(&PROVISIONAL_SHARE, params).settled(AFTER_RAISED, withdrawn)
 }
 
 /// Reports whether moving from the reading to the next, after the given slices, is charged:

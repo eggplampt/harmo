@@ -1,10 +1,10 @@
 //! What an offered reading's hypothesis remembered as the reading's chord arrived: its key,
-//! and the dominant chord whose goal it awaited.
+//! the dominant chord whose goal it awaited, and the last cadence it heard.
 
 use crate::engine::path::SegmentReading;
 use crate::engine::ruleset::RuleSet;
 use crate::heard::Heard;
-use crate::memory::key_memory::{Awaited, Confirmation, KeyHeld};
+use crate::memory::key_memory::{Awaited, CadenceHeard, Completion, Confirmation, KeyHeld};
 use crate::score::slicing::Slice;
 use serde::Serialize;
 
@@ -12,7 +12,8 @@ use serde::Serialize;
 const CONFIRMING_RULE: (&str, &str) = ("key.unconfirmed_departure", "strong_beat");
 
 /// The key held in memory as a segment's chord arrived (the memory kind `memory.key_held`),
-/// and the dominant chord whose goal was awaited then (the memory kind `memory.open_items`).
+/// the dominant chord whose goal was awaited then (the memory kind `memory.open_items`),
+/// and the last cadence heard (the memory kind `memory.cadences_heard`).
 #[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct RememberedOutput {
     pub key: String,
@@ -29,6 +30,20 @@ pub struct RememberedOutput {
     /// The dominant chord, in its key or applied, whose goal was awaited as the chord arrived, if any.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub awaited: Option<AwaitedOutput>,
+    /// The last cadence heard before the chord arrived, in any key, if it was strong enough to confirm its key.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_cadence: Option<CadenceOutput>,
+}
+
+/// A cadence heard, in the key it was heard in.
+#[derive(Serialize, Clone, PartialEq, Debug)]
+pub struct CadenceOutput {
+    /// `authentic_cadence` or `cadential_six_four`.
+    pub kind: &'static str,
+    pub key: String,
+    /// When its last chord arrived, in quarter notes: the tonic of an authentic cadence,
+    /// or the dominant that resolved a cadential six-four.
+    pub at: f64,
 }
 
 /// A dominant chord heard and the goal it points to, as the hypothesis heard it.
@@ -77,7 +92,19 @@ pub fn remembered_output(
         before: held.before.map(|key| key.name()),
         confirmed_by: confirmation.map(|confirmation| confirmation_output(confirmation, &held, slices)),
         awaited: memory.open.goal.and_then(|awaited| awaited_output(heard, segment, awaited)),
+        last_cadence: memory
+            .cadence
+            .filter(|c| c.completion.confirms(strong_beat))
+            .map(|c| cadence_output(c, slices)),
     })
+}
+
+fn cadence_output(cadence: CadenceHeard, slices: &[Slice]) -> CadenceOutput {
+    let (kind, at) = match cadence.completion {
+        Completion::AuthenticCadence(arrival) => ("authentic_cadence", arrival.at),
+        Completion::CadentialSixFour(at) => ("cadential_six_four", at),
+    };
+    CadenceOutput { kind, key: cadence.key.name(), at: slices[at as usize].start }
 }
 
 fn awaited_output(heard: &Heard, segment: &SegmentReading, awaited: Awaited) -> Option<AwaitedOutput> {

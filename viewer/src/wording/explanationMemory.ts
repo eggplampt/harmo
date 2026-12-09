@@ -1,4 +1,4 @@
-import type { Remembered } from "../analysisDocument";
+import type { CadenceHeard, Remembered } from "../analysisDocument";
 import { awaitedSentence } from "./explanationGoal";
 import { onsetsWords } from "./explanationNotes";
 import type { ExplanationInput, ExplanationSection } from "./explanationTypes";
@@ -6,8 +6,9 @@ import { keyWords } from "./keyWords";
 
 /**
  * Says which key the listener holding the inspected reading remembers as its chord arrives: where that key
- * began, the key before it, and what has confirmed it, as the rules read it; then the dominant chord whose
- * goal it awaits, if any, and whether this chord is that goal.
+ * began, the key before it, and what has confirmed it, as the rules read it; then the last cadence it heard, where
+ * that is not what confirmed the key; then the dominant chord whose goal it awaits, if any, and whether this chord
+ * is that goal.
  */
 export function memorySection(input: ExplanationInput): ExplanationSection | null {
   const remembered = input.offers[input.inspected]?.remembered;
@@ -19,8 +20,40 @@ export function memorySection(input: ExplanationInput): ExplanationSection | nul
     memory: "memory.key_held" as const,
   };
   const held = { text, sources: [source], notes: [] };
+  const cadence = cadenceSentence(input, remembered);
   const awaited = awaitedSentence(input, input.inspected);
-  return { title: "The key so far", sentences: awaited ? [held, awaited] : [held] };
+  const sentences = [held, cadence, awaited].filter((sentence) => sentence !== null);
+  return { title: "The key so far", sentences };
+}
+
+/**
+ * Names the last cadence heard, unless it is the cadence that confirmed the key held:
+ * "The last cadence it heard was an authentic cadence in G major arriving on m. 26, beat 1."
+ */
+function cadenceSentence(input: ExplanationInput, remembered: Remembered) {
+  const cadence = remembered.last_cadence;
+  if (!cadence || confirmedBy(remembered, cadence)) return null;
+  const place = onsetsWords(input, [cadence.at], true);
+  const kind =
+    cadence.kind === "authentic_cadence" ? "an authentic cadence" : "a cadential six-four";
+  const verb = cadence.kind === "authentic_cadence" ? "arriving on" : "that resolved to V on";
+  const text = `The last cadence it heard was ${kind} in ${keyWords(cadence.key)} ${verb} ${place}.`;
+  const source = {
+    kind: "memory" as const,
+    offer: input.inspected,
+    memory: "memory.cadences_heard" as const,
+  };
+  return { text, sources: [source], notes: [] };
+}
+
+/** Reports whether the cadence is what confirmed the key held. */
+function confirmedBy(remembered: Remembered, cadence: CadenceHeard): boolean {
+  const confirmation = remembered.confirmed_by;
+  return (
+    confirmation?.kind === cadence.kind &&
+    confirmation.at === cadence.at &&
+    remembered.key === cadence.key
+  );
 }
 
 /** Names the key held and since when: "C major since the opening", "F major since m. 1, beat 4, after C major". */

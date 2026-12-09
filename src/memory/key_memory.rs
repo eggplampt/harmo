@@ -1,5 +1,5 @@
 //! What one interpretation remembers of how it heard the music: the key it holds,
-//! and the items it has heard whose completion it has not heard yet.
+//! the items it has heard whose completion it has not heard yet, and the last cadence it heard.
 //!
 //! The memory is formed as each segment closes and is stored where the next segment begins,
 //! so the slices that continue a segment share it. Only what is final once a segment closes,
@@ -50,6 +50,25 @@ pub const OPEN_ITEMS: MemoryKind = MemoryKind {
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "pp. 256–260 (a secondary dominant is followed by the chord it tonicizes, though it may also resolve otherwise)",
+        },
+    ],
+    params: &[],
+};
+
+pub const CADENCES_HEARD: MemoryKind = MemoryKind {
+    id: "memory.cadences_heard",
+    summary: "The last cadence an interpretation heard, whatever key it holds now: a root-position \
+              V–I, kept with the metric level at which the tonic arrived, or a cadential six-four \
+              resolving to V; the key it was heard in, and where its last chord arrived. It lasts \
+              until another cadence is heard.",
+    citations: &[
+        Citation {
+            source: CAPLIN_2024,
+            locator: "p. 23 (the role of a cadential progression is to confirm a tonal center)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "pp. 95–98 (V–I as an authentic cadence; the cadential six-four resolving to V)",
         },
     ],
     params: &[],
@@ -124,11 +143,20 @@ pub enum Confirmation {
     CadentialSixFour(u32),
 }
 
+/// A cadence heard: how its last chord completed it, and the key it was heard in.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CadenceHeard {
+    pub completion: Completion,
+    pub key: Key,
+}
+
 /// What one interpretation remembers at a moment.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct KeyMemory {
     pub held: KeyHeld,
     pub open: OpenItems,
+    /// The last cadence heard, in any key.
+    pub cadence: Option<CadenceHeard>,
 }
 
 impl KeyMemory {
@@ -136,7 +164,7 @@ impl KeyMemory {
     pub fn opening(segment: &KeySegment) -> KeyMemory {
         let key = segment.function.key;
         let held = KeyHeld::begun(key, segment.heard.start, None, key);
-        KeyMemory { held, open: OpenItems::default() }
+        KeyMemory { held, open: OpenItems::default(), cadence: None }
     }
 
     /// Returns what is remembered once a segment heard in the key held closes,
@@ -145,7 +173,9 @@ impl KeyMemory {
         let mut held = self.held;
         held.heard += segment.heard.duration;
         held.tonic_heard |= is_tonic(segment);
-        match self.open.completed_by(segment, slices) {
+        let completion = self.open.completed_by(segment, slices);
+        let heard = completion.map(|completion| CadenceHeard { completion, key: held.key });
+        match completion {
             Some(Completion::AuthenticCadence(arrival)) => {
                 if held.cadence.is_none_or(|strongest| arrival.level > strongest.level) {
                     held.cadence = Some(arrival);
@@ -154,7 +184,8 @@ impl KeyMemory {
             Some(Completion::CadentialSixFour(at)) => held.six_four = held.six_four.or(Some(at)),
             None => {}
         }
-        KeyMemory { held, open: OpenItems::left_by(segment, self.open.goal) }
+        let cadence = heard.or(self.cadence);
+        KeyMemory { held, open: OpenItems::left_by(segment, self.open.goal), cadence }
     }
 
     /// Returns what is remembered as a segment in `key` opens on slice `start`, after this memory:
@@ -164,7 +195,8 @@ impl KeyMemory {
             return *self;
         }
         let held = KeyHeld::begun(key, start, Some(self.held.key), self.held.home);
-        KeyMemory { held, open: OpenItems { goal: self.open.goal, ..OpenItems::default() } }
+        let open = OpenItems { goal: self.open.goal, ..OpenItems::default() };
+        KeyMemory { held, open, cadence: self.cadence }
     }
 }
 

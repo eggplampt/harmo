@@ -26,6 +26,7 @@ pub mod path;
 pub mod path_score;
 pub mod pending;
 pub mod proposals;
+pub mod provisional;
 pub mod pruning;
 pub mod rank_history;
 pub mod ranking;

@@ -12,7 +12,11 @@ export type Source =
   | { kind: "keyChange"; index: number }
   | { kind: "cadence"; index: number }
   | { kind: "rank"; offer: number }
-  | { kind: "memory"; offer: number; memory: "memory.key_held" | "memory.open_items" };
+  | {
+      kind: "memory";
+      offer: number;
+      memory: "memory.key_held" | "memory.open_items" | "memory.cadences_heard";
+    };
 
 /**
  * The reasoning of a sentence that draws a conclusion from a finding's conditions: the conclusion is for

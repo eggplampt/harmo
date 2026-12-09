@@ -4,6 +4,7 @@ use super::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::finding::{Bears, Finding, Recorder, Silent};
 use crate::engine::key_contexts::{KeyCloseContext, KeyDepartureContext};
 use crate::engine::key_hooks::KeyHook;
+use crate::engine::provisional::{Provisional, share_param};
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::memory::key_memory::KeyMemory;
 use crate::score::slicing::Slice;
@@ -72,33 +73,37 @@ pub(super) const STRONG_BEAT: Param = Param {
 };
 
 /// The share of the cost charged as a key area opens rather than when it is left.
-const PROVISIONAL_SHARE: Param = Param {
-    index: 1,
-    name: "provisional_share",
-    default: 0.5,
-    unit: "fraction of the weight",
-    provenance: "measured: 4f824a9, branch key-areas-provisional (no source says when an unconfirmed area should cost; 0 / 0.25 / 0.5 / 0.75 / 1: tune key now +0 / +0.31 / +0.47 / +0.55 / +0.56, full +0 / -0.01 / -0.01 / -0.08 / -0.14)",
-};
+const PROVISIONAL_SHARE: Param = share_param(
+    1,
+    0.5,
+    "measured: 4f824a9, branch key-areas-provisional (no source says when an unconfirmed area should cost; 0 / 0.25 / 0.5 / 0.75 / 1: tune key now +0 / +0.31 / +0.47 / +0.55 / +0.56, full +0 / -0.01 / -0.01 / -0.08 / -0.14)",
+);
+
+/// What an area left unconfirmed costs.
+const UNCONFIRMED: f32 = -1.0;
 
 fn unconfirmed_departure(context: &KeyDepartureContext, params: &[f64]) -> f32 {
     assess_departure(context, params, &mut Silent)
 }
 
 /// Scores leaving a key as `unconfirmed_departure` does, and records whether the key left was confirmed
-/// and that the new key area opens unconfirmed.
+/// and that the new key area opens unconfirmed. Leaving an area that no cadence has confirmed settles
+/// its judgment: the cost stands, except for the piece's first area, which is exempt.
 pub fn assess_departure<R: Recorder>(context: &KeyDepartureContext, params: &[f64], recorder: &mut R) -> f32 {
-    let share = PROVISIONAL_SHARE.read(params) as f32;
+    let provisional = Provisional::from_param(&PROVISIONAL_SHARE, params);
     let (held, strong_beat) = (context.history.remembered().held, STRONG_BEAT.read(params) as u8);
     let confirmation = held.confirmation(context.history.slices, context.slice, strong_beat);
-    let (condition, left) = match confirmation {
-        Some(_) => ("left_key_confirmed", 0.0),
-        None if held.opens_piece => ("left_key_opened_piece", -share),
-        None => ("left_key_unconfirmed", 1.0 - share),
+    let (condition, withdrawn) = match confirmation {
+        Some(_) => ("left_key_confirmed", None),
+        None if held.opens_piece => ("left_key_opened_piece", Some(1.0)),
+        None => ("left_key_unconfirmed", Some(0.0)),
     };
-    let score = -(share + left);
+    let left = withdrawn.map_or(0.0, |withdrawn| provisional.settled(UNCONFIRMED, withdrawn));
+    let score = left + provisional.counted(UNCONFIRMED);
     if R::ON {
         let finding = Finding::new("unconfirmed_area", score)
             .value("left", held.key.name())
+            .value("area_slice", held.start)
             .condition(condition, Bears::Neither);
         recorder.record(finding);
     }
@@ -123,9 +128,15 @@ pub fn assess_confirmed_area<R: Recorder>(
         return 0.0;
     }
     let was_confirmed = before.held.confirmation(context.history.slices, opening, strong_beat).is_some();
-    let score = if was_confirmed { 0.0 } else { PROVISIONAL_SHARE.read(params) as f32 };
+    if was_confirmed {
+        return 0.0;
+    }
+    let score = Provisional::from_param(&PROVISIONAL_SHARE, params).settled(UNCONFIRMED, 1.0);
     if R::ON && score != 0.0 {
-        recorder.record(Finding::new("area_confirmed", score).value("key", before.held.key.name()));
+        let finding = Finding::new("area_confirmed", score)
+            .value("key", before.held.key.name())
+            .value("area_slice", before.held.start);
+        recorder.record(finding);
     }
     score
 }

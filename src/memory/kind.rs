@@ -15,8 +15,12 @@ pub struct MemoryKind {
 }
 
 /// Every kind of memory.
-pub const KINDS: &[MemoryKind] =
-    &[super::pitch::PITCH, super::key_memory::KEY_HELD, super::key_memory::OPEN_ITEMS];
+pub const KINDS: &[MemoryKind] = &[
+    super::pitch::PITCH,
+    super::key_memory::KEY_HELD,
+    super::key_memory::OPEN_ITEMS,
+    super::key_memory::CADENCES_HEARD,
+];
 
 /// The values of each kind's parameters, in the order of `KINDS`.
 #[derive(Clone, Debug, PartialEq)]
