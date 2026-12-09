@@ -1,5 +1,5 @@
 import { el } from "../dom/element";
-import { type Selection, selectionKey } from "../selection";
+import { type Selection, isOfferedSelection, selectionKey } from "../selection";
 import { beatInspector } from "./beatFigureInspector";
 import { cadenceInspector } from "./cadenceInspector";
 import { heldBeatInspector, heldInspector } from "./heldInspector";
@@ -13,6 +13,7 @@ import {
 import type { InspectorContext } from "./inspectorContext";
 import { phraseInspector } from "./phraseInspector";
 import { numeralInspector } from "./numeralInspector";
+import { offeredInspector } from "./offeredInspector";
 import { pivotInspector } from "./pivotInspector";
 import { tonicizationInspector } from "./tonicizationInspector";
 
@@ -58,6 +59,7 @@ export function refreshInspector(
 }
 
 function sectionsFor(context: InspectorContext, selection: Selection): Node[] {
+  if (isOfferedSelection(selection)) return offeredInspector(context, selection);
   if (selection.kind === "reading")
     return numeralInspector(context, selection.span, selection.offer);
   if (selection.kind === "beat") return beatInspector(context, selection.span, selection.chord);

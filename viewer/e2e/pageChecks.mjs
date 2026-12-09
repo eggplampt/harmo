@@ -110,7 +110,7 @@ export function countExpert(page) {
       labels: total((analyst) => analyst.labels),
       labelsShown: shown(".look-expert-numeral"),
       differences: total((analyst) => analyst.differences),
-      differencesShown: shown(":is(.look-differs, .look-alternative, .look-equivalent)"),
+      differencesShown: shown(":is(.look-rewritten, .look-defensible, .look-unexplained)"),
     };
   });
 }

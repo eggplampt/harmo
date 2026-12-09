@@ -10,6 +10,7 @@ import {
 } from "../wording/pivotWords";
 import { findingEntry } from "./cadenceInspector";
 import type { InspectorContext } from "./inspectorContext";
+import { offeredKeyChangeSection } from "./offeredInspector";
 import { chordLine, section } from "./parts";
 
 const FINDINGS_NOTE = "Open a rule for what it says and its source.";
@@ -37,6 +38,7 @@ export function pivotInspector(context: InspectorContext, index: number): Node[]
       el("p", "", `${pivotHeardSentence(change, heard)} ${pivotFinalSentence(span.reading)}`),
       el("p", "", [open]),
     ]),
+    offeredKeyChangeSection(context, change),
   ].filter((node): node is HTMLElement => node !== null);
 }
 

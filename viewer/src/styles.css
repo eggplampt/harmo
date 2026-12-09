@@ -16,7 +16,6 @@
   --expert: #0f766e;
   --expert-bg: #eaf5f2;
   --differs: #c2410c;
-  --differs-bg: #fde6d8;
   color: var(--ink);
   background: var(--bg);
   font:
@@ -45,7 +44,6 @@
     --expert: #5eead4;
     --expert-bg: #152b29;
     --differs: #fb923c;
-    --differs-bg: #47240f;
     --sel: #8fb3ff;
     --sel-bg: #1d2b4d;
     --play: #ff7aa8;
@@ -1160,19 +1158,14 @@ body:has(> #harmo-viewer) {
   border-color: var(--differs);
   color: var(--differs);
 }
-.harmo-viewer
-  .lane-expert
-  :is(.look-unexplained, .look-unexplained-offered, .look-defensible, .look-rewritten) {
+.harmo-viewer .lane-expert :is(.look-unexplained, .look-defensible, .look-rewritten) {
   top: 2px;
   bottom: 4px;
   padding: 0 3px;
   font-size: 12px;
   font-weight: 700;
 }
-.harmo-viewer
-  .lane-expert
-  :is(.look-unexplained, .look-unexplained-offered, .look-defensible, .look-rewritten)
-  .box-label {
+.harmo-viewer .lane-expert :is(.look-unexplained, .look-defensible, .look-rewritten) .box-label {
   position: sticky;
   left: calc(var(--gutter) + 6px);
 }
@@ -1180,11 +1173,6 @@ body:has(> #harmo-viewer) {
   background: var(--differs);
   border-color: var(--differs);
   color: #fff;
-}
-.harmo-viewer :is(.lane-expert, .legend) .look-unexplained-offered {
-  background: var(--differs-bg);
-  border: 1px dashed var(--differs);
-  color: var(--differs);
 }
 .harmo-viewer :is(.lane-expert, .legend) .look-defensible {
   background: transparent;
@@ -1238,6 +1226,41 @@ body:has(> #harmo-viewer) {
   border: 1px dotted var(--mut);
   color: var(--mut);
   font-size: 11px;
+  vertical-align: 0;
+}
+/* What another offered reading hears: a secondary mark, fainter than those of the reading shown. */
+.harmo-viewer .lanes .box.look-offered {
+  top: 4px;
+  bottom: 4px;
+  justify-content: flex-start;
+  padding: 0 4px;
+  background: transparent;
+  border: 1px dotted var(--mut);
+  border-radius: 3px;
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 400;
+}
+.harmo-viewer .lanes .look-offered .box-label {
+  position: static;
+  color: var(--mut);
+}
+.harmo-viewer .lanes .box.look-offered.selected {
+  border-color: var(--sel);
+  background: var(--sel-bg);
+  color: var(--ink);
+}
+.harmo-viewer .lanes .look-offered .box-mark {
+  border-left: 1px dotted var(--mut);
+}
+.harmo-viewer .swatch-offered {
+  width: auto;
+  height: auto;
+  padding: 0 4px;
+  border: 1px dotted var(--mut);
+  color: var(--mut);
+  font-size: 11px;
+  font-style: normal;
   vertical-align: 0;
 }
 /* What the legend says of hindsight is shown only while the Whole piece switch is on. */

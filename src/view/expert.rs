@@ -1,11 +1,11 @@
-//! The expert analyses of a corpus piece, compared with the engine's first-ranked reading as the bench compares them.
+//! The expert analyses of a corpus piece, compared with the readings the engine offers as the bench compares them.
 
 use super::expert_cadences::{ExpertCadences, expert_cadences};
-use super::expert_differences::{Difference, FrameReadings, differences};
+use super::expert_differences::{Difference, differences};
 use crate::bench::frames::{FRAME, label_runs_by};
 use crate::bench::manifest::{Manifest, ManifestPiece};
 use crate::bench::practical_tally::PieceExperts;
-use crate::bench::runner::{BenchPiece, EvalConfig, load_pieces, offered_frames, top_frames};
+use crate::bench::runner::{BenchPiece, EvalConfig, load_pieces, offered_frames};
 use crate::engine::search::Analysis;
 use crate::pitch::tpc_name;
 use crate::theory::label::Label;
@@ -24,7 +24,7 @@ pub struct ExpertOutput {
     pub cadences: Option<ExpertCadences>,
 }
 
-/// One analyst's labels, and where the engine's first-ranked reading differs from them.
+/// One analyst's labels, and where none of the readings the engine offers is the analyst's.
 #[derive(Serialize)]
 pub struct AnalystOutput {
     pub name: String,
@@ -33,8 +33,8 @@ pub struct AnalystOutput {
     /// The stretches of the analyst's labels that turn toward another key within the key around them,
     /// decided as for the engine's reading.
     pub tonicizations: Vec<ExpertTonicization>,
-    /// The stretches in which the engine's reading ranked first at the end is not the analyst's label, each with its
-    /// practical verdict against the analyst.
+    /// The stretches in which no reading offered two bars on is the analyst's label, each with the best practical
+    /// verdict among those readings against the analyst.
     pub differences: Vec<Difference>,
 }
 
@@ -99,8 +99,6 @@ pub fn piece_of_score<'a>(manifest: &'a Manifest, score: &Path) -> Option<&'a Ma
 pub struct EngineReading<'a> {
     pub analysis: &'a Analysis,
     pub config: &'a EvalConfig,
-    /// When the phrase endings of the reading ranked first at the end fall, in quarter notes from the start of the piece.
-    pub phrase_ends: &'a [f64],
 }
 
 /// Loads the expert analyses of a corpus piece and compares the engine's reading of its score with each.
@@ -114,18 +112,17 @@ pub fn load_expert(
     Ok(expert_output(&piece, engine))
 }
 
-/// Compares the engine's reading of a piece with each of its expert analyses, frame by frame by the bench's practical
-/// verdicts.
+/// Compares the readings the engine offers in a piece, two bars after each moment as the checks judge them, with
+/// each of its expert analyses, frame by frame by the bench's practical verdicts.
 pub fn expert_output(piece: &BenchPiece, engine: &EngineReading) -> ExpertOutput {
-    let top = top_frames(engine.analysis, piece);
-    let offered = offered_frames(engine.analysis, piece, top.len(), engine.config);
+    let settled = EvalConfig { offer_lag: engine.config.settled_lag, ..engine.config.clone() };
+    let offered = offered_frames(engine.analysis, piece, piece.analyses[0].1.len(), &settled);
     let experts = PieceExperts::new(piece, engine.config);
-    let readings = FrameReadings { top: &top, offered: &offered };
     let analyst = |(index, (name, labels)): (usize, &(String, Vec<Option<Label>>))| AnalystOutput {
         name: name.clone(),
         labels: expert_labels(labels),
         tonicizations: expert_tonicizations(labels),
-        differences: differences(&experts, (index, labels), &readings),
+        differences: differences(&experts, (index, labels), &offered),
     };
     ExpertOutput {
         piece: piece.id.clone(),

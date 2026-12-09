@@ -34,12 +34,13 @@ export interface LaneBox {
   reading?: Reading;
   /**
    * What a box of an expert lane shows, or that the box marks a pivot chord, a tonicization
-   * nested in the band of its key, or the figure heard at the beat, which gives it a look of its own.
+   * nested in the band of its key, the figure heard at the beat, or what another offered reading hears,
+   * which gives it a look of its own.
    */
-  look?: ExpertLook | "pivot" | "nested" | "beat";
+  look?: ExpertLook | "pivot" | "nested" | "beat" | "offered";
 }
 
-/** The kinds of box in an expert lane: the expert's labels, and the marks where the reading ranked first at the end differs. */
+/** The kinds of box in an expert lane: the expert's labels, and the marks where no reading harmo offers is the expert's. */
 export type ExpertLook =
   | "expert-cadence"
   | "expert-cadence-missed"
@@ -48,8 +49,7 @@ export type ExpertLook =
   | "expert-numeral"
   | "rewritten"
   | "defensible"
-  | "unexplained"
-  | "unexplained-offered";
+  | "unexplained";
 
 export type LaneId = "phrases" | "cadences" | "key" | "chords" | "numerals" | "expert";
 

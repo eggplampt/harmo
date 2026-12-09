@@ -4,8 +4,8 @@
 //! For real pieces from each corpus, the engine runs on the piece and again on the piece cut off at
 //! several points, some at barlines and some within a bar. Everything the analysis reports as heard at a moment (the reading held, the
 //! cadences, phrase endings and key changes held, the cadences and phrase endings heard at the moment,
-//! the readings offered, and the same once settled as `bench` judges them, with the cadence and phrase ending
-//! that each one's hypothesis hears,
+//! the readings offered, and the same once settled as `bench` judges them, with the cadence, phrase ending,
+//! key changes and tonicizations that each one's hypothesis hears,
 //! the chords offered with the figures heard at the beat, the key status and the committed key,
 //! and the cadence readings the beam implies) is listed by the slice whose beam it is read from. Wherever that slice ends at least the offer lag before the cut, the
 //! two runs must list the same. A difference means some post-pass used music that had not been heard.
@@ -27,6 +27,7 @@ use harmo::output::cadence_offers::readings_in_beam;
 use harmo::output::cadences::CadenceContext;
 use harmo::output::cadences_held::cadences_held_by_slice;
 use harmo::output::key_status::key_status_output;
+use harmo::output::offered_moments::offered_moment;
 
 use harmo::output::offers::{OfferContext, offers_output};
 use harmo::output::rank_history::HistoryContext;
@@ -231,8 +232,9 @@ fn offered(run: &Context, heard: &mut Heard) {
     }
 }
 
-/// The readings offered for each slice once settled, as `bench` judges them, with the cadence and phrase
-/// ending each one's hypothesis hears at the slice, read from the beam the settled lag after the slice.
+/// The readings offered for each slice once settled, as `bench` judges them, with the cadence, phrase ending,
+/// key changes and tonicizations each one's hypothesis hears at the slice, read from the beam the settled lag
+/// after the slice.
 fn settled_offers(run: &Context, heard: &mut Heard) {
     let lag = run.config.settled_lag;
     let melody = melody_of(run.score);
@@ -247,6 +249,14 @@ fn settled_offers(run: &Context, heard: &mut Heard) {
             .map(|hearing| (hearing.cadence, hearing.ends_phrase))
             .collect();
         heard.insert((beam, slice_kind("settled cadences and phrase endings", at)), format!("{closure:?}"));
+        let context = CadenceContext {
+            score: run.score,
+            slices: run.slices,
+            analysis: run.analysis,
+            config: run.config,
+        };
+        let marks = offered_moment(&context, &moment);
+        heard.insert((beam, slice_kind("settled offered marks", at)), format!("{marks:?}"));
     }
 }
 

@@ -5,11 +5,13 @@ import { finalKeyChangeOf, keyChangesHeldAt } from "../listening/heldKeyChanges"
 import { endingsHeldAt, finalEndingAt } from "../listening/heldPhrases";
 import { finalTonicizationOf, tonicizationsHeldAt } from "../listening/heldTonicizations";
 import { segmentAt } from "../listening/listening";
+import { isOfferedShown } from "../listening/offeredMarks";
 import {
   type FinalSelection,
   type HeldSelection,
   type Selection,
   isHeldSelection,
+  isOfferedSelection,
 } from "../selection";
 
 /**
@@ -22,6 +24,8 @@ export function selectionFor(
   heard: Heard,
   selection: Selection,
 ): Selection | undefined {
+  if (isOfferedSelection(selection))
+    return isOfferedShown(document, heard, selection) ? selection : undefined;
   if (heard) return isHeldSelection(selection) ? selection : heldFor(document, heard, selection);
   return isHeldSelection(selection) ? finalFor(document, selection) : selection;
 }

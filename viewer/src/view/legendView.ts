@@ -23,6 +23,10 @@ export function legendView(hasPlayhead: boolean, hasExpert = false): HTMLElement
       el("i", "swatch swatch-beat", "V7"),
       " the chord as it sounds at the beat, where no reading writes it so",
     ]),
+    el("span", "", [
+      el("i", "swatch swatch-offered", "or HC"),
+      " a cadence, phrase ending, change of key or tonicization that another reading of the music there hears",
+    ]),
     hasPlayhead
       ? el("span", "legend-final", [
           el("i", "swatch swatch-revised"),
@@ -39,9 +43,8 @@ function expertEntries(): HTMLElement[] {
   const entry = (look: string, mark: string, words: string) =>
     el("span", "legend-final", [el("i", `swatch swatch-mark look-${look}`, mark), ` ${words}`]);
   return [
-    entry("rewritten", "≈", "harmo's reading ranked first is the expert's, written differently"),
-    entry("defensible", "~", "differs from the expert's in a way the sources leave open"),
-    entry("unexplained", "≠", "differs in a way no rule accounts for"),
-    entry("unexplained-offered", "≠", "the same, but another reading offered here is acceptable"),
+    entry("rewritten", "≈", "the best reading harmo offers is the expert's, written differently"),
+    entry("defensible", "~", "the best differs from the expert's in a way the sources leave open"),
+    entry("unexplained", "≠", "every reading offered differs in a way no rule accounts for"),
   ];
 }

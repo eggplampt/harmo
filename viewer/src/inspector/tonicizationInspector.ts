@@ -11,6 +11,7 @@ import {
 } from "../wording/tonicizationWords";
 import { findingEntry } from "./cadenceInspector";
 import type { InspectorContext } from "./inspectorContext";
+import { offeredTurnSection } from "./offeredInspector";
 import { section } from "./parts";
 
 const FINDINGS_NOTE = "Open a rule for what it says and its sources.";
@@ -32,7 +33,8 @@ export function tonicizationInspector(context: InspectorContext, index: number):
     section("Chords", [el("table", "chords", chordRows(context, turn))]),
     section("Why this is a tonicization here", findings, FINDINGS_NOTE),
     section("When the listener heard it", [el("p", "", turnHeardSentence(turn, heard))]),
-  ];
+    offeredTurnSection(context, turn, turn.end),
+  ].filter((node): node is HTMLElement => node !== null);
 }
 
 function startOf(context: InspectorContext, turn: TonicizationReading): string {

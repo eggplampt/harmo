@@ -43,7 +43,7 @@ def wrong_runs(work, pid, pieces):
     """Returns the runs where no acceptable reading is offered against the main expert, as (start, length)."""
     runs = []
     for difference in corpus.differences(work, pid, pieces):
-        if difference["verdict"] != "unexplained" or difference["acceptable_offered"]:
+        if difference["verdict"] != "unexplained":
             continue
         if runs and abs(runs[-1][0] + runs[-1][1] - difference["start"]) < 1e-9:
             runs[-1][1] += difference["end"] - difference["start"]

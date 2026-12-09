@@ -12,6 +12,8 @@ pub mod key_changes_held;
 pub mod key_status;
 pub mod moments;
 pub mod offer_detail;
+pub mod offered_events;
+pub mod offered_moments;
 pub mod offers;
 pub mod phrases;
 pub mod phrases_held;

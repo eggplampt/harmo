@@ -85,7 +85,7 @@ def analysis(pid, pieces):
 def differences(work, pid, pieces, analyst="main"):
     """Returns the differences that `harmo view --expert` marks under an analyst's labels, running it once.
 
-    Each is a dict with `start` and `end` (quarter notes), `verdict`, `reason` and `acceptable_offered`,
+    Each is a dict with `start` and `end` (quarter notes), `verdict`, `reason` and `offered`,
     as docs/commands.md describes the page's expert document.
     """
     cached = pathlib.Path(work) / "expert" / f"{pid}.json"

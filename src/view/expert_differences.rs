@@ -1,6 +1,7 @@
-//! Where the engine's first-ranked reading differs from an analyst's labels, judged frame by frame by the bench's
+//! Where none of the readings that the engine offers is an analyst's label, judged frame by frame by the bench's
 //! practical verdicts.
 
+use super::expert::ExpertReading;
 use crate::bench::equivalence::Credit;
 use crate::bench::frames::FRAME;
 use crate::bench::practical::{Category, Kind};
@@ -8,61 +9,84 @@ use crate::bench::practical_tally::PieceExperts;
 use crate::theory::label::Label;
 use serde::Serialize;
 
-/// A stretch in which the engine's reading ranked first at the end is not the analyst's label,
-/// and in which the analyst's label, the engine's and the verdict stay the same.
-/// Times are in quarter notes from the start of the piece.
+/// A stretch in which no reading offered is the analyst's label, and in which the analyst's label, the best
+/// reading offered and its verdict stay the same. Times are in quarter notes from the start of the piece.
 #[derive(Serialize, PartialEq, Debug)]
 pub struct Difference {
     pub start: f64,
     pub end: f64,
-    /// The verdict on the engine's reading against this analyst: "written differently", "defensible" or "unexplained".
+    /// The verdict on the best reading offered against this analyst: "written differently", "defensible" or
+    /// "unexplained".
     pub verdict: &'static str,
     /// Why the reading gets that verdict. For a label written differently, the name of the equivalence, as
     /// `Credit::name` gives it; otherwise the rule that makes it defensible, or what differs in an unexplained label,
     /// as `Kind::id` gives it.
     pub reason: &'static str,
-    /// Whether a reading offered at the moment is right, written differently or defensible against this analyst.
-    pub acceptable_offered: bool,
+    /// The first of the readings offered with the best verdict, or `None` where no reading is offered.
+    pub offered: Option<BestOffered>,
 }
 
-/// How one frame of the engine's first-ranked reading differs from the analyst's label.
+/// The reading offered at a moment that comes closest to an analyst's label.
+#[derive(Serialize, PartialEq, Debug)]
+pub struct BestOffered {
+    pub reading: ExpertReading,
+    /// Its place in the order of the readings offered, 0 for the reading ranked first.
+    pub rank: usize,
+}
+
+/// The reading offered at a frame that comes closest to the analyst's label, with its verdict.
+#[derive(Clone, Copy, PartialEq)]
+struct Offered {
+    label: Label,
+    rank: usize,
+    kind: Kind,
+    credit: Option<Credit>,
+}
+
+/// How the best reading offered at a frame differs from the analyst's label.
 #[derive(Clone, Copy, PartialEq)]
 struct FrameDifference {
     expert: Label,
-    engine: Option<Label>,
-    kind: Kind,
-    credit: Option<Credit>,
-    acceptable_offered: bool,
+    offered: Option<Offered>,
 }
 
-/// The engine's readings of a piece, by frame: the one ranked first at the end, and those offered.
-pub struct FrameReadings<'a> {
-    pub top: &'a [Option<Label>],
-    pub offered: &'a [Vec<Label>],
-}
-
-/// Returns the stretches in which the engine's reading ranked first at the end is not the label of the analyst with
-/// the given index, each with its verdict against that analyst.
+/// Returns the stretches in which no reading offered is the label of the analyst with the given index,
+/// each judged by the best verdict among the readings offered there against that analyst alone.
+/// `offered` holds the readings offered at each frame, the one ranked first first.
 pub fn differences(
     experts: &PieceExperts,
     analyst: (usize, &[Option<Label>]),
-    readings: &FrameReadings,
+    offered: &[Vec<Label>],
 ) -> Vec<Difference> {
     let (index, labels) = analyst;
-    let kinds = experts.kinds_against(index, readings.top);
-    let credits = experts.credits_against(index, readings.top);
-    let acceptable = experts.acceptable_offered_against(index, readings.offered);
+    let best = best_offered(experts, index, offered);
     let frame_difference = |frame: usize| {
-        let kind = kinds[frame].filter(|kind| *kind != Kind::Exact)?;
-        Some(FrameDifference {
-            expert: labels[frame]?,
-            engine: readings.top.get(frame).copied().flatten(),
-            kind,
-            credit: credits[frame],
-            acceptable_offered: acceptable.get(frame).copied().unwrap_or(false),
-        })
+        let offered = best.get(frame).copied().flatten();
+        if offered.is_some_and(|offered| offered.kind.category() == Category::Right) {
+            return None;
+        }
+        Some(FrameDifference { expert: labels[frame]?, offered })
     };
     stretches(&(0..labels.len()).map(frame_difference).collect::<Vec<_>>())
+}
+
+/// Returns, at each frame, the first reading offered whose verdict against one analyst is the best there.
+/// The readings of one rank are judged together as a reading of the piece, as the bench judges them.
+fn best_offered(experts: &PieceExperts, index: usize, offered: &[Vec<Label>]) -> Vec<Option<Offered>> {
+    let ranks = offered.iter().map(Vec::len).max().unwrap_or(0);
+    let mut best: Vec<Option<Offered>> = vec![None; offered.len()];
+    for rank in 0..ranks {
+        let labels: Vec<Option<Label>> = offered.iter().map(|at| at.get(rank).copied()).collect();
+        let kinds = experts.kinds_against(index, &labels);
+        let credits = experts.credits_against(index, &labels);
+        for (frame, kind) in kinds.into_iter().enumerate() {
+            let (Some(label), Some(kind)) = (labels[frame], kind) else { continue };
+            if best[frame].is_none_or(|found| kind.category() < found.kind.category()) {
+                best[frame] = Some(Offered { label, rank, kind, credit: credits[frame] });
+            }
+        }
+    }
+    best
 }
 
 /// Joins neighboring frames that differ in the same way into stretches.
@@ -74,23 +98,33 @@ fn stretches(frames: &[Option<FrameDifference>]) -> Vec<Difference> {
             continue;
         }
         if let Some(difference) = frames[start] {
-            found.push(Difference {
-                start: start as f64 * FRAME,
-                end: frame as f64 * FRAME,
-                verdict: difference.kind.category().name(),
-                reason: reason(&difference),
-                acceptable_offered: difference.acceptable_offered,
-            });
+            found.push(described(difference, (start, frame)));
         }
         start = frame;
     }
     found
 }
 
-fn reason(difference: &FrameDifference) -> &'static str {
-    match (difference.kind.category(), difference.credit) {
+/// Describes a difference over the frames from `start` up to `end`. Where no reading is offered, the music is
+/// unexplained, as unread.
+fn described(difference: FrameDifference, (start, end): (usize, usize)) -> Difference {
+    let kind = difference.offered.map_or(Kind::Unread, |offered| offered.kind);
+    let credit = difference.offered.and_then(|offered| offered.credit);
+    Difference {
+        start: start as f64 * FRAME,
+        end: end as f64 * FRAME,
+        verdict: kind.category().name(),
+        reason: reason(kind, credit),
+        offered: difference
+            .offered
+            .map(|offered| BestOffered { reading: ExpertReading::of(&offered.label), rank: offered.rank }),
+    }
+}
+
+fn reason(kind: Kind, credit: Option<Credit>) -> &'static str {
+    match (kind.category(), credit) {
         (Category::Rewritten, Some(credit)) => credit.name(),
-        _ => difference.kind.id(),
+        _ => kind.id(),
     }
 }
 
@@ -138,50 +172,62 @@ pub(super) mod tests {
         }
     }
 
-    /// Compares an engine reading with an expert's, both given by frame, over silence.
-    fn compare(expert: &[Label], engine: &[Label], offered: &[Label]) -> Vec<Difference> {
+    /// Compares the readings offered at each frame with an expert's labels, over silence.
+    fn compare(expert: &[Label], offered: &[&[Label]]) -> Vec<Difference> {
         let piece = piece(expert);
         let config = EvalConfig { timing_tolerance: 0.0, ..EvalConfig::default() };
         let experts = PieceExperts::new(&piece, &config);
-        let top: Vec<Option<Label>> = engine.iter().copied().map(Some).collect();
-        let offered = vec![offered.to_vec(); expert.len()];
-        differences(&experts, (0, &piece.analyses[0].1), &FrameReadings { top: &top, offered: &offered })
+        let offered: Vec<Vec<Label>> = offered.iter().map(|at| at.to_vec()).collect();
+        differences(&experts, (0, &piece.analyses[0].1), &offered)
     }
 
     #[test]
-    fn a_reading_that_matches_the_expert_has_no_differences() {
-        assert_eq!(compare(&[label("C"), label("G")], &[label("C"), label("G")], &[]), []);
+    fn a_reading_ranked_first_that_matches_the_expert_has_no_differences() {
+        assert_eq!(compare(&[label("C"), label("G")], &[&[label("C")], &[label("G")]]), []);
+    }
+
+    #[test]
+    fn the_experts_reading_offered_after_the_first_has_no_difference() {
+        assert_eq!(compare(&[label("G")], &[&[label("F"), label("G")]]), []);
     }
 
     #[test]
     fn frames_that_differ_alike_make_one_stretch() {
         let found =
-            compare(&[label("C"), label("G"), label("G")], &[label("C"), label("F"), label("F")], &[]);
+            compare(&[label("C"), label("G"), label("G")], &[&[label("C")], &[label("F")], &[label("F")]]);
         assert_eq!((found.len(), found[0].start, found[0].end), (1, 0.125, 0.375));
     }
 
     #[test]
-    fn a_stretch_ends_where_the_engine_changes_its_reading() {
-        let found = compare(&[label("G"), label("G")], &[label("F"), label("D")], &[]);
+    fn a_stretch_ends_where_the_best_reading_offered_changes() {
+        let found = compare(&[label("G"), label("G")], &[&[label("F")], &[label("D")]]);
         assert_eq!(found.len(), 2);
-    }
-
-    #[test]
-    fn an_offered_expert_reading_is_acceptable() {
-        let found = compare(&[label("G")], &[label("F")], &[label("G")]);
-        assert!(found[0].acceptable_offered);
     }
 
     #[test]
     fn a_seventh_beside_the_experts_triad_is_written_differently() {
         let seventh = chord("C", "G", Quality::DominantSeventh);
-        let found = compare(&[label("G"), seventh], &[seventh; 2], &[]);
+        let found = compare(&[label("G"), seventh], &[&[seventh], &[seventh]]);
         assert_eq!((found[0].verdict, found[0].reason), ("written differently", "seventh"));
     }
 
     #[test]
+    fn the_best_reading_offered_after_the_first_gives_its_rank() {
+        let seventh = chord("C", "G", Quality::DominantSeventh);
+        let remote = chord("F#", "C#", Quality::Major);
+        let found = compare(&[label("G"), seventh], &[&[remote, seventh], &[remote, seventh]]);
+        assert_eq!(found[0].offered.as_ref().map(|offered| offered.rank), Some(1));
+    }
+
+    #[test]
     fn a_chord_in_a_remote_key_is_unexplained() {
-        let found = compare(&[label("C")], &[chord("F#", "C#", Quality::Major)], &[]);
+        let found = compare(&[label("C")], &[&[chord("F#", "C#", Quality::Major)]]);
         assert_eq!(found[0].verdict, "unexplained");
+    }
+
+    #[test]
+    fn music_with_no_reading_offered_is_unexplained_as_unread() {
+        let found = compare(&[label("C")], &[&[]]);
+        assert_eq!((found[0].verdict, found[0].reason), ("unexplained", "unread"));
     }
 }

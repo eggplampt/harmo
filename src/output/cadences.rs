@@ -6,6 +6,8 @@ use super::analysis::Status;
 use super::cadence_alternatives::{CadenceReading, Ranked};
 use super::cadence_offers::rank_cadence;
 use super::cadences_held::{HeldCadenceOutput, held_cadences};
+use super::offered_events::{OfferedEvent, offered_events};
+use super::offered_moments::{HeardThere, OfferedMoment};
 use crate::bench::runner::EvalConfig;
 use crate::cadence::Cadence;
 use crate::cadence::judgment::{Judgment, Role};
@@ -28,6 +30,8 @@ pub struct CadencesOutput {
     pub only_in_top: Vec<CadencePlaceOutput>,
     /// Every cadence that the reading held after some slice has, with the moments at which it is held.
     pub held: Vec<HeldCadenceOutput>,
+    /// The cadences that the readings offered at an arrival hear, judged two bars on.
+    pub offered: Vec<OfferedEvent<CadencePlaceOutput>>,
 }
 
 #[derive(Serialize)]
@@ -49,7 +53,7 @@ pub struct CadenceOutput {
 }
 
 /// A cadence and where it arrives.
-#[derive(Serialize, PartialEq, Debug)]
+#[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct CadencePlaceOutput {
     #[serde(flatten)]
     pub cadence: CadenceReading,
@@ -76,8 +80,12 @@ pub struct CadenceContext<'a> {
 }
 
 /// Describes the cadences of the reading ranked first at the end, those that later music revised,
-/// and those held after each slice, given as `held_by_slice`.
-pub fn cadences_output(context: &CadenceContext, held_by_slice: &[Vec<Cadence>]) -> CadencesOutput {
+/// those held after each slice, given as `held_by_slice`, and those that the readings offered at each moment hear there.
+pub fn cadences_output(
+    context: &CadenceContext,
+    held_by_slice: &[Vec<Cadence>],
+    offered: &[OfferedMoment],
+) -> CadencesOutput {
     let (analysis, slices, lag) = (context.analysis, context.slices, context.config.offer_lag);
     let judgments = judgments_top(analysis, slices, lag);
     let traces = trace_cadences(&judgments, slices);
@@ -86,7 +94,11 @@ pub fn cadences_output(context: &CadenceContext, held_by_slice: &[Vec<Cadence>])
     let missing_from = |cadences: &[Cadence], from: &[Cadence]| -> Vec<CadencePlaceOutput> {
         cadences.iter().filter(|c| !from.contains(c)).map(|c| place(context, c)).collect()
     };
+    let top_places: Vec<CadencePlaceOutput> = top.iter().map(|c| place(context, c)).collect();
+    let heard_there = |_: &OfferedMoment, reading: &HeardThere| reading.cadence.clone().into_iter().collect();
+    let is_top = |cadence: &CadencePlaceOutput| top_places.contains(cadence);
     CadencesOutput {
+        offered: offered_events(offered, heard_there, is_top, |a, b| a == b),
         top: judgments.iter().zip(traces).map(|(j, trace)| cadence_output(context, j, trace)).collect(),
         only_held_at_moment: missing_from(&now, &top),
         only_in_top: missing_from(&top, &now),

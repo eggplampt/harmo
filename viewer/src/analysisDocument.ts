@@ -4,15 +4,30 @@ export interface AnalysisDocument {
   sources: Source[];
   rules: Rule[];
   segments: Segment[];
-  cadences: Revisable<Cadence, CadencePlace> & { held?: HeldCadence[] };
-  phrases: Revisable<PhraseEnding, Place> & { held?: HeldPlace[] };
-  /** Where the reading ranked first at the end changes key, and the key changes of the readings held after each slice. */
-  key_changes?: { top: KeyChange[]; held: HeldKeyChange[] };
+  cadences: Revisable<Cadence, CadencePlace> & {
+    held?: HeldCadence[];
+    offered?: OfferedMark<CadencePlace>[];
+  };
+  phrases: Revisable<PhraseEnding, Place> & { held?: HeldPlace[]; offered?: OfferedMark<Place>[] };
+  /**
+   * Where the reading ranked first at the end changes key, the key changes of the readings held after each slice,
+   * and those that the readings offered where a new key begins hear.
+   */
+  key_changes?: {
+    top: KeyChange[];
+    held: HeldKeyChange[];
+    offered?: OfferedMark<KeyChangeReading>[];
+  };
   /**
    * The stretches that turn toward another key for a moment and are heard within the key around them,
-   * in the reading ranked first at the end and in the readings held after each slice.
+   * in the reading ranked first at the end, in the readings held after each slice,
+   * and in the readings offered where a stretch begins.
    */
-  tonicizations?: { top: Tonicization[]; held: HeldTonicization[] };
+  tonicizations?: {
+    top: Tonicization[];
+    held: HeldTonicization[];
+    offered?: OfferedMark<TonicizationReading>[];
+  };
   /** The stretches in which no note starts or stops. Every slice index in the document is a position here. */
   slices?: Slice[];
   /** For each slice, the segments of the reading held after it, from the first that changed. */
@@ -481,3 +496,26 @@ export interface Tonicization extends TonicizationReading {
 export interface HeldTonicization extends TonicizationReading {
   moments: [number, number][];
 }
+
+/** A reading offered at a moment, as the offer list gives it. */
+export interface OfferedHearer {
+  /** Its place in the offer list, from 1. */
+  rank: number;
+  key: string;
+  figure: string;
+  /** How far its hypothesis falls below the best of the beam. */
+  score_gap: number;
+}
+
+/**
+ * A cadence, phrase ending, key change or tonicization that readings offered where it arrives or begins hear,
+ * judged as they stand two bars later.
+ */
+export type OfferedMark<Mark> = Mark & {
+  /** The offered readings that hear it, in offer order. */
+  heard_by: OfferedHearer[];
+  /** The slice after which the offered readings are judged, from which the listener knows of it. */
+  heard: Place;
+  /** Whether the reading ranked first at the end has it too, which only the whole-piece view may read. */
+  in_top: boolean;
+};

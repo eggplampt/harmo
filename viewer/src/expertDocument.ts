@@ -1,7 +1,7 @@
 import type { Reading } from "./analysisDocument";
 
 /**
- * The expert analyses of a piece of the corpus, compared with the reading ranked first at the end as the bench compares them.
+ * The expert analyses of a piece of the corpus, compared with the readings harmo offers as the bench compares them.
  * `harmo view --expert` writes it. Times are in quarter notes from the start of the piece.
  */
 export interface ExpertDocument {
@@ -45,24 +45,32 @@ export interface ExpertLabel {
 export type Verdict = "written differently" | "defensible" | "unexplained";
 
 /**
- * A stretch in which the reading ranked first at the end is not an analyst's label, judged by the bench's practical
- * verdicts against that analyst.
+ * A stretch in which none of the readings offered two bars on is an analyst's label, judged by the best of the bench's
+ * practical verdicts on those readings against that analyst.
  */
 export interface Difference {
   start: number;
   end: number;
+  /** The verdict on the best reading offered. */
   verdict: Verdict;
   /**
    * Why the reading gets its verdict: the name of the equivalence for a label written differently, otherwise the
    * rule that makes it defensible or what differs in an unexplained label.
    */
   reason: string;
-  /** True when a reading offered at the moment is right, written differently or defensible against the analyst. */
-  acceptable_offered: boolean;
+  /** The first of the readings offered with the best verdict, or null where no reading is offered. */
+  offered: BestOffered | null;
+}
+
+/** The reading offered at a moment that comes closest to an analyst's label. */
+export interface BestOffered {
+  reading: Reading;
+  /** Its place in the order of the readings offered, 0 for the reading ranked first. */
+  rank: number;
 }
 
 export interface ExpertCadences {
-  /** True when the labels are phrase endings, which are compared with the first-ranked reading's phrase endings. */
+  /** True when the labels are phrase endings, which name no cadence type. */
   are_phrase_endings: boolean;
   labels: ExpertCadence[];
 }
@@ -73,8 +81,16 @@ export interface ExpertCadence {
   /** The cadence's type, such as "PAC", or null for a phrase ending. */
   kind: string | null;
   key: string | null;
-  /** True when the reading ranked first at the end has a cadence, or for a phrase ending an ending, within a quarter note. */
+  /**
+   * True when a reading offered two bars on, at a moment within a quarter note, hears a cadence of the label's type
+   * there, or for a phrase ending, ends a phrase there.
+   */
   is_found: boolean;
-  /** The type of the first-ranked reading's cadence there, for a labeled cadence that is found. */
+  /**
+   * For a labeled cadence, the type harmo offers near it: the label's own where it is found, otherwise the type heard by
+   * the highest-ranked reading at the nearest moment with a cadence, or null where none is near.
+   */
   engine_kind: string | null;
+  /** True when that cadence, or for a phrase ending that ending, is heard by the reading ranked first at its moment. */
+  is_ranked_first: boolean;
 }

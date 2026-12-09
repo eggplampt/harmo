@@ -3,6 +3,7 @@ import { el } from "../dom/element";
 import { cadenceArrivalWords, cadenceWords } from "../wording/readingWords";
 import { cadenceStatusSentence } from "../wording/statusSentence";
 import type { InspectorContext } from "./inspectorContext";
+import { offeredCadencesSection } from "./offeredInspector";
 import { section } from "./parts";
 import { ruleDetails, ruleName } from "./ruleDetails";
 
@@ -34,6 +35,7 @@ export function cadenceInspector(context: InspectorContext, index: number): Node
       cadence.trace.map((finding) => findingEntry(context, finding)),
     ),
     alternativesSection(context, cadence),
+    offeredCadencesSection(context, cadence.slice),
   ].filter((node): node is HTMLElement => node !== null);
 }
 

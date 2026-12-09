@@ -1,4 +1,3 @@
-import type { AnalysisDocument } from "../analysisDocument";
 import type { Analyst, ExpertDocument, ExpertLabel, ExpertTonicization } from "../expertDocument";
 import { expertCadenceBoxes } from "./expertCadenceBoxes";
 import { differenceBox } from "./expertDifferenceBox";
@@ -9,15 +8,12 @@ import { type Lane, type LaneBox, mergeAdjacent } from "./lane";
 /**
  * Builds one lane per analyst: the expert's cadences, keys with the tonicizations inside them
  * and Roman numerals. The expert's labels are a fixed reference: they do not follow the playhead.
- * Beside the reading ranked first at the end, a mark under them shows wherever the reading ranked first at the end differs.
+ * Beside the reading ranked first at the end, a mark under them shows wherever none of the readings offered two bars on
+ * is the expert's label.
  * Beside what the listener holds at the playhead they stand alone (`compares` false),
- * since the marks would tell what the reading ranked first at the end makes of music not yet heard.
+ * since the marks judge readings offered after music not yet heard.
  */
-export function expertLanes(
-  expert: ExpertDocument,
-  document: AnalysisDocument,
-  compares = true,
-): Lane[] {
+export function expertLanes(expert: ExpertDocument, compares = true): Lane[] {
   return expert.analysts.map((analyst, index) => {
     const cadences = index === 0 ? expertCadenceBoxes(expert, compares) : [];
     const source = sourceWords(analyst);
@@ -27,16 +23,14 @@ export function expertLanes(
       id: "expert",
       name: "Expert",
       note: compares
-        ? `${analystWords(analyst.name)} · marks where harmo's reading ranked first differs`
+        ? `${analystWords(analyst.name)} · marks where no reading harmo offers is the expert's`
         : analystWords(analyst.name),
       rows: [
         ...(cadences.length > 0 ? [cadences] : []),
         mergeAdjacent(analyst.labels.map((label) => keyBand(label, turns, source))),
         ...(turns.length > 0 ? [turns.map((turn) => nestedBox(turn, source))] : []),
         analyst.labels.map((label) => numeralBox(label, source)),
-        compares
-          ? analyst.differences.map((difference) => differenceBox(difference, analyst, document))
-          : [],
+        compares ? analyst.differences.map((difference) => differenceBox(difference, analyst)) : [],
       ],
       nestedRow: turns.length > 0 ? rowsAbove + 1 : undefined,
     };

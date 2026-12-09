@@ -17,7 +17,7 @@ export interface Piece {
   end: number;
   /** What the listener held as the piece went on, when the document tells it. */
   listening?: Listening;
-  /** The lanes of the expert analyses with the marks where the reading ranked first at the end differs. */
+  /** The lanes of the expert analyses with the marks where none of the readings harmo offers is the expert's. */
   expertLanes: Lane[];
   /** The lanes of the expert analyses alone, as they are shown beside what the listener holds at the playhead. */
   expertLabels: Lane[];
@@ -29,7 +29,7 @@ export interface Piece {
 }
 
 export function pieceOf({ analysis, expert, outline }: ViewerInput): Piece {
-  const beside = expert ? expertLanes(expert, analysis) : [];
+  const beside = expert ? expertLanes(expert) : [];
   const finalLanes = besideExpert(laneContentsAt(analysis, undefined), beside);
   return {
     analysis,
@@ -37,7 +37,7 @@ export function pieceOf({ analysis, expert, outline }: ViewerInput): Piece {
     end: Math.max(analysis.segments.at(-1)?.end ?? 0, outline ? outlineEnd(outline) : 0),
     listening: listeningOf(analysis),
     expertLanes: beside,
-    expertLabels: expert ? expertLanes(expert, analysis, false) : [],
+    expertLabels: expert ? expertLanes(expert, false) : [],
     finalLanes,
     spanDurations: analysis.segments.map((segment) => segment.end - segment.start),
     tempo: tempoMapOf(outline?.tempos ?? []),

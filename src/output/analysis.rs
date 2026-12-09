@@ -8,6 +8,7 @@ use super::held_starts::{HeldStartOutput, held_start_slices};
 use super::key_changes::{KeyChangesOutput, key_changes_output};
 use super::key_status::{KeyStatusOutput, key_status_output};
 use super::moments::{MomentContext, MomentOutput, moments_output};
+use super::offered_moments::offered_moments;
 use super::offers::{OfferContext, OfferSettings, OffersOutput, offers_output};
 use super::phrases::{PhrasesOutput, phrases_output};
 use super::rank_history::{
@@ -159,15 +160,16 @@ pub fn build_output(
     let held_starts = held_start_slices(analysis, slices, &top);
     let cadence_context = CadenceContext { score, slices, analysis, config };
     let cadences_held = cadences_held_by_slice(&cadence_context);
+    let offered = offered_moments(&cadence_context);
     AnalysisOutput {
         offer_settings: OfferSettings::of(config),
         sources: SOURCES,
         rules: rule_infos(rules),
         segments,
-        cadences: cadences_output(&cadence_context, &cadences_held),
-        phrases: phrases_output(&cadence_context, &cadences_held),
-        key_changes: key_changes_output(&cadence_context),
-        tonicizations: tonicizations_output(&cadence_context),
+        cadences: cadences_output(&cadence_context, &cadences_held, &offered),
+        phrases: phrases_output(&cadence_context, &cadences_held, &offered),
+        key_changes: key_changes_output(&cadence_context, &offered),
+        tonicizations: tonicizations_output(&cadence_context, &offered),
         slices: slices_output(score, slices),
         moments: moments_output(analysis, &moment_context),
         held_starts: held_starts.into_iter().map(|at| held_start_output(at, &context)).collect(),

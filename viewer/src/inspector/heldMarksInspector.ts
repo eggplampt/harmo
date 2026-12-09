@@ -2,6 +2,7 @@ import type { HeldSegment } from "../analysisDocument";
 import { el } from "../dom/element";
 import type { Heard } from "../lanes/heard";
 import { cadencesHeldAt } from "../listening/heldCadences";
+import { segmentAt } from "../listening/listening";
 import { PIVOT_MEANING, pivotStatusSentence } from "../wording/pivotWords";
 import {
   cadenceArrivalWords,
@@ -16,6 +17,11 @@ import {
   turnTitle,
 } from "../wording/tonicizationWords";
 import type { InspectorContext } from "./inspectorContext";
+import {
+  offeredCadencesSection,
+  offeredKeyChangeSection,
+  offeredTurnSection,
+} from "./offeredInspector";
 import { section } from "./parts";
 
 const FINAL_ONLY =
@@ -61,7 +67,8 @@ export function heldCadenceInspector(context: InspectorContext, index: number): 
       ),
     ]),
     section("Rules", [el("p", "insp-note", FINAL_ONLY)]),
-  ];
+    offeredCadencesSection(context, cadence.slice),
+  ].filter((node): node is HTMLElement => node !== null);
 }
 
 function chordRow(context: InspectorContext, chord: HeldSegment, key: string): HTMLElement {
@@ -102,14 +109,16 @@ export function heldPivotInspector(context: InspectorContext, index: number): No
       el("p", "", `The listener has heard this chord as the pivot since ${since}.`),
     ]),
     section("What a pivot chord is", [el("p", "", PIVOT_MEANING)]),
-  ];
+    offeredKeyChangeSection(context, change),
+  ].filter((node): node is HTMLElement => node !== null);
 }
 
 /** Builds the inspector for a tonicization as the listener holds it at the playhead. */
 export function heldTonicizationInspector(context: InspectorContext, index: number): Node[] {
   const found = heldMark(context, context.document.tonicizations?.held[index]);
   if (!found) return [];
-  const { mark: turn, since } = found;
+  const { mark: turn, heard, since } = found;
+  const end = segmentAt(heard.listening.held[heard.slice] ?? [], turn.last)?.end ?? turn.last;
   const from = context.place({ time: turn.start, measure: turn.measure });
   return [
     el("h2", "", turnTitle(turn)),
@@ -122,5 +131,6 @@ export function heldTonicizationInspector(context: InspectorContext, index: numb
       el("p", "", TONICIZATION_MEANING),
       el("p", "", MODULATION_DIFFERENCE),
     ]),
-  ];
+    offeredTurnSection(context, turn, end),
+  ].filter((node): node is HTMLElement => node !== null);
 }
