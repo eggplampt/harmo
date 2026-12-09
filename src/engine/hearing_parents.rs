@@ -1,4 +1,4 @@
-//! Parents kept apart because they hear where the current key took hold at different places
+//! Parents kept apart because they hear the key they hold as having begun at different places
 //! (see `Config::hearing_parent_margin`).
 
 use super::exits::{Exits, KeyExit, Predecessor, best_of};
@@ -19,22 +19,22 @@ pub struct Hearing {
     pub chords: u64,
 }
 
-/// For one new reading, where its key area would have begun after each exit,
+/// For one new reading, where the area of its key began for each exit that already holds that key,
 /// and how far below the best parent's lead-in a parent heard from another place may fall.
 pub struct HearingParents<'a> {
     exits: &'a Exits,
-    starts: Vec<u32>,
+    starts: Vec<Option<u32>>,
     margin: f32,
 }
 
 impl<'a> HearingParents<'a> {
     /// Returns the area starts for a new reading, or none when `Config::hearing_parent_margin` is off.
-    /// A reading in the key an exit holds continues that key's area; one in another key begins an area,
-    /// the same for every exit, so that no parent is kept apart for it.
-    pub fn of(exits: &'a Exits, opening: &Opening, moment: &Moment, config: &Config) -> HearingParents<'a> {
+    /// A reading in the key an exit holds continues that key's area. One in another key begins an area
+    /// there: the exit has no other hearing of the key, and no parent is kept apart for it.
+    pub fn of(exits: &'a Exits, opening: &Opening, config: &Config) -> HearingParents<'a> {
         let margin = config.hearing_parent_margin;
         let key = opening.reading.function.key;
-        let start = |h: &Hearing| if h.key == key { h.area_start } else { moment.index as u32 };
+        let start = |h: &Hearing| (h.key == key).then_some(h.area_start);
         let starts = match margin > 0.0 && exits.hearings.len() == exits.keys.len() {
             true => exits.hearings.iter().map(start).collect(),
             false => Vec::new(),
@@ -42,10 +42,11 @@ impl<'a> HearingParents<'a> {
         HearingParents { exits, starts, margin }
     }
 
-    /// Adds to the parents among the exits at `positions`, for each place where the new reading's key area
-    /// would have begun that no parent found has, the best hypothesis that hears the recent chords as
-    /// the best parent does, while its lead-in falls within the margin of the best parent's.
-    /// Each is held at the best parent's level and costs nothing beyond its lead-in.
+    /// Adds to the parents among the exits at `positions`, when the best parent already holds the new
+    /// reading's key, for each other place where that key's area began, the best hypothesis that holds
+    /// the key from there and hears the recent chords as the best parent does, while its lead-in falls
+    /// within the margin of the best parent's. Each is held at the best parent's level and costs nothing
+    /// beyond its lead-in.
     pub fn add(&self, scored: &[Predecessor], positions: Range<usize>, found: &mut Vec<Parent>) {
         if self.starts.is_empty() || found.is_empty() {
             return;
@@ -55,17 +56,22 @@ impl<'a> HearingParents<'a> {
         let start_of = |i: usize| self.starts[scored[i].exit];
         let chords_of = |i: usize| exits.hearings[scored[i].exit].chords;
         let (best, level) = (found[0].position, found[0].level);
+        if start_of(best).is_none() {
+            return;
+        }
         let floor = scored[best].score.total() - self.margin;
-        let mut starts: Vec<u32> = found.iter().map(|p| start_of(p.position)).collect();
+        let mut starts: Vec<u32> = found.iter().filter_map(|p| start_of(p.position)).collect();
         loop {
-            let is_new = |i: &usize| chords_of(*i) == chords_of(best) && !starts.contains(&start_of(*i));
+            let is_new = |i: &usize| {
+                start_of(*i).is_some_and(|start| !starts.contains(&start)) && chords_of(*i) == chords_of(best)
+            };
             let Some(parent) = best_of(scored, &mut positions.clone().filter(is_new), &follows) else {
                 break;
             };
             if scored[parent].score.total() < floor {
                 break;
             }
-            starts.push(start_of(parent));
+            starts.extend(start_of(parent));
             found.push(Parent { position: parent, cost: 0.0, level });
         }
     }
