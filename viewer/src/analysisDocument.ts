@@ -99,6 +99,8 @@ export interface Rule {
   summary: string;
   citations: Citation[];
   principles?: Principle[];
+  /** Where a search rule is registered in the source, as "file:line". */
+  location?: string;
   weight?: number;
 }
 

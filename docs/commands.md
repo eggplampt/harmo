@@ -294,6 +294,16 @@ Other tools can embed the viewer: the bundle defines `HarmoViewer.mount(containe
 
 `npm run e2e:listening -- HARMO_BINARY score.mxl...` checks that the page shows only what was known at the playhead. For each score it writes the page of the whole piece and pages of the piece cut off after a quarter, a half and four fifths of its bars (`harmo view --bars N` writes the page of the first N bars). It moves the playhead of the whole piece and of each cut piece to the same slices, up to the last slice before the one that ends at the cut, and compares what the two pages show there: every label of harmo's lanes with its stretch, hover text, look and what it selects, the marks on the map, and the inspector opened on the last label of each row. Any difference is something that the page of the whole piece takes from music after the playhead. It also fails if a label carries a mark of hindsight while the playhead steps through. The pages need no engraver.
 
+## explain
+
+```bash
+./target/release/harmo explain score.mxl 15.2                          # the teacher's explanation of the reading at m. 15, beat 2
+./target/release/harmo explain score.mxl 15.2 --reading "V43/V in C"   # of another reading offered there
+./target/release/harmo explain score.mxl 15.2 --sources --code         # with the rules, citations and code behind each sentence
+```
+
+Prints the explanation that the whole-piece inspector gives for the reading of the span that holds the place (MEASURE.BEAT, beats counted in quarter notes from 1), written by the viewer's own wording code (`viewer/src/explainCli.ts`, bundled into `viewer/dist/harmo-explain.cjs`, run with Node.js, which must be on the path). By default it prints the teacher's text alone. `--reading` names another offered reading, by its figure or as `FIGURE in KEY`. `--sources` adds, under each sentence, the rules it is written from with their citations. `--code` adds where in the source each of those rules is registered (`file:line`, from `file!()` and `line!()`; the catalog's `location`), and at the end the search's own decisions that shaped what is offered there, each with its place in the code: the offer margin and count, the offer filter, the choice of parents, the collapsing of near-copies (off by default) and the readings of the span that pruning dropped, with why. The viewer shows a rule's code location only in the folded developer view.
+
 ## labelfit
 
 `labelfit` checks the labels against the notes, independently of the engine. A label's **fit** is the share of the notes' sounding time, summed over voices, that belongs to its chord tones. The command reports the fit by set and lists, ranked by frames at stake times the gain in fit:

@@ -13,3 +13,17 @@ await build({
   legalComments: "none",
   logLevel: "info",
 });
+
+// Bundles the explanation for Node into dist/harmo-explain.cjs, which the Rust `explain` command embeds.
+await build({
+  entryPoints: { "harmo-explain": "src/explainCli.ts" },
+  outdir: "dist",
+  outExtension: { ".js": ".cjs" },
+  bundle: true,
+  minify: true,
+  platform: "node",
+  format: "cjs",
+  target: "node18",
+  legalComments: "none",
+  logLevel: "info",
+});

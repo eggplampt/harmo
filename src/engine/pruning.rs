@@ -69,6 +69,9 @@ pub struct Departure {
     pub cause: &'static str,
 }
 
+/// Where the beam is pruned and the reason a hypothesis leaves it is recorded.
+pub const PRUNING_CODE: &str = concat!(file!(), ":", line!());
+
 /// Keeps the best of the pending hypotheses, in order,
 /// skipping any that would take the beam past its limit of chord hypotheses. The sort is stable,
 /// so ties are broken by the order in which the hypotheses were proposed.

@@ -201,8 +201,10 @@ function sourceRow(
       source.following === undefined ? offer.reading : offer.following![source.following]!.reading;
     const reading = `${held.figure} in ${held.key}`;
     const total = findings.reduce((sum, finding) => sum + finding.weighted, 0);
+    const location = context.catalog.rule(rule)?.location;
     return row([
       ruleDetails(context.catalog, rule, [ruleName(rule), ` in ${reading}: ${signed(total)}`]),
+      location ? el("p", "insp-note", `code: ${location}`) : null,
       ...findings.map((finding) =>
         el("p", "insp-note", `${finding.kind} · ${findingWords(context, finding)}`),
       ),

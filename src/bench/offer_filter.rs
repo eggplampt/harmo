@@ -104,6 +104,9 @@ pub struct Candidate<'a> {
     pub at: usize,
 }
 
+/// Where the offer filter leaves a reading out of the joint list.
+pub const FILTER_CODE: &str = concat!(file!(), ":", line!());
+
 /// Reports whether the filter leaves the candidate out, given the readings already offered, the first first.
 pub fn is_left_out(
     heard: &Heard,
