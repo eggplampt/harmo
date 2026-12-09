@@ -7,6 +7,7 @@ use super::moment::Moment;
 use super::parents::Level;
 use super::proposals::{LayerScores, Opening, ProposedChord};
 use super::ruleset::RuleSet;
+use crate::memory::key_memory::KeyMemory;
 use std::collections::HashMap;
 
 /// What leaving a chord hypothesis on the moment's slice scores in the chord layer.
@@ -52,6 +53,9 @@ pub struct Exits {
     /// For each exit in `keys`, a fingerprint of how its hypothesis reads the recent music
     /// (see `Config::history_parents`), or empty when no parents are found by history.
     pub histories: Vec<u64>,
+    /// For each exit in `keys`, what its hypothesis remembers once its last segment closes
+    /// (see `Config::memory_parent_margin`), or empty when no parents are found by memory.
+    pub memories: Vec<KeyMemory>,
 }
 
 /// A hypothesis that a new reading opens after.
@@ -110,7 +114,7 @@ impl ChordExits {
             keys.push(key_exit_from_start());
         }
         let detail_start = keys.len();
-        Exits { chords: self.chords, keys, detail_start, histories: Vec::new() }
+        Exits { chords: self.chords, keys, detail_start, histories: Vec::new(), memories: Vec::new() }
     }
 }
 
