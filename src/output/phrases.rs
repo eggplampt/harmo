@@ -7,9 +7,11 @@ use super::cadence_alternatives::CadenceReading;
 use super::cadences::CadenceContext;
 use super::phrases_held::{HeldEndingOutput, held_endings};
 use crate::cadence::Cadence;
-use crate::cadence::reader::{cadences_now, cadences_top};
+use crate::cadence::reader::cadences_top;
+use crate::heard::Heard;
+use crate::phrase::listener::hear_now;
 use crate::phrase::melody::melody_of;
-use crate::phrase::reader::{Music, phrases_now, phrases_top};
+use crate::phrase::reader::{Music, phrases_top};
 use crate::phrase::{Evidence, Finding, PhraseEnding};
 use crate::score::model::Score;
 use crate::score::slicing::{Slice, measure_at};
@@ -65,7 +67,12 @@ pub fn phrases_output(context: &CadenceContext, cadences_held: &[Vec<Cadence>]) 
     let melody = melody_of(score);
     let music = Music { slices, melody: &melody };
     let top = phrases_top(&music, &cadences, Evidence::ALL, config.interpretive_margin);
-    let now = phrases_now(&music, &cadences_now(analysis, slices, config.offer_lag), Evidence::ALL);
+    let moments = |lag: f64| {
+        let moments = Heard::moments(analysis, slices, lag);
+        moments.map(|heard| heard.with_score(&melody, &score.measures))
+    };
+    let heard_now = hear_now(moments(config.offer_lag), config.offer_lag, &[Evidence::ALL]);
+    let now: Vec<PhraseEnding> = heard_now.endings[0].iter().map(|heard| heard.ending.clone()).collect();
     let missing_from = |endings: &[PhraseEnding], from: &[PhraseEnding]| -> Vec<PlaceOutput> {
         let is_in = |slice: usize| from.iter().any(|ending| ending.slice == slice);
         endings.iter().filter(|e| !is_in(e.slice)).map(|e| place(e.slice)).collect()
@@ -85,7 +92,7 @@ pub fn phrases_output(context: &CadenceContext, cadences_held: &[Vec<Cadence>]) 
         top: top.iter().map(ending).collect(),
         only_held_at_moment: missing_from(&now, &top),
         only_in_top: missing_from(&top, &now),
-        held: held_endings(&music, cadences_held, place),
+        held: held_endings(moments(0.0), cadences_held, place),
     }
 }
 

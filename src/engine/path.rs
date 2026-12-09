@@ -51,10 +51,10 @@ fn segment_reading(layers: &Layers, slices: &[Slice], last: KeyHypothesisId) -> 
     }
 }
 
-/// Returns the segments of the best final hypothesis.
-pub fn best_segments(analysis: &Analysis, slices: &[Slice]) -> Vec<SegmentReading> {
+/// Returns the segments of the settled reading: the best final hypothesis, ranked after the whole piece.
+pub fn settled_segments(analysis: &Analysis, slices: &[Slice]) -> Vec<SegmentReading> {
     analysis
-        .ranking
+        .settled
         .first()
         .map(|&(hypothesis, _)| segments_of(analysis, slices, hypothesis))
         .unwrap_or_default()

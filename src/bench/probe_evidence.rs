@@ -161,7 +161,7 @@ impl Probe<'_> {
         let labeled = self.labeled(t0, t_area_end, truth.key);
         let slices = &self.piece.slices;
         let top_cadences = self
-            .final_cadences(self.analysis.ranking.first().map(|r| r.0))
+            .final_cadences(self.analysis.settled.first().map(|r| r.0))
             .into_iter()
             .filter(|c| (t0..t_area_end).contains(&slices[c.slice].start))
             .map(|c| (slices[c.slice].start, c.kind.abbreviation(), c.key.name()))
@@ -248,7 +248,7 @@ impl Probe<'_> {
     }
 
     fn best_holder_final(&self, frames: &[usize], key: Key) -> Option<KeyHypothesisId> {
-        let ranking = &self.analysis.ranking;
+        let ranking = &self.analysis.settled;
         ranking.iter().map(|r| r.0).find(|&h| self.coverage(h, frames, key) >= HOLDS)
     }
 
@@ -269,7 +269,7 @@ impl Probe<'_> {
     }
 
     fn final_checkpoint(&self, frames: &[usize], key: Key) -> Checkpoint {
-        let ranking = &self.analysis.ranking;
+        let ranking = &self.analysis.settled;
         let best = ranking[0].0;
         let holder =
             ranking.iter().map(|r| (r.0, self.coverage(r.0, frames, key))).find(|(_, c)| *c >= HOLDS);

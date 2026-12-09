@@ -6,11 +6,11 @@
 //! A reading here is the label with the category of the chord in its key.
 
 use super::offer_pool::OfferPool;
-use super::runner::{EvalConfig, lagged_beam, offered_holders};
-use crate::engine::history::segment_at;
+use super::runner::{EvalConfig, offered_holders};
 use crate::engine::model::{Category, KeyHypothesisId};
-use crate::engine::path::{SegmentReading, best_segments};
+use crate::engine::path::{SegmentReading, settled_segments};
 use crate::engine::search::Analysis;
+use crate::heard::Heard;
 use crate::score::slicing::Slice;
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
@@ -35,7 +35,7 @@ impl InterpretiveSpans {
 /// Counts the spans of the piece's top reading, and those marked at each margin.
 pub fn interpretive_spans(analysis: &Analysis, slices: &[Slice], config: &EvalConfig) -> InterpretiveSpans {
     let mut counts = InterpretiveSpans::default();
-    for segment in best_segments(analysis, slices) {
+    for segment in settled_segments(analysis, slices) {
         counts.spans += 1;
         for (m, &margin) in MARGINS.iter().enumerate() {
             let config = EvalConfig { interpretive_margin: margin, ..config.clone() };
@@ -54,19 +54,15 @@ pub fn is_interpretive(
     config: &EvalConfig,
 ) -> bool {
     let at = segment.slices.0;
-    let Some(pool) =
-        lagged_beam(analysis, slices, at, config.offer_lag).and_then(|b| OfferPool::of_beam(analysis, b))
-    else {
+    let heard = Heard::at(analysis, slices, at, config.offer_lag);
+    let Some(pool) = heard.latest_beam().and_then(|beam| OfferPool::of_beam(&heard, beam)) else {
         return false;
     };
     let own = (segment.label, segment.reading.function.category);
-    let reading = |(holder, label): (KeyHypothesisId, Label)| (label, category_at(analysis, holder, at));
+    let category = |holder| heard.segment_at(holder, at).map_or(Category::Diatonic, |s| s.function.category);
+    let reading = |(holder, label): (KeyHypothesisId, Label)| (label, category(holder));
     let config = EvalConfig { offer_margin: config.interpretive_margin, ..config.clone() };
-    offered_holders(analysis, &pool, at, &config).into_iter().map(reading).any(|offer| offer != own)
-}
-
-fn category_at(analysis: &Analysis, hypothesis: KeyHypothesisId, at: usize) -> Category {
-    segment_at(analysis, hypothesis, at).map_or(Category::Diatonic, |segment| segment.function.category)
+    offered_holders(&heard, &pool, &config).into_iter().map(reading).any(|offer| offer != own)
 }
 
 #[cfg(test)]

@@ -6,10 +6,10 @@
 //! is read here, so that the listener's view needs nothing of the final reading.
 
 use super::key_status::KeyStatusOutput;
-use super::moments::best_hypothesis_after;
 use super::offers::OffersOutput;
-use crate::engine::path::{SegmentReading, segments_of};
+use crate::engine::path::SegmentReading;
 use crate::engine::search::Analysis;
+use crate::heard::Heard;
 use crate::score::slicing::Slice;
 use serde::Serialize;
 use std::collections::BTreeSet;
@@ -30,9 +30,8 @@ pub struct HeldStartOutput {
 /// Returns, in order, the slices at which the reading held after some slice begins a segment
 /// and the final reading, whose segments are `top`, does not.
 pub fn held_start_slices(analysis: &Analysis, slices: &[Slice], top: &[SegmentReading]) -> Vec<usize> {
-    let held = (0..slices.len()).filter_map(|at| best_hypothesis_after(analysis, slices, at));
-    let mut starts: BTreeSet<usize> =
-        held.flat_map(|hypothesis| segments_of(analysis, slices, hypothesis)).map(|s| s.slices.0).collect();
+    let held = Heard::moments(analysis, slices, 0.0).flat_map(|heard| heard.held_reading());
+    let mut starts: BTreeSet<usize> = held.map(|s| s.slices.0).collect();
     for segment in top {
         starts.remove(&segment.slices.0);
     }
@@ -43,7 +42,7 @@ pub fn held_start_slices(analysis: &Analysis, slices: &[Slice], top: &[SegmentRe
 mod tests {
     use super::*;
     use crate::bench::runner::EvalConfig;
-    use crate::engine::path::best_segments;
+    use crate::engine::path::settled_segments;
     use crate::engine::ruleset::{RuleSet, Weights};
     use crate::engine::search::analyze;
     use crate::engine::test_layers::slice_of;
@@ -67,7 +66,7 @@ mod tests {
     #[test]
     fn no_held_start_is_the_start_of_a_span_of_the_final_reading() {
         let (slices, analysis) = revised();
-        let top = best_segments(&analysis, &slices);
+        let top = settled_segments(&analysis, &slices);
         let starts = held_start_slices(&analysis, &slices, &top);
         assert!(starts.iter().all(|at| top.iter().all(|segment| segment.slices.0 != *at)));
     }
@@ -75,10 +74,10 @@ mod tests {
     #[test]
     fn every_start_of_a_held_segment_is_a_held_start_or_begins_a_span() {
         let (slices, analysis) = revised();
-        let top = best_segments(&analysis, &slices);
+        let top = settled_segments(&analysis, &slices);
         let starts = held_start_slices(&analysis, &slices, &top);
         let known = |at: usize| starts.contains(&at) || top.iter().any(|segment| segment.slices.0 == at);
-        let held = (0..slices.len()).filter_map(|at| best_hypothesis_after(&analysis, &slices, at));
-        assert!(held.flat_map(|h| segments_of(&analysis, &slices, h)).all(|s| known(s.slices.0)));
+        let mut held = Heard::moments(&analysis, &slices, 0.0).flat_map(|heard| heard.held_reading());
+        assert!(held.all(|s| known(s.slices.0)));
     }
 }

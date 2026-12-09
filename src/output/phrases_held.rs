@@ -3,9 +3,9 @@
 use super::cadences_held::extend_runs;
 use super::phrases::PlaceOutput;
 use crate::cadence::Cadence;
+use crate::heard::Heard;
 use crate::phrase::Evidence;
 use crate::phrase::held::ending_slices_held;
-use crate::phrase::reader::Music;
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -21,12 +21,12 @@ pub struct HeldEndingOutput {
 
 /// Lists every phrase ending of the divisions held after each slice, in time order, given the cadences
 /// of the reading held after each slice.
-pub fn held_endings(
-    music: &Music,
+pub fn held_endings<'a>(
+    moments: impl Iterator<Item = Heard<'a>>,
     cadences_held: &[Vec<Cadence>],
     place: impl Fn(usize) -> PlaceOutput,
 ) -> Vec<HeldEndingOutput> {
-    let held_by_slice = ending_slices_held(music, cadences_held, Evidence::ALL);
+    let held_by_slice = ending_slices_held(moments, cadences_held, Evidence::ALL);
     runs_by_ending(&held_by_slice)
         .into_iter()
         .map(|(slice, moments)| HeldEndingOutput { place: place(slice), moments })

@@ -119,8 +119,10 @@ pub struct Analysis {
     /// and every chord hypothesis that one of them interprets.
     /// The key layer's ranking at each slice is the beam after it.
     pub layers: Layers,
-    /// The final hypotheses, best first, each with its score once its last segment is closed.
-    pub ranking: Vec<(KeyHypothesisId, f32)>,
+    /// The settled reading: the final hypotheses, best first, each with its score once its last segment
+    /// is closed. They are ranked after the whole piece has been heard, so only reports that may use
+    /// hindsight read them; what is heard at a moment is read through `Heard`.
+    pub settled: Vec<(KeyHypothesisId, f32)>,
     /// The hypotheses dropped at each slice, best first. Empty unless `Config::record_pruning` is set.
     pub pruned: Vec<Vec<Pruned>>,
     /// The new readings that the limit on candidates dropped at each slice.
@@ -170,7 +172,7 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     };
     let ranking = rank_final(slices, &layers, &finalists, rules);
     search.stopwatch.lap(SearchPart::Shared);
-    Analysis { layers, ranking, pruned, candidate_cuts, timing: search.stopwatch.timing() }
+    Analysis { layers, settled: ranking, pruned, candidate_cuts, timing: search.stopwatch.timing() }
 }
 
 /// Ranks the final hypotheses by their scores once their last segments are closed, best first.

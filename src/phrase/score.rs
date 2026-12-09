@@ -44,14 +44,17 @@ const SHORTEST: f32 = 0.25;
 /// Returns the score of ending a phrase at each candidate, from the evidence there alone.
 pub fn ending_scores(candidates: &[Candidate], evidence: Evidence, weights: &Weights) -> Vec<f32> {
     let last = candidates.len().saturating_sub(1);
-    let score = |(index, candidate): (usize, &Candidate)| {
-        let cadence = cadence_score(candidate, evidence, weights);
-        let fermata =
-            if evidence.fermatas && candidate.fermata_end.is_some() { weights.fermata } else { 0.0 };
-        let piece_end = if index == last { PIECE_END } else { 0.0 };
-        cadence + fermata + piece_end + gap_score(candidate, evidence, weights)
-    };
+    let score =
+        |(index, candidate): (usize, &Candidate)| ending_score(candidate, index == last, evidence, weights);
     candidates.iter().enumerate().map(score).collect()
+}
+
+/// The score of ending a phrase at one candidate, which ends the piece when `is_last`.
+pub fn ending_score(candidate: &Candidate, is_last: bool, evidence: Evidence, weights: &Weights) -> f32 {
+    let cadence = cadence_score(candidate, evidence, weights);
+    let fermata = if evidence.fermatas && candidate.fermata_end.is_some() { weights.fermata } else { 0.0 };
+    let piece_end = if is_last { PIECE_END } else { 0.0 };
+    cadence + fermata + piece_end + gap_score(candidate, evidence, weights)
 }
 
 /// `phrase.cadence`: the score of the cadence that arrives at the candidate, if any.

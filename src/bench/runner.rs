@@ -30,7 +30,7 @@ use super::stability::{Stability, StabilitySources, stability};
 use super::surface_counts::{AnalysisFrames, SurfaceCounts, count_surface};
 use super::surface_fit::SurfaceClass;
 use super::surface_split::surface_classes;
-use crate::cadence::reader::{cadences_now, cadences_top};
+use crate::cadence::reader::cadences_top;
 use crate::engine::history::segment_at;
 use crate::engine::model::{Function, KeyHypothesisId};
 use crate::engine::path::segments_of;
@@ -38,6 +38,9 @@ use crate::engine::ranking::Ranking;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, Config, analyze};
 use crate::engine::search_timing::SearchTiming;
+use crate::heard::Heard;
+use crate::phrase::Evidence;
+use crate::phrase::listener::{HeardNow, hear_now};
 use crate::phrase::melody::{MelodyNote, melody_of};
 use crate::phrase::reader::Music;
 use crate::score::model::Measure;
@@ -407,13 +410,18 @@ fn piece_cadences(
 ) -> (Option<PieceCadences>, Option<PiecePhrases>, Option<PieceClosure>) {
     let labels = piece.cadence_labels.as_ref();
     let count = |cadences: &[crate::cadence::Cadence]| count_cadences(labels, cadences, &piece.slices);
-    let now = cadences_now(analysis, &piece.slices, config.offer_lag);
+    let moments = Heard::moments(analysis, &piece.slices, config.offer_lag);
+    let moments = moments.map(|heard| heard.with_score(&piece.melody, &piece.measures));
+    let evidences: Vec<Evidence> = Evidence::ADDED.iter().map(|&(_, evidence)| evidence).collect();
+    let HeardNow { cadences: now, endings } = hear_now(moments, config.offer_lag, &evidences);
+    let now_endings: Vec<Vec<usize>> =
+        endings.iter().map(|heard| heard.iter().map(|ending| ending.slice).collect()).collect();
     let top = cadences_top(analysis, &piece.slices, config.offer_lag);
     let bars = piece.measures.len() as u64;
     let offered = count_offered(analysis, &piece.slices, config, labels);
     let cadences =
         PieceCadences { bars, source: labels.map(|l| l.source), now: count(&now), top: count(&top), offered };
-    let heard = HeardCadences { now: &now, top: &top };
+    let heard = HeardCadences { now_endings: &now_endings, now: &now, top: &top };
     let music = Music { slices: &piece.slices, melody: &piece.melody };
     let phrases = piece.phrase_ends.as_ref().map(|ends| piece_phrases(&music, ends, &heard, bars));
     let second = piece
@@ -429,7 +437,7 @@ fn piece_cadences(
 pub fn top_frames(analysis: &Analysis, piece: &BenchPiece) -> Vec<Option<Label>> {
     let count = piece.analyses[0].1.len();
     let top = analysis
-        .ranking
+        .settled
         .first()
         .map(|&(hypothesis, _)| hypothesis_frames(analysis, piece, hypothesis, count));
     top.unwrap_or_else(|| vec![None; count])
@@ -553,39 +561,31 @@ pub fn lagged_beam(analysis: &Analysis, slices: &[Slice], at: usize, lag: f64) -
     analysis.layers.key.ranking(lagged_slice(slices, at, lag))
 }
 
-/// Returns the last slice that begins within `lag` quarter notes of the slice `at`.
-pub fn lagged_slice(slices: &[Slice], at: usize, lag: f64) -> usize {
-    let horizon = slices[at].start + lag;
-    let later = slices[at..].partition_point(|s| s.start <= horizon + 1e-6);
-    at + later.saturating_sub(1)
-}
+pub use crate::heard::lagged_slice;
 
 fn offered_at(analysis: &Analysis, slices: &[Slice], at: usize, config: &EvalConfig) -> Vec<Label> {
-    let Some(pool) = OfferPool::after(analysis, lagged_slice(slices, at, config.offer_lag)) else {
-        return vec![];
-    };
-    offered_from(analysis, &pool, at, config)
+    let heard = Heard::at(analysis, slices, at, config.offer_lag);
+    OfferPool::heard(&heard).map_or(vec![], |pool| offered_from(&heard, &pool, config))
 }
 
-/// Returns the distinct readings of slice `at` that `pool` offers under the offer count and margin.
-pub fn offered_from(analysis: &Analysis, pool: &OfferPool, at: usize, config: &EvalConfig) -> Vec<Label> {
-    offered_holders(analysis, pool, at, config).into_iter().map(|(_, label)| label).collect()
+/// Returns the distinct readings of the slice heard now that `pool` offers under the offer count and margin.
+pub fn offered_from(heard: &Heard, pool: &OfferPool, config: &EvalConfig) -> Vec<Label> {
+    offered_holders(heard, pool, config).into_iter().map(|(_, label)| label).collect()
 }
 
 /// Returns the readings that `offered_from` gives, best first,
 /// each with the best hypothesis of `pool` holding it.
 pub fn offered_holders(
-    analysis: &Analysis,
+    heard: &Heard,
     pool: &OfferPool,
-    at: usize,
     config: &EvalConfig,
 ) -> Vec<(KeyHypothesisId, Label)> {
     let mut offered: Vec<(KeyHypothesisId, Label)> = Vec::new();
-    for hypothesis in pool.within(analysis, config.offer_margin) {
+    for hypothesis in pool.within(heard, config.offer_margin) {
         if offered.len() == config.offer_count {
             break;
         }
-        let Some(label) = reading_at(analysis, hypothesis, at) else {
+        let Some(label) = heard.reading_at(hypothesis, heard.now()) else {
             continue;
         };
         let candidate = Candidate { hypothesis, label: &label, at };
@@ -598,8 +598,8 @@ pub fn offered_holders(
 }
 
 fn now_at(analysis: &Analysis, slices: &[Slice], at: usize, config: &EvalConfig) -> Option<Label> {
-    let best = lagged_beam(analysis, slices, at, config.offer_lag)?.first()?;
-    reading_at(analysis, best, at)
+    let heard = Heard::at(analysis, slices, at, config.offer_lag);
+    heard.reading_at(heard.latest_beam()?.first()?, at)
 }
 
 /// Returns the label that the hypothesis `hypothesis` gives the slice `at`.

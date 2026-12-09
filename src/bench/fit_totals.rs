@@ -59,7 +59,7 @@ fn probe_piece(piece: &BenchPiece, rules: FitRules, config: &EvalConfig) -> Piec
         piece: piece.id.clone(),
         sets: piece.sets.clone(),
         frames: piece.analyses[0].1.iter().flatten().count(),
-        ranked_score: top.ranking.first().map_or(0.0, |&(_, score)| score),
+        ranked_score: top.settled.first().map_or(0.0, |&(_, score)| score),
         top: path_totals(piece, &top, rules.base),
         expert: path_totals(piece, &expert, rules.base),
     }
@@ -67,7 +67,7 @@ fn probe_piece(piece: &BenchPiece, rules: FitRules, config: &EvalConfig) -> Piec
 
 /// Scores the best final hypothesis of `analysis` with `rules`, rule by rule.
 fn path_totals(piece: &BenchPiece, analysis: &Analysis, rules: &RuleSet) -> PathTotals {
-    let Some(&(best, _)) = analysis.ranking.first() else { return PathTotals::default() };
+    let Some(&(best, _)) = analysis.settled.first() else { return PathTotals::default() };
     let path = path_of(analysis, &piece.slices, best);
     let layers = path_layers(&path);
     let totals = rule_scores((&layers, &piece.slices), rules, &path, (0, path.len()));

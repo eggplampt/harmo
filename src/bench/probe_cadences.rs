@@ -10,7 +10,7 @@ use crate::cadence::judgment::Judgment;
 use crate::cadence::reader::{Arrival, arrivals_in, judgments_top};
 use crate::cadence::trace::describe;
 use crate::engine::model::KeySegment;
-use crate::engine::path::best_segments;
+use crate::engine::path::settled_segments;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, analyze};
 use rayon::prelude::*;
@@ -142,7 +142,7 @@ fn melody_at(piece: &BenchPiece, time: f64) -> Option<(f64, f64, f64)> {
 }
 
 fn top_segments(analysis: &Analysis, piece: &BenchPiece) -> Vec<KeySegment> {
-    best_segments(analysis, &piece.slices).iter().map(|s| analysis.layers.segment(s.hypothesis)).collect()
+    settled_segments(analysis, &piece.slices).iter().map(|s| analysis.layers.segment(s.hypothesis)).collect()
 }
 
 fn nearest(time: f64, times: &[f64]) -> Option<usize> {

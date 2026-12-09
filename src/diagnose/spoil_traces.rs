@@ -35,13 +35,13 @@ impl<'a> Traces<'a> {
     /// holding the moment's reading of slice `at`.
     pub fn cause(&self, at: usize, config: &EvalConfig) -> (&'static str, bool, Option<KeyHypothesisId>) {
         let (analysis, slices) = (self.analysis(), &self.context.piece.slices);
-        let top = analysis.ranking[0].0;
+        let top = analysis.settled[0].0;
         let lagged = lagged_slice(slices, at, config.offer_lag);
         let best = lagged_beam(analysis, slices, at, config.offer_lag).and_then(|b| b.first());
         let ancestor = ancestor_at(analysis, top, lagged);
         let moment = best.and_then(|b| reading_at(analysis, b, at));
         let holder =
-            analysis.ranking.iter().map(|&(h, _)| h).find(|&h| reading_at(analysis, h, at) == moment);
+            analysis.settled.iter().map(|&(h, _)| h).find(|&h| reading_at(analysis, h, at) == moment);
         let leads_at_end = analysis.layers.key.ranking(slices.len() - 1).and_then(|r| r.first()) == Some(top);
         let rival_held = reading_at(analysis, ancestor, at) == reading_at(analysis, top, at);
         let cause = match (Some(ancestor) == best, leads_at_end) {
@@ -58,8 +58,8 @@ impl<'a> Traces<'a> {
             return found.clone();
         }
         let analysis = self.analysis();
-        let (top, final_top) = analysis.ranking[0];
-        let final_holder = analysis.ranking.iter().find(|(h, _)| *h == holder).map_or(final_top, |r| r.1);
+        let (top, final_top) = analysis.settled[0];
+        let final_holder = analysis.settled.iter().find(|(h, _)| *h == holder).map_or(final_top, |r| r.1);
         let slices = &self.context.piece.slices;
         let (differences, _) = trace_difference(analysis, slices, self.rules, (top, holder));
         let mut evidence: Evidence = differences.iter().map(|d| (d.rule, d.amount)).collect();
@@ -73,7 +73,7 @@ impl<'a> Traces<'a> {
     pub fn closing(&self, holder: KeyHypothesisId) -> Evidence {
         let (analysis, slices) = (self.analysis(), &self.context.piece.slices);
         let mut closing: Evidence = Vec::new();
-        for (hypothesis, sign) in [(analysis.ranking[0].0, 1.0), (holder, -1.0)] {
+        for (hypothesis, sign) in [(analysis.settled[0].0, 1.0), (holder, -1.0)] {
             let Some(last) = segments_of(analysis, slices, hypothesis).pop() else { continue };
             let traced = trace_segment(analysis, slices, self.rules, &last);
             for c in traced.iter().filter(|c| c.hook.ends_with("_close")) {

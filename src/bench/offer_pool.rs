@@ -2,7 +2,7 @@
 
 use crate::engine::model::{Function, KeyHypothesisId};
 use crate::engine::ranking::Ranking;
-use crate::engine::search::Analysis;
+use crate::heard::Heard;
 
 /// The hypotheses from which readings are offered: a beam, best first,
 /// with the hypotheses held beside it at another level of detail merged in by score.
@@ -16,19 +16,19 @@ pub struct OfferPool {
 }
 
 impl OfferPool {
-    /// Returns the pool of the beam alone, or `None` if the beam is empty.
-    pub fn of_beam(analysis: &Analysis, beam: Ranking<Function>) -> Option<OfferPool> {
-        let best = analysis.layers.score(beam.first()?);
+    /// Returns the pool of a beam heard alone, or `None` if the beam is empty.
+    pub fn of_beam(heard: &Heard, beam: Ranking<Function>) -> Option<OfferPool> {
+        let best = heard.score(beam.first()?);
         Some(OfferPool { best, hypotheses: beam.iter().collect() })
     }
 
-    /// Returns the pool of the beam after slice `heard` and the hypotheses held beside it,
+    /// Returns the pool of the beam after the last slice heard and the hypotheses held beside it,
     /// or `None` if that beam is empty or not stored.
-    pub fn after(analysis: &Analysis, heard: usize) -> Option<OfferPool> {
-        let mut pool = OfferPool::of_beam(analysis, analysis.layers.key.ranking(heard)?)?;
-        let detail = analysis.layers.key.detail(heard).unwrap_or(Ranking::EMPTY);
+    pub fn heard(heard: &Heard) -> Option<OfferPool> {
+        let mut pool = OfferPool::of_beam(heard, heard.latest_beam()?)?;
+        let detail = heard.detail(heard.last()).unwrap_or(Ranking::EMPTY);
         if !detail.is_empty() {
-            let score = |hypothesis: &KeyHypothesisId| analysis.layers.score(*hypothesis);
+            let score = |hypothesis: &KeyHypothesisId| heard.score(*hypothesis);
             pool.hypotheses.extend(detail.iter());
             pool.hypotheses.sort_by(|a, b| score(b).total_cmp(&score(a)));
         }
@@ -36,13 +36,8 @@ impl OfferPool {
     }
 
     /// Returns each hypothesis whose score falls no more than `margin` below the beam's best, best first.
-    pub fn within<'a>(
-        &'a self,
-        analysis: &'a Analysis,
-        margin: f32,
-    ) -> impl Iterator<Item = KeyHypothesisId> + 'a {
-        let is_close =
-            move |hypothesis: &KeyHypothesisId| self.best - analysis.layers.score(*hypothesis) <= margin;
+    pub fn within<'a>(&'a self, heard: &'a Heard, margin: f32) -> impl Iterator<Item = KeyHypothesisId> + 'a {
+        let is_close = move |hypothesis: &KeyHypothesisId| self.best - heard.score(*hypothesis) <= margin;
         self.hypotheses.iter().copied().filter(is_close)
     }
 }

@@ -2,7 +2,7 @@
 //! music after the moment, beyond the offer lag, is taken away.
 //!
 //! For real pieces from each corpus, the engine runs on the piece and again on the piece cut off at
-//! several barlines. Everything the analysis reports as heard at a moment (the reading held, the
+//! several points, some at barlines and some within a bar. Everything the analysis reports as heard at a moment (the reading held, the
 //! cadences, phrase endings and key changes held, the cadences and phrase endings heard at the moment,
 //! the readings offered, and the same once settled as `bench` judges them,
 //! the chords offered with the figures heard at the beat, the key status and the committed key,
@@ -17,23 +17,22 @@ use harmo::bench::layer_frames::layer_offers_at;
 use harmo::bench::manifest::Manifest;
 use harmo::bench::offer_pool::OfferPool;
 use harmo::bench::runner::{EvalConfig, lagged_slice, offered_from};
-use harmo::cadence::reader::cadences_now;
 use harmo::engine::history::ReadingHistory;
-use harmo::engine::path::segments_of;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::{Analysis, analyze};
+use harmo::heard::Heard as Moment;
 use harmo::modulation::key_changes;
 use harmo::output::cadence_offers::readings_in_beam;
 use harmo::output::cadences::CadenceContext;
 use harmo::output::cadences_held::cadences_held_by_slice;
 use harmo::output::key_status::key_status_output;
-use harmo::output::moments::best_hypothesis_after;
+
 use harmo::output::offers::{OfferContext, offers_output};
 use harmo::output::rank_history::HistoryContext;
 use harmo::phrase::Evidence;
 use harmo::phrase::held::ending_slices_held;
+use harmo::phrase::listener::hear_now;
 use harmo::phrase::melody::melody_of;
-use harmo::phrase::reader::{Music, ending_slices_now};
 use harmo::rules::default_rules;
 use harmo::score::model::{Offset, Score};
 use harmo::score::musicxml::read_score;
@@ -61,8 +60,10 @@ const PIECES: [&str; 10] = [
 /// any two prefixes, so the longest one read stands for the whole piece.
 const BARS: usize = 40;
 
-/// The barlines at which each piece is cut, as shares of the bars read.
-const CUTS: [f64; 4] = [0.3, 0.5, 0.7, 0.9];
+/// The points at which each piece is cut: a bar, as a share of the bars read, and how far into it, as a
+/// share of its length. Some cuts fall within a bar, so that a reader that looks to the next barline, or
+/// to music that a barline usually closes off, is caught.
+const CUTS: [(f64, f64); 5] = [(0.3, 0.0), (0.45, 0.4), (0.6, 0.0), (0.75, 0.7), (0.9, 0.0)];
 
 /// The most differences listed for one cut.
 const LISTED: usize = 3;
@@ -101,11 +102,16 @@ fn piece_differences(manifest: &Manifest, id: &str, bars: usize) -> Vec<String> 
     let bars = score.measures.len().min(bars);
     let whole = score.heard_until(barline(&score, bars));
     let full = heard(&whole);
-    let cuts = CUTS.iter().map(|share| barline(&score, (share * bars as f64) as usize));
+    let cuts = CUTS.iter().map(|&(share, within)| cut(&score, (share * bars as f64) as usize, within));
     cuts.flat_map(|time| {
         differences(&full, &heard(&whole.heard_until(time)), time).into_iter().map(|d| format!("{id}: {d}"))
     })
     .collect()
+}
+
+/// The time `within` the length of bar `index`, or when the score ends.
+fn cut(score: &Score, index: usize, within: f64) -> Offset {
+    score.measures.get(index).map_or(score.end(), |measure| measure.start + within * measure.duration)
 }
 
 /// When bar `index` begins, or the score ends.
@@ -116,10 +122,9 @@ fn barline(score: &Score, index: usize) -> Offset {
 /// Describes, for the comparable moments, each report that differs between the full run and the cut run.
 fn differences(full: &Run, cut: &Run, time: Offset) -> Vec<String> {
     let lag = EvalConfig::default().offer_lag;
-    let is_comparable = |slice: usize| {
-        let s = &full.slices[slice];
-        s.start + s.duration + lag <= time + 1e-6
-    };
+    // A cut within a bar may leave the cut run a silent slice to the barline, which the full run lacks.
+    let is_comparable =
+        |slice: usize| full.slices.get(slice).is_some_and(|s| s.start + s.duration + lag <= time + 1e-6);
     let keys: std::collections::BTreeSet<&(usize, String)> =
         full.heard.keys().chain(cut.heard.keys()).filter(|(slice, _)| is_comparable(*slice)).collect();
     keys.into_iter()
@@ -175,11 +180,11 @@ fn held(run: &Context, heard: &mut Heard) {
     let context = CadenceContext { score: run.score, slices, analysis, config: run.config };
     let cadences = cadences_held_by_slice(&context);
     let melody = melody_of(run.score);
-    let music = Music { slices, melody: &melody };
-    let endings = ending_slices_held(&music, &cadences, Evidence::ALL);
+    let moments =
+        Moment::moments(analysis, slices, 0.0).map(|moment| moment.with_score(&melody, &run.score.measures));
+    let endings = ending_slices_held(moments, &cadences, Evidence::ALL);
     for at in 0..slices.len() {
-        let segments =
-            best_hypothesis_after(analysis, slices, at).map_or(vec![], |h| segments_of(analysis, slices, h));
+        let segments = Moment::at(analysis, slices, at, 0.0).held_reading();
         let readings: Vec<String> = segments
             .iter()
             .map(|s| {
@@ -208,7 +213,9 @@ fn offered(run: &Context, heard: &mut Heard) {
     for at in 0..run.slices.len() {
         let beam = lagged_slice(run.slices, at, run.config.offer_lag);
         let history = HistoryContext { at, score: run.score, slices: run.slices, analysis: run.analysis };
+        let moment = Moment::at(run.analysis, run.slices, at, run.config.offer_lag);
         let context = OfferContext {
+            heard: &moment,
             history: &history,
             histories: &no_histories,
             rules: run.rules,
@@ -229,8 +236,8 @@ fn settled_offers(run: &Context, heard: &mut Heard) {
     let lag = run.config.settled_lag;
     for at in 0..run.slices.len() {
         let beam = lagged_slice(run.slices, at, lag);
-        let offered = OfferPool::after(run.analysis, beam)
-            .map(|pool| offered_from(run.analysis, &pool, at, run.config));
+        let moment = Moment::through(run.analysis, run.slices, at, beam);
+        let offered = OfferPool::heard(&moment).map(|pool| offered_from(&moment, &pool, run.config));
         heard.insert((beam, slice_kind("settled offers", at)), format!("{offered:?}"));
     }
 }
@@ -261,18 +268,20 @@ fn committed(run: &Context, heard: &mut Heard) {
 /// The cadences and phrase endings heard at the moment, each by the slice whose beam hears it.
 fn heard_now(run: &Context, heard: &mut Heard) {
     let lag = run.config.offer_lag;
-    let cadences = cadences_now(run.analysis, run.slices, lag);
-    for cadence in &cadences {
+    let melody = melody_of(run.score);
+    let moments = Moment::moments(run.analysis, run.slices, lag);
+    let moments = moments.map(|moment| moment.with_score(&melody, &run.score.measures));
+    let now = hear_now(moments, lag, &[Evidence::ALL]);
+    for cadence in &now.cadences {
         let entry = heard
             .entry((lagged_slice(run.slices, cadence.slice, lag), "cadence heard now".into()))
             .or_default();
         entry.push_str(&format!("{cadence:?} "));
     }
-    let melody = melody_of(run.score);
-    let music = Music { slices: run.slices, melody: &melody };
-    for (ending, time) in ending_slices_now(&music, &cadences, Evidence::ALL) {
-        let moment = slice_ending_by(run.slices, time);
-        heard.entry((moment, "phrase ending heard now".into())).or_default().push_str(&format!("{ending} "));
+    for ending in &now.endings[0] {
+        let moment = slice_ending_by(run.slices, ending.time);
+        let entry = heard.entry((moment, "phrase ending heard now".into())).or_default();
+        entry.push_str(&format!("{} {:?} ", ending.slice, ending.ending.findings));
     }
     for at in 0..run.slices.len() {
         heard.entry((at, "cadence heard now".into())).or_default();

@@ -72,7 +72,7 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
     }
     let analysis = &context.analysis;
     let last_leader = analysis.layers.key.ranking(piece.slices.len() - 1).and_then(|r| r.first());
-    let last_leader = last_leader.filter(|&l| analysis.ranking.first().is_some_and(|t| t.0 != l));
+    let last_leader = last_leader.filter(|&l| analysis.settled.first().is_some_and(|t| t.0 != l));
     let mut traces = Traces::new(&context, rules);
     let describe_slice = |traces: &mut Traces, (at, frame, frames): (usize, usize, u64)| {
         let expert = main[frame].expect("a spoiled frame is labelled");

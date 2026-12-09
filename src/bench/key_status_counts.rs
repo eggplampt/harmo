@@ -8,6 +8,7 @@ use super::key_status_analysts::{AnalystKeyStatus, analyst_key_status};
 use super::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
 use super::stability::count_changes;
 use crate::engine::search::Analysis;
+use crate::heard::Heard;
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
@@ -68,7 +69,7 @@ pub fn key_status_frames(
 ) -> Vec<Option<KeyStatus>> {
     let slices = &piece.slices;
     let per_slice: Vec<Option<KeyStatus>> =
-        (0..slices.len()).map(|at| key_status_at(analysis, slices, at, config)).collect();
+        Heard::moments(analysis, slices, config.offer_lag).map(|heard| key_status_at(&heard)).collect();
     slice_values_by_frame(slices, count, &per_slice)
 }
 

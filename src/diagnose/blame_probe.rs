@@ -15,7 +15,7 @@ use super::piece_errors::{classify_reading, describe};
 use crate::bench::equivalence_detail::JudgedReading;
 use crate::bench::runner::{BenchPiece, EvalConfig, lagged_slice, now_frames};
 use crate::engine::layers::Layers;
-use crate::engine::path::best_segments;
+use crate::engine::path::settled_segments;
 use crate::engine::ruleset::RuleSet;
 use crate::theory::label::Label;
 use rayon::prelude::*;
@@ -105,7 +105,7 @@ struct Describer<'a> {
 fn top_by_slice(context: &PieceContext) -> Vec<Option<Label>> {
     let slices = &context.piece.slices;
     let mut readings = vec![None; slices.len()];
-    for segment in best_segments(&context.analysis, slices) {
+    for segment in settled_segments(&context.analysis, slices) {
         readings[segment.slices.0..segment.slices.1].fill(Some(segment.label));
     }
     readings
@@ -162,7 +162,7 @@ impl Describer<'_> {
     fn add_paths(&self, described: &mut BlamedStretch, stretch: &Stretch, paths: &Paths) {
         let (analysis, slices) = (&self.context.analysis, &self.context.piece.slices);
         let closed = !matches!(paths.loss, Loss::Pruned | Loss::Renamed);
-        let final_score = |h| analysis.ranking.iter().find(|r| r.0 == h).map(|r| r.1);
+        let final_score = |h| analysis.settled.iter().find(|r| r.0 == h).map(|r| r.1);
         let score = |h| if closed { final_score(h) } else { None }.unwrap_or(analysis.layers.score(h));
         let split = Split { layers: &analysis.layers, slices, rules: self.rules, stretch: stretch.slices };
         let blames = split.split((paths.top, paths.moment), closed);
@@ -196,14 +196,14 @@ impl Describer<'_> {
         let (last, hybrid) = hybrids.last_held(from, paths.last)?;
         let held_to_loss = last == paths.last;
         let closed = held_to_loss && !matches!(paths.loss, Loss::Pruned | Loss::Renamed);
-        let top = if held_to_loss { paths.top } else { ancestor_at(analysis, analysis.ranking[0].0, last) };
+        let top = if held_to_loss { paths.top } else { ancestor_at(analysis, analysis.settled[0].0, last) };
         let split = Split { layers: &analysis.layers, slices, rules: self.rules, stretch: stretch.slices };
         let blames = split.split((top, hybrid), closed);
         let lost_at = slices.get(last + 1).map_or(end, |s| s.start);
         let gap = blames.iter().map(|b| b.amount).sum();
         let pruned = (last + 1 < slices.len()).then(|| hybrids.pruned_at(last + 1)).flatten();
         let next_top =
-            (last + 1 < slices.len()).then(|| ancestor_at(analysis, analysis.ranking[0].0, last + 1));
+            (last + 1 < slices.len()).then(|| ancestor_at(analysis, analysis.settled[0].0, last + 1));
         let next_gap = pruned.zip(next_top).map(|((_, score, _), top)| analysis.layers.score(top) - score);
         let next = pruned.map_or("not proposed", |p| p.2);
         let next_rank = pruned.map(|p| p.0);

@@ -138,7 +138,7 @@ mod tests {
         let (slices, rules) =
             (i_v_i(), RuleSet::new(crate::rules::default_rules(), &Default::default()).unwrap());
         let analysis = analyze(&slices, &rules, &Config::default());
-        let top = path_of(&analysis, &slices, analysis.ranking[0].0);
+        let top = path_of(&analysis, &slices, analysis.settled[0].0);
         let chord = Chord::new(tpc_from_name("F").unwrap(), Quality::Major);
         let site = SpliceSite { slices: &slices, top: &top, span, chord, truncated: None };
         let function = Function { category: Category::Diatonic, ..top[0].function };

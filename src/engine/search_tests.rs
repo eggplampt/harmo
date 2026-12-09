@@ -83,7 +83,7 @@ fn the_chord_path_of_a_final_hypothesis_holds_the_chords_of_its_key_path() {
             |segments: Vec<ChordSegment>| segments.iter().map(|s| (s.start, s.chord)).collect::<Vec<_>>();
         starts(along_keys.collect()) == starts(along_chords.collect())
     };
-    assert!(analysis.ranking.iter().all(|&(hypothesis, _)| chords_of(hypothesis)));
+    assert!(analysis.settled.iter().all(|&(hypothesis, _)| chords_of(hypothesis)));
 }
 
 /// Puts every segment in one rival group, as a member named by its chord.
@@ -165,7 +165,7 @@ fn analyze_i_v_i_with(candidate_limit: usize, record_pruning: bool) -> Analysis 
 
 #[test]
 fn recording_pruning_leaves_the_final_ranking_unchanged() {
-    let ranking = |record: bool| analyze_i_v_i_with(4, record).ranking;
+    let ranking = |record: bool| analyze_i_v_i_with(4, record).settled;
     assert_eq!(ranking(true), ranking(false));
 }
 
@@ -198,7 +198,7 @@ fn analyze_with_segmentation_rival(weight: f32) -> Analysis {
 fn beam_scores(analysis: &Analysis) -> (Vec<Vec<f32>>, Vec<f32>) {
     let layers = &analysis.layers;
     let beams = layers.key.rankings().map(|beam| beam.iter().map(|h| layers.score(h)).collect()).collect();
-    (beams, analysis.ranking.iter().map(|&(_, score)| score).collect())
+    (beams, analysis.settled.iter().map(|&(_, score)| score).collect())
 }
 
 #[test]
@@ -219,7 +219,7 @@ fn ranked_detail_hypotheses_join_the_final_ranking() {
     let weights = [("chord.segmentation_rival".to_string(), 1.0)].into_iter().collect();
     let rules = RuleSet::new(crate::rules::default_rules(), &weights).unwrap();
     let mut config = Config::default();
-    let unranked = analyze(&held_then_brief(), &rules, &config).ranking.len();
+    let unranked = analyze(&held_then_brief(), &rules, &config).settled.len();
     config.detail.ranked = true;
-    assert!(analyze(&held_then_brief(), &rules, &config).ranking.len() > unranked);
+    assert!(analyze(&held_then_brief(), &rules, &config).settled.len() > unranked);
 }

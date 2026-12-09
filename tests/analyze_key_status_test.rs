@@ -3,9 +3,10 @@
 use harmo::bench::key_status::{KeyRivalry, KeyStatus, key_status_at};
 use harmo::bench::runner::EvalConfig;
 use harmo::engine::history::segment_at;
-use harmo::engine::path::best_segments;
+use harmo::engine::path::settled_segments;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::{Analysis, analyze};
+use harmo::heard::Heard;
 use harmo::output::analysis::{AnalysisOutput, SegmentOutput, build_output};
 use harmo::output::key_status::RivalKeyOutput;
 use harmo::rules::default_rules;
@@ -32,8 +33,10 @@ fn analyze_cadence_with(config: EvalConfig) -> Analyzed {
 
 /// The bench's key status of the first slice of each span of the best final hypothesis.
 fn bench_statuses(analyzed: &Analyzed) -> Vec<KeyStatus> {
-    let status = |at| key_status_at(&analyzed.analysis, &analyzed.slices, at, &analyzed.config).unwrap();
-    best_segments(&analyzed.analysis, &analyzed.slices).iter().map(|s| status(s.slices.0)).collect()
+    let config = &analyzed.config;
+    let status =
+        |at| key_status_at(&Heard::at(&analyzed.analysis, &analyzed.slices, at, config.offer_lag)).unwrap();
+    settled_segments(&analyzed.analysis, &analyzed.slices).iter().map(|s| status(s.slices.0)).collect()
 }
 
 fn rivals(analyzed: &Analyzed) -> Vec<&RivalKeyOutput> {
@@ -53,7 +56,7 @@ fn a_span_is_open_in_key_when_the_bench_finds_its_first_slice_open() {
 #[test]
 fn a_span_leads_with_the_key_of_the_best_hypothesis_of_its_beam() {
     let analyzed = analyze_cadence_with(EvalConfig::default());
-    let starts = best_segments(&analyzed.analysis, &analyzed.slices).into_iter().map(|s| s.slices.0);
+    let starts = settled_segments(&analyzed.analysis, &analyzed.slices).into_iter().map(|s| s.slices.0);
     let key_of = |(status, at): (KeyStatus, usize)| {
         segment_at(&analyzed.analysis, status.leader, at).unwrap().function.key.name()
     };
