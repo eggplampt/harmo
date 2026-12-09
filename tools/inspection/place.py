@@ -5,7 +5,7 @@ usage: uv run tools/inspection/place.py WORK_DIR PIECE_ID TIME [BEFORE AFTER]
 TIME is in quarter notes from the start of the piece, as `harmo inspect` prints it; BEFORE and
 AFTER (5 and 8 by default) set the stretch shown around it. It prints, for that stretch:
 - each analyst's labels beside the top reading's, as `harmo inspect` gives them;
-- the notes that begin on each beat, from the lowest up;
+- at each onset, the notes struck there and the notes still sounding, from the lowest up;
 - the top reading's spans, each with the readings offered there and the rival key if the key is open;
 - what the listener held for TIME after each slice at which that changed;
 - for the readings offered at TIME, the rules that separate each from the first.
@@ -27,19 +27,11 @@ def print_labels(work, pieces, pid, low, high):
 
 
 def print_notes(pieces, pid, low, high):
-    print("--- notes beginning on each beat (~ tied over)")
-    beat, line = None, []
-    for (onset, number), names in score_notes.notes_by_onset(corpus.DATA / pieces[pid]["score"]).items():
-        if not low <= onset <= high:
-            continue
-        if int(onset) != beat:
-            if line:
-                print("  " + " | ".join(line))
-            beat, line = int(onset), []
-        where = f"m{number} {onset:g}" if not line else f"+{onset - beat:g}"
-        line.append(f"{where}: {' '.join(names)}")
-    if line:
-        print("  " + " | ".join(line))
+    print("--- notes at each onset: the notes struck there, then in brackets those still sounding from before")
+    for onset, number, struck, held in score_notes.sounding_by_onset(corpus.DATA / pieces[pid]["score"]):
+        if low <= onset <= high:
+            still = f" [{' '.join(held)}]" if held else ""
+            print(f"  m{number} {onset:g}: {' '.join(struck)}{still}")
 
 
 def print_spans(document, low, high):

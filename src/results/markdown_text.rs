@@ -39,6 +39,8 @@ We sort the engine's labels into four groups:
 {}
 {}
 
+The last row takes, at each moment, the best of the readings the engine still offers for that moment two bars later, its main answer among them.
+
 These are the {} pieces we develop on. On {} pieces held back for testing, the main answer is {}% right and {}% unexplained.
 
 To estimate how much is actually wrong, we had a random sample of {} places judged against the score. About {}% of the music was judged wrong, or about {}% by a stricter standard we used earlier. This is an estimate from a small sample, judged by AI models rather than people.
@@ -46,7 +48,8 @@ To estimate how much is actually wrong, we had a random sample of {} places judg
 ## Where it is weak
 
 - **Keys** cause the most differences from the experts, mostly by choosing a closely related key, such as the dominant or the relative minor.
-- **Its alternatives are often poor.** About half of the extra readings it offers are unexplained, which matters if a student is shown them as plausible.
+- **Its alternatives are often poor.** Of the extra readings it still offers two bars later, {}% are unexplained, which matters if a student is shown them as plausible.
+- **It drops most of its alternatives within two bars.** Two quarter notes after a moment, it offers about {} readings of it; two bars later, {} on average, counting its main answer.
 - **It is less accurate while listening than after the piece ends** ({}% right against {}%). Some of this is expected: the experts wrote their analyses with the whole score in front of them.
 - **Two experts agree with each other more than the engine agrees with either.** On the {} pieces with two analyses, the experts give the same label for {}% of the music, and the engine matches one of them for {}%.
 - **Cadences are harder than chords.** Its cadences match the experts' about {}% of the time in Mozart's sonatas and {}% in Beethoven's, counting both missed cadences and false ones.
@@ -69,7 +72,7 @@ All figures on this page are produced by `harmo results`; the numbers change eac
 ",
         row("Its main answer, after hearing the whole piece", main),
         row("Its answer at the time, before hearing what follows", now),
-        row(&format!("The best of the {} readings it offers", f.offered_word()), best),
+        row("The best of the readings it still offers two bars later", best),
         f.tune_pieces,
         f.test_pieces,
         whole(f.test_right),
@@ -77,6 +80,9 @@ All figures on this page are produced by `harmo results`; the numbers change eac
         f.judged_places,
         whole(f.judged_wrong),
         whole(f.judged_stricter),
+        whole(f.alternatives_unexplained),
+        f.early_offered_word(),
+        f.settled_offered_text(),
         whole(now[0]),
         whole(main[0]),
         f.agreement_pieces,

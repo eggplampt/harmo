@@ -17,7 +17,8 @@ def score_root(path):
 
 
 def measure_notes(measure, divisions):
-    """Returns a measure's pitched notes as (offset, name, height, tied) and its length, in quarter notes."""
+    """Returns a measure's pitched notes as (offset, name, height, tied, duration) and its length, in
+    quarter notes."""
     notes, cursor, chord_start, length = [], 0.0, 0.0, 0.0
     for element in measure:
         if element.tag == "attributes" and element.find("divisions") is not None:
@@ -31,7 +32,7 @@ def measure_notes(measure, divisions):
                 chord_start, cursor = cursor, cursor + duration
             pitch = element.find("pitch")
             if pitch is not None:
-                notes.append((chord_start, *pitch_of(pitch), tied_over(element)))
+                notes.append((chord_start, *pitch_of(pitch), tied_over(element), duration))
         length = max(length, cursor)
     return notes, length
 
@@ -63,6 +64,33 @@ def notes_by_onset(path):
             lengths[index] = max(lengths[index], length)
     starts = [sum(lengths[:index]) for index in range(len(lengths))]
     found = {}
-    for index, number, offset, name, height, tied in placed:
+    for index, number, offset, name, height, tied, _ in placed:
         found.setdefault((starts[index] + offset, number), []).append((height, ("~" if tied else "") + name))
     return {where: [name for _, name in sorted(notes)] for where, notes in sorted(found.items())}
+
+
+def sounding_by_onset(path):
+    """Returns [(onset, measure number, struck, held)] for every onset in the score, in order: the notes
+    struck there and the notes still sounding from before, each from the lowest up. A note tied over from
+    before counts as held. Repeats are not played out."""
+    parts = score_root(path).findall("part")
+    lengths, placed = [], []
+    for part in parts:
+        divisions = [1]
+        for index, measure in enumerate(part.findall("measure")):
+            notes, length = measure_notes(measure, divisions)
+            placed += [(index, measure.get("number"), *note) for note in notes]
+            lengths += [0.0] * (index + 1 - len(lengths))
+            lengths[index] = max(lengths[index], length)
+    starts = [sum(lengths[:index]) for index in range(len(lengths))]
+    notes = [
+        (starts[index] + offset, starts[index] + offset + duration, number, name, height, tied)
+        for index, number, offset, name, height, tied, duration in placed
+    ]
+    onsets = sorted({(start, number) for start, _, number, _, _, tied in notes if not tied})
+    found = []
+    for onset, number in onsets:
+        struck = sorted({(h, n) for s, _, _, n, h, tied in notes if s == onset and not tied})
+        held = sorted({(h, n) for s, e, _, n, h, tied in notes if (s < onset < e) or (s == onset and tied)})
+        found.append((onset, number, [n for _, n in struck], [n for _, n in held]))
+    return found
