@@ -21,9 +21,6 @@ pub struct Bass {
     pub lowest_member: usize,
     /// Whether the lowest chord tone has been an accented bass note.
     pub lowest_accented: bool,
-    /// Whether the lowest chord tone has been the lowest note of a slice that starts on a beat
-    /// or opens the segment.
-    pub lowest_on_beat: bool,
     /// The lowest root that has been an accented bass note.
     pub accented_root: Option<(i32, Tpc)>,
     /// The lowest chord tone of the segment's opening slice.
