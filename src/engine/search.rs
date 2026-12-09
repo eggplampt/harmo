@@ -23,6 +23,7 @@ use super::key_reserve::{KeyReserve, ReserveMode, hypotheses_at, select_reserve}
 use super::layers::Layers;
 use super::model::KeyHypothesisId;
 use super::moment::Moment;
+use super::near_copies::{Recent, stretch_starts};
 use super::parents::Level;
 use super::pending::commit;
 use super::pruning::{Pruned, prune_deferring, prune_detail};
@@ -69,6 +70,18 @@ pub struct Config {
     pub history_function: bool,
     /// Where a segment opened after a parent with another history is held, as for `key_parent_kind`.
     pub history_parent_kind: RivalKind,
+    /// A round 35 probe, off at zero: instead of a fixed number of histories, each new reading also opens
+    /// after the best hypothesis of every other reading of the recent music (compared as near-copies are,
+    /// see `near_copies`) whose lead-in falls no more than this margin below the best parent's.
+    pub history_parent_margin: f32,
+    /// A round 35 probe, off by default: near-copies (see `near_copies`) over the last `history_window`
+    /// quarter notes take one place in the beam, and one beside it: only the best of them is kept.
+    pub near_copies: bool,
+    /// A round 35 probe, off at zero: beyond the beam's width, the best hypothesis that reads each key
+    /// not yet kept is also kept if its score falls no more than this margin below the best.
+    pub plausible_key_margin: f32,
+    /// As `plausible_key_margin`, for each chord with its bass not yet kept.
+    pub plausible_chord_margin: f32,
     /// A round 12 probe, off by default: charges for a change of key that pruning leaves out for a while.
     pub deferred_charge: DeferredCharge,
     /// How many hypotheses are held at another level of detail than the beam's.
@@ -130,6 +143,10 @@ impl Default for Config {
             history_window: 8.0,
             history_function: true,
             history_parent_kind: RivalKind::Detail,
+            history_parent_margin: 0.0,
+            near_copies: false,
+            plausible_key_margin: 0.0,
+            plausible_chord_margin: 0.0,
             deferred_charge: DeferredCharge::default(),
             detail: DetailConfig { width: 64, chord_width: 32, nested: false, ranked: false },
             key_reserve: KeyReserve::OFF,
@@ -156,7 +173,8 @@ pub struct Analysis {
 }
 
 pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
-    let mut search = Search { rules, config, stopwatch: Stopwatch::start() };
+    let stretches = stretch_starts(slices);
+    let mut search = Search { rules, config, stopwatch: Stopwatch::start(), stretches: &stretches };
     let mut layers = Layers::default();
     let (mut beam, mut detail): (Vec<KeyHypothesisId>, Vec<KeyHypothesisId>) = (Vec::new(), Vec::new());
     let mut reserve_count = 0;
@@ -169,11 +187,18 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
         } else {
             Vec::new()
         };
-        let (kept, dropped) = prune_deferring(&pending, config, &deferred);
+        let recent = Recent {
+            layers: &layers,
+            slices,
+            stretches: &stretches,
+            at: index,
+            window: config.history_window,
+        };
+        let (kept, dropped) = prune_deferring(&pending, config, &deferred, Some(&recent));
         let reserve = select_reserve(&pending, &kept, config.key_reserve);
         let reserved: Vec<usize> =
             reserve.iter().filter(|(level, _)| *level == Level::Detail).map(|&(_, index)| index).collect();
-        let mut kept_detail = prune_detail(&pending, config, &reserved);
+        let mut kept_detail = prune_detail(&pending, config, &reserved, Some(&recent), &kept);
         kept_detail.extend(hypotheses_at(&pending, &reserve));
         reserve_count = reserve.len();
         (beam, detail) = commit(&mut layers, &pending.chord, kept, kept_detail);

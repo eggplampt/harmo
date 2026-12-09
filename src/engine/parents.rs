@@ -174,7 +174,8 @@ impl Exits {
 impl Exits {
     /// Adds to the parents among the exits at `positions`, `Config::history_parents - 1` times, the best
     /// hypothesis that reads the recent music otherwise than every parent found so far, its new segment
-    /// held at the level that `Config::history_parent_kind` gives.
+    /// held at the level that `Config::history_parent_kind` gives. With `Config::history_parent_margin`,
+    /// adds every such hypothesis whose lead-in falls within that margin of the best parent's instead.
     fn add_history_parents(
         &self,
         scored: &[Predecessor],
@@ -182,7 +183,8 @@ impl Exits {
         found: &mut Vec<Parent>,
         config: &Config,
     ) {
-        if config.history_parents <= 1 || self.histories.is_empty() {
+        let by_margin = config.history_parent_margin > 0.0;
+        if (config.history_parents <= 1 && !by_margin) || self.histories.is_empty() {
             return;
         }
         let Some(level) = rival_level(config.history_parent_kind, found[0].level, &config.detail) else {
@@ -197,12 +199,17 @@ impl Exits {
                 histories.push(history);
             }
         }
-        for _ in 1..config.history_parents {
+        let floor = scored[found[0].position].score.total() - config.history_parent_margin;
+        let count = if by_margin { usize::MAX } else { config.history_parents };
+        for _ in 1..count {
             let with_new_history = |i: &usize| !histories.contains(&history_of(*i));
             let Some(parent) = best_of(scored, &mut positions.clone().filter(with_new_history), &follows)
             else {
                 break;
             };
+            if by_margin && scored[parent].score.total() < floor {
+                break;
+            }
             histories.push(history_of(parent));
             if !found.iter().any(|p| p.position == parent) {
                 found.push(Parent { position: parent, cost: 0.0, level });

@@ -82,6 +82,7 @@ mod probe_figures_class;
 pub mod probe_figures_reading;
 pub mod probe_figures_report;
 pub mod probe_lone;
+pub mod probe_lost;
 pub mod probe_offers;
 pub mod probe_offers_relation;
 pub mod probe_practice;

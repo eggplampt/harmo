@@ -45,6 +45,7 @@ const USAGE: &str = "usage:
   harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X]
   harmo probe-nested-keys [--set NAME]...
   harmo probe-cadences [--set NAME]... [--lone]
+  harmo probe-lost [--set NAME]...
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
   harmo probe-spoils [--set NAME]... [--final | --blame]
@@ -128,6 +129,7 @@ fn main() {
         Some("probe-fit") => probe_fit(&args),
         Some("probe-nested-keys") => probe_nested_keys(&args),
         Some("probe-cadences") => probe_cadences(&args),
+        Some("probe-lost") => probe_lost(&args),
         Some("probe-key-timing") => probe_key_timing(&args),
         Some("probe-area-evidence") => probe_area_evidence(&args),
         Some("probe-spoils") => probe_spoils(&args),
@@ -462,6 +464,28 @@ fn probe_dominant(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
+fn probe_lost(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    let counts = harmo::bench::probe_lost::probe(&pieces, &rules, &config);
+    let share = |part: u64, whole: u64| 100.0 * part as f64 / whole.max(1) as f64;
+    println!("frames labelled: {}", counts.frames);
+    println!(
+        "an acceptable alternative lost, the first reading the same: {:.2}%",
+        share(counts.lost, counts.frames)
+    );
+    println!("  of which held by no hypothesis two bars on: {:.1}%", share(counts.absent, counts.lost));
+    println!("no acceptable reading held two bars on: {:.2}%", share(counts.none_held, counts.frames));
+    println!(
+        "no acceptable reading offered two quarter notes on: {:.2}%",
+        share(counts.none_offered_early, counts.frames)
+    );
+    println!("{}", serde_json::to_string(&counts).map_err(|e| e.to_string())?);
+    Ok(())
+}
+
 fn probe_cadences(args: &Args) -> Result<(), String> {
     let sets = expand_sets(&args.values("set"), &["tune"]);
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
@@ -760,6 +784,10 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 0.0 => RivalKind::Reading,
                 _ => RivalKind::Detail,
             },
+            history_parent_margin: number("history-parent-margin", 0.0)? as f32,
+            near_copies: number("near-copies", 0.0)? != 0.0,
+            plausible_key_margin: number("plausible-key-margin", 0.0)? as f32,
+            plausible_chord_margin: number("plausible-chord-margin", 0.0)? as f32,
             deferred_charge: harmo::engine::deferred_charge::DeferredCharge {
                 horizon: number("defer-change", 0.0)?,
                 departures: args.has("defer-departures"),
@@ -847,6 +875,10 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("history_parents", config.engine.history_parents as f64),
         ("history_window", config.engine.history_window),
         ("history_parent_detail", is_detail(config.engine.history_parent_kind)),
+        ("history_parent_margin", config.engine.history_parent_margin as f64),
+        ("near_copies", config.engine.near_copies as u8 as f64),
+        ("plausible_key_margin", config.engine.plausible_key_margin as f64),
+        ("plausible_chord_margin", config.engine.plausible_chord_margin as f64),
         ("detail", config.engine.detail.width as f64),
         ("detail_chords", config.engine.detail.chord_width as f64),
         ("detail_ranked", config.engine.detail.ranked as u8 as f64),
