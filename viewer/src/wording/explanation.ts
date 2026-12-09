@@ -1,7 +1,7 @@
 import { listWords } from "./grammar";
 import { chordSection } from "./explanationChord";
 import { type Hindsight, hindsightSections } from "./explanationHindsight";
-import { figureWords, readingName } from "./explanationNotes";
+import { figureWords, pitchName, readingName } from "./explanationNotes";
 import { keySection } from "./explanationKey";
 import { bassSection, changeSection, whichChordSection } from "./explanationOtherChord";
 import { type Question, offerQuestions } from "./explanationQuestions";
@@ -10,6 +10,7 @@ import type {
   ExplanationInput,
   ExplanationSection,
   ReadingTable,
+  Sentence,
   Source,
 } from "./explanationTypes";
 
@@ -27,9 +28,53 @@ export function explanation(input: ExplanationInput, hindsight?: Hindsight): Exp
   });
   const summary = summarySection(input, questions, asked);
   const later = hindsight ? hindsightSections(input, questions, hindsight) : [];
-  return [chordSection(input), ...asked, summary, ...later].filter(
+  const chord = chordSection(input, askedPitch(input, questions, asked));
+  const sections = [chord, ...asked, summary, ...later].filter(
     (section): section is ExplanationSection => section !== null,
   );
+  return condensed(sections, [...asked, ...later, ...(chord ? [chord] : [])]);
+}
+
+/** The pitch a seventh question asks about, when its section is written, so that the chord section leaves it to it. */
+function askedPitch(
+  input: ExplanationInput,
+  questions: Question[],
+  asked: ExplanationSection[],
+): string | undefined {
+  const question = questions.find((q) => q.kind === "seventh");
+  if (!question || !asked.some((section) => section.title.startsWith("Is the "))) return undefined;
+  const note = question.pair
+    .flatMap((offer) => input.offers[offer]!.findings ?? [])
+    .find((f) => f.rule === "chord.seventh_evidence")?.found_notes?.[0];
+  return note && pitchName(note.name);
+}
+
+/**
+ * Gives each principle once, where it matters most, and cites sparingly: the sections are visited in the
+ * order given, questions first, and each keeps in its text the principle of its first sentence that has
+ * one not yet given. A folded reason keeps its own principle unless the text has given it.
+ */
+function condensed(
+  sections: ExplanationSection[],
+  order: ExplanationSection[],
+): ExplanationSection[] {
+  const stated = new Set<string>();
+  const kept = new Map<ExplanationSection, ExplanationSection>();
+  for (const section of order) {
+    let given = false;
+    const keep = (item: Sentence): Sentence => {
+      if (!item.why) return item;
+      const fresh = !stated.has(item.why.text) && (item.more || !given);
+      if (!fresh) return { ...item, why: undefined };
+      stated.add(item.why.text);
+      if (!item.more) given = true;
+      return item;
+    };
+    const main = new Map(section.sentences.filter((s) => !s.more).map((s) => [s, keep(s)]));
+    const sentences = section.sentences.map((s) => main.get(s) ?? keep(s));
+    kept.set(section, { ...section, sentences });
+  }
+  return sections.map((section) => kept.get(section) ?? section);
 }
 
 function questionSection(input: ExplanationInput, question: Question): ExplanationSection | null {

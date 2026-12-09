@@ -76,13 +76,16 @@ function main(request: Request): string[] {
   };
   for (const section of sections) {
     lines.push(section.title.toUpperCase());
-    for (const sentence of section.sentences) {
+    const main = section.sentences.filter((sentence) => !sentence.more);
+    const more = section.sentences.filter((sentence) => sentence.more);
+    for (const sentence of [...main, ...more]) {
+      if (sentence === more[0]) lines.push("More reasons:");
       const why =
         sentence.why && !stated.has(sentence.why.text)
           ? ` ${sentence.why.text.replace(/\.$/, "")} (${sentence.why.reference}).`
           : "";
       if (sentence.why) stated.add(sentence.why.text);
-      lines.push(`${sentence.lead ? `${sentence.lead} ` : ""}${sentence.text}${why}`);
+      lines.push(`${sentence.more ? "  - " : ""}${sentence.text}${why}`);
       if (!request.sources && !request.code) continue;
       const rules = [...new Set(sentence.sources.flatMap((source) => ruleOf(source) ?? []))];
       const records = [...new Set(sentence.sources.filter((s) => !ruleOf(s)).map((s) => s.kind))];

@@ -75,43 +75,31 @@ export function withEarlierSections(
   return [...explained, fold];
 }
 
+/** Writes a section: its sentences in a paragraph, its further reasons behind a "more reasons" disclosure, and its table. */
 function sectionView(
   item: ExplanationSection,
   markOf: (source: Source) => number,
   developer: HTMLDetailsElement,
   stated: Set<string>,
 ): HTMLElement {
-  const plain = item.sentences.filter((s) => !s.lead);
-  const grouped = item.sentences.filter((s) => s.lead);
-  const leads = [...new Set(grouped.map((s) => s.lead!))];
-  const lists = leads.map((lead) =>
-    el("ul", "insp-favours", [
-      el("li", "", [
-        el("i", "", lead),
-        " ",
-        ...grouped
-          .filter((s) => s.lead === lead)
-          .flatMap((s) => [...sentenceNodes(s, markOf, developer, stated), " "]),
-      ]),
-    ]),
-  );
-  const beforeLists = plain.filter(
-    (s) =>
-      item.sentences.indexOf(s) < item.sentences.indexOf(grouped[0] ?? s) || grouped.length === 0,
-  );
-  const afterLists = plain.filter((s) => !beforeLists.includes(s));
   const paragraph = (sentences: Sentence[]) =>
-    sentences.length > 0
-      ? el(
-          "p",
-          "",
-          sentences.flatMap((s) => [...sentenceNodes(s, markOf, developer, stated), " "]),
-        )
+    el(
+      "p",
+      "",
+      sentences.flatMap((s) => [...sentenceNodes(s, markOf, developer, stated), " "]),
+    );
+  const main = item.sentences.filter((s) => !s.more);
+  const more = item.sentences.filter((s) => s.more);
+  const fold =
+    more.length > 0
+      ? el("details", "insp-more", [
+          el("summary", "", "More reasons"),
+          ...more.map((s) => paragraph([s])),
+        ])
       : null;
   return section(item.title, [
-    paragraph(beforeLists),
-    ...lists,
-    paragraph(afterLists),
+    main.length > 0 ? paragraph(main) : null,
+    fold,
     item.table ? tableView(item.table) : null,
   ]);
 }
@@ -151,7 +139,7 @@ function sentenceNodes(
   const reason = why
     ? [" ", el("span", "insp-why", `${why.text.replace(/\.$/, "")} (${why.reference}).`)]
     : [];
-  return [text, el("sup", "", links), ...reason];
+  return [text, el("sup", "insp-marks", links), ...reason];
 }
 
 function tableView(table: NonNullable<ExplanationSection["table"]>): HTMLElement {

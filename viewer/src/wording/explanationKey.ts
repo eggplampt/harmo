@@ -20,7 +20,6 @@ const FAVOURS = 0.005;
 const KEY_RULES = [
   "key.segment_profile",
   "key.context_profile",
-  "function.diatonic_preference",
   "key.signature",
   "key.modulation",
   "key.unconfirmed_departure",
@@ -33,13 +32,17 @@ export function keySection(input: ExplanationInput, question: Question): Explana
   const evidence = KEY_RULES.flatMap((rule) => favourSentence(input, [home, away], rule)).sort(
     (x, y) => Math.abs(y.size) - Math.abs(x.size),
   );
+  const strongest = evidence[0];
+  const answer = evidence.find((item) => item.side !== strongest?.side);
+  const shown = [strongest, answer].filter((item) => item !== undefined);
   const sentences = [
     ...functionSentences(input, [home, away]),
-    ...[0, 1].flatMap((side) =>
-      evidence
-        .filter((item) => item.side === side)
-        .map((item) => ({ ...item.sentence, lead: `Toward ${keys[side]}:` })),
+    ...shown.map((item, index) =>
+      index === 0 ? item.sentence : { ...item.sentence, text: onTheOtherSide(item.sentence.text) },
     ),
+    ...evidence
+      .filter((item) => !shown.includes(item))
+      .map((item) => ({ ...item.sentence, more: true })),
   ];
   if (evidence.length > 0)
     sentences.push(
@@ -51,6 +54,11 @@ export function keySection(input: ExplanationInput, question: Question): Explana
   const settle = settleSentence(input, away);
   if (settle) sentences.push(settle);
   return { title: `${keyWords(keys[0]!)} or ${keyWords(keys[1]!)}?`, sentences };
+}
+
+/** Sets "On the other side," before a sentence that answers the one before it. */
+function onTheOtherSide(text: string): string {
+  return `On the other side, ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 }
 
 /** Puts first the reading that stays in the key heard before, if one of them changes key. */
@@ -187,7 +195,6 @@ function favourSentence(
 const PRINCIPLE_OF: Record<string, string> = {
   "key.segment_profile": "measure_set",
   "key.context_profile": "music_so_far",
-  "function.diatonic_preference": "category.altered",
   "key.signature": "signature",
   "key.modulation": "change_of_key",
   "key.unconfirmed_departure": "unconfirmed_area",
@@ -218,8 +225,6 @@ function favourWords(
       return `The ${listWords(foreign)}${place} ${foreign.length > 1 ? "belong" : "belongs"} to ${keyWords(favoured)} but not to ${keyWords(other)}.`;
     return `The notes${place} (${listWords(pitches)}) fit ${keyWords(favoured)} better than ${keyWords(other)}.`;
   }
-  if (rule === "function.diatonic_preference")
-    return `In ${favoured} the chord belongs to the key; in ${other} it has to be borrowed.`;
   if (rule === "key.context_profile") {
     const bests = new Set(all.map((l) => l.finding.values?.best_key));
     const fits =

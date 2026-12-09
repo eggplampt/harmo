@@ -1243,9 +1243,20 @@ body:has(> #harmo-viewer) {
   text-decoration: none;
   margin-left: 1px;
 }
-.harmo-viewer .insp-favours {
+/* The marks that lead from each sentence to its findings are for the developer: shown only while that view is open. */
+.harmo-viewer:not(:has(.insp-dev[open])) .insp-marks {
+  display: none;
+}
+.harmo-viewer .insp-more {
   margin: 0 0 6px;
-  padding-left: 16px;
+}
+.harmo-viewer .insp-more summary {
+  cursor: pointer;
+  color: var(--mut);
+  font-size: 12px;
+}
+.harmo-viewer .insp-more p {
+  margin: 4px 0 4px 12px;
 }
 .harmo-viewer .insp-readings {
   border-collapse: collapse;

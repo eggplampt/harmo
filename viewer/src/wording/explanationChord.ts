@@ -2,7 +2,14 @@ import type { FoundNote, Reading, RuleFinding } from "../analysisDocument";
 import { chordPhrase } from "./chordSymbol";
 import { capitalized, listWords } from "./grammar";
 import { conditionWords, noteFigure } from "./explanationFigures";
-import { distinctNotes, noteWords, onsetsWords, pitchName, readingName } from "./explanationNotes";
+import {
+  atWords,
+  distinctNotes,
+  noteWords,
+  onsetsWords,
+  pitchName,
+  readingName,
+} from "./explanationNotes";
 import {
   type ExplanationInput,
   type ExplanationSection,
@@ -84,8 +91,11 @@ function notesOf(
   );
 }
 
-/** Writes the section on what sounds over the stretch the readings share, and which notes form the chord. */
-export function chordSection(input: ExplanationInput): ExplanationSection | null {
+/**
+ * Writes the section on what sounds over the stretch the readings share, and which notes form the chord.
+ * A note of the pitch `asked` is left to the question about it, where the inspected chord hears it outside.
+ */
+export function chordSection(input: ExplanationInput, asked?: string): ExplanationSection | null {
   const stretch = stretchOf(input);
   const hearings = hearingsOf(input, input.inspected);
   if (hearings[0]!.sounding.length === 0) return null;
@@ -102,9 +112,9 @@ export function chordSection(input: ExplanationInput): ExplanationSection | null
     const notes = notesOf(input, hearing.sounding, span);
     const members = membersSentence(input, hearing, notes, index > 0 ? span[0] : undefined);
     if (members) sentences.push(members);
-    sentences.push(...nonchordSentences(input, hearing, span));
+    sentences.push(...nonchordSentences(input, hearing, span, index === 0 ? asked : undefined));
   });
-  sentences.push(...endingSentences(input));
+  sentences.push(...endingSentences(input, hearings.length > 1));
   return { title: "The chord", sentences };
 }
 
@@ -122,7 +132,7 @@ function soundingSentences(
     .map((note) => noteWords(note.name));
   const struck = melody
     .filter((note) => note.onset >= start - 1e-6)
-    .map((note) => `${noteWords(note.name)} on ${onsetsWords(input, [note.onset])}`);
+    .map((note) => `${noteWords(note.name)} ${atWords(input, [note.onset])}`);
   const melodyWords = [
     held.length > 0 ? `holds ${listWords(held)}` : "",
     struck.length > 0 ? `has ${listWords(struck)}` : "",
@@ -177,20 +187,25 @@ function membersSentence(
   const unheard = MEMBERS.slice(0, (hearing.reading.quality ?? "").includes("7") ? 4 : 3).filter(
     (member) => !notes.some((n) => n.role === member),
   );
-  const yet = unheard.length > 0 ? `, its ${listWords(unheard)} not sounding here` : "";
-  const what = `${listWords(members)} ${verb} ${chordPhrase(hearing.reading)}${bass}${yet}`;
+  const what = `${listWords(members)} ${verb} ${chordPhrase(hearing.reading)}${bass}${missingWords(hearing.reading, unheard)}`;
   const text =
     changesAt === undefined
       ? `${what}.`
-      : `On ${onsetsWords(input, [changesAt])} the chord changes: ${what} (${readingName(hearing.reading)}).`;
-  const made = sentence(
+      : `${capitalized(atWords(input, [changesAt]))} the chord changes: ${what} (${readingName(hearing.reading)}).`;
+  return sentence(
     text,
     [...hearing.sounding.slice(0, 1), ...hearing.bass],
     notes.filter((note) => note.role !== "nonchord"),
   );
-  return hearing.bass.length > 0
-    ? because(input, made, "chord.bass_note", "bass")
-    : because(input, made, "chord.compatibility", "slice_notes");
+}
+
+/** Says which members of a chord do not sound: "though the G itself does not sound", "though its seventh does not sound". */
+function missingWords(reading: Reading, unheard: string[]): string {
+  if (unheard.length === 0) return "";
+  const named = unheard.map((member) =>
+    member === "root" && reading.root ? `the ${noteWords(reading.root)} itself` : `its ${member}`,
+  );
+  return `, though ${listWords(named)} ${unheard.length > 1 ? "do" : "does"} not sound`;
 }
 
 /** Explains each note heard outside the chord, one figure to a sentence: how it moves and why it is heard so. */
@@ -198,12 +213,13 @@ function nonchordSentences(
   input: ExplanationInput,
   hearing: Hearing,
   span: [number, number],
+  asked?: string,
 ): Sentence[] {
   const found = hearing.nonchord.filter((l) => within(input, l.finding, span));
   const groups = new Map<string, Located[]>();
   for (const located of found) {
     const note = located.finding.found_notes?.find((n) => n.role === "nonchord");
-    if (!note) continue;
+    if (!note || pitchName(note.name) === asked) continue;
     const figure = noteFigure(located.finding);
     const key = `${pitchName(note.name)} ${figure.words} ${figure.argument.concessions.map((c) => c.name)}`;
     groups.set(key, [...(groups.get(key) ?? []), located]);
@@ -212,20 +228,18 @@ function nonchordSentences(
     const notes = distinctNotes(
       group.flatMap((l) => (l.finding.found_notes ?? []).filter((n) => n.role === "nonchord")),
     );
-    const plural = notes.length > 1;
-    const figure = noteFigure(group[0]!.finding, plural);
+    const figure = noteFigure(group[0]!.finding);
     const pitch = noteWords(pitchName(notes[0]!.name));
-    const subject = `The ${pitch}${plural ? "s" : ""} on ${onsetsWords(
+    const subject = `The ${pitch} ${atWords(
       input,
       notes.map((n) => n.onset),
     )}`;
-    const pronoun = plural ? "they" : "it";
     const concessions = figure.argument.concessions
       .map((c) => conditionWords(c.name))
       .filter((words): words is string => words !== undefined);
-    const although =
-      concessions.length > 0 ? `, although ${pronoun} ${listWords(concessions)}` : "";
-    const text = `${subject} ${plural ? "are" : "is"} heard outside the chord: ${pronoun} ${figure.words}${although}.`;
+    const although = concessions.length > 0 ? `, although it ${listWords(concessions)}` : "";
+    const each = notes.length > 1 ? "each time it" : "it";
+    const text = `${subject} is heard outside the chord: ${each} ${figure.words}${although}.`;
     const made = sentence(text, group, [
       ...notes,
       ...group.flatMap((l) => (l.finding.found_notes ?? []).filter((n) => n.role !== "nonchord")),
@@ -238,7 +252,7 @@ function nonchordSentences(
 }
 
 /** Says where other readings hear the chord end earlier or go on later than the inspected one. */
-function endingSentences(input: ExplanationInput): Sentence[] {
+function endingSentences(input: ExplanationInput, changeSaid: boolean): Sentence[] {
   const ownEnd = input.offers[input.inspected]!.span?.[1] ?? 0;
   const [, end] = stretchOf(input);
   const byEnd = new Map<number, number[]>();
@@ -252,7 +266,12 @@ function endingSentences(input: ExplanationInput): Sentence[] {
     if (time > ownEnd + 1e-6) {
       const own = findingsOf(input, offers[0]!, "chord.compatibility", "slice_notes").slice(0, 1);
       return [
-        sentence(`Heard as ${names}, the chord goes on past ${onsetsWords(input, [ownEnd])}.`, own),
+        sentence(
+          changeSaid
+            ? `Heard as ${names}, the chord does not change there.`
+            : `Heard as ${names}, the chord goes on past ${onsetsWords(input, [ownEnd])}.`,
+          own,
+        ),
       ];
     }
     if (time >= end - 1e-6) return [];

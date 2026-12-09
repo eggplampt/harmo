@@ -58,6 +58,33 @@ export function notesAtWords(input: ExplanationInput, notes: FoundNote[]): strin
   return where ? `the ${pitch} on ${where}` : `the ${pitch}`;
 }
 
+/**
+ * Says where some notes are struck, as a teacher would, with its preposition: "on beat 2", "on beats 2 and 4",
+ * "on the off-beat after beat 2", "on the off-beats after beats 2 and 3", or "in beat 2" for other fractions.
+ */
+export function atWords(input: ExplanationInput, onsets: number[]): string {
+  const places = [...new Set(onsets)].sort((a, b) => a - b).map((time) => input.beatOf(time));
+  if (places.some((place) => place === undefined)) return "";
+  const known = places as { measure: string; beat: number }[];
+  if (new Set(known.map((place) => place.measure)).size > 1)
+    return `at ${listWords(known.map((p) => `m. ${p.measure}, beat ${beatNumber(p.beat)}`))}`;
+  const fraction = (beat: number) => Math.round((beat % 1) * 100) / 100;
+  const kinds = new Set(known.map((place) => fraction(place.beat)));
+  const whole = known.map((place) => String(Math.floor(place.beat)));
+  const beats = (count: number) => (count > 1 ? "beats" : "beat");
+  if (kinds.size === 1 && kinds.has(0)) return `on ${beats(whole.length)} ${listWords(whole)}`;
+  if (kinds.size === 1 && kinds.has(0.5))
+    return `on the off-beat${whole.length > 1 ? "s" : ""} after ${beats(whole.length)} ${listWords(whole)}`;
+  return listWords(
+    known.map((place) => {
+      const part = fraction(place.beat);
+      const beat = Math.floor(place.beat);
+      if (part === 0) return `on beat ${beat}`;
+      return part === 0.5 ? `on the off-beat after beat ${beat}` : `in beat ${beat}`;
+    }),
+  );
+}
+
 /** Says where a note sounds in the texture: "in the melody", "in the bass", or nothing. */
 export function voiceWords(note: FoundNote, lowest: boolean): string {
   if (note.melody) return " in the melody";

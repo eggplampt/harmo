@@ -29,13 +29,16 @@ function target(notes: FoundNote[], role: string): FoundNote | undefined {
   return notes.find((note) => note.role === role);
 }
 
-/** Describes how one nonchord tone moves, from what the ornamental dissonance rule found. */
-export function noteFigure(finding: RuleFinding, plural = false): NoteFigure {
+/**
+ * Describes how one nonchord tone moves, from what the ornamental dissonance rule found. `targets` names
+ * the notes moved to when several notes of one figure are described together: "G♯ and B".
+ */
+export function noteFigure(finding: RuleFinding, plural = false, targets?: string): NoteFigure {
   const notes = finding.found_notes ?? [];
   const from = notes.find((note) => note.role === "nonchord");
   const to = target(notes, "step_to") ?? target(notes, "moves_to");
   const up = from && to ? to.midi > from.midi : false;
-  const toName = to ? noteWords(pitchName(to.name)) : "";
+  const toName = targets ?? (to ? noteWords(pitchName(to.name)) : "");
   const verb = (one: string, many: string) => (plural ? many : one);
   const conditions = finding.conditions ?? [];
   const named = (bears: string) =>

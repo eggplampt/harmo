@@ -26,9 +26,9 @@ export interface Argument {
 
 /** A sentence of an explanation with the sources it is written from and the notes it names. */
 export interface Sentence {
-  /** A few words set before the sentence, such as "Toward G:", that group it with others. */
-  lead?: string;
   text: string;
+  /** A further reason, given behind a "more reasons" disclosure rather than in the text. */
+  more?: boolean;
   sources: Source[];
   notes: FoundNote[];
   /** The principle of the rule behind the sentence, which says why, in a teacher's words. */

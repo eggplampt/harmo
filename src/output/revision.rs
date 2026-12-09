@@ -49,6 +49,9 @@ pub struct RevisionOutput {
     /// Where the hearing comes round to the reading for the last time, when it turns away and back after the change.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kept_from: Option<KeptFrom>,
+    /// The earlier measure that the measure of the change repeats note for note, when it is one of the few before it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repeats: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -176,7 +179,43 @@ fn revision_at(
         parted_measure: parted.map(|time| measure_name(context, time)),
         rules,
         kept_from: kept.map(place),
+        repeats: repeated_measure(context, changed),
     })
+}
+
+/// A slice of a measure as a repeat compares it: its place in the measure and its length, in 96ths of
+/// a quarter note, and its notes, each as its pitch and whether it is struck there.
+type SliceContent = (i64, i64, Vec<(i32, bool)>);
+
+/// How many measures back a repeat is looked for.
+const REPEAT_REACH: usize = 4;
+
+/// Returns the nearest of the few measures before a slice's measure that it repeats note for note:
+/// the same notes, struck and held alike, at the same places in the measure.
+fn repeated_measure(context: &RevisionContext, slice: usize) -> Option<String> {
+    let (slices, measures) = (context.slices, &context.score.measures);
+    let content = |index: usize| -> Vec<SliceContent> {
+        let start = measures[index].start;
+        let ticks = |time: f64| (time * 96.0).round() as i64;
+        slices
+            .iter()
+            .filter(|s| s.measure == index)
+            .map(|s| {
+                let mut notes: Vec<(i32, bool)> = s.notes.iter().map(|n| (n.midi, n.attacked)).collect();
+                notes.sort_unstable();
+                (ticks(s.start - start), ticks(s.duration), notes)
+            })
+            .collect()
+    };
+    let index = slices[slice].measure;
+    let own = content(index);
+    if own.is_empty() {
+        return None;
+    }
+    (index.saturating_sub(REPEAT_REACH)..index)
+        .rev()
+        .find(|&earlier| measures[earlier].duration == measures[index].duration && content(earlier) == own)
+        .map(|earlier| measures[earlier].number.clone())
 }
 
 /// The reading of the slice ranked first after each slice where it changes, from the readings' rank histories.

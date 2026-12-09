@@ -1,7 +1,8 @@
 // Prints the inspector's text for the reading of a span and screenshots the inspector panel:
 //   node e2e/inspectorShot.mjs PAGE.html PLAYHEAD SPAN_START OUT.png [open]
 // PLAYHEAD is a time in quarter notes, or "end" for the end of the piece; with "open",
-// the developer's view and the earlier sections are unfolded before the screenshot.
+// the developer's view and the earlier sections are unfolded before the screenshot; with "more", only the
+// folded further reasons of the explanation.
 import { launchBrowser, openPage } from "./browser.mjs";
 
 const [, , file, playhead, start, out, open] = process.argv;
@@ -21,8 +22,9 @@ await page.evaluate((at) => {
 await page.waitForTimeout(300);
 const panel = page.locator(".inspector");
 if (open)
-  await page.evaluate(() =>
-    document.querySelectorAll(".inspector details").forEach((d) => (d.open = true)),
+  await page.evaluate(
+    (selector) => document.querySelectorAll(selector).forEach((d) => (d.open = true)),
+    open === "more" ? ".inspector details.insp-more" : ".inspector details",
   );
 await page.evaluate(() => {
   const inspector = document.querySelector(".inspector");

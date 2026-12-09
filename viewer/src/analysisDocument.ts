@@ -204,6 +204,8 @@ export interface Revision {
   rules: RevisionRule[];
   /** Where the hearing comes round to the reading for the last time, when it turns away and back. */
   kept_from?: { slice: number; time: number; measure: string };
+  /** The earlier measure that the measure of the change repeats note for note. */
+  repeats?: string;
 }
 
 export interface JointOffer {

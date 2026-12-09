@@ -168,6 +168,34 @@ for (const [name, moment] of Object.entries(MOMENTS)) {
     expect(texts.filter((text) => /stops hearing|left the|search/.test(text))).toEqual([]);
   });
 
+  test(`the change of hearing at ${name} is told as a story, not as a log`, () => {
+    const changed = explanation(input, whole).find(
+      (section) => section.title === "Why the hearing changed",
+    );
+    const texts = (changed?.sentences ?? []).map((s) => s.text);
+    expect(texts.filter((text) => /^(So |Just before|Still,)|trade places/.test(text))).toEqual([]);
+  });
+
+  test(`each principle about ${name} is given once, and each section gives at most one in its text`, () => {
+    const sections = explanation(input, whole);
+    const given = sections.flatMap((section) =>
+      section.sentences.flatMap((s) => s.why?.text ?? []),
+    );
+    expect(given.length).toBe(new Set(given).size);
+    const crowded = sections.filter(
+      (section) => section.sentences.filter((s) => !s.more && s.why).length > 1,
+    );
+    expect(crowded.map((section) => section.title)).toEqual([]);
+  });
+
+  test(`each question about ${name} keeps at most two reasons in its text`, () => {
+    const asked = explanation(input).filter((section) => section.title.endsWith("?"));
+    const crowded = asked.filter(
+      (section) => section.sentences.filter((s) => !s.more && s.argument).length > 2,
+    );
+    expect(crowded.map((section) => section.title)).toEqual([]);
+  });
+
   test(`every finding a sentence about ${name} cites is in the document`, () => {
     const cited = sentencesOf(input).flatMap((sentence) => sentence.sources);
     const missing = cited.filter(
@@ -273,13 +301,33 @@ test("a seventh that sounds long enough is a reason for the seventh, and one nev
   );
 });
 
-test("the change of hearing at K. 545/i, m. 17 is told from what the rules found", () => {
+test("the change of hearing at K. 545/i, m. 17 is told as a story in musical order", () => {
   const changed = explanation(inputFor(MOMENTS.k545!), hindsightFor(MOMENTS.k545!)).find(
     (section) => section.title === "Why the hearing changed",
   );
-  const texts = changed!.sentences.map((s) => s.text);
-  expect(texts).toContain("Heard in C, each D chord is a borrowed chord, in mm. 15 and 17.");
-  expect(texts).toContain("The F♯ of mm. 15 and 17 lies outside C major but belongs to G major.");
+  const texts = changed!.sentences.filter((s) => !s.more).map((s) => s.text);
+  const repeat = texts.indexOf("Then, in m. 17, the music repeats m. 15, and the F♯ comes back.");
+  const reason = texts.indexOf("In C major the D chords of mm. 15 and 17 would each be borrowed.");
+  const outcome = texts.findIndex((text) =>
+    text.startsWith("The hearing turns from C major to G major there, even though"),
+  );
+  expect(repeat).toBeGreaterThan(-1);
+  expect(reason).toBeGreaterThan(repeat);
+  expect(outcome).toBeGreaterThan(reason);
+});
+
+test("the key section of K. 545/i, m. 15 keeps the strongest reason on each side in its text and folds the rest", () => {
+  const key = explanation(inputFor(MOMENTS.k545!)).find(
+    (section) => section.title === "C major or G major?",
+  );
+  const texts = key!.sentences.filter((s) => !s.more).map((s) => s.text);
+  expect(texts).toContain("Hearing G means a change of key from C.");
+  expect(texts).toContain(
+    "On the other side, the F♯ in m. 15 belongs to G major but not to C major.",
+  );
+  expect(key!.sentences.filter((s) => s.more).map((s) => s.text)).toContain(
+    "The key signature, with no sharps or flats, names C major.",
+  );
 });
 
 test("without hindsight an explanation says nothing of what later music did", () => {

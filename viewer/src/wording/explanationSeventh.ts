@@ -4,9 +4,9 @@ import { conditionWords, noteFigure } from "./explanationFigures";
 import { capitalized, listWords } from "./grammar";
 import {
   articled,
+  atWords,
   distinctNotes,
   noteWords,
-  onsetsWords,
   pitchName,
   readingName,
   shareWords,
@@ -60,17 +60,16 @@ function asNonchordSentence(
   const notes = distinctNotes(
     found.flatMap((l) => l.finding.found_notes!.filter((n) => n.role === "nonchord")),
   );
-  const plural = notes.length > 1;
-  const figure = noteFigure(found[0]!.finding, plural);
+  const figure = noteFigure(found[0]!.finding);
   const reading = input.offers[triad]!.reading;
-  const pronoun = plural ? "they" : "it";
   const concessions = figure.argument.concessions.flatMap((c) => conditionWords(c.name) ?? []);
-  const although = concessions.length > 0 ? `, although ${pronoun} ${listWords(concessions)}` : "";
-  const subject = `the ${noteWords(pitch)}${plural ? "s" : ""} on ${onsetsWords(
+  const although = concessions.length > 0 ? `, although it ${listWords(concessions)}` : "";
+  const subject = `the ${noteWords(pitch)} ${atWords(
     input,
     notes.map((n) => n.onset),
   )}`;
-  const text = `Heard as a triad, ${chordSymbol(reading)} (${readingName(reading)}), ${subject} ${plural ? "are notes" : "is a note"} outside the chord: ${pronoun} ${figure.words}${although}.`;
+  const each = notes.length > 1 ? "each time it" : "it";
+  const text = `Heard as a triad, ${chordSymbol(reading)} (${readingName(reading)}), ${subject} is a note outside the chord: ${each} ${figure.words}${although}.`;
   const made = sentence(text, found, notes);
   return {
     ...because(input, made, "chord.ornamental_dissonance", figure.about),
@@ -106,9 +105,8 @@ function asSeventhSentence(input: ExplanationInput, evidence: Located, root: str
     ),
   };
   const distinct = distinctNotes(notes);
-  const plural = distinct.length > 1;
   const pitch = noteWords(pitchName(distinct[0]?.name ?? ""));
-  const where = onsetsWords(
+  const where = atWords(
     input,
     distinct.map((n) => n.onset),
   );
@@ -119,7 +117,7 @@ function asSeventhSentence(input: ExplanationInput, evidence: Located, root: str
       : `so it is more easily heard as a note outside the chord than as the seventh of ${symbol}`;
   const concessions = named(argument.concessions);
   const although = concessions.length > 0 ? `, even though it ${listWords(concessions)}` : "";
-  const subject = plural ? `The ${pitch} (${where})` : `The ${pitch} on ${where}`;
+  const subject = `The ${pitch} ${where}`;
   const text = `${subject} ${listWords(named(argument.reasons))}, ${result}${although}.`;
   const about = `seventh.${decisive?.name ?? "short"}`;
   return {
