@@ -17,7 +17,7 @@ We sort each reading into four groups:
 |---|---:|---:|---:|---:|
 | The best of the readings it offers as it hears each moment, about three | 76% | 10% | 9% | 5% |
 | The best of the readings it still offers two bars later, 1.5 on average | 67% | 12% | 11% | 10% |
-| Every reading it still offers two bars later | 47% | 15% | 17% | 22% |
+| Every reading it still offers two bars later | 46% | 15% | 17% | 22% |
 
 The first two rows take, at each moment, the best of the readings offered for it. The last row counts every reading offered, each on its own, so its shares are of all the readings offered rather than of the music.
 
