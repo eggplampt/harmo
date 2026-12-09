@@ -1,0 +1,144 @@
+[
+  {
+    "name": "A001",
+    "piece": "early-choral-bach-johann-sebastian-chorales-227",
+    "time": 1.875,
+    "measure": "1",
+    "experts": [
+      "g: i6"
+    ],
+    "engine": "g: V43",
+    "stratum": "alternative: defensible",
+    "kind": "chord: another chord that fits the notes as well",
+    "rule": "chord: another chord that fits the notes as well",
+    "stratum_share": 2.086769932273855
+  },
+  {
+    "name": "A002",
+    "piece": "piano-sonatas-mozart-wolfgang-amadeus-k279-2",
+    "time": 219.875,
+    "measure": "74",
+    "experts": [
+      "F: I",
+      "F: I"
+    ],
+    "engine": "F: IV64",
+    "stratum": "alternative: defensible",
+    "kind": "chord: another chord that fits the notes as well",
+    "rule": "chord: another chord that fits the notes as well",
+    "stratum_share": 2.086769932273855
+  },
+  {
+    "name": "A003",
+    "piece": "quartets-beethoven-ludwig-van-op018-no2-2",
+    "time": 220.625,
+    "measure": "84",
+    "experts": [
+      "C: iv6"
+    ],
+    "engine": "C: I64",
+    "stratum": "alternative: defensible",
+    "kind": "chord: another chord that fits the notes as well",
+    "rule": "chord: another chord that fits the notes as well",
+    "stratum_share": 2.086769932273855
+  },
+  {
+    "name": "A004",
+    "piece": "early-choral-monteverdi-claudio-madrigals-book-3-08",
+    "time": 197.25,
+    "measure": "50",
+    "experts": [
+      "C: I"
+    ],
+    "engine": "C: IV6",
+    "stratum": "alternative: defensible",
+    "kind": "chord: another chord that fits the notes as well",
+    "rule": "chord: another chord that fits the notes as well",
+    "stratum_share": 2.086769932273855
+  },
+  {
+    "name": "A005",
+    "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+    "time": 147.125,
+    "measure": "37",
+    "experts": [
+      "Bb: I"
+    ],
+    "engine": "Bb: V/vi",
+    "stratum": "alternative: defensible",
+    "kind": "chord: another chord that fits the notes as well",
+    "rule": "chord: another chord that fits the notes as well",
+    "stratum_share": 2.086769932273855
+  },
+  {
+    "name": "A006",
+    "piece": "piano-sonatas-beethoven-ludwig-van-op002-no3-1",
+    "time": 532.625,
+    "measure": "134",
+    "experts": [
+      "c: V7/V"
+    ],
+    "engine": "G: iiø2",
+    "stratum": "alternative: defensible",
+    "kind": "chord: another chord that fits the notes as well",
+    "rule": "chord: another chord that fits the notes as well",
+    "stratum_share": 2.086769932273855
+  },
+  {
+    "name": "A007",
+    "piece": "quartets-beethoven-ludwig-van-op130-1",
+    "time": 210.0,
+    "measure": "58",
+    "experts": [
+      "Gb: iii"
+    ],
+    "engine": "Gb: I",
+    "stratum": "alternative: defensible",
+    "kind": "chord: another chord that fits the notes as well",
+    "rule": "chord: another chord that fits the notes as well",
+    "stratum_share": 2.086769932273855
+  },
+  {
+    "name": "A008",
+    "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k398",
+    "time": 543.375,
+    "measure": "175",
+    "experts": [
+      "F: I",
+      "F: I"
+    ],
+    "engine": "F: vi6",
+    "stratum": "alternative: defensible",
+    "kind": "chord: another chord that fits the notes as well",
+    "rule": "chord: another chord that fits the notes as well",
+    "stratum_share": 2.086769932273855
+  },
+  {
+    "name": "A009",
+    "piece": "quartets-beethoven-ludwig-van-op018-no5-4",
+    "time": 99.375,
+    "measure": "25",
+    "experts": [
+      "E: viio6"
+    ],
+    "engine": "E: vi",
+    "stratum": "alternative: defensible",
+    "kind": "chord: another chord that fits the notes as well",
+    "rule": "chord: another chord that fits the notes as well",
+    "stratum_share": 2.086769932273855
+  },
+  {
+    "name": "A010",
+    "piece": "piano-sonatas-beethoven-ludwig-van-op111-1",
+    "time": 440.75,
+    "measure": "111",
+    "experts": [
+      "f: i"
+    ],
+    "engine": "f: V7",
+    "stratum": "alternative: defensible",
+    "kind": "chord: another chord that fits the notes as well",
+    "rule": "chord: another chord that fits the notes as well",
+    "stratum_share": 2.086769932273855
+  }
+]
