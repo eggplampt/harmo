@@ -18,6 +18,7 @@ const FAVOURS = 0.005;
 /** The rules whose findings can favour one key over another, in the order their sentences are given. */
 const KEY_RULES = [
   "key.segment_profile",
+  "key.context_profile",
   "function.diatonic_preference",
   "key.signature",
   "key.modulation",
@@ -201,7 +202,15 @@ function favourWords(
     return `The notes ${place}(${listWords(pitches)}) fit ${keyWords(favoured)} better than ${keyWords(other)}${because}.`;
   }
   if (rule === "function.diatonic_preference")
-    return `In ${favoured} the chord belongs to the key; in ${other} it is a borrowed chord, and a borrowed chord is heard only when the notes call for one.`;
+    return `In ${favoured} no borrowed chord is needed, and a borrowed chord is heard only when the notes call for one.`;
+  if (rule === "key.context_profile") {
+    const bests = new Set(all.map((l) => l.finding.values?.best_key));
+    const fits =
+      bests.size === 1 && bests.has(favoured)
+        ? `fits ${keyWords(favoured)} best`
+        : `fits ${keyWords(favoured)} better than ${keyWords(other)}`;
+    return `The music heard so far, the latest counting most, ${fits}.`;
+  }
   if (rule === "key.signature") {
     const signature = values("signature");
     const names = ((signature.names as string[] | undefined) ?? []).map(keyWords);

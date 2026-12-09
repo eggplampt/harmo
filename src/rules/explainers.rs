@@ -2,7 +2,7 @@
 //! Each explainer runs the same function as the rule's hook, with a recorder in place of `Silent`.
 
 use super::{chord_completeness, chord_fit, function_progression, key_confirmation, key_modulation};
-use super::{key_segment_profile, key_signature};
+use super::{key_context, key_segment_profile, key_signature};
 use crate::engine::finding::Explainer;
 
 /// Returns the explainers of the rule with the given id, or none for a rule that reports no findings.
@@ -12,6 +12,7 @@ pub fn explainers(rule: &str) -> &'static [Explainer] {
         "chord.ornamental_dissonance" => &[Explainer::ChordSlice(chord_fit::assess_dissonance)],
         "chord.seventh_evidence" => &[Explainer::ChordClose(chord_completeness::assess_seventh)],
         "key.segment_profile" => &[Explainer::KeySlice(key_segment_profile::assess_segment_fit)],
+        "key.context_profile" => &[Explainer::KeySlice(key_context::assess_context_fit)],
         "key.signature" => &[Explainer::KeySlice(key_signature::assess_signature)],
         "key.modulation" => &[Explainer::KeyTransition(key_modulation::assess_modulation)],
         "key.unconfirmed_departure" => &[

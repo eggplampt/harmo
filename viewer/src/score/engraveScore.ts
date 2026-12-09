@@ -13,6 +13,13 @@ export interface EngravedScore {
   timemap: TimemapEntry[];
   /** The written number of each measure, by the id of its element in the drawing. */
   measureNumbers: Map<string, string>;
+  /** The ids of the drawn notes, by where they start and their letter and octave (see `noteKey`). */
+  noteIds: Map<string, string[]>;
+}
+
+/** Names a note by where it starts, in quarter notes, and its letter and octave: "57:C4". */
+export function noteKey(onset: number, letter: string, octave: string): string {
+  return `${Math.round(onset * 1000) / 1000}:${letter.toUpperCase()}${octave}`;
 }
 
 /** Verovio's default share of horizontal space that grows in proportion to duration. */
@@ -47,7 +54,26 @@ export function engraveScore(
   const timemap = toolkit.renderToTimemap({ includeMeasures: true, includeRests: true });
   const measureIds = timemap.flatMap((entry) => entry.measureOn ?? []);
   const numberOf = (id: string): [string, string] => [id, toolkit.getElementAttr(id).n ?? ""];
-  return { svg, timemap, measureNumbers: new Map(measureIds.map(numberOf)) };
+  return {
+    svg,
+    timemap,
+    measureNumbers: new Map(measureIds.map(numberOf)),
+    noteIds: noteIdsOf(toolkit, timemap),
+  };
+}
+
+/** Finds the drawn notes that start at each moment of the timemap, by their letter and octave. */
+function noteIdsOf(toolkit: VerovioToolkit, timemap: TimemapEntry[]): Map<string, string[]> {
+  const ids = new Map<string, string[]>();
+  for (const entry of timemap) {
+    for (const id of entry.on ?? []) {
+      const { pname, oct } = toolkit.getElementAttr(id);
+      if (!pname || oct === undefined) continue;
+      const key = noteKey(entry.qstamp, pname, oct);
+      ids.set(key, [...(ids.get(key) ?? []), id]);
+    }
+  }
+  return ids;
 }
 
 function engravingOptions(spacing: number): Record<string, unknown> {

@@ -1280,3 +1280,12 @@ body:has(> #harmo-viewer) {
 .harmo-viewer .insp-dev-flash {
   background: var(--line);
 }
+.harmo-viewer .insp-sentence.has-notes:hover {
+  background: var(--line);
+  cursor: default;
+}
+.harmo-viewer .note-found,
+.harmo-viewer .note-found * {
+  fill: #d0302f;
+  color: #d0302f;
+}

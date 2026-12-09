@@ -5,6 +5,7 @@ import type { Hindsight } from "../wording/explanationHindsight";
 import { noteWords } from "../wording/explanationNotes";
 import type { ExplanationSection, Sentence, Source } from "../wording/explanationTypes";
 import type { InspectorContext } from "./inspectorContext";
+import { NOTES_EVENT } from "../mount/noteHighlight";
 import { section, signed } from "./parts";
 import { ruleDetails, ruleName } from "./ruleDetails";
 
@@ -129,7 +130,18 @@ function sentenceNodes(
     });
     return i === 0 ? link : el("span", "", [",", link]);
   });
-  return [item.text, el("sup", "", links)];
+  const text = el(
+    "span",
+    item.notes.length > 0 ? "insp-sentence has-notes" : "insp-sentence",
+    item.text,
+  );
+  if (item.notes.length > 0) {
+    const ask = (notes: Sentence["notes"]) =>
+      text.dispatchEvent(new CustomEvent(NOTES_EVENT, { bubbles: true, detail: notes }));
+    text.addEventListener("mouseenter", () => ask(item.notes));
+    text.addEventListener("mouseleave", () => ask([]));
+  }
+  return [text, el("sup", "", links)];
 }
 
 function tableView(table: NonNullable<ExplanationSection["table"]>): HTMLElement {

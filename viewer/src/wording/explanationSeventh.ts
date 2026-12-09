@@ -29,7 +29,7 @@ export function seventhSection(
   const root = noteWords(seventhReading.root ?? "");
   const sentences = [
     asNonchordSentence(input, triad, pitch),
-    asSeventhSentence(evidence, root),
+    asSeventhSentence(input, evidence, root),
     settleSentence(evidence, noteWords(pitch), root),
   ].filter((item): item is Sentence => item !== null);
   return { title: `Is the ${noteWords(pitch)} a seventh?`, sentences };
@@ -83,13 +83,13 @@ function stepTargets(notes: FoundNote[]): { note: FoundNote; up: boolean }[] {
 }
 
 /** Says what the seventh rule found about the note: how long it sounds, and whether it is struck with the root. */
-function asSeventhSentence(evidence: Located, root: string): Sentence {
+function asSeventhSentence(input: ExplanationInput, evidence: Located, root: string): Sentence {
   const { conditions = [], found_notes: notes = [] } = evidence.finding;
-  const pitch = noteWords(pitchName(notes[0]!.name));
+  const named = notesAtWords(input, notes);
   const symbol = chordSymbol(evidence.reading);
   if (conditions.includes("struck_with_root"))
     return sentence(
-      `The ${pitch} is struck together with the ${root}, which makes it part of the chord: ${symbol}.`,
+      `${capitalized(named)} is struck together with the ${root}, which makes it part of the chord: ${symbol}.`,
       [evidence],
       notes,
     );
@@ -103,7 +103,8 @@ function asSeventhSentence(evidence: Located, root: string): Sentence {
   const listener = conditions.includes("long_enough")
     ? `So it can be heard as part of the chord, which makes it ${symbol}.`
     : `A listener who hears it as part of the chord hears ${symbol} instead.`;
-  return sentence(`The ${pitch} ${listWords(facts)}. ${listener}`, [evidence], notes);
+  const subject = notes.length > 1 ? `${capitalized(named)}, taken together,` : capitalized(named);
+  return sentence(`${subject} ${listWords(facts)}. ${listener}`, [evidence], notes);
 }
 
 /** Says what would settle the question, from the conditions under which the seventh rule counts a seventh. */

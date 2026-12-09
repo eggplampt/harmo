@@ -23,7 +23,10 @@ export function hindsightSection(
   questions: Question[],
   hindsight: Hindsight,
 ): ExplanationSection | null {
-  const sentences = questions.flatMap((question) =>
+  const keyFirst = [...questions].sort(
+    (a, b) => Number(b.kind === "key") - Number(a.kind === "key"),
+  );
+  const sentences = keyFirst.flatMap((question) =>
     question.kind === "key" ? keySentences(question, hindsight) : otherSentence(input, question),
   );
   return sentences.length > 0 ? { title: "How the music answers", sentences } : null;

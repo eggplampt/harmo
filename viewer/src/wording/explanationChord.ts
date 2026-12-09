@@ -19,12 +19,24 @@ export function chordSection(input: ExplanationInput): ExplanationSection | null
   const sounding = findingsOf(input, offer, "chord.compatibility", "slice_notes");
   if (sounding.length === 0) return null;
   const notes = distinctNotes(sounding.flatMap((located) => located.finding.found_notes ?? []));
+  const widest = widestOffer(input);
+  const heard = findingsOf(input, widest, "chord.compatibility", "slice_notes");
+  const heardNotes = distinctNotes(heard.flatMap((located) => located.finding.found_notes ?? []));
   const sentences = [
-    ...soundingSentences(input, sounding, notes),
+    ...soundingSentences(input, heard, heardNotes),
     membersSentence(input, sounding, notes),
     nonchordSentence(input, sounding, notes),
   ].filter((item): item is Sentence => item !== null);
   return { title: "The chord", sentences };
+}
+
+/** Returns the offer whose segment reaches furthest, which has heard the most of the chord's music. */
+function widestOffer(input: ExplanationInput): number {
+  const end = (offer: number) => input.offers[offer]?.span?.[1] ?? 0;
+  return input.offers.reduce(
+    (best, _, offer) => (end(offer) > end(best) ? offer : best),
+    input.inspected,
+  );
 }
 
 /** Says what the melody holds and what sounds below it, beat by beat. */
@@ -115,7 +127,7 @@ function nonchordSentence(
   });
   const verb = byPitch.length > 1 ? "are" : "is";
   return sentence(
-    `${capitalized(listWords(byPitch))} ${verb} heard between the chord tones, outside the chord.`,
+    `${capitalized(listWords(byPitch))} ${verb} heard between the chord tones.`,
     from,
     outside,
   );

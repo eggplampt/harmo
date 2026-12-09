@@ -1,4 +1,5 @@
 import { catalogOf } from "./catalog";
+import { listenForNoteHighlights } from "./mount/noteHighlight";
 import { centreOn, redraw, showMapWindow, showPieceMap } from "./mount/drawing";
 import { movePlayhead, playerOf, setSound, showFinalReading, togglePlaying } from "./mount/actions";
 import { onKey, onScorePointer } from "./mount/controls";
@@ -43,6 +44,7 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
   container.replaceChildren(viewer.parts.root);
   viewer.state.axis = plainAxis(viewer);
   const stopListening = listen(viewer);
+  listenForNoteHighlights(viewer);
   redraw(viewer);
   return {
     select: viewer.select,
