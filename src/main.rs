@@ -37,7 +37,7 @@ const USAGE: &str = "usage:
   harmo inspect <piece-id> [--analyst NAME]
   harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X]
   harmo probe-cadences [--set NAME]... [--lone]
-  harmo probe-lost [--set NAME]...
+  harmo probe-lost [--set NAME]... [--facts]
   harmo probe-ranked-low [--set NAME]... [--contrast [--form FILE]]
   harmo practical-sample [--set NAME]... [--count N] [--seed N] [--trials | --alternatives [--only RULE]] | --at PLACES.json
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
@@ -243,6 +243,12 @@ fn probe_lost(args: &Args) -> Result<(), String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
+    if args.has("facts") {
+        for pair in harmo::bench::probe_lost_facts::probe(&pieces, &rules, &config) {
+            println!("{}", serde_json::to_string(&pair).map_err(|e| e.to_string())?);
+        }
+        return Ok(());
+    }
     let counts = harmo::bench::probe_lost::probe(&pieces, &rules, &config);
     let share = |part: u64, whole: u64| 100.0 * part as f64 / whole.max(1) as f64;
     println!("frames labelled: {}", counts.frames);

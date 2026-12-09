@@ -1,8 +1,10 @@
 //! The contrast of the probe of readings ranked low (round 36): every reading that the search holds for a
 //! slice but does not offer, up to a number of them, with its practical verdict and the rules that separate
 //! it from the reading ranked first, so that the rules that push acceptable readings down can be told
-//! from those that push down unexplained ones as much.
+//! from those that push down unexplained ones as much. Each reading also gives the facts a listener's memory
+//! would hold that favour it or the reading ranked first.
 
+use super::memory_facts::{Facts, pair_facts};
 use super::offer_pool::OfferPool;
 use super::practical_tally::PieceExperts;
 use super::probe_offers_relation::label_relation;
@@ -42,6 +44,9 @@ pub struct HeldRecord {
     /// the gap less the rules' differences under the engine's rules plus those under the trial's.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub form_gap: Option<f32>,
+    /// The facts a listener's memory would hold that favour the reading ranked first (`above`) or this
+    /// reading (`below`), by name (see `memory_facts`).
+    pub facts: Facts,
 }
 
 /// Lists the readings held but not offered. With `form`, a trial rule set, each record also gives the gap the
@@ -109,6 +114,8 @@ fn probe_piece(
                     |differences: &[RuleDifference]| differences.iter().map(|d| d.amount).sum::<f32>();
                 gap - total(&rules_apart) + total(&form_apart)
             });
+            let paths = [heard.segments_of(first), heard.segments_of(*holder)];
+            let facts = pair_facts(heard.slices(), [&paths[0], &paths[1]], at);
             let (differs_in, relation) =
                 first_reading.as_ref().map_or(("-", "-"), |first| label_relation(label, first));
             records.push(HeldRecord {
@@ -125,6 +132,7 @@ fn probe_piece(
                 relation,
                 rules: rules_apart,
                 form_gap,
+                facts,
             });
         }
     }

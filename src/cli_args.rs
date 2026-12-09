@@ -21,6 +21,7 @@ const SWITCHES: &[&str] = &[
     "sources",
     "code",
     "contrast",
+    "facts",
 ];
 
 pub struct Args {

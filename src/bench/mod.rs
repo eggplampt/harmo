@@ -42,6 +42,7 @@ pub mod layer_coverage;
 pub mod layer_frames;
 pub mod layer_offers;
 pub mod manifest;
+pub mod memory_facts;
 pub mod metrics;
 pub mod offer_delay;
 pub mod offer_filter;
@@ -67,6 +68,7 @@ pub mod probe_cadences;
 
 pub mod probe_lone;
 pub mod probe_lost;
+pub mod probe_lost_facts;
 pub mod probe_offers_relation;
 pub mod probe_ranked_low;
 pub mod probe_ranked_low_contrast;
