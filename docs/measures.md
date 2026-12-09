@@ -105,12 +105,12 @@ Exact match treats every difference from the expert alike. The practical verdict
 - **Defensible:** its key or its chord is the expert's, and the other differs in a way that the sources leave open, such as a change of key placed at another chord or the lowest sounding note taken as the bass.
 - **Unexplained:** the rest. No rule accounts for the difference. This is a ceiling on what is wrong and not a count of errors.
 
-Where a piece has two experts, the better verdict counts. Shares are of frames, as everywhere else. `bench` prints them, and RESULTS.md gives those of `tune`, for three readings:
-- **the final reading;**
-- **the reading at the time,** two quarter notes after the moment, which is the fair comparison for a listener. `bench` also prints it at 0, 1, 4 and 8 quarter notes;
-- **the best of the readings offered:** each frame takes the best category among the up to four whole readings of the joint list. Offering more makes this easier, so it is read beside the mean number offered and beside the **offered alternatives**: every reading offered after the first, counted by its own category, so that a list padded with poor readings shows as a large unexplained share.
+Where a piece has two experts, the better verdict counts. Shares are of frames, as everywhere else. They are given for three readings:
+- **the final reading,** the engine's answer once it has heard the whole piece;
+- **the reading at the time,** the one the engine holds two quarter notes after the moment, when it reports the moment. It is for information only: the engine is not tuned on it. `bench --detail` also gives it at 0, 1, 4 and 8 quarter notes;
+- **the readings offered,** judged as they stand 8 quarter notes (two bars of 4/4) after the moment, once the engine has settled them. At most four are offered, and most moments have one or two by then. Two figures come from them: the **best offered**, the best group among them at each moment; and the **alternatives**, every reading offered after the first, each counted in its own group, so that a list padded with poor readings shows up as a large unexplained share. They are read beside the mean number of readings offered, since offering more makes the best offered easier. `--settled-lag 2` judges them two quarter notes after the moment instead, as before 2026-12-09.
 
-`bench --compare` gives a 95% interval, paired by piece, for the change in each of these figures: the shares of the final reading and of the best offered, the alternatives per labelled frame in all and by category, each category's share of the alternatives, and the mean number offered.
+`bench` gives the shares of each, and RESULTS.md those of `tune`. With `--compare RUN.json` (by default the last run), `bench` gives each change with a 95% interval, from resampling the pieces.
 
 [docs/design/practical-measures.md](design/practical-measures.md) gives each rule with its source and the judged samples that check them. The checks in [Keeping a change](#keeping-a-change) are built on these groups.
 
