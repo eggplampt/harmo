@@ -35,6 +35,24 @@ pub enum Group {
 pub const GROUPS: [Group; 4] = [Group::Helped, Group::Hurt, Group::Mixed, Group::Neutral];
 
 impl Effect {
+    pub const ALL: [Effect; 12] = {
+        use Effect::*;
+        [
+            BestBetter,
+            BestWorse,
+            KeyBestBetter,
+            KeyBestWorse,
+            ChordBestBetter,
+            ChordBestWorse,
+            UnexplainedAlternativeRemoved,
+            UnexplainedAlternativeAdded,
+            AcceptableAlternativeGained,
+            AcceptableAlternativeLost,
+            OrderFixed,
+            OrderBroken,
+        ]
+    };
+
     pub fn is_good(self) -> bool {
         use Effect::*;
         matches!(

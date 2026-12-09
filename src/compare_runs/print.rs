@@ -1,5 +1,6 @@
 //! Writes a comparison of two runs: the summary, then the places of each group with a command to open each.
 
+use super::experts::{ExpertLabels, views_at};
 use super::frame_effect::{GROUPS, Group};
 use super::places::Place;
 use super::position::{number_text, place_of};
@@ -33,7 +34,13 @@ fn print_row(name: &str, tally: &Tally) {
 }
 
 /// Prints the largest places of a group, at most `limit` of them.
-pub fn print_group(group: Group, places: &[&Place], limit: usize, scores: &PieceScores) {
+pub fn print_group(
+    group: Group,
+    places: &[&Place],
+    limit: usize,
+    scores: &PieceScores,
+    experts: &ExpertLabels,
+) {
     println!("\n{}: {} places, the {} largest", group.name(), places.len(), limit.min(places.len()));
     for place in places.iter().take(limit) {
         let (at, command) = opening(place, scores);
@@ -44,12 +51,30 @@ pub fn print_group(group: Group, places: &[&Place], limit: usize, scores: &Piece
             let effects: Vec<&str> = place.effects.iter().map(|effect| effect.name()).collect();
             println!("    {}", effects.join(", "));
         }
+        if let Some(views) = views_at(place, experts) {
+            let view = |expert: usize, name: &str| {
+                let offered = |yes: bool| if yes { "offered" } else { "not offered" };
+                let (before, after) = (views.before[expert], views.after[expert]);
+                let fate = if before == after {
+                    format!("{} before and after", offered(before))
+                } else {
+                    format!("{} before, {} after", offered(before), offered(after))
+                };
+                format!("{name} {} {fate}", label_text(&views.labels[expert]))
+            };
+            println!(
+                "    experts disagree at {} frames: {}; {}",
+                views.frames,
+                view(0, "main"),
+                view(1, "second")
+            );
+        }
         println!("    {command}");
     }
 }
 
 /// Writes a place as one JSON object.
-pub fn place_json(place: &Place, scores: &PieceScores) -> serde_json::Value {
+pub fn place_json(place: &Place, scores: &PieceScores, experts: &ExpertLabels) -> serde_json::Value {
     let (at, command) = opening(place, scores);
     let offers = |offers: &[Offer]| offers.iter().map(offer_text).collect::<Vec<_>>();
     json!({
@@ -63,6 +88,12 @@ pub fn place_json(place: &Place, scores: &PieceScores) -> serde_json::Value {
         "kinds": place.kinds,
         "before": offers(&place.before),
         "after": offers(&place.after),
+        "experts": views_at(place, experts).map(|views| json!({
+            "labels": views.labels.map(|label| label_text(&label)),
+            "frames": views.frames,
+            "offered_before": views.before,
+            "offered_after": views.after,
+        })),
         "explain": command,
     })
 }

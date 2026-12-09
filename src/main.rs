@@ -33,7 +33,7 @@ const USAGE: &str = "usage:
   harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT] [--expert] [--bars N]
   harmo explain <score.mxl|musicxml> MEASURE.BEAT [--reading TEXT] [--sources] [--code] [--path]
   harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail]
-  harmo compare-runs BEFORE.json [AFTER.json] [--piece TEXT] [--limit N] [--json]
+  harmo compare-runs BEFORE.json [AFTER.json] [--piece TEXT] [--effect NAME] [--limit N] [--json]
     (AFTER is runs/latest.json by default)
   harmo differences [--set NAME]... [--ranked-first] [--compare FILE] [--json] [--limit N]
   harmo results [--out FILE] [--limit N]

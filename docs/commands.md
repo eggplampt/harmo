@@ -394,6 +394,7 @@ Each run also saves, for each piece, the readings offered at each labelled frame
 ./target/release/harmo compare-runs runs/before.json                 # against runs/latest.json
 ./target/release/harmo compare-runs runs/before.json runs/after.json --limit 20 --piece op131
 ./target/release/harmo compare-runs runs/before.json --json          # one JSON line per place, then the summary
+./target/release/harmo compare-runs runs/before.json --effect best-worse   # only the places where the best offered got worse
 ```
 
 `compare-runs BEFORE [AFTER]` pairs two bench runs piece by piece and frame by frame and finds the frames where the readings offered, or their verdicts, differ. AFTER is `runs/latest.json` unless given, so that after a `bench` run the run without the change is the only argument, as with `bench --compare`. Both runs must record the readings offered at each moment, which runs saved before this command lack; the command then says so and stops.
@@ -405,9 +406,9 @@ Consecutive differing frames of a piece with the same lists before and after for
 It prints:
 - how many labelled frames were compared and how many differ, and which settings differ between the runs;
 - the share of the labelled frames in each group, with the number of places, over all pieces, for each set of the after run and for each kind of difference (a place of several kinds counts under each), so that a change's gains can be checked to come from the kind of place it targeted;
-- for each group, its largest places (10 unless `--limit N`): the piece, where the place begins as MEASURE.BEAT and its length in quarter notes, its kinds, the lists before and after, each reading followed by its verdict letters on the whole label, the key and the chord (`r` right, `w` written differently, `d` defensible, `u` unexplained), its effects, and a `harmo explain SCORE MEASURE.BEAT` command that opens it. `harmo view SCORE --out page.html --expert` shows the same place in the viewer.
+- for each group, its largest places (10 unless `--limit N`): the piece, where the place begins as MEASURE.BEAT and its length in quarter notes, its kinds, the lists before and after, each reading followed by its verdict letters on the whole label, the key and the chord (`r` right, `w` written differently, `d` defensible, `u` unexplained), its effects, where the piece has a second expert who disagrees with the main one there, each expert's reading and whether it is offered (exactly) before and after, and a `harmo explain SCORE MEASURE.BEAT` command that opens it. `harmo view SCORE --out page.html --expert` shows the same place in the viewer.
 
-`--piece TEXT` keeps the pieces whose ids contain the text. `--json` prints every place (or `--limit N` per group) as one JSON object per line, then the summary.
+`--piece TEXT` keeps the pieces whose ids contain the text. `--effect NAME` lists only the places with an effect, named as above with dashes (`best-worse`, `acceptable-alternative-lost`, ...), or `both-views-lost` or `both-views-gained` for the places where both experts' readings are offered on one side only; the summary still counts every place. `--json` prints every place (or `--limit N` per group) as one JSON object per line, then the summary.
 
 ## Fitting weights
 

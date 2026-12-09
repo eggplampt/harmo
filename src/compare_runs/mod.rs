@@ -1,6 +1,7 @@
 //! Compares the readings offered in two saved bench runs moment by moment, and finds the places where a change
 //! helped and where it hurt.
 
+pub mod experts;
 pub mod frame_effect;
 pub mod places;
 pub mod position;

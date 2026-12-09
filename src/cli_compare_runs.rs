@@ -3,8 +3,11 @@
 
 use crate::bench::manifest::Manifest;
 use crate::bench::report::{self, RunRecord};
+use crate::bench::runner::load_pieces;
 use crate::cli_args::Args;
-use crate::compare_runs::frame_effect::GROUPS;
+use crate::compare_runs::experts::{EffectFilter, ExpertLabels};
+use crate::compare_runs::frame_effect::{GROUPS, Group};
+use crate::compare_runs::places::Place;
 use crate::compare_runs::print::{LEGEND, PieceScores, place_json, print_group, print_summary};
 use crate::compare_runs::summary::{Summary, places_of, summarize};
 use crate::compare_runs::{Comparison, compare, records_offered_lists};
@@ -39,14 +42,29 @@ pub fn run(args: &Args) -> Result<(), String> {
     let summary = summarize(&comparison, &set_names, &sets_of);
     let default_limit = if args.has("json") { usize::MAX } else { DEFAULT_LIMIT };
     let limit = args.number("limit")?.map_or(default_limit, |limit| limit as usize);
-    let scores = piece_scores(&manifest, &comparison, limit);
+    let filter = args.value("effect").map(EffectFilter::parse).transpose()?;
+    let experts = expert_labels(&manifest, &comparison);
+    let shown = |group: Group| -> Vec<&Place> {
+        let places = places_of(&comparison, group).into_iter();
+        places.filter(|place| filter.is_none_or(|filter| filter.keeps(place, &experts))).collect()
+    };
+    let scores =
+        piece_scores(&manifest, GROUPS.iter().flat_map(|group| shown(*group).into_iter().take(limit)));
     if args.has("json") {
-        print_json(&comparison, &summary, limit, &scores);
+        for group in GROUPS {
+            for place in shown(group).into_iter().take(limit) {
+                println!("{}", place_json(place, &scores, &experts));
+            }
+        }
+        println!("{}", serde_json::json!({ "summary": summary }));
     } else {
         print_header((before_path, &before), (after_path, &after), &comparison, &summary);
         print_summary(&summary);
+        if let Some(name) = args.value("effect") {
+            println!("\nonly the places with the effect {name}");
+        }
         for group in GROUPS {
-            print_group(group, &places_of(&comparison, group), limit, &scores);
+            print_group(group, &shown(group), limit, &scores, &experts);
         }
     }
     Ok(())
@@ -91,19 +109,25 @@ neutral if the readings changed without changing a verdict counted; a place is i
     );
 }
 
-/// Prints one JSON object per place, largest first within each group, then the summary.
-fn print_json(comparison: &Comparison, summary: &Summary, limit: usize, scores: &PieceScores) {
-    for group in GROUPS {
-        for place in places_of(comparison, group).into_iter().take(limit) {
-            println!("{}", place_json(place, scores));
-        }
-    }
-    println!("{}", serde_json::json!({ "summary": summary }));
+/// The labels of both experts at each frame, for the pieces compared that have two.
+fn expert_labels(manifest: &Manifest, comparison: &Comparison) -> ExpertLabels {
+    let selected: Vec<_> = manifest
+        .pieces
+        .iter()
+        .filter(|entry| entry.analyses.len() >= 2 && comparison.paired_frames.contains_key(&entry.id))
+        .collect();
+    let (pieces, _) = load_pieces(manifest, &selected);
+    pieces
+        .into_iter()
+        .filter_map(|piece| {
+            let mut analyses = piece.analyses.into_iter().map(|(_, labels)| labels);
+            Some((piece.id, [analyses.next()?, analyses.next()?]))
+        })
+        .collect()
 }
 
 /// Reads the scores of the pieces whose places will be printed, for their measure numbers.
-fn piece_scores(manifest: &Manifest, comparison: &Comparison, limit: usize) -> PieceScores {
-    let shown = GROUPS.iter().flat_map(|group| places_of(comparison, *group).into_iter().take(limit));
+fn piece_scores<'a>(manifest: &Manifest, shown: impl Iterator<Item = &'a Place>) -> PieceScores {
     let pieces: BTreeSet<&str> = shown.map(|place| place.piece.as_str()).collect();
     let entries: Vec<_> = manifest.pieces.iter().filter(|entry| pieces.contains(entry.id.as_str())).collect();
     entries
