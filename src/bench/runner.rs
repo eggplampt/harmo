@@ -574,6 +574,9 @@ pub fn offered_from(heard: &Heard, pool: &OfferPool, config: &EvalConfig) -> Vec
     offered_holders(heard, pool, config).into_iter().map(|(_, label)| label).collect()
 }
 
+/// Where the offered readings are chosen: within the offer margin, up to the offer count, past the offer filter.
+pub const OFFER_CODE: &str = concat!(file!(), ":", line!());
+
 /// Returns the readings that `offered_from` gives, best first,
 /// each with the best hypothesis of `pool` holding it.
 pub fn offered_holders(

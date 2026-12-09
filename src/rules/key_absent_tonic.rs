@@ -8,6 +8,7 @@ use crate::engine::rule::{Citation, Hook, Rule, Topic};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.absent_tonic",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer not to leave a key area in which the key's tonic chord never sounded, in any \
               inversion. A key is established by its tonic; an area that holds only other chords \
@@ -27,6 +28,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 286 (secondary dominants may resolve deceptively, so the chord they tonicize need not follow)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Departure(absent_tonic))],

@@ -8,6 +8,7 @@ use crate::theory::chord::Chord;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.bass_change",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Start a new segment when the bass moves to another chord tone on a beat and stays there \
               until the next beat, so that each bass position gets its own inversion. Faster \
@@ -22,6 +23,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 134 (the real bass note depends on metric placement, duration and register)",
         },
     ],
+    principles: &[],
     default_weight: 0.5,
     params: &[BEAT_LEVEL, BASS_REGISTER],
     hooks: &[Hook::Chord(ChordHook::Close(bass_change))],

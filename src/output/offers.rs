@@ -9,6 +9,7 @@ use crate::bench::layer_offers::ChordName;
 use crate::bench::offer_pool::OfferPool;
 use crate::bench::probe_figures_reading::triad_of;
 use crate::bench::runner::{EvalConfig, offered_holders};
+use crate::engine::finding::Finding;
 use crate::engine::history::ReadingHistory;
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::path::SegmentReading;
@@ -70,10 +71,26 @@ pub struct JointOfferOutput {
     pub score_gap: f32,
     /// The rules behind the segment of that hypothesis that covers the slice.
     pub trace: Vec<Contribution>,
+    /// Where that segment begins and ends as heard by then, in quarter notes.
+    pub span: (f64, f64),
+    /// What the rules that report findings found in that segment.
+    pub findings: Vec<Finding>,
+    /// The segments of that hypothesis heard by then after that segment, where its chord ends before
+    /// the music heard does, each with its reading and findings.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub following: Vec<FollowingOutput>,
     pub rank_history: Vec<RankChangeOutput>,
     /// For a reading held at another level of detail than the beam's, its role relative to the reading ranked first at the end.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<DetailOutput>,
+}
+
+/// A segment that follows an offered reading's segment in the same hypothesis, as heard by then.
+#[derive(Serialize)]
+pub struct FollowingOutput {
+    pub reading: ReadingOutput,
+    pub span: (f64, f64),
+    pub findings: Vec<Finding>,
 }
 
 #[derive(Serialize)]
@@ -145,11 +162,30 @@ fn joint_offers(context: &OfferContext) -> Vec<JointOfferOutput> {
             reading: reading_output(&segment.label, segment.reading.function.category),
             score_gap: best - heard.score(hypothesis),
             trace: heard.trace(context.rules, &segment),
+            span: (segment.start, segment.end),
+            findings: heard.findings(context.rules, &segment),
+            following: following(context, hypothesis, &segment),
             rank_history: history_for(context.histories, &segment.reading, context.history),
             detail: detail_output(heard, hypothesis),
         }
     };
     offered_holders(heard, &pool, context.config).into_iter().map(offer).collect()
+}
+
+/// Describes the segments of a hypothesis heard after `segment`.
+fn following(
+    context: &OfferContext,
+    hypothesis: KeyHypothesisId,
+    segment: &SegmentReading,
+) -> Vec<FollowingOutput> {
+    let heard = context.heard;
+    let after = heard.segments_of(hypothesis).into_iter().filter(|s| s.start >= segment.end - 1e-6);
+    let output = |s: SegmentReading| FollowingOutput {
+        reading: reading_output(&s.label, s.reading.function.category),
+        span: (s.start, s.end),
+        findings: heard.findings(context.rules, &s),
+    };
+    after.map(output).collect()
 }
 
 fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {

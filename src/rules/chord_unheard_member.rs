@@ -8,6 +8,7 @@ use crate::theory::chord::Quality;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.unheard_member",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Avoid a chord whose root, or a seventh chord whose seventh, has not sounded in its segment so far. \
               Each slice costs its duration for each of the two not yet heard, so a listener who has heard \
@@ -28,6 +29,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 82 (an incomplete triad leaves out its fifth, not its root)",
         },
     ],
+    principles: &[],
     default_weight: 0.0,
     params: &[LOOK_AHEAD_SWITCH],
     hooks: &[Hook::Chord(ChordHook::Slice(unheard_member))],

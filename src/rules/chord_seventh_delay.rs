@@ -8,6 +8,7 @@ use crate::theory::chord::Quality;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.seventh_delay",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Avoid a dominant seventh chord whose seventh first sounds in a later bar than the one in \
               which the chord begins. The dominant is then heard as a triad for a bar or more, and the \
@@ -25,6 +26,7 @@ pub const RULES: &[Rule] = &[Rule {
                       passing tone)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[MIN_DELAY],
     hooks: &[Hook::Chord(ChordHook::Close(seventh_delay))],

@@ -11,6 +11,7 @@ use crate::theory::key::Key;
 pub const RULES: &[Rule] = &[
     Rule {
         id: "key.late_change",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Key,
         summary: "Prefer to hear a change of key at its pivot. Entering a key costs for each quarter \
                   note of the chords just before, heard in the old key, that belong to the new key \
@@ -29,12 +30,14 @@ pub const RULES: &[Rule] = &[
                 locator: "pp. 303, 312 (the point of modulation is the first chord that functions more convincingly in the second key; the common chord is the one before it)",
             },
         ],
+        principles: &[],
         default_weight: 0.0,
         params: &[HORIZON, APPLIED_ONLY],
         hooks: &[Hook::Key(KeyHook::Transition(late_change))],
     },
     Rule {
         id: "key.late_tone",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Key,
         summary: "Prefer to change key soon after a tone of the new key that the old key lacks. \
                   Entering a key costs by how long before the change, while the hypothesis stayed \
@@ -44,6 +47,7 @@ pub const RULES: &[Rule] = &[
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 299 (the consistent use of accidentals that distinguish the second key from the first as evidence of a modulation)",
         }],
+        principles: &[],
         default_weight: 0.0,
         params: &[HORIZON],
         hooks: &[Hook::Key(KeyHook::Transition(late_tone))],

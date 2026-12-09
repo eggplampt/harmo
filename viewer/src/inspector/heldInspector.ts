@@ -19,6 +19,7 @@ import { type OfferedChoice, offeredSection } from "./offeredSection";
 import { chordLine, section } from "./parts";
 import { rankSection } from "./rankSection";
 import { heldRulesSection, rulesSection } from "./rulesSection";
+import { explanationView, withEarlierSections } from "./explanationView";
 
 /** A chord of the reading that the listener holds at the playhead, with what was offered for it by then. */
 interface HeldChord {
@@ -50,10 +51,11 @@ export function heldInspector(
   const { heard, segment, place } = chord;
   const reading = offer?.reading ?? segment.reading;
   const history = place?.offered.joint.find((joint) => isSameReading(joint.reading, reading));
-  return [
-    el("h2", "", readingInKey(reading)),
-    el("p", "insp-place", context.place({ time: start, measure: "" })),
-    chordLine(reading),
+  const offers = place?.offered.joint ?? [];
+  const inspected =
+    offerIndex ?? offers.findIndex((joint) => isSameReading(joint.reading, reading));
+  const explained = explanationView(context, offers, inspected);
+  const earlier = [
     el("p", "insp-status", offer ? otherSentence(segment.reading) : statusSentence(context, chord)),
     offer?.detail ? el("p", "insp-status", detailSentence(offer.detail)) : null,
     offeredList(context, chord, { offer: offerIndex }),
@@ -65,6 +67,12 @@ export function heldInspector(
       slices: heard.listening.slices,
       until: heard.slice,
     }),
+  ].filter((node): node is HTMLElement => node !== null);
+  return [
+    el("h2", "", readingInKey(reading)),
+    el("p", "insp-place", context.place({ time: start, measure: "" })),
+    chordLine(reading),
+    ...withEarlierSections(explained, earlier),
   ].filter((node): node is HTMLElement => node !== null);
 }
 

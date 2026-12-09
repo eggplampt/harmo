@@ -218,6 +218,9 @@ impl Exits {
     }
 }
 
+/// Where the parents a new reading opens after are chosen.
+pub const PARENTS_CODE: &str = concat!(file!(), ":", line!());
+
 /// Returns the level at which a hypothesis that follows a rival, or a parent in another key, of the given kind
 /// is held, when the hypothesis it opens after or extends is held at `level`,
 /// or `None` if no hypothesis follows it.

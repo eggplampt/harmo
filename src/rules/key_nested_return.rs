@@ -9,6 +9,7 @@ use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.nested_return",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "A brief key area that returns to the key heard before it lies inside that key, and \
               coming back to it is no change of key. Returning to the key heard before an area that \
@@ -28,6 +29,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 374 (a change of key is a tonicization if it is brief and not confirmed with a cadence)",
         },
     ],
+    principles: &[],
     default_weight: 0.0,
     params: &[ESTABLISHED_AREA, ONLY_UNCONFIRMED],
     hooks: &[Hook::Key(KeyHook::Transition(nested_return))],

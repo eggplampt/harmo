@@ -9,6 +9,7 @@ use crate::pitch::Tpc;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.held_dominant",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer to hear a dominant held at length as the dominant of the key, not as the tonic \
               of the dominant key. Each slice earns its duration in a key when the music over the \
@@ -26,6 +27,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 147 (the half cadence, an unstable or progressive cadence, ends with a V chord)",
         },
     ],
+    principles: &[],
     default_weight: 0.0,
     params: &[LENGTH, TOLERANCE],
     hooks: &[Hook::Key(KeyHook::Slice(held_dominant))],

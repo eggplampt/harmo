@@ -3,11 +3,12 @@
 use super::sources::KOSTKA_PAYNE_ALMEN_2023;
 use crate::engine::bass::{Bass, BassNote};
 use crate::engine::chord_hooks::ChordHook;
-use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
+use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::Tpc;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.bass_note",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Take the lowest chord tone of a segment as its bass, except when that tone is the fifth, \
               never sounds as an accented bass note, and a root that does lies at most an octave above \
@@ -29,6 +30,12 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 134 (the real bass note depends on metric placement, duration and register)",
         },
     ],
+    principles: &[Principle {
+        about: "bass",
+        text: "A chord's inversion is named by the member in the bass, and the bass note struck with the chord counts most.",
+        citation: 1,
+        pages: "p. 115",
+    }],
     default_weight: 1.0,
     params: &[ACCENT_LEVEL, ROOT_REGISTER],
     hooks: &[Hook::Chord(ChordHook::Bass(hear))],

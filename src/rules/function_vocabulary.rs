@@ -12,6 +12,7 @@ use crate::theory::key::{Key, Mode};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "function.vocabulary",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Function,
     summary: "Read chords as diatonic triads and seventh chords, mixture chords, the Neapolitan, \
               augmented sixths, augmented triads on I, IV and V in major, or applied dominants and \
@@ -44,6 +45,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 427 (an augmented chord raises the fifth of a major triad, often I, IV or V)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Interpret(interpret))],

@@ -12,12 +12,14 @@ use crate::theory::key::Mode;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "function.cadential_rival",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Function,
     summary: "Where a slice sounds only a six-four, keep the tonic six-four and the dominant on its \
               bass, in the same key, as rival candidates for a chord opening there, whichever of \
               the two fits the slice better. Either reading of a cadential six-four is a correct \
               label, so each is weighed in the search on its own merits.",
     citations: &[CADENTIAL_SIX_FOUR],
+    principles: &[],
     default_weight: 1.0,
     params: &[],
     hooks: &[Hook::Key(KeyHook::RivalCandidate(cadential_rival))],

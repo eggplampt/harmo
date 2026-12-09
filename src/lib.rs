@@ -8,6 +8,7 @@ pub mod cli_analyze_key_changes;
 pub mod cli_analyze_key_status;
 pub mod cli_analyze_phrases;
 pub mod cli_args;
+pub mod cli_explain;
 pub mod cli_inspect;
 pub mod cli_labelfit;
 pub mod cli_overrides;

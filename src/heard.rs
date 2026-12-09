@@ -8,13 +8,14 @@
 //! reading, ranked once the whole piece has been heard, is `Analysis::settled`, which only reports that
 //! may use hindsight read.
 
+use crate::engine::finding::Finding;
 use crate::engine::history::segment_at;
 use crate::engine::model::{Function, KeyHypothesisId, KeySegment};
 use crate::engine::path::{SegmentReading, segment_covering, segments_of};
 use crate::engine::ranking::Ranking;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
-use crate::engine::trace::{Contribution, trace_segment};
+use crate::engine::trace::{Contribution, trace_findings, trace_segment};
 use crate::engine::trace_difference::{RuleDifference, trace_difference};
 use crate::phrase::melody::MelodyNote;
 use crate::score::model::Measure;
@@ -201,6 +202,13 @@ impl<'a> Heard<'a> {
     pub fn trace(&self, rules: &RuleSet, segment: &SegmentReading) -> Vec<Contribution> {
         self.stored(segment.hypothesis);
         trace_segment(self.analysis, self.searched, rules, segment)
+    }
+
+    /// What the rules that report findings found in a segment of a hypothesis heard by now (see `trace`).
+    pub fn findings(&self, rules: &RuleSet, segment: &SegmentReading) -> Vec<Finding> {
+        let last = self.stored(segment.hypothesis);
+        let explainers = crate::rules::explainers::explainers;
+        trace_findings(&self.analysis.layers, (self.searched, segment.slices), (rules, explainers), last)
     }
 
     /// The rules that score two hypotheses heard differently, and when their readings parted, from their

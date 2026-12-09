@@ -12,6 +12,7 @@ use crate::theory::chord::{Chord, QUALITIES};
 pub const RULES: &[Rule] = &[
     Rule {
         id: "chord.propose_templates",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "Propose every triad and seventh-chord type that contains at least two of the slice's \
               pitches as spelled (or its only pitch, when there is just one).",
@@ -19,12 +20,14 @@ pub const RULES: &[Rule] = &[
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "ch. 3, pp. 38–44 (triad and seventh chord types); ch. 22, pp. 382–389 (augmented sixths)",
         }],
+        principles: &[],
         default_weight: 1.0,
         params: &[],
         hooks: &[Hook::Chord(ChordHook::Propose(propose_templates))],
     },
     Rule {
         id: "chord.propose_resolution",
+        location: concat!(file!(), ":", line!()),
         topic: Topic::Chord,
         summary: "On a beat, also propose the chords that the bass makes with the notes above it once each \
                   note that moves by step within two quarter notes has moved: the chord that a suspension or \
@@ -36,6 +39,7 @@ pub const RULES: &[Rule] = &[
                           step); p. 211 (over a bass that arrives with the next chord, the upper notes of the \
                           chord before are suspensions)",
         }],
+        principles: &[],
         default_weight: 1.0,
         params: &[],
         hooks: &[Hook::Chord(ChordHook::Propose(propose_resolutions))],

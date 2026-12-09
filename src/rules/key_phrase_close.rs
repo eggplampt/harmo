@@ -8,6 +8,7 @@ use crate::theory::chord::Quality;
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.phrase_close",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer keys in which the chord that ends a phrase is the tonic, or else the dominant. \
               A phrase ends at a fermata or at the end of the piece, and its last chord is a \
@@ -23,6 +24,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 69 (a phrase of a Bach chorale ends where the voices reach a fermata)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[HALF_CADENCE],
     hooks: &[Hook::Key(KeyHook::Close(phrase_close))],

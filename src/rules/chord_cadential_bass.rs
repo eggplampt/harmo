@@ -10,6 +10,7 @@ use crate::theory::chord::{Chord, Quality};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.cadential_bass",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Charge a triad in root position or first inversion whose bass moves to its fifth on a beat \
               and stays there until a new chord over the same bass drops the triad's root, \
@@ -35,6 +36,7 @@ pub const RULES: &[Rule] = &[Rule {
                       its six-four intervals over the bass act as suspensions)",
         },
     ],
+    principles: &[],
     default_weight: 1.0,
     params: &[BEAT_LEVEL],
     hooks: &[Hook::Chord(ChordHook::Close(cadential_bass))],

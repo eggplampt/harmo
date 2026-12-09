@@ -8,6 +8,7 @@ use crate::engine::rule::{Citation, Hook, Rule, Topic};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "key.opening_tonic",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Key,
     summary: "Prefer keys in which the first chord of the piece is the tonic. A piece begins in its \
               main key, and its first chord is usually that key's tonic.",
@@ -21,6 +22,7 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "p. 180 (the first chord should be a tonic or a dominant triad)",
         },
     ],
+    principles: &[],
     default_weight: 1.25,
     params: &[],
     hooks: &[Hook::Key(KeyHook::Transition(opening_tonic))],

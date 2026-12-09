@@ -7,6 +7,7 @@ use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
 
 pub const RULES: &[Rule] = &[Rule {
     id: "chord.full_attack",
+    location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
     summary: "Hear a chord that changes on a slice where every sounding note, three or more, starts together, \
               and a chord held over such a slice, as two levels of detail of the same music. \
@@ -32,6 +33,7 @@ pub const RULES: &[Rule] = &[Rule {
                       depending on the level of detail desired)",
         },
     ],
+    principles: &[],
     default_weight: 0.0,
     params: &[FULL_ATTACK_NOTES, COST],
     hooks: &[Hook::Chord(ChordHook::Rival(full_attack_rival))],
