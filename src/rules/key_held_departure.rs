@@ -1,14 +1,17 @@
 //! A rule about leaving the key held at a chord that still belongs to it.
 
 use super::sources::KOSTKA_PAYNE_ALMEN_2023;
+use crate::engine::finding::{Bears, Finding, Recorder, Silent};
 use crate::engine::key_contexts::{KeyDepartureContext, KeyTransitionContext};
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::{KeyHypothesisId, Reading};
 use crate::engine::provisional::{Provisional, share_param};
-use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
+use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::memory::key_memory::{KeyHeld, KeyMemory};
+use crate::pitch::tpc_name;
 use crate::score::slicing::Slice;
-use crate::theory::chord::Quality;
+use crate::theory::chord::{Chord, Quality};
+use crate::theory::key::Key;
 use crate::theory::pivot::is_diatonic;
 
 pub const RULES: &[Rule] = &[Rule {
@@ -29,7 +32,26 @@ pub const RULES: &[Rule] = &[Rule {
             locator: "pp. 303, 312 (the point of modulation is the first chord that functions more convincingly in the second key)",
         },
     ],
-    principles: &[],
+    principles: &[
+        Principle {
+            about: "held_departure",
+            text: "A change of key is heard at the first chord that works better in the new key than in the old; a chord that belongs wholly to the old key does not yet show that the key has changed.",
+            citation: 1,
+            pages: "pp. 303, 312",
+        },
+        Principle {
+            about: "borne_out",
+            text: "A modulation is borne out by notes that belong to the new key but not to the old one, or by a cadence in the new key.",
+            citation: 0,
+            pages: "p. 299",
+        },
+        Principle {
+            about: "left_unborne",
+            text: "Without notes foreign to the old key or a cadence in the new one, nothing shows that the music modulated.",
+            citation: 0,
+            pages: "p. 299",
+        },
+    ],
     default_weight: 0.25,
     params: &[PROVISIONAL_SHARE],
     hooks: &[Hook::Key(KeyHook::Transition(held_departure)), Hook::Key(KeyHook::Departure(area_left))],
@@ -48,9 +70,17 @@ const STRONG_BEAT: u8 = 3;
 /// What leaving the key held at one of its own chords costs, if nothing bears the change out.
 const UNMOTIVATED: f32 = -1.0;
 
-/// Counts the share of a change of key at a chord of the key held, and repays it as soon as what follows
-/// bears the new area out.
 fn held_departure(context: &KeyTransitionContext, params: &[f64]) -> f32 {
+    assess_held_departure(context, params, &mut Silent)
+}
+
+/// Counts the share of a change of key at a chord of the key held, and repays it as soon as what follows
+/// bears the new area out. Records the change charged, with the keys on either side, and what bore it out.
+pub fn assess_held_departure<R: Recorder>(
+    context: &KeyTransitionContext,
+    params: &[f64],
+    recorder: &mut R,
+) -> f32 {
     if context.history.last == KeyHypothesisId::NONE {
         return 0.0;
     }
@@ -58,35 +88,101 @@ fn held_departure(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     let memory = context.history.remembered();
     if context.departure().is_some() {
         let shared = is_diatonic(context.next.chord, memory.held.key);
-        return if shared { provisional.counted(UNMOTIVATED) } else { 0.0 };
+        let score = if shared { provisional.counted(UNMOTIVATED) } else { 0.0 };
+        if R::ON && score != 0.0 {
+            let finding = Finding::new("held_departure", score)
+                .value("from", memory.held.key.name())
+                .value("to", context.next.function.key.name())
+                .value("root", tpc_name(context.next.chord.root))
+                .value("quality", context.next.chord.quality.label())
+                .condition("chord_of_key_left", Bears::Against);
+            recorder.record(finding);
+        }
+        return score;
     }
-    if memory.held.before.is_none() || was_borne_out(&memory.held) {
+    let Some(before) = memory.held.before else { return 0.0 };
+    if was_borne_out(&memory.held) {
         return 0.0;
     }
-    if bears_out(&memory, context.next, context.slice) { provisional.settled(UNMOTIVATED, 1.0) } else { 0.0 }
+    let evidence = Evidence::of(&memory, context.next, context.slice);
+    if !evidence.bears_out() {
+        return 0.0;
+    }
+    let score = provisional.settled(UNMOTIVATED, 1.0);
+    if R::ON && score != 0.0 {
+        recorder.record(evidence.finding(score, context.next.chord, (before, &memory.held)));
+    }
+    score
 }
 
-/// Charges the rest on leaving an area that nothing bore out.
 fn area_left(context: &KeyDepartureContext, params: &[f64]) -> f32 {
+    assess_area_left(context, params, &mut Silent)
+}
+
+/// Charges the rest on leaving an area that nothing bore out, and records the area left.
+pub fn assess_area_left<R: Recorder>(context: &KeyDepartureContext, params: &[f64], recorder: &mut R) -> f32 {
     let held = context.history.remembered().held;
-    if held.before.is_none() || was_borne_out(&held) {
+    let Some(before) = held.before else { return 0.0 };
+    if was_borne_out(&held) {
         return 0.0;
     }
-    Provisional::from_param(&PROVISIONAL_SHARE, params).settled(UNMOTIVATED, 0.0)
+    let score = Provisional::from_param(&PROVISIONAL_SHARE, params).settled(UNMOTIVATED, 0.0);
+    if R::ON && score != 0.0 {
+        let finding = Finding::new("left_unborne", score)
+            .value("from", before.name())
+            .value("left", held.key.name())
+            .value("area_slice", held.start);
+        recorder.record(finding);
+    }
+    score
+}
+
+/// What a reading opening in the area held offers to bear the area out.
+struct Evidence {
+    /// Whether the chord is one that the key before lacks.
+    own: bool,
+    /// Whether the tonic arrives in a cadence on a strong beat.
+    cadence: bool,
+    /// Whether the chord is the dominant resolving a cadential six-four.
+    six_four: bool,
+}
+
+impl Evidence {
+    fn of(memory: &KeyMemory, next: &Reading, slice: &Slice) -> Evidence {
+        Evidence {
+            own: memory.held.before.is_some_and(|before| !is_diatonic(next.chord, before)),
+            cadence: memory.tonic_arrives(next, slice).is_some_and(|level| level >= STRONG_BEAT),
+            six_four: memory.open.six_four.is_some() && is_dominant(next, memory),
+        }
+    }
+
+    /// Reports whether the reading bears out the area held: a chord that the key before lacks,
+    /// a tonic arriving in a cadence, or a dominant resolving a cadential six-four.
+    fn bears_out(&self) -> bool {
+        self.own || self.cadence || self.six_four
+    }
+
+    /// Records what bore out the change from `before` to the key held, with the chord's notes outside `before`.
+    fn finding(&self, score: f32, chord: Chord, (before, held): (Key, &KeyHeld)) -> Finding {
+        let outside: Vec<String> =
+            chord.members().filter(|&member| !before.is_scale_tone(member)).map(tpc_name).collect();
+        Finding::new("borne_out", score)
+            .value("from", before.name())
+            .value("to", held.key.name())
+            .value("root", tpc_name(chord.root))
+            .value("quality", chord.quality.label())
+            .value("outside_key", outside)
+            .value("area_slice", held.start)
+            .condition_if(self.own, "chord_of_its_own", Bears::For)
+            .condition_if(self.cadence, "cadence", Bears::For)
+            .condition_if(self.six_four, "six_four", Bears::For)
+    }
 }
 
 /// Reports whether the area held has been borne out: by a chord of its own or by a cadence.
 fn was_borne_out(held: &KeyHeld) -> bool {
     let cadence = held.tonic_arrival.is_some_and(|level| level >= STRONG_BEAT) || held.six_four.is_some();
     held.own_chord_heard || cadence
-}
-
-/// Reports whether a reading opening on `slice` bears out the area held: a chord that the key before lacks,
-/// a tonic arriving in a cadence, or a dominant resolving a cadential six-four.
-fn bears_out(memory: &KeyMemory, next: &Reading, slice: &Slice) -> bool {
-    let own = memory.held.before.is_some_and(|before| !is_diatonic(next.chord, before));
-    let cadence = memory.tonic_arrives(next, slice).is_some_and(|level| level >= STRONG_BEAT);
-    own || cadence || (memory.open.six_four.is_some() && is_dominant(next, memory))
 }
 
 fn is_dominant(next: &Reading, memory: &KeyMemory) -> bool {
@@ -103,8 +199,7 @@ mod tests {
     use crate::engine::model::{Function, KeySegment};
     use crate::engine::test_layers::{history_after, key_segment, path_of, slice_of};
     use crate::pitch::tpc_from_name;
-    use crate::theory::chord::Chord;
-    use crate::theory::key::{Key, Mode};
+    use crate::theory::key::Mode;
 
     /// A major triad on `root`, read diatonically in `key` major.
     fn reading(key: &str, root: &str) -> Reading {
@@ -121,22 +216,75 @@ mod tests {
 
     /// Scores moving, after a path of chords given as (key, root), to the next chord, with half the charge
     /// counted at the change.
-    fn transition(chords: &[(&str, &str)], (key, root): (&str, &str)) -> f32 {
+    fn transition(chords: &[(&str, &str)], next: (&str, &str)) -> f32 {
+        transition_found(chords, next).0
+    }
+
+    /// Scores a transition as `transition` does, and returns what was found.
+    fn transition_found(chords: &[(&str, &str)], (key, root): (&str, &str)) -> (f32, Vec<Finding>) {
         let path = path_of(&segments(chords));
         let (history, next, slice) = (history_after(&path, &[]), reading(key, root), slice_of(0.0, &[]));
         let previous = path.segment(history.last);
-        held_departure(
-            &KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history },
-            &[0.5],
-        )
+        let context = KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history };
+        let mut findings = Vec::new();
+        (assess_held_departure(&context, &[0.5], &mut findings), findings)
     }
 
     /// Scores leaving the key of the last of a path of chords, with half the charge counted at the change.
     fn leaving(chords: &[(&str, &str)]) -> f32 {
+        leaving_found(chords).0
+    }
+
+    /// Scores leaving as `leaving` does, and returns what was found.
+    fn leaving_found(chords: &[(&str, &str)]) -> (f32, Vec<Finding>) {
         let path = path_of(&segments(chords));
         let (history, slice) = (history_after(&path, &[]), slice_of(0.0, &[]));
         let previous = path.segment(history.last);
-        area_left(&KeyDepartureContext { previous: &previous, slice: &slice, history }, &[0.5])
+        let mut findings = Vec::new();
+        let context = KeyDepartureContext { previous: &previous, slice: &slice, history };
+        (assess_area_left(&context, &[0.5], &mut findings), findings)
+    }
+
+    #[test]
+    fn the_silent_hook_scores_as_the_explainer_does() {
+        let path = path_of(&segments(&[("C", "C"), ("G", "G")]));
+        let (history, next, slice) = (history_after(&path, &[]), reading("G", "D"), slice_of(0.0, &[]));
+        let previous = path.segment(history.last);
+        let context = KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history };
+        assert_eq!(
+            held_departure(&context, &[0.5]),
+            assess_held_departure(&context, &[0.5], &mut Vec::new())
+        );
+    }
+
+    #[test]
+    fn a_charged_change_records_the_keys_on_either_side() {
+        let (_, findings) = transition_found(&[("C", "C")], ("G", "G"));
+        let values = &findings[0].values;
+        assert_eq!((values["from"].as_str(), values["to"].as_str()), (Some("C"), Some("G")));
+    }
+
+    #[test]
+    fn a_change_at_a_chord_the_old_key_lacks_records_nothing() {
+        assert!(transition_found(&[("C", "C")], ("G", "D")).1.is_empty());
+    }
+
+    #[test]
+    fn a_repaid_change_records_the_notes_foreign_to_the_old_key() {
+        let (_, findings) = transition_found(&[("C", "C"), ("G", "G")], ("G", "D"));
+        assert_eq!(findings[0].values["outside_key"], serde_json::json!(["F#"]));
+    }
+
+    #[test]
+    fn a_repaid_change_records_that_a_chord_of_its_own_bore_it_out() {
+        let (_, findings) = transition_found(&[("C", "C"), ("G", "G")], ("G", "D"));
+        assert!(findings[0].has("chord_of_its_own"));
+    }
+
+    #[test]
+    fn leaving_an_area_never_borne_out_records_the_area() {
+        let (_, findings) = leaving_found(&[("C", "C"), ("G", "G"), ("G", "C")]);
+        assert_eq!(findings[0].values["left"].as_str(), Some("G"));
     }
 
     #[test]

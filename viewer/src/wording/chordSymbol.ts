@@ -68,6 +68,11 @@ export function chordSymbol(reading: Reading): string {
   return `${root}${known.suffix}${reading.inversion > 0 ? `/${bass}` : ""}`;
 }
 
+/** Names a chord quality in words, as "minor triad" for m, if it is a triad or seventh chord. */
+export function qualityWords(quality: string): string | undefined {
+  return QUALITIES[quality]?.words;
+}
+
 /** Says what a chord symbol stands for: "G dominant seventh chord, first inversion (B in the bass)". */
 export function chordWords(reading: Reading): string {
   const { root, quality = "" } = reading;

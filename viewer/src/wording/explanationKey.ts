@@ -1,6 +1,7 @@
 import type { Reading } from "../analysisDocument";
 import { listWords } from "./grammar";
 import { goalClause, reachedAt } from "./explanationGoal";
+import { heldDepartureWords } from "./heldDepartureWords";
 import { keyWords } from "./keyWords";
 import { figureWords, noteWords } from "./explanationNotes";
 import type { Question } from "./explanationQuestions";
@@ -24,6 +25,7 @@ const KEY_RULES = [
   "key.signature",
   "key.modulation",
   "key.unconfirmed_departure",
+  "key.held_departure",
   "function.goal_reached",
 ];
 
@@ -187,13 +189,22 @@ function favourSentence(
   const side = difference > 0 ? 0 : 1;
   const from = [...found[0]!, ...found[1]!];
   const keys = offers.map((offer) => input.offers[offer]!.reading.key);
-  const text = favourWords(input, rule, found, [keys[side]!, keys[1 - side]!]);
-  if (!text) return [];
-  const made = because(input, sentence(text, from), rule, PRINCIPLE_OF[rule] ?? "");
+  const worded =
+    rule === "key.held_departure"
+      ? heldDepartureWords(
+          input.measureOf,
+          found[side]!.map((l) => l.finding),
+          found[1 - side]!.map((l) => l.finding),
+        )
+      : favourWords(input, rule, found, [keys[side]!, keys[1 - side]!]);
+  if (!worded) return [];
+  const [text, about] =
+    typeof worded === "string" ? [worded, PRINCIPLE_OF[rule] ?? ""] : [worded.text, worded.about];
+  const made = because(input, sentence(text, from), rule, about);
   return [{ side, sentence: made, from, size: difference }];
 }
 
-/** The principle each key rule's sentence gives as its reason. */
+/** The principle each key rule's sentence gives as its reason, for the rules whose sentence has one kind. */
 const PRINCIPLE_OF: Record<string, string> = {
   "key.segment_profile": "measure_set",
   "key.context_profile": "music_so_far",
