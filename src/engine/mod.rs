@@ -13,7 +13,6 @@ pub mod history;
 pub mod hypothesis;
 pub mod key_contexts;
 pub mod key_hooks;
-pub mod key_reserve;
 pub mod key_rules;
 pub mod key_trace;
 pub mod layer_history;

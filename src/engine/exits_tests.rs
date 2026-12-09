@@ -54,19 +54,9 @@ fn rules_with_hook(hook: Option<crate::engine::chord_hooks::ChordRivalFn>) -> Ru
 
 /// Returns the parents that a new reading of C on slice 3 opens after,
 /// from a beam of two hypotheses whose last segments end on slice 2 with the given readings
-/// and scores, when the search keeps one parent per key.
+/// and scores.
 fn parents(rival_hook: bool, readings: [Reading; 2], scores: [f32; 2]) -> Vec<u32> {
-    parents_in_keys(rival_hook, readings, scores, 1)
-}
-
-/// Returns the parents as `parents` does, with parents in up to `key_parents` keys.
-fn parents_in_keys(
-    rival_hook: bool,
-    readings: [Reading; 2],
-    scores: [f32; 2],
-    key_parents: usize,
-) -> Vec<u32> {
-    let config = Config { key_parents, ..Config::default() };
+    let config = Config::default();
     found_parents(&rules(rival_hook), readings, scores, &config).into_iter().map(|(h, _)| h).collect()
 }
 
@@ -161,7 +151,9 @@ fn the_same_chord_in_another_key_is_no_rival() {
         function: Function::diatonic(Key::new(tpc_from_name("G").unwrap(), Mode::Major)),
         ..reading("G")
     };
-    assert_eq!(parents(true, [reading("G"), in_g], [0.0, -1.0]), [0]);
+    // It is found only as the parent in another key, held beside the beam, and not as a rival reading.
+    let found = found_parents(&rules(true), [reading("G"), in_g], [0.0, -1.0], &Config::default());
+    assert_eq!(found, [(0, Level::Beam), (1, Level::Detail)]);
 }
 
 fn in_g(root: &str) -> Reading {
@@ -173,14 +165,14 @@ fn in_g(root: &str) -> Reading {
 
 #[test]
 fn a_new_segment_also_opens_after_the_best_hypothesis_in_another_key() {
-    assert_eq!(parents_in_keys(false, [reading("G"), in_g("D")], [0.0, -1.0], 2), [0, 1]);
+    assert_eq!(parents(false, [reading("G"), in_g("D")], [0.0, -1.0]), [0, 1]);
 }
 
 /// Returns the parents found after a beam of G in C major then D in G major,
-/// with a second key parent of the `Detail` kind and `detail_width` hypotheses held at another level of detail.
+/// with `detail_width` hypotheses held at another level of detail.
 fn detail_key_parents(detail_width: usize) -> Vec<(u32, Level)> {
     let detail = DetailConfig { width: detail_width, ..DetailConfig::OFF };
-    let config = Config { key_parents: 2, key_parent_kind: RivalKind::Detail, detail, ..Config::default() };
+    let config = Config { detail, ..Config::default() };
     found_parents(&rules(false), [reading("G"), in_g("D")], [0.0, -1.0], &config)
 }
 
@@ -196,7 +188,7 @@ fn without_room_for_another_level_of_detail_a_new_segment_after_a_parent_in_anot
 
 #[test]
 fn a_parent_in_another_key_needs_another_key() {
-    assert_eq!(parents_in_keys(false, [reading("G"), reading("F")], [0.0, -1.0], 2), [0]);
+    assert_eq!(parents(false, [reading("G"), reading("F")], [0.0, -1.0]), [0]);
 }
 
 /// Returns the position of the chord exit of each key exit, from a beam of two key hypotheses,

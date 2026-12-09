@@ -30,12 +30,11 @@ impl Exits {
     /// - among the beam's hypotheses, the one that leads into it best;
     ///   for each rival hook that puts that hypothesis's last segment in a group,
     ///   the best one whose last segment is another member of the group, its lead-in lowered by that member's cost;
-    ///   and, until `key_parents` keys are represented, the best one whose last segment
-    ///   is in a key that none of the others found this way is in;
-    /// - among the hypotheses held at another level of detail, the same, except that rivals
-    ///   and parents in other keys of the `Detail` kind count only when `DetailConfig::nested` is set.
+    ///   and the best one whose last segment is in another key than the best's;
+    /// - among the hypotheses held at another level of detail, the same, except that rivals of the `Detail` kind
+    ///   and the parent in another key are left out.
     ///
-    /// A new segment opened after a rival or a parent in another key of the `Detail` kind
+    /// A new segment opened after a rival of the `Detail` kind or after the parent in another key
     /// is held at another level of detail, unless no hypotheses are held there
     /// (`DetailConfig::width` of zero), when it joins the beam.
     pub fn predecessors(
@@ -97,9 +96,8 @@ impl Exits {
         found
     }
 
-    /// Adds to the parents among the exits at `positions`, the best first, until `Config::key_parents`
-    /// keys are represented, the best hypothesis whose last segment is in a key that none of them is in,
-    /// its new segment held at the level that `Config::key_parent_kind` gives.
+    /// Adds to the parents among the exits at `positions` the best hypothesis whose last segment is in
+    /// another key than the best parent's, its new segment held as after a rival of the `Detail` kind.
     fn add_key_parents(
         &self,
         scored: &[Predecessor],
@@ -107,22 +105,19 @@ impl Exits {
         found: &mut Vec<Parent>,
         config: &Config,
     ) {
-        let Some(level) = rival_level(config.key_parent_kind, found[0].level, &config.detail) else {
+        let Some(level) = rival_level(RivalKind::Detail, found[0].level, &config.detail) else {
             return;
         };
         let follows = |p: &Predecessor| self.chords[self.keys[p.exit].chord_exit].follows_bass;
         let key_of = |i: usize| self.keys[scored[i].exit].segment.as_ref().map(|s| s.function.key);
-        let mut keys = vec![key_of(found[0].position)];
-        while keys.len() < config.key_parents {
-            let in_new_key = |i: &usize| !keys.contains(&key_of(*i));
-            let Some(parent) = best_of(scored, &mut positions.clone().filter(in_new_key), &follows) else {
-                break;
-            };
-            keys.push(key_of(parent));
-            let is_found = |p: &Parent| p.position == parent && p.level == level;
-            if !found.iter().any(is_found) {
-                found.push(Parent { position: parent, cost: 0.0, level });
-            }
+        let best_key = key_of(found[0].position);
+        let in_new_key = |i: &usize| key_of(*i) != best_key;
+        let Some(parent) = best_of(scored, &mut positions.clone().filter(in_new_key), &follows) else {
+            return;
+        };
+        let is_found = |p: &Parent| p.position == parent && p.level == level;
+        if !found.iter().any(is_found) {
+            found.push(Parent { position: parent, cost: 0.0, level });
         }
     }
 }
@@ -223,13 +218,14 @@ pub const PARENTS_CODE: &str = concat!(file!(), ":", line!());
 
 /// Returns the level at which a hypothesis that follows a rival, or a parent in another key, of the given kind
 /// is held, when the hypothesis it opens after or extends is held at `level`,
-/// or `None` if no hypothesis follows it.
+/// or `None` if no hypothesis follows it: a hypothesis held at another level of detail
+/// opens no segment after a rival of the `Detail` kind.
 pub fn rival_level(kind: RivalKind, level: Level, detail: &DetailConfig) -> Option<Level> {
     let holds_detail = detail.width > 0;
     match (kind, level) {
         (RivalKind::Reading, _) => Some(level),
         (RivalKind::Detail, _) if !holds_detail => Some(level),
         (RivalKind::Detail, Level::Beam) => Some(Level::Detail),
-        (RivalKind::Detail, Level::Detail) => detail.nested.then_some(Level::Detail),
+        (RivalKind::Detail, Level::Detail) => None,
     }
 }

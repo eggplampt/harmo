@@ -8,7 +8,6 @@ use super::closure_counts::PieceClosure;
 use super::committed_key_counts::{CommittedKeyCounts, committed_key_counts};
 use super::equivalence::{Equivalences, ExpertEquivalents, ExpertView, FrameSounds, Judging};
 use super::equivalence_detail::JudgedReading;
-use super::figure_offers::FigureOffers;
 use super::frames::{FRAME, frame_labels, frame_slices};
 use super::groundtruth::load_labels;
 use super::interpretive_spans::{InterpretiveSpans, interpretive_spans};
@@ -135,8 +134,6 @@ pub struct EvalConfig {
     /// Whether to detect cadences in the key layer's readings and compare them with the labels
     /// (see `cadence_match`), and likewise phrase endings (see `phrase_match`).
     pub measure_cadences: bool,
-    /// Which figures heard at the beat are added to the chords offered (see `figure_offers`).
-    pub figure_offers: FigureOffers,
     /// Which alternatives are left out of the joint list (see `offer_filter`).
     pub offer_filter: OfferFilter,
     /// Which readings in a closely related key are offered beyond the offer margin (see `offer_related_keys`).
@@ -199,7 +196,6 @@ impl Default for EvalConfig {
             interpretive_margin: 1.0,
             measure_calibration: false,
             measure_cadences: false,
-            figure_offers: FigureOffers::Leader,
             offer_filter: OfferFilter::UnheardSeventhOnFirstChordInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
         }
@@ -555,7 +551,7 @@ pub fn offered_holders(
     config: &EvalConfig,
 ) -> Vec<(KeyHypothesisId, Label)> {
     let mut offered: Vec<(KeyHypothesisId, Label)> = Vec::new();
-    // Readings left out that still take up a place in the list, under a filter that holds places.
+    // Readings that the offer filter leaves out, which still take up a place in the list.
     let mut held_places: Vec<Label> = Vec::new();
     for hypothesis in pool.within(heard, config.offer_margin) {
         if offered.len() + held_places.len() == config.offer_count {
@@ -569,10 +565,10 @@ pub fn offered_holders(
         if !is_new {
             continue;
         }
-        if !is_left_out(heard, config.offer_filter, &candidate, &offered) {
-            offered.push((hypothesis, label));
-        } else if config.offer_filter.holds_place() {
+        if is_left_out(heard, config.offer_filter, &candidate, &offered) {
             held_places.push(label);
+        } else {
+            offered.push((hypothesis, label));
         }
     }
     offered.extend(related_key_reading(heard, pool, config, &offered));
@@ -580,7 +576,7 @@ pub fn offered_holders(
 }
 
 /// Returns, where no reading but the first is offered within the offer margin, the best-scoring reading of the
-/// first reading's chord in a closely related key that `related_key_offers` admits, whatever its score gap.
+/// first reading's chord in a related key that `related_key_offers` admits, whatever its score gap.
 fn related_key_reading(
     heard: &Heard,
     pool: &OfferPool,

@@ -12,7 +12,6 @@
 //! The pieces come from `data/`, which `tools/prepare_corpus.py` writes. Without it the test does nothing.
 
 use harmo::bench::committed_key::{KEY_BELIEFS, committed_keys};
-use harmo::bench::figure_offers::FigureOffers;
 use harmo::bench::layer_frames::layer_offers_at;
 use harmo::bench::manifest::Manifest;
 use harmo::bench::offer_pool::OfferPool;
@@ -245,10 +244,10 @@ fn settled_offers(run: &Context, heard: &mut Heard) {
 /// The chords offered by layer for each slice with the figures heard at its beat added,
 /// read from the beam the offer lag after the slice.
 fn figure_offers(run: &Context, heard: &mut Heard) {
-    let config = EvalConfig { figure_offers: FigureOffers::TwoHarmonies, ..run.config.clone() };
+    let config = run.config;
     for at in 0..run.slices.len() {
         let beam = lagged_slice(run.slices, at, config.offer_lag);
-        let chords = layer_offers_at(run.analysis, run.slices, at, &config).chords;
+        let chords = layer_offers_at(run.analysis, run.slices, at, config).chords;
         heard.insert((beam, slice_kind("chords offered with beat figures", at)), format!("{chords:?}"));
     }
 }

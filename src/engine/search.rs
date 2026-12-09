@@ -19,12 +19,10 @@ use super::chord_hooks::{ChordHistory, RivalKind};
 use super::deferred_charge::{DeferredCharge, deferred_charges};
 use super::exits::{chord_close, key_close};
 use super::key_contexts::KeyHistory;
-use super::key_reserve::{KeyReserve, ReserveMode, hypotheses_at, select_reserve};
 use super::layers::Layers;
 use super::model::KeyHypothesisId;
 use super::moment::Moment;
 use super::near_copies::{Recent, stretch_starts};
-use super::parents::Level;
 use super::pending::commit;
 use super::pruning::{Pruned, prune_deferring, prune_detail};
 use super::rule::Layer;
@@ -46,18 +44,14 @@ pub struct Config {
     /// Keeps the hypotheses that pruning drops at every slice, with the reason,
     /// for explaining why readings leave the beam.
     pub record_pruning: bool,
-    /// Number of keys among the hypotheses that each new reading opens after:
-    /// besides the hypothesis that leads into it best, the best one in each of up to
-    /// `key_parents - 1` other keys. One opens each reading after the best alone.
-    pub key_parents: usize,
-    /// Where a segment opened after a parent in another key is held: with `Reading`, at the level of the
-    /// hypothesis it competes with; with `Detail`, beside the beam at another level of detail.
-    pub key_parent_kind: RivalKind,
     /// Number of chords among the hypotheses that each new reading opens after:
     /// besides the parents found by the rules and by key, the best hypothesis whose last segment
     /// holds each of up to `chord_parents - 1` other chords, counting its bass. One adds none.
     pub chord_parents: usize,
-    /// Where a segment opened after a parent with another chord is held, as for `key_parent_kind`.
+    /// Where a segment opened after a parent with another chord is held: with `Reading`, at the level of the
+    /// hypothesis it competes with; with `Detail`, beside the beam at another level of detail.
+    /// A segment opened after the best parent in another key is always held as with `Detail`
+    /// (see `parents`).
     pub chord_parent_kind: RivalKind,
     /// Number of histories among the hypotheses that each new reading opens after: besides the parents
     /// found otherwise, the best hypothesis that reads the music of the last `history_window` quarter notes
@@ -68,7 +62,7 @@ pub struct Config {
     /// Whether the readings compared for `history_parents` include each segment's key and function,
     /// or only its chord and bass.
     pub history_function: bool,
-    /// Where a segment opened after a parent with another history is held, as for `key_parent_kind`.
+    /// Where a segment opened after a parent with another history is held, as for `chord_parent_kind`.
     pub history_parent_kind: RivalKind,
     /// A round 35 probe, off at zero: instead of a fixed number of histories, each new reading also opens
     /// after the best hypothesis of every other reading of the recent music (compared as near-copies are,
@@ -86,8 +80,6 @@ pub struct Config {
     pub deferred_charge: DeferredCharge,
     /// How many hypotheses are held at another level of detail than the beam's.
     pub detail: DetailConfig,
-    /// Whether the best hypothesis in each key is also held beside the beam, off by default.
-    pub key_reserve: KeyReserve,
 }
 
 /// The hypotheses held beside the beam at another level of detail:
@@ -95,8 +87,7 @@ pub struct Config {
 /// (see `chord_hooks::RivalKind`), such as a brief chord that the beam hears as part of a longer one.
 /// They never enter the beam, never lead a hypothesis of the beam, and take no part in the reading
 /// at the moment, so the beam is the same with or without them.
-/// Readings are offered from them beside the beam's.
-/// They take part in the ranking at the end only when `ranked` is set.
+/// Readings are offered from them beside the beam's. They take no part in the ranking at the end.
 #[derive(Clone, Copy, Debug)]
 pub struct DetailConfig {
     /// The most hypotheses held at another level of detail after each slice.
@@ -104,17 +95,11 @@ pub struct DetailConfig {
     pub width: usize,
     /// The most chord hypotheses that they may read (zero: no limit).
     pub chord_width: usize,
-    /// Whether a hypothesis at another level of detail may itself open a segment after its rival
-    /// of the `Detail` kind, or only after the best hypothesis held at that level.
-    pub nested: bool,
-    /// Whether the hypotheses held at another level of detail after the last slice
-    /// compete with the beam's in the ranking at the end, so that one of them can become the reading ranked first at the end.
-    pub ranked: bool,
 }
 
 impl DetailConfig {
     /// Holds no hypotheses at another level of detail.
-    pub const OFF: DetailConfig = DetailConfig { width: 0, chord_width: 0, nested: false, ranked: false };
+    pub const OFF: DetailConfig = DetailConfig { width: 0, chord_width: 0 };
 }
 
 impl Config {
@@ -135,8 +120,6 @@ impl Default for Config {
             chord_hypothesis_width: 40,
             candidate_limit: 48,
             record_pruning: false,
-            key_parents: 2,
-            key_parent_kind: RivalKind::Detail,
             chord_parents: 1,
             chord_parent_kind: RivalKind::Detail,
             history_parents: 1,
@@ -148,8 +131,7 @@ impl Default for Config {
             plausible_key_margin: 0.0,
             plausible_chord_margin: 0.0,
             deferred_charge: DeferredCharge::default(),
-            detail: DetailConfig { width: 64, chord_width: 32, nested: false, ranked: false },
-            key_reserve: KeyReserve::OFF,
+            detail: DetailConfig { width: 64, chord_width: 32 },
         }
     }
 }
@@ -177,7 +159,6 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     let mut search = Search { rules, config, stopwatch: Stopwatch::start(), stretches: &stretches };
     let mut layers = Layers::default();
     let (mut beam, mut detail): (Vec<KeyHypothesisId>, Vec<KeyHypothesisId>) = (Vec::new(), Vec::new());
-    let mut reserve_count = 0;
     let (mut pruned, mut candidate_cuts) = (Vec::new(), Vec::new());
     for index in 0..slices.len() {
         let (pending, cut) = search.step(&Moment { slices, index, layers: &layers }, &beam, &detail);
@@ -195,12 +176,7 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
             window: config.history_window,
         };
         let (kept, dropped) = prune_deferring(&pending, config, &deferred, Some(&recent));
-        let reserve = select_reserve(&pending, &kept, config.key_reserve);
-        let reserved: Vec<usize> =
-            reserve.iter().filter(|(level, _)| *level == Level::Detail).map(|&(_, index)| index).collect();
-        let mut kept_detail = prune_detail(&pending, config, &reserved, Some(&recent), &kept);
-        kept_detail.extend(hypotheses_at(&pending, &reserve));
-        reserve_count = reserve.len();
+        let kept_detail = prune_detail(&pending, config, Some(&recent), &kept);
         (beam, detail) = commit(&mut layers, &pending.chord, kept, kept_detail);
         if config.record_pruning {
             pruned.push(dropped);
@@ -208,17 +184,7 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
         }
         search.stopwatch.lap(SearchPart::Shared);
     }
-    let finalists: Vec<KeyHypothesisId> = if config.detail.ranked {
-        [beam, detail.clone()].concat()
-    } else {
-        match config.key_reserve.mode {
-            ReserveMode::Final => {
-                beam.iter().chain(&detail[detail.len() - reserve_count..]).copied().collect()
-            }
-            _ => beam,
-        }
-    };
-    let ranking = rank_final(slices, &layers, &finalists, rules);
+    let ranking = rank_final(slices, &layers, &beam, rules);
     search.stopwatch.lap(SearchPart::Shared);
     Analysis { layers, settled: ranking, pruned, candidate_cuts, timing: search.stopwatch.timing() }
 }

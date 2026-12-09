@@ -4,10 +4,10 @@
 use super::analysis::{ReadingOutput, history_for, reading_output};
 use super::offer_detail::{DetailOutput, detail_output};
 use super::rank_history::{HistoryContext, RankChangeOutput};
+use crate::bench::beat_figure::triad_of;
 use crate::bench::layer_frames::{layer_candidates, layer_offers_heard};
 use crate::bench::layer_offers::ChordName;
 use crate::bench::offer_pool::OfferPool;
-use crate::bench::probe_figures_reading::triad_of;
 use crate::bench::runner::{EvalConfig, offered_holders};
 use crate::engine::finding::Finding;
 use crate::engine::history::ReadingHistory;

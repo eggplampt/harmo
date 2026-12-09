@@ -136,25 +136,16 @@ pub fn prune_deferring(
 }
 
 /// Keeps the best of the pending hypotheses at another level of detail than the beam's,
-/// as `prune` keeps the beam's, within the limits of `DetailConfig`,
-/// leaving out those at the indices in `reserved`, which the key reserve holds.
+/// as `prune` keeps the beam's, within the limits of `DetailConfig`.
 /// With `Config::near_copies`, a near-copy of a hypothesis kept in the beam or already kept here is dropped.
 pub fn prune_detail(
     pending: &Pending,
     config: &Config,
-    reserved: &[usize],
     recent: Option<&Recent>,
     beam: &[PendingKeyHypothesis],
 ) -> Vec<PendingKeyHypothesis> {
-    let is_free = |(index, _): &(usize, &PendingKeyHypothesis)| !reserved.contains(index);
-    let mut ranked: Vec<(f32, PendingKeyHypothesis)> = pending
-        .detail
-        .hypotheses
-        .iter()
-        .enumerate()
-        .filter(is_free)
-        .map(|(_, h)| (pending.score(h), *h))
-        .collect();
+    let mut ranked: Vec<(f32, PendingKeyHypothesis)> =
+        pending.detail.hypotheses.iter().map(|h| (pending.score(h), *h)).collect();
     ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut kept = Kept::new(config.detail.width, config.detail.chord_width);
     let collapse = recent.filter(|_| config.near_copies);

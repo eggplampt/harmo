@@ -109,8 +109,9 @@ fn decisions(segment: &SegmentOutput, config: &EvalConfig) -> Vec<Decision> {
         Decision {
             name: "parent choice",
             detail: format!(
-                "each new reading opens after the best parent and up to {} keys, {} chords and {} histories",
-                engine.key_parents, engine.chord_parents, engine.history_parents
+                "each new reading opens after the best parent, the best parent in another key, \
+                 and parents in up to {} chords and {} histories",
+                engine.chord_parents, engine.history_parents
             ),
             code: PARENTS_CODE,
         },

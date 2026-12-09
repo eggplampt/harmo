@@ -280,12 +280,12 @@ mod tests {
     }
 
     /// Returns the levels of a chord hypothesis and a copy following a rival bass of the given kind,
-    /// read from a hypothesis held at `level`, with hypotheses held beside the beam but not nested.
+    /// read from a hypothesis held at `level`, with hypotheses held beside the beam.
     fn levels(kind: RivalKind, level: Level) -> Vec<Level> {
         let mut hypotheses = chord_hypotheses();
         hypotheses[1].unit.bass = Bass { follows: 1, rival_kind: kind, ..Bass::default() };
         let proposed = Proposed { hypotheses };
-        let detail = DetailConfig { width: 8, chord_width: 4, nested: false, ranked: false };
+        let detail = DetailConfig { width: 8, chord_width: 4 };
         proposed.levels_of(0..2, level, &detail).into_iter().map(|(_, level)| level).collect()
     }
 
@@ -300,7 +300,7 @@ mod tests {
     }
 
     #[test]
-    fn a_copy_following_a_rival_of_detail_from_beside_the_beam_is_left_out_unless_nested() {
+    fn a_copy_following_a_rival_of_detail_from_beside_the_beam_is_left_out() {
         assert_eq!(levels(RivalKind::Detail, Level::Detail), [Level::Detail]);
     }
 }

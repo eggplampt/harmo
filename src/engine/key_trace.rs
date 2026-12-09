@@ -83,14 +83,6 @@ impl<'a> KeyTrace<'a> {
         })
     }
 
-    /// Returns a slice hook's unweighted evidence at each slice of the segment, or `None` for another hook.
-    pub fn raw_by_slice(&self, hook: KeyHook, params: &[f64]) -> Option<Vec<f32>> {
-        let KeyHook::Slice(f) = hook else { return None };
-        let (first, end) = self.span;
-        let context = |i: usize| KeySliceContext::at(self.slices, i, &self.reading, i == first);
-        Some((first..end).map(|i| f(&context(i), params)).collect())
-    }
-
     fn slice_sum(&self, f: KeySliceFn, params: &[f64]) -> f32 {
         let (first, end) = self.span;
         let context = |i: usize| KeySliceContext::at(self.slices, i, &self.reading, i == first);

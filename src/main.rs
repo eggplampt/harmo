@@ -1,4 +1,5 @@
-//! Command-line entry point: `harmo analyze | view | bench | diagnose | results | sweep | inspect | labelfit | rules`.
+//! Command-line entry point: `harmo analyze | view | explain | bench | diagnose | results | sweep | inspect | labelfit | rules`
+//! and the probes.
 
 use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
 use harmo::bench::manifest::Manifest;
@@ -17,7 +18,6 @@ use harmo::cli_overrides::load_overrides;
 use harmo::diagnose::report_text::print_report;
 use harmo::diagnose::summary as diagnosis;
 use harmo::engine::chord_hooks::RivalKind;
-use harmo::engine::key_reserve::{KeyReserve, ReserveMode};
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::Config;
 use harmo::results::markdown::render;
@@ -34,52 +34,18 @@ const USAGE: &str = "usage:
   harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
-  harmo probe-succession [--set NAME]... [--embellish]
-  harmo probe-bass [--set NAME]... [--disagreements] [--progressive] [--json]
-  harmo probe-figures [--set NAME]... [--beat metric|quarter] [--seventh entry|beat]
-  harmo probe-practice [--set NAME]... [--second]
-  harmo probe-splice [--set NAME]... [--json]
-  harmo probe-dominant [--set NAME]...
-  harmo probe-runs [--set NAME]...
   harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X]
-  harmo probe-nested-keys [--set NAME]...
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-lost [--set NAME]...
   harmo probe-ranked-low [--set NAME]... [--contrast [--form FILE]]
-  harmo probe-key-timing [--set NAME]... [--json]
-  harmo probe-area-evidence [--set NAME]... [--json]
-  harmo probe-spoils [--set NAME]... [--final | --blame]
-  harmo probe-offers [--set NAME]...
-  harmo review [--set NAME]... --out DIR [--seed N] [--items N]
-  harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
   harmo practical-sample [--set NAME]... [--count N] [--seed N] [--trials | --alternatives [--only RULE]] | --at PLACES.json
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --pieces FILE (only the pieces whose ids it lists, one to a line)
   --beam N --chord-hypotheses N --candidates N
-  --key-parents N (new segments also open after the best hypothesis in up to N - 1 other keys)
-  --key-parent-detail 0|1 (whether those segments are held beside the beam at another level of detail)
-  --detail-width N --detail-chords N --detail-nested 0|1 (hypotheses held beside the beam at another level
-    of detail, the chord hypotheses they may read, and whether they open after their own rivals)
-  --key-reserve 0|1|2 [--key-reserve-margin X] (round 22 probe: also hold beside the beam the best
-    hypothesis in each key, within X of the best, or at any gap if X is 0; 2 also lets those compete in the ranking at the end)
-  --detail-ranked 0|1 (whether those hypotheses also compete in the ranking at the piece's end)
   --offer-count N --offer-margin X --offer-lag QUARTERS
   --settled-lag QUARTERS (bench: how long after each moment the readings offered are judged for the
     figures that decide whether a change is kept, 8 by default)
-  --figure-offers 0|1|2|3 (round 30: add to the chords offered the figure heard at the beat inside
-    the harmony ranked first, the default 1; 0 none; 2 inside the two best-scoring harmonies; 3 the first-ranked harmony's within
-    the limit on chords)
-  --offer-filter 0..11 (rounds 31 to 33: leave out of the joint list an alternative whose seventh its
-    segment has not heard (1), that has not heard more of its root, third and seventh than the first reading (2),
-    that differs in key and chord from every reading before it (3), 2 or 3 (4), as 2 with the root and seventh alone (5),
-    or 5 or held across a change of chord and bass that the first reading hears (6); 7 and 8, 1 and 5 with the
-    reading left out keeping its place; 9, 7 where the first reading is the same triad in the same key; 10, the
-    default, 7 where the alternative adds an unheard seventh to the first reading's triad, in any key; 11, 7 where
-    the alternative has the first reading's root; 0 none)
-  --related-key-offers 0|1|2 (round 38: where nothing else is offered within the offer margin, also offer after
-    the first reading, whatever its gap, the best reading of its chord in a key that one reading tonicizes where
-    the other modulates to it (1, the default), or in that key, the relative or the parallel key (2); 0 none)
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)
@@ -117,28 +83,11 @@ fn main() {
         Some("explain") => harmo::cli_explain::run(&args),
         Some("bench") => bench(&args),
         Some("diagnose") => diagnose(&args),
-        Some("probe-bass") => probe_bass(&args),
-        Some("probe-evidence") => probe_evidence(&args),
-        Some("probe-figures") => probe_figures(&args),
-        Some("probe-line-origins") => probe_line_origins(&args),
-        Some("probe-practice") => probe_practice(&args),
-        Some("review") => review(&args),
         Some("practical-sample") => practical_sample(&args),
-        Some("probe-oracle") => probe_oracle(&args),
-        Some("probe-syntax") => probe_syntax(&args),
-        Some("probe-succession") => probe_succession(&args),
-        Some("probe-splice") => probe_splice(&args),
-        Some("probe-dominant") => probe_dominant(&args),
-        Some("probe-runs") => probe_runs(&args),
         Some("probe-fit") => probe_fit(&args),
-        Some("probe-nested-keys") => probe_nested_keys(&args),
         Some("probe-cadences") => probe_cadences(&args),
         Some("probe-lost") => probe_lost(&args),
         Some("probe-ranked-low") => probe_ranked_low(&args),
-        Some("probe-key-timing") => probe_key_timing(&args),
-        Some("probe-area-evidence") => probe_area_evidence(&args),
-        Some("probe-spoils") => probe_spoils(&args),
-        Some("probe-offers") => probe_offers(&args),
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
         Some("inspect") => load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w)),
@@ -260,108 +209,6 @@ fn catalog_with_oracle(args: &Args) -> Vec<harmo::engine::rule::Rule> {
     catalog
 }
 
-fn probe_oracle(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let base = RuleSet::new(default_rules(), &Default::default())?;
-    let mode = args.value("oracle").unwrap_or("cadence");
-    let mut catalog = default_rules();
-    catalog.extend_from_slice(harmo::bench::oracle::rules_for(mode));
-    let probe = RuleSet::new(catalog, &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &sets)?;
-    let tally = if harmo::bench::oracle_boundary::is_boundary_mode(mode) {
-        harmo::bench::oracle_boundary_tally::tally(&pieces, (&base, &probe), &config)
-    } else {
-        harmo::bench::oracle_retrospection::retrospection(&pieces, (&base, &probe), &config)
-    };
-    println!("{}", serde_json::to_string_pretty(&tally).map_err(|e| e.to_string())?);
-    Ok(())
-}
-
-fn probe_bass(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &sets)?;
-    if args.has("progressive") {
-        let counts = harmo::bench::probe_bass_progressive::probe(&pieces, &rules, &config);
-        for ((corpus, class), frames) in counts {
-            println!("{corpus}\t{class}\t{frames}");
-        }
-        return Ok(());
-    }
-    let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
-    let records = if args.has("disagreements") {
-        harmo::bench::probe_bass_disagreement::probe(&pieces, &rules, &config, &manifest)
-    } else {
-        harmo::bench::probe_bass::probe(&pieces, &rules, &config, &manifest)
-    };
-    if args.has("json") {
-        for record in &records {
-            println!("{}", serde_json::to_string(record).map_err(|e| e.to_string())?);
-        }
-    } else {
-        print!("{}", harmo::bench::probe_bass_report::report(&records));
-    }
-    Ok(())
-}
-
-fn probe_figures(args: &Args) -> Result<(), String> {
-    use harmo::bench::probe_figures_reading::{BeatUnit, FigureVariant, SeventhReading};
-    let beat = match args.value("beat").unwrap_or("metric") {
-        "metric" => BeatUnit::Metric,
-        "quarter" => BeatUnit::Quarter,
-        other => return Err(format!("unknown --beat {other}: use metric or quarter")),
-    };
-    let seventh = match args.value("seventh").unwrap_or("entry") {
-        "entry" => SeventhReading::FromEntry,
-        "beat" => SeventhReading::EachBeat,
-        other => return Err(format!("unknown --seventh {other}: use entry or beat")),
-    };
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let names = args.values("set");
-    let names = if names.is_empty() { vec!["tune".to_string(), "agreement-tune".to_string()] } else { names };
-    for name in names {
-        let pieces = load(args, &expand_sets(std::slice::from_ref(&name), &[]))?;
-        let counts =
-            harmo::bench::probe_figures::probe(&pieces, &rules, &config, FigureVariant { beat, seventh });
-        println!("{}", harmo::bench::probe_figures_report::report(&name, &counts));
-    }
-    Ok(())
-}
-
-fn probe_evidence(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &sets)?;
-    for region in harmo::bench::probe_evidence::probe(&pieces, &rules, &config) {
-        println!("{}", serde_json::to_string(&region).map_err(|e| e.to_string())?);
-    }
-    Ok(())
-}
-
-fn probe_line_origins(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &sets)?;
-    for origin in harmo::diagnose::line_origins::probe(&pieces, &rules, &config) {
-        println!("{}", serde_json::to_string(&origin).map_err(|e| e.to_string())?);
-    }
-    Ok(())
-}
-
-fn review(args: &Args) -> Result<(), String> {
-    if args.has("score") {
-        return harmo::cli_review::score(args);
-    }
-    let sets = expand_sets(&args.values("set"), &["agreement-tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    harmo::cli_review::write(args, &load(args, &sets)?, &rules, &eval_config(args)?)
-}
-
 /// Draws moments for a judge from each group of practical verdicts and prints them as JSON,
 /// or with `--at` prints the verdicts at the moments that a file lists as {name, piece, time}.
 fn practical_sample(args: &Args) -> Result<(), String> {
@@ -387,80 +234,6 @@ fn practical_sample(args: &Args) -> Result<(), String> {
         }
     };
     println!("{}", serde_json::to_string_pretty(&places).map_err(|e| e.to_string())?);
-    Ok(())
-}
-
-fn probe_practice(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &sets)?;
-    let second = args.has("second");
-    for instance in harmo::bench::probe_practice::probe(&pieces, &rules, &config, second) {
-        println!("{}", serde_json::to_string(&instance).map_err(|e| e.to_string())?);
-    }
-    Ok(())
-}
-
-fn probe_syntax(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &sets)?;
-    for piece in harmo::bench::probe_syntax::probe(&pieces, &rules, &config) {
-        println!("{}", serde_json::to_string(&piece).map_err(|e| e.to_string())?);
-    }
-    Ok(())
-}
-
-fn probe_succession(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &sets)?;
-    if args.has("embellish") {
-        let profiles = harmo::bench::probe_succession_embellish::probe(&pieces, &rules, &config);
-        print!("{}", harmo::bench::probe_succession_embellish_report::report(&profiles));
-        return Ok(());
-    }
-    let agreed = sets.iter().all(|s| s.starts_with("agreement"));
-    let sites = harmo::bench::probe_succession::probe(&pieces, &rules, &config, agreed);
-    print!("{}", harmo::bench::probe_succession_report::report(&sites));
-    Ok(())
-}
-
-fn probe_splice(args: &Args) -> Result<(), String> {
-    let named = args.values("set");
-    let named = if named.is_empty() { vec!["tune".to_string(), "agreement-tune".to_string()] } else { named };
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &expand_sets(&named, &[]))?;
-    let records = harmo::diagnose::splice_probe::probe(&pieces, &rules, &config);
-    if args.has("json") {
-        for record in &records {
-            println!("{}", serde_json::to_string(record).map_err(|e| e.to_string())?);
-        }
-    } else {
-        print!("{}", harmo::diagnose::splice_report::report(&records, &named, &rules));
-    }
-    Ok(())
-}
-
-fn probe_dominant(args: &Args) -> Result<(), String> {
-    let named = args.values("set");
-    let named = if named.is_empty() { vec!["tune".to_string(), "agreement-tune".to_string()] } else { named };
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &expand_sets(&named, &[]))?;
-    if args.has("substitute") {
-        for record in harmo::diagnose::dominant_probe::probe_substitutions(&pieces, &rules, &config) {
-            println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
-        }
-        return Ok(());
-    }
-    for record in harmo::diagnose::dominant_probe::probe(&pieces, &rules, &config) {
-        println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
-    }
     Ok(())
 }
 
@@ -536,28 +309,6 @@ fn probe_cadences(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
-fn probe_runs(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &sets)?;
-    for record in harmo::diagnose::label_runs_probe::probe(&pieces, &rules, &config) {
-        println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
-    }
-    Ok(())
-}
-
-fn probe_offers(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let config = eval_config(args)?;
-    let pieces = load(args, &sets)?;
-    for record in harmo::bench::probe_offers::probe(&pieces, &rules, &config) {
-        println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
-    }
-    Ok(())
-}
-
 /// How much the oracle adds for each slice read as the expert reads it, when `probe-fit` finds the expert's path.
 const FIT_ORACLE_WEIGHT: f64 = 100.0;
 
@@ -585,75 +336,6 @@ fn with_full_oracle(overrides: &harmo::engine::ruleset::Weights, weight: f32) ->
     let mut with_oracle = overrides.clone();
     with_oracle.insert("probe.oracle_cadence".to_string(), weight);
     RuleSet::new(catalog, &with_oracle)
-}
-
-fn probe_nested_keys(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["agreement-tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let pieces = load(args, &sets)?;
-    use harmo::diagnose::nested_keys_probe::{print, probe};
-    print(&probe(&pieces, &rules, &eval_config(args)?));
-    Ok(())
-}
-
-fn probe_key_timing(args: &Args) -> Result<(), String> {
-    use harmo::diagnose::key_timing_report::{print_by_set, print_set};
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let pieces = load(args, &sets)?;
-    let timings = harmo::diagnose::key_timing::probe(&pieces, &rules, &eval_config(args)?);
-    if args.has("json") {
-        let runs = timings.iter().flat_map(|t| t.runs.iter().map(serde_json::to_string));
-        let peers = timings.iter().flat_map(|t| t.peer.iter().flatten());
-        let peers = peers.map(|b| serde_json::to_string(&serde_json::json!({ "boundary": b })));
-        for line in runs.chain(peers) {
-            println!("{}", line.map_err(|e| e.to_string())?);
-        }
-        return Ok(());
-    }
-    for name in sets.iter().filter(|name| !sets.iter().any(|other| name.starts_with(&format!("{other}-")))) {
-        print_set(&timings.iter().filter(|t| t.sets.contains(name)).collect::<Vec<_>>(), name);
-    }
-    print_by_set(&timings, &sets);
-    Ok(())
-}
-
-fn probe_area_evidence(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let pieces = load(args, &sets)?;
-    let passages = harmo::diagnose::area_evidence::probe(&pieces, &rules, &eval_config(args)?);
-    if args.has("json") {
-        for passage in &passages {
-            println!("{}", serde_json::to_string(passage).map_err(|e| e.to_string())?);
-        }
-        return Ok(());
-    }
-    let labeled = pieces.iter().map(|p| p.analyses[0].1.iter().flatten().count() as u64).sum();
-    harmo::diagnose::area_evidence_report::print(&passages, labeled);
-    Ok(())
-}
-
-fn probe_spoils(args: &Args) -> Result<(), String> {
-    let sets = expand_sets(&args.values("set"), &["tune"]);
-    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
-    let pieces = load(args, &sets)?;
-    if args.has("blame") {
-        for stretch in harmo::diagnose::blame_probe::probe(&pieces, &rules, &eval_config(args)?) {
-            println!("{}", serde_json::to_string(&stretch).map_err(|e| e.to_string())?);
-        }
-        return Ok(());
-    }
-    if args.has("final") {
-        for switch in harmo::diagnose::spoil_final::probe(&pieces, &rules, &eval_config(args)?) {
-            println!("{}", serde_json::to_string(&switch).map_err(|e| e.to_string())?);
-        }
-        return Ok(());
-    }
-    for slice in harmo::diagnose::spoil_probe::probe(&pieces, &rules, &eval_config(args)?) {
-        println!("{}", serde_json::to_string(&slice).map_err(|e| e.to_string())?);
-    }
-    Ok(())
 }
 
 fn diagnose(args: &Args) -> Result<(), String> {
@@ -781,7 +463,7 @@ fn expand_sets(names: &[String], default: &[&str]) -> Vec<String> {
 
 fn eval_config(args: &Args) -> Result<EvalConfig, String> {
     if args.has("detail") && args.positional(0).is_some_and(|value| value.parse::<f64>().is_ok()) {
-        return Err("--detail takes no value; the hypotheses held at another level of detail are now set by --detail-width N".into());
+        return Err("--detail takes no value".into());
     }
     let defaults = EvalConfig::default();
     let number = |name: &str, default: f64| args.number(name).map(|n| n.unwrap_or(default));
@@ -793,11 +475,6 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 as usize,
             candidate_limit: number("candidates", defaults.engine.candidate_limit as f64)? as usize,
             record_pruning: false,
-            key_parents: number("key-parents", defaults.engine.key_parents as f64)? as usize,
-            key_parent_kind: match number("key-parent-detail", is_detail(defaults.engine.key_parent_kind))? {
-                0.0 => RivalKind::Reading,
-                _ => RivalKind::Detail,
-            },
             chord_parents: number("chord-parents", defaults.engine.chord_parents as f64)? as usize,
             chord_parent_kind: match number(
                 "chord-parent-detail",
@@ -825,35 +502,9 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 horizon: number("defer-change", 0.0)?,
                 departures: args.has("defer-departures"),
             },
-            detail: harmo::engine::search::DetailConfig {
-                width: number("detail-width", defaults.engine.detail.width as f64)? as usize,
-                chord_width: number("detail-chords", defaults.engine.detail.chord_width as f64)? as usize,
-                nested: number("detail-nested", defaults.engine.detail.nested as u8 as f64)? != 0.0,
-                ranked: number("detail-ranked", defaults.engine.detail.ranked as u8 as f64)? != 0.0,
-            },
-            key_reserve: KeyReserve {
-                mode: match number("key-reserve", 0.0)? {
-                    0.0 => ReserveMode::Off,
-                    1.0 => ReserveMode::Beside,
-                    _ => ReserveMode::Final,
-                },
-                margin: match number("key-reserve-margin", 0.0)? {
-                    0.0 => f32::INFINITY,
-                    margin => margin as f32,
-                },
-            },
+            ..defaults.engine
         },
         offer_count: number("offer-count", defaults.offer_count as f64)? as usize,
-        figure_offers: args
-            .value("figure-offers")
-            .map_or(Ok(defaults.figure_offers), harmo::bench::figure_offers::FigureOffers::parse)?,
-        offer_filter: args
-            .value("offer-filter")
-            .map_or(Ok(defaults.offer_filter), harmo::bench::offer_filter::OfferFilter::parse)?,
-        related_key_offers: args.value("related-key-offers").map_or(
-            Ok(defaults.related_key_offers),
-            harmo::bench::offer_related_keys::RelatedKeyOffers::parse,
-        )?,
         offer_margin: offer_margin as f32,
         offer_lag: number("offer-lag", defaults.offer_lag)?,
         settled_lag: number("settled-lag", defaults.settled_lag)?,
@@ -868,6 +519,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
         measure_calibration: args.has("calibration"),
         measure_cadences: args.has("cadences"),
+        ..defaults
     })
 }
 
@@ -881,20 +533,6 @@ fn equivalences(args: &Args) -> Result<Equivalences, String> {
     args.values("without-equivalence").iter().try_fold(Equivalences::ALL, without)
 }
 
-/// Returns the key reserve's mode as the command line gives it.
-fn reserve_mode_number(mode: ReserveMode) -> f64 {
-    match mode {
-        ReserveMode::Off => 0.0,
-        ReserveMode::Beside => 1.0,
-        ReserveMode::Final => 2.0,
-    }
-}
-
-/// Returns the key reserve's margin as the command line gives it, zero for none.
-fn reserve_margin_number(margin: f32) -> f64 {
-    if margin.is_finite() { margin as f64 } else { 0.0 }
-}
-
 /// Returns 1 for the `Detail` kind and 0 for the `Reading` kind, as the command line and runs give it.
 fn is_detail(kind: RivalKind) -> f64 {
     (kind == RivalKind::Detail) as u8 as f64
@@ -905,8 +543,6 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("beam", config.engine.beam_width as f64),
         ("chord_hypotheses", config.engine.chord_hypothesis_width as f64),
         ("candidates", config.engine.candidate_limit as f64),
-        ("key_parents", config.engine.key_parents as f64),
-        ("key_parent_detail", is_detail(config.engine.key_parent_kind)),
         ("chord_parents", config.engine.chord_parents as f64),
         ("chord_parent_detail", is_detail(config.engine.chord_parent_kind)),
         ("history_parents", config.engine.history_parents as f64),
@@ -916,9 +552,6 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("near_copies", config.engine.near_copies as u8 as f64),
         ("plausible_key_margin", config.engine.plausible_key_margin as f64),
         ("plausible_chord_margin", config.engine.plausible_chord_margin as f64),
-        ("detail", config.engine.detail.width as f64),
-        ("detail_chords", config.engine.detail.chord_width as f64),
-        ("detail_ranked", config.engine.detail.ranked as u8 as f64),
         ("offer_count", config.offer_count as f64),
         ("offer_margin", config.offer_margin as f64),
         ("offer_lag", config.offer_lag),
@@ -930,12 +563,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("timing_tolerance", config.timing_tolerance),
         ("detail_limit", config.detail_limit),
         ("pivot_limit", config.pivot_limit),
-        ("figure_offers", config.figure_offers as u8 as f64),
-        ("offer_filter", config.offer_filter as u8 as f64),
-        ("related_key_offers", config.related_key_offers as u8 as f64),
         ("defer_change", config.engine.deferred_charge.horizon),
-        ("key_reserve", reserve_mode_number(config.engine.key_reserve.mode)),
-        ("key_reserve_margin", reserve_margin_number(config.engine.key_reserve.margin)),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))

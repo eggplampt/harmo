@@ -215,13 +215,3 @@ fn a_rival_level_of_detail_holds_hypotheses_beside_the_beam() {
     let slices = analysis.layers.key.slice_starts.len();
     assert!((0..slices).any(|slice| !analysis.layers.key.detail(slice).unwrap().is_empty()));
 }
-
-#[test]
-fn ranked_detail_hypotheses_join_the_final_ranking() {
-    let weights = [("chord.segmentation_rival".to_string(), 1.0)].into_iter().collect();
-    let rules = RuleSet::new(crate::rules::default_rules(), &weights).unwrap();
-    let mut config = Config::default();
-    let unranked = analyze(&held_then_brief(), &rules, &config).settled.len();
-    config.detail.ranked = true;
-    assert!(analyze(&held_then_brief(), &rules, &config).settled.len() > unranked);
-}

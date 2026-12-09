@@ -1,11 +1,11 @@
 //! Round 30: adds to the chords offered at a moment the figure heard at the beat
-//! inside a leading harmony, as a rival chord that takes no place in the beam.
+//! inside the leading harmony, as a rival chord that takes no place in the beam.
 //! A figure is the chord member in the bass and whether the seventh sounds;
 //! the harmony (key, root and triad) is that of a hypothesis the offers are drawn from.
 
+use super::beat_figure::figure_between;
 use super::layer_offers::{ChordName, LayerOffers};
 use super::offer_pool::OfferPool;
-use super::probe_figures_reading::{figure_between, harmony_of};
 use super::runner::EvalConfig;
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
@@ -13,68 +13,24 @@ use crate::heard::Heard;
 /// The metric level from which a slice's onset counts as a beat.
 const BEAT_LEVEL: u8 = 2;
 
-/// Which beat figures are added to the chords offered.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum FigureOffers {
-    Off,
-    /// The figure inside the leading hypothesis's harmony, beyond the limit on chords offered (the default).
-    Leader,
-    /// The figures inside the two best hypotheses' harmonies that differ, beyond the limit.
-    TwoHarmonies,
-    /// The figure inside the leading hypothesis's harmony, in the last place when the list is full.
-    LeaderInLimit,
-}
-
-impl FigureOffers {
-    pub fn parse(value: &str) -> Result<FigureOffers, String> {
-        match value {
-            "0" => Ok(FigureOffers::Off),
-            "1" => Ok(FigureOffers::Leader),
-            "2" => Ok(FigureOffers::TwoHarmonies),
-            "3" => Ok(FigureOffers::LeaderInLimit),
-            other => Err(format!("unknown --figure-offers {other}: use 0, 1, 2 or 3")),
-        }
-    }
-}
-
-/// Adds the beat figures that the configuration asks for to the chords offered at the moment.
+/// Adds to the chords offered at the moment the figure heard at the beat inside the harmony of the
+/// best-scoring hypothesis within the chord offer margin, beyond the limit on chords offered.
 pub fn add_figures(offers: &mut LayerOffers, (heard, pool): (&Heard, &OfferPool), config: &EvalConfig) {
-    let (mode, count) = (config.figure_offers, config.offer_count);
-    if mode == FigureOffers::Off {
+    let mut hypotheses = pool.within(heard, config.chord_offer_margin);
+    let Some(chord) = hypotheses.find_map(|hypothesis| beat_figure(heard, hypothesis)) else {
         return;
-    }
-    let harmonies = if mode == FigureOffers::TwoHarmonies { 2 } else { 1 };
-    let hypotheses: Vec<KeyHypothesisId> = pool.within(heard, config.chord_offer_margin).collect();
-    for chord in beat_figures(heard, &hypotheses, harmonies) {
-        if offers.chords.contains(&chord) {
-            continue;
-        }
-        if mode == FigureOffers::LeaderInLimit && offers.chords.len() >= count {
-            offers.chords.pop();
-        }
+    };
+    if !offers.chords.contains(&chord) {
         offers.chords.push(chord);
     }
 }
 
-/// Returns the figures heard at the beat of the slice heard now inside the harmonies of the hypotheses,
-/// at most `harmonies` of them, best first.
-fn beat_figures(heard: &Heard, hypotheses: &[KeyHypothesisId], harmonies: usize) -> Vec<ChordName> {
-    let mut seen = Vec::new();
-    let mut figures = Vec::new();
-    for &hypothesis in hypotheses {
-        let Some(segment) = heard.segment_at(hypothesis, heard.now()) else { continue };
-        let label = segment.label();
-        if seen.contains(&harmony_of(&label)) {
-            continue;
-        }
-        seen.push(harmony_of(&label));
-        let window = beat_window(heard, segment.heard.start as usize);
-        figures.push(ChordName::of(&figure_between(heard.slices(), label, window)));
-        if figures.len() == harmonies {
-            break;
-        }
-    }
-    figures
+/// Returns the figure heard at the beat of the slice heard now inside the hypothesis's harmony,
+/// if it has a segment then.
+fn beat_figure(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<ChordName> {
+    let segment = heard.segment_at(hypothesis, heard.now())?;
+    let window = beat_window(heard, segment.heard.start as usize);
+    Some(ChordName::of(&figure_between(heard.slices(), segment.label(), window)))
 }
 
 /// Returns the span in which the beat's figure is read: from the beat's onset, or the segment's start

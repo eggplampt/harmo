@@ -7,7 +7,7 @@ use super::standing::prolongs_dominant;
 use super::{Cadence, CadenceKind};
 use crate::bench::runner::lagged_slice;
 use crate::engine::model::{KeyHypothesisId, KeySegment};
-use crate::engine::path::{segments_of, settled_segments};
+use crate::engine::path::settled_segments;
 use crate::engine::search::Analysis;
 use crate::heard::Heard;
 use crate::score::slicing::Slice;
@@ -81,18 +81,8 @@ pub fn cadences_top(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cade
     judgments_top(analysis, slices, lag).iter().map(Judgment::cadence).collect()
 }
 
-/// Returns the cadences in the reading of one hypothesis, judged as `cadences_top` judges the reading ranked first at the end.
-pub fn cadences_of(
-    analysis: &Analysis,
-    slices: &[Slice],
-    hypothesis: KeyHypothesisId,
-    lag: f64,
-) -> Vec<Cadence> {
-    judgments_of(analysis, slices, hypothesis, lag).iter().map(Judgment::cadence).collect()
-}
-
-/// Returns the cadences in the reading of a hypothesis heard, judged as `cadences_of` judges them on the
-/// music heard.
+/// Returns the cadences in the reading of a hypothesis heard, judged as `cadences_top` judges the reading
+/// ranked first at the end, on the music heard.
 pub fn cadences_heard(heard: &Heard, hypothesis: KeyHypothesisId, lag: f64) -> Vec<Cadence> {
     let segments: Vec<KeySegment> =
         heard.segments_of(hypothesis).iter().map(|s| heard.segment(s.hypothesis)).collect();
@@ -103,20 +93,6 @@ pub fn cadences_heard(heard: &Heard, hypothesis: KeyHypothesisId, lag: f64) -> V
 pub fn judgments_top(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Judgment> {
     let segments: Vec<KeySegment> =
         settled_segments(analysis, slices).iter().map(|s| analysis.layers.segment(s.hypothesis)).collect();
-    judgments_in(&segments, slices, lag)
-}
-
-/// Returns the judgments behind `cadences_of`, in time order.
-pub fn judgments_of(
-    analysis: &Analysis,
-    slices: &[Slice],
-    hypothesis: KeyHypothesisId,
-    lag: f64,
-) -> Vec<Judgment> {
-    let segments: Vec<KeySegment> = segments_of(analysis, slices, hypothesis)
-        .iter()
-        .map(|s| analysis.layers.segment(s.hypothesis))
-        .collect();
     judgments_in(&segments, slices, lag)
 }
 

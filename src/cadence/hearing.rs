@@ -13,7 +13,7 @@ use crate::heard::Heard;
 use crate::score::slicing::Slice;
 
 /// Returns the cadence that the reading of `hypothesis` keeps arriving at the slice heard now, judged as
-/// `judgments_of` judges it on the music heard `lag` quarter notes later, or else what the rule that
+/// `reader::judgments_in` judges it on the music heard `lag` quarter notes later, or else what the rule that
 /// rejected a cadence there found.
 pub fn hearing_at(heard: &Heard, hypothesis: KeyHypothesisId, lag: f64) -> Result<Judgment, Finding> {
     let (slices, at, horizon) = (heard.slices(), heard.now(), heard.last());
