@@ -129,6 +129,18 @@ pub fn print_rules() {
             println!("        {}", param.provenance);
         }
     }
+    println!("\nmemory (what the rules read of the music heard so far; these score nothing):");
+    for kind in crate::memory::KINDS {
+        println!("{}", kind.id);
+        println!("    {}", kind.summary);
+        for citation in kind.citations {
+            println!("    - {} {}", citation.source, citation.locator);
+        }
+        for param in kind.params {
+            println!("    param {}.{} = {} {}", kind.id, param.name, param.default, param.unit);
+            println!("        {}", param.provenance);
+        }
+    }
     println!("\ncadence detector (reads the key layer's readings after the search and scores nothing):");
     for rule in crate::cadence::rules::CADENCE_RULES {
         println!("{}", rule.id);

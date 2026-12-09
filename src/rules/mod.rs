@@ -104,6 +104,9 @@ pub fn default_rules() -> Vec<Rule> {
 }
 
 #[cfg(test)]
+mod earlier_music_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
