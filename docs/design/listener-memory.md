@@ -1,6 +1,6 @@
 # Design: a listener's memory
 
-*Status: in progress. Step 1, a measurement, is done. Step 2 has built the memory and moved the key-area rules to it, with every result unchanged ([what step 2 built](#what-step-2-built)). Step 3 has made the first rule that the memory changes, crediting a dominant's goal from the open items ([what step 3 built](#what-step-3-built)). Step 4 has replaced the beam's fixed count with a criterion of plausibility ([what step 4 built](#what-step-4-built)).*
+*Status: in progress. Step 1, a measurement, is done. Step 2 has built the memory and moved the key-area rules to it, with every result unchanged ([what step 2 built](#what-step-2-built)). Step 3 has made the first rule that the memory changes, crediting a dominant's goal from the open items ([what step 3 built](#what-step-3-built)). Step 4 has replaced the beam's fixed count with a criterion of plausibility ([what step 4 built](#what-step-4-built)). Step 5 has made one mechanism for judgments that settle later, and used it to count part of a tonicless key area as the area opens ([what step 5 built](#what-step-5-built)).*
 
 ## Summary
 
@@ -176,6 +176,13 @@ The facts that best separate good readings from poor ones will decide which kind
 - **Merging unchanged.** Interpretations that hear a new chord alike are still merged without comparing their memories, for the reason step 3 gives.
 
 **Step 5: settling judgments later, for any rule.** We'll add unresolved items and cadences heard to the memory, and rewrite the two rules that already settle judgments later, `key.unconfirmed_departure` and `chord.implied_harmony`, to use the general mechanism, again with every figure unchanged. Then, for each new judgment that waits on something, we'll measure how much of it should count before it is settled. The risk is the one round 12 found: holding back penalties until later favours every early change of key, right or wrong.
+
+<a id="what-step-5-built"></a>**What step 5 built.**
+- **One mechanism.** A rule that judges something before the music that settles it has been heard counts a share of the judgment as it is made, set by its `provisional_share` parameter, and adds the difference when the matter settles (`src/engine/provisional.rs`). It reads what the judgment waits on from the memory: the key held for a key area's confirmation and its tonic chord. `key.unconfirmed_departure`, `chord.implied_harmony` and `key.raised_fourth` use it with every figure unchanged; the last two settle within the segment they open, so nothing they wait on outlasts it.
+- **Cadences heard.** The memory keeps the last cadence heard, in whatever key (`memory.cadences_heard`), and explanations name it where it is not the cadence that confirmed the key held.
+- **A tonicless area counts from its opening.** `key.absent_tonic` charged an area whose tonic chord never sounded only as the music left it. It now counts 0.15 of the cost as the area opens, repays it when the tonic first sounds, and charges the rest on leaving an area whose tonic never did. More of the music has an acceptable reading offered and fewer alternatives are unexplained; the commit gives the figures. Larger shares added unexplained chord alternatives in the Well-Tempered Clavier beyond the checks' limit.
+- **Shares measured and left.** Counting more or less of the other judgments before they settle, or crediting part of a dominant's goal as the dominant arrives, failed the checks or improved nothing, so their shares are unchanged.
+- **Merging unchanged.** A provisional share counts part of a judgment before interpretations that hear a new chord alike are merged, so it narrows what the merged-away interpretations would have settled differently rather than adding to it. What remains unsettled at a merge, such as whether an area will be confirmed or will hear its tonic, depended on the merged-away memory before this step as well.
 
 **Step 6: where the listener is in the phrase.** First we'll measure how much is at stake by giving the engine the experts' phrase endings, on the collections that mark them, as if it had heard them. If that helps enough, we'll have each interpretation recognise phrase endings from its own cadences. The risk is that phrase endings recognised as the music is heard are unreliable outside the chorales.
 
