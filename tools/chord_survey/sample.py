@@ -2,7 +2,8 @@
 
 usage: uv run tools/chord_survey/sample.py WORK_DIR > places.json
 
-A run is a stretch of frames of chord error that is not written differently, with one pair of labels.
+A run is a stretch of frames of chord error with one pair of labels, where the reading ranked first at the end
+is unexplained against the main analyst and no acceptable reading is offered (see `survey.py`).
 It draws 24 runs at random, with a chance proportional to their length and a fixed number from each
 collection, and a moment within each; then, for each kind of difference, the longest run in each of
 two collections, in a piece not yet drawn. Two places that the earlier
@@ -43,7 +44,7 @@ ALREADY_READ = ("op031-no2-1", "op131-5")
 def runs_of(piece):
     """Joins the frames of each difference the page marks into runs with one pair of labels.
 
-    A run is kept when its first frame is a chord error that is not written differently.
+    A run is kept when its first frame is a chord error that is not acceptable.
     """
     runs = []
     for difference in piece.differences:
@@ -58,10 +59,11 @@ def runs_of(piece):
             if last and (last["expert"], last["engine"]) == pair:
                 last["end"] = time + survey.STEP
                 continue
-            how = "key" if difference["key_differs"] else survey.kind(label["reading"], segment["reading"])
+            key_differs = label["reading"]["key"] != segment["reading"]["key"]
+            how = "key" if key_differs else survey.kind(label["reading"], segment["reading"])
             kept = (
                 how not in ("key", "function")
-                and not difference["credit"]
+                and not survey.is_acceptable(difference)
                 and piece.experts_agree(label, time)
             )
             fields = {

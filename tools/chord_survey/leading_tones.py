@@ -1,9 +1,9 @@
-"""Counts chromatic tones that rise a semitone, by whether the expert's chord and harmo's hold them.
+"""Counts chromatic tones that rise a semitone, by whether the expert's chord and the one ranked first hold them.
 
 usage: uv run tools/chord_survey/leading_tones.py WORK_DIR
 
-A chromatic tone is a note outside the scale of the main analyst's key, at a time when harmo's
-first-ranked reading is in the same key. It rises when a note a semitone higher starts within two quarter
+A chromatic tone is a note outside the scale of the main analyst's key, at a time when the reading
+ranked first at the end is in the same key. It rises when a note a semitone higher starts within two quarter
 notes after it ends, and the higher note is the root or third of the expert's chord sounding then.
 Two quarter notes is the lag a rule may wait for, so the rise is heard in time. Each rise is one of
 three shapes:
@@ -12,12 +12,12 @@ three shapes:
 - free, otherwise.
 
 It prints the frames of the chromatic tones by whether each reading holds the tone, split by shape,
-by length, by beat, by the degree of the next chord the tone reaches, and by whether harmo's own
-next chord is reached too, which is what a rule would see. The two rows that matter are those where
-harmo leaves the tone out: where the expert holds it (a rule could fix them) and where the expert
-leaves it out too and harmo's chord is the expert's (a rule could break them). Fixes are split by
-whether an equivalence already credits harmo's chord or a second analyst disagrees with the first ("credited
-or disputed"), since a rule gains nothing under the equivalences there. An augmented sixth has no template, so
+by length, by beat, by the degree of the next chord the tone reaches, and by whether the next chord
+of the reading ranked first is reached too, which is what a rule would see. The two rows that matter are those
+where the chord ranked first ("harmo") leaves the tone out: where the expert holds it (a rule could fix them)
+and where the expert leaves it out too and the chord ranked first is the expert's (a rule could break them).
+Fixes are split by whether an acceptable reading is ranked first or offered (see `survey.py`) or a second
+analyst disagrees with the first ("acceptable or disputed"), since a rule gains little there. An augmented sixth has no template, so
 it counts as leaving the tone out.
 """
 
@@ -82,20 +82,20 @@ def holds(reading, pitch_class):
 
 
 def classify(label, segment, pitch_class, errors, time):
-    """Names a frame by which readings hold the chromatic tone and whether harmo's chord is right."""
+    """Names a frame by which readings hold the chromatic tone and whether the chord ranked first is right."""
     expert, engine = holds(label["reading"], pitch_class), holds(segment["reading"], pitch_class)
     if engine:
         return "harmo holds it"
     if expert:
-        uncredited = round(time / survey.STEP) in errors
-        return "FIX: expert holds, harmo leaves out" + ("" if uncredited else " (credited or disputed)")
+        unacceptable = round(time / survey.STEP) in errors
+        return "FIX: expert holds, harmo leaves out" + ("" if unacceptable else " (acceptable or disputed)")
     if same_chord(label, segment):
         return "RISK: both leave out, harmo right"
     return "both leave out, harmo wrong"
 
 
 def rises(piece):
-    """Yields `(note, shape, expert's target, harmo's target)` for each chromatic tone rising a semitone."""
+    """Yields `(note, shape, expert's target, target of the reading ranked first)` for each chromatic tone rising a semitone."""
     for note in piece.notes.notes:
         label, segment = piece.labels.at(note[0]), piece.segments.at(note[0])
         if not label or not segment or label["reading"]["key"] != segment["reading"]["key"]:
@@ -117,7 +117,9 @@ def main():
     total = 0
     for piece in survey.pieces(sys.argv[1]):
         total += piece.frames()
-        errors = {round(time / survey.STEP) for time, *_, credited in piece.chord_errors() if not credited}
+        errors = {
+            round(time / survey.STEP) for time, *_, acceptable in piece.chord_errors() if not acceptable
+        }
         seen = set()
         for note, how, degree, heard in rises(piece):
             if degree is None:
@@ -137,7 +139,7 @@ def main():
                 tables[f"length: {length(note[1])}"][row] += 1
                 tables[f"beat: {beat(note[0])}"][row] += 1
                 tables[f"reaches the expert's next {degree}"][row] += 1
-                tables[f"harmo's next chord: {heard or 'not reached'}"][row] += 1
+                tables[f"next chord ranked first: {heard or 'not reached'}"][row] += 1
                 together = f"{how}, {length(note[1])}, {beat(note[0])}"
                 tables["by shape, length and beat together"][f"{together}: {row}"] += 1
     for name in sorted(tables, key=lambda name: (name != "all", name)):

@@ -12,7 +12,6 @@ It prints, as shares of the labelled music:
 
 import collections
 import concurrent.futures
-import json
 import sys
 
 import corpus
@@ -25,7 +24,7 @@ def pitch_class(key):
 
 
 def relation(expert, engine):
-    """Names how the engine's key relates to the expert's."""
+    """Names how the key ranked first relates to the expert's."""
     a, b, major = pitch_class(expert), pitch_class(engine), expert[0].isupper()
     if a == b:
         return "parallel"
@@ -58,11 +57,7 @@ def collection(pieces, pid):
 
 def offered_keys(work, pieces, pid):
     """Returns the keys offered by layer on the first and on the last span of the reading ranked first at the end."""
-    cached = corpus.pathlib.Path(work) / "analyze" / f"{pid}.json"
-    if not cached.exists():
-        cached.parent.mkdir(parents=True, exist_ok=True)
-        cached.write_text(json.dumps(corpus.analysis(pid, pieces)["segments"]))
-    spans = json.loads(cached.read_text())
+    spans = corpus.segments(work, pid, pieces)
     return [{k["key"] for k in span["offered"]["keys"]} for span in (spans[0], spans[-1])]
 
 

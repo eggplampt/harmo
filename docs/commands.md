@@ -8,7 +8,7 @@ cargo build --release
 ./target/release/harmo analyze score.mxl --json   # full document: offered readings, traces, rank histories
 ./target/release/harmo view score.mxl --out page.html   # a page that shows the score with its analysis
 ./target/release/harmo view data/sources/.../score.mxl --out page.html --expert   # the same, with the piece's expert analyses and where harmo differs
-./target/release/harmo inspect k282-3             # ground truth beside the reading ranked first
+./target/release/harmo inspect k282-3             # ground truth beside the reading ranked first at the end and the readings offered two bars on, marked by the best verdict among them
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
 ./target/release/harmo bench --set tune --label my-change
 ./target/release/harmo bench --set test --set agreement --label my-change
@@ -305,6 +305,10 @@ Other tools can embed the viewer: the bundle defines `HarmoViewer.mount(containe
 
 Prints the explanation that the whole-piece inspector gives for the reading of the span that holds the place (MEASURE.BEAT, beats counted in quarter notes from 1), written by the viewer's own wording code (`viewer/src/explainCli.ts`, bundled into `viewer/dist/harmo-explain.cjs`, run with Node.js, which must be on the path). By default it prints the teacher's text alone. `--reading` names another offered reading, by its figure or as `FIGURE in KEY`. `--sources` adds, under each sentence, the rules it is written from with their citations. `--code` adds where in the source each of those rules is registered (`file:line`, from `file!()` and `line!()`; the catalog's `location`), and at the end the search's own decisions that shaped what is offered there, each with its place in the code: the offer margin and count, the offer filter, the choice of parents, the collapsing of near-copies (off by default) and the readings of the span that pruning dropped, with why. The viewer shows a rule's code location only in the folded developer view.
 
+## inspect
+
+`inspect PIECE` prints each label of a piece's main analysis (`--analyst NAME` for another) with the reading ranked first at the end beside it, marked `≠` where that reading is not exactly the label. After `|` comes the best [verdict](measures.md#practical-verdicts) among the readings offered two bars after the label begins, as the checks judge them against any of the piece's experts, marked as the viewer marks a difference: nothing for right, `≈` for written differently, `~` for defensible and `≠` for unexplained. The readings offered after the first follow. It takes the engine and offer options of `bench`.
+
 ## labelfit
 
 `labelfit` checks the labels against the notes, independently of the engine. A label's **fit** is the share of the notes' sounding time, summed over voices, that belongs to its chord tones. The command reports the fit by set and lists, ranked by frames at stake times the gain in fit:
@@ -341,7 +345,7 @@ The `committed key at the time` lines give, for each set, the key at the time of
 
 The `offer delay` lines give, for each set and for the whole label (`whole`), the key and the chord, the median delay before a right reading, the expert's own label, is first offered, in quarter notes, and the shares of labels offered within a beat, within a bar and not at all. With `--compare`, the `offer delay, 95% vs previous` lines give the change in the shares within a beat and not offered, in points, with a 95% interval. They need a previous run that saved these counts for each piece, which runs before round 22 lack.
 
-With `--compare`, the `practical verdict, 95% vs previous` lines give the change in each category's share of the reading ranked first at the end ([measures.md](measures.md#practical-verdicts)), and four lines do the same for the readings offered: `offered verdict` for the best group among them, `alternatives per frame` for the readings offered after the first per labelled frame, in all and by category, `alternatives' share` for each category's share of those, and `readings offered per frame`, each change with a 95% interval, paired by piece.
+With `--compare`, the `verdict ranked first at the end, 95% vs previous` lines give the change in each category's share of the reading ranked first at the end ([measures.md](measures.md#practical-verdicts)), for information only, and four lines do the same for the readings offered: `offered verdict` for the best group among them, `alternatives per frame` for the readings offered after the first per labelled frame, in all and by category, `alternatives' share` for each category's share of those, and `readings offered per frame`, each change with a 95% interval, paired by piece.
 
 With `--compare`, the `by layer` lines give, for each set with two experts, the change in how often both experts' readings are offered where they differ, for the key, the chord and both, each with a 95% interval, beside the mean number offered in each layer in both runs.
 

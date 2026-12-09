@@ -1,4 +1,4 @@
-"""Counts the tonics harmo reads after their dominant, by whether the notes of the arrival support them.
+"""Counts the tonics read after their dominant, in the reading ranked first at the end, by whether the notes support them.
 
 usage: uv run tools/chord_survey/resolution.py WORK_DIR
 
@@ -6,9 +6,10 @@ An arrival is a span of the reading ranked first at the end with a major or mino
 dominant: a major triad or dominant seventh a fifth above, or a diminished triad or seventh a
 semitone below. Only arrivals where three or more pitch classes sound and the lowest note is
 struck with the span are counted, which leaves out pedals and suspensions in the bass.
-Each frame of an arrival is sorted by whether the bass struck there belongs to harmo's chord,
+Each frame of an arrival is sorted by whether the bass struck there belongs to the chord ranked first,
 whether the notes sounding at the arrival spell another complete chord, and whether the main
-analyst has the same root. It also lists some of the places for the viewer.
+analyst has the same root; where the root differs, also by whether the analyst's root is among the
+chords offered for the span. It also lists some of the places for the viewer.
 """
 
 import collections
@@ -44,6 +45,13 @@ def arrival_class(piece, segment):
     return f"bass {bass}; the arrival {'spells another complete chord' if other else 'spells no other chord'}"
 
 
+def root_class(label, segment):
+    """Names a frame where the expert has another root by whether that root is among the chords offered."""
+    offered = {survey.pitch_class(chord["held_by"]["root"]) for chord in segment["offered"]["chords"]}
+    found = survey.pitch_class(label["reading"]["root"]) in offered
+    return f"another root, {'offered' if found else 'not offered'}"
+
+
 def main():
     total = 0
     counts = collections.Counter()
@@ -63,16 +71,18 @@ def main():
                 if not label:
                     continue
                 same = survey.pitch_class(label["reading"]["root"]) == survey.pitch_class(reading["root"])
-                counts[f"{arrival}; the expert has {'the same' if same else 'another'} root"] += 1
+                counts[
+                    f"{arrival}; the expert has {'the same root' if same else root_class(label, segment)}"
+                ] += 1
                 if index == 0 and not same and "outside" in arrival:
                     expert = f"{label['reading']['key']}: {label['reading']['figure']}"
                     places.append((piece.id, segment["measure"], segment["start"], expert, reading["figure"]))
     survey.report(counts, total)
     print(
-        f"\n{len(places)} arrivals with the bass outside harmo's chord and another root for the expert, such as:"
+        f"\n{len(places)} arrivals with the bass outside the chord ranked first and another root for the expert, such as:"
     )
     for where in random.Random(3).sample(places, 20):
-        print("  {} m. {} at {:.2f}: expert {}, harmo {}".format(*where))
+        print("  {} m. {} at {:.2f}: expert {}, ranked first {}".format(*where))
 
 
 main()

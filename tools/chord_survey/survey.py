@@ -5,9 +5,12 @@ and HARMO_DATA, the corpus directory (default data). Each takes a work directory
 `population.py` fills with one file per piece of `tune`.
 
 A frame is a thirty-second note, as in the bench. A frame of chord error is one where the main
-analyst and harmo's first-ranked reading have the same key and another chord (root, quality or inversion),
-and a second analyst, where there is one, agrees with the first. Each frame says whether an equivalence
-credits it; the survey's population is the frames it does not credit.
+analyst and the reading ranked first at the end have the same key and another chord (root, quality or inversion),
+and a second analyst, where there is one, agrees with the first.
+Each frame says whether it is acceptable: the reading ranked first gets a verdict other than unexplained against
+the main analyst (written differently or defensible), or a reading offered there is right, written differently
+or defensible, as the page's expert document judges it at the default offer lag.
+The survey's population is the frames that are not acceptable, where no acceptable reading is offered.
 """
 
 import bisect
@@ -77,7 +80,7 @@ def collection(score):
 
 
 def kind(expert, engine):
-    """Names how harmo's chord differs from the expert's; `function` where the chord itself is the same."""
+    """Names how the chord ranked first differs from the expert's; `function` where the chord itself is the same."""
     if pitch_class(expert["root"]) == pitch_class(engine["root"]):
         return _same_root_kind(expert, engine)
     steps = (LETTERS.index(engine["root"][0]) - LETTERS.index(expert["root"][0])) % 7
@@ -164,18 +167,23 @@ class Piece:
         )
 
     def chord_errors(self):
-        """Yields `(time, label, segment, kind, credited)` for each frame of chord error."""
+        """Yields `(time, label, segment, kind, acceptable)` for each frame of chord error."""
         for difference in self.differences:
-            if difference["key_differs"]:
-                continue
             for index in range(round((difference["end"] - difference["start"]) / STEP)):
                 time = difference["start"] + index * STEP
                 label, segment = self.labels.at(time), self.segments.at(time)
                 if not label or not segment or not self.experts_agree(label, time):
                     continue
+                if label["reading"]["key"] != segment["reading"]["key"]:
+                    continue
                 how = kind(label["reading"], segment["reading"])
                 if how != "function":
-                    yield time, label, segment, how, bool(difference["credit"])
+                    yield time, label, segment, how, is_acceptable(difference)
+
+
+def is_acceptable(difference):
+    """Reports whether the reading ranked first is acceptable in a difference, or an acceptable reading is offered."""
+    return difference["verdict"] != "unexplained" or difference["acceptable_offered"]
 
 
 def pieces(work):

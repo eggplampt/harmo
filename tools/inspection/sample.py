@@ -1,8 +1,10 @@
-"""Draws the random part of the inspection's sample: moments the reading ranked first at the end gets wrong.
+"""Draws the random part of the inspection's sample: moments where no acceptable reading is offered.
 
 usage: uv run tools/inspection/sample.py WORK_DIR [SEED]
 
-Every stretch of `tune` where the reading ranked first at the end differs from the main analysis is a run. Runs are
+Every stretch of `tune` where the reading ranked first at the end is unexplained against the main analysis,
+and no reading offered there is right, written differently or defensible, is a run, as the differences
+of `harmo view --expert` mark them. Runs are
 drawn with a chance proportional to their length, a fixed number from each group of collections,
 at most one from a piece, and a moment is drawn within each run. The sample is written to
 WORK_DIR/random-sample.json and printed.
@@ -37,17 +39,17 @@ def group_of(pid, piece):
     return "other" if collection in ("keyboard_other", "variations_and_grounds", "wir") else collection
 
 
-def wrong_runs(work, pid):
-    """Returns the runs of rows where the reading ranked first at the end differs from the expert, as (start, length)."""
+def wrong_runs(work, pid, pieces):
+    """Returns the runs where no acceptable reading is offered against the main expert, as (start, length)."""
     runs = []
-    for row in corpus.rows(work, pid):
-        if not row["differs"]:
-            runs.append(None)
-        elif runs and runs[-1]:
-            runs[-1][1] += row["length"]
+    for difference in corpus.differences(work, pid, pieces):
+        if difference["verdict"] != "unexplained" or difference["acceptable_offered"]:
+            continue
+        if runs and abs(runs[-1][0] + runs[-1][1] - difference["start"]) < 1e-9:
+            runs[-1][1] += difference["end"] - difference["start"]
         else:
-            runs.append([row["time"], row["length"]])
-    return [tuple(run) for run in runs if run]
+            runs.append([difference["start"], difference["end"] - difference["start"]])
+    return [tuple(run) for run in runs]
 
 
 def draw(runs, count, rng):
@@ -66,7 +68,7 @@ def main():
     pieces = corpus.manifest()
     by_group = {name: [] for name in PER_GROUP}
     for pid in corpus.tune_pieces(pieces):
-        by_group[group_of(pid, pieces[pid])] += [(pid, *run) for run in wrong_runs(work, pid)]
+        by_group[group_of(pid, pieces[pid])] += [(pid, *run) for run in wrong_runs(work, pid, pieces)]
     sample = []
     for name, count in PER_GROUP.items():
         sample += [

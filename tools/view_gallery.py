@@ -64,7 +64,7 @@ p{{color:#6b7280}}
 p{{color:#9aa1ab}}}}
 </style></head>
 <body><h1>harmo: the analysis along the score</h1>
-<p>Each page shows the engine's harmonic analysis under the score, and what a listener would hold
+<p>Each page shows the engine's harmonic analyses under the score, and what a listener would hold
 at each moment. The tinted rows are the expert analyses of the piece, with a mark wherever the reading the engine
 ranks first differs. Play sounds the score. Press <kbd>?</kbd> on a page for the keys.</p>
 <ul>

@@ -4,8 +4,8 @@ usage: uv run tools/practical/controls.py CONTROLS.json
 
 The moments are those of the chord survey (tools/chord_survey/places.json) and the
 inspection (tools/inspection/places.json), each with the verdict given there. The
-script asks `harmo practical-sample --at` for the engine's label and its automatic verdict at each
-moment, and leaves out the moments where the engine's label is no longer the one that was judged.
+script asks `harmo practical-sample --at` for the label ranked first and its automatic verdict at each
+moment, and leaves out the moments where the label ranked first is no longer the one that was judged.
 It names the rest E001, E002 and so on, in an order that tells nothing about their source, and keeps
 the source and the earlier verdict in `source` and `earlier`. `places.py` writes the list a judge
 sees from CONTROLS.json, and `score.py` compares the judges' verdicts with the earlier ones.
@@ -22,7 +22,7 @@ import sys
 import tempfile
 
 SURVEYS = (("tools/chord_survey/places.json", "C"), ("tools/inspection/places.json", "I"))
-# Moments of the inspection, which records no label, where the engine's label has changed since.
+# Moments of the inspection, which records no label, where the label ranked first has changed since.
 CHANGED = {"IT02", "IT04"}
 
 
@@ -49,7 +49,7 @@ def verdicts_now(moments):
 
 
 def is_same_label(before, now):
-    """Reports whether the engine's label today is the one that the survey judged."""
+    """Reports whether the label ranked first today is the one that the survey judged."""
     if now["stratum"] == "right":
         return False
     numeral = now["engine"].split(": ", 1)[1].split(" [")[0]
