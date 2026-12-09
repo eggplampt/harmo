@@ -128,6 +128,11 @@ def earlier_rows(places):
     return verdict_rows(by_group(sorted(judged, key=lambda p: p["earlier"]), lambda p: p["earlier"]))
 
 
+def rule(place):
+    """Returns the rule that put the place in its group: its equivalence where the sample names it."""
+    return place.get("rule", place["kind"])
+
+
 def judge_agreement(places):
     """Returns how often two judges of a place give the same verdict, and agree on wrong or not."""
     pairs = [
@@ -177,7 +182,7 @@ def main():
     print("By stratum\n")
     print(table(header, verdict_rows(by_group(places, lambda p: p["stratum"]))))
     print("By how the automatic verdict was decided\n")
-    print(table(header, verdict_rows(by_group(sorted(places, key=lambda p: p["kind"]), lambda p: p["kind"]))))
+    print(table(header, verdict_rows(by_group(sorted(places, key=rule), rule))))
     print("Agreement of each automatic category with the judgement\n")
     agreement_header = ["category", "agrees when judged", "places", "agreement", "weighted by stratum share"]
     print(table(agreement_header, agreement_rows(places)))

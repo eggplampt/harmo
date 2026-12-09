@@ -235,3 +235,101 @@ Forms 7, 11 and 12 leave out, in a few places, a seventh chord of another qualit
 | R2: R0, only where the added sixth is never the lowest note, so that both chords share a bass (`above_bass` 1) | +0.1 [0.0, +0.2] | unchanged | **+0.0004 [+0.0001, +0.0006]** |
 
 **Verdict.** Rejected: every form adds unexplained chord alternatives, and none makes a good reading offered more often. Keeping the rival lineage alive brings its chord into the joint list at places where the expert hears the triad, as often as where the expert hears the seventh chord. The rule stays in the catalog at weight 0.
+
+## The alternatives two bars on, judged
+
+Round 31's judged samples ([above](#the-judged-samples)) drew 12 alternatives from each category, as offered two quarter notes after the moment, and found a third or more of those written differently judged wrong. The checks now judge the readings still offered two bars (8 quarter notes) on, so the question was asked again there: are the categories written differently and defensible too lenient for an alternative, and if so, which of their rules?
+
+**The sample,** drawn and written down before any judging, on the engine of round 32 (commit 6d8998a; round 33 was merged later and is not in it). Each place is a moment and one alternative offered there, at most one from a piece in each group, drawn by `harmo practical-sample --set tune --seed 33 --alternatives --offer-lag 8`. Each place records the rule that put it in its group: for a label written differently, the equivalence that credits it (`equivalent: seventh` and so on), and otherwise the kind of verdict.
+
+| part | drawn by | places |
+|---|---|---:|
+| alternatives written differently | `--count 30` | 30 |
+| defensible alternatives | `--count 16` | 16 |
+| more of the rules common among the alternatives that the two draws above gave fewer than 6 places | `--only RULE --count 6` for the inversion and timing equivalences and the same chord under another numeral (round 31's suspect); `--count 8` for the defensible rules of tonicization, key placement and chord fit, whose first places mostly repeat the draw above; repeats left out | 29 |
+| control: the final reading's labels written differently | `practical-sample --set tune --count 12 --seed 33`, its group written differently | 12 |
+
+The 87 places were judged blind by two judges each (the default model, not Fable), from `tools/practical/judging.txt` and the text of each place as `tools/inspection/place.py` now writes it, with every note sounding at each onset, and the screenshots for layout. Judges were told to take the notes from the text. They did not see the group, the rule, or each other's verdicts; the places were named J001 to J087 in an order unrelated to their group. The two judges of a place gave the same verdict on 73 of 87 places and agreed on whether it was wrong on 79.
+
+**By group.** The group rates are from the first two draws and the control only, so that each group is drawn as a whole. Each rate counts a place judged wrong by one judge of two as half a place, with 95% Wilson intervals.
+
+| group | places | practice | defensible | wrong | expert questionable | judged wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| final reading, written differently (control) | 12 | 9 | 0 | 0 | 3 | 0% [0, 24] |
+| alternatives written differently | 30 | 23 | 1.5 | 4.5 | 1 | 15% [6, 32] |
+| defensible alternatives | 16 | 4.5 | 4.5 | 6.5 | 0.5 | 41% [21, 64] |
+
+The defensible draw happened to take more places from the two rules judged worst than their share of the alternatives (8 of 16, against 28% of the group). Weighting each rule's judged rate over all its places by its share of the group gives 23% for defensible alternatives and 17% for those written differently.
+
+**By rule,** over all the alternatives judged, first and added draws together; the share is the rule's part of its group's alternatives two bars on.
+
+| group | rule | share of group | places | practice | defensible | wrong | judged wrong |
+|---|---|---:|---:|---:|---:|---:|---:|
+| written differently | applied chord against the key it stands for | 33% | 9 | 9 | 0 | 0 | 0% [0, 30] |
+| | triad against its seventh chord | 20% | 8 | 6.5 | 0 | 1.5 | 19% [4, 53] |
+| | a little earlier or later | 13% | 6 | 2.5 | 1 | 1.5 | 25% [6, 64] |
+| | **another inversion of the same chord** | 10% | 6 | 3.5 | 0 | 2.5 | **42% [14, 76]** |
+| | **same key and chord, another numeral** | 5% | 6 | 0.5 | 3 | 2.5 | **42% [14, 76]** |
+| | other equivalences (bass, detail, rootless, tonicization, pivot) | 14% | 8 | 6 | 1 | 1 | 12% |
+| defensible | tonicization against modulation | 27% | 8 | 2.5 | 5 | 0.5 | 6% [1, 40] |
+| | **another chord that fits the notes as well** | 20% | 8 | 0.5 | 2 | 4 | **50% [22, 78]** |
+| | a change of key placed elsewhere | 17% | 8 | 7 | 1 | 0 | 0% [0, 32] |
+| | the lowest note sounding as the bass | 9% | 3 | 1.5 | 0 | 1 | 33% [6, 79] |
+| | **the relative key** | 8% | 5 | 1 | 1.5 | 2.5 | **50% [17, 83]** |
+
+The other defensible rules (the parallel key, the seventh, V against vii) are 18% of the group and were not drawn. Expert questionable makes up the rest of each row.
+
+**The estimate.** Weighting the two groups' judged rates by their shares of the alternatives two bars on (`estimate_alternatives.py` against `bench --set tune --offer-lag 8` on the same engine): alternatives written differently or defensible are 0.177 per labelled frame, of which 0.054 [0.029, 0.080] are judged wrong, about 30%. The unexplained alternatives, 0.174 per frame, were not judged again; round 31 found nearly all of them wrong.
+
+- **Written differently is lenient for an alternative, but less than round 31 found,** 15% against 33–42% two quarter notes on, and 0% for the final reading. The applied-chord equivalence, a third of the group, was never judged wrong.
+- **Two equivalences carry most of it.** Another inversion of the expert's chord was judged wrong where the alternative names a bass that does not sound at the moment: root-position I where the bass holds the third, V6 in a single line with no leading tone. The same chord under another numeral was judged wrong or merely defensible at 5.5 of 6 places; four of the six write the expert's tonic as an applied dominant (V/iv for a closing Picardy tonic), and round 31 had found all three of its places wrong.
+- **Defensible is lenient for an alternative in two of its rules.** A chord that fits the notes as well as the expert's was judged wrong where the texture is thin enough for many chords to fit: bare octaves, a single line, two notes. The relative key was judged wrong where nothing establishes it, as a passing III64 named I64 of the relative major. The two key rules that cover most defensible alternatives, tonicization against modulation and a change of key placed elsewhere, were judged wrong half a place of 16.
+
+**What would change, for the user to decide.** The rules are not changed here. The narrowest changes that the verdicts support, each for the alternatives only, the final reading being judged as now:
+1. The inversion equivalence credits an alternative only where the bass it names sounds at the moment, as the defensible rule of the bass already asks.
+2. The same chord under another numeral counts as defensible for an alternative, not written differently. Judges called it a difference of writing at half a place of 6.
+3. Chord fit and the relative key are not defensible for an alternative, which then counts as unexplained. A narrower form of the first, that the alternative's root and third sound at the moment, would also catch three of its four wrong places, but was not tried.
+
+Each moves under 0.03 alternatives per frame. With 6 to 8 places a rule the intervals are wide: a rule judged wrong at 42% could be at 14%. A further sample of these four rules alone would show whether the change is worth its cost.
+
+**Does the engine's view sway the judges?** The text a judge reads also gives the engine's final reading, the readings it offered, what it held and the rules that separate them, and the screenshots show its lanes and its explanation. Twenty of the 87 places, chosen by `random.Random(33)` before any verdict was read (8 alternatives written differently, 6 defensible, 6 of the control), were judged again by two new judges, with `packets.py --no-engine`: the text gives only the experts' labels, the label to judge and the notes, and there are no screenshots.
+
+| place | group | rule | expert | label judged | with the view | without |
+|---|---|---|---|---|---|---|
+| J019 | written differently | rootless | F: viio | F: V65 | D, P | D, D |
+| J029 | written differently | timing | D: IV6 | D: IV64 | Q, Q | Q, Q |
+| J030 | defensible | relative key | f#: viio/VI | A: viio/IV | P, P | P, P |
+| J031 | defensible | chord fit | Eb: I64/V | Bb: vi | W, W | W, W |
+| J037 | control | timing | D: I | D: V7 | Q, Q | Q, Q |
+| J039 | written differently | same chord, another numeral | b: I | b: V/iv | W, W | W, W |
+| J041 | defensible | tonicization | Eb: IV6 | Ab: I6 | P, P | P, P |
+| J049 | control | tonicization | A: V | E: I | P, P | P, P |
+| J055 | defensible | tonicization | G: I | C: V | D, D | W, W |
+| J057 | defensible | chord fit | D: V | D: IV43 | W, W | W, W |
+| J058 | control | timing | d: V64 | d: V | Q, Q | Q, Q |
+| J063 | written differently | same chord, another numeral | d: I | d: V/iv | D, D | D, W |
+| J064 | control | rootless | b: V7 | b: viio6 | P, P | D, P |
+| J068 | written differently | inversion | c: i6 | c: i | P, P | P, P |
+| J069 | written differently | timing | Eb: V6/ii | Eb: ii | P, P | P, P |
+| J072 | control | bass | E: ii6 | E: ii | P, P | P, P |
+| J074 | control | applied | a: V43 | G: V43/ii | P, P | P, P |
+| J076 | defensible | tonicization | Bb: iii | d: i | P, P | P, P |
+| J078 | written differently | same chord, another numeral | f: vo6 | f: viio6/VI | D, P | D, P |
+| J083 | written differently | tonicization | E: I | A: V | P, P | P, P |
+
+P is practice, D defensible, W wrong, Q expert questionable. Judged wrong: 15% [5, 36] with the view, 22% [10, 44] without. The verdicts of 16 places are the same; of the 4 that changed, 2 changed on whether the label is wrong, both towards wrong without the view; one is C: V for a G-major tonic, which the rules count as a tonicization against a modulation. The two judges of a place agreed on 18 places with the view and 17 without.
+
+- **The view did not make the judges more lenient by much,** and what it did was in the same direction as the leniency measured here: without it, one or two more labels were judged wrong. Twenty places cannot show a difference of that size.
+- **Later samples should leave the view out** (`packets.py --no-engine`). Judges are meant to decide from the notes, the view offers the engine's own case at each place, and without it the packets need no browser. The notes on screen are not lost, as the text gives every note sounding; only the look of the score is.
+
+The sample is in `tools/practical/settled/` (`main.json`, `top-up.json` and `control.json` as drawn, `sample.json` as judged, `no-view.json`), with the verdicts in `tools/practical/settled/verdicts/` (A1 to C2 with the view, N1 and N2 without). To score them:
+
+```sh
+uv run tools/practical/score.py tools/practical/settled/scored-main.json tools/practical/settled/verdicts/[ABC]*.json
+uv run tools/practical/score.py tools/practical/settled/scored-alternatives.json tools/practical/settled/verdicts/[ABC]*.json
+uv run tools/practical/score.py tools/practical/settled/scored-control.json tools/practical/settled/verdicts/[ABC]*.json
+target/release/harmo bench --set tune --offer-lag 8 --label lag8
+uv run tools/practical/estimate_alternatives.py tools/practical/settled/scored-main.json runs/<time>-lag8.json tools/practical/settled/verdicts/[ABC]*.json
+```
+
+`practical-sample` used to read `--alternatives` and `--trials` as taking a value, so an option after them was lost: round 31's draws gave `--alternatives` last, and an `--offer-lag` after it would have left the lag at two quarter notes.

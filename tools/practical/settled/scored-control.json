@@ -1,0 +1,196 @@
+[
+ {
+  "name": "J005",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op013-pathetique-1",
+  "time": 919.625,
+  "measure": "230",
+  "experts": [
+   "f: i"
+  ],
+  "engine": "f: i6",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: inversion",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P047"
+ },
+ {
+  "name": "J006",
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-25-4-lied-immer-sich-rein-kindlich-erfreun",
+  "time": 58.625,
+  "measure": "15",
+  "experts": [
+   "B: I"
+  ],
+  "engine": "E: V",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: pivot",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P016"
+ },
+ {
+  "name": "J023",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k613",
+  "time": 798.375,
+  "measure": "266",
+  "experts": [
+   "F: V",
+   "F: V"
+  ],
+  "engine": "C: I",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: tonicization",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P001"
+ },
+ {
+  "name": "J026",
+  "piece": "quartets-beethoven-ludwig-van-op132-1",
+  "time": 553.125,
+  "measure": "139",
+  "experts": [
+   "d: i6"
+  ],
+  "engine": "d: V2",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P025"
+ },
+ {
+  "name": "J037",
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-1",
+  "time": 942.375,
+  "measure": "236",
+  "experts": [
+   "D: I"
+  ],
+  "engine": "D: V7",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P020"
+ },
+ {
+  "name": "J049",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 758.125,
+  "measure": "359",
+  "experts": [
+   "A: V",
+   "A: I/V"
+  ],
+  "engine": "E: I",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: tonicization",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P057"
+ },
+ {
+  "name": "J053",
+  "piece": "quartets-beethoven-ludwig-van-op127-3",
+  "time": 90.125,
+  "measure": "31",
+  "experts": [
+   "Eb: vi"
+  ],
+  "engine": "c: i",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: tonicization",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P032"
+ },
+ {
+  "name": "J058",
+  "piece": "quartets-beethoven-ludwig-van-op059-no1-4",
+  "time": 256.25,
+  "measure": "129",
+  "experts": [
+   "d: V64"
+  ],
+  "engine": "d: V",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P048"
+ },
+ {
+  "name": "J064",
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-1-nach-suden",
+  "time": 82.375,
+  "measure": "14",
+  "experts": [
+   "b: V7"
+  ],
+  "engine": "b: viio6",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: rootless",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P023"
+ },
+ {
+  "name": "J072",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op014-no1-1",
+  "time": 366.25,
+  "measure": "92",
+  "experts": [
+   "E: ii6"
+  ],
+  "engine": "E: ii",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: bass",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P039"
+ },
+ {
+  "name": "J074",
+  "piece": "openscore-liedercorpus-schubert-franz-die-schone-mullerin-d-795-02-wohin",
+  "time": 69.25,
+  "measure": "35",
+  "experts": [
+   "a: V43"
+  ],
+  "engine": "G: V43/ii",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P052"
+ },
+ {
+  "name": "J087",
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-4",
+  "time": 273.375,
+  "measure": "137",
+  "experts": [
+   "D: I64"
+  ],
+  "engine": "D: I",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: inversion",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P011"
+ }
+]
