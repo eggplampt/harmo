@@ -46,6 +46,7 @@ const USAGE: &str = "usage:
   harmo probe-nested-keys [--set NAME]...
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-lost [--set NAME]...
+  harmo probe-ranked-low [--set NAME]... [--contrast]
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
   harmo probe-spoils [--set NAME]... [--final | --blame]
@@ -130,6 +131,7 @@ fn main() {
         Some("probe-nested-keys") => probe_nested_keys(&args),
         Some("probe-cadences") => probe_cadences(&args),
         Some("probe-lost") => probe_lost(&args),
+        Some("probe-ranked-low") => probe_ranked_low(&args),
         Some("probe-key-timing") => probe_key_timing(&args),
         Some("probe-area-evidence") => probe_area_evidence(&args),
         Some("probe-spoils") => probe_spoils(&args),
@@ -484,6 +486,23 @@ fn probe_lost(args: &Args) -> Result<(), String> {
         share(counts.none_offered_early, counts.frames)
     );
     println!("{}", serde_json::to_string(&counts).map_err(|e| e.to_string())?);
+    Ok(())
+}
+
+fn probe_ranked_low(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    if args.has("contrast") {
+        for record in harmo::bench::probe_ranked_low_contrast::probe(&pieces, &rules, &config) {
+            println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
+        }
+        return Ok(());
+    }
+    for record in harmo::bench::probe_ranked_low::probe(&pieces, &rules, &config) {
+        println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
+    }
     Ok(())
 }
 

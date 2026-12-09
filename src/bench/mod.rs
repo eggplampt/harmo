@@ -86,6 +86,8 @@ pub mod probe_lost;
 pub mod probe_offers;
 pub mod probe_offers_relation;
 pub mod probe_practice;
+pub mod probe_ranked_low;
+pub mod probe_ranked_low_contrast;
 pub mod probe_succession;
 pub mod probe_succession_embellish;
 pub mod probe_succession_embellish_report;

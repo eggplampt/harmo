@@ -1,0 +1,129 @@
+//! The contrast of the probe of readings ranked low (round 36): every reading that the search holds for a
+//! slice but does not offer, up to a number of them, with its practical verdict and the rules that separate
+//! it from the reading ranked first, so that the rules that push acceptable readings down can be told
+//! from those that push down unexplained ones as much.
+
+use super::offer_pool::OfferPool;
+use super::practical_tally::PieceExperts;
+use super::runner::{BenchPiece, EvalConfig, offered_holders, slice_values_by_frame};
+use crate::engine::model::KeyHypothesisId;
+use crate::engine::ruleset::RuleSet;
+use crate::engine::search::analyze;
+use crate::engine::trace_difference::RuleDifference;
+use crate::heard::Heard;
+use crate::theory::label::Label;
+use rayon::prelude::*;
+use serde::Serialize;
+
+/// How many readings held but not offered are taken at each slice.
+const HELD_LIMIT: usize = 4;
+
+/// One reading held for a slice but not offered.
+#[derive(Serialize)]
+pub struct HeldRecord {
+    pub piece: String,
+    pub time: f64,
+    /// The frames of the slice that the main expert labels.
+    pub frames: u64,
+    /// The place of the reading among the distinct readings of the pool, the first being 0.
+    pub rank: usize,
+    pub category: &'static str,
+    /// The practical verdict of the reading ranked first at the same frames.
+    pub first_category: &'static str,
+    pub gap: f32,
+    pub label: String,
+    pub first: String,
+    pub rules: Vec<RuleDifference>,
+}
+
+pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec<HeldRecord> {
+    pieces.par_iter().flat_map_iter(|piece| probe_piece(piece, rules, config)).collect()
+}
+
+fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<HeldRecord> {
+    let analysis = analyze(&piece.slices, rules, &config.engine);
+    let slices = &piece.slices;
+    let count = piece.analyses[0].1.len();
+    let held: Vec<Vec<(KeyHypothesisId, Label, usize)>> = (0..slices.len())
+        .map(|at| {
+            let heard = Heard::at(&analysis, slices, at, config.offer_lag);
+            OfferPool::heard(&heard).map_or(vec![], |pool| held_not_offered(&heard, &pool, config))
+        })
+        .collect();
+    let labels: Vec<Vec<Label>> = held.iter().map(|h| h.iter().map(|(_, l, _)| *l).collect()).collect();
+    let by_frame = slice_values_by_frame(slices, count, &labels);
+    let experts = PieceExperts::new(piece, config);
+    let kinds = experts.offered_kinds(&by_frame);
+    let firsts: Vec<Vec<Label>> = (0..slices.len())
+        .map(|at| {
+            let heard = Heard::at(&analysis, slices, at, config.offer_lag);
+            let first = OfferPool::heard(&heard).map(|pool| pool.hypotheses[0]);
+            first.and_then(|f| heard.reading_at(f, at)).into_iter().collect()
+        })
+        .collect();
+    let first_kinds = experts.offered_kinds(&slice_values_by_frame(slices, count, &firsts));
+    let frame_slices = super::frames::frame_slices(slices, count);
+    let mut frames = vec![0u64; slices.len()];
+    let mut first_frame = vec![usize::MAX; slices.len()];
+    for frame in (0..count).filter(|&frame| experts.is_labelled(frame)) {
+        let at = frame_slices[frame];
+        frames[at] += 1;
+        first_frame[at] = first_frame[at].min(frame);
+    }
+    let mut records = Vec::new();
+    for at in (0..slices.len()).filter(|&at| frames[at] > 0) {
+        let heard = Heard::at(&analysis, slices, at, config.offer_lag);
+        let Some(pool) = OfferPool::heard(&heard) else { continue };
+        let first = pool.hypotheses[0];
+        let first_reading = heard.reading_at(first, at);
+        let first_label = first_reading.as_ref().map_or("-".into(), name);
+        for (index, (holder, label, rank)) in held[at].iter().enumerate() {
+            let Some(kind) = kinds[first_frame[at]].get(index) else { continue };
+            let Some(first_kind) = first_kinds[first_frame[at]].first() else { continue };
+            let (rules_apart, _) = heard.trace_difference(rules, (first, *holder));
+            records.push(HeldRecord {
+                piece: piece.id.clone(),
+                time: slices[at].start,
+                frames: frames[at],
+                rank: *rank,
+                category: kind.category().name(),
+                first_category: first_kind.category().name(),
+                gap: pool.best - heard.score(*holder),
+                label: name(label),
+                first: first_label.clone(),
+                rules: rules_apart,
+            });
+        }
+    }
+    records
+}
+
+/// Returns up to `HELD_LIMIT` distinct readings of the slice heard now that the pool holds and does not offer,
+/// best first, each with its best holder and its place among the pool's distinct readings.
+fn held_not_offered(
+    heard: &Heard,
+    pool: &OfferPool,
+    config: &EvalConfig,
+) -> Vec<(KeyHypothesisId, Label, usize)> {
+    let offered: Vec<Label> = offered_holders(heard, pool, config).into_iter().map(|(_, l)| l).collect();
+    let mut seen: Vec<Label> = Vec::new();
+    let mut held = Vec::new();
+    for &hypothesis in &pool.hypotheses {
+        let Some(label) = heard.reading_at(hypothesis, heard.now()) else { continue };
+        if seen.contains(&label) {
+            continue;
+        }
+        seen.push(label);
+        if !offered.contains(&label) {
+            held.push((hypothesis, label, seen.len() - 1));
+            if held.len() == HELD_LIMIT {
+                break;
+            }
+        }
+    }
+    held
+}
+
+fn name(label: &Label) -> String {
+    format!("{} in {}", label.figure(), label.key.name())
+}
