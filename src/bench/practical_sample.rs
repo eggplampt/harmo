@@ -54,15 +54,13 @@ impl Stratum {
     pub fn of(kind: Kind) -> Option<Stratum> {
         Some(match kind {
             Kind::Exact | Kind::SecondExpert => return None,
-            Kind::Equivalent | Kind::EquivalentSecond | Kind::SameChord => Stratum::Rewritten,
+            Kind::Equivalent | Kind::EquivalentSecond => Stratum::Rewritten,
             Kind::KeyPlacement | Kind::KeyTonicization | Kind::KeyParallel | Kind::KeyRelated => {
                 Stratum::DefensibleKey
             }
-            Kind::ChordBass
-            | Kind::ChordSeventh
-            | Kind::ChordDominant
-            | Kind::ChordFit
-            | Kind::AlternativeNumeral => Stratum::DefensibleChord,
+            Kind::SameChord | Kind::ChordBass | Kind::ChordSeventh | Kind::ChordDominant | Kind::ChordFit => {
+                Stratum::DefensibleChord
+            }
             Kind::KeyAndChord => Stratum::DefensibleKeyAndChord,
             Kind::UnexplainedKey | Kind::UnexplainedKeyAndChord => Stratum::UnexplainedKey,
             Kind::UnexplainedChord | Kind::Unread => Stratum::UnexplainedChord,

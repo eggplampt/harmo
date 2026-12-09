@@ -114,7 +114,7 @@ pub(super) mod tests {
             detail_frames: 0,
             pivot_frames: 0,
             equivalences: Equivalences::ALL,
-            alternative: false,
+            inversion_heard: false,
         };
         let view = ExpertView { labels: &labels, equivalents: &equivalents, sounds: &sounds, judging };
         let top: Vec<Option<Label>> = engine.iter().copied().map(Some).collect();

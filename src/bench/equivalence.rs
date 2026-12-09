@@ -168,11 +168,10 @@ pub struct Judging {
     pub pivot_frames: usize,
     /// The equivalences applied.
     pub equivalences: Equivalences,
-    /// Whether the labels judged are alternatives: readings offered after the first.
-    /// The inversion equivalence then credits a label only where the bass it names is the lowest note
+    /// Whether the inversion equivalence credits a label only where the bass it names is the lowest note
     /// sounding at the moment, since a chord's inversion is named by the bass that sounds
-    /// (Kostka, Payne and Almén 2023, p. 134).
-    pub alternative: bool,
+    /// (Kostka, Payne and Almén 2023, p. 134). The practical verdicts ask it; full eq does not.
+    pub inversion_heard: bool,
 }
 
 /// What sounds at each frame of a piece.
@@ -422,7 +421,7 @@ impl ExpertView<'_> {
             (Credit::Seventh, &|| is_partner(&equivalents.partners[run]) || has_partial_seventh()),
             (Credit::Inversion, &|| {
                 is_partner(&equivalents.inversions[run])
-                    && (!self.judging.alternative
+                    && (!self.judging.inversion_heard
                         || self.sounds.lowest[heard] == Some(pitch_class(label.bass())))
             }),
             (Credit::Applied, &|| {

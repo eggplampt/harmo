@@ -34,7 +34,7 @@ fn category(expert: Label, reading: Label) -> Option<Category> {
         detail_frames: 0,
         pivot_frames: 4,
         equivalences: Equivalences::ALL,
-        alternative: false,
+        inversion_heard: false,
     };
     let view = ExpertView { labels: &labels, equivalents: &equivalents, sounds: &sounds, judging };
     let expert_runs = LabelRuns::new(&labels);

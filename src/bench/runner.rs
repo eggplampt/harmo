@@ -165,7 +165,7 @@ impl EvalConfig {
             detail_frames: frames(self.detail_limit),
             pivot_frames: frames(self.pivot_limit),
             equivalences: self.equivalences,
-            alternative: false,
+            inversion_heard: false,
         }
     }
 }

@@ -51,7 +51,7 @@ impl Expert {
 
     fn view<'a>(&'a self, equivalents: &'a ExpertEquivalents, equivalences: Equivalences) -> ExpertView<'a> {
         let judging =
-            Judging { reach: 0, detail_frames: 8, pivot_frames: 0, equivalences, alternative: false };
+            Judging { reach: 0, detail_frames: 8, pivot_frames: 0, equivalences, inversion_heard: false };
         ExpertView { labels: &self.labels, equivalents, sounds: &self.sounds, judging }
     }
 
