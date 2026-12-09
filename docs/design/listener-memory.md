@@ -40,7 +40,7 @@ Recent rounds point to context as the missing piece.
 
 ### A lesson from earlier rounds
 
-Rounds 10 to 12 tried rules that read a reading's own past, and every one made the engine less accurate. They rewarded things like how long a key area had lasted, or whether a cadence had confirmed it.
+Rounds 10 to 12 tried rules that raised an interpretation's score for its own past, and every one made the engine less accurate. They rewarded things like how long a key area had lasted, or whether a cadence had confirmed it.
 
 The trouble is that a wrong interpretation so far builds up the same kind of past as a right one. Take a passage in C major that turns briefly toward G: a D7 chord, then a G chord. One interpretation hears a turn within C (V⁷/V, then V); another hears a change of key to G (V⁷, then I). Both heard the same notes. But only the second remembers "a cadence in G", because only it chose to hear those chords as one. A rule that raises the score of a confirmed key therefore raises this interpretation's score for its own way of hearing the chords, and does the same for every interpretation that changes key at a dominant and its tonic, right or wrong. Rewarding a key for lasting long fails the same way: a wrong interpretation in G lasts exactly as long as a right one.
 

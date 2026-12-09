@@ -115,7 +115,13 @@ MEASURE_SHIFTS = {
 # In K. 310/ii and K. 570/iii these labels sit on a chord of the cadential progression, mostly one bar before
 # the arrival, where the same annotators mark the phrase ending ("}"). A half cadence goes on the dominant after
 # its cadential six-four, as the annotators place it elsewhere in these movements (K. 310/ii mm. 4 and 14).
-# docs/check-changes.md gives the evidence for each.
+# Each arrival follows Caplin (2024): an authentic cadence arrives on its root-position tonic (pp. 13, 56, 60), a half
+# cadence on the root-position dominant, which a cadential six-four may embellish (pp. 23, 56), a deceptive cadence on
+# the harmony that replaces the tonic (p. 23), and an evaded cadence on the harmony, most often I6, that stands in
+# place of the tonic (pp. 169-170).
+# Left as published, because each sits on a chord that can carry its type: K. 310/ii m52 HC, m76 and m79 EC, and
+# K. 570/iii m42 PAC; Op. 2 No. 2/i mm. 75 and 294 HC on viio65, where the annotators end the phrase on a dominant
+# arrival; and cadences in a tonicized key, such as a PAC on I/V.
 CADENCE_CORRECTIONS = {
     ("piano-sonatas-mozart-wolfgang-amadeus-k310-2", "main"): [
         ((34, 0.0), "EC", (35, 0.0), "V7 resolves to I6 at m35; the label is on the cadential six-four."),

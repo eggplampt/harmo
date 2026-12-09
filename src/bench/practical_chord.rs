@@ -33,7 +33,6 @@ pub enum ChordVerdict {
     /// Where the place asks for it, the chord must fit the notes sounding at the frame itself as well.
     /// The chord's root and third must both sound at the frame: a chord is identified by the notes that
     /// sound, and without its root a chord "might be heard" as another (Kostka, Payne and Almén 2023, p. 121).
-    /// docs/check-changes.md records the change.
     Fit,
     Unexplained,
 }

@@ -52,7 +52,7 @@ A change is kept when it improves at least one of the first four figures and wor
 
 **What does not decide.** The reading ranked first, at the time or at the end, taken on its own, is reported but never used to keep or reject a change. Neither is exact agreement with one expert, which appears only in the comparison with published systems.
 
-**Rules for the rules.** What counts as written differently or defensible is fixed during a round. Changing it is a separate decision, made with a cited source, recorded in [check-changes.md](check-changes.md), and followed by a fresh judged sample of the places it affects.
+**Rules for the rules.** What counts as written differently or defensible is fixed during a round. Changing it is a separate decision, made with a cited source, explained in its commit message, and followed by a fresh judged sample of the places it affects.
 
 **Cadences and phrase endings.** A change to the cadence detector (`src/cadence/`) or the phrase reader (`src/phrase/`) that leaves the harmonic search untouched leaves every figure above unchanged. It is judged instead by `bench --cadences --compare FILE` on `tune`, which compares the detected cadences and phrase endings with those that experts label, within a quarter note, by F1, the harmonic mean of precision and recall:
 - **Accuracy:** the F1 of the cadence type or of the phrase endings that the change targets improves, and the 95% interval of its change excludes zero.

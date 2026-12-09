@@ -2,7 +2,7 @@
 
 Exact match against one expert treats every difference alike. This document sets out a headline that sorts the differences, the rules that decide it with their sources, and the judged samples that check those rules. The figures are in [RESULTS.md](../../RESULTS.md#how-often-it-is-right), which `harmo results` generates; the ones quoted here are those of branch `practical-measures` (from main at 93c368c) and are given to explain the measure.
 
-Four terms are used throughout. An **expert** is the analyst whose labels a piece comes with; some pieces come with two. The **final reading** is the engine's analysis once it has heard the whole piece. The **reading at the time** is what the engine holds about a moment two quarter notes after it sounds, before the music that follows. A **frame** is a thirty-second note, the unit in which labels are compared, so every share is a share of the music's duration.
+Four terms are used throughout. An **expert** is the analyst whose labels a piece comes with; some pieces come with two. The **reading ranked first at the end** is the reading of each moment in the best-scoring whole-piece interpretation, once the engine has heard the whole piece. The **reading at the time** is the reading the engine ranks first for a moment two quarter notes after it sounds. A **frame** is a thirty-second note, the unit in which labels are compared, so every share is a share of the music's duration.
 
 ## Summary
 
@@ -10,15 +10,15 @@ Four terms are used throughout. An **expert** is the analyst whose labels a piec
 
   | reading | right | written differently | defensible | unexplained |
   |---|---:|---:|---:|---:|
-  | the final reading | 61.1 | 13.9 | 14.6 | 10.4 |
+  | the reading ranked first at the end | 61.1 | 13.9 | 14.6 | 10.4 |
   | the reading at the time | 56.7 | 15.1 | 14.4 | 13.7 |
   | the best of the 3.05 readings offered | 75.9 | 10.7 | 9.3 | 4.1 |
 
 - **Unexplained is a ceiling on what is wrong, not a count of errors.** The rules can show that a difference is one the textbooks leave open. They cannot show that a label is wrong.
-- **Estimated wrong: 2.9% of the final reading's labels on `tune`** (95% interval 0.9 to 5.4), from a judged sample of 96 places. The judges were AI judges reading each place in the score as a musician would, so this is an estimate and not a measurement. The same judges were milder than this project's earlier surveys, mostly about which note is the bass; by those surveys' stricter standard the estimate is about 6%.
+- **Estimated wrong: 2.9% of the labels ranked first at the end on `tune`** (95% interval 0.9 to 5.4), from a judged sample of 96 places. The judges were AI judges reading each place in the score as a musician would, so this is an estimate and not a measurement. The same judges were milder than this project's earlier surveys, mostly about which note is the bass; by those surveys' stricter standard the estimate is about 6%.
 - **The categories hold up when judged.** Places called defensible were judged not wrong in 92% of cases, and 97% under the rules as refined since; places called written differently were judged a difference of writing in 81%. Unexplained places were judged wrong in 11% to 14%, about twice as often as defensible ones or more, and mostly not wrong.
 - **Three refinements of the rules were tried on a fresh sample and all three kept,** two of them on thin evidence: a label whose key and chord both differ is unexplained; the relative key and a respelled key are defensible; another chord must fit the notes at the moment itself.
-- **The engine offers several readings, and the headline shows what they add.** The best of the readings offered is right or written differently on 86.6% of `tune`, against 75.0% for the final reading. About half of the alternatives offered are unexplained, and judges called most of a small sample of defensible and unexplained alternatives wrong: the list finds the expert's reading more often, and what else it holds is often poor.
+- **The engine offers several readings, and the headline shows what they add.** The best of the readings offered is right or written differently on 86.6% of `tune`, against 75.0% for the reading ranked first at the end. About half of the alternatives offered are unexplained, and judges called most of a small sample of defensible and unexplained alternatives wrong: the list finds the expert's reading more often, and what else it holds is often poor.
 - **Two experts differ in unexplained ways too.** By the same rules the second expert is unexplained against the main expert on 3.5% of the music they share, where the engine is on 8.1%.
 - **One check is on trial for the next round:** the unexplained share on `tune` must not rise. Exact match on `test` stays as it is for comparison with published systems.
 
@@ -63,7 +63,7 @@ A label is defensible when it names the expert's chord in the expert's key under
 | chord | V against vii | the dominant against the leading-tone chord of the same tonic | Kostka, Payne and Almén (2023, p. 102): the two share the dominant function |
 | chord | another chord that fits the notes as well | the label's root and third both sound at the moment, its chord fits the sounding notes at least as well as the expert's, both over the span that the two labels share and at the moment itself, and its bass is the lowest note sounding or the expert's bass | a count of the notes inside and outside each chord, in the manner of Pardo and Birmingham (2002); a chord is known by the notes that sound, and without its root it "might be heard" as another chord (Kostka, Payne and Almén 2023, p. 121) |
 
-Eight quarter notes is the reach that the equivalences already use for a change of key placed elsewhere. The last chord rule is the widest and the least like a rule of labelling: it says only that the notes do not decide between the two chords. It uses the notes of the score and not the engine's own preference for a chord. Since 2026-12-09 it also asks that the label's root and third sound at the moment: judges called the chords it credited wrong at about half their places, and every place a judge called wrong was a chord whose root or third was silent ([check-changes.md](../check-changes.md)).
+Eight quarter notes is the reach that the equivalences already use for a change of key placed elsewhere. The last chord rule is the widest and the least like a rule of labelling: it says only that the notes do not decide between the two chords. It uses the notes of the score and not the engine's own preference for a chord. Since 2026-12-09 it also asks that the label's root and third sound at the moment: judges called the chords it credited wrong at about half their places, and every place a judge called wrong was a chord whose root or third was silent.
 
 ### Unexplained
 
@@ -103,7 +103,7 @@ The engine models a listener, who cannot use what has not yet sounded. Some of a
 | 2 quarter notes later | 56.7 | 15.1 | 14.4 | 13.7 |
 | 4 quarter notes later | 58.8 | 14.7 | 14.3 | 12.2 |
 | 8 quarter notes later | 60.1 | 14.2 | 14.5 | 11.2 |
-| final reading | 61.1 | 13.9 | 14.6 | 10.4 |
+| reading ranked first at the end | 61.1 | 13.9 | 14.6 | 10.4 |
 
 ### The readings offered
 
@@ -124,30 +124,30 @@ The last four columns are shares of the alternatives. So on `tune` the list lift
 
 An offered reading is judged like any other. The readings offered second at each moment are read together as one reading of the piece, and likewise the third and the fourth, so that the rules that look at a label's neighbours see the labels offered beside it. A label also counts as right or written differently wherever full eq credits it on its own, as the coverage measures count it.
 
-A further figure for a teaching tool: where the final reading is unexplained, an expert's reading is among those offered on 43.2% of the music, and on 58.8% where the piece has two experts.
+A further figure for a teaching tool: where the reading ranked first at the end is unexplained, an expert's reading is among those offered on 43.2% of the music, and on 58.8% where the piece has two experts.
 
 ### Two experts under the same rules
 
-On the pieces with two experts, the second expert's labels are put through the rules as if they were a reading, against the main expert's. The engine's final reading is judged against the main expert alone beside them, so that the two are measured alike:
+On the pieces with two experts, the second expert's labels are put through the rules as if they were a reading, against the main expert's. The reading ranked first at the end is judged against the main expert alone beside them, so that the two are measured alike:
 
 | pieces | judged against the main expert | right | written differently | defensible | unexplained |
 |---|---|---:|---:|---:|---:|
 | two experts, in tune | the second expert | 82.7 | 8.4 | 5.4 | 3.5 |
-| two experts, in tune | the final reading | 68.1 | 13.5 | 10.3 | 8.1 |
+| two experts, in tune | the reading ranked first at the end | 68.1 | 13.5 | 10.3 | 8.1 |
 | TAVERN, in tune | the second expert | 87.0 | 7.2 | 3.2 | 2.6 |
-| TAVERN, in tune | the final reading | 62.8 | 17.3 | 12.7 | 7.3 |
+| TAVERN, in tune | the reading ranked first at the end | 62.8 | 17.3 | 12.7 | 7.3 |
 
 Neither expert is wrong in the sense meant here, yet 2.6% to 3.5% of their labels are unexplained against each other. That is expert data on how far the category overstates error: an unexplained share near 3% would be that of a second expert.
 
 ## The judged samples
 
-The rules are checked against judgement, on samples that anyone can draw again. There are three: a first sample of the final reading's verdicts, the same judges on places that earlier surveys had judged, and a fresh sample that tried three refinements of the rules and looked at the offered alternatives.
+The rules are checked against judgement, on samples that anyone can draw again. There are three: a first sample of the verdicts on the reading ranked first at the end, the same judges on places that earlier surveys had judged, and a fresh sample that tried three refinements of the rules and looked at the offered alternatives.
 
 **The judges.** Each place was judged by language-model judges (Fable), as an experienced musician and theory teacher would. A judge saw the piece, the measure, the expert's label and the label to judge, a screenshot of the viewer with the expert's lanes (`harmo view --expert`), and the notes on each beat as text. The viewer's marks for equivalent and differing labels were hidden, the places came in an order unrelated to their group, and nothing a judge was given named the automatic verdict. The verdicts are those of the earlier surveys: **practice** (the same hearing written another way), **defensible**, **wrong**, and **expert questionable**. The instructions are in [tools/practical/judging.txt](../../tools/practical/judging.txt) and the verdicts, with a reason for each, in [tools/practical/verdicts/](../../tools/practical/verdicts/). A place judged by two judges counts half for each verdict. The intervals are 95% Wilson intervals.
 
 ### The first sample
 
-`harmo practical-sample --set tune --count 16 --seed 1` drew 16 moments from each of six groups of the final reading's verdicts, as the rules then stood: written differently; defensible in key, in chord, and in both; unexplained in key and in chord. A moment is a frame, so long chords are drawn in proportion to their length, as the shares count them. No piece gives more than one moment to a group. The draw depends only on the seed, the piece and the frame. The 96 places are in [tools/practical/sample.json](../../tools/practical/sample.json). Each was judged twice, by two panels that could not see each other's verdicts.
+`harmo practical-sample --set tune --count 16 --seed 1` drew 16 moments from each of six groups of verdicts on the reading ranked first at the end, as the rules then stood: written differently; defensible in key, in chord, and in both; unexplained in key and in chord. A moment is a frame, so long chords are drawn in proportion to their length, as the shares count them. No piece gives more than one moment to a group. The draw depends only on the seed, the piece and the frame. The 96 places are in [tools/practical/sample.json](../../tools/practical/sample.json). Each was judged twice, by two panels that could not see each other's verdicts.
 
 | automatic verdict | places | practice | defensible | wrong | expert questionable | judged wrong |
 |---|---:|---:|---:|---:|---:|---:|
@@ -228,8 +228,8 @@ The same fresh round judged a few readings offered after the first: `harmo pract
 | defensible | 8 | 1 | 2 | 5 | 62% [31, 86] |
 | unexplained | 8 | 0.5 | 3 | 4.5 | 56% [26, 83] |
 
-- **An alternative that is written differently is as good as the final reading's.**
-- **A defensible alternative is not.** Five of the eight were judged wrong, against one in twelve for the final reading. Most were chords that fit the notes of a span as well as the expert's but not the music: a minor dominant where the leading tone sounds, a minor tonic for a bare bass line in a major key. The refinement that asks a chord to fit at the moment was adopted after this draw and would catch some of them. With eight places the interval is wide, but it does not reach the final reading's rate.
+- **An alternative that is written differently is as good as the reading ranked first at the end.**
+- **A defensible alternative is not.** Five of the eight were judged wrong, against one in twelve for the reading ranked first at the end. Most were chords that fit the notes of a span as well as the expert's but not the music: a minor dominant where the leading tone sounds, a minor tonic for a bare bass line in a major key. The refinement that asks a chord to fit at the moment was adopted after this draw and would catch some of them. With eight places the interval is wide, but it does not reach the reading ranked first at the end's rate.
 - **So the defensible share of the alternatives overstates their worth,** and the table of alternatives is best read by its first two columns: about a quarter of the alternatives on `tune` are right or written differently.
 
 ### Limits
@@ -241,13 +241,13 @@ The same fresh round judged a few readings offered after the first: `harmo pract
 
 ## Using the measures
 
-**As the headline.** RESULTS.md gives the four shares for the final reading, the reading at the time and the best of the readings offered, with the judges' estimate of what is wrong, under [How often it is right](../../RESULTS.md#how-often-it-is-right). The exact-match figures stay beside them.
+**As the headline.** RESULTS.md gives the four shares for the reading ranked first at the end, the reading at the time and the best of the readings offered, with the judges' estimate of what is wrong, under [How often it is right](../../RESULTS.md#how-often-it-is-right). The exact-match figures stay beside them.
 
 **As a check, on trial.** One check stands beside those of [Keeping a change](../measures.md#keeping-a-change) for the next round:
 
-- **Nothing made unexplained:** the unexplained share of the final reading on `tune` does not rise. As with the other checks, it counts as risen only when the 95% interval of its change lies entirely above zero. `bench --compare` prints the change in each share with its interval, on the line `practical verdict, 95% vs previous`.
+- **Nothing made unexplained:** the unexplained share of the reading ranked first at the end on `tune` does not rise. As with the other checks, it counts as risen only when the 95% interval of its change lies entirely above zero. `bench --compare` prints the change in each share with its interval, on the line `practical verdict, 95% vs previous`.
 
-It guards something the other checks do not: a change that gains exact matches in one place while pushing labels elsewhere out of every defensible relation. During the trial a failure is recorded with the change and does not by itself reject it. [check-changes.md](../check-changes.md) records the trial.
+It guards something the other checks do not: a change that gains exact matches in one place while pushing labels elsewhere out of every defensible relation. During the trial a failure is recorded with the change and does not by itself reject it.
 
 **What stays for comparison with published systems.** AugmentedNet and its successors report exact match on their test split: key, degree, quality, inversion, root, and all together as Roman numeral accuracy. `harmo bench --set test` gives these columns, and RESULTS.md gives the full figure beside AugmentedNet's under [Compared with other systems](../../RESULTS.md#compared-with-other-systems). No published system reports defensible alternatives, so the four shares compare the engine with experts and with itself over time, not with those systems.
 
@@ -294,7 +294,7 @@ uv run tools/practical/score.py tools/practical/fresh.json tools/practical/verdi
 
 The first sample was drawn at commit c2afc10 and the fresh one by the same rules, before the refinements were adopted. `--trials` still starts from those rules, so it draws the same 48 places. The draw of seed 1 under today's rules is a part of the 96 places, and the draw of alternatives differs in one place of 24, so the stored files are the record of what was judged. `controls.json` holds the categories of the rules of the first sample.
 
-The screenshots need a browser (`HARMO_BROWSER`) and a copy of Verovio in the pages directory, as [commands.md](../commands.md#view) describes. `blindShots.mjs` hides the viewer's marks for equivalent and differing labels. Each judge is given `tools/practical/judging.txt`, a part of the list of places, and the text and screenshots of those places, and writes a list of verdicts. The first sample and the controls were judged with an earlier wording of the instructions that spoke only of the final reading.
+The screenshots need a browser (`HARMO_BROWSER`) and a copy of Verovio in the pages directory, as [commands.md](../commands.md#view) describes. `blindShots.mjs` hides the viewer's marks for equivalent and differing labels. Each judge is given `tools/practical/judging.txt`, a part of the list of places, and the text and screenshots of those places, and writes a list of verdicts. The first sample and the controls were judged with an earlier wording of the instructions that spoke only of the reading ranked first at the end.
 
 The code is in `src/bench/practical*.rs`, with the rules in `practical_key.rs` and `practical_chord.rs` and a test for each, and the report in `src/results/markdown_practical.rs`.
 
@@ -302,7 +302,7 @@ The code is in `src/bench/practical*.rs`, with the rules in `practical_key.rs` a
 
 1. **A musician's verdicts.** Everything judged here rests on language-model judges, who were milder than the earlier surveys. The sheets are ready for a musician to judge, in whole or in part.
 2. **Two refinements kept by one place.** The joint rule and the relative key each passed by a single place of 16. A larger draw would settle them.
-3. **Defensible alternatives.** The rules hold for the final reading and seem not to for the readings offered beside it. Whether the rule of fit at the moment closes that gap needs a new draw of alternatives.
+3. **Defensible alternatives.** The rules hold for the reading ranked first at the end and seem not to for the readings offered beside it. Whether the rule of fit at the moment closes that gap needs a new draw of alternatives.
 4. **The check after its trial.** At the end of the next round: keep it, apply it to the reading at the time as well, or drop it.
 
 ## Sources
