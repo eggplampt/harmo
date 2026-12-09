@@ -12,6 +12,7 @@ pub mod candidates;
 pub mod division;
 pub mod findings;
 pub mod held;
+pub mod listener;
 pub mod melody;
 pub mod reader;
 pub mod repeats;

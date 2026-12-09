@@ -1,6 +1,6 @@
 use super::*;
 use crate::bench::runner::EvalConfig;
-use crate::engine::path::best_segments;
+use crate::engine::path::settled_segments;
 use crate::engine::rule::Topic;
 use crate::engine::ruleset::Weights;
 use crate::engine::search::analyze;
@@ -36,7 +36,7 @@ fn moments_of(slices: Vec<Slice>) -> (Vec<Slice>, Analysis, Vec<MomentOutput>) {
 
 /// For each listed segment, whether the final reading keeps it.
 fn kept(analysis: &Analysis, slices: &[Slice], moments: &[MomentOutput]) -> Vec<bool> {
-    let top = held_segments(&best_segments(analysis, slices));
+    let top = held_segments(&settled_segments(analysis, slices));
     let is_kept = |held: &HeldSegmentOutput| {
         top.iter().any(|t| t.start == held.start && t.reading == held.reading && t.end >= held.end)
     };
@@ -81,12 +81,8 @@ fn there_is_a_moment_for_every_slice() {
 #[test]
 fn each_moment_rebuilds_the_reading_of_the_best_hypothesis_of_its_beam() {
     let (slices, analysis, moments) = cadence_moments();
-    let expected: Vec<Vec<HeldSegmentOutput>> = (0..slices.len())
-        .map(|at| {
-            let best = best_hypothesis_after(&analysis, &slices, at).unwrap();
-            held_segments(&segments_of(&analysis, &slices, best))
-        })
-        .collect();
+    let expected: Vec<Vec<HeldSegmentOutput>> =
+        Heard::moments(&analysis, &slices, 0.0).map(|heard| held_segments(&heard.held_reading())).collect();
     assert_eq!(without_traces(rebuild(&moments)), expected);
 }
 
@@ -94,7 +90,7 @@ fn each_moment_rebuilds_the_reading_of_the_best_hypothesis_of_its_beam() {
 fn the_last_moment_rebuilds_the_top_reading() {
     let (slices, analysis, moments) = cadence_moments();
     let readings = without_traces(rebuild(&moments));
-    assert_eq!(readings.last().unwrap(), &held_segments(&best_segments(&analysis, &slices)));
+    assert_eq!(readings.last().unwrap(), &held_segments(&settled_segments(&analysis, &slices)));
 }
 
 #[test]

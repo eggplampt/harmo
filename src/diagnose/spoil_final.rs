@@ -30,7 +30,7 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Fina
     let analysis = analyze(&piece.slices, rules, &config.engine);
     let top = top_frames(&analysis, piece);
     let leader = analysis.layers.key.ranking(piece.slices.len() - 1).and_then(|r| r.first());
-    let differs = leader.is_some_and(|l| analysis.ranking.first().is_some_and(|t| t.0 != l));
+    let differs = leader.is_some_and(|l| analysis.settled.first().is_some_and(|t| t.0 != l));
     let led = match leader.filter(|_| differs) {
         Some(l) => hypothesis_frames(&analysis, piece, l, top.len()),
         None => top.clone(),

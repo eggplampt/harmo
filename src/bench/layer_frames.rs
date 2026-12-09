@@ -1,12 +1,13 @@
 //! The keys, chords and numerals offered at each frame one layer at a time,
 //! as the beam stood a short time later.
 
-use super::figure_offers::{Moment, add_figures};
+use super::figure_offers::add_figures;
 use super::layer_offers::{LayerLimits, LayerOffers, layer_offers};
 use super::offer_pool::OfferPool;
-use super::runner::{BenchPiece, EvalConfig, lagged_slice, reading_at, slice_values_by_frame};
+use super::runner::{BenchPiece, EvalConfig, reading_at, slice_values_by_frame};
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::search::Analysis;
+use crate::heard::Heard;
 use crate::score::slicing::Slice;
 use crate::theory::label::Label;
 
@@ -28,49 +29,40 @@ pub fn layer_frames(
 /// Returns the keys, chords and numerals offered for slice `at` one layer at a time,
 /// from the beam a short time later (see `EvalConfig::offer_lag`).
 pub fn layer_offers_at(analysis: &Analysis, slices: &[Slice], at: usize, config: &EvalConfig) -> LayerOffers {
-    let heard = lagged_slice(slices, at, config.offer_lag);
-    let Some(pool) = OfferPool::after(analysis, heard) else {
+    layer_offers_heard(&Heard::at(analysis, slices, at, config.offer_lag), config)
+}
+
+/// Returns the keys, chords and numerals of the slice heard now offered one layer at a time
+/// from the latest beam heard.
+pub fn layer_offers_heard(heard: &Heard, config: &EvalConfig) -> LayerOffers {
+    let Some(pool) = OfferPool::heard(heard) else {
         return LayerOffers::default();
     };
-    let mut offers = layer_offers_from(analysis, &pool, at, config);
-    add_figures(&mut offers, (analysis, &pool), &Moment { slices, at, heard }, config);
+    let mut offers = layer_offers_from(heard, &pool, config);
+    add_figures(&mut offers, (heard, &pool), config);
     offers
 }
 
-/// Returns the keys, chords and numerals of slice `at` that `pool` offers one layer at a time.
-pub fn layer_offers_from(
-    analysis: &Analysis,
-    pool: &OfferPool,
-    at: usize,
-    config: &EvalConfig,
-) -> LayerOffers {
-    let (best, close) = candidates_from(analysis, pool, config);
-    let score = |hypothesis: KeyHypothesisId| analysis.layers.score(hypothesis);
-    layer_offers(&held_readings(analysis, close.into_iter(), at, score), best, &config.layer_limits())
+/// Returns the keys, chords and numerals of the slice heard now that `pool` offers one layer at a time.
+pub fn layer_offers_from(heard: &Heard, pool: &OfferPool, config: &EvalConfig) -> LayerOffers {
+    let (best, close) = candidates_from(heard, pool, config);
+    let readings =
+        close.into_iter().filter_map(|n| Some((heard.score(n), heard.reading_at(n, heard.now())?)));
+    layer_offers(&readings.collect::<Vec<_>>(), best, &config.layer_limits())
 }
 
-/// Returns the best score of the beam a short time after slice `at`
-/// and the hypotheses of that beam whose readings may be offered one layer at a time:
-/// those within the largest layer margin of the best, best first.
-pub fn layer_candidates(
-    analysis: &Analysis,
-    slices: &[Slice],
-    at: usize,
-    config: &EvalConfig,
-) -> Option<(f32, Vec<KeyHypothesisId>)> {
-    let pool = OfferPool::after(analysis, lagged_slice(slices, at, config.offer_lag))?;
-    Some(candidates_from(analysis, &pool, config))
+/// Returns the best score of the latest beam heard and the hypotheses of that beam whose readings may be
+/// offered one layer at a time: those within the largest layer margin of the best, best first.
+pub fn layer_candidates(heard: &Heard, config: &EvalConfig) -> Option<(f32, Vec<KeyHypothesisId>)> {
+    let pool = OfferPool::heard(heard)?;
+    Some(candidates_from(heard, &pool, config))
 }
 
 /// Returns the best score of `pool` and its hypotheses within the largest layer margin of the best.
-fn candidates_from(
-    analysis: &Analysis,
-    pool: &OfferPool,
-    config: &EvalConfig,
-) -> (f32, Vec<KeyHypothesisId>) {
+fn candidates_from(heard: &Heard, pool: &OfferPool, config: &EvalConfig) -> (f32, Vec<KeyHypothesisId>) {
     let limits = config.layer_limits();
     let reach = limits.key_margin.max(limits.chord_margin).max(limits.numeral_margin);
-    (pool.best, pool.within(analysis, reach).collect())
+    (pool.best, pool.within(heard, reach).collect())
 }
 
 /// Returns each hypothesis's value with its label of slice `at`.

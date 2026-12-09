@@ -7,11 +7,8 @@
 //! (Temperley 2007, pp. 116–118): a passage is clear in key when its most probable key is much
 //! more probable than the next.
 
-use super::runner::{EvalConfig, lagged_beam};
-use crate::engine::history::segment_at;
 use crate::engine::model::{Category, KeyHypothesisId, KeySegment};
-use crate::engine::search::Analysis;
-use crate::score::slicing::Slice;
+use crate::heard::Heard;
 use serde::Serialize;
 
 /// The best hypothesis of the beam a short time after a slice, and the best one holding another key.
@@ -63,24 +60,19 @@ impl KeyRivalry {
     }
 }
 
-/// Returns the key status of slice `at` from the beam a short time later (see `EvalConfig::offer_lag`).
-pub fn key_status_at(
-    analysis: &Analysis,
-    slices: &[Slice],
-    at: usize,
-    config: &EvalConfig,
-) -> Option<KeyStatus> {
-    let beam = lagged_beam(analysis, slices, at, config.offer_lag)?;
+/// Returns the key status of the slice heard now from the latest beam heard.
+pub fn key_status_at(heard: &Heard) -> Option<KeyStatus> {
+    let (beam, at) = (heard.latest_beam()?, heard.now());
     let leader = beam.first()?;
-    let key = segment_at(analysis, leader, at)?.function.key;
-    let best = analysis.layers.score(leader);
+    let key = heard.segment_at(leader, at)?.function.key;
+    let best = heard.score(leader);
     let holds_other_key = |&hypothesis: &KeyHypothesisId| {
-        segment_at(analysis, hypothesis, at).is_some_and(|s| s.function.key != key)
+        heard.segment_at(hypothesis, at).is_some_and(|s| s.function.key != key)
     };
     let rival = beam
         .iter()
         .find(holds_other_key)
-        .map(|hypothesis| KeyRival { hypothesis, gap: best - analysis.layers.score(hypothesis) });
+        .map(|hypothesis| KeyRival { hypothesis, gap: best - heard.score(hypothesis) });
     Some(KeyStatus { leader, rival })
 }
 

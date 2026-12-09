@@ -14,6 +14,7 @@ use crate::engine::history::segment_at;
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, analyze};
+use crate::heard::Heard;
 use crate::pitch::pitch_class;
 use crate::score::slicing::{Slice, measure_at};
 use crate::theory::label::Label;
@@ -105,10 +106,11 @@ fn holders_at(
     at: usize,
     config: &EvalConfig,
 ) -> Vec<(KeyHypothesisId, Label)> {
-    let Some(pool) = OfferPool::after(analysis, lagged_slice(slices, at, config.offer_lag)) else {
+    let heard = Heard::at(analysis, slices, at, config.offer_lag);
+    let Some(pool) = OfferPool::heard(&heard) else {
         return vec![];
     };
-    offered_holders(analysis, &pool, at, config)
+    offered_holders(&heard, &pool, config)
 }
 
 struct Place<'a> {
@@ -128,7 +130,8 @@ impl Place<'_> {
         let analysis = self.analysis;
         let ((first, first_label), (holder, label)) = (holders[0], holders[rank]);
         let lagged = lagged_slice(&self.piece.slices, at, self.config.offer_lag);
-        let best = OfferPool::after(analysis, lagged).map_or(0.0, |pool| pool.best);
+        let heard = Heard::through(analysis, &self.piece.slices, at, lagged);
+        let best = OfferPool::heard(&heard).map_or(0.0, |pool| pool.best);
         let (spans, (differs_in, relation)) = (
             [span_at(analysis, holder, at), span_at(analysis, first, at)],
             label_relation(&label, &first_label),
@@ -154,7 +157,7 @@ impl Place<'_> {
             span: span_relation(spans[0], spans[1]),
             neighbour: is_neighbour(analysis, first, &label, spans[0]),
             held_across_arrival: is_held_across_arrival(
-                analysis,
+                &heard,
                 &Candidate { hypothesis: holder, label: &label, at },
                 first,
             ),

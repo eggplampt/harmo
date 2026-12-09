@@ -24,6 +24,7 @@ fn endings_of(endings: &[f32], evidence: Evidence) -> (Vec<usize>, Vec<usize>) {
         weights: &WEIGHTS,
         end: endings.len() as f64,
         first_endings: &[],
+        last: candidates.len().checked_sub(1),
     };
     let division = phrasing.divide();
     (phrasing.top_endings(&division), phrasing.endings_now(&division).into_iter().map(|(to, _)| to).collect())
@@ -63,6 +64,7 @@ fn endings_held_at(endings: &[f32], evidence: Evidence, time: f64) -> Vec<usize>
         weights: &WEIGHTS,
         end: endings.len() as f64,
         first_endings: &[],
+        last: candidates.len().checked_sub(1),
     };
     phrasing.endings_held(&phrasing.divide(), time)
 }
@@ -143,6 +145,7 @@ fn an_ending_is_not_held_on_a_fermata_that_has_not_ended() {
         weights: &WEIGHTS,
         end: 11.0,
         first_endings: &[],
+        last: candidates.len().checked_sub(1),
     };
     assert_eq!(phrasing.endings_held(&phrasing.divide(), 6.0), Vec::<usize>::new());
 }
@@ -157,6 +160,7 @@ fn an_ending_is_held_once_its_fermata_has_ended() {
         weights: &WEIGHTS,
         end: 11.0,
         first_endings: &[],
+        last: candidates.len().checked_sub(1),
     };
     assert_eq!(phrasing.endings_held(&phrasing.divide(), 9.0), vec![4]);
 }
@@ -171,6 +175,7 @@ fn an_ending_that_needs_its_fermata_is_heard_when_the_fermata_ends() {
         weights: &WEIGHTS,
         end: 11.0,
         first_endings: &[],
+        last: candidates.len().checked_sub(1),
     };
     assert_eq!(phrasing.endings_now(&phrasing.divide()), vec![(4, 9.0)]);
 }

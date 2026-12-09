@@ -35,7 +35,7 @@ impl Merge<'_> {
     /// `None` where that segment began by the stretch's end or no hybrid led into it.
     pub fn compare(&mut self, hybrids: &mut Hybrids, lost: usize) -> Option<MergeGap> {
         let (analysis, (rules, stretch)) = (self.analysis, self.split);
-        let top = ancestor_at(analysis, analysis.ranking[0].0, lost);
+        let top = ancestor_at(analysis, analysis.settled[0].0, lost);
         let opening = analysis.layers.segment(top).heard.start as usize;
         if opening <= stretch.1 {
             return None;

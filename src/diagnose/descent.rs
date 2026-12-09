@@ -44,7 +44,7 @@ impl Descent {
             death: leaf_deaths(analysis),
             slice,
         };
-        for &(hypothesis, score) in &analysis.ranking {
+        for &(hypothesis, score) in &analysis.settled {
             descent.best_final[hypothesis.0 as usize] = score;
         }
         for child in (0..store.len()).rev() {

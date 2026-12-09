@@ -31,8 +31,15 @@ fn top_endings(first_endings: &[FirstEnding]) -> Vec<usize> {
     endings[32] = 5.0;
     let end = 33.0;
     let (evidence, weights) = (Evidence::ALL, &WEIGHTS);
-    let phrasing =
-        Phrasing { candidates: &candidates, endings: &endings, evidence, weights, end, first_endings };
+    let phrasing = Phrasing {
+        candidates: &candidates,
+        endings: &endings,
+        evidence,
+        weights,
+        end,
+        first_endings,
+        last: Some(32),
+    };
     phrasing.top_endings(&phrasing.divide())
 }
 

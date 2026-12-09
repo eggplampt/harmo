@@ -21,11 +21,12 @@ use crate::bench::runner::EvalConfig;
 use crate::cadence::rules::{CADENCE_RULES, CadenceRule};
 use crate::engine::history::{ReadingHistory, rank_histories};
 use crate::engine::model::{Category, Reading};
-use crate::engine::path::{SegmentReading, best_segments};
+use crate::engine::path::{SegmentReading, settled_segments};
 use crate::engine::rule::{Citation, Rule, Topic};
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::{Contribution, trace_segment};
+use crate::heard::Heard;
 use crate::modulation::rules::{MODULATION_RULES, ModulationRule};
 use crate::phrase::rules::{PHRASE_RULES, PhraseRule};
 use crate::pitch::tpc_name;
@@ -138,7 +139,7 @@ pub fn build_output(
     config: &EvalConfig,
 ) -> AnalysisOutput {
     let context = Context { score, slices, analysis, rules, config };
-    let top = best_segments(analysis, slices);
+    let top = settled_segments(analysis, slices);
     let segments = top.iter().map(|s| segment_output(s, &context)).collect();
     let moment_context = MomentContext { slices, rules };
     let held_starts = held_start_slices(analysis, slices, &top);
@@ -165,7 +166,9 @@ fn held_start_output(at: usize, context: &Context) -> HeldStartOutput {
     let histories = rank_histories(context.analysis, at);
     let history_context =
         HistoryContext { at, score: context.score, slices: context.slices, analysis: context.analysis };
+    let heard = Heard::at(context.analysis, context.slices, at, context.config.offer_lag);
     let offer_context = OfferContext {
+        heard: &heard,
         history: &history_context,
         histories: &histories,
         rules: context.rules,
@@ -187,7 +190,9 @@ fn segment_output(segment: &SegmentReading, context: &Context) -> SegmentOutput 
     let histories = rank_histories(context.analysis, at);
     let history_context =
         HistoryContext { at, score: context.score, slices: context.slices, analysis: context.analysis };
+    let heard = Heard::at(context.analysis, context.slices, at, context.config.offer_lag);
     let offer_context = OfferContext {
+        heard: &heard,
         history: &history_context,
         histories: &histories,
         rules: context.rules,

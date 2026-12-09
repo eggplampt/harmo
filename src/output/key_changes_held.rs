@@ -3,9 +3,8 @@
 use super::cadences::CadenceContext;
 use super::cadences_held::extend_runs;
 use super::key_changes::{KeyChangeReading, key_change_readings};
-use super::moments::best_hypothesis_after;
 use super::phrases::PlaceOutput;
-use crate::engine::path::segments_of;
+use crate::heard::Heard;
 use serde::Serialize;
 
 /// A key change that the reading held after some slice has.
@@ -22,8 +21,10 @@ pub struct HeldKeyChangeOutput {
 /// and then in order of the first moment at which it is held.
 pub fn held_key_changes(context: &CadenceContext) -> Vec<HeldKeyChangeOutput> {
     let mut held: Vec<HeldKeyChangeOutput> = Vec::new();
-    for at in 0..context.slices.len() {
-        for change in key_changes_held_after(context, at) {
+    for heard in Heard::moments(context.analysis, context.slices, 0.0) {
+        let heard = heard.with_bars(&context.score.measures);
+        let at = heard.now();
+        for change in key_change_readings(heard.bars(), &heard.held_reading()) {
             let known = held.iter().rposition(|other| other.change == change);
             let index = known.unwrap_or_else(|| {
                 held.push(HeldKeyChangeOutput { change, moments: Vec::new() });
@@ -34,12 +35,6 @@ pub fn held_key_changes(context: &CadenceContext) -> Vec<HeldKeyChangeOutput> {
     }
     held.sort_by(|a, b| a.change.time.total_cmp(&b.change.time).then(a.moments[0].cmp(&b.moments[0])));
     held
-}
-
-fn key_changes_held_after(context: &CadenceContext, at: usize) -> Vec<KeyChangeReading> {
-    let (analysis, slices) = (context.analysis, context.slices);
-    let hypothesis = best_hypothesis_after(analysis, slices, at);
-    hypothesis.map_or(vec![], |held| key_change_readings(context, &segments_of(analysis, slices, held)))
 }
 
 /// Returns the first slice after which the reading held has a key change of the final reading:

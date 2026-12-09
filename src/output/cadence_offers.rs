@@ -3,11 +3,12 @@
 
 use super::cadence_alternatives::{CadenceReading, Ranked, Ranking, rank_alternatives, with_readings_within};
 use crate::bench::offer_pool::OfferPool;
-use crate::bench::runner::{EvalConfig, lagged_slice};
+use crate::bench::runner::EvalConfig;
 use crate::cadence::hearing::hearing_at;
 use crate::cadence::judgment::Judgment;
 use crate::cadence::trace::{trace, trace_alternative};
 use crate::engine::search::Analysis;
+use crate::heard::Heard;
 use crate::score::slicing::Slice;
 
 /// Ranks the alternatives of a cadence of the final reading. Those of its own key reading come first, at
@@ -42,17 +43,20 @@ pub fn readings_in_beam(
     config: &EvalConfig,
     at: usize,
 ) -> Vec<Ranked> {
-    let Some(pool) = OfferPool::after(analysis, lagged_slice(slices, at, config.offer_lag)) else {
+    let heard = Heard::at(analysis, slices, at, config.offer_lag);
+    let Some(pool) = OfferPool::heard(&heard) else {
         return vec![];
     };
     let reading = |hypothesis| {
-        let gap = pool.best - analysis.layers.score(hypothesis);
-        match hearing_at(analysis, slices, hypothesis, at, config.offer_lag) {
-            Ok(judgment) => {
-                Ranked::implied(Some(CadenceReading::of(&judgment.cadence())), gap, trace(&judgment, slices))
-            }
+        let gap = pool.best - heard.score(hypothesis);
+        match hearing_at(&heard, hypothesis, config.offer_lag) {
+            Ok(judgment) => Ranked::implied(
+                Some(CadenceReading::of(&judgment.cadence())),
+                gap,
+                trace(&judgment, heard.slices()),
+            ),
             Err(why) => Ranked::implied(None, gap, vec![why]),
         }
     };
-    pool.within(analysis, config.key_offer_margin).map(reading).collect()
+    pool.within(&heard, config.key_offer_margin).map(reading).collect()
 }

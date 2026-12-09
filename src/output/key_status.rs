@@ -4,10 +4,8 @@
 use super::analysis::{ReadingOutput, reading_output};
 use super::offers::OfferContext;
 use crate::bench::key_status::{KeyRival, KeyRivalry, key_rivalry, key_status_at};
-use crate::engine::history::segment_at;
 use crate::engine::model::KeyHypothesisId;
-use crate::engine::path::segment_covering;
-use crate::engine::trace_difference::{RuleDifference, trace_difference};
+use crate::engine::trace_difference::RuleDifference;
 use crate::score::slicing::measure_at;
 use serde::Serialize;
 
@@ -45,8 +43,7 @@ pub struct RivalKeyOutput {
 
 /// Returns the key status of the context's slice, or `None` when the beam holds no reading of it.
 pub fn key_status_output(context: &OfferContext) -> Option<KeyStatusOutput> {
-    let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
-    let status = key_status_at(analysis, slices, at, context.config)?;
+    let status = key_status_at(context.heard)?;
     let leading_reading = held_reading(context, status.leader);
     let rival = status.rival.filter(|rival| rival.gap <= context.config.key_offer_margin);
     Some(KeyStatusOutput {
@@ -58,10 +55,10 @@ pub fn key_status_output(context: &OfferContext) -> Option<KeyStatusOutput> {
 }
 
 fn rival_output(context: &OfferContext, leader: KeyHypothesisId, rival: KeyRival) -> RivalKeyOutput {
-    let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
+    let heard = context.heard;
     let segment =
-        |hypothesis| segment_at(analysis, hypothesis, at).expect("a ranked hypothesis reads the slice");
-    let (evidence, parted) = trace_difference(analysis, slices, context.rules, (leader, rival.hypothesis));
+        |hypothesis| heard.segment_at(hypothesis, heard.now()).expect("a ranked hypothesis reads the slice");
+    let (evidence, parted) = heard.trace_difference(context.rules, (leader, rival.hypothesis));
     let measures = &context.history.score.measures;
     let reading = held_reading(context, rival.hypothesis);
     RivalKeyOutput {
@@ -76,8 +73,8 @@ fn rival_output(context: &OfferContext, leader: KeyHypothesisId, rival: KeyRival
 }
 
 fn held_reading(context: &OfferContext, hypothesis: KeyHypothesisId) -> ReadingOutput {
-    let (analysis, slices, at) = (context.history.analysis, context.history.slices, context.history.at);
+    let heard = context.heard;
     let segment =
-        segment_covering(analysis, slices, hypothesis, at).expect("a ranked hypothesis covers the slice");
+        heard.segment_covering(hypothesis, heard.now()).expect("a ranked hypothesis covers the slice");
     reading_output(&segment.label, segment.reading.function.category)
 }

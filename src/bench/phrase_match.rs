@@ -6,7 +6,7 @@ use super::cadence_match::match_pairs;
 use super::closure_counts::{Matches, SecondAnalyst};
 use crate::cadence::Cadence;
 use crate::phrase::Evidence;
-use crate::phrase::reader::{Music, ending_slices};
+use crate::phrase::reader::{Music, ending_slices_top};
 
 /// The rows of the measure: the cadence arrivals, then the reader with each added kind of evidence.
 pub const PHRASE_ROWS: usize = 1 + Evidence::ADDED.len();
@@ -38,6 +38,8 @@ pub struct PiecePhrases {
 
 /// The cadences heard at each moment and those of the top reading.
 pub struct HeardCadences<'a> {
+    /// The slices of the phrase endings heard at each moment, for each kind of evidence of `Evidence::ADDED`.
+    pub now_endings: &'a [Vec<usize>],
     pub now: &'a [Cadence],
     pub top: &'a [Cadence],
 }
@@ -54,8 +56,8 @@ pub fn piece_phrases(music: &Music, labels: &[f64], cadences: &HeardCadences, ba
     phrases.now[0] = count(arrivals(cadences.now));
     phrases.top[0] = count(arrivals(cadences.top));
     for (row, (_, evidence)) in Evidence::ADDED.iter().enumerate() {
-        phrases.now[row + 1] = count(ending_slices(music, cadences.now, *evidence, false));
-        phrases.top[row + 1] = count(ending_slices(music, cadences.top, *evidence, true));
+        phrases.now[row + 1] = count(cadences.now_endings[row].clone());
+        phrases.top[row + 1] = count(ending_slices_top(music, cadences.top, *evidence));
     }
     phrases
 }
@@ -67,15 +69,16 @@ pub fn second_analyst(
     (first, second): (&[f64], &[f64]),
     cadences: &HeardCadences,
 ) -> SecondAnalyst {
-    let reader = |cadences: &[Cadence], is_top: bool| {
-        let found = ending_slices(music, cadences, Evidence::ALL, is_top);
+    let all = Evidence::ADDED.iter().position(|(_, evidence)| *evidence == Evidence::ALL);
+    let now = &cadences.now_endings[all.expect("all evidence is added")];
+    let matches = |found: &[usize]| {
         let times: Vec<f64> = found.iter().map(|&slice| music.slices[slice].start).collect();
         Matches::of(&count_phrases(second, &times))
     };
     SecondAnalyst {
         analysts: Matches::of(&count_phrases(first, second)),
-        now: reader(cadences.now, false),
-        top: reader(cadences.top, true),
+        now: matches(now),
+        top: matches(&ending_slices_top(music, cadences.top, Evidence::ALL)),
     }
 }
 

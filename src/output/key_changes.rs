@@ -5,9 +5,10 @@ use super::cadences::CadenceContext;
 use super::key_changes_held::{HeldKeyChangeOutput, first_heard, held_key_changes};
 use super::phrases::PlaceOutput;
 use crate::cadence::trace::Finding;
-use crate::engine::path::{SegmentReading, best_segments};
+use crate::engine::path::{SegmentReading, settled_segments};
 use crate::modulation::trace::{chord_name, figure_in, trace_key_change};
 use crate::modulation::{KeyChange, Passage, key_changes};
+use crate::score::model::Measure;
 use crate::score::slicing::measure_at;
 use crate::theory::label::Label;
 use serde::Serialize;
@@ -79,13 +80,13 @@ impl KeyChangeReading {
 
 /// Describes the key changes of the final reading and those of the reading held after each slice.
 pub fn key_changes_output(context: &CadenceContext) -> KeyChangesOutput {
-    let segments = best_segments(context.analysis, context.slices);
+    let segments = settled_segments(context.analysis, context.slices);
     let chords: Vec<Label> = segments.iter().map(|segment| segment.label).collect();
     let held = held_key_changes(context);
     let top = key_changes(&chords)
         .iter()
         .map(|change| {
-            let reading = key_change_reading(context, &segments, change);
+            let reading = key_change_reading(&context.score.measures, &segments, change);
             KeyChangeOutput {
                 heard: first_heard(context, &held, &reading),
                 change: reading,
@@ -100,22 +101,22 @@ pub fn key_changes_output(context: &CadenceContext) -> KeyChangesOutput {
 
 /// Lists the key changes of a reading, given as its segments.
 pub(super) fn key_change_readings(
-    context: &CadenceContext,
+    measures: &[Measure],
     segments: &[SegmentReading],
 ) -> Vec<KeyChangeReading> {
     let chords: Vec<Label> = segments.iter().map(|segment| segment.label).collect();
-    key_changes(&chords).iter().map(|change| key_change_reading(context, segments, change)).collect()
+    key_changes(&chords).iter().map(|change| key_change_reading(measures, segments, change)).collect()
 }
 
 fn key_change_reading(
-    context: &CadenceContext,
+    measures: &[Measure],
     segments: &[SegmentReading],
     change: &KeyChange,
 ) -> KeyChangeReading {
     let time = segments[change.at].start;
     KeyChangeReading {
         time,
-        measure: measure_of(context, time),
+        measure: measure_of(measures, time),
         from: change.from.name(),
         to: change.to.name(),
         passage: match change.passage {
@@ -123,16 +124,16 @@ fn key_change_reading(
             Passage::NoCommonChord => PassageKind::NoCommonChord,
             Passage::ChangeOfMode => PassageKind::ChangeOfMode,
         },
-        pivot: change.pivot().map(|chord| pivot_output(context, &segments[chord], change)),
+        pivot: change.pivot().map(|chord| pivot_output(measures, &segments[chord], change)),
     }
 }
 
-fn pivot_output(context: &CadenceContext, segment: &SegmentReading, change: &KeyChange) -> PivotOutput {
+fn pivot_output(measures: &[Measure], segment: &SegmentReading, change: &KeyChange) -> PivotOutput {
     let (from_figure, to_figure) =
         (figure_in(&segment.label, change.from), figure_in(&segment.label, change.to));
     PivotOutput {
         time: segment.start,
-        measure: measure_of(context, segment.start),
+        measure: measure_of(measures, segment.start),
         chord: chord_name(&segment.label),
         label: format!("{}: {from_figure} = {}: {to_figure}", change.from.name(), change.to.name()),
         from_figure,
@@ -140,7 +141,6 @@ fn pivot_output(context: &CadenceContext, segment: &SegmentReading, change: &Key
     }
 }
 
-fn measure_of(context: &CadenceContext, time: f64) -> String {
-    let measures = &context.score.measures;
+fn measure_of(measures: &[Measure], time: f64) -> String {
     measures[measure_at(measures, time)].number.clone()
 }

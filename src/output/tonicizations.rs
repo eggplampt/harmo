@@ -6,10 +6,11 @@
 
 use super::cadences::CadenceContext;
 use super::cadences_held::extend_runs;
-use super::moments::best_hypothesis_after;
 use super::phrases::PlaceOutput;
 use crate::cadence::trace::Finding;
-use crate::engine::path::{SegmentReading, best_segments, segments_of};
+use crate::engine::path::{SegmentReading, settled_segments};
+use crate::heard::Heard;
+use crate::score::model::Measure;
 use crate::score::slicing::measure_at;
 use crate::theory::label::Label;
 use crate::tonicization::trace::trace_tonicization;
@@ -82,13 +83,13 @@ impl TonicizationReading {
 
 /// Describes the tonicizations of the top reading and those of the reading held after each slice.
 pub fn tonicizations_output(context: &CadenceContext) -> TonicizationsOutput {
-    let segments = best_segments(context.analysis, context.slices);
+    let segments = settled_segments(context.analysis, context.slices);
     let chords = chords_of(&segments);
     let held = held_tonicizations(context);
     let top = tonicizations(&chords)
         .iter()
         .map(|tonicization| {
-            let reading = tonicization_reading(context, &segments, tonicization);
+            let reading = tonicization_reading(&context.score.measures, &segments, tonicization);
             TonicizationOutput {
                 heard: first_heard(context, &held, &reading),
                 reading,
@@ -106,12 +107,11 @@ fn chords_of(segments: &[SegmentReading]) -> Vec<Label> {
 }
 
 fn tonicization_reading(
-    context: &CadenceContext,
+    measures: &[Measure],
     segments: &[SegmentReading],
     tonicization: &Tonicization,
 ) -> TonicizationReading {
     let start = segments[tonicization.first].start;
-    let measures = &context.score.measures;
     TonicizationReading {
         start,
         last: segments[tonicization.last].start,
@@ -130,8 +130,10 @@ fn tonicization_reading(
 /// and then in order of the first moment at which it is held.
 fn held_tonicizations(context: &CadenceContext) -> Vec<HeldTonicizationOutput> {
     let mut held: Vec<HeldTonicizationOutput> = Vec::new();
-    for at in 0..context.slices.len() {
-        for reading in tonicizations_held_after(context, at) {
+    for heard in Heard::moments(context.analysis, context.slices, 0.0) {
+        let heard = heard.with_bars(&context.score.measures);
+        let at = heard.now();
+        for reading in tonicizations_held_after(&heard) {
             let known = held.iter().rposition(|other| other.reading == reading);
             let index = known.unwrap_or_else(|| {
                 held.push(HeldTonicizationOutput { reading, moments: Vec::new() });
@@ -144,14 +146,12 @@ fn held_tonicizations(context: &CadenceContext) -> Vec<HeldTonicizationOutput> {
     held
 }
 
-fn tonicizations_held_after(context: &CadenceContext, at: usize) -> Vec<TonicizationReading> {
-    let (analysis, slices) = (context.analysis, context.slices);
-    let Some(hypothesis) = best_hypothesis_after(analysis, slices, at) else {
-        return vec![];
-    };
-    let segments = segments_of(analysis, slices, hypothesis);
+/// Returns the tonicizations of the reading held, placed in the bars heard.
+fn tonicizations_held_after(heard: &Heard) -> Vec<TonicizationReading> {
+    let measures = heard.bars();
+    let segments = heard.held_reading();
     let found = tonicizations(&chords_of(&segments));
-    found.iter().map(|tonicization| tonicization_reading(context, &segments, tonicization)).collect()
+    found.iter().map(|tonicization| tonicization_reading(measures, &segments, tonicization)).collect()
 }
 
 /// Returns the first slice after which the reading held has a tonicization of the top reading.

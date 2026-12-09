@@ -44,7 +44,7 @@ fn ending_findings(phrasing: &Phrasing, to: usize) -> Vec<Finding> {
         };
         found.push(Finding { rule: GAP.id, found: text, score: gap_score(candidate, evidence, weights) });
     }
-    if to + 1 == phrasing.candidates.len() {
+    if phrasing.last == Some(to) {
         found.push(Finding { rule: PIECE_END.id, found: "last note".into(), score: PIECE_END_SCORE });
     }
     found

@@ -6,15 +6,17 @@ use super::cadence_labels::CadenceLabel;
 use super::cadence_match::match_pairs;
 use super::runner::{BenchPiece, EvalConfig};
 use crate::cadence::judgment::{Judgment, Role};
-use crate::cadence::reader::{cadences_now, judgments_top};
+use crate::cadence::reader::judgments_top;
 use crate::cadence::trace::describe;
 use crate::cadence::{Cadence, CadenceKind};
 use crate::diagnose::line_texture::{LineTexture, find_line_stretches};
 use crate::engine::model::KeySegment;
-use crate::engine::path::best_segments;
+use crate::engine::path::settled_segments;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::analyze;
-use crate::phrase::reader::{Music, ending_slices};
+use crate::heard::Heard;
+use crate::phrase::listener::hear_now;
+use crate::phrase::reader::{Music, ending_slices_top};
 use crate::phrase::{Evidence, LOOK_AHEAD};
 use crate::score::slicing::Slice;
 use rayon::prelude::*;
@@ -86,7 +88,11 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
     };
     let labels = piece.cadence_labels.as_ref().map(|l| l.labels.as_slice());
     let top = judgments_top(&analysis, slices, config.offer_lag);
-    let now = cadences_now(&analysis, slices, config.offer_lag);
+    let moments = Heard::moments(&analysis, slices, config.offer_lag);
+    let moments = moments.map(|heard| heard.with_score(&piece.melody, &piece.measures));
+    let heard_now = hear_now(moments, config.offer_lag, &[Evidence::ALL]);
+    let now = heard_now.cadences;
+    let now_endings: Vec<usize> = heard_now.endings[0].iter().map(|ending| ending.slice).collect();
     let mut sites = Vec::new();
     let top_matched =
         matches(labels, &top.iter().map(|j| slices[j.cadence().slice].start).collect::<Vec<_>>());
@@ -111,7 +117,7 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
     let music = Music { slices, melody: &piece.melody };
     let fermatas = fermata_slices(slices, &piece.melody);
     let top_segments: Vec<KeySegment> =
-        best_segments(&analysis, slices).iter().map(|s| analysis.layers.segment(s.hypothesis)).collect();
+        settled_segments(&analysis, slices).iter().map(|s| analysis.layers.segment(s.hypothesis)).collect();
     let phrase_labels: Option<Vec<CadenceLabel>> = piece
         .phrase_ends
         .as_ref()
@@ -123,7 +129,8 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
     }
     let top_cadences: Vec<Cadence> = top.iter().map(Judgment::cadence).collect();
     for (reading, cadences, is_top) in [("top", &top_cadences, true), ("now", &now, false)] {
-        let endings = ending_slices(&music, cadences, Evidence::ALL, is_top);
+        let endings =
+            if is_top { ending_slices_top(&music, cadences, Evidence::ALL) } else { now_endings.clone() };
         let times: Vec<f64> = endings.iter().map(|&s| slices[s].start).collect();
         let matched = matches(phrase_labels.as_deref(), &times);
         for (&slice, matched) in endings.iter().zip(matched) {

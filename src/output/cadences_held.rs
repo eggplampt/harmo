@@ -1,10 +1,9 @@
 //! The cadences of the readings held after each slice, each with the moments at which it is held.
 
 use super::cadences::{CadenceContext, CadencePlaceOutput, place};
-use super::moments::best_hypothesis_after;
-use crate::bench::runner::lagged_slice;
 use crate::cadence::Cadence;
-use crate::cadence::reader::cadences_of;
+use crate::cadence::reader::cadences_heard;
+use crate::heard::Heard;
 use serde::Serialize;
 
 /// A cadence that the reading held after some slice has.
@@ -40,17 +39,21 @@ pub fn held_cadences(context: &CadenceContext, held_by_slice: &[Vec<Cadence>]) -
 
 /// Returns the cadences of the reading held after each slice.
 pub fn cadences_held_by_slice(context: &CadenceContext) -> Vec<Vec<Cadence>> {
-    (0..context.slices.len()).map(|at| cadences_held_after(context, at)).collect()
+    let lag = context.config.offer_lag;
+    let moments = Heard::moments(context.analysis, context.slices, 0.0);
+    moments.map(|heard| cadences_held_after(&heard, lag)).collect()
 }
 
-/// Returns the cadences of the reading held after slice `at` that arrived at least the offer lag before.
-fn cadences_held_after(context: &CadenceContext, at: usize) -> Vec<Cadence> {
-    let (analysis, slices, lag) = (context.analysis, context.slices, context.config.offer_lag);
-    let Some(hypothesis) = best_hypothesis_after(analysis, slices, at) else {
+/// Returns the cadences of the reading held after the slice heard now that arrived at least `lag` quarter
+/// notes before it ended, so that each is judged on as much music as a cadence of the final reading.
+fn cadences_held_after(heard: &Heard, lag: f64) -> Vec<Cadence> {
+    let Some(hypothesis) = heard.held_after(heard.now()) else {
         return vec![];
     };
-    let has_been_judged = |cadence: &Cadence| lagged_slice(slices, cadence.slice, lag) <= at;
-    cadences_of(analysis, slices, hypothesis, lag).into_iter().filter(has_been_judged).collect()
+    let slices = heard.slices();
+    let has_been_judged =
+        |cadence: &Cadence| heard.is_over() || heard.end() > slices[cadence.slice].start + lag + 1e-6;
+    cadences_heard(heard, hypothesis, lag).into_iter().filter(has_been_judged).collect()
 }
 
 /// Adds the moment `at` to runs of moments: to the last run when it ends just before, or as a new run.

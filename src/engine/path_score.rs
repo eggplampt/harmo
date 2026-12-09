@@ -99,7 +99,7 @@ mod tests {
         let (slices, rules) =
             (i_v_i(), RuleSet::new(crate::rules::default_rules(), &Default::default()).unwrap());
         let analysis = analyze(&slices, &rules, &Config::default());
-        let (best, score) = analysis.ranking[0];
+        let (best, score) = analysis.settled[0];
         let path = path_of(&analysis, &slices, best);
         let layers = path_layers(&path);
         let rescored = rule_scores((&layers, &slices), &rules, &path, (0, path.len())).values().sum();
@@ -117,7 +117,7 @@ mod tests {
         let (slices, rules) =
             (i_v_i(), RuleSet::new(crate::rules::default_rules(), &Default::default()).unwrap());
         let analysis = analyze(&slices, &rules, &Config::default());
-        let best = analysis.ranking[0].0;
+        let best = analysis.settled[0].0;
         let path = path_of(&analysis, &slices, best);
         let first = path[0].slices.0;
         assert_eq!(
