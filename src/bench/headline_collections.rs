@@ -1,5 +1,5 @@
-//! The check on collections: for each figure that decides whether a change is kept, and for the order,
-//! the collection that a change leaves worst off, and in which group. The alternatives of the key alone and
+//! The check on collections: for each figure that decides whether a change is kept, for the order,
+//! and for how often the experts' shared reading is kept, the collection that a change leaves worst off, and in which group. The alternatives of the key alone and
 //! of the chord alone are judged per moment, by their unexplained alternatives.
 
 use super::headline_figures::{Figure, Layer};
@@ -10,7 +10,7 @@ use crate::results::set_names::row_name;
 const SENTENCE: &str = "Collections: no collection more than one point worse in any group above.";
 
 /// The figures checked collection by collection, with their row labels.
-const FIGURES: [(&str, Figure); 8] = [
+const FIGURES: [(&str, Figure); 9] = [
     ("best offered", Figure::Best(Layer::Whole)),
     ("alternatives", Figure::Alternatives(Layer::Whole)),
     ("both views offered", Figure::BothOffered),
@@ -19,6 +19,7 @@ const FIGURES: [(&str, Figure); 8] = [
     ("alternatives per moment, key", Figure::AlternativesPerMoment(Layer::Key)),
     ("alternatives per moment, chord", Figure::AlternativesPerMoment(Layer::Chord)),
     ("order", Figure::Order),
+    ("experts' reading kept", Figure::SharedKept),
 ];
 
 /// How a figure can get worse: the name of the share, and its change from the changes of the figure's values,
@@ -38,16 +39,11 @@ const PER_MOMENT: [Worsening; 1] = [("unexplained", |d| d[3])];
 
 /// Prints, for each set with collections, the collection worst off in each figure: its group and change.
 pub fn print_collections(headline: &Headline) {
-    print_worst_collections(headline, SENTENCE, &FIGURES);
-}
-
-/// Prints the sentence, then, for each set with collections, the collection worst off in each of `figures`.
-pub fn print_worst_collections(headline: &Headline, sentence: &str, figures: &[(&str, Figure)]) {
-    println!("\n{sentence}");
+    println!("\n{SENTENCE}");
     for (set, collections) in headline.sets.iter().filter(|(_, collections)| !collections.is_empty()) {
         let columns = ["collection", "group", "change"].map(String::from).to_vec();
         let mut table = Table::new(set, columns);
-        for &(name, figure) in figures {
+        for (name, figure) in FIGURES {
             if let Some((collection, group, change)) = worst(headline, collections, figure) {
                 let decimals = if matches!(figure, Figure::AlternativesPerMoment(_)) { 4 } else { 1 };
                 let change = format!("{change:+.decimals$}");
