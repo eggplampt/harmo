@@ -210,7 +210,7 @@ A change is kept when it improves at least one of the first four figures and wor
 
 **What must not get worse**
 
-- **Order:** how often an unexplained reading is listed ahead of an acceptable one.
+- **Order:** how often an unexplained reading is listed ahead of an acceptable one, compared moment by moment with the run without the change. A moment counts against the change when the run without it already offered an acceptable reading there and the run with it lists an unexplained reading ahead of an acceptable one, whether an acceptable reading was pushed behind, an unexplained one was put in front of it, or the first reading became unexplained. It counts for the change the same way with the two runs swapped. A moment where only the changed run offers anything acceptable does not count against it, since gaining a good reading behind a poor one is a gain, and a moment where neither run offers anything acceptable counts neither way. The figure is the change between the two shares, with its interval as above. `bench --detail` also gives the plain share of the music listed out of order in each run.
 - **Collections:** no collection loses more than about one point of right, of right or written differently, or gains more than about one point of unexplained, in any of the figures above; for the key-alone and chord-alone alternatives, no collection gains more than about 0.01 unexplained alternatives per moment. A collection of only a few pieces moves a lot by chance; judge it with its interval.
 - **Cause:** the improvement comes mostly from the kind of place the change was aimed at. `harmo diagnose` shows where the differences are.
 

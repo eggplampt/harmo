@@ -3,7 +3,7 @@
 use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
 use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
-use harmo::bench::report_headline::{DETAIL, Headline, print_headline};
+use harmo::bench::report_headline::{DETAIL, Headline, print_headline, print_order_share};
 use harmo::bench::report_surface::print_surface;
 use harmo::bench::runner::PieceResult;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
@@ -168,6 +168,7 @@ fn bench(args: &Args) -> Result<(), String> {
         print_cadences(&results, previous.as_ref());
     }
     if args.has("detail") {
+        print_order_share(&headline);
         print_detail(&sets_summary, &results, previous.as_ref());
         let slices: usize = results.iter().map(|r| r.slices).sum();
         println!("\nanalyzed {} pieces ({slices} slices) in {seconds:.2}s", results.len());
