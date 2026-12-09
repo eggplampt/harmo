@@ -5,6 +5,7 @@
 //! so the slices that continue a segment share it. Only what is final once a segment closes,
 //! such as its bass, goes into it.
 
+use super::explained::ExplainedNotes;
 use super::kind::MemoryKind;
 use crate::engine::model::KeySegment;
 use crate::engine::rule::Citation;
@@ -157,6 +158,8 @@ pub struct KeyMemory {
     pub open: OpenItems,
     /// The last cadence heard, in any key.
     pub cadence: Option<CadenceHeard>,
+    /// The notes heard as chromatic members of a chord in a key.
+    pub explained: Option<ExplainedNotes>,
 }
 
 impl KeyMemory {
@@ -164,7 +167,7 @@ impl KeyMemory {
     pub fn opening(segment: &KeySegment) -> KeyMemory {
         let key = segment.function.key;
         let held = KeyHeld::begun(key, segment.heard.start, None, key);
-        KeyMemory { held, open: OpenItems::default(), cadence: None }
+        KeyMemory { held, open: OpenItems::default(), cadence: None, explained: None }
     }
 
     /// Returns what is remembered once a segment heard in the key held closes,
@@ -185,7 +188,8 @@ impl KeyMemory {
             None => {}
         }
         let cadence = heard.or(self.cadence);
-        KeyMemory { held, open: OpenItems::left_by(segment, self.open.goal), cadence }
+        let explained = ExplainedNotes::after(self.explained, segment, slices);
+        KeyMemory { held, open: OpenItems::left_by(segment, self.open.goal), cadence, explained }
     }
 
     /// Returns what is remembered as a segment in `key` opens on slice `start`, after this memory:
@@ -196,7 +200,7 @@ impl KeyMemory {
         }
         let held = KeyHeld::begun(key, start, Some(self.held.key), self.held.home);
         let open = OpenItems { goal: self.open.goal, ..OpenItems::default() };
-        KeyMemory { held, open, cadence: self.cadence }
+        KeyMemory { held, open, cadence: self.cadence, explained: self.explained }
     }
 }
 

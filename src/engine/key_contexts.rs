@@ -92,6 +92,11 @@ impl<'a> KeyHistory<'a> {
         self.remembered_before().after(&self.layers.segment(self.last), self.slices)
     }
 
+    /// Returns the pitch memory at a slice already heard.
+    pub fn pitch_at(self, index: usize) -> &'a PitchMemory {
+        &self.layers.pitch[index]
+    }
+
     /// Returns the history of the segments before the most recent one.
     pub fn earlier(self) -> KeyHistory<'a> {
         if self.last == KeyHypothesisId::NONE {

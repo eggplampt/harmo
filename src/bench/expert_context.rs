@@ -63,8 +63,8 @@ pub const RULES: &[Rule] = &[
         citations: &[],
         principles: &[],
         default_weight: 0.5,
-        params: &[EXPLAINED_SHARE],
-        hooks: &[Hook::Key(KeyHook::Slice(explained))],
+        params: &[EXPLAINED_SHARE, EXPLAINED_AT_CLOSE, EXPLAINED_FOR_OTHER],
+        hooks: &[Hook::Key(KeyHook::Slice(explained)), Hook::Key(KeyHook::Close(explained_at_close))],
     },
 ];
 
@@ -79,6 +79,16 @@ const PACE_FLOOR: Param =
 /// The share of an explained note's weight taken out of the pitch memory for the key it was explained in.
 const EXPLAINED_SHARE: Param =
     Param { index: 0, name: "share", default: 1.0, unit: "ratio", provenance: "probe setting" };
+
+/// Whether the probe scores each segment's slices once the segment closes (1), as a close hook
+/// reading the listener's memory must, rather than at each slice (0).
+const EXPLAINED_AT_CLOSE: Param =
+    Param { index: 1, name: "at_close", default: 0.0, unit: "switch", provenance: "probe setting" };
+
+/// Whether the notes count less for the keys other than the one the expert explained them in (1),
+/// rather than against that key (0).
+const EXPLAINED_FOR_OTHER: Param =
+    Param { index: 2, name: "for_other", default: 0.0, unit: "switch", provenance: "probe setting" };
 
 /// Which uses are on, as a comma-separated list of `phrase_tonic`, `pace` and `explained`.
 pub static USES: OnceLock<String> = OnceLock::new();
@@ -200,9 +210,38 @@ fn pace(context: &ChordTransitionContext, params: &[f64]) -> f32 {
 }
 
 fn explained(context: &KeySliceContext, params: &[f64]) -> f32 {
+    if EXPLAINED_AT_CLOSE.read(params) != 0.0 {
+        return 0.0;
+    }
+    explained_change(context, params)
+}
+
+fn explained_at_close(context: &crate::engine::key_contexts::KeyCloseContext, params: &[f64]) -> f32 {
+    if EXPLAINED_AT_CLOSE.read(params) == 0.0 {
+        return 0.0;
+    }
+    let reading = context.segment.reading();
+    let (slices, first) = (context.history.slices, context.segment.heard.start as usize);
+    let change_at = |index: usize| {
+        let pitch = context.history.pitch_at(index);
+        let (slice, next_slice) = (&slices[index], slices.get(index + 1));
+        let is_opening = index == first;
+        let at = KeySliceContext { slice, next_slice, slices, index, reading: &reading, is_opening, pitch };
+        explained_change(&at, params)
+    };
+    (first..first + context.slices.len()).map(change_at).sum()
+}
+
+fn explained_change(context: &KeySliceContext, params: &[f64]) -> f32 {
     let key = context.reading.function.key;
+    let for_other = EXPLAINED_FOR_OTHER.read(params) != 0.0;
     let weights = with_context(context.slice, |c, i| {
-        c.explained[i].iter().find(|(k, _)| *k == key).map(|(_, weights)| *weights)
+        let others = c.explained[i].iter().filter(|(k, _)| *k != key);
+        let summed = others.fold([0.0f32; 12], |sum, (_, w)| std::array::from_fn(|pc| sum[pc] + w[pc]));
+        match for_other {
+            true => summed.iter().any(|w| *w > 0.0).then_some(summed),
+            false => c.explained[i].iter().find(|(k, _)| *k == key).map(|(_, weights)| *weights),
+        }
     });
     let Some(Some(explained)) = weights else { return 0.0 };
     let share = EXPLAINED_SHARE.read(params) as f32;

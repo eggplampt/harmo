@@ -6,6 +6,7 @@
 //! the key it holds and the items it has heard but whose completion it has not (`key_memory.rs`).
 //! Rules read what they need from the memory instead of computing it from the earlier music.
 
+pub mod explained;
 pub mod key_memory;
 pub mod kind;
 pub mod pitch;

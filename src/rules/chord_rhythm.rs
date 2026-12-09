@@ -17,7 +17,7 @@ pub const RULES: &[Rule] = &[
         citations: &[Citation { source: TEMPERLEY_2001, locator: "pp. 151, 157 (HPR 2, Strong Beat Rule)" }],
         principles: &[],
         default_weight: 0.5,
-        params: &[],
+        params: &[PACE_SHIFT, PACE_CHANGES, PACE_EXTRA],
         hooks: &[Hook::Chord(ChordHook::Transition(strong_beat))],
     },
     Rule {
@@ -96,11 +96,59 @@ const SUBDIVISION_LEVEL: Param = Param {
     provenance: "measured: 222f9f0, round 4 (the strong-beat curve on every level instead: tune full +0.1 with wir -0.2 to -0.4); measured: sweeps/round7-constants.json and round7-constants-refine.json, round 7 (0 / 2 / 3: tune full -0.12 / +0.10 / +0.11; 2 gives +0.10 [+0.01, +0.20] but agreement-tune both offered -0.35 [-0.76, +0.04] while offering 0.014 more readings; kept)",
 };
 
-fn strong_beat(context: &ChordTransitionContext, _: &[f64]) -> f32 {
-    match context.previous {
-        Some(_) => (context.slice.metric_level as f32 - 4.0) / 4.0,
-        None => 0.0,
+/// How far a change is judged against the pace heard rather than the downbeat: the level that costs
+/// nothing moves from the downbeat toward the level at which the chords have been changing by this share.
+const PACE_SHIFT: Param = Param {
+    index: 0,
+    name: "pace_shift",
+    default: 0.0,
+    unit: "ratio",
+    provenance: "trial: listener-memory conditional uses (off until it passes the checks)",
+};
+/// How many of the latest changes of chord set the pace; the pace is known once half as many are heard.
+const PACE_CHANGES: Param = Param {
+    index: 1,
+    name: "pace_changes",
+    default: 8.0,
+    unit: "changes of chord",
+    provenance: "trial: listener-memory conditional uses",
+};
+
+/// How much a change below the metric level of the pace heard costs on top of the metre's charge,
+/// per level below it.
+const PACE_EXTRA: Param = Param {
+    index: 2,
+    name: "pace_extra",
+    default: 0.0,
+    unit: "ratio",
+    provenance: "trial: listener-memory conditional uses (off until it passes the checks)",
+};
+
+fn strong_beat(context: &ChordTransitionContext, params: &[f64]) -> f32 {
+    if context.previous.is_none() {
+        return 0.0;
     }
+    let level = f32::from(context.slice.metric_level);
+    let (shift, extra) = (PACE_SHIFT.read(params) as f32, PACE_EXTRA.read(params) as f32);
+    let is_on = shift > 0.0 || extra > 0.0;
+    let pace = if is_on { pace_level(context, PACE_CHANGES.read(params) as usize) } else { None };
+    let reference = pace.map_or(4.0, |pace| 4.0 - shift * (4.0 - f32::from(pace.min(4))));
+    let faster = pace.map_or(0.0, |pace| (level - f32::from(pace.min(4))).min(0.0));
+    ((level - reference).min(0.0) + extra * faster) / 4.0
+}
+
+/// Returns the metric level that three in four of the hypothesis's latest changes of chord reached,
+/// once at least half of `changes` have been heard.
+fn pace_level(context: &ChordTransitionContext, changes: usize) -> Option<u8> {
+    let slices = context.history.slices;
+    let segments = context.history.segments().take(changes + 1).collect::<Vec<_>>();
+    let opened_by_change = segments.iter().filter(|s| s.start > 0).take(changes);
+    let mut levels: Vec<u8> = opened_by_change.map(|s| slices[s.start as usize].metric_level).collect();
+    if levels.len() < changes.div_ceil(2) {
+        return None;
+    }
+    levels.sort_unstable();
+    Some(levels[levels.len() / 4])
 }
 
 fn harmonic_variance(context: &ChordTransitionContext, params: &[f64]) -> f32 {
