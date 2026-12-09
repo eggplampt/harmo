@@ -30,6 +30,7 @@ type Worsening = (&'static str, fn(&[f64]) -> f64);
 const BY_GROUP: [Worsening; 3] =
     [("right", |d| -d[0]), ("right or written differently", |d| -(d[0] + d[1])), ("unexplained", |d| d[3])];
 const BY_LAYER: [Worsening; 3] = [("key", |d| -d[0]), ("chord", |d| -d[1]), ("key and chord", |d| -d[2])];
+const BY_SHARED_LAYER: [Worsening; 3] = [("whole", |d| -d[0]), ("key", |d| -d[1]), ("chord", |d| -d[2])];
 const BY_SHARE: [Worsening; 1] = [("share", |d| d[0])];
 /// Leaving out a reading lowers the acceptable alternatives per moment without harm, so only a rise in the
 /// unexplained ones per moment counts.
@@ -37,11 +38,16 @@ const PER_MOMENT: [Worsening; 1] = [("unexplained", |d| d[3])];
 
 /// Prints, for each set with collections, the collection worst off in each figure: its group and change.
 pub fn print_collections(headline: &Headline) {
-    println!("\n{SENTENCE}");
+    print_worst_collections(headline, SENTENCE, &FIGURES);
+}
+
+/// Prints the sentence, then, for each set with collections, the collection worst off in each of `figures`.
+pub fn print_worst_collections(headline: &Headline, sentence: &str, figures: &[(&str, Figure)]) {
+    println!("\n{sentence}");
     for (set, collections) in headline.sets.iter().filter(|(_, collections)| !collections.is_empty()) {
         let columns = ["collection", "group", "change"].map(String::from).to_vec();
         let mut table = Table::new(set, columns);
-        for (name, figure) in FIGURES {
+        for &(name, figure) in figures {
             if let Some((collection, group, change)) = worst(headline, collections, figure) {
                 let decimals = if matches!(figure, Figure::AlternativesPerMoment(_)) { 4 } else { 1 };
                 let change = format!("{change:+.decimals$}");
@@ -57,6 +63,7 @@ pub fn print_collections(headline: &Headline) {
 fn worst(headline: &Headline, collections: &[String], figure: Figure) -> Option<(String, &'static str, f64)> {
     let ways: &[Worsening] = match figure {
         Figure::BothOffered => &BY_LAYER,
+        Figure::SharedKept => &BY_SHARED_LAYER,
         Figure::Order => &BY_SHARE,
         Figure::AlternativesPerMoment(_) => &PER_MOMENT,
         _ => &BY_GROUP,

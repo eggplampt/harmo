@@ -25,7 +25,7 @@ use super::offered_lists::OfferedLists;
 use super::phrase_labels::{load_phrase_ends, load_second_phrase_ends};
 use super::phrase_match::{HeardCadences, PiecePhrases, piece_phrases, second_analyst};
 use super::practical_counts::PracticalCounts;
-use super::practical_tally::{PieceExperts, practical_counts};
+use super::practical_tally::{OfferedVerdict, PieceExperts, practical_counts};
 use super::revision_window::revision_window;
 use super::stability::{Stability, StabilitySources, stability};
 use super::surface_counts::AnalysisFrames;
@@ -334,7 +334,8 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let layers = layer_frames(&analysis, piece, top.len(), config);
     let layers_seconds = layers_started.elapsed().as_secs_f64();
     let settled_started = Instant::now();
-    let (offered_settled, offered_lists) = settled_counts(&analysis, piece, top.len(), config);
+    let (offered_settled, offered_lists, settled_verdicts) =
+        settled_counts(&analysis, piece, top.len(), config);
     let timing = Timing {
         search,
         layers: layers_seconds,
@@ -343,7 +344,8 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         hypotheses: analysis.layers.key.hypotheses.len(),
         chord_hypotheses: analysis.layers.chord.hypotheses.len(),
     };
-    let agreement = (piece.analyses.len() >= 2).then(|| agreement(piece, &layers, config.judging()));
+    let offers = AgreementOffers { layers: &layers, settled: &settled_verdicts };
+    let agreement = (piece.analyses.len() >= 2).then(|| agreement(piece, &offers, config.judging()));
     let offer_delays = config.measure_offer_delays.then(|| offer_delays(&analysis, piece, config));
     let key_status = key_status_frames(&analysis, piece, top.len(), config);
     let sources =
@@ -383,19 +385,21 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
 }
 
 /// Judges the readings offered at each frame as the beam stood `EvalConfig::settled_lag` quarter notes later.
-/// Also records the readings offered at each labelled frame, with their verdicts.
+/// Also records the readings offered at each labelled frame, with their verdicts, and returns the verdicts.
 fn settled_counts(
     analysis: &Analysis,
     piece: &BenchPiece,
     count: usize,
     config: &EvalConfig,
-) -> (OfferedCounts, OfferedLists) {
+) -> (OfferedCounts, OfferedLists, Vec<Vec<OfferedVerdict>>) {
     let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
     let offered = offered_frames(analysis, piece, count, &settled);
     let experts = PieceExperts::new(piece, config);
     let verdicts = experts.offered_verdicts(&offered);
     let labelled: Vec<bool> = (0..offered.len()).map(|frame| experts.is_labelled(frame)).collect();
-    (offered_counts(&experts, &verdicts), OfferedLists::new(&offered, &verdicts, &labelled))
+    let counts = offered_counts(&experts, &verdicts);
+    let lists = OfferedLists::new(&offered, &verdicts, &labelled);
+    (counts, lists, verdicts)
 }
 
 /// Detects the cadences of the readings held at each moment and of the reading ranked first at the end, and places phrase
@@ -455,9 +459,18 @@ pub fn hypothesis_frames(
 }
 
 /// A label, or none, for each frame of a piece.
+/// What is offered at each frame: the readings by layer, and the verdicts on the readings offered once settled.
+struct AgreementOffers<'a> {
+    layers: &'a [LayerOffers],
+    settled: &'a [Vec<OfferedVerdict>],
+}
+
 /// Counts, over the frames that each pair of the piece's experts both label, how often both their readings are offered
-/// where they differ, and how much of their difference each of several equivalences accounts for.
-fn agreement(piece: &BenchPiece, layers: &[LayerOffers], judging: Judging) -> Agreement {
+/// where they differ, how much of their difference each of several equivalences accounts for, and, where the main
+/// expert also labels the frame, how often a reading offered once settled keeps what they share.
+fn agreement(piece: &BenchPiece, offers: &AgreementOffers, judging: Judging) -> Agreement {
+    let layers = offers.layers;
+    let is_main_labelled = |frame: usize| piece.analyses[0].1.get(frame).is_some_and(Option::is_some);
     let mut agreement = Agreement::default();
     let count = piece.analyses.len();
     let readings: Vec<JudgedReading> = piece.analyses.iter().map(|(_, l)| JudgedReading::new(l)).collect();
@@ -468,6 +481,9 @@ fn agreement(piece: &BenchPiece, layers: &[LayerOffers], judging: Judging) -> Ag
             if let (Some(a), Some(b)) = (&first.labels[frame], &second.labels[frame]) {
                 agreement.frames += 1;
                 agreement.layers.add_frame(&layers[frame], (a, b));
+                if let Some(verdicts) = offers.settled.get(frame).filter(|_| is_main_labelled(frame)) {
+                    agreement.shared.add_frame(verdicts, (a, b));
+                }
                 agreement
                     .practice
                     .add_frame(|equivalences| analysts.agree(frame, equivalences), judging.equivalences);

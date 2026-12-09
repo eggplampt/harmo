@@ -85,6 +85,7 @@ pub mod report_offer_delay;
 pub mod report_practical;
 pub mod revision_window;
 pub mod runner;
+pub mod shared_reading;
 pub mod stability;
 pub mod stability_kinds;
 pub mod surface_counts;

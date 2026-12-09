@@ -2,7 +2,7 @@
 //! get worse, and those given for information, each set's before and after with the change between them.
 
 use super::bootstrap_ratio::{Values, paired_values, values};
-use super::headline_collections::print_collections;
+use super::headline_collections::{print_collections, print_worst_collections};
 use super::headline_figures::{Figure, Layer, PieceCounts, Ratio};
 use super::headline_table::{Table, interval_cell, value_cells};
 use super::offered_counts::misordered_where_other_acceptable;
@@ -34,6 +34,11 @@ const ORDER_UNPAIRED: &str = "The run compared with does not record the order at
 of every moment is compared, including those where only this run offers an acceptable reading.";
 const ORDER_SHARE: &str = "Order, not paired by moment: the share of the music where the engine lists an unexplained \
 reading ahead of one that is right, written differently or defensible.";
+const SHARED: &str = "Where experts agree, is their reading kept? Where two experts give the same reading, the share \
+of the music where a reading offered is right or written differently, for the whole reading, the key alone and the \
+chord alone. Meant to become a check that the experts' shared reading is not lost.";
+const SHARED_COLLECTIONS: &str =
+    "Where experts agree, by collection: the collection that the change leaves worst off.";
 const AT_TIME: &str =
     "Ranked first at the time: the reading ranked first two quarter notes after each moment, by group.";
 
@@ -103,6 +108,11 @@ impl<'a> Headline<'a> {
         paired_values(&pieces?)
     }
 
+    /// Reports whether the previous run has the figure for any set, as runs saved before it was added do not.
+    fn has_before(&self, figure: Figure) -> bool {
+        self.sets.iter().any(|(set, _)| self.values(set, figure).is_some_and(|v| v.before.is_some()))
+    }
+
     fn has_previous(&self) -> bool {
         !self.previous.is_empty()
     }
@@ -133,6 +143,10 @@ pub fn print_headline(headline: &Headline) {
     }
     heading("For information only");
     section(headline, AT_TIME, &[(Figure::AtTime, &groups)]);
+    section(headline, SHARED, &[(Figure::SharedKept, &["whole", "key", "chord"])]);
+    if headline.has_before(Figure::SharedKept) {
+        print_worst_collections(headline, SHARED_COLLECTIONS, &[("reading kept", Figure::SharedKept)]);
+    }
 }
 
 /// Prints the order, paired by moment where the previous run allows it, with a note on each set where it does not.
