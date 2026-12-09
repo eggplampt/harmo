@@ -58,8 +58,8 @@ The settings with a flag can be changed on the command line of `bench`, `diagnos
 
 | setting | default | flag | what it decides | how it was set |
 |---|---|---|---|---|
-| beam margin | 3.5 | `--beam-margin` (0: no margin) | how far below the best a hypothesis may fall and stay in the beam | memory step 4: fewer than one in a thousand hypotheses farther below the best are offered later |
-| each key | on | `--each-key` (0: off) | whether the beam also keeps the best hypothesis of each key it would otherwise drop, whatever its score | memory step 4: the gap is no evidence between related keys (round 38) |
+| beam margin | 3.5 | `--beam-margin` (0: no margin) | how far below the best a hypothesis may fall and stay in the beam | memory step 4: fewer than one in a thousand hypotheses farther below the best are offered later; pruning by a distance below the best follows Temperley's harmonic model (2001, p. 158) |
+| each key | on | `--each-key` (0: off) | whether the beam also keeps the best hypothesis of each key it would otherwise drop, whatever its score | memory step 4: the gap is no evidence between related keys (round 38); Temperley's key model keeps the best analysis ending in each key (2001, p. 16) |
 | hearings per key | 2 | `--hearings-per-key` | with each key, for how many places where a key's area began the beam keeps the best hypothesis beyond its margin; 1 keeps one per key | measured after memory step 5 (see below) |
 | beam width | 200 | `--beam` | most hypotheses kept after each slice within the margin, a limit on running time | memory step 4: seldom reached at the margin; 80 from round 4 (254ad4c) to memory step 4 |
 | chord hypotheses | 40 | `--chord-hypotheses` (0: no limit) | most chord hypotheses the beam's hypotheses may read | measured (46c5c6b) |
