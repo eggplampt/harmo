@@ -1,0 +1,84 @@
+Judging a place: what had the listener heard that makes them hear it as the expert does?
+
+harmo is a rules-based engine for Roman numeral analysis. It models a listener hearing a piece once, from the
+beginning: at each moment it holds several interpretations of the music heard so far and offers a few readings
+(a chord, its key, and so its Roman numeral). Its rules score mostly the notes sounding at each moment. We want
+the engine to use what a listener has heard, the way a skilled listener does, and we are finding out which kinds
+of remembered context matter by asking that question at places where the engine goes wrong.
+
+The places
+
+Each place is a moment in a piece (piece id, time in quarter notes from the start, measure) where the engine's
+readings, as it offers them two bars after the moment, fall short of the experts': nothing acceptable is offered,
+an unexplained reading is listed ahead of an acceptable one, or the expert's reading is not offered (the search
+may still hold it lower down, or may have dropped it). Some places are drawn at random and may be fine. You are
+told which stratum each place came from and the expert's label and the engine's reading ranked first there.
+
+What to do at each place
+
+1. Hear the music first, without the engine. Run, from tools/inspection with HARMO=../../target/release/harmo
+   and HARMO_DATA=../../data:
+     python3 place.py --no-engine WORK_DIR PIECE TIME BEFORE AFTER
+   with BEFORE large enough to hear what bears on the moment. Start with the preceding phrase or two (say 16 to
+   32 quarter notes), and go further back, up to the start of the piece, whenever earlier music could bear on
+   it: an opening theme that returns, a passage heard before in another key, a sequence whose model was set
+   up earlier, the key established at the opening. Keep AFTER at 2 for the moment itself; you may look further
+   on to see what has been heard since, but say so separately. The output lists every analyst's labels and the
+   notes struck at each onset. If needed, read the score file itself (its path is in data/manifest.json under
+   "score"; .mxl files are zipped MusicXML).
+2. Answer the question, as a skilled listener hearing the piece from the start:
+     What had I heard by this moment that makes me hear it as the expert does?
+   Answer from the music, not from the engine's rules. Be concrete: name what was heard and where (bar and
+   beat), and how it bears on this moment. Valid answers include:
+     - something heard earlier decides it (say what, and where);
+     - the notes of the moment itself, and the two beats after it that anyone hears as part of the moment,
+       decide it: no memory is needed, the engine just misreads the moment;
+     - nothing heard so far would help: the reading is a matter of convention or analytic choice, or the
+       passage is ambiguous to a listener too;
+     - only what has been heard since bears the expert's reading out (say what, and how long after);
+     - the expert's label looks doubtful against the notes.
+   The listener only reflects on what has been heard. Never describe evidence as what comes next or where the
+   music is heading; say "what has been heard since bears it out".
+3. Only then look at the engine's view: run place.py without --no-engine, and
+     ../../target/release/harmo explain SCORE MEASURE.BEAT --sources
+   (SCORE is data/ plus the manifest's "score"; BEAT counts quarter notes from 1 within the bar; add
+   --reading "FIGURE in KEY" for another offered reading). Say briefly what the engine heard instead and which
+   reason misled it, and whether the context you named would have corrected it.
+4. Sort your answer into one or more kinds of context. Use these where they fit, and name a new kind where none
+   does (describe it in a few words):
+     key-held       the key established so far and how firmly (cadences in it, time spent in it, the opening)
+     return         a return of earlier music, exact or varied, heard here as it was heard before
+     sequence       a sequence whose model and first steps have been heard, continued here
+     formula        a familiar pattern: a standard cadence formula, cadential six-four, a stock bass line or schema
+     open-item      something heard that awaits its completion: an applied chord's goal, a seventh or suspension
+                    waiting to resolve, a dominant awaiting its tonic
+     recent-pitches recent chromatic notes, or notes of a key, heard in the last bars
+     pace           how fast the chords have been changing
+     phrase-place   where in the phrase the moment falls: just after a cadence, the start of a phrase, the approach
+                    to a cadence
+     texture        the figuration or accompaniment pattern heard so far, which tells chord notes from others
+                    (an Alberti bass, an arpeggio pattern, a melody over a held bass)
+     bass-line      the bass line heard so far: a pedal held, a stepwise descent, a bass already sounding the root
+     prior-hearing  how this very passage, or the chord just before, was heard (as tonicizing, as a key area)
+     heard-since    only music heard after the moment bears the reading out
+     moment         nothing earlier is needed: the moment's own notes decide it
+     nothing        nothing heard so far would help: convention, analytic choice, or real ambiguity
+     doubtful-label the expert's label is doubtful against the notes
+   Give one primary kind (the one that decides it) and any secondary ones.
+
+Output
+
+Write one JSON object per place to the file you are given, as a JSON list, with these fields:
+  name, piece, measure, beat        the place, as given and as you located it
+  expert, engine_first              the expert's label and the engine's reading ranked first
+  listener                          your answer to the question, in two to five plain sentences
+  primary                           one kind from the list or a new one
+  secondary                         a list of further kinds, possibly empty
+  where_heard                       the bars where what the listener remembers was heard, or null
+  reach_quarters                    how far back, in quarter notes, the decisive memory lies, or null
+  stretch_quarters                  roughly how much music around the place the same memory decides, in
+                                    quarter notes (the length of the passage it settles)
+  engine_instead                    one or two sentences: what the engine heard and why, from explain
+  would_fix                         "yes", "partly", "no" or "n/a": whether the context named would lead the
+                                    engine to the expert's reading
+  confidence                        "high", "medium" or "low"

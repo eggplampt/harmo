@@ -30,6 +30,8 @@ pub struct RankedLowRecord {
     pub first: String,
     /// Whether some reading offered is acceptable at these frames (right, written differently or defensible).
     pub offered_acceptable: bool,
+    /// The best verdict among the readings offered at the first of these frames.
+    pub offered_best: Category,
     /// Whether some hypothesis of the pool reads the slice as the expert does.
     pub held: bool,
     /// The holder's place among the distinct readings of the pool, the first being 0.
@@ -65,11 +67,11 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
     let experts = PieceExperts::new(piece, config);
     let kinds = experts.offered_kinds(&offered);
     let frame_slices = super::frames::frame_slices(slices, count);
-    // (slice, expert, label) -> (frames, whether an offered reading is acceptable at its first frame)
-    let mut tally: Vec<(Place, (u64, bool))> = Vec::new();
+    // (slice, expert, label) -> (frames, the best verdict among the readings offered at its first frame)
+    let mut tally: Vec<(Place, (u64, Category))> = Vec::new();
     for frame in (0..count).filter(|&frame| experts.is_labelled(frame)) {
         let at = frame_slices[frame];
-        let acceptable = kinds[frame].iter().any(|kind| kind.category() != Category::Unexplained);
+        let best = kinds[frame].iter().map(|kind| kind.category()).min().unwrap_or(Category::Unexplained);
         for (index, (_, labels)) in piece.analyses.iter().enumerate() {
             let Some(label) = labels.get(frame).copied().flatten() else { continue };
             if offered[frame].contains(&label) {
@@ -78,12 +80,12 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
             let key = (at, index, label);
             match tally.iter_mut().rev().take_while(|(k, _)| k.0 == at).find(|(k, _)| *k == key) {
                 Some((_, entry)) => entry.0 += 1,
-                None => tally.push((key, (1, acceptable))),
+                None => tally.push((key, (1, best))),
             }
         }
     }
     let mut records = Vec::new();
-    for ((at, expert, label), (frames, acceptable)) in tally {
+    for ((at, expert, label), (frames, best)) in tally {
         let heard = Heard::at(&analysis, slices, at, config.offer_lag);
         let Some(pool) = OfferPool::heard(&heard) else { continue };
         let first = pool.hypotheses[0];
@@ -99,7 +101,8 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
             frames,
             label: name(&label),
             first: first_label.as_ref().map_or("-".into(), name),
-            offered_acceptable: acceptable,
+            offered_acceptable: best != Category::Unexplained,
+            offered_best: best,
             held: holder.is_some(),
             rank,
             gap: f32::NAN,
