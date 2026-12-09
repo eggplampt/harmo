@@ -1,0 +1,1409 @@
+[
+ {
+  "name": "J001",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 1131.75,
+  "measure": "283",
+  "experts": [
+   "Bb: I64"
+  ],
+  "engine": "Bb: I43",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: seventh",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A036"
+ },
+ {
+  "name": "J002",
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-4",
+  "time": 503.375,
+  "measure": "168",
+  "experts": [
+   "e: V7"
+  ],
+  "engine": "b: V7/iv",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A011"
+ },
+ {
+  "name": "J003",
+  "piece": "quartets-beethoven-ludwig-van-op127-4",
+  "time": 282.25,
+  "measure": "71",
+  "experts": [
+   "Bb: ii"
+  ],
+  "engine": "Bb: ii6",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: bass",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A055"
+ },
+ {
+  "name": "J004",
+  "piece": "openscore-liedercorpus-reichardt-louise-zwolf-deutsche-und-italianische-romantische-gesange-03-durch-die-bunten-rosenhecken",
+  "time": 16.0,
+  "measure": "5",
+  "experts": [
+   "f: V"
+  ],
+  "engine": "f: V7",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: seventh",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A072"
+ },
+ {
+  "name": "J005",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op013-pathetique-1",
+  "time": 919.625,
+  "measure": "230",
+  "experts": [
+   "f: i"
+  ],
+  "engine": "f: i6",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: inversion",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P047"
+ },
+ {
+  "name": "J006",
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-25-4-lied-immer-sich-rein-kindlich-erfreun",
+  "time": 58.625,
+  "measure": "15",
+  "experts": [
+   "B: I"
+  ],
+  "engine": "E: V",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: pivot",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P016"
+ },
+ {
+  "name": "J007",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no2-1",
+  "time": 111.375,
+  "measure": "28",
+  "experts": [
+   "d: V43"
+  ],
+  "engine": "d: V64",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: seventh",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A021"
+ },
+ {
+  "name": "J008",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k330-2",
+  "time": 164.0,
+  "measure": "56",
+  "experts": [
+   "F: V65/IV",
+   "F: V65/IV"
+  ],
+  "engine": "Bb: V65",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A005"
+ },
+ {
+  "name": "J009",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k455",
+  "time": 905.25,
+  "measure": "254",
+  "experts": [
+   "G: i64/vi",
+   "G: i64/vi"
+  ],
+  "engine": "e: III6",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.088483575105985,
+  "draw": "top-up",
+  "source": "A004"
+ },
+ {
+  "name": "J010",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-2",
+  "time": 245.125,
+  "measure": "X1",
+  "experts": [
+   "Eb: V",
+   "Eb: I"
+  ],
+  "engine": "Eb: ii2",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A046"
+ },
+ {
+  "name": "J011",
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-12-3-abermals-am-see",
+  "time": 144.125,
+  "measure": "49",
+  "experts": [
+   "B: V7"
+  ],
+  "engine": "B: V43",
+  "stratum": "alternative: defensible",
+  "kind": "chord: the lowest note sounding as the bass",
+  "rule": "chord: the lowest note sounding as the bass",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A016"
+ },
+ {
+  "name": "J012",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-65",
+  "time": 1128.375,
+  "measure": "545",
+  "experts": [
+   "D: I6",
+   "D: I6"
+  ],
+  "engine": "D: I",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: inversion",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A031"
+ },
+ {
+  "name": "J013",
+  "piece": "quartets-beethoven-ludwig-van-op131-1",
+  "time": 172.5,
+  "measure": "43",
+  "experts": [
+   "eb: i"
+  ],
+  "engine": "Gb: vi",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A036"
+ },
+ {
+  "name": "J014",
+  "piece": "early-choral-bach-johann-sebastian-chorales-192",
+  "time": 43.25,
+  "measure": "15",
+  "experts": [
+   "Bb: I6"
+  ],
+  "engine": "Bb: I",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: inversion",
+  "stratum_share": 0.7133224554266598,
+  "draw": "top-up",
+  "source": "A001"
+ },
+ {
+  "name": "J015",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k025",
+  "time": 398.625,
+  "measure": "100",
+  "experts": [
+   "D: V",
+   "D: V"
+  ],
+  "engine": "D: I43",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A060"
+ },
+ {
+  "name": "J016",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04",
+  "time": 233.625,
+  "measure": "39",
+  "experts": [
+   "c#: I"
+  ],
+  "engine": "c#: V/iv",
+  "stratum": "alternative: written differently",
+  "kind": "same key and chord, another numeral",
+  "rule": "same key and chord, another numeral",
+  "stratum_share": 0.3563632028729595,
+  "draw": "top-up",
+  "source": "A001"
+ },
+ {
+  "name": "J017",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-06",
+  "time": 291.875,
+  "measure": "73",
+  "experts": [
+   "g: iv6"
+  ],
+  "engine": "Bb: ii6",
+  "stratum": "alternative: defensible",
+  "kind": "key: a change of key placed elsewhere",
+  "rule": "key: a change of key placed elsewhere",
+  "stratum_share": 1.7841257068776684,
+  "draw": "top-up",
+  "source": "A006"
+ },
+ {
+  "name": "J018",
+  "piece": "quartets-beethoven-ludwig-van-op059-no3-4",
+  "time": 263.75,
+  "measure": "65",
+  "experts": [
+   "G: I"
+  ],
+  "engine": "C: V",
+  "stratum": "alternative: defensible",
+  "kind": "key: tonicization against modulation",
+  "rule": "key: tonicization against modulation",
+  "stratum_share": 2.870202731397662,
+  "draw": "top-up",
+  "source": "A008"
+ },
+ {
+  "name": "J019",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k570-1",
+  "time": 138.875,
+  "measure": "47",
+  "experts": [
+   "F: viio",
+   "F: viio"
+  ],
+  "engine": "F: V65",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: rootless",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A045"
+ },
+ {
+  "name": "J020",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op007-1",
+  "time": 901.25,
+  "measure": "301",
+  "experts": [
+   "Eb: V65/IV"
+  ],
+  "engine": "Ab: V7",
+  "stratum": "alternative: defensible",
+  "kind": "chord: the lowest note sounding as the bass",
+  "rule": "chord: the lowest note sounding as the bass",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A037"
+ },
+ {
+  "name": "J021",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-10",
+  "time": 27.125,
+  "measure": "7",
+  "experts": [
+   "a: i64"
+  ],
+  "engine": "C: vi64",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A010"
+ },
+ {
+  "name": "J022",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-03",
+  "time": 165.5,
+  "measure": "42",
+  "experts": [
+   "d: V"
+  ],
+  "engine": "a: V/iv",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A090"
+ },
+ {
+  "name": "J023",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k613",
+  "time": 798.375,
+  "measure": "266",
+  "experts": [
+   "F: V",
+   "F: V"
+  ],
+  "engine": "C: I",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: tonicization",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P001"
+ },
+ {
+  "name": "J024",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-01",
+  "time": 270.0,
+  "measure": "68",
+  "experts": [
+   "a: i"
+  ],
+  "engine": "C: vi",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A005"
+ },
+ {
+  "name": "J025",
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-14-die-taubenpost",
+  "time": 320.75,
+  "measure": "81",
+  "experts": [
+   "A: V43"
+  ],
+  "engine": "G: V43/ii",
+  "stratum": "alternative: defensible",
+  "kind": "key: a change of key placed elsewhere",
+  "rule": "key: a change of key placed elsewhere",
+  "stratum_share": 1.7841257068776684,
+  "draw": "top-up",
+  "source": "A002"
+ },
+ {
+  "name": "J026",
+  "piece": "quartets-beethoven-ludwig-van-op132-1",
+  "time": 553.125,
+  "measure": "139",
+  "experts": [
+   "d: i6"
+  ],
+  "engine": "d: V2",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P025"
+ },
+ {
+  "name": "J027",
+  "piece": "quartets-beethoven-ludwig-van-op127-4",
+  "time": 464.875,
+  "measure": "117",
+  "experts": [
+   "c: i6"
+  ],
+  "engine": "c: i",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 0.9448877563944955,
+  "draw": "top-up",
+  "source": "A001"
+ },
+ {
+  "name": "J028",
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 1439.625,
+  "measure": "359",
+  "experts": [
+   "E: V"
+  ],
+  "engine": "E: V6",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: inversion",
+  "stratum_share": 0.7133224554266598,
+  "draw": "top-up",
+  "source": "A003"
+ },
+ {
+  "name": "J029",
+  "piece": "early-choral-bach-johann-sebastian-chorales-046",
+  "time": 29.0,
+  "measure": "8",
+  "experts": [
+   "D: IV6",
+   "D: IV"
+  ],
+  "engine": "D: IV64",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A048"
+ },
+ {
+  "name": "J030",
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 397.625,
+  "measure": "133",
+  "experts": [
+   "f#: viio/VI"
+  ],
+  "engine": "A: viio/IV",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A031"
+ },
+ {
+  "name": "J031",
+  "piece": "quartets-beethoven-ludwig-van-op127-3",
+  "time": 11.25,
+  "measure": "4",
+  "experts": [
+   "Eb: I64/V"
+  ],
+  "engine": "Bb: vi",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A003"
+ },
+ {
+  "name": "J032",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "time": 389.375,
+  "measure": "130",
+  "experts": [
+   "Eb: ii6"
+  ],
+  "engine": "Ab: vi6",
+  "stratum": "alternative: defensible",
+  "kind": "key: a change of key placed elsewhere",
+  "rule": "key: a change of key placed elsewhere",
+  "stratum_share": 1.7841257068776684,
+  "draw": "top-up",
+  "source": "A001"
+ },
+ {
+  "name": "J033",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-01",
+  "time": 108.125,
+  "measure": "28",
+  "experts": [
+   "d: I"
+  ],
+  "engine": "g: V",
+  "stratum": "alternative: defensible",
+  "kind": "key: a change of key placed elsewhere",
+  "rule": "key: a change of key placed elsewhere",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A020"
+ },
+ {
+  "name": "J034",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-10",
+  "time": 228.625,
+  "measure": "58",
+  "experts": [
+   "a: I"
+  ],
+  "engine": "a: V/iv",
+  "stratum": "alternative: written differently",
+  "kind": "same key and chord, another numeral",
+  "rule": "same key and chord, another numeral",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A043"
+ },
+ {
+  "name": "J035",
+  "piece": "quartets-beethoven-ludwig-van-op130-1",
+  "time": 212.75,
+  "measure": "58",
+  "experts": [
+   "Gb: iii"
+  ],
+  "engine": "Gb: I",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.088483575105985,
+  "draw": "top-up",
+  "source": "A005"
+ },
+ {
+  "name": "J036",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-08",
+  "time": 104.125,
+  "measure": "27",
+  "experts": [
+   "G: I"
+  ],
+  "engine": "C: V",
+  "stratum": "alternative: defensible",
+  "kind": "key: tonicization against modulation",
+  "rule": "key: tonicization against modulation",
+  "stratum_share": 2.870202731397662,
+  "draw": "top-up",
+  "source": "A007"
+ },
+ {
+  "name": "J037",
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-1",
+  "time": 942.375,
+  "measure": "236",
+  "experts": [
+   "D: I"
+  ],
+  "engine": "D: V7",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P020"
+ },
+ {
+  "name": "J038",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op027-no1-1",
+  "time": 172.25,
+  "measure": "46",
+  "experts": [
+   "C: V7"
+  ],
+  "engine": "C: viio6",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: rootless",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A022"
+ },
+ {
+  "name": "J039",
+  "piece": "early-choral-bach-johann-sebastian-chorales-028",
+  "time": 31.25,
+  "measure": "8",
+  "experts": [
+   "b: I",
+   "b: I"
+  ],
+  "engine": "b: V/iv",
+  "stratum": "alternative: written differently",
+  "kind": "same key and chord, another numeral",
+  "rule": "same key and chord, another numeral",
+  "stratum_share": 0.3563632028729595,
+  "draw": "top-up",
+  "source": "A003"
+ },
+ {
+  "name": "J040",
+  "piece": "quartets-beethoven-ludwig-van-op132-5",
+  "time": 57.875,
+  "measure": "20",
+  "experts": [
+   "a: V6/iv"
+  ],
+  "engine": "a: I6",
+  "stratum": "alternative: written differently",
+  "kind": "same key and chord, another numeral",
+  "rule": "same key and chord, another numeral",
+  "stratum_share": 0.3563632028729595,
+  "draw": "top-up",
+  "source": "A004"
+ },
+ {
+  "name": "J041",
+  "piece": "quartets-beethoven-ludwig-van-op074-1",
+  "time": 48.625,
+  "measure": "13",
+  "experts": [
+   "Eb: IV6"
+  ],
+  "engine": "Ab: I6",
+  "stratum": "alternative: defensible",
+  "kind": "key: tonicization against modulation",
+  "rule": "key: tonicization against modulation",
+  "stratum_share": 2.870202731397662,
+  "draw": "top-up",
+  "source": "A001"
+ },
+ {
+  "name": "J042",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 94.75,
+  "measure": "49",
+  "experts": [
+   "A: V65/V",
+   "A: V65/V"
+  ],
+  "engine": "A: V6/V",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: seventh",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A084"
+ },
+ {
+  "name": "J043",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-01",
+  "time": 79.0,
+  "measure": "20",
+  "experts": [
+   "d: V"
+  ],
+  "engine": "C: V/ii",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A039"
+ },
+ {
+  "name": "J044",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-17-im-dorfe",
+  "time": 179.5,
+  "measure": "30",
+  "experts": [
+   "D: V7"
+  ],
+  "engine": "D: V",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: seventh",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A077"
+ },
+ {
+  "name": "J045",
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 453.0,
+  "measure": "152",
+  "experts": [
+   "b: V2/iv"
+  ],
+  "engine": "e: V2",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A078"
+ },
+ {
+  "name": "J046",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op010-no1-1",
+  "time": 288.375,
+  "measure": "97",
+  "experts": [
+   "Eb: V7"
+  ],
+  "engine": "Eb: I64",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 0.9448877563944955,
+  "draw": "top-up",
+  "source": "A003"
+ },
+ {
+  "name": "J047",
+  "piece": "quartets-beethoven-ludwig-van-op135-4",
+  "time": 387.375,
+  "measure": "91",
+  "experts": [
+   "C: I"
+  ],
+  "engine": "C: vi6",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.088483575105985,
+  "draw": "top-up",
+  "source": "A006"
+ },
+ {
+  "name": "J048",
+  "piece": "quartets-beethoven-ludwig-van-op130-1",
+  "time": 222.5,
+  "measure": "61",
+  "experts": [
+   "Gb: viio65"
+  ],
+  "engine": "Db: viio65/IV",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A053"
+ },
+ {
+  "name": "J049",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 758.125,
+  "measure": "359",
+  "experts": [
+   "A: V",
+   "A: I/V"
+  ],
+  "engine": "E: I",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: tonicization",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P057"
+ },
+ {
+  "name": "J050",
+  "piece": "quartets-haydn-franz-joseph-op20-no3-2",
+  "time": 81.625,
+  "measure": "27",
+  "experts": [
+   "Bb: IV6"
+  ],
+  "engine": "Bb: IV",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: bass",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A026"
+ },
+ {
+  "name": "J051",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-04-erstarrung",
+  "time": 137.875,
+  "measure": "35",
+  "experts": [
+   "c: iio6"
+  ],
+  "engine": "c: viio43",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A089"
+ },
+ {
+  "name": "J052",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-01",
+  "time": 341.125,
+  "measure": "86",
+  "experts": [
+   "d: i"
+  ],
+  "engine": "F: vi",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: tonicization",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A014"
+ },
+ {
+  "name": "J053",
+  "piece": "quartets-beethoven-ludwig-van-op127-3",
+  "time": 90.125,
+  "measure": "31",
+  "experts": [
+   "Eb: vi"
+  ],
+  "engine": "c: i",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: tonicization",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P032"
+ },
+ {
+  "name": "J054",
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-1",
+  "time": 818.0,
+  "measure": "205",
+  "experts": [
+   "F: vi"
+  ],
+  "engine": "d: i",
+  "stratum": "alternative: defensible",
+  "kind": "key: a change of key placed elsewhere",
+  "rule": "key: a change of key placed elsewhere",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A019"
+ },
+ {
+  "name": "J055",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-op34",
+  "time": 158.0,
+  "measure": "68",
+  "experts": [
+   "G: I",
+   "G: I"
+  ],
+  "engine": "C: V",
+  "stratum": "alternative: defensible",
+  "kind": "key: tonicization against modulation",
+  "rule": "key: tonicization against modulation",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A027"
+ },
+ {
+  "name": "J056",
+  "piece": "openscore-liedercorpus-brahms-johannes-7-lieder-op-48-3-liebesklage-des-madchens",
+  "time": 25.375,
+  "measure": "5",
+  "experts": [
+   "B: viio2"
+  ],
+  "engine": "F#: viio2/IV",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A069"
+ },
+ {
+  "name": "J057",
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-4",
+  "time": 660.75,
+  "measure": "220",
+  "experts": [
+   "D: V"
+  ],
+  "engine": "D: IV43",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A038"
+ },
+ {
+  "name": "J058",
+  "piece": "quartets-beethoven-ludwig-van-op059-no1-4",
+  "time": 256.25,
+  "measure": "129",
+  "experts": [
+   "d: V64"
+  ],
+  "engine": "d: V",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P048"
+ },
+ {
+  "name": "J059",
+  "piece": "quartets-beethoven-ludwig-van-op130-2",
+  "time": 295.0,
+  "measure": "55",
+  "experts": [
+   "Bb: I"
+  ],
+  "engine": "Bb: ii",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.088483575105985,
+  "draw": "top-up",
+  "source": "A003"
+ },
+ {
+  "name": "J060",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-4",
+  "time": 415.25,
+  "measure": "104",
+  "experts": [
+   "D: I"
+  ],
+  "engine": "A: IV",
+  "stratum": "alternative: defensible",
+  "kind": "key: tonicization against modulation",
+  "rule": "key: tonicization against modulation",
+  "stratum_share": 2.870202731397662,
+  "draw": "top-up",
+  "source": "A003"
+ },
+ {
+  "name": "J061",
+  "piece": "quartets-beethoven-ludwig-van-op095-1",
+  "time": 516.875,
+  "measure": "130",
+  "experts": [
+   "f: VI"
+  ],
+  "engine": "f: VI6",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: inversion",
+  "stratum_share": 0.7133224554266598,
+  "draw": "top-up",
+  "source": "A004"
+ },
+ {
+  "name": "J062",
+  "piece": "quartets-beethoven-ludwig-van-op074-1",
+  "time": 901.375,
+  "measure": "226",
+  "experts": [
+   "Eb: viio43"
+  ],
+  "engine": "Eb: viio7",
+  "stratum": "alternative: defensible",
+  "kind": "chord: the lowest note sounding as the bass",
+  "rule": "chord: the lowest note sounding as the bass",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A004"
+ },
+ {
+  "name": "J063",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-17",
+  "time": 122.5,
+  "measure": "31",
+  "experts": [
+   "d: I"
+  ],
+  "engine": "d: V/iv",
+  "stratum": "alternative: written differently",
+  "kind": "same key and chord, another numeral",
+  "rule": "same key and chord, another numeral",
+  "stratum_share": 0.3563632028729595,
+  "draw": "top-up",
+  "source": "A002"
+ },
+ {
+  "name": "J064",
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-1-nach-suden",
+  "time": 82.375,
+  "measure": "14",
+  "experts": [
+   "b: V7"
+  ],
+  "engine": "b: viio6",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: rootless",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P023"
+ },
+ {
+  "name": "J065",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k280-3",
+  "time": 282.25,
+  "measure": "188",
+  "experts": [
+   "F: I",
+   "F: I"
+  ],
+  "engine": "F: V7/IV",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: detail",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A082"
+ },
+ {
+  "name": "J066",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-1",
+  "time": 162.75,
+  "measure": "55",
+  "experts": [
+   "E: iii6"
+  ],
+  "engine": "E: I64",
+  "stratum": "alternative: defensible",
+  "kind": "chord: another chord that fits the notes as well",
+  "rule": "chord: another chord that fits the notes as well",
+  "stratum_share": 2.088483575105985,
+  "draw": "top-up",
+  "source": "A002"
+ },
+ {
+  "name": "J067",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-1",
+  "time": 757.875,
+  "measure": "190",
+  "experts": [
+   "F: V6"
+  ],
+  "engine": "F: V",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: inversion",
+  "stratum_share": 0.7133224554266598,
+  "draw": "top-up",
+  "source": "A005"
+ },
+ {
+  "name": "J068",
+  "piece": "quartets-beethoven-ludwig-van-op059-no3-1",
+  "time": 583.75,
+  "measure": "154",
+  "experts": [
+   "c: i6"
+  ],
+  "engine": "c: i",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: inversion",
+  "stratum_share": 0.7133224554266598,
+  "draw": "top-up",
+  "source": "A006"
+ },
+ {
+  "name": "J069",
+  "piece": "quartets-haydn-franz-joseph-op20-no1-2",
+  "time": 183.75,
+  "measure": "61",
+  "experts": [
+   "Eb: V6/ii"
+  ],
+  "engine": "Eb: ii",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: timing",
+  "stratum_share": 0.9448877563944955,
+  "draw": "top-up",
+  "source": "A002"
+ },
+ {
+  "name": "J070",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op053-1",
+  "time": 60.25,
+  "measure": "16",
+  "experts": [
+   "G: I6"
+  ],
+  "engine": "C: V6",
+  "stratum": "alternative: defensible",
+  "kind": "key: a change of key placed elsewhere",
+  "rule": "key: a change of key placed elsewhere",
+  "stratum_share": 1.7841257068776684,
+  "draw": "top-up",
+  "source": "A007"
+ },
+ {
+  "name": "J071",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k331-3",
+  "time": 77.125,
+  "measure": "39",
+  "experts": [
+   "c#: V7",
+   "c#: V7"
+  ],
+  "engine": "f#: V7/V",
+  "stratum": "alternative: defensible",
+  "kind": "key: a change of key placed elsewhere",
+  "rule": "key: a change of key placed elsewhere",
+  "stratum_share": 1.7841257068776684,
+  "draw": "top-up",
+  "source": "A003"
+ },
+ {
+  "name": "J072",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op014-no1-1",
+  "time": 366.25,
+  "measure": "92",
+  "experts": [
+   "E: ii6"
+  ],
+  "engine": "E: ii",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: bass",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P039"
+ },
+ {
+  "name": "J073",
+  "piece": "variations-and-grounds-purcell-henry-sonata-z807",
+  "time": 183.0,
+  "measure": "62",
+  "experts": [
+   "g: III64"
+  ],
+  "engine": "Bb: I64",
+  "stratum": "alternative: defensible",
+  "kind": "key: the relative key, or the same key spelled another way",
+  "rule": "key: the relative key, or the same key spelled another way",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A009"
+ },
+ {
+  "name": "J074",
+  "piece": "openscore-liedercorpus-schubert-franz-die-schone-mullerin-d-795-02-wohin",
+  "time": 69.25,
+  "measure": "35",
+  "experts": [
+   "a: V43"
+  ],
+  "engine": "G: V43/ii",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P052"
+ },
+ {
+  "name": "J075",
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 1812.875,
+  "measure": "453",
+  "experts": [
+   "E: ii"
+  ],
+  "engine": "E: ii7",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: seventh",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A064"
+ },
+ {
+  "name": "J076",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 1522.0,
+  "measure": "381",
+  "experts": [
+   "Bb: iii"
+  ],
+  "engine": "d: i",
+  "stratum": "alternative: defensible",
+  "kind": "key: tonicization against modulation",
+  "rule": "key: tonicization against modulation",
+  "stratum_share": 2.870202731397662,
+  "draw": "top-up",
+  "source": "A002"
+ },
+ {
+  "name": "J077",
+  "piece": "openscore-liedercorpus-wolf-hugo-eichendorff-lieder-04-das-standchen",
+  "time": 99.25,
+  "measure": "34",
+  "experts": [
+   "Bb: I+"
+  ],
+  "engine": "g: III+",
+  "stratum": "alternative: defensible",
+  "kind": "key: tonicization against modulation",
+  "rule": "key: tonicization against modulation",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A034"
+ },
+ {
+  "name": "J078",
+  "piece": "quartets-beethoven-ludwig-van-op135-4",
+  "time": 736.375,
+  "measure": "174",
+  "experts": [
+   "f: vo6"
+  ],
+  "engine": "f: viio6/VI",
+  "stratum": "alternative: written differently",
+  "kind": "same key and chord, another numeral",
+  "rule": "same key and chord, another numeral",
+  "stratum_share": 0.3563632028729595,
+  "draw": "top-up",
+  "source": "A006"
+ },
+ {
+  "name": "J079",
+  "piece": "quartets-haydn-franz-joseph-op20-no5-1",
+  "time": 57.375,
+  "measure": "15",
+  "experts": [
+   "Ab: IV"
+  ],
+  "engine": "Ab: IV7",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: seventh",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A015"
+ },
+ {
+  "name": "J080",
+  "piece": "early-choral-bach-johann-sebastian-chorales-171",
+  "time": 36.875,
+  "measure": "10",
+  "experts": [
+   "Bb: vi"
+  ],
+  "engine": "F: ii",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: pivot",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A044"
+ },
+ {
+  "name": "J081",
+  "piece": "quartets-beethoven-ludwig-van-op018-no1-4",
+  "time": 378.375,
+  "measure": "190",
+  "experts": [
+   "D: iii64"
+  ],
+  "engine": "A: vi64",
+  "stratum": "alternative: defensible",
+  "kind": "key: tonicization against modulation",
+  "rule": "key: tonicization against modulation",
+  "stratum_share": 10.503661980226052,
+  "draw": "main",
+  "source": "A039"
+ },
+ {
+  "name": "J082",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-08",
+  "time": 200.75,
+  "measure": "51",
+  "experts": [
+   "C: IV"
+  ],
+  "engine": "C: IV7",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: seventh",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A025"
+ },
+ {
+  "name": "J083",
+  "piece": "early-choral-bach-johann-sebastian-chorales-216",
+  "time": 20.875,
+  "measure": "6",
+  "experts": [
+   "E: I"
+  ],
+  "engine": "A: V",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: tonicization",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A062"
+ },
+ {
+  "name": "J084",
+  "piece": "quartets-beethoven-ludwig-van-op132-5",
+  "time": 1078.5,
+  "measure": "360",
+  "experts": [
+   "A: viio6/IV"
+  ],
+  "engine": "D: viio6",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A017"
+ },
+ {
+  "name": "J085",
+  "piece": "early-choral-bach-johann-sebastian-chorales-016",
+  "time": 64.25,
+  "measure": "17",
+  "experts": [
+   "b: i",
+   "b: i"
+  ],
+  "engine": "D: vi",
+  "stratum": "alternative: defensible",
+  "kind": "key: a change of key placed elsewhere",
+  "rule": "key: a change of key placed elsewhere",
+  "stratum_share": 1.7841257068776684,
+  "draw": "top-up",
+  "source": "A008"
+ },
+ {
+  "name": "J086",
+  "piece": "quartets-beethoven-ludwig-van-op131-7",
+  "time": 476.375,
+  "measure": "119",
+  "experts": [
+   "D: V65"
+  ],
+  "engine": "b: V65/III",
+  "stratum": "alternative: written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: applied",
+  "stratum_share": 7.239619422278847,
+  "draw": "main",
+  "source": "A037"
+ },
+ {
+  "name": "J087",
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-4",
+  "time": 273.375,
+  "measure": "137",
+  "experts": [
+   "D: I64"
+  ],
+  "engine": "D: I",
+  "stratum": "written differently",
+  "kind": "an equivalent of the main expert's label",
+  "rule": "equivalent: inversion",
+  "stratum_share": 13.847947726443,
+  "draw": "control",
+  "source": "P011"
+ }
+]

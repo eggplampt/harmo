@@ -1,6 +1,6 @@
 """Builds the blind packets that judges receive for a sample of places, two judges to each place.
 
-usage: uv run tools/practical/packets.py SAMPLE.json OUT_DIR [PARTS]
+usage: uv run tools/practical/packets.py [--no-engine] SAMPLE.json OUT_DIR [PARTS]
 
 SAMPLE.json is the output of `harmo practical-sample`, or of `merge.py` or `changed.py`, with names
 that tell nothing about the stratum. The places are cut, in the order of their names, into PARTS
@@ -10,6 +10,9 @@ OUT_DIR gets the packets A1, A2, B1, B2, ..., each a directory with:
 - PLACES.json, the part's places without their automatic verdicts (see places.py);
 - text/NAME.txt for each place (see texts.py);
 - shots/NAME-final.png and shots/NAME-moment.png, when HARMO_BROWSER names a browser.
+
+With --no-engine the packets leave out the engine's view: the texts give only the experts' labels,
+the label to judge and the notes, and there are no screenshots, which show the engine's lanes.
 
 What the packets are made from is kept in OUT_DIR/build: the viewer pages, the analyses and all
 the texts and screenshots. Run it from the root of the repository, with HARMO and HARMO_DATA set as
@@ -29,10 +32,14 @@ VEROVIO = pathlib.Path("viewer/node_modules/verovio/dist/verovio-toolkit-wasm.js
 JUDGES_PER_PLACE = 2
 
 
-def build(sample, build_dir):
+def build(sample, build_dir, engine=True):
     """Writes the places, viewer pages, texts and screenshots of the whole sample into build_dir."""
+    build_dir.mkdir(parents=True, exist_ok=True)
     places = build_dir / "places.json"
     run("tools/practical/places.py", sample, places)
+    if not engine:
+        run("tools/practical/texts.py", "--no-engine", places, build_dir / "work", build_dir / "text")
+        return json.loads(places.read_text())
     run("tools/chord_survey/pages.py", places, build_dir / "pages")
     shutil.copy(VEROVIO, build_dir / "pages")
     run("tools/practical/texts.py", places, build_dir / "work", build_dir / "text")
@@ -65,9 +72,11 @@ def write_packet(packet, part, build_dir):
 
 
 def main():
-    sample, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-    parts = int(sys.argv[3]) if len(sys.argv) > 3 else 2
-    places = sorted(build(sample, out / "build"), key=lambda place: place["name"])
+    engine = "--no-engine" not in sys.argv
+    args = [arg for arg in sys.argv[1:] if arg != "--no-engine"]
+    sample, out = pathlib.Path(args[0]), pathlib.Path(args[1])
+    parts = int(args[2]) if len(args) > 2 else 2
+    places = sorted(build(sample, out / "build", engine), key=lambda place: place["name"])
     size = -(-len(places) // parts)
     for index in range(parts):
         part = places[index * size : (index + 1) * size]

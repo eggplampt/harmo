@@ -1,6 +1,6 @@
 """Prints what is needed to judge one place of a piece as text.
 
-usage: uv run tools/inspection/place.py WORK_DIR PIECE_ID TIME [BEFORE AFTER]
+usage: uv run tools/inspection/place.py [--no-engine] WORK_DIR PIECE_ID TIME [BEFORE AFTER]
 
 TIME is in quarter notes from the start of the piece, as `harmo inspect` prints it; BEFORE and
 AFTER (5 and 8 by default) set the stretch shown around it. It prints, for that stretch:
@@ -9,6 +9,8 @@ AFTER (5 and 8 by default) set the stretch shown around it. It prints, for that 
 - the top reading's spans, each with the readings offered there and the rival key if the key is open;
 - what the listener held for TIME after each slice at which that changed;
 - for the readings offered at TIME, the rules that separate each from the first.
+
+With --no-engine it prints only the analysts' labels and the notes: nothing of the engine's view.
 """
 
 import sys
@@ -17,13 +19,28 @@ import corpus
 import score_notes
 
 
-def print_labels(work, pieces, pid, low, high):
+def print_labels(work, pieces, pid, low, high, engine=True):
     for analyst in pieces[pid]["analyses"]:
-        print(f"--- expert ({analyst}) | engine")
+        print(f"--- expert ({analyst})" + (" | engine" if engine else ""))
+        last = None
         for line in corpus.inspect_text(work, pid, analyst).splitlines():
             match = corpus.ROW.match(line)
             if match and low <= float(match.group(2)) <= high:
-                print(line)
+                if engine:
+                    print(line)
+                    continue
+                # Without the engine's column, a row where only the engine's label changed repeats the last.
+                label = expert_only(match)
+                if label.split(maxsplit=2)[2] != last:
+                    print(label)
+                last = label.split(maxsplit=2)[2]
+
+
+def expert_only(row):
+    """Returns a row of `harmo inspect` with the expert's label alone."""
+    labels = corpus.LABELS.match(row.group(3))
+    expert = f"{labels.group(2)}: {labels.group(3)} [{labels.group(4)}]" if labels else "?"
+    return f"m{row.group(1):<7} {float(row.group(2)):>7.2f}   {expert}"
 
 
 def print_notes(pieces, pid, low, high):
@@ -96,13 +113,17 @@ def print_rules(document, time):
 
 
 def main():
-    work, pid, time = sys.argv[1], sys.argv[2], float(sys.argv[3])
-    before, after = (float(value) for value in sys.argv[4:6]) if len(sys.argv) > 5 else (5.0, 8.0)
+    engine = "--no-engine" not in sys.argv
+    args = [arg for arg in sys.argv[1:] if arg != "--no-engine"]
+    work, pid, time = args[0], args[1], float(args[2])
+    before, after = (float(value) for value in args[3:5]) if len(args) > 4 else (5.0, 8.0)
     pieces = corpus.manifest()
     document = corpus.analysis(pid, pieces)
     print(f"=== {pid} around {time:g}")
-    print_labels(work, pieces, pid, time - before, time + after)
+    print_labels(work, pieces, pid, time - before, time + after, engine)
     print_notes(pieces, pid, time - before, time + after)
+    if not engine:
+        return
     print_spans(document, time - before, time + after)
     print_held(document, time)
     print_rules(document, time)
