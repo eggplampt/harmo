@@ -19,9 +19,7 @@ pub fn run(args: &Args) -> Result<(), String> {
     let score = first_bars(args, parse_musicxml(&text)?)?;
     let search = search_score(args, &score)?;
     let analysis = search.output(&score);
-    let phrase_ends: Vec<f64> = analysis.phrases.top.iter().map(|ending| ending.place.time).collect();
-    let engine =
-        EngineReading { analysis: &search.analysis, config: &search.config, phrase_ends: &phrase_ends };
+    let engine = EngineReading { analysis: &search.analysis, config: &search.config };
     let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")));
     let piece = manifest.as_ref().ok().and_then(|manifest| piece_of_score(manifest, path));
     let expert = if args.has("expert") { Some(expert_of(&manifest, piece, path, &engine)?) } else { None };

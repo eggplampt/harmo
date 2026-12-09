@@ -1,17 +1,18 @@
-//! A piece's labeled cadences or phrase endings, each with what the bench pairs it with in the engine's first-ranked reading.
+//! A piece's labeled cadences or phrase endings, each judged by the cadences and phrase endings that the readings
+//! offered near it hear, as the bench judges them.
 
 use super::expert::EngineReading;
 use crate::bench::cadence_labels::{CadenceLabel, CadenceSource};
-use crate::bench::cadence_match::match_pairs;
+use crate::bench::cadence_match::CADENCE_TOLERANCE;
+use crate::bench::offered_closure::{OfferedHearing, hear_offered};
 use crate::bench::runner::BenchPiece;
-use crate::cadence::reader::cadences_top;
+use crate::heard::Heard;
 use serde::Serialize;
 
 /// The labeled cadences or phrase endings of a piece.
 #[derive(Serialize)]
 pub struct ExpertCadences {
     /// True when the labels are phrase endings, which name no cadence type.
-    /// They are compared with the first-ranked reading's phrase endings, and labeled cadences with its cadences.
     pub are_phrase_endings: bool,
     pub labels: Vec<ExpertCadence>,
 }
@@ -24,39 +25,87 @@ pub struct ExpertCadence {
     /// The cadence's type as DCML abbreviates it, or `None` for a phrase ending.
     pub kind: Option<&'static str>,
     pub key: Option<String>,
-    /// Whether the reading ranked first at the end has a cadence, or for a phrase ending an ending, within the bench's tolerance.
+    /// Whether a reading offered at a moment within the bench's tolerance hears a cadence of the label's type there,
+    /// or for a phrase ending, ends a phrase there.
     pub is_found: bool,
-    /// The type of the first-ranked reading's cadence there, when the label is a cadence and one is found.
+    /// For a labeled cadence, the type that the engine offers near it: the label's own where it is found, and
+    /// otherwise the type heard by the highest-ranked reading at the moment nearest the label that has a cadence.
     pub engine_kind: Option<&'static str>,
+    /// Whether that cadence, or for a phrase ending that ending, is heard by the reading ranked first at its moment.
+    pub is_ranked_first: bool,
 }
 
-/// Returns the piece's labels paired as the bench pairs them, or `None` when it has no labels.
+/// What the readings offered at one moment hear there, in the order offered.
+struct MomentHeard {
+    time: f64,
+    /// The type of the cadence each reading hears arriving at the moment, if any.
+    kinds: Vec<Option<&'static str>>,
+    /// Whether each reading ends a phrase at the moment.
+    endings: Vec<bool>,
+}
+
+/// Returns the piece's labels judged by what the readings offered two bars after each moment hear there,
+/// or `None` when it has no labels.
 pub fn expert_cadences(piece: &BenchPiece, engine: &EngineReading) -> Option<ExpertCadences> {
     let labels = piece.cadence_labels.as_ref()?;
-    let are_phrase_endings = labels.source == CadenceSource::PhraseEnds;
-    let paired = if are_phrase_endings {
-        paired(&labels.labels, engine.phrase_ends, &[])
-    } else {
-        let detections = cadences_top(engine.analysis, &piece.slices, engine.config.offer_lag);
-        let times: Vec<f64> = detections.iter().map(|d| piece.slices[d.slice].start).collect();
-        let kinds: Vec<&str> = detections.iter().map(|d| d.kind.abbreviation()).collect();
-        self::paired(&labels.labels, &times, &kinds)
-    };
-    Some(ExpertCadences { are_phrase_endings, labels: paired })
+    let settled = Heard::moments(engine.analysis, &piece.slices, engine.config.settled_lag);
+    let hearings =
+        hear_offered(settled.map(|heard| heard.with_score(&piece.melody, &piece.measures)), engine.config);
+    let moments: Vec<MomentHeard> =
+        hearings.iter().enumerate().map(|(at, heard)| moment_heard(piece.slices[at].start, heard)).collect();
+    let judged = |label: &CadenceLabel| judged(label, &moments);
+    Some(ExpertCadences {
+        are_phrase_endings: labels.source == CadenceSource::PhraseEnds,
+        labels: labels.labels.iter().map(judged).collect(),
+    })
 }
 
-/// Pairs each label with what the reading ranked first at the end has at one of `times`, of the type in `kinds` if any are given.
-fn paired(labels: &[CadenceLabel], times: &[f64], kinds: &[&'static str]) -> Vec<ExpertCadence> {
-    let pairs = match_pairs(labels, times);
-    let found_for = |label: usize| pairs.iter().find(|(paired, _)| *paired == label).map(|&(_, found)| found);
-    let cadence = |(index, label): (usize, &CadenceLabel)| ExpertCadence {
-        time: label.time,
-        kind: label.kind.map(|kind| kind.abbreviation()),
-        key: label.key.map(|key| key.name()),
-        is_found: found_for(index).is_some(),
-        engine_kind: found_for(index).and_then(|found| kinds.get(found).copied()),
+fn moment_heard(time: f64, heard: &[OfferedHearing]) -> MomentHeard {
+    MomentHeard {
+        time,
+        kinds: heard.iter().map(|h| h.cadence.map(|cadence| cadence.kind.abbreviation())).collect(),
+        endings: heard.iter().map(|h| h.ends_phrase).collect(),
+    }
+}
+
+/// Judges one label by the moments within the tolerance of it.
+fn judged(label: &CadenceLabel, moments: &[MomentHeard]) -> ExpertCadence {
+    let near: Vec<&MomentHeard> =
+        moments.iter().filter(|m| (m.time - label.time).abs() <= CADENCE_TOLERANCE + 1e-6).collect();
+    let kind = label.kind.map(|kind| kind.abbreviation());
+    let (is_found, engine_kind, is_ranked_first) = match kind {
+        Some(kind) => offered_cadence(kind, label.time, &near),
+        None => (
+            near.iter().any(|m| m.endings.contains(&true)),
+            None,
+            near.iter().any(|m| m.endings.first() == Some(&true)),
+        ),
     };
-    labels.iter().enumerate().map(cadence).collect()
+    ExpertCadence {
+        time: label.time,
+        kind,
+        key: label.key.map(|key| key.name()),
+        is_found,
+        engine_kind,
+        is_ranked_first,
+    }
+}
+
+/// Returns whether a cadence of the labeled type is offered near the label, the type offered there, and whether
+/// the reading ranked first at its moment hears it.
+fn offered_cadence(
+    kind: &'static str,
+    time: f64,
+    near: &[&MomentHeard],
+) -> (bool, Option<&'static str>, bool) {
+    if near.iter().any(|m| m.kinds.contains(&Some(kind))) {
+        return (true, Some(kind), near.iter().any(|m| m.kinds.first() == Some(&Some(kind))));
+    }
+    let distance = |m: &&&MomentHeard| (m.time - time).abs();
+    let heard = near.iter().filter(|m| m.kinds.iter().any(Option::is_some));
+    let nearest = heard.min_by(|a, b| distance(a).total_cmp(&distance(b)));
+    let first = nearest.and_then(|m| m.kinds.iter().enumerate().find_map(|(rank, k)| k.map(|k| (rank, k))));
+    (false, first.map(|(_, k)| k), first.is_some_and(|(rank, _)| rank == 0))
 }
 
 #[cfg(test)]
@@ -64,23 +113,50 @@ mod tests {
     use super::*;
     use crate::cadence::CadenceKind;
 
-    fn label(time: f64) -> CadenceLabel {
-        CadenceLabel { time, kind: Some(CadenceKind::Pac), key: None }
+    fn label(kind: Option<CadenceKind>) -> CadenceLabel {
+        CadenceLabel { time: 4.0, kind, key: None }
+    }
+
+    fn moment(time: f64, kinds: &[Option<&'static str>], endings: &[bool]) -> MomentHeard {
+        MomentHeard { time, kinds: kinds.to_vec(), endings: endings.to_vec() }
     }
 
     #[test]
-    fn a_label_carries_the_type_of_the_cadence_detected_within_the_tolerance() {
-        assert_eq!(paired(&[label(4.0)], &[4.5], &["IAC"])[0].engine_kind, Some("IAC"));
+    fn a_cadence_of_the_labeled_type_offered_after_the_first_is_found() {
+        let moments = [moment(4.5, &[Some("IAC"), Some("PAC")], &[false, false])];
+        assert!(judged(&label(Some(CadenceKind::Pac)), &moments).is_found);
+    }
+
+    #[test]
+    fn a_cadence_found_only_after_the_first_reading_is_not_the_first_readings() {
+        let moments = [moment(4.5, &[Some("IAC"), Some("PAC")], &[false, false])];
+        assert!(!judged(&label(Some(CadenceKind::Pac)), &moments).is_ranked_first);
+    }
+
+    #[test]
+    fn a_label_not_found_carries_the_type_of_the_highest_ranked_reading_nearest_it() {
+        let moments = [
+            moment(3.0, &[Some("HC")], &[false]),
+            moment(4.5, &[None, Some("IAC"), Some("HC")], &[false; 3]),
+        ];
+        assert_eq!(judged(&label(Some(CadenceKind::Pac)), &moments).engine_kind, Some("IAC"));
     }
 
     #[test]
     fn a_label_with_nothing_near_it_is_not_found() {
-        assert!(!paired(&[label(4.0)], &[8.0], &["PAC"])[0].is_found);
+        let moments = [moment(8.0, &[Some("PAC")], &[true])];
+        assert!(!judged(&label(Some(CadenceKind::Pac)), &moments).is_found);
     }
 
     #[test]
-    fn a_phrase_ending_is_found_without_a_type() {
-        let found = &paired(&[label(4.0)], &[4.0], &[])[0];
-        assert_eq!((found.is_found, found.engine_kind), (true, None));
+    fn a_phrase_ending_that_an_offered_reading_ends_is_found() {
+        let moments = [moment(4.0, &[None, None], &[false, true])];
+        assert!(judged(&label(None), &moments).is_found);
+    }
+
+    #[test]
+    fn a_phrase_ending_of_the_reading_ranked_first_is_its() {
+        let moments = [moment(4.0, &[None, None], &[true, false])];
+        assert!(judged(&label(None), &moments).is_ranked_first);
     }
 }

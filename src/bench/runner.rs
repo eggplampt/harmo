@@ -20,6 +20,7 @@ use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
 use super::offer_related_keys::RelatedKeyOffers;
+use super::offered_closure::hear_offered;
 use super::offered_counts::{OfferedCounts, offered_counts};
 use super::offered_lists::OfferedLists;
 use super::phrase_labels::{load_phrase_ends, load_second_phrase_ends};
@@ -197,7 +198,7 @@ impl Default for EvalConfig {
             interpretive_margin: 1.0,
             measure_calibration: false,
             measure_cadences: false,
-            offer_filter: OfferFilter::UnheardSeventhOnFirstChordInPlace,
+            offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
         }
     }
@@ -402,9 +403,9 @@ fn settled_counts(
     (counts, lists, verdicts)
 }
 
-/// Detects the cadences of the readings held at each moment and of the reading ranked first at the end, and places phrase
-/// endings from them, comparing both with the piece's labels and, where a second analyst marks phrase
-/// endings, with that analyst's.
+/// Detects the cadences that the readings offered at each moment hear two bars on, those of the readings held at
+/// each moment and those of the reading ranked first at the end, and places phrase endings from them, comparing
+/// each with the piece's labels and, where a second analyst marks phrase endings, with that analyst's.
 fn piece_cadences(
     analysis: &Analysis,
     piece: &BenchPiece,
@@ -420,7 +421,10 @@ fn piece_cadences(
         endings.iter().map(|heard| heard.iter().map(|ending| ending.slice).collect()).collect();
     let top = cadences_top(analysis, &piece.slices, config.offer_lag);
     let bars = piece.measures.len() as u64;
-    let offered = count_offered(analysis, &piece.slices, config, labels);
+    let settled = Heard::moments(analysis, &piece.slices, config.settled_lag);
+    let hearings =
+        hear_offered(settled.map(|heard| heard.with_score(&piece.melody, &piece.measures)), config);
+    let offered = count_offered(&hearings, &piece.slices, labels, piece.phrase_ends.as_deref());
     let cadences =
         PieceCadences { bars, source: labels.map(|l| l.source), now: count(&now), top: count(&top), offered };
     let heard = HeardCadences { now_endings: &now_endings, now: &now, top: &top };

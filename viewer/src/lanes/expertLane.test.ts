@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { Difference, ExpertCadence, ExpertDocument } from "../expertDocument";
 import { analysis, reading, segment } from "../testing/documentBuilders";
 import { expertCadenceBoxes } from "./expertCadenceBoxes";
-import { differenceBox, differenceLook } from "./expertDifferenceBox";
+import { differenceBox } from "./expertDifferenceBox";
 import { besideExpert, expertLanes } from "./expertLane";
 import { laneContentsAt } from "./laneContentsAt";
 
@@ -14,7 +14,7 @@ function difference(extra: Partial<Difference> = {}): Difference {
     end: 8,
     verdict: "unexplained",
     reason: "unexplained-chord",
-    acceptable_offered: false,
+    offered: { reading: reading("G", "V"), rank: 0 },
     ...extra,
   };
 }
@@ -24,10 +24,18 @@ function label(start: number, end: number, key: string, figure: string) {
 }
 
 function cadence(extra: Partial<ExpertCadence> = {}): ExpertCadence {
-  return { time: 4, kind: "PAC", key: "G", is_found: true, engine_kind: "PAC", ...extra };
+  return {
+    time: 4,
+    kind: "PAC",
+    key: "G",
+    is_found: true,
+    engine_kind: "PAC",
+    is_ranked_first: true,
+    ...extra,
+  };
 }
 
-/** An expert document with one analyst, who reads I then IV in G where the reading ranked first at the end has I then V. */
+/** An expert document with one analyst, who reads I then IV in G where the best reading harmo offers is I then V. */
 function expert(extra: Partial<ExpertDocument> = {}): ExpertDocument {
   const labels = [label(0, 4, "G", "I"), label(4, 8, "G", "IV")];
   return {
@@ -39,12 +47,12 @@ function expert(extra: Partial<ExpertDocument> = {}): ExpertDocument {
 }
 
 const rowLabels = (document_: ExpertDocument, row: number) =>
-  expertLanes(document_, document)[0]!.rows[row]!.map((box) => box.label);
+  expertLanes(document_)[0]!.rows[row]!.map((box) => box.label);
 
 test("there is one lane per expert", () => {
   const second = { name: "BCMH", labels: [], differences: [] };
   const two = expert({ analysts: [...expert().analysts, second] });
-  expect(expertLanes(two, document).map((lane) => lane.note?.split(" · ")[0])).toEqual([
+  expect(expertLanes(two).map((lane) => lane.note?.split(" · ")[0])).toEqual([
     "main analysis",
     "expert BCMH",
   ]);
@@ -59,31 +67,25 @@ test("each expert label shows its Roman numeral", () => {
 });
 
 test("a difference is marked under the expert label it concerns", () => {
-  expect(expertLanes(expert(), document)[0]!.rows[2]).toMatchObject([
+  expect(expertLanes(expert())[0]!.rows[2]).toMatchObject([
     { start: 4, end: 8, label: "≠", look: "unexplained" },
   ]);
 });
 
-test("a label written differently looks so, whatever is offered", () => {
-  const rewritten = difference({
-    verdict: "written differently",
-    reason: "seventh",
-    acceptable_offered: true,
-  });
-  expect(differenceLook(rewritten)).toBe("rewritten");
-});
-
-test("an unexplained label beside an acceptable reading offered looks apart", () => {
-  expect(differenceLook(difference({ acceptable_offered: true }))).toBe("unexplained-offered");
+test("a label written differently looks so", () => {
+  const rewritten = difference({ verdict: "written differently", reason: "seventh" });
+  expect(differenceBox(rewritten, expert().analysts[0]!).look).toBe("rewritten");
 });
 
 test("the hint of a difference names both readings", () => {
-  const box = differenceBox(difference(), expert().analysts[0]!, document);
-  expect(box.hint).toContain("The expert reads IV in G; harmo's reading ranked first is V in G.");
+  const box = differenceBox(difference(), expert().analysts[0]!);
+  expect(box.hint).toContain(
+    "The expert reads IV in G; the best of the readings harmo offers two bars on is V in G,",
+  );
 });
 
 test("a difference names its verdict where there is room", () => {
-  const box = differenceBox(difference({ verdict: "defensible" }), expert().analysts[0]!, document);
+  const box = differenceBox(difference({ verdict: "defensible" }), expert().analysts[0]!);
   expect(box.longLabel).toBe("~ defensible");
 });
 
@@ -92,7 +94,7 @@ test("the expert's cadences take the first row of the main expert's lane", () =>
   expect(rowLabels(labeled, 0)).toEqual(["PAC"]);
 });
 
-test("a cadence that the reading ranked first at the end lacks is marked", () => {
+test("a cadence that no reading offered hears is marked", () => {
   const missed = cadence({ is_found: false, engine_kind: null });
   const labeled = expert({ cadences: { are_phrase_endings: false, labels: [missed] } });
   expect(expertCadenceBoxes(labeled)).toMatchObject([
@@ -100,20 +102,20 @@ test("a cadence that the reading ranked first at the end lacks is marked", () =>
   ]);
 });
 
-test("a cadence that the reading ranked first at the end has with another type is marked", () => {
-  const other = cadence({ engine_kind: "IAC" });
+test("a cadence that the readings offered hear only with another type is marked", () => {
+  const other = cadence({ is_found: false, engine_kind: "IAC" });
   const labeled = expert({ cadences: { are_phrase_endings: false, labels: [other] } });
   expect(expertCadenceBoxes(labeled)[0]!.longLabel).toBe("PAC in G ≠ harmo: IAC");
 });
 
-test("a phrase ending that the reading ranked first at the end has is not marked", () => {
+test("a phrase ending that a reading offered ends is not marked", () => {
   const ending = cadence({ kind: null, engine_kind: null });
   const labeled = expert({ cadences: { are_phrase_endings: true, labels: [ending] } });
   expect(expertCadenceBoxes(labeled)).toMatchObject([{ label: "ending", look: "expert-cadence" }]);
 });
 
 test("the expert lanes stand above the Roman numerals", () => {
-  const lanes = besideExpert(laneContentsAt(document, undefined), expertLanes(expert(), document));
+  const lanes = besideExpert(laneContentsAt(document, undefined), expertLanes(expert()));
   expect(lanes.map((lane) => lane.id)).toEqual([
     "phrases",
     "cadences",
@@ -125,7 +127,7 @@ test("the expert lanes stand above the Roman numerals", () => {
 });
 
 test("beside an expert lane every other lane is named as harmo's", () => {
-  const lanes = besideExpert(laneContentsAt(document, undefined), expertLanes(expert(), document));
+  const lanes = besideExpert(laneContentsAt(document, undefined), expertLanes(expert()));
   const others = lanes.filter((lane) => lane.id !== "expert");
   expect(others.every((lane) => lane.note?.startsWith("harmo"))).toBe(true);
 });
@@ -144,18 +146,18 @@ function expertWithTurn(): ExpertDocument {
 }
 
 test("the band of the key around an expert's tonicization goes on across it", () => {
-  expect(expertLanes(expertWithTurn(), document)[0]!.rows[0]).toMatchObject([
+  expect(expertLanes(expertWithTurn())[0]!.rows[0]).toMatchObject([
     { start: 0, end: 8, label: "G" },
   ]);
 });
 
 test("an expert's tonicization is drawn inside the key band, labelled with its degree", () => {
-  const lane = expertLanes(expertWithTurn(), document)[0]!;
+  const lane = expertLanes(expertWithTurn())[0]!;
   expect(lane.rows[lane.nestedRow!]).toMatchObject([
     { start: 2, end: 6, label: "→ V", look: "expert-nested" },
   ]);
 });
 
 test("an expert lane without tonicizations has no row for them", () => {
-  expect(expertLanes(expert(), document)[0]!.nestedRow).toBeUndefined();
+  expect(expertLanes(expert())[0]!.nestedRow).toBeUndefined();
 });

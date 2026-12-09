@@ -1,4 +1,3 @@
-import type { AnalysisDocument } from "../analysisDocument";
 import type { Analyst, Difference } from "../expertDocument";
 import { segmentAt } from "../listening/listening";
 import { creditWords } from "../wording/creditWords";
@@ -6,15 +5,14 @@ import { defenseWords } from "../wording/defenseWords";
 import { readingInKey } from "../wording/readingWords";
 import type { LaneBox } from "./lane";
 
-/** How a difference looks: by its verdict, and for an unexplained one, by whether an acceptable reading is offered. */
-export type DifferenceLook = "rewritten" | "defensible" | "unexplained" | "unexplained-offered";
+/** How a difference looks, by its verdict. */
+export type DifferenceLook = "rewritten" | "defensible" | "unexplained";
 
-/** Returns the look of a difference's mark. */
-export function differenceLook(difference: Difference): DifferenceLook {
-  if (difference.verdict === "written differently") return "rewritten";
-  if (difference.verdict === "defensible") return "defensible";
-  return difference.acceptable_offered ? "unexplained-offered" : "unexplained";
-}
+const LOOKS: Record<Difference["verdict"], DifferenceLook> = {
+  "written differently": "rewritten",
+  defensible: "defensible",
+  unexplained: "unexplained",
+};
 
 const MARKS: Record<Difference["verdict"], string> = {
   "written differently": "≈",
@@ -22,47 +20,39 @@ const MARKS: Record<Difference["verdict"], string> = {
   unexplained: "≠",
 };
 
-/** Builds the mark under an expert label that the reading ranked first at the end does not match. */
-export function differenceBox(
-  difference: Difference,
-  analyst: Analyst,
-  document: AnalysisDocument,
-): LaneBox {
+const RANKS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
+
+/** Builds the mark under an expert label that none of the readings harmo offers matches. */
+export function differenceBox(difference: Difference, analyst: Analyst): LaneBox {
   return {
     start: difference.start,
     end: difference.end,
     label: MARKS[difference.verdict],
     longLabel: `${MARKS[difference.verdict]} ${difference.verdict}`,
     keepsWidth: true,
-    hint: [readings(difference, analyst, document), why(difference), offered(difference)].join(" "),
+    hint: `${readings(difference, analyst)} ${why(difference)}`,
     uncertain: false,
     texture: "plain",
-    look: differenceLook(difference),
+    look: LOOKS[difference.verdict],
   };
 }
 
-/** Names the two readings that a difference lies between. */
-function readings(difference: Difference, analyst: Analyst, document: AnalysisDocument): string {
+/** Names the expert's reading and the best of the readings harmo offers. */
+function readings(difference: Difference, analyst: Analyst): string {
   const who = analyst.name === "main" ? "The expert" : `Expert ${analyst.name}`;
   const expert = segmentAt(analyst.labels, difference.start);
-  const engine = segmentAt(document.segments, difference.start);
-  const theirs = expert ? `reads ${readingInKey(expert.reading)}` : "gives a label";
-  const ours = engine ? `is ${readingInKey(engine.reading)}` : "gives no reading";
-  return `${who} ${theirs}; harmo's reading ranked first ${ours}.`;
+  const theirs = expert ? `${who} reads ${readingInKey(expert.reading)}` : `${who} gives a label`;
+  const offered = difference.offered;
+  if (!offered) return `${theirs}.`;
+  const rank = RANKS[offered.rank] ?? `number ${offered.rank + 1}`;
+  return `${theirs}; the best of the readings harmo offers two bars on is ${readingInKey(offered.reading)}, the one it ranks ${rank}.`;
 }
 
-/** Says which verdict the reading ranked first at the end gets, and why. */
+/** Says which verdict the best reading offered gets, and why. */
 function why(difference: Difference): string {
   if (difference.verdict === "written differently")
     return `It is written differently: ${creditWords(difference.reason)}.`;
   if (difference.verdict === "defensible")
     return `It is defensible: ${defenseWords(difference.reason)}.`;
   return `It is unexplained: ${defenseWords(difference.reason)}.`;
-}
-
-/** Says whether a reading that is right, written differently or defensible is among those harmo offers. */
-function offered(difference: Difference): string {
-  return difference.acceptable_offered
-    ? "Among the readings harmo offers here, one is right, written differently or defensible."
-    : "None of the readings harmo offers here is right, written differently or defensible.";
 }

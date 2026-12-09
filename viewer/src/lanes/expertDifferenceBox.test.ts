@@ -1,10 +1,8 @@
 import { expect, test } from "vitest";
 import type { Analyst, Difference } from "../expertDocument";
-import { analysis, reading, segment } from "../testing/documentBuilders";
+import { reading } from "../testing/documentBuilders";
 import { sentenceFaults } from "../testing/sentenceFaults";
 import { differenceBox } from "./expertDifferenceBox";
-
-const document = analysis([segment(0, 4, "I"), segment(4, 8, "V")]);
 
 function hintOf(extra: Partial<Difference>, name = "main"): string {
   const labels = [{ start: 4, end: 8, reading: reading("G", "V7") }];
@@ -13,15 +11,14 @@ function hintOf(extra: Partial<Difference>, name = "main"): string {
     end: 8,
     verdict: "unexplained",
     reason: "unexplained-chord",
-    acceptable_offered: false,
+    offered: { reading: reading("G", "V"), rank: 0 },
   };
   const analyst: Analyst = { name, labels, differences: [] };
-  return differenceBox({ ...difference, ...extra }, analyst, document).hint;
+  return differenceBox({ ...difference, ...extra }, analyst).hint;
 }
 
-const READINGS = "The expert reads V7 in G; harmo's reading ranked first is V in G.";
-const NONE_OFFERED =
-  "None of the readings harmo offers here is right, written differently or defensible.";
+const READINGS =
+  "The expert reads V7 in G; the best of the readings harmo offers two bars on is V in G, the one it ranks first.";
 
 const CREDITS: [string, string][] = [
   [
@@ -73,14 +70,12 @@ const rewritten = (reason: string): Partial<Difference> => ({
 test.each(CREDITS)(
   "a label written differently by the %s equivalence is explained",
   (reason, words) => {
-    expect(hintOf(rewritten(reason))).toBe(
-      `${READINGS} It is written differently: ${words}. ${NONE_OFFERED}`,
-    );
+    expect(hintOf(rewritten(reason))).toBe(`${READINGS} It is written differently: ${words}.`);
   },
 );
 
 test.each(CREDITS)("the hover text of the %s equivalence is well formed", (reason) => {
-  expect(sentenceFaults(hintOf({ ...rewritten(reason), acceptable_offered: true }))).toEqual([]);
+  expect(sentenceFaults(hintOf(rewritten(reason)))).toEqual([]);
 });
 
 const REASONS: [string, Partial<Difference>, string][] = [
@@ -107,16 +102,22 @@ const REASONS: [string, Partial<Difference>, string][] = [
 ];
 
 test.each(REASONS)("the hover text of %s says its verdict and why", (_, extra, verdict) => {
-  expect(hintOf(extra)).toBe(`${READINGS} ${verdict} ${NONE_OFFERED}`);
+  expect(hintOf(extra)).toBe(`${READINGS} ${verdict}`);
 });
 
 test.each(REASONS)("the hover text of %s is well formed", (_, extra) => {
   expect(sentenceFaults(hintOf(extra))).toEqual([]);
 });
 
-test("the hover text says when an acceptable reading is offered", () => {
-  expect(hintOf({ acceptable_offered: true })).toContain(
-    "Among the readings harmo offers here, one is right, written differently or defensible.",
+test("the hover text names the rank of a best reading offered after the first", () => {
+  expect(hintOf({ offered: { reading: reading("G", "V"), rank: 2 } })).toContain(
+    "is V in G, the one it ranks third.",
+  );
+});
+
+test("the hover text says where no reading is offered", () => {
+  expect(hintOf({ reason: "unread", offered: null })).toBe(
+    "The expert reads V7 in G. It is unexplained: harmo gives no reading here.",
   );
 });
 

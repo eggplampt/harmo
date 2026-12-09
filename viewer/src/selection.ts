@@ -1,8 +1,9 @@
 /**
  * What the reader has selected. A selection belongs to one point of view:
- * the reading ranked first at the end of the whole piece, or what the listener holds at the playhead.
+ * the reading ranked first at the end of the whole piece, or what the listener holds at the playhead,
+ * except for what another offered reading hears, which both points of view show.
  */
-export type Selection = FinalSelection | HeldSelection;
+export type Selection = FinalSelection | HeldSelection | OfferedSelection;
 
 /** A label of the reading ranked first at the end. */
 export type FinalSelection =
@@ -33,6 +34,25 @@ export type HeldSelection =
   /** A phrase ending of `phrases.held`. */
   | { kind: "heldPhrase"; phrase: number };
 
+/** Something that a reading offered where it arrives or begins hears, by its place in the document's `offered` list. */
+export type OfferedSelection =
+  | { kind: "offeredCadence"; mark: number }
+  | { kind: "offeredPhrase"; mark: number }
+  | { kind: "offeredKeyChange"; mark: number }
+  | { kind: "offeredTonicization"; mark: number };
+
+const OFFERED_KINDS = [
+  "offeredCadence",
+  "offeredPhrase",
+  "offeredKeyChange",
+  "offeredTonicization",
+];
+
+/** Reports whether a selection is something that another offered reading hears. */
+export function isOfferedSelection(selection: Selection): selection is OfferedSelection {
+  return OFFERED_KINDS.includes(selection.kind);
+}
+
 const HELD_KINDS = [
   "held",
   "heldBeat",
@@ -50,6 +70,7 @@ export function isHeldSelection(selection: Selection): selection is HeldSelectio
 
 /** Writes a selection as a short key, for comparing selections and marking elements. */
 export function selectionKey(selection: Selection): string {
+  if (isOfferedSelection(selection)) return `${offeredKeyPrefix(selection)}-${selection.mark}`;
   if (selection.kind === "reading") return `reading-${selection.span}-${selection.offer ?? "top"}`;
   if (selection.kind === "beat") return `beat-${selection.span}-${selection.chord}`;
   if (selection.kind === "cadence") return `cadence-${selection.cadence}`;
@@ -63,4 +84,11 @@ export function selectionKey(selection: Selection): string {
   if (selection.kind === "heldTonicization") return `held-tonicization-${selection.tonicization}`;
   if (selection.kind === "heldPhrase") return `held-phrase-${selection.phrase}`;
   return `held-cadence-${selection.cadence}`;
+}
+
+function offeredKeyPrefix(selection: OfferedSelection): string {
+  if (selection.kind === "offeredCadence") return "offered-cadence";
+  if (selection.kind === "offeredPhrase") return "offered-phrase";
+  if (selection.kind === "offeredKeyChange") return "offered-key-change";
+  return "offered-tonicization";
 }

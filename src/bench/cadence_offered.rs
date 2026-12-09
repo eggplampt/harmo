@@ -1,77 +1,136 @@
-//! Counts how many labeled cadences the cadences of the reading ranked first at the end offer, counting their alternatives:
-//! those their own key reading may make, and those the beam's other hypotheses imply for the same arrival.
+//! Judges the cadences and phrase endings that the offered readings hear (see `offered_closure`) against a
+//! piece's labels: how many labels some offered reading hears, how many of the cadences and endings offered
+//! match no label, and how often a cadence that matches no label is listed ahead of one that does.
 
 use super::cadence_labels::CadenceLabels;
 use super::cadence_match::CADENCE_TOLERANCE;
-use super::runner::EvalConfig;
-use crate::cadence::CadenceKind;
-use crate::cadence::reader::judgments_top;
-use crate::engine::search::Analysis;
-use crate::output::cadence_offers::rank_cadence;
+use super::offered_closure::OfferedHearing;
+use crate::cadence::{Cadence, CadenceKind};
 use crate::score::slicing::Slice;
+use serde::{Deserialize, Serialize};
 
 const KINDS: usize = CadenceKind::ALL.len();
 
-/// Labeled cadences offered by the first-ranked reading's cadences and their alternatives, by the label's type.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct OfferedCadences {
-    /// Labels whose type and arrival a cadence of the reading ranked first at the end, or one of its alternatives, gives.
-    pub offered: [u64; KINDS],
-    /// Labels that the first-ranked reading's cadences and the alternatives of their own key reading give.
-    pub offered_within: [u64; KINDS],
-    /// Cadences of the reading ranked first at the end, and the cadence readings offered for them, counting no cadence.
-    pub arrivals: u64,
-    pub readings: u64,
+/// Labels and offered cadences, or phrase endings, of one kind, and how many of each the other accounts for.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct OfferedMatches {
+    pub labels: u64,
+    /// Labels that a cadence or ending offered within the tolerance matches.
+    pub labels_offered: u64,
+    /// Cadences or endings offered: each distinct cadence offered at a moment, or each moment at which an
+    /// offered reading ends a phrase.
+    pub offered: u64,
+    /// Those offered that no label within the tolerance accounts for.
+    pub unexplained: u64,
 }
 
-impl OfferedCadences {
-    pub fn merge(&mut self, other: &OfferedCadences) {
-        for kind in 0..KINDS {
-            self.offered[kind] += other.offered[kind];
-            self.offered_within[kind] += other.offered_within[kind];
-        }
-        self.arrivals += other.arrivals;
-        self.readings += other.readings;
-    }
+/// How often the readings offered at a moment list a cadence that matches no label ahead of one that does.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct OfferedOrder {
+    /// Moments at which some offered reading hears a cadence that matches a label.
+    pub moments: u64,
+    /// Those at which a reading listed ahead of it hears a cadence that matches no label.
+    pub out_of_order: u64,
 }
 
-/// A cadence reading offered at a time, and whether the first-ranked reading's own key reading holds it.
+/// The cadences and phrase endings that the offered readings of a piece hear, against its labels.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct OfferedClosure {
+    /// For each type, its labels against the offered cadences of that type.
+    pub by_type: [OfferedMatches; KINDS],
+    /// All labels against all offered cadences, whatever their types, phrase endings included.
+    pub any: OfferedMatches,
+    /// Labeled phrase endings against the offered phrase endings, where the piece has them.
+    pub phrases: Option<OfferedMatches>,
+    pub order: OfferedOrder,
+}
+
+/// A cadence offered at a moment: when it arrives and its type.
+#[derive(Clone, Copy)]
 struct Offer {
     time: f64,
     kind: CadenceKind,
-    is_within: bool,
 }
 
-/// Counts the labels of a piece that the first-ranked reading's cadences offer, with their alternatives.
+/// Judges what the offered readings hear at each moment against the piece's cadence labels and labeled
+/// phrase endings.
 pub fn count_offered(
-    analysis: &Analysis,
+    hearings: &[Vec<OfferedHearing>],
     slices: &[Slice],
-    config: &EvalConfig,
     labels: Option<&CadenceLabels>,
-) -> OfferedCadences {
-    let mut counts = OfferedCadences::default();
-    let mut offers = Vec::new();
-    for judgment in judgments_top(analysis, slices, config.offer_lag) {
-        let cadence = judgment.cadence();
-        let time = slices[cadence.slice].start;
-        offers.push(Offer { time, kind: cadence.kind, is_within: true });
-        let ranking = rank_cadence(analysis, slices, config, &judgment);
-        counts.arrivals += 1;
-        counts.readings += 1 + ranking.alternatives.len() as u64;
-        for alternative in ranking.alternatives {
-            let Some(kind) = alternative.cadence.and_then(|c| CadenceKind::parse(c.kind)) else { continue };
-            let time = alternative.time.unwrap_or(time);
-            offers.push(Offer { time, kind, is_within: alternative.within_reading });
+    phrase_ends: Option<&[f64]>,
+) -> OfferedClosure {
+    let labels = labels.map_or(&[][..], |l| &l.labels[..]);
+    let near = |a: f64, b: f64| (a - b).abs() <= CADENCE_TOLERANCE + 1e-6;
+    // A label without a type, a phrase ending, accounts for a cadence of any type.
+    let matches = |offer: &Offer, kind: Option<CadenceKind>| {
+        labels
+            .iter()
+            .any(|l| near(l.time, offer.time) && (kind.is_none() || l.kind.is_none_or(|k| Some(k) == kind)))
+    };
+    let offers: Vec<Offer> = hearings
+        .iter()
+        .enumerate()
+        .flat_map(|(at, heard)| distinct_cadences(heard).into_iter().map(move |c| (at, c)))
+        .map(|(at, cadence)| Offer { time: slices[at].start, kind: cadence.kind })
+        .collect();
+    let mut closure = OfferedClosure::default();
+    for kind in CadenceKind::ALL {
+        let of_kind: Vec<&Offer> = offers.iter().filter(|o| o.kind == kind).collect();
+        let typed = labels.iter().filter(|l| l.kind == Some(kind));
+        closure.by_type[kind as usize] = OfferedMatches {
+            labels: typed.clone().count() as u64,
+            labels_offered: typed.filter(|l| of_kind.iter().any(|o| near(o.time, l.time))).count() as u64,
+            offered: of_kind.len() as u64,
+            unexplained: of_kind.iter().filter(|o| !matches(o, Some(kind))).count() as u64,
+        };
+    }
+    closure.any = OfferedMatches {
+        labels: labels.len() as u64,
+        labels_offered: labels.iter().filter(|l| offers.iter().any(|o| near(o.time, l.time))).count() as u64,
+        offered: offers.len() as u64,
+        unexplained: offers.iter().filter(|o| !matches(o, None)).count() as u64,
+    };
+    closure.phrases = phrase_ends.map(|ends| offered_endings(hearings, slices, ends));
+    let acceptable = |cadence: &Cadence, at: usize| {
+        matches(&Offer { time: slices[at].start, kind: cadence.kind }, Some(cadence.kind))
+    };
+    for (at, heard) in hearings.iter().enumerate() {
+        let verdicts: Vec<bool> =
+            heard.iter().filter_map(|h| h.cadence).map(|c| acceptable(&c, at)).collect();
+        let Some(first) = verdicts.iter().position(|&is| is) else { continue };
+        closure.order.moments += 1;
+        closure.order.out_of_order += u64::from(first > 0);
+    }
+    closure
+}
+
+/// The distinct cadences that the readings offered at a moment hear arriving there, in the order offered.
+pub fn distinct_cadences(heard: &[OfferedHearing]) -> Vec<Cadence> {
+    let mut found: Vec<Cadence> = Vec::new();
+    for cadence in heard.iter().filter_map(|h| h.cadence) {
+        if !found.contains(&cadence) {
+            found.push(cadence);
         }
     }
-    for label in labels.map_or(&[][..], |l| &l.labels[..]) {
-        let Some(kind) = label.kind else { continue };
-        let gives = |offer: &&Offer| {
-            offer.kind == kind && (offer.time - label.time).abs() <= CADENCE_TOLERANCE + 1e-6
-        };
-        counts.offered[kind as usize] += u64::from(offers.iter().any(|o| gives(&o)));
-        counts.offered_within[kind as usize] +=
-            u64::from(offers.iter().filter(|o| o.is_within).any(|o| gives(&o)));
-    }
-    counts
+    found
 }
+
+/// Judges the moments at which an offered reading ends a phrase against the labeled phrase endings.
+fn offered_endings(hearings: &[Vec<OfferedHearing>], slices: &[Slice], ends: &[f64]) -> OfferedMatches {
+    let near = |a: f64, b: f64| (a - b).abs() <= CADENCE_TOLERANCE + 1e-6;
+    let times: Vec<f64> = (0..hearings.len())
+        .filter(|&at| hearings[at].iter().any(|h| h.ends_phrase))
+        .map(|at| slices[at].start)
+        .collect();
+    OfferedMatches {
+        labels: ends.len() as u64,
+        labels_offered: ends.iter().filter(|&&end| times.iter().any(|&t| near(t, end))).count() as u64,
+        offered: times.len() as u64,
+        unexplained: times.iter().filter(|&&t| !ends.iter().any(|&end| near(t, end))).count() as u64,
+    }
+}
+
+#[cfg(test)]
+#[path = "cadence_offered_tests.rs"]
+mod tests;

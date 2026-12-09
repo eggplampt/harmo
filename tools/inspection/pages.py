@@ -5,8 +5,7 @@ usage: uv run tools/inspection/pages.py WORK_DIR PAGES_DIR
 PAGES_DIR gets PIECE.html, written by `harmo view`, and PIECE.expert.json, which holds for each
 analyst the start (in quarter notes), key and figure of every label; whether the reading ranked first at the end
 differs there (`differs`, which the screenshots mark); and, from the differences of `harmo view --expert`,
-the verdict that reading gets there (`verdict`) and whether an acceptable reading is offered there
-(`acceptable_offered`), both None where that reading is the expert's label. The pages load Verovio from PAGES_DIR/verovio-toolkit-wasm.js, so put a copy of
+the best verdict among the readings offered there (`verdict`), None where one of them is the expert's label. The pages load Verovio from PAGES_DIR/verovio-toolkit-wasm.js, so put a copy of
 that file there (see "view" in docs/commands.md). `viewer/e2e/expertShots.mjs` takes the
 screenshots from these files.
 """
@@ -31,8 +30,8 @@ def expert_labels(work, pid, pieces, analyst):
 def verdict_at(found, time):
     difference = corpus.difference_at(found, time)
     if not difference:
-        return {"verdict": None, "acceptable_offered": None}
-    return {key: difference[key] for key in ("verdict", "acceptable_offered")}
+        return {"verdict": None}
+    return {"verdict": difference["verdict"]}
 
 
 def write_piece(work, pages, pieces, pid):

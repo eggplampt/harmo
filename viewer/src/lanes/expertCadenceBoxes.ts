@@ -9,13 +9,13 @@ const UNKNOWN_LENGTH = 1;
 
 /**
  * Builds a box for each cadence or phrase ending that the expert labels, on the chord it arrives on.
- * When they are compared with the reading ranked first at the end, a box is marked where the reading ranked first at the end
- * has no such cadence, or no phrase ending, within a quarter note.
+ * When they are compared with harmo's readings, a box is marked where no reading offered two bars on, at a moment within
+ * a quarter note, hears such a cadence, or ends a phrase.
  */
 export function expertCadenceBoxes(expert: ExpertDocument, compares = true): LaneBox[] {
   const labels = expert.analysts[0]?.labels ?? [];
   return (expert.cadences?.labels ?? []).map((cadence) => {
-    const agrees = !compares || isMatched(cadence);
+    const agrees = !compares || cadence.is_found;
     const name = cadenceName(cadence);
     const marks = `The expert marks ${expertWords(cadence)} here`;
     return {
@@ -23,19 +23,12 @@ export function expertCadenceBoxes(expert: ExpertDocument, compares = true): Lan
       end: segmentAt(labels, cadence.time)?.end ?? cadence.time + UNKNOWN_LENGTH,
       label: agrees ? (cadence.kind ?? "ending") : `${cadence.kind ?? "ending"} ≠`,
       longLabel: agrees ? name : `${name} ≠ harmo: ${cadence.engine_kind ?? "none"}`,
-      hint: compares
-        ? `${marks}; harmo's reading ranked first ${engineWords(cadence)}.`
-        : `${marks}.`,
+      hint: compares ? `${marks}; ${engineWords(cadence)}.` : `${marks}.`,
       uncertain: false,
       texture: "plain",
       look: agrees ? "expert-cadence" : "expert-cadence-missed",
     };
   });
-}
-
-/** Reports whether the reading ranked first at the end has the labeled cadence, of the same type, or the labeled phrase ending. */
-export function isMatched(cadence: ExpertCadence): boolean {
-  return cadence.is_found && (cadence.kind === null || cadence.engine_kind === cadence.kind);
 }
 
 function cadenceName(cadence: ExpertCadence): string {
@@ -50,10 +43,15 @@ function expertWords(cadence: ExpertCadence): string {
   return cadence.key ? `${kind} in ${cadence.key}` : kind;
 }
 
-/** Says what the reading ranked first at the end has where the expert labels a cadence or a phrase ending. */
+/** Says what the readings harmo offers two bars on hear where the expert labels a cadence or a phrase ending. */
 function engineWords(cadence: ExpertCadence): string {
-  if (isMatched(cadence)) return "has the same";
-  if (cadence.engine_kind) return `has ${withArticle(cadenceKindWords(cadence.engine_kind))}`;
-  const missing = cadence.kind === null ? "no phrase ending" : "no cadence";
-  return `has ${missing} within a quarter note of it`;
+  const reader = cadence.is_ranked_first
+    ? "the reading harmo ranks first two bars on"
+    : "a reading harmo offers two bars on, after the first,";
+  if (cadence.is_found)
+    return `${reader} ${cadence.kind === null ? "ends a phrase there too" : "hears the same"}`;
+  if (cadence.engine_kind)
+    return `${reader} hears ${withArticle(cadenceKindWords(cadence.engine_kind))}, and none hears the same`;
+  const missing = cadence.kind === null ? "ends a phrase" : "hears a cadence";
+  return `no reading harmo offers two bars on ${missing} within a quarter note of it`;
 }

@@ -12,7 +12,8 @@ import { phraseFavourSentence, phraseFavourWords } from "../wording/phraseFavour
 import { cadenceNameWords, cadenceWords } from "../wording/readingWords";
 import { chordEndAt } from "./chordEndAt";
 import { type Heard, heardUntil } from "./heard";
-import type { Lane, LaneBox } from "./lane";
+import { type Lane, type LaneBox, packRows } from "./lane";
+import { offeredBoxes } from "./offeredBoxes";
 import { placeLabel } from "./placeLabel";
 
 const LANE = { id: "phrases", name: "Phrases" } as const;
@@ -22,10 +23,15 @@ const LANE = { id: "phrases", name: "Phrases" } as const;
  * For the reading ranked first at the end a second row holds a trace of each ending that was held at some moment and given up.
  * For the listener at a moment the brackets are those of the division held then,
  * over the chords of the reading held then, followed by the phrase that has not ended yet.
+ * Below them are the endings that other offered readings hear.
  */
 export function phraseLane(document: AnalysisDocument, heard: Heard): Lane {
-  if (heard) return { ...LANE, rows: [heldBoxes(document, heard), []] };
-  return { ...LANE, rows: [finalBoxes(document), ghostBoxes(document)] };
+  const offered = offeredBoxes(document, heard).endings;
+  if (heard) return { ...LANE, rows: [heldBoxes(document, heard), ...packRows(offered)] };
+  return {
+    ...LANE,
+    rows: [finalBoxes(document), ...packRows([...ghostBoxes(document), ...offered])],
+  };
 }
 
 function finalBoxes(document: AnalysisDocument): LaneBox[] {

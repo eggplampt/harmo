@@ -7,13 +7,13 @@
 use super::equivalence::Credit;
 use super::frames::FRAME;
 use super::practical::{Category, Kind, Refinements};
-use super::practical_counts::FrameKinds;
 use super::practical_tally::PieceExperts;
 use super::runner::{BenchPiece, EvalConfig, offered_frames, top_frames};
 use crate::differences::piece_errors::describe;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, analyze};
 use crate::score::slicing::measure_at;
+use crate::theory::label::Label;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -149,7 +149,7 @@ struct Candidate {
 pub enum Draw {
     /// The strata of the first-ranked reading's verdicts.
     Verdicts,
-    /// For each refinement tried, the frames whose category it would change.
+    /// For each refinement tried, the readings offered whose category it would change.
     Trials,
     /// The readings offered after the first, by category. The label to judge is the alternative.
     Alternatives,
@@ -217,9 +217,9 @@ pub fn sample(
 struct PieceCandidates {
     /// The frames that the main expert labels.
     frames: u64,
-    /// The frames in each group.
+    /// The frames, or the readings offered, in each group.
     in_group: Vec<u64>,
-    /// The lowest-ranked frame of each group.
+    /// The lowest-ranked candidate of each group.
     best: Vec<Option<Candidate>>,
 }
 
@@ -232,30 +232,29 @@ fn candidates(
 ) -> PieceCandidates {
     let analysis = analyze(&piece.slices, rules, &config.engine);
     let top = top_frames(&analysis, piece);
-    if draw == Draw::Alternatives {
-        return alternatives(piece, index, (&analysis, top.len()), (config, seed), only);
+    match draw {
+        Draw::Alternatives => alternatives(piece, index, (&analysis, top.len()), (config, seed), only),
+        Draw::Trials => trials::trials(piece, index, (&analysis, top.len()), (config, seed)),
+        Draw::Verdicts => verdicts(piece, index, &top, (config, seed)),
     }
-    let kinds_by = |refinements| PieceExperts::new(piece, config).with(refinements).kinds_of(&top);
-    let (kinds, tried): (_, Vec<_>) = match draw {
-        Draw::Verdicts | Draw::Alternatives => (kinds_by(Refinements::ADOPTED), vec![]),
-        Draw::Trials => {
-            (kinds_by(Refinements::NONE), Refinements::TRIED.iter().map(|(_, r)| kinds_by(*r)).collect())
-        }
-    };
-    let credits = PieceExperts::new(piece, config).credits_of(&top);
-    let groups = draw.groups().len();
+}
+
+/// Returns what a piece contributes to a draw of the first-ranked reading's verdicts.
+fn verdicts(
+    piece: &BenchPiece,
+    index: usize,
+    top: &[Option<Label>],
+    (config, seed): (&EvalConfig, u64),
+) -> PieceCandidates {
+    let experts = PieceExperts::new(piece, config);
+    let credits = experts.credits_of(top);
+    let groups = STRATA.len();
     let mut found = PieceCandidates { frames: 0, in_group: vec![0; groups], best: vec![None; groups] };
-    for (frame, kinds) in kinds.into_iter().enumerate().filter_map(|(frame, k)| Some((frame, k?))) {
+    for (frame, kinds) in
+        experts.kinds_of(top).into_iter().enumerate().filter_map(|(frame, k)| Some((frame, k?)))
+    {
         found.frames += 1;
-        let is_moved = |trial: &Vec<Option<FrameKinds>>| {
-            trial[frame].is_some_and(|moved| moved.any.category() != kinds.any.category())
-        };
-        let member: Vec<usize> = match draw {
-            Draw::Verdicts => Stratum::of(kinds.any).map(|stratum| stratum as usize).into_iter().collect(),
-            Draw::Trials => (0..groups).filter(|&group| is_moved(&tried[group])).collect(),
-            Draw::Alternatives => vec![],
-        };
-        for group in member {
+        if let Some(group) = Stratum::of(kinds.any).map(|stratum| stratum as usize) {
             found.in_group[group] += 1;
             let rank = mix(seed, id_hash(&piece.id), frame as u64);
             if found.best[group].as_ref().is_none_or(|b| rank < b.rank) {
@@ -351,3 +350,6 @@ fn mix(seed: u64, piece: u64, frame: u64) -> u64 {
     }
     value ^ (value >> 31)
 }
+
+#[path = "practical_sample_trials.rs"]
+mod trials;

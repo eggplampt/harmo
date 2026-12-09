@@ -1,11 +1,14 @@
-//! The rule, from round 33, that leaves out of the readings offered an alternative that does not fit the
-//! music heard by the time it is offered: an alternative whose chord is the first reading's triad with a
-//! seventh added, while its segment has not heard that seventh. Other forms were tried in rounds 31 to 33 and rejected.
-//! Only what is offered changes: the search, the reading ranked first at the end and the reading at the time stay the same.
+//! The rule that leaves out of the readings offered an alternative that does not fit the music heard by the time
+//! it is offered: from round 33, an alternative whose chord is the first reading's triad with a seventh added, while
+//! its segment has not heard that seventh; from round 40, also a seventh chord other than the dominant and diminished
+//! sevenths whose segment has not heard its root or its seventh. Other forms were tried in rounds 31 to 33 and 40
+//! and rejected. Only what is offered changes: the search, the reading ranked first at the end and the reading at
+//! the time stay the same.
 
 use crate::engine::model::{ChordSegment, KeyHypothesisId};
 use crate::heard::Heard;
 use crate::pitch::pitch_class;
+use crate::theory::chord::Quality;
 use crate::theory::label::Label;
 
 /// Whether alternatives are left out of the readings offered after the first.
@@ -19,6 +22,22 @@ pub enum OfferFilter {
     /// A reading left out keeps its place in the list, so that the reading after it does not take its place:
     /// the list offers fewer readings rather than others.
     UnheardSeventhOnFirstChordInPlace,
+    /// As `UnheardSeventhOnFirstChordInPlace`, and also any alternative seventh chord, other than a dominant or
+    /// diminished seventh, while its segment has not heard its root or its seventh, as ii65 beside IV before the
+    /// supertonic sounds. Neither the root nor the seventh of a seventh chord can be omitted
+    /// (Kostka, Payne and Almén 2023, p. 224; p. 237: an incomplete seventh chord keeps at least its root and
+    /// seventh). The dominant seventh is left to the first form, since a dominant seventh without its root is the
+    /// leading-tone chord, which experts also name as the dominant (Burstein and Straus 2016, ch. 13), and so is the
+    /// diminished seventh, whose four notes lie a minor third apart, so that which of them is its root is told only
+    /// by its spelling.
+    UnheardRootOrSeventhInPlace,
+}
+
+/// Which member of an alternative's chord, not yet heard, leaves it out of the readings offered.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Unheard {
+    Root,
+    Seventh,
 }
 
 /// An alternative that may be offered after the readings already chosen at slice `at`.
@@ -38,17 +57,52 @@ pub fn is_left_out(
     candidate: &Candidate,
     offered: &[(KeyHypothesisId, Label)],
 ) -> bool {
-    let Some((_, first_label)) = offered.first() else {
-        return false;
-    };
-    match filter {
-        OfferFilter::Off => false,
-        OfferFilter::UnheardSeventhOnFirstChordInPlace => {
-            let unheard =
-                heard.segment_at(candidate.hypothesis, candidate.at).map_or(0, |s| unheard_members(&s.heard));
-            unheard & 0b1000 != 0 && adds_seventh_to_chord(first_label, candidate.label)
-        }
+    left_out_for(heard, filter, candidate, offered).is_some()
+}
+
+/// Returns the unheard member for which the filter leaves the candidate out, if it does.
+pub fn left_out_for(
+    heard: &Heard,
+    filter: OfferFilter,
+    candidate: &Candidate,
+    offered: &[(KeyHypothesisId, Label)],
+) -> Option<Unheard> {
+    let (_, first_label) = offered.first()?;
+    if filter == OfferFilter::Off {
+        return None;
     }
+    let unheard =
+        heard.segment_at(candidate.hypothesis, candidate.at).map_or(0, |s| unheard_members(&s.heard));
+    let lacks = |member: u8| unheard & member != 0;
+    if lacks(SEVENTH) && adds_seventh_to_chord(first_label, candidate.label) {
+        return Some(Unheard::Seventh);
+    }
+    if filter != OfferFilter::UnheardRootOrSeventhInPlace || !needs_root_and_seventh(candidate.label.quality)
+    {
+        return None;
+    }
+    if lacks(ROOT) {
+        Some(Unheard::Root)
+    } else if lacks(SEVENTH) {
+        Some(Unheard::Seventh)
+    } else {
+        None
+    }
+}
+
+const ROOT: u8 = 0b0001;
+const SEVENTH: u8 = 0b1000;
+
+/// Reports whether a chord of this quality is offered only once its root and its seventh have sounded:
+/// every seventh chord but the dominant and diminished sevenths, and no augmented sixth.
+fn needs_root_and_seventh(quality: Quality) -> bool {
+    matches!(
+        quality,
+        Quality::MajorSeventh
+            | Quality::MinorSeventh
+            | Quality::HalfDiminishedSeventh
+            | Quality::MinorMajorSeventh
+    )
 }
 
 /// Returns the members of the segment's chord, one bit each from the root, that the segment has not heard.
@@ -94,6 +148,16 @@ mod tests {
         let applied =
             Label::new(Key::new(-4, Mode::Major), None, Chord::new(-3, Quality::DominantSeventh), -3);
         assert!(adds_seventh_to_chord(&label(-3, -3, Quality::Major), &applied));
+    }
+
+    #[test]
+    fn a_dominant_seventh_need_not_have_heard_its_root_to_be_offered() {
+        assert!(!needs_root_and_seventh(Quality::DominantSeventh));
+    }
+
+    #[test]
+    fn a_supertonic_seventh_is_offered_only_once_its_root_and_seventh_sound() {
+        assert!(needs_root_and_seventh(Quality::MinorSeventh));
     }
 
     #[test]

@@ -276,7 +276,7 @@ fn rate_changes(sums: &[f64]) -> Vec<f64> {
     all_rates(now).into_iter().zip(all_rates(before)).map(|(a, b)| a - b).collect()
 }
 
-fn format_change(interval: &Interval) -> String {
+pub fn format_change(interval: &Interval) -> String {
     if interval.change.is_nan() {
         return format!("{:>25}", "-");
     }

@@ -4,6 +4,7 @@ import { cadenceNameWords, cadenceWords } from "../wording/readingWords";
 import { chordEndAt } from "./chordEndAt";
 import type { Heard } from "./heard";
 import { type Lane, type LaneBox, packRows } from "./lane";
+import { offeredBoxes } from "./offeredBoxes";
 import { placeLabel } from "./placeLabel";
 
 /** How far before its arrival, in quarter notes, the box of a cadence begins when its chords are not known. */
@@ -13,10 +14,13 @@ const UNKNOWN_APPROACH = 1;
  * Builds the cadence lane: a box from the first chord of each cadence to its arrival.
  * For the reading ranked first at the end it adds, as traces, the cadences heard at the time and given up.
  * For the listener at a moment it shows the cadences held then.
+ * Rows below show the cadences that other offered readings hear.
  */
 export function cadenceLane(document: AnalysisDocument, heard: Heard): Lane {
   const boxes = heard ? heardBoxes(document, heard) : finalBoxes(document);
-  return { id: "cadences", name: "Cadences", rows: packRows(boxes) };
+  const offered = offeredBoxes(document, heard).cadences;
+  const rows = offered.length > 0 ? [...packRows(boxes), ...packRows(offered)] : packRows(boxes);
+  return { id: "cadences", name: "Cadences", rows };
 }
 
 function finalBoxes(document: AnalysisDocument): LaneBox[] {

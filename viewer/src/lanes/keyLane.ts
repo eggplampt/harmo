@@ -9,20 +9,26 @@ import {
 import { keyWords } from "../wording/keyWords";
 import type { Heard } from "./heard";
 import { type HeldKeys, type KeyBand, heldKeysAt } from "./heldKeys";
-import { type Lane, type LaneBox, mergeAdjacent } from "./lane";
+import { type Lane, type LaneBox, mergeAdjacent, packRows } from "./lane";
 import { type NestedKey, homeKeyOf, nestedKeyBoxes, nestedKeysAt } from "./nestedKeys";
+import { offeredBoxes } from "./offeredBoxes";
 import { pivotBoxes } from "./pivotBoxes";
 
 /**
  * Builds the key lane: a band per stretch in one key, inside the bands the tonicizations,
  * which turn toward another key without leaving the key around them, in a third row the rival key
- * wherever another key is close, and in a fourth row the pivot chords of the key changes.
+ * wherever another key is close, in a fourth row the pivot chords of the key changes, and below them the key changes
+ * and tonicizations that other offered readings hear.
  * For the reading ranked first at the end the bands are its keys.
  * For the listener at a moment the bands are the committed key, which changes only when another key
  * leads it clearly, and the rival is the key that leads at the time or the one that keeps the key open.
  */
 export function keyLane(document: AnalysisDocument, heard: Heard): Lane {
-  const rows = heard ? heldRows(document, heard) : finalRows(document);
+  const offered = offeredBoxes(document, heard).keys;
+  const rows = [
+    ...(heard ? heldRows(document, heard) : finalRows(document)),
+    ...(offered.length > 0 ? packRows(offered) : []),
+  ];
   return {
     id: "key",
     name: "Key",

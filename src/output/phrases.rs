@@ -5,6 +5,8 @@
 use super::analysis::Status;
 use super::cadence_alternatives::CadenceReading;
 use super::cadences::CadenceContext;
+use super::offered_events::{OfferedEvent, offered_events};
+use super::offered_moments::{HeardThere, OfferedMoment};
 use super::phrases_held::{HeldEndingOutput, held_endings};
 use crate::cadence::Cadence;
 use crate::cadence::reader::cadences_top;
@@ -27,6 +29,8 @@ pub struct PhrasesOutput {
     pub only_in_top: Vec<PlaceOutput>,
     /// Every ending that the division held after some slice has, with the moments at which it is held.
     pub held: Vec<HeldEndingOutput>,
+    /// The endings that the readings offered at a place hear, judged two bars on.
+    pub offered: Vec<OfferedEvent<PlaceOutput>>,
 }
 
 #[derive(Serialize)]
@@ -44,7 +48,7 @@ pub struct PhraseEndingOutput {
 }
 
 /// Where a phrase ending falls: the slice on which its last note or chord begins.
-#[derive(Serialize, PartialEq, Debug)]
+#[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct PlaceOutput {
     pub slice: usize,
     pub time: f64,
@@ -59,8 +63,13 @@ pub struct AlternativeOutput {
 }
 
 /// Describes the phrase endings of the reading ranked first at the end, those that later music revised, and those held after
-/// each slice, given the cadences of the reading held after each slice.
-pub fn phrases_output(context: &CadenceContext, cadences_held: &[Vec<Cadence>]) -> PhrasesOutput {
+/// each slice, given the cadences of the reading held after each slice, and those that the readings offered at each
+/// moment hear there.
+pub fn phrases_output(
+    context: &CadenceContext,
+    cadences_held: &[Vec<Cadence>],
+    offered: &[OfferedMoment],
+) -> PhrasesOutput {
     let CadenceContext { score, slices, analysis, config } = *context;
     let place = |slice: usize| place(score, slices, slice);
     let cadences = cadences_top(analysis, slices, config.offer_lag);
@@ -88,7 +97,12 @@ pub fn phrases_output(context: &CadenceContext, cadences_held: &[Vec<Cadence>]) 
             .map(|a| AlternativeOutput { place: a.slice.map(place), score_gap: a.score_gap })
             .collect(),
     };
+    let heard_there = |moment: &OfferedMoment, reading: &HeardThere| {
+        if reading.ends_phrase { vec![moment.at.clone()] } else { vec![] }
+    };
+    let is_top = |place: &PlaceOutput| top.iter().any(|ending| ending.slice == place.slice);
     PhrasesOutput {
+        offered: offered_events(offered, heard_there, is_top, |a, b| a == b),
         top: top.iter().map(ending).collect(),
         only_held_at_moment: missing_from(&now, &top),
         only_in_top: missing_from(&top, &now),

@@ -1,8 +1,8 @@
 // Takes the screenshots of placeShots.mjs for a judge who must not see how the measures count a place:
 //   node e2e/blindShots.mjs PLACES.json PAGES_DIR OUT_DIR [NAME...]
 // PLACES.json lists {name, piece, time}; time is in quarter notes from the start of the piece.
-// The marks under the experts' labels (≈ and ≠), which say whether full eq credits a difference
-// and whether the expert's reading is offered, are hidden, and so is the legend that explains them.
+// The marks under the experts' labels (≈, ~ and ≠), which give the best verdict among the readings offered,
+// are hidden, and so is the legend that explains them.
 // NAME-final.png shows the reading ranked first at the end with the inspector on the span at the place;
 // NAME-moment.png shows what the listener held with the playhead at the place.
 import { mkdirSync, readFileSync } from "node:fs";
@@ -12,7 +12,7 @@ import { launchBrowser, openPage } from "./browser.mjs";
 const [, , placesFile, pagesDir, outDir, ...only] = process.argv;
 const WINDOW = { width: 1680, height: 950 };
 const HIDDEN_MARKS =
-  ".look-equivalent, .look-alternative, .look-differs, .legend { visibility: hidden !important; }";
+  ".look-rewritten, .look-defensible, .look-unexplained, .legend { visibility: hidden !important; }";
 
 function inspectSpanAt(page, time) {
   return page.evaluate((at) => {

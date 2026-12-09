@@ -6,6 +6,8 @@
 
 use super::cadences::CadenceContext;
 use super::cadences_held::extend_runs;
+use super::offered_events::{OfferedEvent, offered_events};
+use super::offered_moments::{HeardThere, OfferedMoment};
 use super::phrases::PlaceOutput;
 use crate::cadence::trace::Finding;
 use crate::engine::path::{SegmentReading, settled_segments};
@@ -23,6 +25,8 @@ pub struct TonicizationsOutput {
     pub top: Vec<TonicizationOutput>,
     /// Every tonicization that the reading held after some slice has, with the moments at which it is held.
     pub held: Vec<HeldTonicizationOutput>,
+    /// The tonicizations that the readings offered where a stretch begins hear, judged two bars on.
+    pub offered: Vec<OfferedEvent<TonicizationReading>>,
 }
 
 #[derive(Serialize)]
@@ -81,12 +85,13 @@ impl TonicizationReading {
     }
 }
 
-/// Describes the tonicizations of the reading ranked first at the end and those of the reading held after each slice.
-pub fn tonicizations_output(context: &CadenceContext) -> TonicizationsOutput {
+/// Describes the tonicizations of the reading ranked first at the end, those of the reading held after each slice,
+/// and those that the readings offered at each moment hear there.
+pub fn tonicizations_output(context: &CadenceContext, offered: &[OfferedMoment]) -> TonicizationsOutput {
     let segments = settled_segments(context.analysis, context.slices);
     let chords = chords_of(&segments);
     let held = held_tonicizations(context);
-    let top = tonicizations(&chords)
+    let top: Vec<TonicizationOutput> = tonicizations(&chords)
         .iter()
         .map(|tonicization| {
             let reading = tonicization_reading(&context.score.measures, &segments, tonicization);
@@ -99,14 +104,17 @@ pub fn tonicizations_output(context: &CadenceContext) -> TonicizationsOutput {
             }
         })
         .collect();
-    TonicizationsOutput { top, held }
+    let heard_there = |_: &OfferedMoment, reading: &HeardThere| reading.tonicizations.clone();
+    let is_top = |turn: &TonicizationReading| top.iter().any(|other| other.reading.is_same_turn(turn));
+    let offered = offered_events(offered, heard_there, is_top, TonicizationReading::is_same_turn);
+    TonicizationsOutput { top, held, offered }
 }
 
 fn chords_of(segments: &[SegmentReading]) -> Vec<Label> {
     segments.iter().map(|segment| segment.label).collect()
 }
 
-fn tonicization_reading(
+pub(super) fn tonicization_reading(
     measures: &[Measure],
     segments: &[SegmentReading],
     tonicization: &Tonicization,

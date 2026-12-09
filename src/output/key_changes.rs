@@ -3,6 +3,8 @@
 
 use super::cadences::CadenceContext;
 use super::key_changes_held::{HeldKeyChangeOutput, first_heard, held_key_changes};
+use super::offered_events::{OfferedEvent, offered_events};
+use super::offered_moments::{HeardThere, OfferedMoment};
 use super::phrases::PlaceOutput;
 use crate::cadence::trace::Finding;
 use crate::engine::path::{SegmentReading, settled_segments};
@@ -19,6 +21,8 @@ pub struct KeyChangesOutput {
     pub top: Vec<KeyChangeOutput>,
     /// Every key change that the reading held after some slice has, with the moments at which it is held.
     pub held: Vec<HeldKeyChangeOutput>,
+    /// The key changes that the readings offered where a new key begins hear, judged two bars on.
+    pub offered: Vec<OfferedEvent<KeyChangeReading>>,
 }
 
 #[derive(Serialize)]
@@ -78,12 +82,13 @@ impl KeyChangeReading {
     }
 }
 
-/// Describes the key changes of the reading ranked first at the end and those of the reading held after each slice.
-pub fn key_changes_output(context: &CadenceContext) -> KeyChangesOutput {
+/// Describes the key changes of the reading ranked first at the end, those of the reading held after each slice,
+/// and those that the readings offered at each moment hear there.
+pub fn key_changes_output(context: &CadenceContext, offered: &[OfferedMoment]) -> KeyChangesOutput {
     let segments = settled_segments(context.analysis, context.slices);
     let chords: Vec<Label> = segments.iter().map(|segment| segment.label).collect();
     let held = held_key_changes(context);
-    let top = key_changes(&chords)
+    let top: Vec<KeyChangeOutput> = key_changes(&chords)
         .iter()
         .map(|change| {
             let reading = key_change_reading(&context.score.measures, &segments, change);
@@ -96,7 +101,10 @@ pub fn key_changes_output(context: &CadenceContext) -> KeyChangesOutput {
             }
         })
         .collect();
-    KeyChangesOutput { top, held }
+    let heard_there = |_: &OfferedMoment, reading: &HeardThere| reading.key_changes.clone();
+    let is_top = |change: &KeyChangeReading| top.iter().any(|other| other.change.is_same_passage(change));
+    let offered = offered_events(offered, heard_there, is_top, |a, b| a == b);
+    KeyChangesOutput { top, held, offered }
 }
 
 /// Lists the key changes of a reading, given as its segments.
@@ -108,7 +116,7 @@ pub(super) fn key_change_readings(
     key_changes(&chords).iter().map(|change| key_change_reading(measures, segments, change)).collect()
 }
 
-fn key_change_reading(
+pub(super) fn key_change_reading(
     measures: &[Measure],
     segments: &[SegmentReading],
     change: &KeyChange,
