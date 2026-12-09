@@ -48,6 +48,7 @@ pub mod offer_delay;
 pub mod offer_filter;
 pub mod offer_layer;
 pub mod offer_pool;
+pub mod offer_related_keys;
 pub mod offered_counts;
 pub mod oracle;
 pub mod oracle_boundary;

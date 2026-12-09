@@ -20,6 +20,7 @@ use super::metrics::{Accuracy, Agreement, EquivalentMatches};
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
+use super::offer_related_keys::RelatedKeyOffers;
 use super::offered_counts::{OfferedCounts, offered_counts};
 use super::phrase_labels::{load_phrase_ends, load_second_phrase_ends};
 use super::phrase_match::{HeardCadences, PiecePhrases, piece_phrases, second_analyst};
@@ -138,6 +139,8 @@ pub struct EvalConfig {
     pub figure_offers: FigureOffers,
     /// Which alternatives are left out of the joint list (see `offer_filter`).
     pub offer_filter: OfferFilter,
+    /// Which readings in a closely related key are offered beyond the offer margin (see `offer_related_keys`).
+    pub related_key_offers: RelatedKeyOffers,
 }
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -195,6 +198,7 @@ impl Default for EvalConfig {
             measure_cadences: false,
             figure_offers: FigureOffers::Leader,
             offer_filter: OfferFilter::UnheardSeventhOnFirstChordInPlace,
+            related_key_offers: RelatedKeyOffers::Tonicization,
         }
     }
 }
@@ -605,7 +609,26 @@ pub fn offered_holders(
             held_places.push(label);
         }
     }
+    offered.extend(related_key_reading(heard, pool, config, &offered));
     offered
+}
+
+/// Returns, where no reading but the first is offered within the offer margin, the best-scoring reading of the
+/// first reading's chord in a closely related key that `related_key_offers` admits, whatever its score gap.
+fn related_key_reading(
+    heard: &Heard,
+    pool: &OfferPool,
+    config: &EvalConfig,
+    offered: &[(KeyHypothesisId, Label)],
+) -> Option<(KeyHypothesisId, Label)> {
+    let [(_, first)] = offered else { return None };
+    if config.offer_count < 2 {
+        return None;
+    }
+    let reading =
+        |hypothesis: KeyHypothesisId| Some((hypothesis, heard.reading_at(hypothesis, heard.now())?));
+    let beyond = pool.hypotheses.iter().filter(|&&n| pool.best - heard.score(n) > config.offer_margin);
+    beyond.filter_map(|&n| reading(n)).find(|(_, label)| config.related_key_offers.admits(label, first))
 }
 
 fn now_at(analysis: &Analysis, slices: &[Slice], at: usize, config: &EvalConfig) -> Option<Label> {

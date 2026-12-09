@@ -3,6 +3,7 @@
 usage: uv run tools/inspection/ranked_low.py FILE.jsonl
        uv run tools/inspection/ranked_low.py --contrast FILE.jsonl
        uv run tools/inspection/ranked_low.py --form FILE.jsonl
+       uv run tools/inspection/ranked_low.py --by-gap FILE.jsonl
 
 Without --contrast, FILE is the probe's default output: one line per expert label left out of the readings
 offered. It prints how much of it the search holds, and for the held labels, the rule that pushes each furthest
@@ -20,6 +21,11 @@ With --form, FILE is the output of `harmo probe-ranked-low --contrast --form TRI
 gives each reading's gap under a trial's rules. It counts the readings the trial would lift into the offer margin
 (a gap of at least 1.75 before, less after), split into gains and losses as above and by relation, and the
 readings whose gap the trial changes at all. A trial is worth benching only if its gains outnumber its losses.
+
+With --by-gap, FILE is the output of `harmo probe-ranked-low --contrast --offer-margin 0` (round 38), which lists
+the readings held beside the first, offered or not. It gives, for each way a reading differs from the first, the
+share of its frames that are acceptable in bands of the score gap, so that it shows where the gap tells
+acceptable readings from unexplained ones.
 """
 
 import collections
@@ -122,7 +128,30 @@ def form(rows):
     print(f"lifted, whatever the first: acceptable {good}, unexplained {poor}, ratio {good / max(poor, 1):.2f}")
 
 
+BANDS = [0.0, 1.0, MARGIN, 2.5, BAND_END]
+
+
+def by_gap(rows):
+    shares = collections.Counter()
+    totals = collections.Counter()
+    for r in rows:
+        way = r["differs_in"] if r["differs_in"] != "key" else f"key: {r['relation']}"
+        band = max([b for b in BANDS if r["gap"] >= b], default=BANDS[0])
+        shares[(way, band)] += r["frames"] * (r["category"] != "unexplained")
+        totals[(way, band)] += r["frames"]
+    ways = collections.Counter()
+    for (way, _), frames in totals.items():
+        ways[way] += frames
+    print(f"{'differs in':40s} " + " ".join(f"{'gap >= ' + str(b):>12s}" for b in BANDS))
+    for way, _ in ways.most_common():
+        cells = [f"{shares[(way, b)] / totals[(way, b)]:12.2f}" if totals[(way, b)] else f"{'-':>12s}" for b in BANDS]
+        print(f"{way:40s} " + " ".join(cells))
+
+
 def main():
+    if sys.argv[1] == "--by-gap":
+        by_gap(records(sys.argv[2]))
+        return
     if sys.argv[1] == "--form":
         form(records(sys.argv[2]))
         return

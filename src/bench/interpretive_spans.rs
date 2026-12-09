@@ -61,7 +61,11 @@ pub fn is_interpretive(
     let own = (segment.label, segment.reading.function.category);
     let category = |holder| heard.segment_at(holder, at).map_or(Category::Diatonic, |s| s.function.category);
     let reading = |(holder, label): (KeyHypothesisId, Label)| (label, category(holder));
-    let config = EvalConfig { offer_margin: config.interpretive_margin, ..config.clone() };
+    let config = EvalConfig {
+        offer_margin: config.interpretive_margin,
+        related_key_offers: super::offer_related_keys::RelatedKeyOffers::Off,
+        ..config.clone()
+    };
     offered_holders(&heard, &pool, &config).into_iter().map(reading).any(|offer| offer != own)
 }
 
