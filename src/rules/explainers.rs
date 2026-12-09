@@ -4,7 +4,7 @@
 use super::{
     chord_completeness, chord_fit, function_goal, function_progression, key_confirmation, key_modulation,
 };
-use super::{key_context, key_segment_profile, key_signature};
+use super::{key_context, key_held_departure, key_segment_profile, key_signature};
 use crate::engine::finding::Explainer;
 
 /// Returns the explainers of the rule with the given id, or none for a rule that reports no findings.
@@ -20,6 +20,10 @@ pub fn explainers(rule: &str) -> &'static [Explainer] {
         "key.unconfirmed_departure" => &[
             Explainer::KeyDeparture(key_confirmation::assess_departure),
             Explainer::KeyClose(key_confirmation::assess_confirmed_area),
+        ],
+        "key.held_departure" => &[
+            Explainer::KeyTransition(key_held_departure::assess_held_departure),
+            Explainer::KeyDeparture(key_held_departure::assess_area_left),
         ],
         "function.diatonic_preference" => &[Explainer::KeyTransition(function_progression::assess_diatonic)],
         "function.goal_reached" => &[Explainer::KeyTransition(function_goal::assess_goal)],

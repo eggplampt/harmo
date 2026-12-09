@@ -37,6 +37,7 @@ pub mod key_absent_tonic;
 pub mod key_cadence;
 pub mod key_confirmation;
 pub mod key_context;
+pub mod key_held_departure;
 pub mod key_held_dominant;
 pub mod key_modal_minor;
 pub mod key_modulation;
@@ -82,6 +83,7 @@ pub fn default_rules() -> Vec<Rule> {
         key_segment_profile::RULES,
         key_signature::RULES,
         key_modulation::RULES,
+        key_held_departure::RULES,
         key_nested_return::RULES,
         key_pivot::RULES,
         key_cadence::RULES,
