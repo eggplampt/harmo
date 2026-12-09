@@ -5,6 +5,7 @@ use super::bootstrap_ratio::{Values, paired_values, values};
 use super::headline_collections::print_collections;
 use super::headline_figures::{Figure, Layer, PieceCounts, Ratio};
 use super::headline_table::{Table, interval_cell, value_cells};
+use super::offered_counts::misordered_where_other_acceptable;
 use super::practical::CATEGORIES;
 use super::report::RunRecord;
 use super::runner::PieceResult;
@@ -26,6 +27,13 @@ const EARNED: &str = "Are extra readings earned? Per moment, the alternatives th
 or defensible, less twice the unexplained ones; a change that offers more readings must not lower it.";
 const ORDER: &str = "Order: the share of the music where the engine lists an unexplained reading ahead of one \
 that is right, written differently or defensible.";
+const ORDER_PAIRED: &str = "Order, moment by moment: the share of the music where a run lists an unexplained reading \
+ahead of one that is right, written differently or defensible, counting only the moments where the other run offers \
+such a reading. A moment where only one run offers an acceptable reading does not count against the change.";
+const ORDER_UNPAIRED: &str = "The run compared with does not record the order at each moment, so the order \
+of every moment is compared, including those where only this run offers an acceptable reading.";
+const ORDER_SHARE: &str = "Order, not paired by moment: the share of the music where the engine lists an unexplained \
+reading ahead of one that is right, written differently or defensible.";
 const AT_TIME: &str =
     "Ranked first at the time: the reading ranked first two quarter notes after each moment, by group.";
 
@@ -51,7 +59,12 @@ impl<'a> Headline<'a> {
     /// Returns the figure's values over the set's pieces: before and after over the pieces of both runs
     /// where the previous run has the figure, and after alone otherwise.
     pub fn values(&self, set: &str, figure: Figure) -> Option<Values> {
-        let members = self.results.iter().filter(|r| set == "all" || r.sets.iter().any(|s| s == set));
+        if figure == Figure::Order
+            && let Some(values) = self.order_by_moment(set)
+        {
+            return Some(values);
+        }
+        let members = self.members(set);
         let now: Vec<(&str, Vec<Ratio>)> = members
             .filter_map(|r| Some((r.id.as_str(), figure.ratios(&PieceCounts::of_result(r))?)))
             .collect();
@@ -63,6 +76,31 @@ impl<'a> Headline<'a> {
         }
         let after: Vec<Vec<Ratio>> = now.into_iter().map(|(_, ratios)| ratios).collect();
         (!after.is_empty()).then(|| Values { before: None, after: values(&after), changes: None })
+    }
+
+    fn members(&self, set: &str) -> impl Iterator<Item = &'a PieceResult> {
+        let set = set.to_string();
+        self.results.iter().filter(move |r| set == "all" || r.sets.contains(&set))
+    }
+
+    /// Returns the order paired by moment over the set's pieces in both runs: before, the share where the
+    /// previous run lists an unexplained reading ahead of an acceptable one and this run offers an acceptable
+    /// reading; after, the same with the runs swapped. `None` where there is no previous run, or where it does
+    /// not record the order at each moment for every piece of the set that it holds.
+    fn order_by_moment(&self, set: &str) -> Option<Values> {
+        let pair = |r: &PieceResult| -> Option<Option<(Vec<Ratio>, Vec<Ratio>)>> {
+            let before = self.previous.get(r.id.as_str())?;
+            let Some(before) = before.offered else {
+                return Some(None);
+            };
+            let paired = misordered_where_other_acceptable(&r.offered, before);
+            let frames = r.offered.frames;
+            Some(paired.map(|(after, before)| {
+                (vec![Ratio::percent(after, frames)], vec![Ratio::percent(before, frames)])
+            }))
+        };
+        let pieces: Option<Vec<_>> = self.members(set).filter_map(pair).collect();
+        paired_values(&pieces?)
     }
 
     fn has_previous(&self) -> bool {
@@ -89,12 +127,32 @@ pub fn print_headline(headline: &Headline) {
     print_layers(headline, &groups);
     section(headline, EARNED, &[(Figure::Earned, &["whole", "key", "chord"])]);
     heading("Must not get worse");
-    section(headline, ORDER, &[(Figure::Order, &["share"])]);
+    print_order(headline);
     if headline.has_previous() {
         print_collections(headline);
     }
     heading("For information only");
     section(headline, AT_TIME, &[(Figure::AtTime, &groups)]);
+}
+
+/// Prints the order, paired by moment where the previous run allows it, with a note on each set where it does not.
+fn print_order(headline: &Headline) {
+    let unpaired: Vec<&str> = headline
+        .sets
+        .iter()
+        .map(|(set, _)| set.as_str())
+        .filter(|set| headline.order_by_moment(set).is_none())
+        .collect();
+    let is_paired = headline.has_previous() && unpaired.len() < headline.sets.len();
+    section(headline, if is_paired { ORDER_PAIRED } else { ORDER }, &[(Figure::Order, &["share"])]);
+    if headline.has_previous() && !unpaired.is_empty() {
+        println!("\n{ORDER_UNPAIRED} ({})", unpaired.join(", "));
+    }
+}
+
+/// Prints the order as a share of the music, not paired by moment, for `bench --detail`.
+pub fn print_order_share(headline: &Headline) {
+    section(headline, ORDER_SHARE, &[(Figure::OrderShare, &["share"])]);
 }
 
 fn heading(text: &str) {

@@ -60,8 +60,11 @@ pub enum Figure {
     MeanOffered,
     /// Where two experts differ, how often both their readings are offered: key, chord, key and chord.
     BothOffered,
-    /// How much of the music has an unexplained reading listed ahead of one that is not.
+    /// How much of the music has an unexplained reading listed ahead of one that is not. Against a run that
+    /// recorded the order at each moment, `Headline::values` pairs it by moment instead.
     Order,
+    /// The same share, never paired by moment.
+    OrderShare,
     /// The reading held two quarter notes after each moment, by group.
     AtTime,
 }
@@ -75,7 +78,7 @@ pub struct Ratio {
 }
 
 impl Ratio {
-    fn percent(part: u64, whole: u64) -> Ratio {
+    pub fn percent(part: u64, whole: u64) -> Ratio {
         Ratio { part: part as f64, whole: whole as f64, scale: 100.0 }
     }
 
@@ -116,7 +119,7 @@ impl Figure {
                     .map(|layer| Ratio::percent(layers.offered_both[layer], layers.disagreements[layer]))
                     .collect()
             }
-            Figure::Order => {
+            Figure::Order | Figure::OrderShare => {
                 let offered = piece.offered?;
                 vec![Ratio::percent(offered.misordered, offered.frames)]
             }

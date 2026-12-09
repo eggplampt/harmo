@@ -32,6 +32,75 @@ pub struct OfferedCounts {
     pub every: LayerCounts,
     /// Frames where an unexplained reading is listed ahead of one that is not.
     pub misordered: u64,
+    /// The order at each frame counted, so that it can be compared with another run's moment by moment: runs of
+    /// frames alike, each written as its length and the letter of `MomentOrder`, such as `12a3u`. Kept for a piece
+    /// only: merged counts leave it empty. Older runs lack it.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub moments: String,
+}
+
+/// What the readings offered at a moment hold, for judging their order against another run's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MomentOrder {
+    /// No reading offered is right, written differently or defensible.
+    NoneAcceptable,
+    /// An acceptable reading is offered, and no unexplained reading is listed ahead of one.
+    InOrder,
+    /// An unexplained reading is listed ahead of an acceptable one.
+    Misordered,
+}
+
+impl MomentOrder {
+    fn letter(self) -> char {
+        match self {
+            MomentOrder::NoneAcceptable => '.',
+            MomentOrder::InOrder => 'a',
+            MomentOrder::Misordered => 'u',
+        }
+    }
+
+    fn of_letter(letter: char) -> Option<MomentOrder> {
+        match letter {
+            '.' => Some(MomentOrder::NoneAcceptable),
+            'a' => Some(MomentOrder::InOrder),
+            'u' => Some(MomentOrder::Misordered),
+            _ => None,
+        }
+    }
+
+    fn of(verdicts: &[OfferedVerdict]) -> MomentOrder {
+        if is_misordered(verdicts) {
+            MomentOrder::Misordered
+        } else if verdicts.iter().any(|v| v.kind.category() != Category::Unexplained) {
+            MomentOrder::InOrder
+        } else {
+            MomentOrder::NoneAcceptable
+        }
+    }
+
+    fn is_acceptable(self) -> bool {
+        self != MomentOrder::NoneAcceptable
+    }
+}
+
+/// The frames where one run lists an unexplained reading ahead of an acceptable one while the other run offers
+/// an acceptable reading there: (in `after` where `before` offers one, in `before` where `after` offers one).
+/// Returns `None` when either run lacks the order at each frame or they count different frames.
+pub fn misordered_where_other_acceptable(
+    after: &OfferedCounts,
+    before: &OfferedCounts,
+) -> Option<(u64, u64)> {
+    let moments =
+        |counts: &OfferedCounts| moments(&counts.moments).filter(|m| m.len() as u64 == counts.frames);
+    let (after, before) = (moments(after)?, moments(before)?);
+    if after.len() != before.len() {
+        return None;
+    }
+    let count = |worse: &[MomentOrder], other: &[MomentOrder]| {
+        worse.iter().zip(other).filter(|(w, o)| **w == MomentOrder::Misordered && o.is_acceptable()).count()
+            as u64
+    };
+    Some((count(&after, &before), count(&before, &after)))
 }
 
 impl OfferedCounts {
@@ -48,6 +117,7 @@ impl OfferedCounts {
         verdicts.iter().skip(1).for_each(|verdict| self.alternatives.add(layers(verdict)));
         verdicts.iter().for_each(|verdict| self.every.add(layers(verdict)));
         self.misordered += is_misordered(verdicts) as u64;
+        push_moment(&mut self.moments, MomentOrder::of(verdicts).letter());
     }
 
     pub fn merge(&mut self, other: &OfferedCounts) {
@@ -74,6 +144,34 @@ impl LayerCounts {
             mine.iter_mut().zip(theirs).for_each(|(count, extra)| *count += extra);
         }
     }
+}
+
+/// Adds a frame to the runs of frames alike, lengthening the last run if the frame is like it.
+fn push_moment(runs: &mut String, letter: char) {
+    let mut length = 1;
+    if runs.ends_with(letter) {
+        let digits = &runs[..runs.len() - 1];
+        let start = digits.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+        length += digits[start..].parse::<u64>().unwrap_or(0);
+        runs.truncate(start);
+    }
+    runs.push_str(&format!("{length}{letter}"));
+}
+
+/// Reads the runs of frames alike back into the order at each frame, or `None` if they are malformed.
+fn moments(runs: &str) -> Option<Vec<MomentOrder>> {
+    let mut moments = vec![];
+    let mut length = String::new();
+    for c in runs.chars() {
+        if c.is_ascii_digit() {
+            length.push(c);
+        } else {
+            let moment = MomentOrder::of_letter(c)?;
+            moments.extend(std::iter::repeat_n(moment, length.parse().ok()?));
+            length.clear();
+        }
+    }
+    length.is_empty().then_some(moments)
 }
 
 /// Reports whether an unexplained reading comes before one that is right, written differently or defensible.
@@ -145,5 +243,58 @@ mod tests {
     #[test]
     fn an_unexplained_reading_after_a_defensible_one_is_in_order() {
         assert!(!is_misordered(&[DEFENSIBLE, UNEXPLAINED]));
+    }
+
+    fn counts(frames: &[&[OfferedVerdict]]) -> OfferedCounts {
+        let mut counts = OfferedCounts::default();
+        frames.iter().for_each(|verdicts| counts.add_frame(verdicts));
+        counts
+    }
+
+    #[test]
+    fn each_frame_records_its_order() {
+        let counts = counts(&[&[], &[UNEXPLAINED], &[DEFENSIBLE, UNEXPLAINED], &[UNEXPLAINED, DEFENSIBLE]]);
+        assert_eq!(counts.moments, "2.1a1u");
+    }
+
+    #[test]
+    fn frames_alike_are_written_as_one_run() {
+        let counts = counts(&[&[DEFENSIBLE][..]; 12]);
+        assert_eq!(counts.moments, "12a");
+        assert_eq!(moments(&counts.moments).map(|m| m.len()), Some(12));
+    }
+
+    #[test]
+    fn an_acceptable_reading_gained_behind_an_unexplained_one_does_not_count_against_the_change() {
+        let before = counts(&[&[UNEXPLAINED]]);
+        let after = counts(&[&[UNEXPLAINED, DEFENSIBLE]]);
+        assert_eq!(misordered_where_other_acceptable(&after, &before), Some((0, 0)));
+    }
+
+    #[test]
+    fn an_acceptable_reading_pushed_behind_an_unexplained_one_counts_against_the_change() {
+        let before = counts(&[&[DEFENSIBLE]]);
+        let after = counts(&[&[UNEXPLAINED, DEFENSIBLE]]);
+        assert_eq!(misordered_where_other_acceptable(&after, &before), Some((1, 0)));
+    }
+
+    #[test]
+    fn a_moment_misordered_in_both_runs_counts_on_both_sides() {
+        let both = counts(&[&[UNEXPLAINED, DEFENSIBLE]]);
+        assert_eq!(misordered_where_other_acceptable(&both, &both), Some((1, 1)));
+    }
+
+    #[test]
+    fn merged_counts_keep_no_moments() {
+        let mut merged = OfferedCounts::default();
+        merged.merge(&counts(&[&[DEFENSIBLE]]));
+        assert_eq!(merged.moments, "");
+    }
+
+    #[test]
+    fn a_run_without_moments_cannot_be_paired() {
+        let after = counts(&[&[DEFENSIBLE]]);
+        let older = OfferedCounts { moments: String::new(), ..after.clone() };
+        assert_eq!(misordered_where_other_acceptable(&after, &older), None);
     }
 }

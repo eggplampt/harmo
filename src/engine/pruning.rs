@@ -7,9 +7,13 @@
 //! when pruning drops the last hypotheses that hold it.
 
 use super::model::{KeyHypothesisId, KeySegment};
+use super::near_copies::Recent;
 use super::pending::{Pending, PendingChordHypothesisId, PendingKeyHypothesis};
 use super::rule::Layer;
 use super::search::Config;
+use crate::pitch::Tpc;
+use crate::theory::chord::Chord;
+use crate::theory::key::Key;
 use serde::Serialize;
 use std::collections::HashSet;
 use std::hash::Hash;
@@ -22,6 +26,8 @@ pub enum PruneCause {
     /// for a lower layer, the hypotheses kept already read as many of its hypotheses as it may hold,
     /// and this hypothesis reads another.
     Width { layer: Layer },
+    /// The hypothesis is a near-copy of one already kept (see `near_copies`).
+    NearCopy,
 }
 
 impl PruneCause {
@@ -29,6 +35,7 @@ impl PruneCause {
         match self {
             PruneCause::Width { layer: Layer::Key } => "beam_width",
             PruneCause::Width { layer: Layer::Chord } => "chord_hypothesis_width",
+            PruneCause::NearCopy => "near_copy",
         }
     }
 }
@@ -67,16 +74,20 @@ pub struct Departure {
 /// so ties are broken by the order in which the hypotheses were proposed.
 /// Also returns the dropped hypotheses when `Config::record_pruning` is set.
 pub fn prune(pending: &Pending, config: &Config) -> (Vec<PendingKeyHypothesis>, Vec<Pruned>) {
-    prune_deferring(pending, config, &[])
+    prune_deferring(pending, config, &[], None)
 }
 
 /// Prunes as `prune` does, ranking each hypothesis by its score less its deferred charges
 /// (see `deferred_charge`), given in the order of the pending hypotheses, or none.
 /// The dropped hypotheses keep their own scores.
+/// With `Config::near_copies` and `recent`, a hypothesis that is a near-copy of one already kept is dropped;
+/// with the plausible margins, the best hypothesis of each key, or chord with its bass, that no hypothesis
+/// kept reads is kept beyond the beam's width while it falls within the margin of the best.
 pub fn prune_deferring(
     pending: &Pending,
     config: &Config,
     deferred: &[f32],
+    recent: Option<&Recent>,
 ) -> (Vec<PendingKeyHypothesis>, Vec<Pruned>) {
     let rank_score =
         |(i, h): (usize, &PendingKeyHypothesis)| pending.score(h) - deferred.get(i).copied().unwrap_or(0.0);
@@ -84,11 +95,28 @@ pub fn prune_deferring(
         pending.key.hypotheses.iter().enumerate().map(|ih| (rank_score(ih), *ih.1)).collect();
     ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut kept = Kept::new(config.width(Layer::Key), config.width(Layer::Chord));
+    let collapse = recent.filter(|_| config.near_copies);
+    let reach = config.plausible_key_margin.max(config.plausible_chord_margin);
+    let best = ranked.first().map_or(0.0, |r| r.0);
     let mut dropped = Vec::new();
     for (rank, (score, hypothesis)) in ranked.into_iter().enumerate() {
-        match kept.judge(&hypothesis) {
-            Ok(()) => kept.add(hypothesis),
-            Err(PruneCause::Width { layer: Layer::TOP }) if !config.record_pruning => break,
+        let print = collapse.map(|r| r.print(pending.segment(&hypothesis), hypothesis.previous));
+        let judged = match print {
+            Some(print) if kept.prints.contains(&print) => Err(PruneCause::NearCopy),
+            _ => kept.judge(&hypothesis),
+        };
+        match judged {
+            Ok(()) => kept.add(pending, hypothesis, print),
+            Err(PruneCause::Width { .. })
+                if kept.is_plausible(pending, &hypothesis, best - score, config) =>
+            {
+                kept.add(pending, hypothesis, print)
+            }
+            Err(PruneCause::Width { layer: Layer::TOP })
+                if !config.record_pruning && best - score > reach =>
+            {
+                break;
+            }
             Err(cause) if config.record_pruning => {
                 let score = if deferred.is_empty() { score } else { pending.score(&hypothesis) };
                 dropped.push(record(pending, &hypothesis, score, rank + 1, cause))
@@ -97,7 +125,7 @@ pub fn prune_deferring(
         }
     }
     let mut key_hypotheses = kept.key_hypotheses;
-    if !deferred.is_empty() {
+    if !deferred.is_empty() || reach > 0.0 {
         // The beam is stored best first by the hypotheses' own scores, which every reading reported from it uses.
         key_hypotheses.sort_by(|a, b| pending.score(b).total_cmp(&pending.score(a)));
     }
@@ -107,7 +135,14 @@ pub fn prune_deferring(
 /// Keeps the best of the pending hypotheses at another level of detail than the beam's,
 /// as `prune` keeps the beam's, within the limits of `DetailConfig`,
 /// leaving out those at the indices in `reserved`, which the key reserve holds.
-pub fn prune_detail(pending: &Pending, config: &Config, reserved: &[usize]) -> Vec<PendingKeyHypothesis> {
+/// With `Config::near_copies`, a near-copy of a hypothesis kept in the beam or already kept here is dropped.
+pub fn prune_detail(
+    pending: &Pending,
+    config: &Config,
+    reserved: &[usize],
+    recent: Option<&Recent>,
+    beam: &[PendingKeyHypothesis],
+) -> Vec<PendingKeyHypothesis> {
     let is_free = |(index, _): &(usize, &PendingKeyHypothesis)| !reserved.contains(index);
     let mut ranked: Vec<(f32, PendingKeyHypothesis)> = pending
         .detail
@@ -119,9 +154,19 @@ pub fn prune_detail(pending: &Pending, config: &Config, reserved: &[usize]) -> V
         .collect();
     ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut kept = Kept::new(config.detail.width, config.detail.chord_width);
+    let collapse = recent.filter(|_| config.near_copies);
+    let print_of = |h: &PendingKeyHypothesis| collapse.map(|r| r.print(pending.segment(h), h.previous));
+    let mut beam_prints: HashSet<u64> = HashSet::new();
+    if collapse.is_some() {
+        beam_prints.extend(beam.iter().filter_map(print_of));
+    }
     for (_, hypothesis) in ranked {
+        let print = print_of(&hypothesis);
+        if print.is_some_and(|p| beam_prints.contains(&p) || kept.prints.contains(&p)) {
+            continue;
+        }
         match kept.judge(&hypothesis) {
-            Ok(()) => kept.add(hypothesis),
+            Ok(()) => kept.add(pending, hypothesis, print),
             Err(PruneCause::Width { layer: Layer::TOP }) => break,
             Err(_) => {}
         }
@@ -136,13 +181,19 @@ struct Kept {
     width: usize,
     /// The chord hypotheses that the kept hypotheses read.
     chord_hypotheses: Held<PendingChordHypothesisId>,
+    /// The fingerprints of the kept hypotheses' recent readings, when near-copies are collapsed.
+    prints: HashSet<u64>,
+    /// The keys, and the chords with their basses, of the kept hypotheses' last segments.
+    keys: HashSet<Key>,
+    chords: HashSet<(Chord, Tpc)>,
 }
 
 impl Kept {
     /// Keeps up to `width` hypotheses, reading up to `chord_width` chord hypotheses (zero: no limit).
     fn new(width: usize, chord_width: usize) -> Kept {
         let key_hypotheses = Vec::with_capacity(width);
-        Kept { key_hypotheses, width, chord_hypotheses: Held::new(chord_width) }
+        let (prints, keys, chords) = (HashSet::new(), HashSet::new(), HashSet::new());
+        Kept { key_hypotheses, width, chord_hypotheses: Held::new(chord_width), prints, keys, chords }
     }
 
     /// Returns why the hypothesis cannot be kept, if it cannot.
@@ -156,9 +207,28 @@ impl Kept {
         Ok(())
     }
 
-    fn add(&mut self, hypothesis: PendingKeyHypothesis) {
+    fn add(&mut self, pending: &Pending, hypothesis: PendingKeyHypothesis, print: Option<u64>) {
         self.chord_hypotheses.add(hypothesis.reads);
         self.key_hypotheses.push(hypothesis);
+        self.prints.extend(print);
+        let segment = pending.segment(&hypothesis);
+        self.keys.insert(segment.function.key);
+        self.chords.insert((segment.heard.chord, segment.heard.bass_tpc()));
+    }
+
+    /// Reports whether a hypothesis that falls `gap` below the best is the best of a key, or of a chord
+    /// with its bass, that no kept hypothesis reads, within that layer's plausible margin.
+    fn is_plausible(
+        &self,
+        pending: &Pending,
+        hypothesis: &PendingKeyHypothesis,
+        gap: f32,
+        config: &Config,
+    ) -> bool {
+        let segment = pending.segment(hypothesis);
+        let new_key = gap <= config.plausible_key_margin && !self.keys.contains(&segment.function.key);
+        let chord = (segment.heard.chord, segment.heard.bass_tpc());
+        new_key || (gap <= config.plausible_chord_margin && !self.chords.contains(&chord))
     }
 }
 

@@ -20,6 +20,7 @@ pub mod layer_history;
 pub mod layers;
 pub mod model;
 pub mod moment;
+pub mod near_copies;
 pub mod parents;
 pub mod path;
 pub mod path_score;

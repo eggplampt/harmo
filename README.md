@@ -55,6 +55,7 @@ Design records explain past decisions and the measurements behind them:
 - [missed-chords.md](docs/design/missed-chords.md): why the engine misses brief chords that experts hear, and what was tested about it.
 - [practical-measures.md](docs/design/practical-measures.md): the headline that sorts the music into right, written differently, defensible and unexplained by cited rules, for the reading ranked first and for the readings offered, with the judged samples that check the categories.
 - [defensible-readings.md](docs/design/defensible-readings.md): how to tell a reading that a competent teacher would accept from an error where the engine differs from the expert, what the second analyses and a blind review show, and what was tested about the two-expert target.
+- [ranked-low.md](docs/design/ranked-low.md): which rules keep expert readings that the search holds out of the readings offered, and why loosening them does not help (round 36).
 - [cognitive-review.md](docs/design/cognitive-review.md): how the engine's architecture compares with what is known about how listeners hear harmony, and which changes of architecture that comparison suggests.
 
 ## Not yet checked by people

@@ -7,6 +7,7 @@ use super::exits::{ChordExits, Exits, Predecessor};
 use super::hypothesis::Hypothesis;
 use super::model::{ChordHypothesisId, KeyHypothesisId};
 use super::moment::Moment;
+use super::near_copies::Recent;
 use super::parents::Level;
 use super::pending::Pending;
 use super::proposals::{Opening, Proposals, propose, propose_chords};
@@ -22,6 +23,8 @@ pub struct Search<'a> {
     pub rules: &'a RuleSet,
     pub config: &'a Config,
     pub stopwatch: Stopwatch,
+    /// The first slice of each slice's stretch of sounding notes (see `near_copies::stretch_starts`).
+    pub stretches: &'a [u32],
 }
 
 impl Search<'_> {
@@ -39,7 +42,16 @@ impl Search<'_> {
         let held: Vec<KeyHypothesisId> = beam.iter().chain(detail).copied().collect();
         let mut exits = self.exits(moment, &held, &proposals);
         exits.detail_start = exits.keys.len() - detail.len();
-        if self.config.history_parents > 1 {
+        if self.config.history_parent_margin > 0.0 {
+            let recent = Recent {
+                layers: moment.layers,
+                slices: moment.slices,
+                stretches: self.stretches,
+                at: moment.index,
+                window: self.config.history_window,
+            };
+            exits.histories = exits.keys.iter().map(|exit| recent.print_of(exit.hypothesis)).collect();
+        } else if self.config.history_parents > 1 {
             let (window, function) = (self.config.history_window, self.config.history_function);
             let print = |exit: &super::exits::KeyExit| {
                 let hypothesis = exit.hypothesis;
