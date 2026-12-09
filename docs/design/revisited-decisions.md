@@ -5,7 +5,7 @@ Round 31 asked whether decisions made on exact agreement with one expert still s
 ## How it was done
 
 - **First pass.** Each setting was benched with `bench --set tune --set agreement-tune --compare runs/round31/base.json` (round31 at 229bc71) and scored on the unexplained share of the final reading, of the reading two quarter notes on, of the best reading offered and of the offered alternatives, beside full, full eq and every corpus. 42 settings: 35 trials and 7 ablations. The full table, with every figure and its interval, is `runs/round31/revisit/table.md`.
-- **Second pass.** During the round the checks were replaced ([check-changes.md](../check-changes.md)). The four settings that the first pass marked as possibly lowering the unexplained share were benched again against round31 at be8e10b under the new checks (`runs/round31/revisit/base-new.json`, runs in `runs/round31/revisit/new/`). Intervals to two decimals on `tune` come from `runs/round31/revisit/decide.py`, which resamples the pieces as `bench` does.
+- **Second pass.** During the round the checks were replaced ([check-changes.md](../check-changes.md)). The four settings that the first pass marked as lowering or nearly lowering the unexplained share were benched again under the new checks, against `runs/round31/rescore/base0.json` (round31 at 83f201f, defaults); the runs are in `runs/round31/revisit/new0/`. Intervals to two decimals on `tune` come from `runs/round31/revisit/decide.py`, which resamples the pieces as `bench` does.
 
 ## What the first pass found
 
@@ -19,25 +19,26 @@ Every other trial left the unexplained share flat or raised it. Raising it most:
 
 ## The four under the new checks
 
-Changes on `tune` against `base-new.json`, with 95% intervals. "Best offered" and "alternatives" are judged two bars on.
+Changes on `tune` against `base0.json`, with 95% intervals. "Best offered" and "alternatives" are judged two bars on.
 
 | figure | `bass_restruck` 1 | fitted weights | line weight 1 (undo r25) | rootless dim7 |
 |---|---|---|---|---|
-| 1. best offered unexplained | −0.03 [−0.07, −0.00] | −0.60 [−0.73, −0.46] | +0.02 [−0.05, +0.09] | −0.03 [−0.07, +0.01] |
-| 2. alternatives unexplained | −0.10 [−0.26, +0.02] | −1.76 [−2.30, −1.25] | −0.68 [−1.04, −0.36] | −0.15 [−0.28, −0.01] |
-| readings per frame | −0.000 | +0.035 [+0.029, +0.042] | −0.010 [−0.014, −0.006] | −0.002 [−0.003, −0.001] |
+| 1. best offered unexplained | −0.03 [−0.07, −0.01] | −0.61 [−0.74, −0.48] | +0.02 [−0.05, +0.09] | −0.03 [−0.07, +0.01] |
+| 2. alternatives unexplained | −0.11 [−0.23, −0.01] | −2.31 [−2.79, −1.84] | −0.51 [−0.81, −0.23] | −0.09 [−0.23, +0.05] |
+| readings per frame | −0.000 [−0.001, +0.000] | +0.031 [+0.024, +0.037] | −0.010 [−0.014, −0.006] | −0.002 [−0.003, −0.000] |
 | 3. both views, chord, `agreement-tune` (bench, one decimal) | +0.1 [0.0, +0.3] | −1.4 [−2.1, −0.6] | −0.7 [−1.2, 0.0] | +0.1 [−0.1, +0.4] |
-| 4. best offered, chord unexplained | −0.05 [−0.07, −0.02] | −0.56 [−0.67, −0.47] | +0.01 [−0.05, +0.07] | −0.04 [−0.07, −0.01] |
-| 4. alternatives, chord unexplained | −0.16 [−0.30, −0.03] | −4.64 [−5.12, −4.18] | −0.99 [−1.30, −0.68] | −0.20 [−0.31, −0.08] |
-| 4. alternatives, key unexplained | −0.01 [−0.03, +0.01] | +1.59 [+1.17, +2.01] | +0.13 [−0.04, +0.31] | +0.01 [−0.08, +0.09] |
-| order | −0.04 [−0.08, −0.01] | +0.24 [+0.09, +0.40] | −0.17 [−0.26, −0.09] | −0.02 [−0.07, +0.02] |
+| 4. best offered, chord unexplained | −0.04 [−0.07, −0.02] | −0.57 [−0.68, −0.48] | +0.01 [−0.05, +0.07] | −0.04 [−0.07, −0.01] |
+| 4. alternatives, chord unexplained | −0.16 [−0.27, −0.06] | −4.98 [−5.45, −4.53] | −0.77 [−1.05, −0.48] | −0.12 [−0.23, −0.00] |
+| 4. best offered, key unexplained | +0.00 [+0.00, +0.01] | −0.05 [−0.12, +0.02] | +0.00 [−0.04, +0.04] | +0.01 [−0.02, +0.05] |
+| 4. alternatives, key unexplained | −0.00 [−0.02, +0.02] | +1.42 [+1.03, +1.80] | +0.10 [−0.06, +0.25] | +0.02 [−0.08, +0.13] |
+| order | −0.05 [−0.09, −0.02] | +0.29 [+0.13, +0.46] | −0.21 [−0.32, −0.11] | −0.03 [−0.08, +0.01] |
 | key changes per bar | +0.000 | −0.004 [−0.006, −0.003], away from the experts | +0.000 | +0.000 |
-| worst collection | Beethoven sonatas, alternatives chord right −0.6 | Other keyboard, alternatives key right −21.4 | WTC, alternatives unexplained +1.29 [−0.02, +2.89] | Other keyboard, alternatives key right −1.16 [−2.76, +0.82] |
+| worst collection | Beethoven sonatas, alternatives right −0.5 | Other keyboard, key alternatives right −20.3 | Well-Tempered Clavier, alternatives unexplained +1.48 [+0.22, +3.00] | Other keyboard, key alternatives right −1.13 [−2.76, +0.81] |
 
-- **`chord.bass_restruck` passes the figures.** It improves figures 1 and 4 for the chord, and the order; nothing gets worse. The best key's unexplained share moves by +0.005 [+0.000, +0.016], an interval that reaches zero. The gain is small: 0.03 points of the music. The cause was not rerun; round 24 found the rule changes the inversion where a bass is restruck on each strong beat, its aim.
-- **The diminished seventh without its root passes the figures.** It improves figure 2 with fewer readings offered and figure 4 for the chord, and nothing gets worse; the worst collection is the three pieces of other keyboard music, whose change reaches zero. The cause was not rerun; rounds 21 and 23 found it reads more diminished sevenths where experts hear none than it corrects, which `diagnose` should check before it is kept.
-- **The fitted weights fail.** They improve figures 1, 2 and 4 for the chord by the most of any setting, but offer fewer of both experts' chords where they disagree, worsen the key alternatives, the order and the rate of key changes, and the three pieces of other keyboard music lose 21 points of right key alternatives. They were also fitted on these pieces.
-- **Undoing the round 25 line weight is undecided.** It improves figure 2 with fewer readings offered and the order, but both experts' chords on `agreement-tune` fall −0.7 [−1.2, 0.0], at the edge of a worsening, and the Well-Tempered Clavier's alternatives gain 1.29 points of unexplained [−0.02, +2.89], beyond the one-point limit though its interval reaches zero.
+- **`chord.bass_restruck` passes the figures.** It improves figures 1 and 2 and figure 4 for the chord, and the order, with the same number of readings offered; nothing gets worse. The best key's unexplained share moves by +0.004, an interval that reaches zero. The gain is small, 0.03 points of the music. The cause was not rerun; round 24 found that the rule changes the inversion where a bass is restruck on each strong beat, which is its aim.
+- **The diminished seventh without its root passes the figures narrowly.** It improves figure 4 for the chord, with fewer readings offered, and nothing gets worse; the worst collection is the three pieces of other keyboard music, whose change reaches zero. The cause was not rerun; rounds 21 and 23 found that it reads more diminished sevenths where experts hear none than it corrects, which `diagnose` should check before it is kept.
+- **The fitted weights fail.** They improve figures 1, 2 and 4 for the chord by the most of any setting, but offer both experts' chords less often where they disagree, worsen the key alternatives, the order and the rate of key changes, and the three pieces of other keyboard music lose 20 points of right key alternatives. They were also fitted on these pieces.
+- **Undoing the round 25 line weight fails.** It improves figure 2 with fewer readings offered, and the order, but the Well-Tempered Clavier's alternatives gain 1.48 points of unexplained, an interval above zero and a gain beyond the one-point limit for a collection. Both experts' chords on `agreement-tune` also fall, −0.7 [−1.2, 0.0], at the edge of a worsening. Round 25's change stays.
 
 ## What could not be re-scored
 
@@ -49,4 +50,4 @@ Changes on `tune` against `base-new.json`, with 95% intervals. "Best offered" an
 
 ## Recommendation
 
-`chord.bass_restruck` and the rootless diminished seventh pass the figures of the new checks; each should have `diagnose` run for the cause before it is turned on, and the diminished seventh especially, given its record. The fitted weights stay rejected. Undoing the round 25 line weight should wait for a check of the two borderline figures.
+`chord.bass_restruck` and the rootless diminished seventh pass the figures of the new checks. Each needs `diagnose` run for the cause before it is turned on, the diminished seventh especially, given its record. The fitted weights stay rejected, and the round 25 line weight stays.
