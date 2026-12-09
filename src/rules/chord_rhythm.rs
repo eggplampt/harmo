@@ -76,7 +76,7 @@ const ROOTLESS_DIMINISHED_SEVENTH: Param = Param {
     name: "rootless_diminished_seventh",
     default: 0.0,
     unit: "switch",
-    provenance: "measured: round 21 trial 33bc6de and round 23 (1: tune chord +0.09 [+0.04, +0.14], full +0.06 [-0.01, +0.12], but more diminished sevenths read where analysts hear none than corrected; off), see docs/design/dominant-vii.md",
+    provenance: "measured: round 21 trial 33bc6de and round 23 (1: tune chord +0.09 [+0.04, +0.14], full +0.06 [-0.01, +0.12], but more diminished sevenths read where analysts hear none than corrected; off)",
 };
 /// The most pitch classes a slice may sound for its texture to count as thin.
 const THIN_PITCH_CLASSES: Param = Param {

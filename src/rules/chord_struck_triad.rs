@@ -44,7 +44,7 @@ const LEVEL: Param = Param {
     unit: "metric level",
     provenance: "measured: r32-struck-triad, round 32 (the half bar and downbeat, as for chord.ornamental_dissonance's \
                  bass_level; on every beat, level 2, the rule also lowered how often both experts' chords and keys \
-                 are offered where they differ, at weights 0.25 to 1; see docs/design/missed-chords.md)",
+                 are offered where they differ, at weights 0.25 to 1)",
 };
 
 /// The longest stretch of a slice, in quarter notes, that the rule charges for.

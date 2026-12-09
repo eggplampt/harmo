@@ -183,7 +183,7 @@ impl Default for EvalConfig {
             // The margins were chosen from the calibration on `tune`, as docs/search.md's Settings records:
             // the offer margins at a match rate of 2%, the interpretive margin at 5%.
             // The chord margin was then narrowed from 2.5 to 2.0 to hold the mean number of chords offered
-            // when the figure heard at the beat joined them (docs/design/figures.md).
+            // when the figure heard at the beat joined them.
             offer_count: 4,
             offer_margin: 1.75,
             offer_lag: 2.0,

@@ -5,8 +5,8 @@ usage: uv run tools/chord_survey/sample.py WORK_DIR > places.json
 A run is a stretch of frames of chord error that is not written differently, with one pair of labels.
 It draws 24 runs at random, with a chance proportional to their length and a fixed number from each
 collection, and a moment within each; then, for each kind of difference, the longest run in each of
-two collections, in a piece not yet drawn. Two places that docs/design/inspection.md already
-read are left out. `time` is in quarter notes from the start of the piece.
+two collections, in a piece not yet drawn. Two places that the earlier
+inspection judged are left out. `time` is in quarter notes from the start of the piece.
 """
 
 import json

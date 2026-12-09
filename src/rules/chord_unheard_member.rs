@@ -41,7 +41,7 @@ const LOOK_AHEAD_SWITCH: Param = Param {
     name: "look_ahead",
     default: 0.0,
     unit: "switch",
-    provenance: "measured: r31-unheard-members, round 31 (against runs/round31/base2.json, rule weight 0.0625 / 0.125 / 0.25 / 0.5 / 1: off, tune full +0.05 / +0.11 / +0.09 / -0.35 / -1.55; on, +0.08 / +0.16 / +0.28 / +0.31 / +0.28, but the share of frames marked open rises 0.16 to 0.47 with no gain in key at the time; the rule stays at weight 0; see docs/design/offered-alternatives.md)",
+    provenance: "measured: r31-unheard-members, round 31 (against runs/round31/base2.json, rule weight 0.0625 / 0.125 / 0.25 / 0.5 / 1: off, tune full +0.05 / +0.11 / +0.09 / -0.35 / -1.55; on, +0.08 / +0.16 / +0.28 / +0.31 / +0.28, but the share of frames marked open rises 0.16 to 0.47 with no gain in key at the time; the rule stays at weight 0)",
 };
 
 const ROOT: usize = 0;

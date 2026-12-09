@@ -275,7 +275,7 @@ const PEDAL_DISCOUNT: Param = Param {
     name: "pedal_discount",
     default: 0.0,
     unit: "ratio",
-    provenance: "measured: r28-pedal, round 28 (Kostka, Payne and Almén 2023, p. 210: a pedal point becomes a nonchord tone as the harmonies above it change; with both switches on, 1 / 0.5: tune full -0.07 / +0.01, chord -0.05 / +0.02, neither interval excluding zero above it, against runs/round28/base3.json; 0, off, kept; see docs/design/pedal.md)",
+    provenance: "measured: r28-pedal, round 28 (Kostka, Payne and Almén 2023, p. 210: a pedal point becomes a nonchord tone as the harmonies above it change; with both switches on, 1 / 0.5: tune full -0.07 / +0.01, chord -0.05 / +0.02, neither interval excluding zero above it, against runs/round28/base3.json; 0, off, kept)",
 };
 /// Whether a held bass is heard as a pedal only where it began as a member of the first chord over it (1) or always (0).
 const PEDAL_FROM_CHORD_TONE: Param = Param {

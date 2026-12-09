@@ -1,4 +1,4 @@
-"""Draws the sample of cadence and phrase-ending errors that docs/design/cadence-survey.md reads.
+"""Draws the sample of cadence and phrase-ending errors for the cadence survey.
 
 usage: uv run tools/inspection/cadence_sample.py PROBE.jsonl LONE.jsonl > places.json
 

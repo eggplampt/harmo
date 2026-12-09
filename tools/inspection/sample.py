@@ -1,4 +1,4 @@
-"""Draws the random part of the sample of docs/design/inspection.md: moments the reading ranked first at the end gets wrong.
+"""Draws the random part of the inspection's sample: moments the reading ranked first at the end gets wrong.
 
 usage: uv run tools/inspection/sample.py WORK_DIR [SEED]
 

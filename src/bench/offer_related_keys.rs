@@ -2,7 +2,7 @@
 //! beside the first reading, the best reading of its chord in a closely related key is offered after it,
 //! whatever its score gap. Among the readings the search holds, the gap to the first barely tells acceptable
 //! alternatives from unexplained ones, and for these readings not at all: they are acceptable about as often far
-//! below the first as close to it (docs/design/ranked-low.md, round 38).
+//! below the first as close to it (round 38).
 //! Only what is offered changes: the search, the reading ranked first at the end and the reading at the time stay the same.
 
 use super::probe_offers_relation::label_relation;

@@ -36,11 +36,11 @@ The engine already uses some context, but in a limited way:
 Recent rounds point to context as the missing piece.
 
 - **The search throws away good readings.** Round 38 found that 96% of the expert readings missing from what the engine offers two bars later were not cut by the offer margin: the search had already discarded them. It decides what to keep by scores built almost entirely from the notes at each moment. A listener keeps a reading in mind because it is plausible given what they have heard, and that takes context.
-- **The rules can't tell apart readings of the same notes.** Rounds 36 and 37 ([ranked-low.md](ranked-low.md)) found that the good readings the search holds but ranks too low are mostly the same notes heard another way: another inversion, a seventh chord that absorbs a passing note, or the same chord in another key. Rules that score only the notes sounding at the moment cannot separate these. Round 37 named the evidence that might: the bass a held note sounds over, and the key context. Both are context.
+- **The rules can't tell apart readings of the same notes.** Rounds 36 and 37 found that the good readings the search holds but ranks too low are mostly the same notes heard another way: another inversion, a seventh chord that absorbs a passing note, or the same chord in another key. Rules that score only the notes sounding at the moment cannot separate these. Round 37 named the evidence that might: the bass a held note sounds over, and the key context. Both are context.
 
 ### A lesson from earlier rounds
 
-Rounds 10 to 12 ([layered-search.md](layered-search.md)) tried rules that read a reading's own past, and every one made the engine less accurate. They rewarded things like how long a key area had lasted, or whether a cadence had confirmed it.
+Rounds 10 to 12 tried rules that read a reading's own past, and every one made the engine less accurate. They rewarded things like how long a key area had lasted, or whether a cadence had confirmed it.
 
 The trouble is that a wrong interpretation so far builds up the same kind of past as a right one. Take a passage in C major that turns briefly toward G: a D7 chord, then a G chord. One interpretation hears a turn within C (V⁷/V, then V); another hears a change of key to G (V⁷, then I). Both heard the same notes. But only the second remembers "a cadence in G", because only it chose to hear those chords as one. A rule that raises the score of a confirmed key therefore raises this interpretation's score for its own way of hearing the chords, and does the same for every interpretation that changes key at a dominant and its tonic, right or wrong. Rewarding a key for lasting long fails the same way: a wrong interpretation in G lasts exactly as long as a right one.
 
@@ -65,7 +65,7 @@ We want to avoid:
 
 Some of what the listener remembers depends only on the notes: which pitch classes have sounded and how recently, and the metre. Every interpretation so far would remember these alike, so we'll compute them once per moment and share them.
 
-The rest depends on how the music was heard: the key held, the cadences heard, an applied chord still waiting for its goal. An interpretation that hears m. 2 in B♭ major remembers a different past from one that hears it in C. Each interpretation will therefore keep its own memory. We considered a single memory for all interpretations, but it would have to pick one hearing to remember, committing the listener to one interpretation. The committed-key study measured what that costs: the key at the time matched the expert's 2.5 points less often ([committed-key.md](committed-key.md)).
+The rest depends on how the music was heard: the key held, the cadences heard, an applied chord still waiting for its goal. An interpretation that hears m. 2 in B♭ major remembers a different past from one that hears it in C. Each interpretation will therefore keep its own memory. We considered a single memory for all interpretations, but it would have to pick one hearing to remember, committing the listener to one interpretation. An earlier study measured what that costs with a single key for all interpretations, changed only when another key led clearly: the key at the time matched the expert's 2.5 points less often.
 
 ### What the memory holds
 
@@ -77,7 +77,7 @@ We'll start with the kinds of memory below, chosen because existing rules alread
 - **Open items** (per interpretation): things heard whose completion hasn't been heard yet, such as an applied chord waiting for its goal, a dominant waiting for its tonic, or a seventh or suspension not yet resolved. An item closes when its completion is heard, or when something else is heard instead, which is itself worth knowing: a resolution that did not come, as in a deceptive cadence (Kostka, Payne and Almén 2023, pp. 95–98 and 256–260).
 - **Cadences heard and place in the phrase** (per interpretation): the last cadence heard (its kind, key and place) and how far into the current phrase the listener is. Caplin ties kinds of progression to places in a phrase: progressions that prolong the tonic to beginnings, cadential progressions to endings (2024, pp. 21–22). For now phrase endings are known only from printed fermatas, so this will be exact only in the chorales.
 
-Working memory holds only a few items at once (Cowan 2001, summarised in [cognitive-review.md](cognitive-review.md)), so we'll keep each kind small: one open item per kind of chord, for instance, and one cadence.
+Working memory holds only a few items at once (Cowan 2001), so we'll keep each kind small: one open item per kind of chord, for instance, and one cadence.
 
 ### How long things are remembered
 
@@ -157,7 +157,7 @@ The facts that best separate good readings from poor ones will decide which kind
 
 **Step 6: where the listener is in the phrase.** First we'll measure how much is at stake by giving the engine the experts' phrase endings, on the collections that mark them, as if it had heard them. If that helps enough, we'll have each interpretation recognise phrase endings from its own cadences. The risk is that phrase endings recognised as the music is heard are unreliable outside the chorales.
 
-**Step 7: measure fading in beats rather than quarter notes,** for pitch memory and the pace of chord changes, as the cognitive review proposed ([cognitive-review.md](cognitive-review.md), proposal 6). This changes the memory only, not any rule.
+**Step 7: measure fading in beats rather than quarter notes,** for pitch memory and the pace of chord changes, as an earlier review of the cognitive literature proposed. This changes the memory only, not any rule.
 
 ## Appendix: rules that use earlier music today
 

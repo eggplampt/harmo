@@ -26,9 +26,9 @@ Four terms are used throughout. An **expert** is the analyst whose labels a piec
 
 The engine is scored against one expert's labels, frame by frame, and a frame counts only if key, degree, quality and inversion all match. This is the figure that published systems report, and it stays. But earlier studies that read differences one at a time found most of them not to be errors:
 
-- [inspection.md](inspection.md): of 20 random moments where the engine differs from the expert, 3 were wrong, 6 defensible and 11 a difference of labelling practice.
-- [chord-survey.md](chord-survey.md): of 24 random moments where the chord differs, 6 were wrong, 8 defensible, 8 practice and 2 a questionable expert label.
-- [defensible-readings.md](defensible-readings.md): judges accept most of the engine's departures, at a rate between that of experts' readings and that of misplaced labels.
+- An inspection: of 20 random moments where the engine differs from the expert, 3 were wrong, 6 defensible and 11 a difference of labelling practice.
+- A chord survey: of 24 random moments where the chord differs, 6 were wrong, 8 defensible, 8 practice and 2 a questionable expert label.
+- A study of defensible readings: judges accept most of the engine's departures, at a rate between that of experts' readings and that of misplaced labels.
 
 Full eq ([measures.md](../measures.md#written-differently)) already credits the differences of writing that can be proved from the labels. Everything it does not credit still reads as error. The practical verdict carries the same idea one step further, to the differences that the sources call open, and reports what is left over.
 
@@ -45,7 +45,7 @@ Each frame that an expert labels gets one verdict. Where a piece has two experts
 
 ### Written differently
 
-These are the equivalences, each with its conditions and sources in `Credit` in `src/bench/equivalence.rs` ([measures.md](../measures.md#written-differently) summarizes them): a seventh or an inversion that the expert writes on one side of a chord and the engine on the other, an applied chord against the same chord in the key it is applied to, a tonicization against a short modulation, a change of key placed at another shared chord, V7 against viio over the same bass, a cadential six-four, and the rest. One is narrowed: another inversion of the expert's chord counts only where the bass that the label names is the lowest note sounding at the moment, since a chord's inversion is "determined only by what member of the chord is in the bass" (Kostka, Payne and Almén 2023, p. 43). Until 2026-12-09 the expert's chord in the expert's key under another numeral, such as V/iv against I, also counted here; it is now defensible ([below](#defensible)). Both changes follow a judged sample ([offered-alternatives.md](offered-alternatives.md#the-alternatives-two-bars-on-judged)).
+These are the equivalences, each with its conditions and sources in `Credit` in `src/bench/equivalence.rs` ([measures.md](../measures.md#written-differently) summarizes them): a seventh or an inversion that the expert writes on one side of a chord and the engine on the other, an applied chord against the same chord in the key it is applied to, a tonicization against a short modulation, a change of key placed at another shared chord, V7 against viio over the same bass, a cadential six-four, and the rest. One is narrowed: another inversion of the expert's chord counts only where the bass that the label names is the lowest note sounding at the moment, since a chord's inversion is "determined only by what member of the chord is in the bass" (Kostka, Payne and Almén 2023, p. 43). Until 2026-12-09 the expert's chord in the expert's key under another numeral, such as V/iv against I, also counted here; it is now defensible ([below](#defensible)). Both changes follow a judged sample.
 
 ### Defensible
 
@@ -234,7 +234,7 @@ The same fresh round judged a few readings offered after the first: `harmo pract
 
 ### Limits
 
-- **The judges are language models,** of the same family as the agent that develops the engine. [defensible-readings.md](defensible-readings.md#a-language-model-judge-in-place-of-a-teacher) sets out what that allows: their verdicts measure how tenable a label looks, they may share blind spots with the developer, and they must never decide whether a change is kept. The samples and their sheets are plain files, so a musician's verdicts can replace theirs.
+- **The judges are language models,** of the same family as the agent that develops the engine. Their verdicts measure how tenable a label looks, they may share blind spots with the developer, and they must never decide whether a change is kept. The samples and their sheets are plain files, so a musician's verdicts can replace theirs.
 - **The samples are small.** With 16 places a group, a rate of 0 of 16 still allows 19%. Only large differences between groups, or between rounds, mean anything.
 - **Some places from Monteverdi's madrigals had a fault in what the judges were shown:** the score could not be drawn, and the notes in the text were listed under other measure numbers than the labels, though at the right times. Three places of the first sample and two of the fresh one are affected.
 - **The estimate of what is wrong was made before the refinements.** It does not depend on them: it weights the judged rates of the groups as they were drawn, whatever those groups are called now.

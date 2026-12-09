@@ -2,8 +2,8 @@
 
 usage: uv run tools/practical/controls.py CONTROLS.json
 
-The moments are those of docs/design/chord-survey.md (tools/chord_survey/places.json) and
-docs/design/inspection.md (tools/inspection/places.json), each with the verdict given there. The
+The moments are those of the chord survey (tools/chord_survey/places.json) and the
+inspection (tools/inspection/places.json), each with the verdict given there. The
 script asks `harmo practical-sample --at` for the engine's label and its automatic verdict at each
 moment, and leaves out the moments where the engine's label is no longer the one that was judged.
 It names the rest E001, E002 and so on, in an order that tells nothing about their source, and keeps

@@ -4,7 +4,7 @@
 # ///
 """Fits the rule weights together by a structured perceptron, judged on held-out pieces.
 
-See docs/design/fitted-weights.md for the method and docs/commands.md for usage. Subcommands:
+See docs/commands.md for usage. Subcommands:
 - folds: splits `tune` into five folds by piece, deterministically, balanced across corpora.
 - fit: fits weights on the pieces of the given folds and writes them as a weights file for `--weights`.
 - pool: pools the held-out bench runs of a cross-fit and prints the change against a base run
@@ -104,7 +104,7 @@ ANCHOR = "chord.compatibility"
 # reads less so, both found by the search with the oracle's `full` mode at a weight per slice
 # (see `probe-fit`), and moves each log factor by the difference of the rule's totals along them:
 # - expert: the best path that reads as the expert wherever the rules can (oracle weight 100)
-#   against the reading ranked first at the end. This was fixed first; it failed, as docs/design/fitted-weights.md records,
+#   against the reading ranked first at the end. This was fixed first; it failed,
 #   and the other two were fixed after it.
 # - hope: the best path once each slice read as the expert reads it earns HOPE ("hope" path)
 #   against the reading ranked first at the end, a local update in the manner of Liang et al. (2006) and Chiang (2012).

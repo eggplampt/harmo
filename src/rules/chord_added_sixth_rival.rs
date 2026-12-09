@@ -45,7 +45,7 @@ const KIND: Param = Param {
     provenance: "measured: r33-added-sixth, round 33, at rule weight 1 against r33-f10 (0 / 1: where experts \
                  disagree, both chords offered on tune +0.2 [+0.1, +0.3] / +0.1 [0.0, +0.2], but unexplained \
                  chord-alone alternatives per moment +0.0007 [+0.0004, +0.0011] / +0.0006 [+0.0004, +0.0008]; \
-                 the rule stays at weight 0; see docs/design/offered-alternatives.md)",
+                 the rule stays at weight 0)",
 };
 
 /// Whether the added sixth must stay above the bass, so that the two chords share their bass (IV and ii65):

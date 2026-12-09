@@ -1,5 +1,5 @@
-//! Each rule's total along two paths of a piece, for fitting the rule weights together
-//! (see docs/design/fitted-weights.md): the first-ranked reading's path, and the best path
+//! Each rule's total along two paths of a piece, for fitting the rule weights together:
+//! the first-ranked reading's path, and the best path
 //! that reads as the main expert does wherever the rules can write the expert's label.
 //! With a cost, the first path is instead the best when each slice read as the expert reads it is charged,
 //! the path a margin-based fit compares with the expert's.

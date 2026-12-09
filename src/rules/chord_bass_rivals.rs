@@ -74,7 +74,7 @@ const PART_RIVAL: Param = Param {
     name: "part_rival",
     default: 0.0,
     unit: "switch",
-    provenance: "measured: round 23, see docs/design/bass.md (the expert's chord is held in the beam in 1.7k \
+    provenance: "measured: round 23 (the expert's chord is held in the beam in 1.7k \
                  more uncredited inversion frames of tune, but the reading ranked first keeps the lowest note: tune \
                  full +0.01 [+0.00,+0.02] from key errors, inversion -8 frames; agreement-tune unchanged); off",
 };
