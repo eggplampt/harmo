@@ -150,3 +150,37 @@ It targeted the missed chords (65,055 frames on `tune`, 4.8%), the disagreement 
 - **Revision window:** the median grows from 7.0 to 22.8 quarter notes, because the side lineages left the beam's history long before the end.
 
 **Verdict.** It fails the accuracy check, so the setting stays off. Where a lineage held beside the beam outscores the beam at the end, it is slightly more often wrong than right, as round 14 found for the fine segmentations that the beam made reachable. Holding the rivals beside the beam and offering them remains the better use of them.
+
+## Round 32: a whole triad struck over a new bass
+
+**Where it falls short.** Judged two bars on, the best reading offered is unexplained on 7.7% of `tune`, 5.0 points of it in the chord. On about a third of those frames (23,649 of 70,048 where the first reading's chord is unexplained) the engine holds its chord across a change of chord that the expert writes. Read in the scores, many of these are a bass struck on a new note on a strong beat with a complete triad above it, which the engine hears as a passing or neighbouring bass under the chord before: Bach's chorale 220, m. 10, beat 3, where D3, A3 and F4 are struck together under F major held from the bar before, or chorale 206, m. 5, beat 2. `probe-splice` finds the rules, not the search, holding such chords back: the change costs `chord.strong_beat` and `chord.harmonic_variance` about 0.4, while the notes give the new chord almost nothing, since a short bass note resolved by step costs little as an ornament.
+
+**The rule.** `chord.struck_triad` (weight 1): where the bass is struck on a new pitch class on a downbeat or half bar and the notes sounding are exactly a major or minor triad in root position or first inversion, a chord that leaves out one of them costs the slice's duration, up to a quarter note. Ornamental tones are preferably metrically weak (Temperley 2001, pp. 153–154), and the real bass depends on metric placement (Kostka, Payne and Almén 2023, p. 134). A triad sounding as a six-four is left out: the six-four is unstable and not a substitute for root position or first inversion (p. 133), and the cadential six-four stands for the dominant (p. 135). The rule reads only the slice and the one before it.
+
+**Forms tried,** against c577f40 on `tune` and `agreement-tune` (changes in points, 95% intervals; figure numbers as in [Keeping a change](../measures.md#keeping-a-change)):
+
+| form | weight | best offered unexplained, `tune` | both experts' views offered |
+|---|---|---|---|
+| every beat; a chord that leaves out the bass; a fixed cost | 0.5, 1 | −0.1 [−0.1, 0.0] | chord −0.2 [−0.4, −0.1] and −0.4 [−0.7, −0.2] |
+| every beat; a chord that leaves out any note of the triad | 0.25, 0.5, 1 | −0.2 [−0.2, −0.1] at each | key −0.3 [−0.7, −0.1] to −0.7 [−1.7, −0.1]; chord down to −0.8 [−1.3, −0.5] |
+| as above, only where every note is struck together | 0.5, 1 | −0.2 [−0.2, −0.2] | chord −0.5 [−0.9, −0.3] and −0.8 [−1.3, −0.5] |
+| as above, costed by duration up to a quarter | 0.5 | −0.2 [−0.2, −0.1] | key −0.4 [−0.8, −0.1] |
+| and the six-four left out | 0.25 to 1 | −0.1 to −0.2 | chord on `agreement-tune` −0.2 [−0.4, −0.1] at each weight |
+| and `chord.full_attack` at weight 1 | 0.5, 1 | −0.2 [−0.2, −0.2] | key −0.5 [−1.0, −0.1] and −0.9 [−1.8, −0.2] |
+| and only on the half bar and downbeat | 0.25 | −0.04 [−0.06, −0.02] | chord on `agreement-tune` −0.06 [−0.14, 0.00] |
+| | 0.5 | −0.07 [−0.10, −0.05] | chord on `agreement-tune` −0.08 [−0.17, −0.02] |
+| | **1 (kept)** | −0.09 [−0.11, −0.06] | see below |
+
+On every beat the rule hears the change that the main expert writes, but where two experts part, one of them often holds the chord over the bass, and the rule pushed that reading out of the offers. Kept to the half bar and downbeat, where `chord.ornamental_dissonance` already treats an arriving bass as harmonic (round 14), it leaves those offers nearly alone. At weight 0.5 four places of one eighth note each on `agreement-tune` (chorales 22 and 42, where V7 dropped from the chords offered beside V, and K. 282/i and K. 545/iii) took both experts' chords out of the offers, with nothing gained elsewhere, so that figure fell; at weight 1 they balance.
+
+**The kept form under the checks** (`bench --compare` against c577f40, intervals at more decimals than `bench` prints):
+1. Best offered unexplained: `tune` 7.665 → 7.580, −0.085 [−0.114, −0.058]; `agreement-tune` −0.109 [−0.192, −0.039]. Right +0.094 [+0.056, +0.137] on `tune`.
+2. Alternatives unexplained: `tune` −0.141 [−0.236, −0.041] points of the share, with 0.0038 fewer readings offered per moment [−0.0049, −0.0027]; `agreement-tune` −0.124 [−0.403, +0.276].
+3. Both views offered: `tune` key +0.04 [−0.14, +0.27], chord −0.16 [−0.34, 0.00], both −0.08 [−0.26, +0.09]; `agreement-tune` key +0.04 [−0.14, +0.29], chord −0.14 [−0.38, +0.08]. The `tune` chord interval reaches zero but does not pass it.
+4. Chord alone: best offered unexplained −0.086 [−0.111, −0.062] on `tune`, −0.109 [−0.186, −0.044] on `agreement-tune`; unexplained chord alternatives per moment −0.0022 [−0.0027, −0.0017] and −0.0016 [−0.0025, −0.0007]. Key alone: best offered unchanged; unexplained key alternatives per moment −0.00004 [−0.0004, +0.0003] on `tune` and +0.00009 [0.00000, +0.00032] on `agreement-tune`, whose interval also reaches zero.
+- Order: −0.061 [−0.101, −0.025] on `tune`, −0.063 [−0.123, −0.014] on `agreement-tune`.
+- Collections: `bench` finds none more than a point worse; the largest change is both chords offered in the early choral pieces, −1.1 points of their 708 frames where the experts' chords differ.
+- Key changes: settled key changes per bar 0.090 → 0.091 on `tune`, toward the experts' 0.105.
+- Cause: the frames whose best reading offered is unexplained fall from 12,751 to 11,607 within expert labels whose span holds such a slice, and stay at 90,133 to 90,135 elsewhere. Missed chords fall from 7,909 (65,734 frames) to 7,875 (65,390), mostly on downbeats and half bars.
+
+**Verdict.** Kept. Two figures that must not fall have intervals that end at zero, so the gain on the deciding figures rests on a small margin there.
