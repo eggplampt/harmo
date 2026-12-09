@@ -124,7 +124,32 @@ No source gives a value; 0.125 is the form's best. In every run the reading at t
 
 **The fallback** fixes the trade between the two seventh kinds and raises full significantly from 0.125 up. At 0.25: full +0.28 [+0.12, +0.43], full eq +0.25 [+0.10, +0.39], unexplained −0.27 [−0.39, −0.16], best of the offered unexplained −0.19 [−0.27, −0.11], no corpus losing more than 0.08, and on `agreement-tune` full in the joint list +0.71 [−0.08, +1.51]. `diagnose` gives −3,804 frames net, of which `extra seventh` −2,332 and `missing seventh` +1,000, while `root: third` rises by 838; most of the gain lies in key kinds outside the target. **It fails stability** at every weight: the share of frames whose key is marked open rises 0.16 to 0.47 points while key at the time does not move (at 0.25, +0.42 [+0.28, +0.57] against +0.01).
 
-**Rejected.** The form fails the mechanism check and the fallback the stability check, so `chord.unheard_member` stays in the catalog at weight 0, with its look-ahead switch off. Charging an unheard member as the segment goes does clean the reading at the time and the offers, so the gap is real; what is missing is a way to charge it that neither penalizes a seventh still to come nor makes the key layer's best and second readings closer. Why the open share rises was not traced.
+**Rejected under the checks of the time.** The form failed the mechanism check and the fallback the stability check.
+
+**Under the new checks** ([measures.md](../measures.md#keeping-a-change)), against `runs/round31/rescore/base0.json` (round 31 with main merged, offer filter off), with the readings offered judged two bars on (`runs/round31/unheard-members/w0.125-f0.txt` and `la0.25-f0.txt`). The final reading is unchanged from the runs above, so `diagnose` gives the same counts.
+
+| figure, on `tune` | form at 0.125 | fallback at 0.25 |
+|---|---:|---:|
+| best offered, unexplained | −0.2 [−0.3, −0.1] | −0.3 [−0.4, −0.2] |
+| alternatives, unexplained | −5.0 [−5.7, −4.4] | −6.6 [−7.4, −5.9] |
+| readings offered | −0.03 [−0.04, −0.03] | −0.04 [−0.05, −0.03] |
+| both views offered, key and chord | +0.6 [0.0, +1.3] | +1.0 [+0.2, +1.8] |
+| best offered, chord alone, unexplained | −0.1 [−0.2, −0.1] | −0.2 [−0.2, −0.1] |
+| alternatives, chord alone, unexplained | −6.6 [−7.3, −5.9] | −8.4 [−9.3, −7.5] |
+| best offered, key alone, unexplained | 0.0 [−0.1, 0.0] | 0.0 [−0.1, 0.0] |
+| **alternatives, key alone, unexplained** | **+0.7 [+0.5, +1.0]** | **+0.8 [+0.5, +1.1]** |
+| alternatives, key alone, right | −3.3 [−3.8, −2.7] | −4.1 [−4.7, −3.5] |
+| order | −0.6 [−0.8, −0.4] | −0.6 [−0.9, −0.4] |
+| settled key changes per bar | −0.001 [−0.001, 0.000] | 0.000 [−0.001, +0.001] |
+| worst collection: Textbooks, alternatives, key alone, right | −18.1 | −21.6 |
+
+On `agreement-tune` the key-alone alternatives' unexplained share moves +0.2 [−0.2, +0.6] for the form and +0.5 [+0.1, +0.9] for the fallback.
+
+- **Both forms improve what they aim at:** far fewer unexplained alternatives, with fewer readings offered, and both experts' views offered more often.
+- **Both fail on the key alone,** as the offer filter did: the alternatives' keys get worse. Leaving out chords whose root or seventh has not sounded lets other readings of the same chord in other keys take their places.
+- **Cause.** For the form, `quality: extra seventh` −4,247 frames is offset by `quality: missing seventh` +3,961, of a net −1,529; for the fallback, −2,332 and +1,000 of −3,804, with `root: third` +838 and most of the rest in kinds of key error.
+
+**Rejected.** `chord.unheard_member` stays in the catalog at weight 0, with its look-ahead switch off. Charging an unheard member as the segment goes cleans the chord alternatives and the reading at the time, so the gap is real. A form that keeps it needs to stop the keys offered beside the first reading from getting worse, and, under the checks of the time, to raise the share of frames marked open no more than key at the time gains. Why the open share rises was not traced.
 
 ## Left open
 
