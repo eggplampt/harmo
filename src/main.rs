@@ -1,4 +1,4 @@
-//! Command-line entry point: `harmo analyze | view | explain | bench | diagnose | results | sweep | inspect | labelfit | rules`
+//! Command-line entry point: `harmo analyze | view | explain | bench | compare-runs | diagnose | results | sweep | inspect | labelfit | rules`
 //! and the probes.
 
 use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
@@ -31,6 +31,8 @@ const USAGE: &str = "usage:
   harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT] [--expert] [--bars N]
   harmo explain <score.mxl|musicxml> MEASURE.BEAT [--reading TEXT] [--sources] [--code]
   harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail]
+  harmo compare-runs BEFORE.json [AFTER.json] [--piece TEXT] [--limit N] [--json]
+    (AFTER is runs/latest.json by default)
   harmo diagnose [--set NAME]... [--json] [--limit N]
   harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
@@ -84,6 +86,7 @@ fn main() {
         Some("view") => harmo::cli_view::run(&args),
         Some("explain") => harmo::cli_explain::run(&args),
         Some("bench") => bench(&args),
+        Some("compare-runs") => harmo::cli_compare_runs::run(&args),
         Some("diagnose") => diagnose(&args),
         Some("practical-sample") => practical_sample(&args),
         Some("probe-fit") => probe_fit(&args),

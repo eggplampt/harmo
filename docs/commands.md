@@ -16,6 +16,7 @@ cargo build --release
 ./target/release/harmo probe-cadences --set tune-mps  # one JSON line per labeled cadence and per detection that matches no label, with the chords around it and the rule that rejected a missed cadence
 ./target/release/harmo probe-cadences --set tune --lone  # one JSON line per cadence and phrase ending of the reading ranked first at the end and at the time, with whether it matches a label, the texture of one pitch class around it and how many of its chords' members sound, and one line per fermata with the chord under it ranked first at the end and whether a phrase label lies there
 ./target/release/harmo diagnose --set tune --set agreement-tune   # wrong frames by kind, ranked
+./target/release/harmo compare-runs runs/before.json   # where the readings offered changed since that run, helped or hurt, place by place
 ./target/release/harmo sweep sweeps/key-area.json
 ./target/release/harmo results                    # regenerate RESULTS.md
 ```
@@ -353,6 +354,29 @@ With `--compare`, the `practical verdict, 95% vs previous` lines give the change
 With `--compare`, the `by layer` lines give, for each set with two experts, the change in how often both experts' readings are offered where they differ, for the key, the chord and both, each with a 95% interval, beside the mean number offered in each layer in both runs.
 
 The equivalences that decide when a label is written differently ([measures.md](measures.md#written-differently)) take four options: `--timing-tolerance QUARTERS` (an eighth note, 0.5, by default), `--detail-limit QUARTERS`, the longest brief chord that level of detail credits (a quarter note, 1, by default), `--pivot-limit QUARTERS`, the farthest apart that two readings may write one change of key for the pivot equivalence to credit the chords between them (8 quarter notes by default), and `--without-equivalence NAME`, repeatable, which leaves out one of its equivalences by the name `bench` prints for it, such as `--without-equivalence bass --without-equivalence detail` for the equivalences as they stood before round 19. The same options apply to `diagnose` and `harmo results`.
+
+Each run also saves, for each piece, the readings offered at each labelled frame with their verdicts (`offered_lists`): the readings as `KEY: FIGURE` with the details the figure leaves out, and runs of consecutive frames offered the same list, each with its first frame and length. A frame is a thirty-second note, so frame × 0.125 is the time in quarter notes. This adds about 6 MB to a run of `tune`.
+
+## compare-runs
+
+```bash
+./target/release/harmo compare-runs runs/before.json                 # against runs/latest.json
+./target/release/harmo compare-runs runs/before.json runs/after.json --limit 20 --piece op131
+./target/release/harmo compare-runs runs/before.json --json          # one JSON line per place, then the summary
+```
+
+`compare-runs BEFORE [AFTER]` pairs two bench runs piece by piece and frame by frame and finds the frames where the readings offered, or their verdicts, differ. AFTER is `runs/latest.json` unless given, so that after a `bench` run the run without the change is the only argument, as with `bench --compare`. Both runs must record the readings offered at each moment, which runs saved before this command lack; the command then says so and stops.
+
+Each differing frame gets the effects it shows, in the terms of the [keep checks](measures.md#keeping-a-change): the best verdict offered better or worse, for the whole label, the key alone and the chord alone (right, then written differently, then defensible, then unexplained); an unexplained alternative removed or added and an acceptable alternative gained or lost, by the counts of each among the readings after the first; and the order fixed or broken, where one run lists an unexplained reading ahead of an acceptable one and the other does not, but offers an acceptable reading. A frame is **helped** if every effect is good, **hurt** if every effect is bad, **mixed** if it has some of each, and **neutral** if the readings changed without any of these effects, such as an alternative replaced by another with the same verdict.
+
+Consecutive differing frames of a piece with the same lists before and after form a **place**. Each place is also named by the **kind of difference** of the readings that changed, as `label_relation` names it: the layer that differs (`key`, `chord` or `key and chord`) and how, such as `key: tonicization against modulation`, `key: relative` or `chord: another inversion`. A reading listed after the first is compared with its own list's first reading; a new first reading with the other run's first. A place whose lists hold the same readings is `same readings, reordered` or `same readings, other verdicts`.
+
+It prints:
+- how many labelled frames were compared and how many differ, and which settings differ between the runs;
+- the share of the labelled frames in each group, with the number of places, over all pieces, for each set of the after run and for each kind of difference (a place of several kinds counts under each), so that a change's gains can be checked to come from the kind of place it targeted;
+- for each group, its largest places (10 unless `--limit N`): the piece, where the place begins as MEASURE.BEAT and its length in quarter notes, its kinds, the lists before and after, each reading followed by its verdict letters on the whole label, the key and the chord (`r` right, `w` written differently, `d` defensible, `u` unexplained), its effects, and a `harmo explain SCORE MEASURE.BEAT` command that opens it. `harmo view SCORE --out page.html --expert` shows the same place in the viewer.
+
+`--piece TEXT` keeps the pieces whose ids contain the text. `--json` prints every place (or `--limit N` per group) as one JSON object per line, then the summary.
 
 ## Fitting weights
 
