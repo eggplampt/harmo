@@ -1,5 +1,5 @@
 //! The practical verdict: whether a reading's label at a frame is right, right but written differently,
-//! a defensible alternative, or unexplained, as docs/design/practical-measures.md proposes.
+//! a defensible alternative, or unexplained, as docs/measures.md defines.
 //! An unexplained label is not known to be wrong: the category is a ceiling on what is wrong.
 //!
 //! Every verdict is decided by the experts' labels, the notes of the score and cited rules of labelling.
@@ -190,7 +190,7 @@ pub struct ExpertRuns<'a> {
 }
 
 /// The refinements of the rules that a judged sample tried, each of which can be left out,
-/// so that the sample can be drawn again. docs/design/practical-measures.md records the trial.
+/// so that the sample in tools/practical/fresh.json can be drawn again.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Refinements {
     /// A label whose key and chord both differ defensibly is unexplained.
