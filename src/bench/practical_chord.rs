@@ -31,6 +31,9 @@ pub enum ChordVerdict {
     /// The fit is that of the surface split, a template match in the manner of Pardo and Birmingham (2002):
     /// the notes inside the chord, less those outside it and the chord's tones that do not sound.
     /// Where the place asks for it, the chord must fit the notes sounding at the frame itself as well.
+    /// The chord's root and third must both sound at the frame: a chord is identified by the notes that
+    /// sound, and without its root a chord "might be heard" as another (Kostka, Payne and Almén 2023, p. 121).
+    /// docs/check-changes.md records the change.
     Fit,
     Unexplained,
 }
@@ -71,7 +74,8 @@ pub fn chord_verdict(
     } else {
         let at_frame = (place.frame, place.frame + 1);
         let fits_now = !place.fit_at_frame || place.fits_as_well(label, expert, at_frame);
-        verdict_if(fits_now && place.fits_as_well(label, expert, shared), ChordVerdict::Fit)
+        let is_heard = place.sounds_root_and_third(label);
+        verdict_if(is_heard && fits_now && place.fits_as_well(label, expert, shared), ChordVerdict::Fit)
     }
 }
 
@@ -95,6 +99,14 @@ impl ChordPlace<'_> {
     /// Reports whether the label's bass is the lowest note sounding at the frame.
     fn is_lowest_at(&self, label: &Label, frame: usize) -> bool {
         self.sounds.lowest[frame] == Some(pitch_class(label.bass()))
+    }
+
+    /// Reports whether the label's root and third both sound at the frame.
+    fn sounds_root_and_third(&self, label: &Label) -> bool {
+        let mut members = label.chord().members().take(2).map(pitch_class);
+        let sounding = self.sounds.sounding[self.frame];
+        let sounds = |pc: Option<u8>| pc.is_some_and(|pc| sounding & (1 << pc) != 0);
+        sounds(members.next()) && sounds(members.next())
     }
 
     /// Reports whether the notes allow the reading's choice between a triad and its seventh chord:

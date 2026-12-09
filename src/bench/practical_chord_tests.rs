@@ -87,8 +87,14 @@ fn the_leading_tone_chord_is_defensible_against_the_dominant_over_the_same_bass(
 
 #[test]
 fn another_chord_is_defensible_when_the_notes_fit_it_as_well() {
-    let heard = sounds("F", [&["F", "A"]; 4]);
+    let heard = sounds("F", [&["F", "A", "D"]; 4]);
     assert_eq!(verdict(&label(IV, "F"), &label(II, "F"), &heard), ChordVerdict::Fit);
+}
+
+#[test]
+fn another_chord_is_unexplained_when_its_root_is_silent_at_the_moment() {
+    let heard = sounds("F", [&["F", "A"]; 4]);
+    assert_eq!(verdict(&label(IV, "F"), &label(II, "F"), &heard), ChordVerdict::Unexplained);
 }
 
 #[test]
