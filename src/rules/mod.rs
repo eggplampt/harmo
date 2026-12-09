@@ -27,6 +27,7 @@ pub mod chord_unheard_member;
 pub mod explainers;
 pub mod function_arrival;
 pub mod function_cadential_rival;
+pub mod function_goal;
 pub mod function_picardy_third;
 pub mod function_progression;
 pub mod function_rare_mediant;
@@ -93,6 +94,7 @@ pub fn default_rules() -> Vec<Rule> {
         key_opening_tonic::RULES,
         function_vocabulary::RULES,
         function_progression::RULES,
+        function_goal::RULES,
         chord_augmented_sixth::RULES,
         function_picardy_third::RULES,
         function_seventh_style::RULES,

@@ -8,9 +8,10 @@
 use super::kind::MemoryKind;
 use crate::engine::model::KeySegment;
 use crate::engine::rule::Citation;
+use crate::pitch::Tpc;
 use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023};
 use crate::score::slicing::Slice;
-use crate::theory::chord::Quality;
+use crate::theory::chord::{Chord, Quality};
 use crate::theory::key::Key;
 
 pub const KEY_HELD: MemoryKind = MemoryKind {
@@ -36,12 +37,21 @@ pub const KEY_HELD: MemoryKind = MemoryKind {
 pub const OPEN_ITEMS: MemoryKind = MemoryKind {
     id: "memory.open_items",
     summary: "Chords heard whose completion has not been heard yet: a root-position dominant waiting \
-              for its tonic, and a cadential six-four waiting for its dominant. An item closes with \
-              the next chord, which either completes it or is heard instead of its completion.",
-    citations: &[Citation {
-        source: KOSTKA_PAYNE_ALMEN_2023,
-        locator: "pp. 95–98 (V–I as an authentic cadence; the cadential six-four resolving to V)",
-    }],
+              for its tonic, and a cadential six-four waiting for its dominant, both in the key held; \
+              and any dominant chord, in its key or applied to another degree, waiting for the chord \
+              it points to, whatever key that chord is then heard in. An item closes with the next \
+              chord, which either completes it or is heard instead of its completion; a dominant's \
+              goal stays awaited while dominants on the same root follow it.",
+    citations: &[
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "pp. 95–98 (V–I as an authentic cadence; the cadential six-four resolving to V)",
+        },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "pp. 256–260 (a secondary dominant is followed by the chord it tonicizes, though it may also resolve otherwise)",
+        },
+    ],
     params: &[],
 };
 
@@ -76,13 +86,31 @@ pub struct Arrival {
 }
 
 /// The chords heard whose completion has not been heard, each by its first slice.
-/// Both belong to the key held.
+/// The dominant and the six-four belong to the key held; the goal outlasts a change of key.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct OpenItems {
     /// A root-position dominant, whose tonic in root position would complete an authentic cadence.
     pub dominant: Option<u32>,
     /// A tonic six-four, whose dominant would complete a cadential six-four.
     pub six_four: Option<u32>,
+    /// A dominant chord, in its key or applied to another degree, waiting for the chord it points to.
+    pub goal: Option<Awaited>,
+}
+
+/// A dominant chord heard and the chord it points to.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Awaited {
+    /// The first slice of the dominant, or of the first of a run of dominants on the same root
+    /// pointing to the same goal.
+    pub at: u32,
+    /// The dominant's root.
+    pub root: Tpc,
+    /// The key the dominant points to, whose tonic chord is its goal.
+    pub key: Key,
+    /// The key the dominant was heard in.
+    pub heard_in: Key,
+    /// Whether the dominant was heard as applied to another degree.
+    pub applied: bool,
 }
 
 /// How a key area was confirmed.
@@ -126,7 +154,7 @@ impl KeyMemory {
             Some(Completion::CadentialSixFour(at)) => held.six_four = held.six_four.or(Some(at)),
             None => {}
         }
-        KeyMemory { held, open: OpenItems::left_by(segment) }
+        KeyMemory { held, open: OpenItems::left_by(segment, self.open.goal) }
     }
 
     /// Returns what is remembered as a segment in `key` opens on slice `start`, after this memory:
@@ -136,7 +164,7 @@ impl KeyMemory {
             return *self;
         }
         let held = KeyHeld::begun(key, start, Some(self.held.key), self.held.home);
-        KeyMemory { held, open: OpenItems::default() }
+        KeyMemory { held, open: OpenItems { goal: self.open.goal, ..OpenItems::default() } }
     }
 }
 
@@ -191,13 +219,34 @@ impl OpenItems {
         (self.six_four.is_some() && is_dominant(segment)).then_some(Completion::CadentialSixFour(start))
     }
 
-    /// Returns the items that a segment leaves open.
-    fn left_by(segment: &KeySegment) -> OpenItems {
+    /// Returns the items that a segment leaves open, given the goal awaited as it opened.
+    fn left_by(segment: &KeySegment, awaited: Option<Awaited>) -> OpenItems {
         let start = segment.heard.start;
         OpenItems {
             dominant: (is_dominant(segment) && is_in_root_position(segment)).then_some(start),
             six_four: is_tonic_six_four(segment).then_some(start),
+            goal: Awaited::left_by(segment, awaited),
         }
+    }
+}
+
+impl Awaited {
+    /// Returns the goal that a segment leaves awaited if it is a dominant chord,
+    /// remembered from the first of a run of dominants on its root pointing to the same goal.
+    fn left_by(segment: &KeySegment, awaited: Option<Awaited>) -> Option<Awaited> {
+        if !has_dominant_function(segment) {
+            return None;
+        }
+        let (root, key) = (segment.heard.chord.root, pointed_to(segment));
+        let continued = awaited.filter(|a| a.root == root && a.key == key);
+        let (at, heard_in) = (continued.map_or(segment.heard.start, |a| a.at), segment.function.key);
+        Some(Awaited { at, root, key, heard_in, applied: segment.function.tonicized.is_some() })
+    }
+
+    /// Reports whether a chord is the goal: a chord on the tonic of the key pointed to,
+    /// however it is heard.
+    pub fn is_reached_by(&self, chord: Chord) -> bool {
+        chord.root == self.key.tonic
     }
 }
 
@@ -217,6 +266,25 @@ fn is_dominant(segment: &KeySegment) -> bool {
     function.tonicized.is_none()
         && chord.root == function.key.tonic + 1
         && matches!(chord.quality, Quality::Major | Quality::DominantSeventh)
+}
+
+/// Returns the key a segment's chord points to: the key it is applied to, or else its own key.
+fn pointed_to(segment: &KeySegment) -> Key {
+    segment.function.tonicized.unwrap_or(segment.function.key)
+}
+
+/// Reports whether the segment is a dominant chord of the key it points to: a major triad or
+/// dominant seventh on its fifth degree, or a diminished triad, diminished seventh or half-diminished
+/// seventh on its leading tone.
+fn has_dominant_function(segment: &KeySegment) -> bool {
+    let (chord, key) = (segment.heard.chord, pointed_to(segment));
+    match chord.quality {
+        Quality::Major | Quality::DominantSeventh => chord.root == key.tonic + 1,
+        Quality::Diminished | Quality::DiminishedSeventh | Quality::HalfDiminishedSeventh => {
+            chord.root == key.tonic + 5
+        }
+        _ => false,
+    }
 }
 
 fn is_in_root_position(segment: &KeySegment) -> bool {

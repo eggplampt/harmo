@@ -101,3 +101,33 @@ fn a_phrase_ending_within_the_area_confirms_it() {
     let held = through(&[segment("C", "D", 0)], &slices).held;
     assert_eq!(held.confirmation(&slices, &slices[1], 3), Some(Confirmation::PhraseEnding));
 }
+
+/// Returns the goal awaited once the last of the segments closes and a segment in `next` major opens.
+fn goal_entering(segments: &[KeySegment], next: &str) -> Option<Awaited> {
+    let start = segments.len() as u32;
+    through(segments, &slices(&[4; 3])).entering(key(next), start).open.goal
+}
+
+#[test]
+fn a_dominant_awaits_the_tonic_of_its_key() {
+    let goal = goal_entering(&[segment("C", "G", 0)], "C");
+    assert_eq!(goal.map(|g| g.key), Some(key("C")));
+}
+
+#[test]
+fn the_goal_outlasts_a_change_of_key() {
+    let goal = goal_entering(&[segment("C", "G", 0)], "F");
+    assert_eq!(goal.map(|g| g.key), Some(key("C")));
+}
+
+#[test]
+fn a_run_of_dominants_on_one_root_awaits_from_the_first() {
+    let goal = goal_entering(&[segment("C", "G", 0), segment("C", "G", 1)], "C");
+    assert_eq!(goal.map(|g| g.at), Some(0));
+}
+
+#[test]
+fn a_chord_that_is_not_a_dominant_closes_the_goal() {
+    let goal = goal_entering(&[segment("C", "G", 0), segment("C", "F", 1)], "C");
+    assert_eq!(goal, None);
+}

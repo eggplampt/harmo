@@ -1,7 +1,9 @@
 //! The rules that report what they found as they score, by rule id.
 //! Each explainer runs the same function as the rule's hook, with a recorder in place of `Silent`.
 
-use super::{chord_completeness, chord_fit, function_progression, key_confirmation, key_modulation};
+use super::{
+    chord_completeness, chord_fit, function_goal, function_progression, key_confirmation, key_modulation,
+};
 use super::{key_context, key_segment_profile, key_signature};
 use crate::engine::finding::Explainer;
 
@@ -20,6 +22,7 @@ pub fn explainers(rule: &str) -> &'static [Explainer] {
             Explainer::KeyClose(key_confirmation::assess_confirmed_area),
         ],
         "function.diatonic_preference" => &[Explainer::KeyTransition(function_progression::assess_diatonic)],
+        "function.goal_reached" => &[Explainer::KeyTransition(function_goal::assess_goal)],
         _ => &[],
     }
 }
