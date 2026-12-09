@@ -49,7 +49,7 @@ impl Exits {
     ) -> Vec<Predecessor> {
         let lead_in = |position: usize| self.lead_in(position, opening, moment, rules);
         let scored: Vec<Predecessor> = (0..self.keys.len()).map(lead_in).collect();
-        let hearing = HearingParents::of(self, opening, moment, config);
+        let hearing = HearingParents::of(self, opening, config);
         let (beam, detail) = (0..self.detail_start, self.detail_start..self.keys.len());
         let mut found = self.parents_among(&scored, beam.clone(), Level::Beam, config);
         hearing.add(&scored, beam, &mut found);

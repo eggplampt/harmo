@@ -136,6 +136,11 @@ fn a_parent_that_hears_other_recent_chords_is_merged() {
 }
 
 #[test]
+fn no_parent_is_kept_apart_when_the_best_parent_does_not_hold_the_key() {
+    assert_eq!(hearing_parents(2.0, ["G", "C"], [0, 1], [7, 7]), [0]);
+}
+
+#[test]
 fn a_reading_that_begins_a_key_area_is_not_kept_apart_by_where_the_last_one_began() {
     assert_eq!(hearing_parents(2.0, ["G", "G"], [0, 1], [7, 7]), [0]);
 }

@@ -146,7 +146,7 @@ impl Default for Config {
             history_function: true,
             history_parent_kind: RivalKind::Detail,
             history_parent_margin: 0.0,
-            hearing_parent_margin: 0.0,
+            hearing_parent_margin: 0.25,
             near_copies: false,
             plausible_key_margin: 0.0,
             plausible_chord_margin: 0.0,
