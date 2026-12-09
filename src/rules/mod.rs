@@ -21,6 +21,7 @@ pub mod chord_seventh_delay;
 pub mod chord_seventh_rival;
 pub mod chord_seventh_sonority;
 pub mod chord_six_four;
+pub mod chord_struck_triad;
 pub mod chord_unheard_member;
 pub mod function_arrival;
 pub mod function_cadential_rival;
@@ -62,6 +63,7 @@ pub fn default_rules() -> Vec<Rule> {
         chord_attack::RULES,
         chord_completeness::RULES,
         chord_unheard_member::RULES,
+        chord_struck_triad::RULES,
         chord_bass::RULES,
         chord_bass_note::RULES,
         chord_bass_restruck::RULES,
