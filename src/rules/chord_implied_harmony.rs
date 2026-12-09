@@ -31,7 +31,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
     ],
     default_weight: 0.25,
-    params: &[SPAN],
+    params: &[SPAN, ON_BEATS],
     hooks: &[
         Hook::Chord(ChordHook::Transition(implied_harmony)),
         Hook::Chord(ChordHook::Close(line_support)),
@@ -47,6 +47,16 @@ const SPAN: Param = Param {
     provenance: "measured: r7-monody, round 7, as a look-ahead, on a first form of the rule at weight 0.5 (1 / 1.5 / 2 quarter notes: tune full +0.12 / +0.14 / +0.16 against round7-base2; 2 was the most the listener could then look ahead)",
 };
 
+/// Round 37 trial, off by default (0): when 1, the line's fit to a chord counts only its notes struck on a beat,
+/// falling back to all its notes where none is; when 2, its notes struck on a beat count twice their time.
+const ON_BEATS: Param = Param {
+    index: 1,
+    name: "on_beats",
+    default: 0.0,
+    unit: "switch",
+    provenance: "trial: round 37 (Temperley 2001, p. 154: in a line of stepwise notes, the chord is the one whose tones fall on the strong beats)",
+};
+
 const EPSILON: f64 = 1e-6;
 
 /// Charges a new segment that opens on a single line in full, until the line is heard.
@@ -59,8 +69,18 @@ fn implied_harmony(context: &ChordTransitionContext, _: &[f64]) -> f32 {
 fn line_support(context: &ChordCloseContext, params: &[f64]) -> f32 {
     let Some(opening) = context.slices.first().filter(|s| s.is_single_line()) else { return 0.0 };
     let Some(previous) = context.history.segments().nth(1) else { return 0.0 };
-    let line = line_from(context.slices, opening.start + SPAN.read(params));
-    let support = line_fit(line.clone(), context.segment.chord) - line_fit(line, previous.chord);
+    let line: Vec<(&Slice, f64)> = line_from(context.slices, opening.start + SPAN.read(params)).collect();
+    let on_beats: Vec<(&Slice, f64)> = line.iter().copied().filter(|(s, _)| s.metric_level >= 2).collect();
+    let form = ON_BEATS.read(params);
+    let line = if form == 1.0 && !on_beats.is_empty() {
+        on_beats
+    } else if form == 2.0 {
+        line.iter().map(|&(s, time)| (s, if s.metric_level >= 2 { 2.0 * time } else { time })).collect()
+    } else {
+        line
+    };
+    let support = line_fit(line.iter().copied(), context.segment.chord)
+        - line_fit(line.iter().copied(), previous.chord);
     support.clamp(0.0, 1.0) as f32
 }
 

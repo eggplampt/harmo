@@ -1,12 +1,14 @@
 //! Scores how well the notes of a slice fit the chord of a reading.
 
 use super::chord_bass_arrival::is_arrival_figure;
-use super::chord_ornament_figure::{OrnamentFigure, ornament_figure};
+use super::chord_ornament_figure::{LOOK_AHEAD, OrnamentFigure, ornament_figure, resolution};
 use super::chord_pedal::PedalTest;
 use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::chord_hooks::{ChordHook, ChordSliceContext};
 use crate::engine::rule::{Citation, Hook, Param, Rule, Topic};
+use crate::pitch::pitch_class;
 use crate::score::slicing::{Slice, SliceNote};
+use crate::theory::chord::Chord;
 
 pub const RULES: &[Rule] = &[
     Rule {
@@ -104,6 +106,8 @@ pub const RULES: &[Rule] = &[
             DISSONANCE_PEDAL_DISCOUNT,
             DISSONANCE_PEDAL_FROM_CHORD_TONE,
             DISSONANCE_PEDAL_ROOT_TEST,
+            HELD_RESOLUTION,
+            OUTLINE_WEIGHT,
         ],
         hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
@@ -275,7 +279,9 @@ fn ornamental_dissonance(context: &ChordSliceContext, params: &[f64]) -> f32 {
         .iter()
         .filter(is_ornamental)
         .map(|n| {
-            dissonance_cost(n, context.slice, resolves(context, n, params), params) * pedal.weight(context, n)
+            dissonance_cost(n, context.slice, resolves(context, n, params), params)
+                * pedal.weight(context, n)
+                * outline_share(context, n, params)
         })
         .sum();
     let heard: f32 = notes.iter().map(|n| pedal.weight(context, n)).sum();
@@ -326,6 +332,115 @@ const BASS_LEVEL: Param = Param {
     provenance: "chosen: r14-downbeat, round 14 (half bar and downbeat: on other beats most moves of the bass the engine holds through are held through by the analysts too); measured: r14-downbeat, round 14 (at bass_accent 1.5, 2 / 4: tune full +0.06 / +0.05, chord +0.14 / +0.08, offered -0.10 / -0.03 against +0.07, +0.11, -0.03 at 3; 3 kept)",
 };
 
+/// Round 37 trial, off by default: whether an upper note outside the chord, held over a moving accompaniment,
+/// counts as resolving by step where it is released. 0: never. 1: where it moves by step to a member of the chord
+/// within the look-ahead, and every other note sounding until then is a member of the chord. 2: the same,
+/// whatever the other notes are. 3: as 1, judging only the notes attacked meanwhile. 4: as 1, for a note of the
+/// melody, where the accompaniment strikes two or more pitch classes meanwhile and sounds the chord's root and third.
+/// 5: as 1, where the accompaniment sounds the chord's root and third.
+const HELD_RESOLUTION: Param = Param {
+    index: 8,
+    name: "held_resolution",
+    default: 0.0,
+    unit: "form",
+    provenance: "trial: round 37 (Kostka, Payne and Almén 2023, p. 195: a suspension is held while the other parts move to its chord; p. 206: appoggiaturas that last longer than a beat over a homophonic texture and a slow harmonic rhythm)",
+};
+/// Round 37 trial, off by default (1): the share of its cost that a note outside the chord pays, off the beat in a
+/// single line, where the line's notes on the beats around it sound only members of the chord, two or more of them.
+const OUTLINE_WEIGHT: Param = Param {
+    index: 9,
+    name: "outline_weight",
+    default: 1.0,
+    unit: "ratio",
+    provenance: "trial: round 37 (Temperley 2001, p. 154: where every note of a line is followed by a step, the root is chosen so that the chord tones fall on the strong beats and the ornamental tones on the weak ones; Kostka, Payne and Almén 2023, p. 213: the nonchord tones of an unaccompanied line are recognised from the harmonies it implies)",
+};
+
+/// Returns the share of its cost that a nonchord tone of a single line pays under `OUTLINE_WEIGHT`.
+fn outline_share(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> f32 {
+    let weight = OUTLINE_WEIGHT.read(params);
+    let slice = context.slice;
+    let is_outlined = weight < 1.0
+        && slice.is_single_line()
+        && slice.metric_level < 2
+        && note.onset_level < 2
+        && outlines(context.slices, context.index, context.chord);
+    if is_outlined { weight as f32 } else { 1.0 }
+}
+
+/// Returns whether the single line around slice `index` sounds only members of `chord` at the beats from the last
+/// one at or before the slice to the last within the look-ahead, with two or more distinct members among them.
+fn outlines(slices: &[Slice], index: usize, chord: Chord) -> bool {
+    let start = slices[index].start;
+    let Some(first) = (0..=index)
+        .rev()
+        .take_while(|&i| slices[i].is_single_line() && slices[i].start > start - LOOK_AHEAD)
+        .find(|&i| slices[i].metric_level >= 2)
+    else {
+        return false;
+    };
+    let mut members: Vec<u8> = Vec::new();
+    for slice in slices[first..].iter().take_while(|s| s.start <= start + LOOK_AHEAD) {
+        if !slice.is_single_line() {
+            return false;
+        }
+        if slice.metric_level < 2 {
+            continue;
+        }
+        let tpc = slice.notes[0].tpc;
+        if chord.member_index_enharmonic(tpc).is_none() {
+            return false;
+        }
+        if !members.contains(&pitch_class(tpc)) {
+            members.push(pitch_class(tpc));
+        }
+    }
+    members.len() >= 2
+}
+
+/// Returns whether an upper note outside the chord that is still sounding in the next slice resolves where it is
+/// released, under the form of `HELD_RESOLUTION`.
+fn is_held_resolution(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> bool {
+    let form = HELD_RESOLUTION.read(params) as u8;
+    let slices = context.slices;
+    let is_upper = context.slice.bass().is_some_and(|b| b.midi < note.midi);
+    let is_held =
+        context.next_slice.is_some_and(|n| n.notes.iter().any(|m| m.midi == note.midi && !m.attacked));
+    if form == 0 || !is_upper || !is_held || (form == 4 && !note.melody) {
+        return false;
+    }
+    let chord = context.chord;
+    let is_member = |tpc| chord.member_index_enharmonic(tpc).is_some();
+    let Some((release, to)) = resolution(slices, context.index, note) else { return false };
+    if !is_member(to.tpc) {
+        return false;
+    }
+    let meanwhile = slices[context.index..].iter().take_while(|s| !std::ptr::eq(*s, release));
+    let (mut attacked, mut heard): (Vec<u8>, u8) = (Vec::new(), 0);
+    for (at, slice) in meanwhile.enumerate() {
+        for other in slice.notes.iter().filter(|n| n.midi != note.midi) {
+            let is_judged = match form {
+                1 | 4 | 5 => true,
+                3 => other.attacked,
+                _ => false,
+            };
+            if is_judged && !is_member(other.tpc) {
+                return false;
+            }
+            if let Some(member) = chord.member_index_enharmonic(other.tpc) {
+                heard |= 1 << member;
+            }
+            if other.attacked && at > 0 && !attacked.contains(&pitch_class(other.tpc)) {
+                attacked.push(pitch_class(other.tpc));
+            }
+        }
+    }
+    match form {
+        4 => attacked.len() >= 2 && heard & 0b11 == 0b11,
+        5 => !attacked.is_empty() && heard & 0b11 == 0b11,
+        _ => !attacked.is_empty(),
+    }
+}
+
 fn dissonance_cost(note: &SliceNote, slice: &Slice, resolves: bool, params: &[f64]) -> f32 {
     let resolution = if resolves { STEP_RESOLUTION.read(params) as f32 } else { 1.0 };
     let accent = if is_accented(note, slice) { ACCENT.read(params) as f32 } else { 1.0 };
@@ -339,6 +454,7 @@ fn resolves(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> bo
     let level = BASS_LEVEL.read(params) as u8;
     is_followed_by_step(note, context.next_slice)
         || is_arrival_figure(context.slices, context.index, note, context.chord, level)
+        || is_held_resolution(context, note, params)
 }
 
 /// Returns whether the note is the lowest of a slice of more than one pitch class

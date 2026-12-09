@@ -46,7 +46,7 @@ const USAGE: &str = "usage:
   harmo probe-nested-keys [--set NAME]...
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-lost [--set NAME]...
-  harmo probe-ranked-low [--set NAME]... [--contrast]
+  harmo probe-ranked-low [--set NAME]... [--contrast [--form FILE]]
   harmo probe-key-timing [--set NAME]... [--json]
   harmo probe-area-evidence [--set NAME]... [--json]
   harmo probe-spoils [--set NAME]... [--final | --blame]
@@ -495,7 +495,16 @@ fn probe_ranked_low(args: &Args) -> Result<(), String> {
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
     if args.has("contrast") {
-        for record in harmo::bench::probe_ranked_low_contrast::probe(&pieces, &rules, &config) {
+        let form = match args.value("form") {
+            Some(path) => {
+                let mut overrides = load_overrides(args)?;
+                overrides.extend(harmo_form_overrides(path)?);
+                Some(RuleSet::new(default_rules(), &overrides)?)
+            }
+            None => None,
+        };
+        for record in harmo::bench::probe_ranked_low_contrast::probe(&pieces, &rules, form.as_ref(), &config)
+        {
             println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
         }
         return Ok(());
@@ -504,6 +513,13 @@ fn probe_ranked_low(args: &Args) -> Result<(), String> {
         println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
     }
     Ok(())
+}
+
+/// Reads a trial's weights and parameters, one JSON object of rule ids and parameter keys, on top of
+/// those of `--weights` and `--params`.
+fn harmo_form_overrides(path: &str) -> Result<harmo::engine::ruleset::Weights, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    serde_json::from_str(&text).map_err(|e| format!("{path}: {e}"))
 }
 
 fn probe_cadences(args: &Args) -> Result<(), String> {
