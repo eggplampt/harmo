@@ -4,13 +4,12 @@ use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
 use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
 use harmo::bench::report_headline::{DETAIL, Headline, print_headline, print_order_share};
-use harmo::bench::report_surface::print_surface;
 use harmo::bench::runner::PieceResult;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
 use harmo::bench::{
-    bootstrap, bootstrap_coverage, bootstrap_delay, bootstrap_peer, bootstrap_stability, bootstrap_surface,
-    cadence_summary, closure_intervals, phrase_summary,
+    bootstrap_coverage, bootstrap_delay, bootstrap_stability, cadence_summary, closure_intervals,
+    phrase_summary,
 };
 use harmo::bench::{report_committed_key, report_key_status, report_offer_delay};
 use harmo::cli_args::Args;
@@ -209,30 +208,24 @@ fn print_cadences(results: &[PieceResult], previous: Option<&RunRecord>) {
     }
 }
 
-/// Prints every figure of `bench` in full: exact match, expert agreement, the listener's figures,
-/// and the practical verdicts, with their changes from the previous run.
+/// Prints every figure of `bench` in full: the comparison with published systems, the equivalences behind the labels
+/// written differently, where two experts differ, the listener's figures, and the practical verdicts, with their
+/// changes from the previous run.
 fn print_detail(sets_summary: &[report::SetRecord], results: &[PieceResult], previous: Option<&RunRecord>) {
-    report::print_accuracy(sets_summary, previous);
+    report::print_published(sets_summary);
     report::print_equivalence_credits(sets_summary);
-    if let Some(previous) = previous {
-        bootstrap::print_intervals(sets_summary, results, previous);
-    }
     report::print_agreement(sets_summary);
     report::print_listener(sets_summary);
     report_offer_delay::print_offer_delays(sets_summary);
     report_key_status::print_key_status(sets_summary);
     report_committed_key::print_committed_keys(sets_summary, results);
-    print_surface(sets_summary);
     harmo::bench::report_practical::print_practical(sets_summary);
     if let Some(previous) = previous {
         println!();
-        bootstrap_coverage::print_coverage_intervals(sets_summary, results, previous);
         bootstrap_coverage::print_layer_coverage_intervals(sets_summary, results, previous);
-        bootstrap_surface::print_surface_intervals(sets_summary, results, previous);
         harmo::bench::bootstrap_practical::print_practical_intervals(sets_summary, results, previous);
         harmo::bench::bootstrap_offered::print_offered_intervals(sets_summary, results, previous);
         bootstrap_stability::print_stability_intervals(sets_summary, results, previous);
-        bootstrap_peer::print_peer_intervals(sets_summary, results, previous);
         bootstrap_delay::print_delay_intervals(sets_summary, results, previous);
     }
 }
@@ -691,14 +684,14 @@ fn results(args: &Args) -> Result<(), String> {
         eprintln!("left out {id}: {why}");
     }
     let results = evaluate(&pieces, &rules, &config);
-    let accuracy = report::summarize(&results, &bench_sets).into_iter().filter(|s| s.name != "all").collect();
+    let sets = report::summarize(&results, &bench_sets).into_iter().filter(|s| s.name != "all").collect();
     let closure = closure_intervals::closure_tables(&results);
     let diagnosed: Vec<_> =
         pieces.into_iter().filter(|p| p.sets.iter().any(|s| diagnose_sets.contains(s))).collect();
     let diagnoses =
         diagnosis::summarize(&diagnosis::diagnose_pieces(&diagnosed, &rules, &config), &diagnose_sets);
     let record = ResultsRecord {
-        accuracy,
+        sets,
         diagnoses,
         closure,
         judged: harmo::results::judged::load(Path::new(harmo::results::judged::ESTIMATE_PATH)),

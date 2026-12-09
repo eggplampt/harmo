@@ -2,7 +2,7 @@
 //! decided from the notes heard up to two quarter notes after it, rather than the segment's final bass.
 //! Not part of the benchmark.
 
-use super::metrics::is_rn_match;
+use super::metrics::is_exact_match;
 use super::probe_bass::corpus_of;
 use super::runner::{BenchPiece, EvalConfig, lagged_slice};
 use crate::diagnose::disagreement_class::{DisagreementClass, classify_disagreement};
@@ -56,7 +56,7 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Coun
         if context.is_disagreement(frame) || !same_but_inversion(expert, &top) {
             continue;
         }
-        match (is_rn_match(&top, expert), is_rn_match(&now, expert)) {
+        match (is_exact_match(&top, expert), is_exact_match(&now, expert)) {
             (false, true) if view.credit(&top, frame).is_some() => add("turned right (credited)"),
             (false, true) => add("turned right (uncredited)"),
             (true, false) if view.credit(&now, frame).is_some() => add("turned wrong (still credited)"),

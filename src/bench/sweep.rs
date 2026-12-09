@@ -1,6 +1,7 @@
 //! Weight sweeps: evaluate many weight settings on pieces that are loaded only once.
 
-use super::metrics::{AUGMENTEDNET_FEATURES, FEATURES};
+use super::practical::Category;
+use super::practical_counts::by_category;
 use super::report::{SetRecord, summarize};
 use super::runner::{BenchPiece, EvalConfig, evaluate};
 use crate::engine::rule::Rule;
@@ -13,10 +14,11 @@ use std::collections::BTreeMap;
 pub struct SweepSpec {
     /// Benchmark sets to load.
     pub sets: Vec<String>,
-    /// The set and feature (one of `FEATURES`,
-    /// or "mean" for the mean of AugmentedNet's six) used to rank settings.
+    /// The set and the figure used to rank settings, one of `OBJECTIVES`. Older sweeps call the figure
+    /// `objective_feature`.
     pub objective_set: String,
-    pub objective_feature: String,
+    #[serde(alias = "objective_feature")]
+    pub objective: String,
     /// Weights shared by every setting.
     #[serde(default)]
     pub base: BTreeMap<String, f32>,
@@ -33,6 +35,11 @@ pub struct SweepResult {
     pub objective: f64,
     pub sets: Vec<SetRecord>,
 }
+
+/// The figures a sweep can rank settings by, each a share of the music on the objective set:
+/// where a reading offered two bars on is acceptable (right, written differently or defensible), the first figure that
+/// decides whether a change is kept; and where the reading ranked first at the end is acceptable.
+pub const OBJECTIVES: [&str; 2] = ["acceptable offered", "acceptable at the end"];
 
 pub fn settings(spec: &SweepSpec) -> Vec<BTreeMap<String, f32>> {
     if spec.one_at_a_time {
@@ -86,13 +93,14 @@ pub fn run_sweep(
 fn objective(sets: &[SetRecord], spec: &SweepSpec) -> Result<f64, String> {
     let set = sets.iter().find(|s| s.name == spec.objective_set);
     let set = set.ok_or_else(|| format!("objective set {} has no pieces", spec.objective_set))?;
-    if spec.objective_feature == "mean" {
-        let augmentednet = &set.rates[..AUGMENTEDNET_FEATURES];
-        return Ok(augmentednet.iter().sum::<f64>() / AUGMENTEDNET_FEATURES as f64);
-    }
-    let index = FEATURES.iter().position(|f| *f == spec.objective_feature);
-    let index = index.ok_or_else(|| format!("unknown objective feature {}", spec.objective_feature))?;
-    Ok(set.rates[index])
+    let categories = match spec.objective.as_str() {
+        "acceptable offered" => set.offered.as_ref().map(|offered| offered.best.whole),
+        "acceptable at the end" => set.practical.as_ref().map(|practical| by_category(&practical.any)),
+        other => return Err(format!("unknown objective {other}; use one of {}", OBJECTIVES.join(", "))),
+    };
+    let categories = categories.ok_or_else(|| format!("{} has no verdicts", set.name))?;
+    let total: u64 = categories.iter().sum();
+    Ok(1.0 - categories[Category::Unexplained as usize] as f64 / total.max(1) as f64)
 }
 
 #[cfg(test)]
@@ -105,7 +113,7 @@ mod tests {
         SweepSpec {
             sets: vec![],
             objective_set: "all".into(),
-            objective_feature: "full".into(),
+            objective: "acceptable offered".into(),
             base: BTreeMap::new(),
             grid,
             one_at_a_time,

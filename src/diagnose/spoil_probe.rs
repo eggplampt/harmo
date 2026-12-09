@@ -8,7 +8,7 @@ use super::piece_errors::{describe, frame_kinds};
 use super::spoil_flip::{Flip, Search};
 use super::spoil_traces::Traces;
 use crate::bench::equivalence_detail::JudgedReading;
-use crate::bench::metrics::is_rn_match;
+use crate::bench::metrics::is_exact_match;
 use crate::bench::runner::{BenchPiece, EvalConfig, lagged_beam, lagged_slice, now_frames, reading_at};
 use crate::engine::ruleset::RuleSet;
 use rayon::prelude::*;
@@ -61,8 +61,9 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
     let top_reading = JudgedReading::new(&context.top);
     let mut by_slice: Vec<(usize, usize, u64)> = Vec::new();
     for (frame, expert) in main.iter().enumerate() {
-        let right =
-            |labels: &[Option<_>]| expert.is_some_and(|e| labels[frame].is_some_and(|l| is_rn_match(&l, &e)));
+        let right = |labels: &[Option<_>]| {
+            expert.is_some_and(|e| labels[frame].is_some_and(|l| is_exact_match(&l, &e)))
+        };
         if right(&now) && !right(&context.top) {
             match by_slice.last_mut() {
                 Some(last) if last.0 == context.frame_slices[frame] => last.2 += 1,

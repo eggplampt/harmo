@@ -25,7 +25,7 @@ use std::collections::HashMap;
 
 const EPSILON: f64 = 1e-6;
 
-/// The lists measured, in the order of `OfferDelays`: full in the joint list,
+/// The lists measured, in the order of `OfferDelays`: whole labels in the joint list,
 /// and keys and chords offered by layer.
 pub const DELAY_LAYERS: [OfferLayer; 3] = OFFER_LAYERS;
 

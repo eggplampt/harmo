@@ -4,7 +4,7 @@ use super::frame_runs::key_run_lengths;
 use super::layer_producibility::{LayerGaps, find_layer_gaps};
 use crate::bench::equivalence::Judging;
 use crate::bench::frames::{FRAME, frame_slices, label_runs};
-use crate::bench::metrics::is_rn_match;
+use crate::bench::metrics::is_exact_match;
 use crate::bench::runner::{BenchPiece, EvalConfig, top_frames};
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, Config, analyze};
@@ -65,7 +65,7 @@ impl<'a> PieceContext<'a> {
             return false;
         };
         let differs = |(_, frames): &(String, Vec<Option<Label>>)| {
-            frames[frame].is_some_and(|l| !is_rn_match(&l, main))
+            frames[frame].is_some_and(|l| !is_exact_match(&l, main))
         };
         self.piece.analyses[1..].iter().any(differs)
     }

@@ -1,7 +1,7 @@
 {
   "sets": ["tune", "agreement-tune"],
   "objective_set": "tune",
-  "objective_feature": "full",
+  "objective": "acceptable offered",
   "one_at_a_time": true,
   "base": {},
   "grid": {

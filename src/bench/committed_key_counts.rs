@@ -4,8 +4,10 @@
 //! Only frames that the main expert labels count, as in `stability`.
 
 use super::committed_key::{KEY_BELIEFS, committed_keys};
-use super::equivalence::ExpertView;
+use super::equivalence::{ExpertView, Judging};
 use super::equivalence_detail::JudgedReading;
+use super::practical::{Category, Refinements};
+use super::practical_key::key_category;
 use super::runner::{BenchPiece, EvalConfig, reading_at, slice_values_by_frame};
 use super::stability_kinds::{is_change, undone_changes};
 use crate::engine::search::Analysis;
@@ -20,8 +22,10 @@ pub struct KeyAtTime {
     pub frames: u64,
     /// Those whose key is the expert's.
     pub right: u64,
-    /// Those whose key full eq credits (see `ExpertView::is_key_credited_in`).
-    pub credited: u64,
+    /// Those whose key alone is right, written differently or defensible (see `practical_key::key_category`).
+    /// Older runs lack them.
+    #[serde(default)]
+    pub acceptable: u64,
     pub changes: u64,
     /// The changes undone within `UNDONE_WITHIN` (see `stability_kinds`).
     pub undone: u64,
@@ -31,14 +35,14 @@ impl KeyAtTime {
     pub fn merge(&mut self, other: &KeyAtTime) {
         self.frames += other.frames;
         self.right += other.right;
-        self.credited += other.credited;
+        self.acceptable += other.acceptable;
         self.changes += other.changes;
         self.undone += other.undone;
     }
 
     /// The counts in the order the intervals read them.
     pub fn values(&self) -> [f64; 5] {
-        [self.frames, self.right, self.credited, self.changes, self.undone].map(|c| c as f64)
+        [self.frames, self.right, self.acceptable, self.changes, self.undone].map(|c| c as f64)
     }
 }
 
@@ -65,7 +69,7 @@ pub fn committed_key_counts(
     now: &[Option<Label>],
     config: &EvalConfig,
 ) -> CommittedKeyCounts {
-    let main = piece.expert_view(0, config.judging());
+    let main = piece.expert_view(0, Judging { inversion_heard: true, ..config.judging() });
     let committed = KEY_BELIEFS.map(|belief| {
         let labels = committed_frames(analysis, piece, now.len(), (config, belief));
         key_at_time(&main, &labels)
@@ -95,7 +99,8 @@ fn key_at_time(main: &ExpertView, labels: &[Option<Label>]) -> KeyAtTime {
         let (Some(truth), Some(label)) = (truth, labels[frame]) else { continue };
         counts.frames += 1;
         counts.right += (label.key == truth.key) as u64;
-        counts.credited += main.is_key_credited_in(&reading, frame) as u64;
+        let category = key_category(main, &reading, frame, Refinements::ADOPTED.related_keys);
+        counts.acceptable += category.is_some_and(|c| c != Category::Unexplained) as u64;
     }
     let keys: Vec<Option<Key>> =
         main.labels.iter().zip(labels).map(|(e, l)| e.and(*l).map(|l| l.key)).collect();

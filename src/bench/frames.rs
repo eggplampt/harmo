@@ -1,6 +1,6 @@
 //! Samples labels on a fixed time grid, as AugmentedNet does when it evaluates.
 
-use super::metrics::is_rn_match;
+use super::metrics::is_exact_match;
 use crate::score::model::Offset;
 use crate::score::slicing::Slice;
 use crate::theory::label::Label;
@@ -40,7 +40,7 @@ pub fn frame_slices(slices: &[Slice], count: usize) -> Vec<usize> {
 
 /// Splits the frames into runs of equal labels, as (first frame, one past the last frame).
 pub fn label_runs(frames: &[Option<Label>]) -> Vec<(usize, usize)> {
-    label_runs_by(frames, is_rn_match)
+    label_runs_by(frames, is_exact_match)
 }
 
 /// The runs of equal labels of a sequence of frames, with the run each frame lies in.

@@ -4,7 +4,7 @@
 use super::piece_context::PieceContext;
 use crate::bench::equivalence_detail::JudgedReading;
 use crate::bench::frames::{FRAME, label_runs};
-use crate::bench::metrics::is_rn_match;
+use crate::bench::metrics::is_exact_match;
 use crate::bench::runner::{BenchPiece, EvalConfig};
 use crate::engine::ruleset::RuleSet;
 use crate::pitch::Tpc;
@@ -95,7 +95,7 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
         let (mut right, mut credited) = (0, 0);
         for &frame in &agreed {
             let top = context.top[frame];
-            right += top.is_some_and(|t| is_rn_match(&t, &expert)) as usize;
+            right += top.is_some_and(|t| is_exact_match(&t, &expert)) as usize;
             credited += view.credit_in(&reading, frame).is_some() as usize;
             *engine.entry(engine_name(top.as_ref(), dominant)).or_default() += 1;
         }
@@ -296,9 +296,9 @@ fn rival_frames(
         }
         let top = context.top[frame];
         counts[0] += 1;
-        counts[1] +=
-            top.is_some_and(|t| context.main_frames()[frame].is_some_and(|m| is_rn_match(&t, &m))) as usize;
-        counts[2] += top.is_some_and(|t| is_rn_match(&t, &other)) as usize;
+        counts[1] += top.is_some_and(|t| context.main_frames()[frame].is_some_and(|m| is_exact_match(&t, &m)))
+            as usize;
+        counts[2] += top.is_some_and(|t| is_exact_match(&t, &other)) as usize;
     }
     counts
 }

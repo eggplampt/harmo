@@ -172,8 +172,8 @@ impl<'a> PieceExperts<'a> {
     }
 }
 
-/// Returns how the practical verdicts judge a label: as full eq does, except that the inversion equivalence
-/// credits a label only where the bass it names is the lowest note sounding at the moment.
+/// Returns how the practical verdicts judge a label: with the equivalences as configured, except that the inversion
+/// equivalence credits a label only where the bass it names is the lowest note sounding at the moment.
 fn practical_judging(config: &EvalConfig) -> Judging {
     Judging { inversion_heard: true, ..config.judging() }
 }
@@ -189,9 +189,13 @@ pub fn practical_counts(
 ) -> PracticalCounts {
     let experts = PieceExperts::new(piece, config);
     let mut counts = PracticalCounts::default();
+    let credits = experts.credits_of(top);
     for (frame, kinds) in experts.kinds_of(top).into_iter().enumerate() {
         if let Some(kinds) = kinds {
             counts.add_final(kinds, experts.is_offered(&offered[frame], frame));
+            if let Some(credit) = credits[frame].filter(|_| kinds.any.category() == Category::Rewritten) {
+                counts.add_rewritten(credit.name());
+            }
         }
     }
     experts.key_categories_of(top).into_iter().flatten().for_each(|category| counts.add_key(category));

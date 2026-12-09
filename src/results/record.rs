@@ -6,8 +6,8 @@ use crate::bench::report::SetRecord;
 use crate::diagnose::summary::SetDiagnosis;
 
 pub struct ResultsRecord {
-    /// Accuracy and expert agreement for each evaluated set.
-    pub accuracy: Vec<SetRecord>,
+    /// The bench's figures for each evaluated set.
+    pub sets: Vec<SetRecord>,
     /// The error diagnosis for each diagnosed set.
     pub diagnoses: Vec<SetDiagnosis>,
     /// Precision, recall and F1 of cadences and phrase endings by split and corpus, with intervals.

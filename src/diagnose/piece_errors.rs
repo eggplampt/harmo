@@ -8,7 +8,7 @@ use super::spans::{Span, group_spans};
 use super::tally::{ErrorTally, Example, KindTally, keep_longest};
 use crate::bench::equivalence_detail::JudgedReading;
 use crate::bench::frames::FRAME;
-use crate::bench::metrics::is_rn_match;
+use crate::bench::metrics::is_exact_match;
 use crate::theory::label::Label;
 
 /// A chord change shifted by up to this many quarter notes counts as a timing error.
@@ -37,7 +37,7 @@ pub fn tally_errors(context: &PieceContext) -> ErrorTally {
         let engine = context.top[frame];
         let credit = view.credit_in(&reading, frame);
         tally.equivalent += credit.is_some() as u64;
-        if engine.is_some_and(|e| is_rn_match(&e, expert)) {
+        if engine.is_some_and(|e| is_exact_match(&e, expert)) {
             tally.correct += 1;
             continue;
         }
@@ -58,7 +58,7 @@ pub fn tally_errors(context: &PieceContext) -> ErrorTally {
 pub fn frame_kinds(context: &PieceContext) -> Vec<Option<ErrorKind>> {
     let kind = |(frame, expert): (usize, &Option<Label>)| {
         let (expert, engine) = (expert.as_ref()?, context.top[frame]);
-        let is_right = engine.is_some_and(|e| is_rn_match(&e, expert));
+        let is_right = engine.is_some_and(|e| is_exact_match(&e, expert));
         (!is_right).then(|| classify_frame(context, frame, expert, engine.as_ref()))
     };
     context.main_frames().iter().enumerate().map(kind).collect()

@@ -5,7 +5,7 @@
 //! so that a further layer of the search needs adding in one place.
 
 use super::layer_offers::{ChordName, LayerOffers};
-use super::metrics::{feature_matches, is_rn_match};
+use super::metrics::{feature_matches, is_exact_match};
 use crate::theory::key::Key;
 use crate::theory::label::Label;
 
@@ -19,7 +19,7 @@ pub enum OfferLayer {
     Key,
     /// Chords (root, quality and inversion, whatever the key), as they are offered by layer.
     Chord,
-    /// Whole readings, compared on the full Roman numeral, as the joint list offers them.
+    /// Whole readings, compared on the whole label, as the joint list offers them.
     Joint,
 }
 
@@ -47,7 +47,7 @@ impl OfferLayer {
     /// The name of what the list compares, as run records store it.
     pub fn feature(self) -> &'static str {
         match self {
-            OfferLayer::Joint => "full",
+            OfferLayer::Joint => "whole",
             layer => layer.name(),
         }
     }
@@ -57,7 +57,7 @@ impl OfferLayer {
         match self {
             OfferLayer::Key => |a, b| a.key == b.key,
             OfferLayer::Chord => |a, b| feature_matches(a, b)[CHORD],
-            OfferLayer::Joint => is_rn_match,
+            OfferLayer::Joint => is_exact_match,
         }
     }
 
@@ -81,7 +81,7 @@ impl OfferLayer {
         match self {
             OfferLayer::Key => by_layer.keys.contains(&label.key),
             OfferLayer::Chord => by_layer.chords.contains(&ChordName::of(label)),
-            OfferLayer::Joint => joint.iter().any(|offered| is_rn_match(offered, label)),
+            OfferLayer::Joint => joint.iter().any(|offered| is_exact_match(offered, label)),
         }
     }
 }
@@ -92,7 +92,7 @@ impl LayerReading {
         match self {
             LayerReading::Key(key) => *key == label.key,
             LayerReading::Chord(chord) => *chord == ChordName::of(label),
-            LayerReading::Whole(whole) => is_rn_match(whole, label),
+            LayerReading::Whole(whole) => is_exact_match(whole, label),
         }
     }
 }

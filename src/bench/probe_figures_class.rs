@@ -1,7 +1,7 @@
 //! Sorts the frames of the reading ranked first at the end by how its figure stands against the main expert's.
 
 use super::frames::LabelRuns;
-use super::metrics::is_rn_match;
+use super::metrics::is_exact_match;
 use super::probe_figures_reading::harmony_of;
 use crate::theory::label::Label;
 
@@ -39,7 +39,7 @@ pub fn figure_classes(expert: &[Option<Label>], top: &[Option<Label>]) -> Vec<Op
     let (expert_runs, top_runs) = (LabelRuns::new(expert), LabelRuns::new(top));
     let classify = |frame: usize| {
         let (truth, reading) = (expert[frame]?, top[frame]?);
-        if is_rn_match(&reading, &truth) {
+        if is_exact_match(&reading, &truth) {
             return Some(FigureClass::Right);
         }
         if harmony_of(&reading) != harmony_of(&truth) {

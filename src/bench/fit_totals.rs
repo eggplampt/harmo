@@ -6,7 +6,7 @@
 //! The second path comes from a search with the oracle's `full` mode at a large weight,
 //! rescored without the oracle, so that both paths are scored by the same rules.
 
-use super::metrics::is_rn_match;
+use super::metrics::is_exact_match;
 use super::oracle;
 use super::runner::{BenchPiece, EvalConfig, hypothesis_frames};
 use crate::engine::path_score::{path_layers, path_of, rule_scores};
@@ -74,7 +74,7 @@ fn path_totals(piece: &BenchPiece, analysis: &Analysis, rules: &RuleSet) -> Path
     let main = &piece.analyses[0].1;
     let frames = hypothesis_frames(analysis, piece, best, main.len());
     let is_right = |(truth, label): (&Option<_>, &Option<_>)| match (truth, label) {
-        (Some(truth), Some(label)) => is_rn_match(label, truth),
+        (Some(truth), Some(label)) => is_exact_match(label, truth),
         _ => false,
     };
     PathTotals {

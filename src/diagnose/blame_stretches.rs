@@ -2,7 +2,7 @@
 //! and exactly one of them is right: spoiled (right at the moment) or corrected (right at the end).
 
 use super::piece_context::PieceContext;
-use crate::bench::metrics::is_rn_match;
+use crate::bench::metrics::is_exact_match;
 use crate::theory::label::Label;
 
 /// A maximal run of contiguous slices with the same flow and the same pair of readings.
@@ -27,7 +27,7 @@ pub fn find_stretches(context: &PieceContext, now: &[Option<Label>]) -> Vec<Stre
     let mut stretches: Vec<Stretch> = Vec::new();
     for (frame, expert) in context.main_frames().iter().enumerate() {
         let right = |labels: &[Option<Label>]| {
-            expert.is_some_and(|e| labels[frame].is_some_and(|l| is_rn_match(&l, &e)))
+            expert.is_some_and(|e| labels[frame].is_some_and(|l| is_exact_match(&l, &e)))
         };
         let flow = match (right(now), right(&context.top)) {
             (true, false) => SPOILED,

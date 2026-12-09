@@ -10,7 +10,7 @@ use super::tally::{Example, keep_longest};
 use super::tally_class::ClassTally;
 use crate::bench::layer_frames::layer_frames;
 use crate::bench::layer_offers::LayerOffers;
-use crate::bench::metrics::is_rn_match;
+use crate::bench::metrics::is_exact_match;
 use crate::bench::runner::{EvalConfig, offered_frames};
 use crate::theory::label::Label;
 use std::collections::BTreeMap;
@@ -64,7 +64,7 @@ fn scan_pair(
         let (Some(a), Some(b)) = (analyses[first].1[frame], analyses[second].1[frame]) else {
             continue;
         };
-        if is_rn_match(&a, &b) {
+        if is_exact_match(&a, &b) {
             continue;
         }
         let (top, class) = (context.top[frame], classify_disagreement(&a, &b));
@@ -72,7 +72,7 @@ fn scan_pair(
         let is_offered = |label: &Label| layer.is_offered((&joint[frame], &by_layer[frame]), label);
         let missing = [(first, a), (second, b)].into_iter().filter(|(_, label)| !is_offered(label));
         let outcome = Outcome {
-            top_matches_either: top.is_some_and(|t| is_rn_match(&t, &a) || is_rn_match(&t, &b)),
+            top_matches_either: top.is_some_and(|t| is_exact_match(&t, &a) || is_exact_match(&t, &b)),
             both_offered: is_offered(&a) && is_offered(&b),
             missing: missing
                 .map(|(analyst, label)| missing_reason(context, (analyst, frame), (layer, &label), config))

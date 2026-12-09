@@ -7,7 +7,7 @@ use super::equivalence_detail::JudgedReading;
 use super::frames::frame_slices;
 use super::layer_frames::layer_frames;
 use super::layer_offers::{ChordName, LayerOffers};
-use super::metrics::is_rn_match;
+use super::metrics::is_exact_match;
 use super::probe_figures_class::{FigureClass, figure_classes};
 use super::probe_figures_reading::{FigureVariant, read_figures};
 use super::runner::{BenchPiece, EvalConfig, now_frames, top_frames};
@@ -107,7 +107,7 @@ fn tally_accuracy(counts: &mut FigureCounts, piece: &BenchPiece, config: &EvalCo
         let (Some(truth), Some(before), Some(after)) = (truth, top[frame], read[frame]) else {
             continue;
         };
-        let full = (is_rn_match(&before, truth), is_rn_match(&after, truth));
+        let full = (is_exact_match(&before, truth), is_exact_match(&after, truth));
         let eq =
             (view.credit_in(&top_judged, frame).is_some(), view.credit_in(&read_judged, frame).is_some());
         let class = classes[frame].map_or("unlabelled", FigureClass::name);
@@ -200,7 +200,7 @@ fn add_offer_frame(
     tally.final_matches_either += (same_chord(main, &before) || same_chord(other, &before)) as u64;
     tally.read_matches_either += (same_chord(main, &after) || same_chord(other, &after)) as u64;
     tally.both_chords += (held(main, same_chord) && held(other, same_chord)) as u64;
-    tally.both_full += (held(main, is_rn_match) && held(other, is_rn_match)) as u64;
+    tally.both_full += (held(main, is_exact_match) && held(other, is_exact_match)) as u64;
     let chords = &offers.chords;
     let offered = |expert: &Label| chords.contains(&ChordName::of(expert));
     tally.both_offered += (offered(main) && offered(other)) as u64;

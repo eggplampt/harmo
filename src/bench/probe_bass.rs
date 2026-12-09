@@ -4,7 +4,7 @@
 
 use super::frames::label_runs;
 use super::manifest::Manifest;
-use super::metrics::is_rn_match;
+use super::metrics::is_exact_match;
 use super::probe_bass_embellish::embellishing;
 use super::probe_bass_features::{ErrorSite, features, undercut};
 use super::probe_bass_search::{chord_held, now_inversion};
@@ -101,7 +101,7 @@ fn probe_piece(
 fn right_spans(context: &PieceContext, sites: &SiteFinder, piece: &BenchPiece) -> Vec<SpanRecord> {
     let main = context.main_frames();
     let is_right = |f: usize| {
-        main[f].is_some_and(|m| context.top[f].is_some_and(|t| is_rn_match(&t, &m)))
+        main[f].is_some_and(|m| context.top[f].is_some_and(|t| is_exact_match(&t, &m)))
             && !context.is_disagreement(f)
     };
     let record = |(frames, run, segment): ((usize, usize), usize, usize)| {

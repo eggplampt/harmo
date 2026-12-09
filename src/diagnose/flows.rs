@@ -8,7 +8,7 @@ use super::frame_runs::key_run_lengths;
 use super::piece_context::PieceContext;
 use super::piece_errors::classify_reading;
 use crate::bench::equivalence_detail::JudgedReading;
-use crate::bench::metrics::is_rn_match;
+use crate::bench::metrics::is_exact_match;
 use crate::bench::runner::{EvalConfig, now_frames};
 use crate::theory::label::Label;
 use serde::Serialize;
@@ -81,7 +81,7 @@ pub fn tally_flows(context: &PieceContext, config: &EvalConfig) -> FlowTally {
     let mut tally = FlowTally::default();
     for (frame, expert) in main.iter().enumerate() {
         let Some(expert) = expert else { continue };
-        let is_right = |labels: &[Option<Label>]| labels[frame].is_some_and(|l| is_rn_match(&l, expert));
+        let is_right = |labels: &[Option<Label>]| labels[frame].is_some_and(|l| is_exact_match(&l, expert));
         let flow = (is_right(&context.top), is_right(&now));
         let credited = |reading: &JudgedReading| view.credit_in(reading, frame).is_some();
         tally.full.add(flow);

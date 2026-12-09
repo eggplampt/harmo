@@ -1,14 +1,11 @@
 //! Bootstrap intervals for the stability check: the change in settled key changes per bar
-//! and in the share of frames whose key is open, beside the change in key now.
+//! and in the share of frames whose key is open.
 
 use super::bootstrap::{Interval, RESAMPLES, SEED, bootstrap_statistic};
 use super::report::{RunRecord, SetRecord};
 use super::runner::PieceResult;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-
-/// The index of "key now" in `FEATURES`.
-const KEY_NOW: usize = 9;
 
 /// The counts of one piece behind its settled key changes per bar and its share of open frames.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -37,15 +34,11 @@ impl PieceStability {
 }
 
 /// Prints, for each set, the change in settled key changes per bar, in their distance from the
-/// analysts' rate, and in the share of frames open at the interpretive margin, beside the change
-/// in key now, with 95% intervals from resampling the set's pieces, paired by id.
+/// analysts' rate, and in the share of frames open at the interpretive margin, with 95% intervals from resampling the set's pieces, paired by id.
 /// Pieces missing from either run, or without these counts in the previous run, are left out.
 pub fn print_stability_intervals(sets: &[SetRecord], results: &[PieceResult], previous: &RunRecord) {
-    let old: HashMap<&str, (PieceStability, f64)> = previous
-        .pieces
-        .iter()
-        .filter_map(|p| Some((p.id.as_str(), (p.stability?, *p.rates.get(KEY_NOW)?))))
-        .collect();
+    let old: HashMap<&str, PieceStability> =
+        previous.pieces.iter().filter_map(|p| Some((p.id.as_str(), p.stability?))).collect();
     if old.is_empty() {
         println!("stability, 95% vs previous: the previous run lacks the counts per piece");
         return;
@@ -63,26 +56,21 @@ pub fn print_stability_intervals(sets: &[SetRecord], results: &[PieceResult], pr
 }
 
 /// The counts of a piece in both runs: bars, settled key changes now and before, the analyst's
-/// key changes, key-status frames and open frames now and before, then frames, and frames
-/// with the key now right now and before.
-fn paired_counts(result: &PieceResult, old: &HashMap<&str, (PieceStability, f64)>) -> Option<Vec<f64>> {
-    let (before, key_now_before) = old.get(result.id.as_str())?;
+/// key changes, and key-status frames and open frames now and before.
+fn paired_counts(result: &PieceResult, old: &HashMap<&str, PieceStability>) -> Option<Vec<f64>> {
+    let before = old.get(result.id.as_str())?;
     let now = PieceStability::of(result);
-    let frames = result.accuracy.frames as f64;
-    let key_now = result.accuracy.rates()[KEY_NOW];
     let counts = [now.bars, now.settled_key, before.settled_key, now.expert_key, now.frames, now.open];
-    let counts = counts.into_iter().chain([before.frames, before.open]).map(|c| c as f64);
-    Some(counts.chain([frames, key_now * frames, key_now_before * frames]).collect())
+    Some(counts.into_iter().chain([before.frames, before.open]).map(|c| c as f64).collect())
 }
 
 /// From summed counts, the change in settled key changes per bar, in their distance from the
-/// analysts' rate, in the share open (points) and in key now (points).
+/// analysts' rate, and in the share open (points).
 fn changes(sums: &[f64]) -> Vec<f64> {
     let per_bar = |count: f64| rate(count, sums[0]);
     let (now, before, analysts) = (per_bar(sums[1]), per_bar(sums[2]), per_bar(sums[3]));
     let open = 100.0 * (rate(sums[5], sums[4]) - rate(sums[7], sums[6]));
-    let key_now = 100.0 * rate(sums[9] - sums[10], sums[8]);
-    vec![now - before, (now - analysts).abs() - (before - analysts).abs(), open, key_now]
+    vec![now - before, (now - analysts).abs() - (before - analysts).abs(), open]
 }
 
 fn rate(part: f64, whole: f64) -> f64 {
@@ -94,11 +82,10 @@ fn describe(intervals: &[Interval], analysts: f64) -> String {
         format!("{:+.digits$} [{:+.digits$},{:+.digits$}]", i.change, i.low, i.high)
     };
     format!(
-        "settled key changes per bar {} (analysts {analysts:.4}; away from them {})  open {}  key now {}",
+        "settled key changes per bar {} (analysts {analysts:.4}; away from them {})  open {}",
         format(&intervals[0], 4),
         format(&intervals[1], 4),
-        format(&intervals[2], 3),
-        format(&intervals[3], 3)
+        format(&intervals[2], 3)
     )
 }
 
@@ -106,37 +93,29 @@ fn describe(intervals: &[Interval], analysts: f64) -> String {
 mod tests {
     use super::*;
 
-    /// Sums with 10 bars, 10 frames with a key status and 10 frames in both runs.
-    fn sums(settled: [f64; 2], analysts: f64, open: [f64; 2], key_now: [f64; 2]) -> Vec<f64> {
-        vec![
-            10.0, settled[0], settled[1], analysts, 10.0, open[0], 10.0, open[1], 10.0, key_now[0],
-            key_now[1],
-        ]
+    /// Sums with 10 bars and 10 frames with a key status in both runs.
+    fn sums(settled: [f64; 2], analysts: f64, open: [f64; 2]) -> Vec<f64> {
+        vec![10.0, settled[0], settled[1], analysts, 10.0, open[0], 10.0, open[1]]
     }
 
     #[test]
     fn the_settled_change_is_per_bar() {
-        assert!((changes(&sums([3.0, 1.0], 0.0, [0.0; 2], [0.0; 2]))[0] - 0.2).abs() < 1e-9);
+        assert!((changes(&sums([3.0, 1.0], 0.0, [0.0; 2]))[0] - 0.2).abs() < 1e-9);
     }
 
     #[test]
     fn moving_toward_the_analysts_rate_shortens_the_distance() {
-        assert!((changes(&sums([2.0, 1.0], 4.0, [0.0; 2], [0.0; 2]))[1] + 0.1).abs() < 1e-9);
+        assert!((changes(&sums([2.0, 1.0], 4.0, [0.0; 2]))[1] + 0.1).abs() < 1e-9);
     }
 
     #[test]
     fn overshooting_the_analysts_rate_counts_the_distance_beyond_it() {
-        assert!(changes(&sums([5.0, 3.0], 4.0, [0.0; 2], [0.0; 2]))[1].abs() < 1e-9);
+        assert!(changes(&sums([5.0, 3.0], 4.0, [0.0; 2]))[1].abs() < 1e-9);
     }
 
     #[test]
     fn the_open_change_is_in_points_of_the_share() {
-        assert!((changes(&sums([0.0; 2], 0.0, [3.0, 2.0], [0.0; 2]))[2] - 10.0).abs() < 1e-9);
-    }
-
-    #[test]
-    fn the_key_now_change_is_in_points() {
-        assert!((changes(&sums([0.0; 2], 0.0, [0.0; 2], [5.0, 6.0]))[3] + 10.0).abs() < 1e-9);
+        assert!((changes(&sums([0.0; 2], 0.0, [3.0, 2.0]))[2] - 10.0).abs() < 1e-9);
     }
 
     #[test]
@@ -150,7 +129,7 @@ mod tests {
         let mut result = crate::bench::bootstrap_coverage::tests::result("a", 0, 0);
         result.stability.settled_key = 3;
         let before = PieceStability { settled_key: 1, ..PieceStability::default() };
-        let old = HashMap::from([("a", (before, 0.0))]);
+        let old = HashMap::from([("a", before)]);
         assert_eq!(paired_counts(&result, &old).map(|c| (c[1], c[2])), Some((3.0, 1.0)));
     }
 }

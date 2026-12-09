@@ -9,7 +9,7 @@
 
 use super::equivalence_rules::is_same_but_inversion;
 use super::frames::label_runs;
-use super::metrics::is_rn_match;
+use super::metrics::is_exact_match;
 use crate::pitch::pitch_class;
 use crate::theory::label::Label;
 
@@ -39,7 +39,7 @@ impl Pedal {
         let is_above_pedal = pitch_class(truth.bass()) != self.bass;
         let is_unmarked_over_bass = truth.inversion == 0 && pitch_class(label.bass()) == self.bass;
         let is_over_pedal = self.is_pedal_point || is_unmarked_over_bass;
-        let is_pedal_chord = self.chords.iter().flatten().any(|c| is_rn_match(label, c));
+        let is_pedal_chord = self.chords.iter().flatten().any(|c| is_exact_match(label, c));
         is_pedal_chord || is_above_pedal && is_over_pedal && is_same_but_inversion(label, truth)
     }
 }

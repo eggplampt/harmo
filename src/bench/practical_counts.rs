@@ -2,6 +2,7 @@
 
 use super::practical::{CATEGORIES, Category, KINDS, Kind};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// The delays, in quarter notes, at which the reading at the time is judged.
 /// The third is the standard delay of the other figures at the time.
@@ -45,6 +46,10 @@ pub struct PracticalCounts {
     /// The key alone of the reading ranked first at the end, by category, against every expert, each frame taking its best.
     #[serde(default)]
     pub key: CategoryCounts,
+    /// The frames where the reading ranked first at the end is written differently, by the name of the equivalence
+    /// that makes it so. Older runs lack them.
+    #[serde(default)]
+    pub rewritten: BTreeMap<String, u64>,
 }
 
 impl PracticalCounts {
@@ -83,8 +88,16 @@ impl PracticalCounts {
         self.key[category as usize] += 1;
     }
 
+    /// Adds a frame of the reading ranked first at the end that is written differently, by the named equivalence.
+    pub fn add_rewritten(&mut self, equivalence: &str) {
+        *self.rewritten.entry(equivalence.to_string()).or_default() += 1;
+    }
+
     pub fn merge(&mut self, other: &PracticalCounts) {
         self.frames += other.frames;
+        for (name, frames) in &other.rewritten {
+            *self.rewritten.entry(name.clone()).or_default() += frames;
+        }
         for (count, extra) in self.key.iter_mut().zip(&other.key) {
             *count += extra;
         }

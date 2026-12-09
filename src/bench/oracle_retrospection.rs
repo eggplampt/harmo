@@ -1,7 +1,7 @@
 //! Tallies where the oracle probe gains and loses frames, by their distance from the labeled cadences.
 
 use super::frames::FRAME;
-use super::metrics::is_rn_match;
+use super::metrics::is_exact_match;
 use super::oracle::{install, mark_at, mode};
 use super::runner::{BenchPiece, EvalConfig, top_frames};
 use crate::engine::ruleset::RuleSet;
@@ -45,7 +45,7 @@ fn compare_piece(
     for (frame, truth) in piece.analyses[0].1.iter().enumerate() {
         let Some(truth) = truth else { continue };
         let right = |l: &Option<Label>| {
-            l.is_some_and(|l| if is_key_mode() { l.key == truth.key } else { is_rn_match(&l, truth) })
+            l.is_some_and(|l| if is_key_mode() { l.key == truth.key } else { is_exact_match(&l, truth) })
         };
         let change = i64::from(right(&after[frame])) - i64::from(right(&before[frame]));
         if change == 0 {

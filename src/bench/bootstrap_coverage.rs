@@ -1,55 +1,16 @@
-//! Bootstrap intervals for the change in how often both analysts' readings are offered.
+//! Bootstrap intervals for the change in how often both experts' readings are offered where they differ.
 
 use super::bootstrap::{PairedPiece, RESAMPLES, bootstrap};
 use super::layer_coverage::{LAYERS, LayerCoverage};
-use super::report::{PieceCoverage, RunRecord, SetRecord};
+use super::report::{RunRecord, SetRecord};
 use super::runner::PieceResult;
 use std::collections::HashMap;
 
 const SEED: u64 = 2;
 
-/// The coverage columns that get an interval, as indices into the agreement features: key, rn,
-/// chord and full eq.
-const COLUMNS: [(usize, &str); 4] = [(0, "key"), (5, "full"), (6, "chord"), (7, "full eq")];
-
-/// Prints, for each set with two analyses, the change in "both readings offered" in the key, rn,
-/// chord and full eq columns, with a 95% interval from resampling the set's pieces, paired by id,
-/// and the mean number of readings offered in both runs.
-pub fn print_coverage_intervals(sets: &[SetRecord], results: &[PieceResult], previous: &RunRecord) {
-    let old: HashMap<&str, &PieceCoverage> =
-        previous.pieces.iter().filter_map(|p| Some((p.id.as_str(), p.coverage.as_ref()?))).collect();
-    let old_sets: HashMap<&str, &SetRecord> = previous.sets.iter().map(|s| (s.name.as_str(), s)).collect();
-    for set in sets.iter().filter(|s| s.agreement.is_some()) {
-        let members: Vec<&PieceResult> =
-            results.iter().filter(|r| set.name == "all" || r.sets.contains(&set.name)).collect();
-        let cells: Vec<String> = COLUMNS
-            .iter()
-            .filter_map(|&(feature, name)| {
-                let pieces = paired_pieces(&members, &old, feature);
-                if pieces.is_empty() {
-                    return None;
-                }
-                let interval = bootstrap(&pieces, RESAMPLES, SEED).into_iter().next()?;
-                Some(format!("{name} {:+.3} [{:+.3},{:+.3}]", interval.change, interval.low, interval.high))
-            })
-            .collect();
-        if cells.is_empty() {
-            continue;
-        }
-        let offered = |s: &SetRecord| s.agreement.as_ref().map_or(f64::NAN, |a| a.mean_offered);
-        let before = old_sets.get(set.name.as_str()).map_or(f64::NAN, |s| offered(s));
-        println!(
-            "both offered, 95% vs previous: {:<22} {}  at n offered {:.3} (previous {before:.3})",
-            set.name,
-            cells.join("  "),
-            offered(set)
-        );
-    }
-}
-
-/// Prints, for each set with two analyses,
-/// the change in "both readings offered" with each layer offered on its own,
-/// with a 95% interval as above, and the mean number offered in each layer in both runs.
+/// Prints, for each set with two experts, the change in how often both experts' readings are offered where they
+/// differ, with each layer offered on its own, with a 95% interval from resampling the set's pieces, paired by id,
+/// and the mean number offered in each layer in both runs.
 pub fn print_layer_coverage_intervals(sets: &[SetRecord], results: &[PieceResult], previous: &RunRecord) {
     let old: HashMap<&str, &LayerCoverage> = previous
         .pieces
@@ -87,7 +48,8 @@ pub fn print_layer_coverage_intervals(sets: &[SetRecord], results: &[PieceResult
     }
 }
 
-/// Pairs each piece's coverage of one of `LAYERS` with the previous run's, as `paired_pieces` does.
+/// Pairs each piece's coverage of one of `LAYERS` with the previous run's, leaving out pieces missing from either
+/// run or where the experts do not differ in the layer.
 pub fn paired_layer_pieces(
     members: &[&PieceResult],
     old: &HashMap<&str, &LayerCoverage>,
@@ -105,40 +67,24 @@ pub fn paired_layer_pieces(
     members.iter().filter_map(pair).collect()
 }
 
-/// Pairs each piece's coverage of `feature` with the previous run's,
-/// leaving out pieces missing from either run, or without the feature in the previous run,
-/// or without disagreements on it.
-pub fn paired_pieces(
-    members: &[&PieceResult],
-    old: &HashMap<&str, &PieceCoverage>,
-    feature: usize,
-) -> Vec<PairedPiece> {
-    let pair = |r: &&PieceResult| {
-        let agreement = r.agreement.as_ref()?;
-        let previous = old.get(r.id.as_str())?.offered_both.get(feature)?;
-        let disagreements = agreement.disagreements()[feature];
-        (disagreements > 0).then(|| PairedPiece {
-            frames: disagreements as f64,
-            weighted_changes: vec![agreement.offered_both[feature] as f64 - *previous as f64],
-        })
-    };
-    members.iter().filter_map(pair).collect()
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::bench::metrics::{AGREEMENT_FEATURES, Accuracy, Agreement, MATCHED_FEATURES};
+    use crate::bench::metrics::Agreement;
 
     pub(crate) fn result(id: &str, frames: u64, offered_both: u64) -> PieceResult {
-        let agreement =
-            Agreement { frames, offered_both: [offered_both; AGREEMENT_FEATURES], ..Agreement::default() };
+        let layers = LayerCoverage {
+            frames,
+            disagreements: [frames; 3],
+            offered_both: [offered_both; 3],
+            ..Default::default()
+        };
+        let agreement = Agreement { frames, layers, ..Agreement::default() };
         PieceResult {
             id: id.into(),
             sets: vec![],
             slices: 0,
             seconds: 0.0,
-            accuracy: Accuracy::default(),
             agreement: Some(agreement),
             offer_delays: None,
             revision_window: None,
@@ -150,18 +96,18 @@ pub(crate) mod tests {
             cadences: None,
             phrases: None,
             closure: None,
-            surface: Default::default(),
             practical: Default::default(),
             offered: Default::default(),
             timing: Default::default(),
         }
     }
 
-    fn coverage(offered_both: u64) -> PieceCoverage {
-        PieceCoverage {
-            disagreements: vec![10; MATCHED_FEATURES],
-            offered_both: vec![offered_both; MATCHED_FEATURES],
-            layers: None,
+    fn coverage(offered_both: u64) -> LayerCoverage {
+        LayerCoverage {
+            frames: 10,
+            disagreements: [10; 3],
+            offered_both: [offered_both; 3],
+            ..Default::default()
         }
     }
 
@@ -170,7 +116,7 @@ pub(crate) mod tests {
         let new = result("a", 10, 7);
         let old_coverage = coverage(4);
         let old = HashMap::from([("a", &old_coverage)]);
-        let pieces = paired_pieces(&[&new], &old, 5);
+        let pieces = paired_layer_pieces(&[&new], &old, 2);
         assert_eq!(pieces, vec![PairedPiece { frames: 10.0, weighted_changes: vec![3.0] }]);
     }
 
@@ -179,20 +125,12 @@ pub(crate) mod tests {
         let new = result("a", 0, 0);
         let old_coverage = coverage(0);
         let old = HashMap::from([("a", &old_coverage)]);
-        assert!(paired_pieces(&[&new], &old, 5).is_empty());
-    }
-
-    #[test]
-    fn a_feature_missing_from_the_previous_run_is_left_out() {
-        let new = result("a", 10, 7);
-        let old_coverage = coverage(4);
-        let old = HashMap::from([("a", &old_coverage)]);
-        assert!(paired_pieces(&[&new], &old, MATCHED_FEATURES).is_empty());
+        assert!(paired_layer_pieces(&[&new], &old, 2).is_empty());
     }
 
     #[test]
     fn pieces_missing_from_the_previous_run_are_left_out() {
         let new = result("a", 10, 7);
-        assert!(paired_pieces(&[&new], &HashMap::new(), 5).is_empty());
+        assert!(paired_layer_pieces(&[&new], &HashMap::new(), 2).is_empty());
     }
 }

@@ -24,7 +24,7 @@ use super::equivalence_rules::{
 use super::equivalence_six_four::{cadential_resolutions, is_dominant_of, is_over_dominant};
 use super::equivalence_tonicization::{brief_area_homes, is_same_chord_in, tonicized_keys};
 use super::frames::LabelRuns;
-use super::metrics::is_rn_match;
+use super::metrics::is_exact_match;
 use crate::diagnose::key_split::is_identical_chord;
 use crate::pitch::pitch_class;
 use crate::score::slicing::Slice;
@@ -291,7 +291,7 @@ impl ExpertView<'_> {
     /// Returns how the label matches the expert's at the frame, or `None` if it does not.
     pub fn credit(&self, label: &Label, frame: usize) -> Option<Credit> {
         let truth = self.labels.get(frame).copied().flatten()?;
-        if is_rn_match(label, &truth) {
+        if is_exact_match(label, &truth) {
             return Some(Credit::Exact);
         }
         if let Some(credit) = self.equivalent_at(label, frame, frame) {
@@ -303,7 +303,7 @@ impl ExpertView<'_> {
         let reach = self.judging.reach;
         let nearby = frame.saturating_sub(reach)..(frame + reach + 1).min(self.labels.len());
         let matches = |&near: &usize| {
-            self.labels[near].is_some_and(|t| is_rn_match(label, &t))
+            self.labels[near].is_some_and(|t| is_exact_match(label, &t))
                 || self.equivalent_at(label, near, frame).is_some()
         };
         nearby.filter(|&near| near != frame).any(|near| matches(&near)).then_some(Credit::Timing)
@@ -414,7 +414,7 @@ impl ExpertView<'_> {
         let equivalents = self.equivalents;
         let run = equivalents.runs.of[expert] as usize;
         let is_partner =
-            |partners: &[Option<Label>; 2]| partners.iter().flatten().any(|p| is_rn_match(label, p));
+            |partners: &[Option<Label>; 2]| partners.iter().flatten().any(|p| is_exact_match(label, p));
         let has_partial_seventh = || {
             let sounds = &equivalents.run_sounds[run];
             is_triad_and_its_seventh(label, &truth)
@@ -445,7 +445,7 @@ impl ExpertView<'_> {
             (Credit::Pedal, &|| pedal().is_some_and(|p| p.credits(label, &truth))),
             (Credit::Bass, &|| equivalents.basses[run].is_some_and(|b| b.credits(label, &truth))),
             (Credit::Detail, &|| {
-                embellishment().is_some_and(|e| e.around.iter().any(|a| is_rn_match(label, a)))
+                embellishment().is_some_and(|e| e.around.iter().any(|a| is_exact_match(label, a)))
             }),
             (Credit::SixFour, &is_cadential),
             (Credit::Dominant, &|| is_partner(&equivalents.dominants[run])),

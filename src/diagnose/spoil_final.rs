@@ -1,7 +1,7 @@
 //! Probe for round 24: what the closing charges of the ranking at the end change, by comparing the
 //! reading ranked first at the end with the hypothesis that leads the beam at the last slice, where they differ.
 
-use crate::bench::metrics::is_rn_match;
+use crate::bench::metrics::is_exact_match;
 use crate::bench::oracle;
 use crate::bench::runner::{BenchPiece, EvalConfig, hypothesis_frames, top_frames};
 use crate::engine::ruleset::RuleSet;
@@ -38,7 +38,7 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Fina
     let main = &piece.analyses[0].1;
     let right = |frames: &[Option<Label>]| {
         let is_right = |(e, f): (&Option<Label>, &Option<Label>)| {
-            e.is_some_and(|e| f.is_some_and(|f| is_rn_match(&f, &e)))
+            e.is_some_and(|e| f.is_some_and(|f| is_exact_match(&f, &e)))
         };
         main.iter().zip(frames).filter(|&pair| is_right(pair)).count() as u64
     };

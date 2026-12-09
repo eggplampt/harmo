@@ -16,7 +16,7 @@ use super::key_status_counts::{KeyStatusCounts, key_status_frames, piece_key_sta
 use super::layer_frames::layer_frames;
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
-use super::metrics::{Accuracy, Agreement, EquivalentMatches};
+use super::metrics::Agreement;
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
@@ -28,7 +28,7 @@ use super::practical_counts::PracticalCounts;
 use super::practical_tally::{PieceExperts, practical_counts};
 use super::revision_window::revision_window;
 use super::stability::{Stability, StabilitySources, stability};
-use super::surface_counts::{AnalysisFrames, SurfaceCounts, count_surface};
+use super::surface_counts::AnalysisFrames;
 use super::surface_fit::SurfaceClass;
 use super::surface_split::surface_classes;
 use crate::cadence::reader::cadences_top;
@@ -212,7 +212,7 @@ pub struct PieceResult {
     pub sets: Vec<String>,
     pub slices: usize,
     pub seconds: f64,
-    pub accuracy: Accuracy,
+    /// The counts over the frames that two experts both label, where the piece has two analyses.
     pub agreement: Option<Agreement>,
     /// How soon each expert reading was offered, when measured.
     #[serde(skip)]
@@ -241,8 +241,6 @@ pub struct PieceResult {
     /// The counts behind the piece's cadence and phrase figures, when measured.
     #[serde(skip)]
     pub closure: Option<PieceClosure>,
-    /// The first-ranked reading's accuracy in each class of the surface split.
-    pub surface: SurfaceCounts,
     /// The practical verdicts on the reading ranked first at the end and on the reading at the time.
     pub practical: PracticalCounts,
     /// The practical verdicts on the readings offered once settled (see `EvalConfig::settled_lag`).
@@ -331,17 +329,6 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let top = top_frames(&analysis, piece);
     let offered = offered_frames(&analysis, piece, top.len(), config);
     let now = now_frames(&analysis, piece, top.len(), config);
-    let main = piece.expert_view(0, config.judging());
-    let (top_reading, now_reading) = (JudgedReading::new(&top), JudgedReading::new(&now));
-    let mut accuracy = Accuracy::default();
-    for (frame, truth) in piece.analyses[0].1.iter().enumerate() {
-        if let Some(truth) = truth {
-            accuracy.add_frame(top[frame].as_ref(), &offered[frame], now[frame].as_ref(), truth);
-            let credit = |reading: &JudgedReading| main.credit_in(reading, frame);
-            let is_key_credited = main.is_key_credited_in(&top_reading, frame);
-            accuracy.add_equivalence(credit(&top_reading), credit(&now_reading), is_key_credited);
-        }
-    }
     let layers_started = Instant::now();
     let layers = layer_frames(&analysis, piece, top.len(), config);
     let layers_seconds = layers_started.elapsed().as_secs_f64();
@@ -355,8 +342,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         hypotheses: analysis.layers.key.hypotheses.len(),
         chord_hypotheses: analysis.layers.chord.hypotheses.len(),
     };
-    let agreement = (piece.analyses.len() >= 2)
-        .then(|| agreement(piece, (&top, &now, &offered), &layers, config.judging()));
+    let agreement = (piece.analyses.len() >= 2).then(|| agreement(piece, &layers, config.judging()));
     let offer_delays = config.measure_offer_delays.then(|| offer_delays(&analysis, piece, config));
     let key_status = key_status_frames(&analysis, piece, top.len(), config);
     let sources =
@@ -375,7 +361,6 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         sets: piece.sets.clone(),
         slices: piece.slices.len(),
         seconds: started.elapsed().as_secs_f64(),
-        accuracy,
         agreement,
         offer_delays,
         revision_window: revision_window(&analysis, &piece.slices),
@@ -389,7 +374,6 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         cadences,
         phrases,
         closure,
-        surface: count_surface(&piece.surface, &top, piece.analysis_frames()),
         practical: practical_counts(&analysis, piece, (&top, &offered), config),
         offered: offered_settled,
         timing,
@@ -465,39 +449,18 @@ pub fn hypothesis_frames(
 }
 
 /// A label, or none, for each frame of a piece.
-type FrameLabels = [Option<Label>];
-
-/// Compares the engine's first-ranked, in-the-moment and offered readings with every pair of analysts of the piece.
-fn agreement(
-    piece: &BenchPiece,
-    (top, now, offered): (&FrameLabels, &FrameLabels, &[Vec<Label>]),
-    layers: &[LayerOffers],
-    judging: Judging,
-) -> Agreement {
+/// Counts, over the frames that each pair of the piece's experts both label, how often both their readings are offered
+/// where they differ, and how much of their difference each of several equivalences accounts for.
+fn agreement(piece: &BenchPiece, layers: &[LayerOffers], judging: Judging) -> Agreement {
     let mut agreement = Agreement::default();
     let count = piece.analyses.len();
     let readings: Vec<JudgedReading> = piece.analyses.iter().map(|(_, l)| JudgedReading::new(l)).collect();
-    let (top_reading, now_reading) = (JudgedReading::new(top), JudgedReading::new(now));
     for (i, j) in (0..count).flat_map(|i| (i + 1..count).map(move |j| (i, j))) {
         let (first, second) = (piece.expert_view(i, judging), piece.expert_view(j, judging));
         let analysts = AnalystPair { views: [&first, &second], readings: [&readings[i], &readings[j]] };
-        for frame in 0..top.len() {
+        for frame in 0..layers.len().min(first.labels.len()) {
             if let (Some(a), Some(b)) = (&first.labels[frame], &second.labels[frame]) {
-                let is_credited = |view: &ExpertView, label: &Label| view.credit(label, frame).is_some();
-                let offers = |view: &ExpertView| offered[frame].iter().any(|o| is_credited(view, o));
-                let judged =
-                    |view: &ExpertView, reading: &JudgedReading| view.credit_in(reading, frame).is_some();
-                let equivalents = EquivalentMatches {
-                    analysts: analysts.agree(frame, judging.equivalences),
-                    top_first: judged(&first, &top_reading),
-                    top_second: judged(&second, &top_reading),
-                    now_first: judged(&first, &now_reading),
-                    offers_first: offers(&first),
-                    offers_second: offers(&second),
-                };
-                let (top, now) = (top[frame].as_ref(), now[frame].as_ref());
-                agreement.add_frame((top, now), &offered[frame], (a, b), equivalents);
-                agreement.peer.add_frame(top, (a, b), equivalents);
+                agreement.frames += 1;
                 agreement.layers.add_frame(&layers[frame], (a, b));
                 agreement
                     .practice

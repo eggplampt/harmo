@@ -1,6 +1,6 @@
 //! Frame-sequence tests: shifted chord changes, runs of identical labels and runs of wrong keys.
 
-use crate::bench::metrics::is_rn_match;
+use crate::bench::metrics::is_exact_match;
 use crate::theory::label::Label;
 
 /// Reports whether the engine's label at `frame` is wrong only because a chord change is shifted
@@ -10,7 +10,7 @@ pub fn is_shifted(expert: &[Option<Label>], engine: &[Option<Label>], frame: usi
     let Some(label) = &expert[frame] else {
         return false;
     };
-    let matches_at = |f: usize| engine.get(f).copied().flatten().is_some_and(|e| is_rn_match(&e, label));
+    let matches_at = |f: usize| engine.get(f).copied().flatten().is_some_and(|e| is_exact_match(&e, label));
     let (start, end) = run_bounds(expert, frame);
     let is_late = frame - start < reach && (1..=reach).any(|d| matches_at(frame + d));
     let is_early = end - frame <= reach && (1..=reach.min(frame)).any(|d| matches_at(frame - d));
@@ -44,12 +44,12 @@ pub fn key_run_lengths(expert: &[Option<Label>], engine: &[Option<Label>]) -> Ve
 /// Counts the chord changes in a frame sequence, skipping frames without a label.
 pub fn count_changes(frames: impl Iterator<Item = Option<Label>>) -> u64 {
     let labels: Vec<Label> = frames.flatten().collect();
-    labels.windows(2).filter(|pair| !is_rn_match(&pair[0], &pair[1])).count() as u64
+    labels.windows(2).filter(|pair| !is_exact_match(&pair[0], &pair[1])).count() as u64
 }
 
 fn is_same(a: &Option<Label>, b: &Option<Label>) -> bool {
     match (a, b) {
-        (Some(a), Some(b)) => is_rn_match(a, b),
+        (Some(a), Some(b)) => is_exact_match(a, b),
         (None, None) => true,
         _ => false,
     }

@@ -10,9 +10,9 @@ use super::runner::PieceResult;
 /// Prints, for each set, the present key at the time and the committed key under each belief.
 pub fn print_committed_keys(sets: &[SetRecord], results: &[PieceResult]) {
     println!(
-        "\n{:<28} {:<10} {:>6} {:>7} {:>9} {:>7} {:>7}  differences from the present, 95%: key, key eq, \
-         changes per bar, undone per bar",
-        "committed key at the time", "belief", "key", "key eq", "changes", "undone", "share"
+        "\n{:<28} {:<10} {:>9} {:>10} {:>9} {:>7} {:>7}  differences from the present, 95%: key right, key \
+         acceptable, changes per bar, undone per bar",
+        "committed key at the time", "belief", "key right", "acceptable", "changes", "undone", "share"
     );
     for set in sets {
         let members: Vec<&CommittedKeyCounts> = results
@@ -39,14 +39,14 @@ fn print_set(name: &str, members: &[&CommittedKeyCounts]) {
     }
 }
 
-/// Key and key eq in percent, then changes and undone changes per bar and the share undone.
+/// The key right and the key acceptable (right, written differently or defensible) in percent, then changes and undone changes per bar and the share undone.
 fn cells(counts: &KeyAtTime, bars: u64) -> String {
     let percent = |part: u64| 100.0 * rate(part as f64, counts.frames as f64);
     let per_bar = |part: u64| rate(part as f64, bars as f64);
     format!(
-        "{:>6.1} {:>7.1} {:>9.3} {:>7.3} {:>7.1}",
+        "{:>9.1} {:>10.1} {:>9.3} {:>7.3} {:>7.1}",
         percent(counts.right),
-        percent(counts.credited),
+        percent(counts.acceptable),
         per_bar(counts.changes),
         per_bar(counts.undone),
         100.0 * rate(counts.undone as f64, counts.changes as f64)
@@ -60,7 +60,7 @@ fn paired(counts: &CommittedKeyCounts, index: usize) -> Vec<f64> {
     std::iter::once(counts.bars as f64).chain(present).chain(committed).collect()
 }
 
-/// From summed counts, the committed key less the present one: key and key eq in points,
+/// From summed counts, the committed key less the present one: the key right and the key acceptable in points,
 /// changes and undone changes per bar.
 fn differences(sums: &[f64]) -> Vec<f64> {
     let (bars, present, committed) = (sums[0], &sums[1..6], &sums[6..11]);
@@ -108,7 +108,7 @@ mod tests {
 
     #[test]
     fn the_cells_give_the_share_of_changes_undone() {
-        let counts = KeyAtTime { frames: 4, right: 2, credited: 3, changes: 4, undone: 2 };
-        assert_eq!(cells(&counts, 8), "  50.0    75.0     0.500   0.250    50.0");
+        let counts = KeyAtTime { frames: 4, right: 2, acceptable: 3, changes: 4, undone: 2 };
+        assert_eq!(cells(&counts, 8), "     50.0       75.0     0.500   0.250    50.0");
     }
 }

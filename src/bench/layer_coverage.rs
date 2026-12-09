@@ -2,15 +2,12 @@
 //! with each layer offered on its own (see `layer_offers`).
 
 use super::layer_offers::{ChordName, LayerOffers};
-use super::metrics::is_rn_match;
+use super::metrics::is_exact_match;
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
-/// The layers, in the order of every array below: key, chord, and Roman numeral.
-pub const LAYERS: [&str; 3] = ["key", "chord", "full"];
-
-/// For each of `LAYERS`, the index of the matching agreement feature.
-pub const LAYER_FEATURES: [usize; 3] = [0, 6, 5];
+/// The layers, in the order of every array below: key, chord, and the whole label, key and chord together.
+pub const LAYERS: [&str; 3] = ["key", "chord", "key and chord"];
 
 /// Counts over the frames of a pair of analysts.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -39,11 +36,11 @@ impl LayerCoverage {
         self.frames += 1;
         let has_key = |l: &Label| offers.keys.contains(&l.key);
         let has_chord = |l: &Label| offers.chords.contains(&ChordName::of(l));
-        let has_numeral = |l: &Label| offers.numerals.iter().any(|n| is_rn_match(n, l));
+        let has_numeral = |l: &Label| offers.numerals.iter().any(|n| is_exact_match(n, l));
         let differs = [
             first.key != second.key,
             ChordName::of(first) != ChordName::of(second),
-            !is_rn_match(first, second),
+            !is_exact_match(first, second),
         ];
         let covered = [
             has_key(first) && has_key(second),

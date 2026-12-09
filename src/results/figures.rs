@@ -4,11 +4,11 @@
 use super::record::ResultsRecord;
 use super::set_names::{family, row_name};
 use crate::bench::practical_counts::{KindCounts, by_category};
-use crate::bench::report::{AUGMENTEDNET_REFERENCE, SetRecord};
+use crate::bench::report::{AUGMENTEDNET_REFERENCE, SetRecord, exact_share};
 use crate::bench::report_practical::mean_offered;
 
-/// The position of full among the features.
-const FULL: usize = 5;
+/// The position, among AugmentedNet's published figures, of exact match with the expert's whole label.
+const WHOLE_LABEL: usize = 5;
 
 /// The smallest unexplained share of the readings offered that "some are poor" may describe.
 const SOME_POOR: f64 = 10.0;
@@ -37,8 +37,8 @@ pub struct Figures {
     /// offered: the key, the chord, and the whole label.
     pub agreement_pieces: usize,
     pub both_offered: [f64; 3],
-    /// Exact match of the full label of the reading ranked first, on the test pieces, and each collection
-    /// beside AugmentedNet's figure.
+    /// How often the reading ranked first at the end is exactly the expert's label, as the published systems report
+    /// it, on the test pieces, and on each collection beside AugmentedNet's figure.
     pub test_exact: f64,
     pub comparison: Vec<(String, f64, Option<f64>)>,
     pub published: usize,
@@ -63,7 +63,7 @@ impl Figures {
     /// Gathers the figures from a run, or says which one is missing.
     pub fn gather(record: &ResultsRecord) -> Result<Figures, String> {
         let find = |name: &str| {
-            record.accuracy.iter().find(|s| s.name == name).ok_or(format!("RESULTS.md needs the set {name}"))
+            record.sets.iter().find(|s| s.name == name).ok_or(format!("RESULTS.md needs the set {name}"))
         };
         let settled = |set: &SetRecord| {
             set.offered.clone().ok_or(format!("{} has no readings offered two bars on", set.name))
@@ -76,15 +76,21 @@ impl Figures {
             .as_ref()
             .and_then(|a| a.layers.as_ref())
             .ok_or("agreement has no figures for both experts' readings offered")?;
-        let rate = |set: &SetRecord, index: usize| {
-            set.rates.get(index).map(|r| 100.0 * r).ok_or(format!("{} has no feature {index}", set.name))
+        let exact = |set: &SetRecord| {
+            Some(exact_share(set))
+                .filter(|share| share.is_finite())
+                .ok_or(format!("{} has no verdicts", set.name))
         };
         let mut comparison = Vec::new();
         for set in
-            family(&record.accuracy, "anet-test", |s| &s.name).into_iter().filter(|s| s.name != "anet-test")
+            family(&record.sets, "anet-test", |s| &s.name).into_iter().filter(|s| s.name != "anet-test")
         {
             let published = AUGMENTEDNET_REFERENCE.iter().find(|(name, _)| *name == set.name);
-            comparison.push((row_name(&set.name), rate(set, FULL)?, published.map(|(_, r)| 100.0 * r[FULL])));
+            comparison.push((
+                row_name(&set.name),
+                exact(set)?,
+                published.map(|(_, r)| 100.0 * r[WHOLE_LABEL]),
+            ));
         }
         let published: Vec<_> = comparison.iter().filter_map(|(_, e, p)| p.map(|p| (*e, p))).collect();
         let per_frame = |count: u64, frames: u64| 100.0 * count as f64 / frames.max(1) as f64;
@@ -106,7 +112,7 @@ impl Figures {
             no_chord: per_frame(tune_settled.best.chord[3], tune_settled.frames),
             agreement_pieces: agreement.pieces,
             both_offered: [coverage(0), coverage(1), coverage(2)],
-            test_exact: rate(test, FULL)?,
+            test_exact: exact(test)?,
             published: published.len(),
             higher_than_published: published.iter().filter(|(e, p)| e > p).count(),
             comparison,
