@@ -22,9 +22,10 @@ const BOTH: &str = "When experts disagree, are both views offered? Where two exp
 the share of the music where the engine offers both.";
 const LAYERS: &str = "Key alone and chord alone: measures 1 and 2, judging only the key, then only the chord. \
 For the alternatives, the last lines count them per moment, since leaving out a reading changes the shares of the rest.";
+const EARNED: &str = "Are extra readings earned? Per moment, the alternatives that are right, written differently \
+or defensible, less twice the unexplained ones; a change that offers more readings must not lower it.";
 const ORDER: &str = "Order: the share of the music where the engine lists an unexplained reading ahead of one \
 that is right, written differently or defensible.";
-const KEY_CHANGES: &str = "Key changes: how often the settled key changes per bar, beside the experts' rate.";
 const AT_TIME: &str =
     "Ranked first at the time: the reading ranked first two quarter notes after each moment, by group.";
 
@@ -86,12 +87,12 @@ pub fn print_headline(headline: &Headline) {
     );
     section(headline, BOTH, &[(Figure::BothOffered, &["key", "chord", "key and chord"])]);
     print_layers(headline, &groups);
+    section(headline, EARNED, &[(Figure::Earned, &["whole", "key", "chord"])]);
     heading("Must not get worse");
     section(headline, ORDER, &[(Figure::Order, &["share"])]);
     if headline.has_previous() {
         print_collections(headline);
     }
-    section(headline, KEY_CHANGES, &[(Figure::KeyChanges, &["engine", "experts"])]);
     heading("For information only");
     section(headline, AT_TIME, &[(Figure::AtTime, &groups)]);
 }
@@ -159,8 +160,7 @@ fn joined(figures: &[(Figure, &[&str])], parts: &[Values]) -> (Values, Vec<usize
 /// Returns the number of decimals of each column of a figure.
 fn decimals(figure: Figure) -> Vec<usize> {
     let decimals = match figure {
-        Figure::KeyChanges => 3,
-        Figure::AlternativesPerMoment(_) => 4,
+        Figure::AlternativesPerMoment(_) | Figure::Earned => 4,
         Figure::MeanOffered => 2,
         _ => 1,
     };

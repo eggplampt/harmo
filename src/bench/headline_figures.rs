@@ -1,7 +1,6 @@
 //! The figures of `bench`'s default output, each a list of ratios of counts summed over a set's pieces,
 //! read alike from a piece evaluated now and from a piece of a saved run.
 
-use super::bootstrap_stability::PieceStability;
 use super::layer_coverage::LayerCoverage;
 use super::offered_counts::{LayerCounts, OfferedCounts};
 use super::practical_counts::{CategoryCounts, PracticalCounts, by_category};
@@ -15,7 +14,6 @@ pub struct PieceCounts<'a> {
     pub practical: Option<&'a PracticalCounts>,
     pub offered: Option<&'a OfferedCounts>,
     pub layers: Option<&'a LayerCoverage>,
-    pub stability: Option<PieceStability>,
 }
 
 impl<'a> PieceCounts<'a> {
@@ -24,7 +22,6 @@ impl<'a> PieceCounts<'a> {
             practical: Some(&result.practical),
             offered: Some(&result.offered),
             layers: result.agreement.as_ref().map(|agreement| &agreement.layers),
-            stability: Some(PieceStability::of(result)),
         }
     }
 
@@ -33,7 +30,6 @@ impl<'a> PieceCounts<'a> {
             practical: record.practical.as_ref(),
             offered: record.offered.as_ref(),
             layers: record.coverage.as_ref().and_then(|coverage| coverage.layers.as_ref()),
-            stability: record.stability,
         }
     }
 }
@@ -56,14 +52,16 @@ pub enum Figure {
     /// The alternatives of each group per moment. Leaving out a whole reading changes the shares of the
     /// other alternatives but not their number per moment.
     AlternativesPerMoment(Layer),
+    /// Per moment, the alternatives that are right, written differently or defensible, less twice the
+    /// unexplained ones: whole readings, key alone and chord alone. Its change is what a change that offers
+    /// more readings must not lower.
+    Earned,
     /// The mean number of readings offered at each moment.
     MeanOffered,
     /// Where two experts differ, how often both their readings are offered: key, chord, key and chord.
     BothOffered,
     /// How much of the music has an unexplained reading listed ahead of one that is not.
     Order,
-    /// The settled key's changes per bar, and the main expert's.
-    KeyChanges,
     /// The reading held two quarter notes after each moment, by group.
     AtTime,
 }
@@ -103,6 +101,11 @@ impl Figure {
                 let counts = of_layer(&offered.alternatives, layer);
                 counts.iter().map(|&part| Ratio::per(part, offered.frames)).collect()
             }
+            Figure::Earned => {
+                let offered = piece.offered?;
+                let layers = [Layer::Whole, Layer::Key, Layer::Chord];
+                layers.map(|layer| earned(of_layer(&offered.alternatives, layer), offered.frames)).to_vec()
+            }
             Figure::MeanOffered => {
                 let offered = piece.offered?;
                 vec![Ratio::per(offered.readings, offered.frames)]
@@ -116,13 +119,6 @@ impl Figure {
             Figure::Order => {
                 let offered = piece.offered?;
                 vec![Ratio::percent(offered.misordered, offered.frames)]
-            }
-            Figure::KeyChanges => {
-                let stability = piece.stability?;
-                vec![
-                    Ratio::per(stability.settled_key, stability.bars),
-                    Ratio::per(stability.expert_key, stability.bars),
-                ]
             }
             Figure::AtTime => {
                 let practical = piece.practical?;
@@ -140,6 +136,14 @@ fn of_layer(counts: &LayerCounts, layer: Layer) -> &CategoryCounts {
     }
 }
 
+/// How much the acceptable alternatives outweigh twice the unexplained ones, per moment. The ratio is linear
+/// in the counts, so its change is the change in acceptable alternatives per moment less twice the change in
+/// unexplained ones.
+fn earned(counts: &CategoryCounts, frames: u64) -> Ratio {
+    let acceptable: u64 = counts[..3].iter().sum();
+    Ratio { part: acceptable as f64 - 2.0 * counts[3] as f64, whole: frames as f64, scale: 1.0 }
+}
+
 fn shares(counts: &CategoryCounts, whole: u64) -> Vec<Ratio> {
     counts.iter().map(|&part| Ratio::percent(part, whole)).collect()
 }
@@ -150,7 +154,7 @@ mod tests {
 
     #[test]
     fn a_saved_piece_without_settled_offers_has_no_best_offered_figure() {
-        let piece = PieceCounts { practical: None, offered: None, layers: None, stability: None };
+        let piece = PieceCounts { practical: None, offered: None, layers: None };
         assert_eq!(Figure::Best(Layer::Whole).ratios(&piece), None);
     }
 
@@ -161,7 +165,7 @@ mod tests {
             alternatives: LayerCounts { whole: [1, 0, 0, 1], ..LayerCounts::default() },
             ..OfferedCounts::default()
         };
-        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None, stability: None };
+        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None };
         let ratios = Figure::Alternatives(Layer::Whole).ratios(&piece).unwrap();
         assert_eq!(ratios[0].whole, 2.0);
     }
@@ -173,8 +177,20 @@ mod tests {
             alternatives: LayerCounts { key: [1, 0, 0, 2], ..LayerCounts::default() },
             ..OfferedCounts::default()
         };
-        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None, stability: None };
+        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None };
         let ratios = Figure::AlternativesPerMoment(Layer::Key).ratios(&piece).unwrap();
         assert_eq!((ratios[3].part, ratios[3].whole, ratios[3].scale), (2.0, 4.0, 1.0));
+    }
+
+    #[test]
+    fn the_earned_figure_takes_twice_the_unexplained_alternatives_from_the_acceptable_ones() {
+        let offered = OfferedCounts {
+            frames: 4,
+            alternatives: LayerCounts { whole: [1, 1, 1, 1], key: [0, 0, 0, 1], chord: [2, 0, 0, 0] },
+            ..OfferedCounts::default()
+        };
+        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None };
+        let parts: Vec<f64> = Figure::Earned.ratios(&piece).unwrap().iter().map(|r| r.part).collect();
+        assert_eq!(parts, vec![1.0, -2.0, 2.0]);
     }
 }
