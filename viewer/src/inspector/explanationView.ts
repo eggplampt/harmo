@@ -230,6 +230,7 @@ function sourceRow(
       ...(cadence?.trace ?? []).map((f) => el("p", "insp-note", `${f.rule}: ${f.found}`)),
     ]);
   }
+  if (source.kind === "unoffered") return row([el("b", "", "rule share of a reading not offered")]);
   const offer = offers[source.offer]!;
   if (source.kind === "memory") {
     const kind = source.memory;

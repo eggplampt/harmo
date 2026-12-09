@@ -48,7 +48,7 @@ export function hindsightSections(
 }
 
 /** What a rule found that bears on a change of hearing, as a clause, with the principle it rests on. */
-interface Reason {
+export interface Reason {
   clause: string;
   rule: string;
   about: string;
@@ -72,7 +72,13 @@ function revisionSentences(
   const whole: Source[] = [{ kind: "revision", revision: index, rule: -1 }];
   const isKey = revision.about.includes("key");
   const reasons = revision.rules.flatMap((share, rule) =>
-    reasonClause(input, revision, share.rule, rule, index, share.amount > 0).map((found) => ({
+    reasonClause(
+      input,
+      revision,
+      rule,
+      { kind: "revision", revision: index, rule },
+      share.amount > 0,
+    ).map((found) => ({
       ...found,
       amount: share.amount,
     })),
@@ -190,14 +196,14 @@ function mWords(measures: string): string {
 
 /**
  * Writes one rule's part in a change of hearing as a clause, from what it found in the new hearing and the
- * old. `favoursNew` says which way the rule's share points.
+ * old. `favoursNew` says which way the rule's share points. A reading not offered is told the same way, as
+ * the old hearing against the reading ranked first.
  */
-function reasonClause(
+export function reasonClause(
   input: ExplanationInput,
-  revision: Revision,
-  rule: string,
+  revision: Pick<Revision, "rules" | "to" | "from">,
   index: number,
-  at: number,
+  source: Source,
   favoursNew: boolean,
 ): Omit<Reason, "amount">[] {
   const share = revision.rules[index]!;
@@ -205,7 +211,7 @@ function reasonClause(
     ? [revision.to, revision.from]
     : [revision.from, revision.to];
   const [won, lost] = favoursNew ? [share.to, share.from] : [share.from, share.to];
-  const source: Source = { kind: "revision", revision: at, rule: index };
+  const rule = share.rule;
   const reason = (clause: string, about: string) => [{ clause, rule, about, source }];
   if (rule === "function.diatonic_preference") {
     const borrowed = lost.filter((f) => !has(f, "diatonic"));

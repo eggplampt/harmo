@@ -299,11 +299,18 @@ Other tools can embed the viewer: the bundle defines `HarmoViewer.mount(containe
 
 ```bash
 ./target/release/harmo explain score.mxl 15.2                          # the teacher's explanation of the reading at m. 15, beat 2
-./target/release/harmo explain score.mxl 15.2 --reading "V43/V in C"   # of another reading offered there
+./target/release/harmo explain score.mxl 15.2 --reading "V43/V in C"   # of another reading, offered there or not
 ./target/release/harmo explain score.mxl 15.2 --sources --code         # with the rules, citations and code behind each sentence
 ```
 
-Prints the explanation that the whole-piece inspector gives for the reading of the span that holds the place (MEASURE.BEAT, beats counted in quarter notes from 1), written by the viewer's own wording code (`viewer/src/explainCli.ts`, bundled into `viewer/dist/harmo-explain.cjs`, run with Node.js, which must be on the path). By default it prints the teacher's text alone. `--reading` names another offered reading, by its figure or as `FIGURE in KEY`. `--sources` adds, under each sentence, the rules it is written from with their citations. `--code` adds where in the source each of those rules is registered (`file:line`, from `file!()` and `line!()`; the catalog's `location`), and at the end the search's own decisions that shaped what is offered there, each with its place in the code: the offer margin and count, the offer filter, the choice of parents, the collapsing of near-copies (off by default) and the readings of the span that pruning dropped, with why. The viewer shows a rule's code location only in the folded developer view.
+Prints the explanation that the whole-piece inspector gives for a reading at the place (MEASURE.BEAT, beats counted in quarter notes from 1, such as `15.2.5` for the half beat after beat 2), written by the viewer's own wording code (`viewer/src/explainCli.ts`, bundled into `viewer/dist/harmo-explain.cjs`, run with Node.js, which must be on the path). It compares the readings offered at that moment, read from the beam two quarter notes after the slice that holds it, and tells how the hearing of that slice changed later. By default it explains the reading of the span ranked first at the end; `--reading` names another, by its figure or as `FIGURE in KEY`. By default it prints the teacher's text alone. `--sources` adds, under each sentence, the rules it is written from with their citations. `--code` adds where in the source each of those rules is registered (`file:line`, from `file!()` and `line!()`; the catalog's `location`), and at the end the search's own decisions that shaped what is offered there, each with its place in the code: the offer margin and count, the offer filter, the choice of parents, the collapsing of near-copies (off by default) and the readings of the span that pruning dropped, with why. The viewer shows a rule's code location only in the folded developer view.
+
+**A reading that is not offered.** When the reading asked for is not among those offered at the moment, the explanation opens with *Why this reading is not offered*, and then compares it with the readings offered as if it were one of them:
+- **Held below the offer:** its place among the readings the beam holds and its score gap below the reading ranked first, and what left it out: the offer margin, a full list, or the offer filter.
+- **Dropped by the search:** where the search dropped the last interpretation holding it, how far below the best that interpretation fell, and why (the beam margin, the beam's width, or the limit on chord hypotheses), with its place and gap in the beam just before.
+- **Never held:** no interpretation after the moment hears it so. The readings offered are listed instead.
+
+For the first two it then gives each rule's share of the gap between the reading ranked first and this one, strongest first, in the words of *Why the hearing changed* where the rule's findings allow and by the rule's summary otherwise; the rules on the reading's own side follow once, and the rest are folded. The shares are those of `trace_difference`, from where the two interpretations part.
 
 ## labelfit
 

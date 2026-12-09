@@ -155,26 +155,29 @@ pub fn offers_output(context: &OfferContext) -> OffersOutput {
 }
 
 fn joint_offers(context: &OfferContext) -> Vec<JointOfferOutput> {
-    let heard = context.heard;
-    let Some(pool) = OfferPool::heard(heard) else {
+    let Some(pool) = OfferPool::heard(context.heard) else {
         return vec![];
     };
-    let best = pool.best;
-    let offer = |(hypothesis, _): (KeyHypothesisId, Label)| {
-        let segment = covering(context, hypothesis);
-        JointOfferOutput {
-            reading: reading_output(&segment.label, segment.reading.function.category),
-            score_gap: best - heard.score(hypothesis),
-            trace: heard.trace(context.rules, &segment),
-            span: (segment.start, segment.end),
-            findings: heard.findings(context.rules, &segment),
-            following: following(context, hypothesis, &segment),
-            rank_history: history_for(context.histories, &segment.reading, context.history),
-            detail: detail_output(heard, hypothesis),
-            remembered: remembered_output(heard, context.rules, &segment),
-        }
-    };
-    offered_holders(heard, &pool, context.config).into_iter().map(offer).collect()
+    let offer = |(hypothesis, _): (KeyHypothesisId, Label)| joint_offer(context, hypothesis, pool.best);
+    offered_holders(context.heard, &pool, context.config).into_iter().map(offer).collect()
+}
+
+/// Describes the reading of the context's slice by `hypothesis` as an offer, whether or not it is offered,
+/// with its score gap below `best`.
+pub fn joint_offer(context: &OfferContext, hypothesis: KeyHypothesisId, best: f32) -> JointOfferOutput {
+    let heard = context.heard;
+    let segment = covering(context, hypothesis);
+    JointOfferOutput {
+        reading: reading_output(&segment.label, segment.reading.function.category),
+        score_gap: best - heard.score(hypothesis),
+        trace: heard.trace(context.rules, &segment),
+        span: (segment.start, segment.end),
+        findings: heard.findings(context.rules, &segment),
+        following: following(context, hypothesis, &segment),
+        rank_history: history_for(context.histories, &segment.reading, context.history),
+        detail: detail_output(heard, hypothesis),
+        remembered: remembered_output(heard, context.rules, &segment),
+    }
 }
 
 /// Describes the segments of a hypothesis heard after `segment`.

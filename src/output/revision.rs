@@ -236,7 +236,7 @@ fn measure_name(context: &RevisionContext, time: f64) -> String {
 
 /// Returns each rule's share of the gap between the new and the old hearing since they parted, with
 /// what it found in each, and where they parted.
-fn rule_shares(
+pub fn rule_shares(
     context: &RevisionContext,
     (new, old): (KeyHypothesisId, KeyHypothesisId),
 ) -> (Vec<RevisionRule>, Option<f64>) {

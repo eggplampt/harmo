@@ -1,12 +1,14 @@
-// The script behind `harmo explain`: reads the analysis document and the span to explain on standard input,
-// and prints the teacher's explanation as the whole-piece inspector gives it. With `sources` it adds, after
+// The script behind `harmo explain`: reads the analysis document, the moment to explain with the readings
+// offered there, and, for a reading not offered, why not, on standard input, and prints the teacher's
+// explanation as the whole-piece inspector gives it. With `sources` it adds, after
 // each sentence, the rules and the citations it is written from; with `code`, where in the source those
 // rules are registered and the search's own decisions that shaped what is offered there.
-import type { AnalysisDocument, RuleFinding } from "./analysisDocument";
+import type { AnalysisDocument, JointOffer, Revision, RuleFinding } from "./analysisDocument";
 import { catalogOf } from "./catalog";
 import { explanation } from "./wording/explanation";
 import { isSameReading } from "./wording/readingWords";
-import type { Source } from "./wording/explanationTypes";
+import type { ExplanationSection, Source } from "./wording/explanationTypes";
+import { type Unoffered, unofferedSection } from "./wording/explanationUnoffered";
 
 interface Decision {
   name: string;
@@ -14,27 +16,41 @@ interface Decision {
   code: string;
 }
 
+/** The moment explained: the slice that holds it, the readings offered for it and how its hearing changed later. */
+interface Moment {
+  slice: number;
+  time: number;
+  offered: { joint: JointOffer[] };
+  revisions: Revision[];
+}
+
 interface Request {
   document: AnalysisDocument;
+  /** The span ranked first at the end that holds the moment. */
   segment: number;
+  moment: Moment;
   reading: string | null;
+  /** Why the reading asked about is not offered at the moment, when it is not. */
+  unoffered: Unoffered | null;
   sources: boolean;
   code: boolean;
   decisions: Decision[];
 }
 
 function main(request: Request): string[] {
-  const { document } = request;
-  const segment = document.segments[request.segment]!;
-  const offers = segment.offered.joint;
+  const { document, moment, unoffered } = request;
+  const segment = { ...document.segments[request.segment]!, revisions: moment.revisions };
+  const offered = moment.offered.joint;
+  const offers = unoffered?.offer ? [...offered, unoffered.offer] : offered;
   const named = (offer: (typeof offers)[number]) =>
     [offer.reading.figure, `${offer.reading.figure} in ${offer.reading.key}`].includes(
       request.reading ?? "",
     );
-  const inspected = request.reading
-    ? offers.findIndex(named)
-    : offers.findIndex((offer) => isSameReading(offer.reading, segment.reading));
-  if (inspected < 0) return [`No offered reading here is ${request.reading ?? "the one heard"}.`];
+  const inspected = unoffered
+    ? offers.length - (unoffered.offer ? 1 : 0)
+    : request.reading
+      ? offers.findIndex(named)
+      : offers.findIndex((offer) => isSameReading(offer.reading, segment.reading));
   const starts = (document.slices ?? []).map((slice) => slice);
   const measures = new Map<string, number>();
   for (const slice of starts)
@@ -57,9 +73,24 @@ function main(request: Request): string[] {
     timeOf: (slice: number) => document.slices?.[slice]?.start,
     principle: (rule: string, about: string) => catalog.principle(rule, about),
   };
-  const sections = explanation(input, { document, segment, place: (time) => place(time) });
-  const reading = offers[inspected]!.reading;
-  const lines = [`${reading.figure} in ${reading.key}, ${place(segment.start)}`, ""];
+  const name = request.reading ?? `${segment.reading.figure} in ${segment.reading.key}`;
+  const why =
+    unoffered &&
+    unofferedSection(input, unoffered, {
+      name,
+      margin: document.offer_settings.margin,
+      count: document.offer_settings.count,
+      place: (time) => place(time),
+      summary: (rule) => catalog.rule(rule)?.summary,
+    });
+  const explained = offers[inspected]
+    ? explanation(input, { document, segment, place: (time) => place(time) })
+    : [offeredSection(offered)];
+  const sections: ExplanationSection[] = why ? [why, ...explained] : explained;
+  const heading = unoffered
+    ? `${name} (not offered here)`
+    : `${offers[inspected]!.reading.figure} in ${offers[inspected]!.reading.key}`;
+  const lines = [`${heading}, ${place(moment.time)}`, ""];
   const stated = new Set<string>();
   const ruleOf = (source: Source): string | undefined => {
     if (source.kind === "finding") {
@@ -72,6 +103,7 @@ function main(request: Request): string[] {
     }
     if (source.kind === "revision")
       return segment.revisions?.[source.revision]?.rules[source.rule]?.rule;
+    if (source.kind === "unoffered") return unoffered?.rules[source.rule]?.rule;
     if (source.kind === "memory") return source.memory;
     return undefined;
   };
@@ -113,6 +145,16 @@ function main(request: Request): string[] {
       lines.push(`${decision.name}: ${decision.detail} · ${decision.code}`);
   }
   return lines;
+}
+
+/** Lists the readings offered, for a moment whose asked-for reading the search never held. */
+function offeredSection(offered: JointOffer[]): ExplanationSection {
+  const names = offered.map((offer) => `${offer.reading.figure} in ${offer.reading.key}`);
+  const text =
+    names.length > 0
+      ? `The readings offered here are ${names.join(", ")}.`
+      : "No reading is offered here.";
+  return { title: "The readings offered", sentences: [{ text, sources: [], notes: [] }] };
 }
 
 /** The parts of Node's standard input that the script reads. */
