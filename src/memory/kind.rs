@@ -20,7 +20,6 @@ pub const KINDS: &[MemoryKind] = &[
     super::key_memory::KEY_HELD,
     super::key_memory::OPEN_ITEMS,
     super::key_memory::CADENCES_HEARD,
-    super::explained::EXPLAINED_NOTES,
 ];
 
 /// The values of each kind's parameters, in the order of `KINDS`.

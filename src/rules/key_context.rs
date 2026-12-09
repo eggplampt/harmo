@@ -6,7 +6,7 @@ use super::sources::{
     BURSTEIN_STRAUS_2016, KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018, TEMPERLEY_2001, TEMPERLEY_2007,
 };
 use crate::engine::finding::{Bears, Finding, Recorder, Silent};
-use crate::engine::key_contexts::{KeyCloseContext, KeySliceContext};
+use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::pitch_class;
@@ -26,11 +26,7 @@ pub const RULES: &[Rule] = &[Rule {
               values, once the key has been established, by its raised leading tone earlier in the \
               piece or by a piece that opens on its tonic triad over the tonic, and its raised \
               leading tone has not sounded in the last 64 quarter notes. A stretch in natural minor \
-              is then not heard as the relative major. With `explained_share` above zero, once a \
-              segment closes, the notes outside the key's scale that the interpretation heard earlier \
-              in the phrase as members of another chord in the reading's key (memory.explained_notes), \
-              such as the B♭ of V⁴₂/IV in C, count that much less in the fit of each of its slices: \
-              they have been explained within the key and are not evidence against it.",
+              is then not heard as the relative major.",
     citations: &[
         Citation {
             source: TEMPERLEY_2001,
@@ -64,10 +60,6 @@ pub const RULES: &[Rule] = &[Rule {
             source: BURSTEIN_STRAUS_2016,
             locator: "p. 368 (pieces usually begin and end in the same key, the main key)",
         },
-        Citation {
-            source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "p. 256 (a tonicization by a secondary function: a change of tonic has not taken place)",
-        },
     ],
     principles: &[Principle {
         about: "music_so_far",
@@ -76,8 +68,8 @@ pub const RULES: &[Rule] = &[Rule {
         pages: "pp. 187–188",
     }],
     default_weight: 0.5,
-    params: &[MODAL_LOOK_BACK, EXPLAINED_SHARE, EXPLAINED_RETURN, EXPLAINED_FOR_OTHER],
-    hooks: &[Hook::Key(KeyHook::Slice(context_fit)), Hook::Key(KeyHook::Close(explained_fit))],
+    params: &[MODAL_LOOK_BACK],
+    hooks: &[Hook::Key(KeyHook::Slice(context_fit))],
 }];
 
 /// How far back a minor key's raised leading tone must be absent for the natural minor profile to apply.
@@ -89,69 +81,8 @@ const MODAL_LOOK_BACK: Param = Param {
     provenance: "measured: 6083e2a, round 5 (32 / 48 / 64 / 96: tune full +0.03 / +0.04 / +0.03 / +0.03, both offered 21.02 / 21.07 / 21.10 / 21.09); measured: sweeps/round7-constants.json and round7-constants-refine.json, round 7 (8 / 16 / 24 / 32 / 48 / 96 / 128: tune full +0.07 / +0.07 / +0.05 / +0.03 / +0.01 / +0.01 / -0.00; 16 gives +0.07 [-0.03, +0.20] and tune both offered -0.15 [-0.29, -0.05]; kept)",
 };
 
-/// How much less a note counts against a key once the interpretation has explained it as a chromatic
-/// member of a chord in that key; 0 leaves the fit as the pitch memory alone gives it.
-const EXPLAINED_SHARE: Param = Param {
-    index: 1,
-    name: "explained_share",
-    default: 0.0,
-    unit: "ratio",
-    provenance: "trial: listener-memory conditional uses (off until it passes the checks)",
-};
-
-/// Whether an explained note counts less only once the key's own scale tone on its letter has sounded
-/// since it did (1), as the B after the B♭ of V⁴₂/IV in C bears out that C was not left, or always (0).
-const EXPLAINED_RETURN: Param = Param {
-    index: 2,
-    name: "explained_return",
-    default: 1.0,
-    unit: "switch",
-    provenance: "trial: listener-memory conditional uses",
-};
-
-/// Whether explained notes count less for keys other than the one they were explained in (1),
-/// so that they are not evidence a second time for another key, or against that key itself (0).
-const EXPLAINED_FOR_OTHER: Param = Param {
-    index: 3,
-    name: "explained_for_other",
-    default: 1.0,
-    unit: "switch",
-    provenance: "trial: listener-memory conditional uses",
-};
-
 fn context_fit(context: &KeySliceContext, params: &[f64]) -> f32 {
     assess_context_fit(context, params, &mut Silent)
-}
-
-/// Scores, once a segment closes, how much better each of its slices fits the reading's key when the
-/// notes the interpretation explained earlier as chromatic members of a chord in that key count less.
-fn explained_fit(context: &KeyCloseContext, params: &[f64]) -> f32 {
-    let share = EXPLAINED_SHARE.read(params) as f32;
-    let Some(explained) = context.history.remembered_before().explained.filter(|_| share > 0.0) else {
-        return 0.0;
-    };
-    let reading = context.segment.reading();
-    let for_other_keys = EXPLAINED_FOR_OTHER.read(params) != 0.0;
-    if (reading.function.key == explained.key) == for_other_keys {
-        return 0.0;
-    }
-    let (slices, first) = (context.history.slices, context.segment.heard.start as usize);
-    let change_at = |index: usize| {
-        let pitch = context.history.pitch_at(index);
-        let borne_out = EXPLAINED_RETURN.read(params) != 0.0;
-        let Some(taken) = explained.at_slice(explained.key, &slices[index], pitch, borne_out) else {
-            return 0.0;
-        };
-        let mut without = *pitch;
-        for (weight, taken) in without.weights.iter_mut().zip(taken) {
-            *weight = (*weight - share * taken).max(0.0);
-        }
-        let (slice, next_slice, is_opening) = (&slices[index], slices.get(index + 1), index == first);
-        let with = KeySliceContext { slice, next_slice, slices, index, reading: &reading, is_opening, pitch };
-        let less = KeySliceContext { pitch: &without, ..with };
-        assess_context_fit(&less, params, &mut Silent) - assess_context_fit(&with, params, &mut Silent)
-    };
-    (first..first + context.slices.len()).map(change_at).sum()
 }
 
 /// Key names by tonic pitch class, as the finding names the key the music heard so far fits best.
