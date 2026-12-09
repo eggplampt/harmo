@@ -26,6 +26,10 @@ pub struct OfferedCounts {
     pub best: LayerCounts,
     /// The readings offered after the first, each counted at each frame by its own category.
     pub alternatives: LayerCounts,
+    /// Every reading offered, whatever its rank, each counted at each frame by its own category.
+    /// Older runs lack it.
+    #[serde(default)]
+    pub every: LayerCounts,
     /// Frames where an unexplained reading is listed ahead of one that is not.
     pub misordered: u64,
 }
@@ -42,6 +46,7 @@ impl OfferedCounts {
         }
         self.best.add(best);
         verdicts.iter().skip(1).for_each(|verdict| self.alternatives.add(layers(verdict)));
+        verdicts.iter().for_each(|verdict| self.every.add(layers(verdict)));
         self.misordered += is_misordered(verdicts) as u64;
     }
 
@@ -50,6 +55,7 @@ impl OfferedCounts {
         self.readings += other.readings;
         self.best.merge(&other.best);
         self.alternatives.merge(&other.alternatives);
+        self.every.merge(&other.every);
         self.misordered += other.misordered;
     }
 }
@@ -115,6 +121,13 @@ mod tests {
         let mut counts = OfferedCounts::default();
         counts.add_frame(&[DEFENSIBLE, UNEXPLAINED]);
         assert_eq!(counts.alternatives.whole, [0, 0, 0, 1]);
+    }
+
+    #[test]
+    fn every_reading_counts_whatever_its_rank() {
+        let mut counts = OfferedCounts::default();
+        counts.add_frame(&[DEFENSIBLE, UNEXPLAINED]);
+        assert_eq!(counts.every.whole, [0, 0, 1, 1]);
     }
 
     #[test]
