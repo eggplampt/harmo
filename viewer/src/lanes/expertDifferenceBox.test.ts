@@ -8,14 +8,20 @@ const document = analysis([segment(0, 4, "I"), segment(4, 8, "V")]);
 
 function hintOf(extra: Partial<Difference>, name = "main"): string {
   const labels = [{ start: 4, end: 8, reading: reading("G", "V7") }];
-  const difference = { start: 4, end: 8, credit: null, offered: false, key_differs: false };
+  const difference: Difference = {
+    start: 4,
+    end: 8,
+    verdict: "unexplained",
+    reason: "unexplained-chord",
+    acceptable_offered: false,
+  };
   const analyst: Analyst = { name, labels, differences: [] };
   return differenceBox({ ...difference, ...extra }, analyst, document).hint;
 }
 
 const READINGS = "The expert reads V7 in G; harmo's reading ranked first is V in G.";
-const COUNTED_EQUIVALENT =
-  "The strict measure (full) counts harmo wrong here, and the measure that allows such equivalents (full eq) counts it right.";
+const NONE_OFFERED =
+  "None of the readings harmo offers here is right, written differently or defensible.";
 
 const CREDITS: [string, string][] = [
   [
@@ -56,46 +62,62 @@ const CREDITS: [string, string][] = [
     "one names the dominant chord V and the other the leading-tone chord vii°, which do the same job",
   ],
   ["timing", "harmo gives the expert's label within an eighth note of where the expert places it"],
-  ["exact", "they name the same chord in the same key"],
   ["unheard-of", "they differ only in how they are written"],
 ];
 
-test.each(CREDITS)("an equivalence of the %s kind is explained in full", (credit, words) => {
-  expect(hintOf({ credit })).toBe(
-    `${READINGS} The two count as equivalent: ${words}. ${COUNTED_EQUIVALENT}`,
-  );
+const rewritten = (reason: string): Partial<Difference> => ({
+  verdict: "written differently",
+  reason,
 });
 
-test.each(CREDITS)("the hover text of an equivalence of the %s kind is well formed", (credit) => {
-  expect(sentenceFaults(hintOf({ credit, offered: true }))).toEqual([]);
+test.each(CREDITS)(
+  "a label written differently by the %s equivalence is explained",
+  (reason, words) => {
+    expect(hintOf(rewritten(reason))).toBe(
+      `${READINGS} It is written differently: ${words}. ${NONE_OFFERED}`,
+    );
+  },
+);
+
+test.each(CREDITS)("the hover text of the %s equivalence is well formed", (reason) => {
+  expect(sentenceFaults(hintOf({ ...rewritten(reason), acceptable_offered: true }))).toEqual([]);
 });
 
-const KINDS: [string, Partial<Difference>, string][] = [
+const REASONS: [string, Partial<Difference>, string][] = [
   [
-    "a numeral that differs",
+    "a chord that differs unexplained",
     {},
-    "The Roman numeral differs, and the expert's reading is not among harmo's close alternatives.",
+    "It is unexplained: the chord differs in a way that no rule accounts for.",
   ],
   [
-    "a key that differs",
-    { key_differs: true },
-    "The key differs, and the expert's reading is not among harmo's close alternatives.",
+    "a key that differs unexplained",
+    { reason: "unexplained-key" },
+    "It is unexplained: the key differs in a way that no rule accounts for.",
   ],
   [
-    "an alternative",
-    { offered: true },
-    "The Roman numeral differs, but the expert's reading is among harmo's close alternatives.",
+    "a change of key placed elsewhere",
+    { verdict: "defensible", reason: "key-placement" },
+    "It is defensible: it names the expert's chord in a key that the expert changes to or from nearby, so that the two place the change of key at different chords.",
+  ],
+  [
+    "another bass",
+    { verdict: "defensible", reason: "chord-bass" },
+    "It is defensible: it names the expert's chord over another bass, the lowest note sounding.",
   ],
 ];
 
-const COUNTED_WRONG = "Both measures of accuracy (full and full eq) count harmo wrong here.";
-
-test.each(KINDS)("the hover text of %s says how it counts", (_, extra, verdict) => {
-  expect(hintOf(extra)).toBe(`${READINGS} ${verdict} ${COUNTED_WRONG}`);
+test.each(REASONS)("the hover text of %s says its verdict and why", (_, extra, verdict) => {
+  expect(hintOf(extra)).toBe(`${READINGS} ${verdict} ${NONE_OFFERED}`);
 });
 
-test.each(KINDS)("the hover text of %s is well formed", (_, extra) => {
+test.each(REASONS)("the hover text of %s is well formed", (_, extra) => {
   expect(sentenceFaults(hintOf(extra))).toEqual([]);
+});
+
+test("the hover text says when an acceptable reading is offered", () => {
+  expect(hintOf({ acceptable_offered: true })).toContain(
+    "Among the readings harmo offers here, one is right, written differently or defensible.",
+  );
 });
 
 test("a second expert is named as an expert", () => {

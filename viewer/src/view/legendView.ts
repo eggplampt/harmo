@@ -39,8 +39,9 @@ function expertEntries(): HTMLElement[] {
   const entry = (look: string, mark: string, words: string) =>
     el("span", "legend-final", [el("i", `swatch swatch-mark look-${look}`, mark), ` ${words}`]);
   return [
-    entry("differs", "≠", "harmo's reading ranked first differs from the expert's"),
-    entry("alternative", "≠", "differs, but the expert's reading is among harmo's alternatives"),
-    entry("equivalent", "≈", "differs only in notation"),
+    entry("rewritten", "≈", "harmo's reading ranked first is the expert's, written differently"),
+    entry("defensible", "~", "differs from the expert's in a way the sources leave open"),
+    entry("unexplained", "≠", "differs in a way no rule accounts for"),
+    entry("unexplained-offered", "≠", "the same, but an acceptable reading is offered"),
   ];
 }

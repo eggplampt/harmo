@@ -1,9 +1,10 @@
 //! The expert analyses of a corpus piece, compared with the engine's first-ranked reading as the bench compares them.
 
 use super::expert_cadences::{ExpertCadences, expert_cadences};
-use super::expert_differences::{Difference, differences};
+use super::expert_differences::{Difference, FrameReadings, differences};
 use crate::bench::frames::{FRAME, label_runs_by};
 use crate::bench::manifest::{Manifest, ManifestPiece};
+use crate::bench::practical_tally::PieceExperts;
 use crate::bench::runner::{BenchPiece, EvalConfig, load_pieces, offered_frames, top_frames};
 use crate::engine::search::Analysis;
 use crate::pitch::tpc_name;
@@ -32,7 +33,8 @@ pub struct AnalystOutput {
     /// The stretches of the analyst's labels that turn toward another key within the key around them,
     /// decided as for the engine's reading.
     pub tonicizations: Vec<ExpertTonicization>,
-    /// The stretches in which the bench's `full` measure counts the engine's first-ranked reading wrong.
+    /// The stretches in which the engine's reading ranked first at the end is not the analyst's label, each with its
+    /// practical verdict against the analyst.
     pub differences: Vec<Difference>,
 }
 
@@ -112,16 +114,18 @@ pub fn load_expert(
     Ok(expert_output(&piece, engine))
 }
 
-/// Compares the engine's reading of a piece with each of its expert analyses, frame by frame as the bench does.
+/// Compares the engine's reading of a piece with each of its expert analyses, frame by frame by the bench's practical
+/// verdicts.
 pub fn expert_output(piece: &BenchPiece, engine: &EngineReading) -> ExpertOutput {
     let top = top_frames(engine.analysis, piece);
     let offered = offered_frames(engine.analysis, piece, top.len(), engine.config);
-    let judging = engine.config.judging();
+    let experts = PieceExperts::new(piece, engine.config);
+    let readings = FrameReadings { top: &top, offered: &offered };
     let analyst = |(index, (name, labels)): (usize, &(String, Vec<Option<Label>>))| AnalystOutput {
         name: name.clone(),
         labels: expert_labels(labels),
         tonicizations: expert_tonicizations(labels),
-        differences: differences(&piece.expert_view(index, judging), &top, &offered),
+        differences: differences(&experts, (index, labels), &readings),
     };
     ExpertOutput {
         piece: piece.id.clone(),

@@ -1160,28 +1160,38 @@ body:has(> #harmo-viewer) {
   border-color: var(--differs);
   color: var(--differs);
 }
-.harmo-viewer .lane-expert :is(.look-differs, .look-alternative, .look-equivalent) {
+.harmo-viewer
+  .lane-expert
+  :is(.look-unexplained, .look-unexplained-offered, .look-defensible, .look-rewritten) {
   top: 2px;
   bottom: 4px;
   padding: 0 3px;
   font-size: 12px;
   font-weight: 700;
 }
-.harmo-viewer .lane-expert :is(.look-differs, .look-alternative, .look-equivalent) .box-label {
+.harmo-viewer
+  .lane-expert
+  :is(.look-unexplained, .look-unexplained-offered, .look-defensible, .look-rewritten)
+  .box-label {
   position: sticky;
   left: calc(var(--gutter) + 6px);
 }
-.harmo-viewer :is(.lane-expert, .legend) .look-differs {
+.harmo-viewer :is(.lane-expert, .legend) .look-unexplained {
   background: var(--differs);
   border-color: var(--differs);
   color: #fff;
 }
-.harmo-viewer :is(.lane-expert, .legend) .look-alternative {
+.harmo-viewer :is(.lane-expert, .legend) .look-unexplained-offered {
   background: var(--differs-bg);
   border: 1px dashed var(--differs);
   color: var(--differs);
 }
-.harmo-viewer :is(.lane-expert, .legend) .look-equivalent {
+.harmo-viewer :is(.lane-expert, .legend) .look-defensible {
+  background: transparent;
+  border: 1px dashed var(--mut);
+  color: var(--mut);
+}
+.harmo-viewer :is(.lane-expert, .legend) .look-rewritten {
   background: transparent;
   border: 1px solid var(--mut);
   color: var(--mut);

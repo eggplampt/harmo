@@ -1,9 +1,8 @@
 /**
- * Says how two labels that the full eq measure counts as equivalent differ, keyed by the name of the equivalence.
- * `Credit` in src/bench/equivalence.rs defines each equivalence.
+ * Says how a label written differently from the expert's differs from it, keyed by the name of the equivalence, the
+ * convention by which the two say the same thing. `Credit` in src/bench/equivalence.rs defines each equivalence.
  */
 const CREDIT_WORDS: Record<string, string> = {
-  exact: "they name the same chord in the same key",
   seventh:
     "they differ only in whether they name the chord's seventh, which sounds for only part of the chord",
   inversion: "they name the same chord with a different note of it in the bass, as the bass moves",
@@ -23,7 +22,7 @@ const CREDIT_WORDS: Record<string, string> = {
   timing: "harmo gives the expert's label within an eighth note of where the expert places it",
 };
 
-/** Says how two equivalent labels differ, given the name of the equivalence that relates them. */
+/** Says how a label written differently from the expert's differs from it, given the name of the equivalence. */
 export function creditWords(credit: string): string {
   return CREDIT_WORDS[credit] ?? "they differ only in how they are written";
 }

@@ -27,7 +27,7 @@ export function expertLanes(
       id: "expert",
       name: "Expert",
       note: compares
-        ? `${analystWords(analyst.name)} · ≠ where harmo's reading ranked first differs`
+        ? `${analystWords(analyst.name)} · marks where harmo's reading ranked first differs`
         : analystWords(analyst.name),
       rows: [
         ...(cadences.length > 0 ? [cadences] : []),

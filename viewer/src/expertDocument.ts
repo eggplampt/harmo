@@ -41,16 +41,24 @@ export interface ExpertLabel {
   reading: Reading;
 }
 
-/** A stretch in which the bench's `full` measure counts the reading ranked first at the end wrong against an analyst. */
+/** A verdict on a label that is not the expert's, from the bench's four verdicts. */
+export type Verdict = "written differently" | "defensible" | "unexplained";
+
+/**
+ * A stretch in which the reading ranked first at the end is not an analyst's label, judged by the bench's practical
+ * verdicts against that analyst.
+ */
 export interface Difference {
   start: number;
   end: number;
-  /** The equivalence by which `full eq` counts the reading ranked first at the end right all the same, if one does. */
-  credit: string | null;
-  /** True when the analyst's label is among the alternatives of the reading ranked first at the end, as `offered` counts it. */
-  offered: boolean;
-  /** True when the reading ranked first at the end is in another key than the analyst's label. */
-  key_differs: boolean;
+  verdict: Verdict;
+  /**
+   * Why the reading gets its verdict: the name of the equivalence for a label written differently, otherwise the
+   * rule that makes it defensible or what differs in an unexplained label.
+   */
+  reason: string;
+  /** True when a reading offered at the moment is right, written differently or defensible against the analyst. */
+  acceptable_offered: boolean;
 }
 
 export interface ExpertCadences {

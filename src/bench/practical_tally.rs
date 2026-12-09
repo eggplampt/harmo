@@ -43,16 +43,52 @@ impl<'a> PieceExperts<'a> {
     }
 
     fn kinds_at(&self, judged: &ReadingRuns, frame: usize) -> Option<FrameKinds> {
-        let fit_at_frame = self.refinements.fit_at_frame;
-        let place = ChordPlace { sounds: &self.piece.sounds, frame, fit_at_frame };
-        let against = |index: usize| {
-            let expert = ExpertRuns { view: &self.views[index], runs: &self.runs[index] };
-            kind_against(&expert, judged, &place, self.refinements)
-        };
+        let against = |index: usize| self.kind_against(index, judged, frame);
         let main = against(0)?;
         let others = (1..self.views.len()).filter_map(against).map(Kind::from_another_expert);
         let any = others.fold(main, |best, kind| if kind.category() < best.category() { kind } else { best });
         Some(FrameKinds { main, any })
+    }
+
+    /// Returns the verdict on the reading at each frame against one expert alone, given by its index among the
+    /// piece's analyses, or `None` where that expert gives no label.
+    pub fn kinds_against(&self, index: usize, labels: &[Option<Label>]) -> Vec<Option<Kind>> {
+        let (reading, runs) = (JudgedReading::new(labels), LabelRuns::new(labels));
+        let judged = ReadingRuns { reading: &reading, runs: &runs };
+        (0..labels.len()).map(|frame| self.kind_against(index, &judged, frame)).collect()
+    }
+
+    fn kind_against(&self, index: usize, judged: &ReadingRuns, frame: usize) -> Option<Kind> {
+        let fit_at_frame = self.refinements.fit_at_frame;
+        let place = ChordPlace { sounds: &self.piece.sounds, frame, fit_at_frame };
+        let expert = ExpertRuns { view: &self.views[index], runs: &self.runs[index] };
+        kind_against(&expert, judged, &place, self.refinements)
+    }
+
+    /// Returns the equivalence by which the reading at each frame is written differently from one expert's label,
+    /// or `None` where none makes it so.
+    pub fn credits_against(&self, index: usize, labels: &[Option<Label>]) -> Vec<Option<Credit>> {
+        let reading = JudgedReading::new(labels);
+        let credit =
+            |frame: usize| self.views[index].credit_in(&reading, frame).filter(|c| *c != Credit::Exact);
+        (0..labels.len()).map(credit).collect()
+    }
+
+    /// Reports, at each frame, whether a reading offered there is right, written differently or defensible
+    /// against one expert alone, each judged as `offered_kinds` judges it.
+    pub fn acceptable_offered_against(&self, index: usize, offered: &[Vec<Label>]) -> Vec<bool> {
+        let ranks = offered.iter().map(Vec::len).max().unwrap_or(0);
+        let mut acceptable = vec![false; offered.len()];
+        for rank in 0..ranks {
+            let labels: Vec<Option<Label>> = offered.iter().map(|at| at.get(rank).copied()).collect();
+            for (frame, kind) in self.kinds_against(index, &labels).into_iter().enumerate() {
+                let alone =
+                    labels[frame].is_some_and(|label| self.views[index].credit(&label, frame).is_some());
+                acceptable[frame] |=
+                    alone || kind.is_some_and(|kind| kind.category() != Category::Unexplained);
+            }
+        }
+        acceptable
     }
 
     /// Returns the verdict on each reading offered at each frame, the first reading first,

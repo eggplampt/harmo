@@ -46,9 +46,9 @@ pub enum Kind {
     Exact,
     /// Another expert's label, where the main expert's differs.
     SecondExpert,
-    /// An equivalent of the main expert's label under full eq.
+    /// The main expert's label written differently, by one of the equivalences.
     Equivalent,
-    /// An equivalent of another expert's label under full eq, and of the main expert's in no way.
+    /// Another expert's label written differently, where the main expert's is not.
     EquivalentSecond,
     /// The expert's chord in the expert's key with another numeral, such as V/iv against I.
     /// A different numeral names a different function, and judges called most such labels defensible
@@ -139,6 +139,30 @@ impl Kind {
         }
     }
 
+    /// Names the kind for other programs, such as the viewer, in lower case with hyphens.
+    pub fn id(self) -> &'static str {
+        match self {
+            Kind::Exact => "exact",
+            Kind::SecondExpert => "second-expert",
+            Kind::Equivalent => "equivalent",
+            Kind::EquivalentSecond => "equivalent-second",
+            Kind::SameChord => "same-chord",
+            Kind::KeyPlacement => "key-placement",
+            Kind::KeyTonicization => "key-tonicization",
+            Kind::KeyParallel => "key-parallel",
+            Kind::KeyRelated => "key-related",
+            Kind::ChordBass => "chord-bass",
+            Kind::ChordSeventh => "chord-seventh",
+            Kind::ChordDominant => "chord-dominant",
+            Kind::ChordFit => "chord-fit",
+            Kind::KeyAndChord => "key-and-chord",
+            Kind::UnexplainedKey => "unexplained-key",
+            Kind::UnexplainedChord => "unexplained-chord",
+            Kind::UnexplainedKeyAndChord => "unexplained-key-and-chord",
+            Kind::Unread => "unread",
+        }
+    }
+
     pub fn index(self) -> usize {
         self as usize
     }
@@ -221,7 +245,7 @@ pub fn kind_against(
     })
 }
 
-/// Joins the verdicts on the key and on the chord of a label that full eq does not credit.
+/// Joins the verdicts on the key and on the chord of a label that is neither right nor written differently.
 /// A relative or respelled key is defensible only with the expert's chord.
 /// With `joint_unexplained`, a defensible key and a defensible chord together are unexplained.
 pub fn combine(key: KeyVerdict, chord: ChordVerdict, joint_unexplained: bool) -> Kind {

@@ -2,14 +2,21 @@ import { expect, test } from "vitest";
 import type { Difference, ExpertCadence, ExpertDocument } from "../expertDocument";
 import { analysis, reading, segment } from "../testing/documentBuilders";
 import { expertCadenceBoxes } from "./expertCadenceBoxes";
-import { differenceBox, differenceKind } from "./expertDifferenceBox";
+import { differenceBox, differenceLook } from "./expertDifferenceBox";
 import { besideExpert, expertLanes } from "./expertLane";
 import { laneContentsAt } from "./laneContentsAt";
 
 const document = analysis([segment(0, 4, "I"), segment(4, 8, "V")]);
 
 function difference(extra: Partial<Difference> = {}): Difference {
-  return { start: 4, end: 8, credit: null, offered: false, key_differs: false, ...extra };
+  return {
+    start: 4,
+    end: 8,
+    verdict: "unexplained",
+    reason: "unexplained-chord",
+    acceptable_offered: false,
+    ...extra,
+  };
 }
 
 function label(start: number, end: number, key: string, figure: string) {
@@ -53,16 +60,21 @@ test("each expert label shows its Roman numeral", () => {
 
 test("a difference is marked under the expert label it concerns", () => {
   expect(expertLanes(expert(), document)[0]!.rows[2]).toMatchObject([
-    { start: 4, end: 8, label: "≠", look: "differs" },
+    { start: 4, end: 8, label: "≠", look: "unexplained" },
   ]);
 });
 
-test("a difference that full eq counts right is equivalent, whatever else holds", () => {
-  expect(differenceKind(difference({ credit: "seventh", offered: true }))).toBe("equivalent");
+test("a label written differently looks so, whatever is offered", () => {
+  const rewritten = difference({
+    verdict: "written differently",
+    reason: "seventh",
+    acceptable_offered: true,
+  });
+  expect(differenceLook(rewritten)).toBe("rewritten");
 });
 
-test("a difference whose expert reading is among the alternatives is an alternative", () => {
-  expect(differenceKind(difference({ offered: true }))).toBe("alternative");
+test("an unexplained label beside an acceptable reading offered looks apart", () => {
+  expect(differenceLook(difference({ acceptable_offered: true }))).toBe("unexplained-offered");
 });
 
 test("the hint of a difference names both readings", () => {
@@ -70,9 +82,9 @@ test("the hint of a difference names both readings", () => {
   expect(box.hint).toContain("The expert reads IV in G; harmo's reading ranked first is V in G.");
 });
 
-test("a difference in key says so where there is room", () => {
-  const box = differenceBox(difference({ key_differs: true }), expert().analysts[0]!, document);
-  expect(box.longLabel).toBe("≠ key");
+test("a difference names its verdict where there is room", () => {
+  const box = differenceBox(difference({ verdict: "defensible" }), expert().analysts[0]!, document);
+  expect(box.longLabel).toBe("~ defensible");
 });
 
 test("the expert's cadences take the first row of the main expert's lane", () => {

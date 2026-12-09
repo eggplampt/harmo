@@ -30,7 +30,7 @@ The engine is scored against one expert's labels, frame by frame, and a frame co
 - [chord-survey.md](chord-survey.md): of 24 random moments where the chord differs, 6 were wrong, 8 defensible, 8 practice and 2 a questionable expert label.
 - [defensible-readings.md](defensible-readings.md): judges accept most of the engine's departures, at a rate between that of experts' readings and that of misplaced labels.
 
-Full eq ([measures.md](../measures.md#full-eq)) already credits the differences of writing that can be proved from the labels. Everything it does not credit still reads as error. The practical verdict carries the same idea one step further, to the differences that the sources call open, and reports what is left over.
+Full eq ([measures.md](../measures.md#written-differently)) already credits the differences of writing that can be proved from the labels. Everything it does not credit still reads as error. The practical verdict carries the same idea one step further, to the differences that the sources call open, and reports what is left over.
 
 ## The four categories
 
@@ -45,7 +45,7 @@ Each frame that an expert labels gets one verdict. Where a piece has two experts
 
 ### Written differently
 
-These are the equivalences, each with its conditions and sources in `Credit` in `src/bench/equivalence.rs` ([measures.md](../measures.md#full-eq) summarizes them): a seventh or an inversion that the expert writes on one side of a chord and the engine on the other, an applied chord against the same chord in the key it is applied to, a tonicization against a short modulation, a change of key placed at another shared chord, V7 against viio over the same bass, a cadential six-four, and the rest. One is narrowed: another inversion of the expert's chord counts only where the bass that the label names is the lowest note sounding at the moment, since a chord's inversion is "determined only by what member of the chord is in the bass" (Kostka, Payne and Almén 2023, p. 43). Until 2026-12-09 the expert's chord in the expert's key under another numeral, such as V/iv against I, also counted here; it is now defensible ([below](#defensible)). Both changes follow a judged sample ([offered-alternatives.md](offered-alternatives.md#the-alternatives-two-bars-on-judged)).
+These are the equivalences, each with its conditions and sources in `Credit` in `src/bench/equivalence.rs` ([measures.md](../measures.md#written-differently) summarizes them): a seventh or an inversion that the expert writes on one side of a chord and the engine on the other, an applied chord against the same chord in the key it is applied to, a tonicization against a short modulation, a change of key placed at another shared chord, V7 against viio over the same bass, a cadential six-four, and the rest. One is narrowed: another inversion of the expert's chord counts only where the bass that the label names is the lowest note sounding at the moment, since a chord's inversion is "determined only by what member of the chord is in the bass" (Kostka, Payne and Almén 2023, p. 43). Until 2026-12-09 the expert's chord in the expert's key under another numeral, such as V/iv against I, also counted here; it is now defensible ([below](#defensible)). Both changes follow a judged sample ([offered-alternatives.md](offered-alternatives.md#the-alternatives-two-bars-on-judged)).
 
 ### Defensible
 
