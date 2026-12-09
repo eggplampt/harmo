@@ -219,3 +219,19 @@ Forms 7, 11 and 12 leave out, in a few places, a seventh chord of another qualit
 - Cause: of the 141,000 alternative frames removed on `tune` (`probe-offers`), 98% were unexplained: applied against unapplied 102,000, the same chord a fifth apart in key 22,000, tonicization against modulation 7,000, and the rest in relative, parallel and other keys.
 
 **Verdict.** Kept, and made the default. `HARMO_PREFIX_SET=tune` prefix invariance passes.
+
+### Round 33: the added sixth as a rival chord (rejected)
+
+**Where the best offered goes wrong.** Of the 7.6% of `tune` where no reading offered two bars on is acceptable, the largest groups name the expert's root in the expert's key with another inversion or seventh (0.30 points for the dominant), or a root a third away. Among the latter, about 0.2 points are a seventh chord that the expert hears where the engine offers only the triad it contains: ii65 against IV (432 frames), ii2 against IV64, vi7 against I, iiø65 against iv, VI7 against i. The sixth added to the triad sounds, and the engine hears it as a non-chord tone.
+
+**The rule.** `chord.added_sixth_rival` keeps a major or minor triad and the seventh chord a third below it, whose upper notes the triad forms, as rival chords of a span in which the seventh chord's root sounds, as `chord.seventh_rival` does for a triad and its own seventh. Kostka, Payne and Almén hear a iiø65 closing a plagal cadence as perhaps better explained as a iv with an added sixth (2023, p. 240), and report Rameau's IV with an added sixth beside the ii65 that one might prefer: "whichever analysis you choose" (p. 419).
+
+**The forms,** at rule weight 1, against form 10 above (`r33-f10`):
+
+| form | both chords offered where experts differ, `tune` | best offered | unexplained chord-alone alternatives per moment, `tune` |
+|---|---|---|---|
+| R0: rivals in the beam (`kind` 0) | +0.2 [+0.1, +0.3] | unchanged | **+0.0007 [+0.0004, +0.0011]** |
+| R1: rivals beside the beam (`kind` 1) | +0.1 [0.0, +0.2] | unchanged | **+0.0006 [+0.0004, +0.0008]** |
+| R2: R0, only where the added sixth is never the lowest note, so that both chords share a bass (`above_bass` 1) | +0.1 [0.0, +0.2] | unchanged | **+0.0004 [+0.0001, +0.0006]** |
+
+**Verdict.** Rejected: every form adds unexplained chord alternatives, and none makes a good reading offered more often. Keeping the rival lineage alive brings its chord into the joint list at places where the expert hears the triad, as often as where the expert hears the seventh chord. The rule stays in the catalog at weight 0.
