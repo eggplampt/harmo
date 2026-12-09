@@ -1,4 +1,4 @@
-//! Command-line entry point: `harmo analyze | view | explain | bench | compare-runs | diagnose | results | sweep | inspect | labelfit | rules`
+//! Command-line entry point: `harmo analyze | view | explain | bench | compare-runs | differences | results | sweep | inspect | labelfit | rules`
 //! and the probes.
 
 use harmo::bench::equivalence::{Credit, EQUIVALENCES, Equivalences};
@@ -15,11 +15,11 @@ use harmo::bench::{
 use harmo::bench::{report_committed_key, report_key_status, report_offer_delay};
 use harmo::cli_args::Args;
 use harmo::cli_overrides::load_overrides;
-use harmo::diagnose::alternatives_run;
-use harmo::diagnose::offered_summary::OfferedSetDiagnosis;
-use harmo::diagnose::report_text::print_report;
-use harmo::diagnose::report_text_offered::print_offered_report;
-use harmo::diagnose::summary as diagnosis;
+use harmo::differences::alternatives_run;
+use harmo::differences::offered_summary::OfferedSetDifferences;
+use harmo::differences::report_text::print_report;
+use harmo::differences::report_text_offered::print_offered_report;
+use harmo::differences::summary as differences_summary;
 use harmo::engine::chord_hooks::RivalKind;
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::Config;
@@ -36,7 +36,7 @@ const USAGE: &str = "usage:
   harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail]
   harmo compare-runs BEFORE.json [AFTER.json] [--piece TEXT] [--limit N] [--json]
     (AFTER is runs/latest.json by default)
-  harmo diagnose [--set NAME]... [--ranked-first] [--compare FILE] [--json] [--limit N]
+  harmo differences [--set NAME]... [--ranked-first] [--compare FILE] [--json] [--limit N]
   harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
@@ -90,7 +90,7 @@ fn main() {
         Some("explain") => harmo::cli_explain::run(&args),
         Some("bench") => bench(&args),
         Some("compare-runs") => harmo::cli_compare_runs::run(&args),
-        Some("diagnose") => diagnose(&args),
+        Some("differences") => differences(&args),
         Some("practical-sample") => practical_sample(&args),
         Some("probe-fit") => probe_fit(&args),
         Some("probe-cadences") => probe_cadences(&args),
@@ -379,19 +379,19 @@ fn with_full_oracle(overrides: &harmo::engine::ruleset::Weights, weight: f32) ->
     RuleSet::new(catalog, &with_oracle)
 }
 
-fn diagnose(args: &Args) -> Result<(), String> {
+fn differences(args: &Args) -> Result<(), String> {
     let sets = expand_sets(&args.values("set"), &["tune"]);
     let rules = RuleSet::new(catalog_with_oracle(args), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
-    let diagnoses = diagnosis::diagnose_pieces(&pieces, &rules, &config);
-    let summaries = diagnosis::summarize(&diagnoses, &sets);
-    let saved = alternatives_run::save(&diagnoses, now())?;
+    let differences = differences_summary::find_differences(&pieces, &rules, &config);
+    let summaries = differences_summary::summarize(&differences, &sets);
+    let saved = alternatives_run::save(&differences, now())?;
     match (args.has("ranked-first"), args.has("json")) {
         (true, true) => println!("{}", serde_json::to_string_pretty(&summaries).map_err(|e| e.to_string())?),
         (true, false) => print_report(&summaries),
         (false, true) => {
-            let offered: Vec<_> = summaries.iter().map(OfferedSetDiagnosis::of).collect();
+            let offered: Vec<_> = summaries.iter().map(OfferedSetDifferences::of).collect();
             println!("{}", serde_json::to_string_pretty(&offered).map_err(|e| e.to_string())?)
         }
         (false, false) => print_offered_report(&summaries, config.settled_lag),
@@ -399,7 +399,7 @@ fn diagnose(args: &Args) -> Result<(), String> {
     if let Some(previous) = args.value("compare") {
         alternatives_run::print_comparison(
             &summaries,
-            &diagnoses,
+            &differences,
             &alternatives_run::load(Path::new(previous))?,
         );
     }
@@ -407,14 +407,14 @@ fn diagnose(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
-/// Runs the standard benchmark and diagnosis, and writes RESULTS.md.
+/// Runs the standard benchmark and lists the differences from the experts, and writes RESULTS.md.
 fn results(args: &Args) -> Result<(), String> {
     let started = Instant::now();
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = EvalConfig { measure_cadences: true, ..eval_config(args)? };
     let names = |names: &[&str]| names.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     let bench_sets = expand_sets(&names(&["test", "agreement", "tune", "agreement-tune"]), &[]);
-    let diagnose_sets = expand_sets(&names(&["tune", "agreement-tune"]), &[]);
+    let compared_sets = expand_sets(&names(&["tune", "agreement-tune"]), &[]);
     let (pieces, failures) = load_with_failures(args, &bench_sets)?;
     for (id, why) in &failures {
         eprintln!("left out {id}: {why}");
@@ -422,13 +422,15 @@ fn results(args: &Args) -> Result<(), String> {
     let results = evaluate(&pieces, &rules, &config);
     let sets = report::summarize(&results, &bench_sets).into_iter().filter(|s| s.name != "all").collect();
     let closure = closure_intervals::closure_tables(&results);
-    let diagnosed: Vec<_> =
-        pieces.into_iter().filter(|p| p.sets.iter().any(|s| diagnose_sets.contains(s))).collect();
-    let diagnoses =
-        diagnosis::summarize(&diagnosis::diagnose_pieces(&diagnosed, &rules, &config), &diagnose_sets);
+    let compared: Vec<_> =
+        pieces.into_iter().filter(|p| p.sets.iter().any(|s| compared_sets.contains(s))).collect();
+    let differences = differences_summary::summarize(
+        &differences_summary::find_differences(&compared, &rules, &config),
+        &compared_sets,
+    );
     let record = ResultsRecord {
         sets,
-        diagnoses,
+        differences,
         closure,
         judged: harmo::results::judged::load(Path::new(harmo::results::judged::ESTIMATE_PATH)),
     };

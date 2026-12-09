@@ -8,7 +8,7 @@
 //! is heard both ways (pp. 121–122).
 
 use super::frames::LabelRuns;
-use crate::diagnose::key_areas::{KeyArea, key_areas};
+use crate::differences::key_areas::{KeyArea, key_areas};
 use crate::theory::chord::Quality;
 use crate::theory::key::{Key, Mode};
 use crate::theory::label::Label;

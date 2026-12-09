@@ -1,5 +1,5 @@
 use super::*;
-use crate::diagnose::key_footing::{areas_without_tonic, key_areas};
+use crate::differences::key_footing::{areas_without_tonic, key_areas};
 use crate::pitch::tpc_from_name;
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::key::Key;

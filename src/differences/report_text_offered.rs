@@ -1,17 +1,17 @@
-//! Prints the diagnosis of the readings offered: the best of them at each frame, the error kinds where none is
+//! Prints the differences of the readings offered from the experts: the best of them at each frame, the error kinds where none is
 //! acceptable, and the alternatives by kind of difference.
 
 use super::report_text::{GROUPS, is_subset, percent};
 use super::report_text_alternatives::{print_alternative_kinds, print_alternatives_overview};
 use super::report_text_detail::{common_pairs, format_example};
-use super::summary::SetDiagnosis;
+use super::summary::SetDifferences;
 use crate::bench::practical::CATEGORIES;
 
 const KINDS_WITH_EXAMPLES: usize = 6;
 const EXAMPLES_PER_KIND: usize = 2;
 
 /// Prints an overview of every set, then the details of each set that is not a subset of another.
-pub fn print_offered_report(sets: &[SetDiagnosis], settled_lag: f64) {
+pub fn print_offered_report(sets: &[SetDifferences], settled_lag: f64) {
     print_best_overview(sets, settled_lag);
     print_alternatives_overview(sets);
     for set in sets.iter().filter(|s| !is_subset(&s.name, sets)) {
@@ -20,7 +20,7 @@ pub fn print_offered_report(sets: &[SetDiagnosis], settled_lag: f64) {
     }
 }
 
-fn print_best_overview(sets: &[SetDiagnosis], settled_lag: f64) {
+fn print_best_overview(sets: &[SetDifferences], settled_lag: f64) {
     println!(
         "\nbest reading offered, judged {settled_lag} quarter notes after each moment (% of frames), \
          and the frames with none acceptable by group"
@@ -41,7 +41,7 @@ fn print_best_overview(sets: &[SetDiagnosis], settled_lag: f64) {
     }
 }
 
-fn print_unacceptable_kinds(set: &SetDiagnosis) {
+fn print_unacceptable_kinds(set: &SetDifferences) {
     let best = &set.best_offered;
     println!(
         "\n== {}: frames with no acceptable reading offered ({:.1}% of {} frames), \

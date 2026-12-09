@@ -3,7 +3,7 @@
 
 use super::practical::{Category, ExpertRuns, ReadingRuns};
 use super::practical_chord::{ChordPlace, ChordVerdict, chord_verdict};
-use crate::diagnose::key_split::is_identical_chord;
+use crate::differences::key_split::is_identical_chord;
 
 /// Returns the category of the chord alone of the reading's label at the place, or `None` where the expert
 /// gives no label: right where it is the expert's chord, whatever the key; written differently where the equivalences

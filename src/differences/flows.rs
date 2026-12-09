@@ -29,9 +29,9 @@ pub struct Flows {
 pub struct FlowTally {
     pub right: Flows,
     pub written_differently: Flows,
-    /// Spoiled frames, counting only the expert's own label as right, by the diagnose error kind of the reading ranked first at the end.
+    /// Spoiled frames, counting only the expert's own label as right, by the error kind of the reading ranked first at the end.
     pub spoiled_kinds: BTreeMap<String, u64>,
-    /// Corrected frames, counting only the expert's own label as right, by the diagnose error kind of the reading held at the moment.
+    /// Corrected frames, counting only the expert's own label as right, by the error kind of the reading held at the moment.
     pub corrected_kinds: BTreeMap<String, u64>,
     /// Spoiled frames, counting only the expert's own label as right, by how the reading ranked first at the end differs (see `flow_shape`).
     pub spoiled_shapes: BTreeMap<String, u64>,

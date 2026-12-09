@@ -6,7 +6,7 @@
 //! (Kostka, Payne and Almén 2023, pp. 302–304; Burstein and Straus 2016, pp. 371–372).
 //! A label names one key per frame, so two analysts may write the change at different common chords.
 
-use crate::diagnose::key_areas::{KeyArea, key_areas};
+use crate::differences::key_areas::{KeyArea, key_areas};
 use crate::theory::key::Key;
 use crate::theory::label::Label;
 use crate::theory::pivot::can_pivot;

@@ -3,7 +3,7 @@ use crate::bench::frames::{FRAME, frame_slices};
 use crate::bench::offered_counts::OfferedCounts;
 use crate::bench::practical::Category;
 use crate::bench::runner::{BenchPiece, EvalConfig, evaluate_piece, now_frames};
-use crate::diagnose::summary::{PieceDiagnosis, diagnose_pieces};
+use crate::differences::summary::{PieceDifferences, find_differences};
 use crate::engine::ruleset::{RuleSet, Weights};
 use crate::engine::search::analyze;
 use crate::rules::default_rules;
@@ -43,20 +43,20 @@ fn piece(path: &str, rules: &RuleSet) -> BenchPiece {
     piece
 }
 
-/// The bench's counts of the readings offered and the diagnosis of the same piece.
-fn bench_and_diagnosis(path: &str) -> (OfferedCounts, PieceDiagnosis) {
+/// The bench's counts of the readings offered and the differences found in the same piece.
+fn bench_and_differences(path: &str) -> (OfferedCounts, PieceDifferences) {
     let rules = RuleSet::new(default_rules(), &Weights::new()).unwrap();
     let piece = piece(path, &rules);
     let config = EvalConfig::default();
     let bench = evaluate_piece(&piece, &rules, &config).offered;
-    (bench, diagnose_pieces(std::slice::from_ref(&piece), &rules, &config).remove(0))
+    (bench, find_differences(std::slice::from_ref(&piece), &rules, &config).remove(0))
 }
 
 #[test]
 fn the_alternatives_by_kind_add_up_to_the_bench_alternatives() {
     for path in FIXTURES {
-        let (bench, diagnosis) = bench_and_diagnosis(path);
-        let total = diagnosis.alternatives.total();
+        let (bench, found) = bench_and_differences(path);
+        let total = found.alternatives.total();
         let ours = (total.whole, total.key_unexplained, total.chord_unexplained);
         let theirs = (bench.alternatives.whole, bench.alternatives.key[3], bench.alternatives.chord[3]);
         assert_eq!(ours, theirs, "{path}");
@@ -66,24 +66,24 @@ fn the_alternatives_by_kind_add_up_to_the_bench_alternatives() {
 #[test]
 fn the_moments_misordered_by_kind_add_up_to_the_bench_count() {
     for path in FIXTURES {
-        let (bench, diagnosis) = bench_and_diagnosis(path);
-        assert_eq!(diagnosis.alternatives.total().misordered, bench.misordered, "{path}");
+        let (bench, found) = bench_and_differences(path);
+        assert_eq!(found.alternatives.total().misordered, bench.misordered, "{path}");
     }
 }
 
 #[test]
 fn the_best_offered_agrees_with_the_bench() {
     for path in FIXTURES {
-        let (bench, diagnosis) = bench_and_diagnosis(path);
-        assert_eq!(diagnosis.best_offered.best, bench.best.whole, "{path}");
+        let (bench, found) = bench_and_differences(path);
+        assert_eq!(found.best_offered.best, bench.best.whole, "{path}");
     }
 }
 
 #[test]
 fn every_frame_with_no_acceptable_reading_has_an_error_kind() {
     for path in FIXTURES {
-        let (_, diagnosis) = bench_and_diagnosis(path);
-        let classified: u64 = diagnosis.best_offered.kinds.values().map(|k| k.frames).sum();
-        assert_eq!(classified, diagnosis.best_offered.best[Category::Unexplained as usize], "{path}");
+        let (_, found) = bench_and_differences(path);
+        let classified: u64 = found.best_offered.kinds.values().map(|k| k.frames).sum();
+        assert_eq!(classified, found.best_offered.best[Category::Unexplained as usize], "{path}");
     }
 }

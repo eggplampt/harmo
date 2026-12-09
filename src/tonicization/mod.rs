@@ -9,7 +9,7 @@ pub mod trace;
 
 use crate::bench::equivalence_tonicization::{brief_area_homes, tonicized_keys};
 use crate::bench::frames::LabelRuns;
-use crate::diagnose::key_areas::key_areas;
+use crate::differences::key_areas::key_areas;
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::key::{Key, Mode};
 use crate::theory::label::Label;

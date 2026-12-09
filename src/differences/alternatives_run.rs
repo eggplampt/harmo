@@ -4,14 +4,14 @@
 use super::alternative_kinds::{AlternativeTally, KindCounts};
 use super::report_text::is_subset;
 use super::report_text_alternatives::table_rows;
-use super::summary::{PieceDiagnosis, SetDiagnosis};
+use super::summary::{PieceDifferences, SetDifferences};
 use crate::bench::bootstrap::{Interval, RESAMPLES, SEED, bootstrap_statistic};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-/// Where the last diagnosis saves its alternatives.
-pub const LATEST: &str = "runs/diagnose-latest.json";
+/// Where the last run of `differences` saves its alternatives.
+pub const LATEST: &str = "runs/differences-latest.json";
 
 #[derive(Serialize, Deserialize)]
 pub struct AlternativesRun {
@@ -24,13 +24,13 @@ pub struct PieceAlternatives {
     pub alternatives: AlternativeTally,
 }
 
-/// Saves the alternatives of each piece to `runs/diagnose-TIMESTAMP.json` and to `LATEST`, and returns the first.
-pub fn save(diagnoses: &[PieceDiagnosis], timestamp: u64) -> Result<PathBuf, String> {
+/// Saves the alternatives of each piece to `runs/differences-TIMESTAMP.json` and to `LATEST`, and returns the first.
+pub fn save(differences: &[PieceDifferences], timestamp: u64) -> Result<PathBuf, String> {
     let piece =
-        |d: &PieceDiagnosis| PieceAlternatives { id: d.id.clone(), alternatives: d.alternatives.clone() };
-    let run = AlternativesRun { pieces: diagnoses.iter().map(piece).collect() };
+        |d: &PieceDifferences| PieceAlternatives { id: d.id.clone(), alternatives: d.alternatives.clone() };
+    let run = AlternativesRun { pieces: differences.iter().map(piece).collect() };
     let json = serde_json::to_string(&run).map_err(|e| e.to_string())?;
-    let path = PathBuf::from(format!("runs/diagnose-{timestamp}.json"));
+    let path = PathBuf::from(format!("runs/differences-{timestamp}.json"));
     std::fs::create_dir_all("runs").map_err(|e| e.to_string())?;
     for target in [path.as_path(), Path::new(LATEST)] {
         std::fs::write(target, &json).map_err(|e| format!("{}: {e}", target.display()))?;
@@ -46,11 +46,15 @@ pub fn load(path: &Path) -> Result<AlternativesRun, String> {
 /// Prints, for each set that is not a subset of another, the change from `previous` by kind, over the pieces in
 /// both runs: in unexplained and acceptable alternatives per moment, in acceptable less twice unexplained (the
 /// two-to-one rule), and in the share of moments misordered, in points, each with its 95% interval.
-pub fn print_comparison(sets: &[SetDiagnosis], diagnoses: &[PieceDiagnosis], previous: &AlternativesRun) {
+pub fn print_comparison(
+    sets: &[SetDifferences],
+    differences: &[PieceDifferences],
+    previous: &AlternativesRun,
+) {
     let old: HashMap<&str, &AlternativeTally> =
         previous.pieces.iter().map(|p| (p.id.as_str(), &p.alternatives)).collect();
     for set in sets.iter().filter(|s| !is_subset(&s.name, sets)) {
-        let pairs: Vec<Pair> = diagnoses
+        let pairs: Vec<Pair> = differences
             .iter()
             .filter(|d| d.sets.contains(&set.name))
             .filter_map(|d| Some((&d.alternatives, *old.get(d.id.as_str())?)))
@@ -67,7 +71,7 @@ type Pair<'a> = (&'a AlternativeTally, &'a AlternativeTally);
 
 fn print_set(name: &str, pairs: &[Pair]) {
     println!(
-        "\n== {name}: alternatives by kind, change from the previous diagnosis, 95% ({} pieces) ==",
+        "\n== {name}: alternatives by kind, change from the previous run, 95% ({} pieces) ==",
         pairs.len()
     );
     println!(

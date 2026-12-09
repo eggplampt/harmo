@@ -5,14 +5,14 @@ use super::missed_chord_counts::{AbsenceTally, EvidenceTally, HoldTally, RankTal
 use super::missed_chord_tally::{MissedSide, MissedTally};
 use super::report_text::percent;
 use super::report_text_missed_meter::print_missed_by_level;
-use super::summary::SetDiagnosis;
+use super::summary::SetDifferences;
 
 /// How many error kinds and rules each line names.
 const KINDS_SHOWN: usize = 6;
 const RULES_SHOWN: usize = 8;
 
 /// Prints one line per set: missed chords, their frames, and their lengths.
-pub fn print_missed_overview(sets: &[SetDiagnosis]) {
+pub fn print_missed_overview(sets: &[SetDifferences]) {
     println!(
         "\nmissed chords where the analysts agree: the analyst's root changes and the first-ranked reading's does not \
          within a sixteenth (chords by length: up to an eighth, a quarter, a half note, longer)"
@@ -37,7 +37,7 @@ pub fn print_missed_overview(sets: &[SetDiagnosis]) {
 }
 
 /// Prints, for one set, what the beam holds under its missed chords, with the key right and wrong.
-pub fn print_missed_detail(set: &SetDiagnosis) {
+pub fn print_missed_detail(set: &SetDifferences) {
     let missed: &MissedTally = &set.missed_chords;
     println!(
         "\nmissed chords ({:.1}% of frames; % of their frames unless stated)",

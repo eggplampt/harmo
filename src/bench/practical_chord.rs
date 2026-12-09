@@ -6,7 +6,7 @@ use super::equivalence::FrameSounds;
 use super::equivalence_rules::{is_dominant, is_leading_tone_family};
 use super::surface_fit::{PcSet, PcWeights, fit};
 use super::surface_split::chord_set;
-use crate::diagnose::key_split::is_identical_chord;
+use crate::differences::key_split::is_identical_chord;
 use crate::pitch::pitch_class;
 use crate::theory::label::Label;
 

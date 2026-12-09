@@ -3,13 +3,13 @@
 use super::judged::JudgedEstimate;
 use crate::bench::closure_intervals::ClosureTable;
 use crate::bench::report::SetRecord;
-use crate::diagnose::summary::SetDiagnosis;
+use crate::differences::summary::SetDifferences;
 
 pub struct ResultsRecord {
     /// The bench's figures for each evaluated set.
     pub sets: Vec<SetRecord>,
-    /// The error diagnosis for each diagnosed set.
-    pub diagnoses: Vec<SetDiagnosis>,
+    /// The differences from the experts for each set compared.
+    pub differences: Vec<SetDifferences>,
     /// Precision, recall and F1 of cadences and phrase endings by split and corpus, with intervals.
     pub closure: Vec<ClosureTable>,
     /// The judges' estimate of how much of the music is wrong, where it has been made.

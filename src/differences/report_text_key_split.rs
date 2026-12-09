@@ -4,11 +4,11 @@
 use super::key_split::KEY_SPLIT_KINDS;
 use super::key_split_tally::{PIVOT_REACH, SplitCounts};
 use super::report_text::percent;
-use super::summary::SetDiagnosis;
+use super::summary::SetDifferences;
 
 /// Prints, for every set, the share of frames with the key wrong, the part that is practice,
 /// and the part that is error in each kind.
-pub fn print_key_split_overview(sets: &[SetDiagnosis]) {
+pub fn print_key_split_overview(sets: &[SetDifferences]) {
     println!(
         "\nkey errors split by kind: error part (the key neither right nor written differently, and the chord not the expert's), % of frames"
     );
@@ -33,7 +33,7 @@ pub fn print_key_split_overview(sets: &[SetDiagnosis]) {
 
 /// Prints each kind's frames, practice and error on one set, the key areas without a tonic,
 /// and the longest runs of error in each kind.
-pub fn print_key_split(set: &SetDiagnosis) {
+pub fn print_key_split(set: &SetDifferences) {
     println!(
         "\nkey errors split by kind, in order of precedence (% of the set's frames; pivot reach {PIVOT_REACH} quarter notes)"
     );
@@ -80,7 +80,7 @@ pub fn print_key_split(set: &SetDiagnosis) {
 }
 
 /// Prints, for each kind with error frames, how many share the expert's root and the key relations most frequent.
-fn print_error_detail(set: &SetDiagnosis) {
+fn print_error_detail(set: &SetDifferences) {
     for kind in KEY_SPLIT_KINDS {
         let c = counts(set, kind.name());
         if c.error == 0 {
@@ -102,10 +102,10 @@ fn print_error_detail(set: &SetDiagnosis) {
     }
 }
 
-fn counts(set: &SetDiagnosis, name: &str) -> SplitCounts {
+fn counts(set: &SetDifferences, name: &str) -> SplitCounts {
     set.key_split.kind(name)
 }
 
-fn totals(set: &SetDiagnosis) -> SplitCounts {
+fn totals(set: &SetDifferences) -> SplitCounts {
     set.key_split.total()
 }

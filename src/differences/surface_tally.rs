@@ -1,4 +1,4 @@
-//! Tallies the surface split of a piece for the diagnosis: accuracy and agreement by class,
+//! Tallies the surface split of a piece for the differences report: accuracy and agreement by class,
 //! error kinds by class, and the longest root errors where the notes do not spell the chord
 //! but the analysts agree on its root.
 

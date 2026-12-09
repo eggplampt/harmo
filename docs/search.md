@@ -54,7 +54,7 @@ The readings reported are these:
 
 ## Settings
 
-The settings with a flag can be changed on the command line of `bench`, `diagnose`, `results` and `sweep`; the others are fixed. `analyze` takes the offer settings and the interpretive margin and uses the defaults for the rest, and `inspect` uses the defaults.
+The settings with a flag can be changed on the command line of `bench`, `differences`, `results` and `sweep`; the others are fixed. `analyze` takes the offer settings and the interpretive margin and uses the defaults for the rest, and `inspect` uses the defaults.
 
 | setting | default | flag | what it decides | how it was set |
 |---|---|---|---|---|

@@ -1,4 +1,4 @@
-//! Prints a compact text report of set diagnoses.
+//! Prints a compact text report of set differences.
 
 use super::key_dependence::ChordLayerCounts;
 use super::report_text_detail::print_detail;
@@ -7,7 +7,7 @@ use super::report_text_key_split::{print_key_split, print_key_split_overview};
 use super::report_text_lines::{print_lines, print_lines_overview};
 use super::report_text_missed::print_missed_overview;
 use super::report_text_surface::{print_hard_runs, print_surface_kinds, print_surface_overview};
-use super::summary::SetDiagnosis;
+use super::summary::SetDifferences;
 use crate::bench::equivalence::EQUIVALENCES;
 
 /// Error groups in the order of the overview table, with their column names.
@@ -24,7 +24,7 @@ pub const GROUPS: [(&str, &str); 9] = [
 ];
 
 /// Prints an overview of every set, then the details of each set that is not a subset of another.
-pub fn print_report(sets: &[SetDiagnosis]) {
+pub fn print_report(sets: &[SetDifferences]) {
     print_overview(sets);
     for set in sets.iter().filter(|s| !is_subset(&s.name, sets)) {
         print_detail(set);
@@ -39,7 +39,7 @@ pub fn print_report(sets: &[SetDiagnosis]) {
     sets.iter().for_each(print_hard_runs);
 }
 
-fn print_overview(sets: &[SetDiagnosis]) {
+fn print_overview(sets: &[SetDifferences]) {
     println!(
         "\nframes lost, by group (% of frames; right: the reading ranked first at the end is the main expert's label)"
     );
@@ -67,7 +67,7 @@ fn print_overview(sets: &[SetDiagnosis]) {
     print_missed_overview(sets);
 }
 
-fn print_credits(sets: &[SetDiagnosis]) {
+fn print_credits(sets: &[SetDifferences]) {
     println!("\nframes written differently from the main expert's label, by equivalence (% of frames)");
     let columns: String = EQUIVALENCES.iter().map(|e| format!("{:>9}", e.name())).collect();
     println!("{:<28}{columns}", "set");
@@ -81,7 +81,7 @@ fn print_credits(sets: &[SetDiagnosis]) {
     }
 }
 
-fn print_key_dependence(sets: &[SetDiagnosis]) {
+fn print_key_dependence(sets: &[SetDifferences]) {
     println!(
         "\nchord layer with the key right and wrong (% of frames; last column: % of chord-wrong frames with the key right)"
     );
@@ -108,13 +108,13 @@ fn format_layer(counts: &ChordLayerCounts) -> String {
     )
 }
 
-fn group_share(set: &SetDiagnosis, group: &str) -> f64 {
+fn group_share(set: &SetDifferences, group: &str) -> f64 {
     let frames = set.groups.iter().find(|(name, _)| name == group).map_or(0, |(_, frames)| *frames);
     percent(frames, set.frames)
 }
 
 /// Reports whether the set is a per-corpus subset of another listed set, such as "tune-wir" of "tune".
-pub fn is_subset(name: &str, sets: &[SetDiagnosis]) -> bool {
+pub fn is_subset(name: &str, sets: &[SetDifferences]) -> bool {
     sets.iter().any(|s| name.strip_prefix(s.name.as_str()).is_some_and(|rest| rest.starts_with('-')))
 }
 

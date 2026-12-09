@@ -4,10 +4,10 @@
 use super::line_tally::{Labelling, TextureCounts};
 use super::line_texture::{BRIEF_QUARTERS, LINE_TEXTURES};
 use super::report_text::percent;
-use super::summary::SetDiagnosis;
+use super::summary::SetDifferences;
 
 /// Prints, for every set, the share of frames in each texture and the share of the key split's error there.
-pub fn print_lines_overview(sets: &[SetDiagnosis]) {
+pub fn print_lines_overview(sets: &[SetDifferences]) {
     println!(
         "\nmusic where one pitch class sounds, by texture (% of frames; key error: % of the key split's error part)"
     );
@@ -25,7 +25,7 @@ pub fn print_lines_overview(sets: &[SetDiagnosis]) {
 }
 
 /// Prints the accuracy, labelling and error of each texture on one set, and the stretches with most key error.
-pub fn print_lines(set: &SetDiagnosis) {
+pub fn print_lines(set: &SetDifferences) {
     println!(
         "\none pitch class sounding, by texture (single line and unison last {BRIEF_QUARTERS} quarter note or more; % of the texture's frames where the reading ranked first at the end has the main expert's key, chord or whole label, is right or written differently, or has the key right or written differently, and where the reading ranked first at the time has the key right and the whole label right)"
     );
@@ -62,7 +62,7 @@ pub fn print_lines(set: &SetDiagnosis) {
     print_examples(set);
 }
 
-fn print_labelling(set: &SetDiagnosis) {
+fn print_labelling(set: &SetDifferences) {
     println!(
         "  labelling against the reader's own last label before the stretch (% of the texture's frames)"
     );
@@ -83,7 +83,7 @@ fn format_labelling(l: &Labelling, frames: u64) -> String {
     format!("{held:>6.1} {implied:>8.1} {other:>6.1} {:>8.1} {:>9.1}", rate(l.no_previous), rate(l.key_kept))
 }
 
-fn print_errors(set: &SetDiagnosis) {
+fn print_errors(set: &SetDifferences) {
     let (key_total, chord_total) = (set.key_split.total().error, set.lines.chord_error);
     println!(
         "  error (key: the key split's error part, {:.2}% of the set; chord: key right, chord differs, analysts agree, not written differently, {:.2}% of the set)",
@@ -105,7 +105,7 @@ fn print_errors(set: &SetDiagnosis) {
     }
 }
 
-fn print_examples(set: &SetDiagnosis) {
+fn print_examples(set: &SetDifferences) {
     println!("  stretches with the most key error (frames of error, time in quarter notes)");
     for kind in LINE_TEXTURES {
         for e in &texture(set, kind.name()).examples {
@@ -124,20 +124,20 @@ fn print_examples(set: &SetDiagnosis) {
 }
 
 /// Returns each texture's counts and their sum, labelled for a table.
-fn rows(set: &SetDiagnosis) -> Vec<(&'static str, TextureCounts)> {
+fn rows(set: &SetDifferences) -> Vec<(&'static str, TextureCounts)> {
     let mut rows: Vec<(&str, TextureCounts)> =
         LINE_TEXTURES.iter().map(|t| (t.name(), texture(set, t.name()))).collect();
     rows.push(("all", all_textures(set)));
     rows
 }
 
-fn all_textures(set: &SetDiagnosis) -> TextureCounts {
+fn all_textures(set: &SetDifferences) -> TextureCounts {
     let mut all = TextureCounts::default();
     set.lines.textures.values().for_each(|c| all.merge(c));
     all.examples.clear();
     all
 }
 
-fn texture(set: &SetDiagnosis, name: &str) -> TextureCounts {
+fn texture(set: &SetDifferences, name: &str) -> TextureCounts {
     set.lines.textures.get(name).cloned().unwrap_or_default()
 }

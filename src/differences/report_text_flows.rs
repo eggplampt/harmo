@@ -3,7 +3,7 @@
 
 use super::flows::{FlowTally, Flows};
 use super::report_text::percent;
-use super::summary::SetDiagnosis;
+use super::summary::SetDifferences;
 use std::collections::BTreeMap;
 
 /// How many error kinds each list shows.
@@ -11,7 +11,7 @@ const KIND_LIMIT: usize = 10;
 
 /// Prints the four flows for every set, counting as correct the main expert's label (right), and that label or one
 /// written differently from it.
-pub fn print_flows_overview(sets: &[SetDiagnosis]) {
+pub fn print_flows_overview(sets: &[SetDifferences]) {
     println!(
         "\nthe reading ranked first at the moment against the reading ranked first at the end (% of frames)"
     );
@@ -27,7 +27,7 @@ pub fn print_flows_overview(sets: &[SetDiagnosis]) {
 }
 
 /// Prints the spoiled and the corrected frames of one set by error kind and by shape.
-pub fn print_flow_kinds(set: &SetDiagnosis) {
+pub fn print_flow_kinds(set: &SetDifferences) {
     let FlowTally { spoiled_kinds, corrected_kinds, spoiled_shapes, corrected_shapes, .. } = &set.flows;
     let lists = [
         ("spoiled, by the error kind at the end", spoiled_kinds),

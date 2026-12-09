@@ -1,4 +1,4 @@
-//! Diagnoses pieces in parallel and merges the results by benchmark set, ranked by frames lost.
+//! Finds each piece's differences from the experts in parallel and merges the results by benchmark set, ranked by frames lost.
 
 use super::alternative_kinds::AlternativeTally;
 use super::beam_diversity::{BeamTally, tally_beam};
@@ -23,7 +23,7 @@ use rayon::prelude::*;
 use serde::Serialize;
 use std::collections::BTreeMap;
 
-pub struct PieceDiagnosis {
+pub struct PieceDifferences {
     pub id: String,
     pub sets: Vec<String>,
     pub best_offered: BestOfferedTally,
@@ -41,9 +41,9 @@ pub struct PieceDiagnosis {
     pub flows: FlowTally,
 }
 
-/// A set's merged diagnosis. Kinds, groups and classes are listed by frames, most first.
+/// A set's merged differences. Kinds, groups and classes are listed by frames, most first.
 #[derive(Clone, Debug, Serialize)]
-pub struct SetDiagnosis {
+pub struct SetDifferences {
     pub name: String,
     pub pieces: usize,
     pub frames: u64,
@@ -82,14 +82,18 @@ pub struct SetDiagnosis {
     pub alternatives: AlternativeTally,
 }
 
-pub fn diagnose_pieces(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec<PieceDiagnosis> {
-    let diagnose = |piece: &BenchPiece| {
+pub fn find_differences(
+    pieces: &[BenchPiece],
+    rules: &RuleSet,
+    config: &EvalConfig,
+) -> Vec<PieceDifferences> {
+    let compare = |piece: &BenchPiece| {
         let context = PieceContext::new(piece, rules, config);
         let kinds = frame_kinds(&context);
         let offers = SettledOffers::new(&context, config);
         let mut alternatives = AlternativeTally::default();
         offers.labelled_frames().for_each(|(_, frame)| alternatives.add_frame(frame));
-        PieceDiagnosis {
+        PieceDifferences {
             id: piece.id.clone(),
             sets: piece.sets.clone(),
             best_offered: tally_best_offered(&context, &offers),
@@ -107,17 +111,17 @@ pub fn diagnose_pieces(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConf
             flows: tally_flows(&context, config),
         }
     };
-    pieces.par_iter().map(diagnose).collect()
+    pieces.par_iter().map(compare).collect()
 }
 
-/// Merges the diagnoses of each named set, leaving out sets without pieces.
-pub fn summarize(diagnoses: &[PieceDiagnosis], set_names: &[String]) -> Vec<SetDiagnosis> {
-    set_names.iter().map(|name| summarize_set(diagnoses, name)).filter(|s| s.pieces > 0).collect()
+/// Merges the differences of each named set, leaving out sets without pieces.
+pub fn summarize(differences: &[PieceDifferences], set_names: &[String]) -> Vec<SetDifferences> {
+    set_names.iter().map(|name| summarize_set(differences, name)).filter(|s| s.pieces > 0).collect()
 }
 
-fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
-    let members: Vec<&PieceDiagnosis> =
-        diagnoses.iter().filter(|d| d.sets.iter().any(|s| s == name)).collect();
+fn summarize_set(differences: &[PieceDifferences], name: &str) -> SetDifferences {
+    let members: Vec<&PieceDifferences> =
+        differences.iter().filter(|d| d.sets.iter().any(|s| s == name)).collect();
     let mut errors = ErrorTally::default();
     let mut disagreements = BTreeMap::new();
     let mut beam = BeamTally::default();
@@ -154,7 +158,7 @@ fn summarize_set(diagnoses: &[PieceDiagnosis], name: &str) -> SetDiagnosis {
     for kind in errors.kinds.values() {
         *groups.entry(kind.group.clone()).or_default() += kind.frames;
     }
-    SetDiagnosis {
+    SetDifferences {
         name: name.to_string(),
         pieces: members.len(),
         frames: errors.frames,

@@ -6,7 +6,7 @@
 use super::key_status::KeyStatus;
 use super::key_status_counts::FrameTally;
 use super::runner::BenchPiece;
-use crate::diagnose::disagreement_class::{DisagreementClass, classify_disagreement};
+use crate::differences::disagreement_class::{DisagreementClass, classify_disagreement};
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 

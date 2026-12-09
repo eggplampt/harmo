@@ -25,7 +25,7 @@ use super::equivalence_six_four::{cadential_resolutions, is_dominant_of, is_over
 use super::equivalence_tonicization::{brief_area_homes, is_same_chord_in, tonicized_keys};
 use super::frames::LabelRuns;
 use super::metrics::is_exact_match;
-use crate::diagnose::key_split::is_identical_chord;
+use crate::differences::key_split::is_identical_chord;
 use crate::pitch::pitch_class;
 use crate::score::slicing::Slice;
 use crate::theory::key::Key;

@@ -10,7 +10,7 @@ use super::practical::{Category, Kind, Refinements};
 use super::practical_counts::FrameKinds;
 use super::practical_tally::PieceExperts;
 use super::runner::{BenchPiece, EvalConfig, offered_frames, top_frames};
-use crate::diagnose::piece_errors::describe;
+use crate::differences::piece_errors::describe;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, analyze};
 use crate::score::slicing::measure_at;

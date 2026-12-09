@@ -1,9 +1,9 @@
-//! Prints the detailed diagnosis of one set: error kinds, disagreements, beam diversity and examples.
+//! Prints the detailed differences of one set: error kinds, disagreements, beam diversity and examples.
 
 use super::report_text::percent;
 use super::report_text_disagreements::print_disagreements;
 use super::report_text_missed::print_missed_detail;
-use super::summary::SetDiagnosis;
+use super::summary::SetDifferences;
 use super::tally::{Example, KindTally};
 
 /// Kinds that get example spans in the text report.
@@ -12,7 +12,7 @@ const EXAMPLES_PER_KIND: usize = 3;
 const PAIRS_PER_KIND: usize = 3;
 const LARGEST_SPANS: usize = 5;
 
-pub fn print_detail(set: &SetDiagnosis) {
+pub fn print_detail(set: &SetDifferences) {
     let wrong = set.frames - set.correct;
     println!(
         "\n== {} ({} pieces, {} frames, right {:.1}%, {wrong} frames not the main expert's label) ==",
@@ -64,7 +64,7 @@ pub fn common_pairs(kind: &KindTally) -> String {
     if named.is_empty() { String::new() } else { format!("  [{}]", named.join(", ")) }
 }
 
-fn print_examples(set: &SetDiagnosis) {
+fn print_examples(set: &SetDifferences) {
     println!("\nexamples (piece m<measure> frames: expert / engine)");
     for (name, kind) in set.kinds.iter().filter(|(_, k)| k.group != "disagreement").take(KINDS_WITH_EXAMPLES)
     {

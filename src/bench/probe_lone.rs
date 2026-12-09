@@ -9,7 +9,7 @@ use crate::cadence::judgment::{Judgment, Role};
 use crate::cadence::reader::judgments_top;
 use crate::cadence::trace::describe;
 use crate::cadence::{Cadence, CadenceKind};
-use crate::diagnose::line_texture::{LineTexture, find_line_stretches};
+use crate::differences::line_texture::{LineTexture, find_line_stretches};
 use crate::engine::model::KeySegment;
 use crate::engine::path::settled_segments;
 use crate::engine::ruleset::RuleSet;

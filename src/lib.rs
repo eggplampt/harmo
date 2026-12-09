@@ -16,7 +16,7 @@ pub mod cli_labelfit;
 pub mod cli_overrides;
 pub mod cli_view;
 pub mod compare_runs;
-pub mod diagnose;
+pub mod differences;
 pub mod engine;
 pub mod heard;
 pub mod labelfit;

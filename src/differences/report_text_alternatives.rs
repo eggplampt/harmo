@@ -3,7 +3,7 @@
 
 use super::alternative_kinds::{AlternativeTally, KindCounts};
 use super::report_text::percent;
-use super::summary::SetDiagnosis;
+use super::summary::SetDifferences;
 
 /// Kinds with fewer alternatives per moment than this, both unexplained and acceptable, and fewer moments
 /// misordered than `SMALL_MISORDERED`, are merged into "other".
@@ -13,7 +13,7 @@ const OTHER: &str = "other";
 const OVERVIEW_KINDS: usize = 3;
 
 /// Prints, for each set, the kinds with the most unexplained alternatives per moment and the most moments misordered.
-pub fn print_alternatives_overview(sets: &[SetDiagnosis]) {
+pub fn print_alternatives_overview(sets: &[SetDifferences]) {
     println!(
         "\nlargest kinds of unexplained alternatives per moment, and of moments misordered (% of frames), by set"
     );
@@ -38,7 +38,7 @@ pub fn print_alternatives_overview(sets: &[SetDiagnosis]) {
 }
 
 /// Prints a set's alternatives by kind, most unexplained per moment first, with a row for all kinds together.
-pub fn print_alternative_kinds(set: &SetDiagnosis) {
+pub fn print_alternative_kinds(set: &SetDifferences) {
     let tally = &set.alternatives;
     println!(
         "\n== {}: alternatives by how they differ from the first reading offered (per moment, {} moments) ==",
