@@ -1,6 +1,6 @@
 # Design: a listener's memory
 
-*Status: proposed. Step 1, a measurement, is done; no engine code has changed yet.*
+*Status: in progress. Step 1, a measurement, is done. Step 2 has built the memory and moved the key-area rules to it, with every result unchanged ([what step 2 built](#what-step-2-built)).*
 
 ## Summary
 
@@ -148,6 +148,15 @@ We'll do the work in seven steps. The first is a measurement that tells us which
 The facts that best separate good readings from poor ones will decide which kinds of memory we build first, and whether our first use of them is in what the search keeps or in how readings are ranked.
 
 **Step 2: build the memory without changing any result.** We'll build the shared pitch memory and each interpretation's memory of its key, and change the four rules that currently compute these for themselves (`key.context_profile`, `key.area_duration`, `key.unconfirmed_departure` and `key.absent_tonic`) to take them from the memory instead. Every figure from `harmo bench` must stay exactly the same, and we'll measure how much faster or slower the engine runs. `harmo explain` will then be able to name the key remembered, where it began and what confirmed it. We'll add a test that lists the rules still computing from earlier music for themselves, and move them over in groups, each move again leaving every figure the same. The risks are small differences from adding numbers in a different order, and lookups that turn out slower than expected.
+
+<a id="what-step-2-built"></a>**What step 2 built.**
+- **Where it lives.** The kinds of memory are in `src/memory/`, each described with its sources like a rule; [engine.md](../engine.md#what-the-listener-remembers) describes them. The pitch memory is formed once per slice as the search reaches it. Each interpretation's memory is formed as a segment closes, from the memory before it and the segment as finally heard, and is stored once where the next segment opens; a hypothesis that continues a segment points to it.
+- **Facts, not verdicts.** The memory keeps what was heard, such as the metric level at which each cadence's tonic arrived, and the rule decides by its own parameter whether that confirms the key. Numbers that shape the memory itself, the pitch memory's half-life and reach, moved from `key.context_profile` to the kind, as `memory.pitch.half_life` and `memory.pitch.reach`.
+- **Open items from the start.** The cadences that confirm a key are found through open items: a root-position dominant, or a cadential six-four, left open by the last chord and completed or closed by the next. Step 3's applied chords and their goals can be added as further open items without changing how the memory is formed or stored.
+- **Rules moved.** `key.context_profile`, `key.area_duration`, `key.unconfirmed_departure` and `key.absent_tonic`, and with them the trials that shared their helpers (`key.brief_return`, `key.established_area`, `key.nested_return`). A test lists the rule files that still compute from the earlier music for themselves.
+- **Explanations.** `harmo explain` names the key the reading's interpretation held as its chord arrived, where the area began and what confirmed it, from the memory stored in the search rather than rebuilt, since that memory is already formed along every interpretation kept.
+- **Running time.** Unchanged within the noise of a run: the memory is formed once per slice and once per kept segment, against walks back through the earlier music at every departure and close.
+- **Not yet changed.** The search still merges interpretations that hear a new chord alike without comparing their memories, since no rule yet scores the memory differently from the earlier music it replaced; merging only where memories agree waits for the first rule that does.
 
 **Step 3: the first rules that use memory to change a score.** Guided by step 1, we'll write new versions of rules that let the memory change how they score. Step 1 points first to open items, raising a reading whose goal has been heard (a goal not heard is no evidence against a reading, as at a half or deceptive cadence), and then to the key held, between readings of the same chord in different keys only. It also points to what the search keeps rather than to how readings are ranked, since these facts separate good readings from poor ones better among those the search drops than among those it ranks low. Each must pass the usual checks, and we'll compare the explanations from `harmo explain` before and after at the places it was aimed at. A change aimed at ranking also changes what the search keeps, so we'll judge every change on all the checks, not only those for the part it targets.
 
