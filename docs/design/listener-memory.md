@@ -1,134 +1,170 @@
-# A listener's memory for context (design)
+# Design: a listener's memory
 
-This is a design study, with no change to the engine yet. It describes how the engine should remember what it has heard, so that context can bear on every part of an analysis: which readings the search keeps, how readings are ranked and offered, each layer's judgments (key, chord, function, where chords change, cadences), and the explanations. Today each rule that uses the past looks back through the music for itself, over a distance of its own choosing: one rule over the last 64 quarter notes, another over the current key area, another over the chord before. The plan is to give the engine one place that keeps what the listener remembers, updated as each moment is heard: the key held and what confirmed it, an applied chord still waiting for its goal, how fast the chords have been changing, the last cadence. Rules then ask it instead of looking back themselves, so each fact is worked out once, how long each kind of thing is remembered is set in one place, and an explanation can name what was remembered and where it was heard. The document ends with a staged plan whose first step is a diagnostic that chooses where to start.
+*Status: proposed. No engine code has changed yet.*
 
-## The problem
+## Summary
 
-A listener judges a chord partly from the notes sounding at the moment and partly from **context**: anything heard up to now that bears on the reading. Some examples of what we have in mind:
+A listener hears each chord in the light of what they have already heard: the key they are in, the chord that came before, a cadence a few bars back, how fast the harmony has been moving. Harmo's rules see little of this today. Each rule looks back through the music in its own way, if at all, and what it finds goes no further than its own score.
+
+We propose to give the engine a memory: one place that keeps what the listener has heard so far and updates it as the music arrives. Rules will ask the memory about the past instead of looking back for themselves. The memory will let context shape every part of the analysis: which readings the search keeps, how readings are ranked and offered, and how each layer judges keys, chords and their functions. It will also let explanations say what the listener remembered and where they heard it.
+
+We plan to start with a measurement that tells us which kinds of memory separate good readings from poor ones, and to build those first.
+
+## Background
+
+### What we mean by context
+
+By context we mean anything the listener has heard up to now that bears on a reading, apart from the notes sounding at that moment. Some examples of what we have in mind:
 - what was heard before the moment: the key established, the chords leading in;
-- what has been heard since the moment, up to now: a seventh that fell, a cadence that arrived, a resolution that did not come;
-- what the listener has built up over the piece: the metre and the pace at which chords change, the place in the phrase as heard so far;
-- how the reading's own layers fit together: whether its chord does in its key what its numeral says.
+- what has been heard since the moment: a seventh that fell, a cadence that arrived, a resolution that did not come;
+- what the listener has built up over the piece: the metre, how fast the chords have been changing, where they are in the phrase;
+- how a reading's own layers fit together: whether its chord does in its key what its Roman numeral says.
 
-The listener only reflects on what has been heard. A reading of an earlier moment can change in the light of music heard since, but nothing is judged from music not yet heard.
+The listener only reflects on what has been heard. A reading of an earlier moment can change in the light of music heard since, but nothing is ever judged from music not yet heard.
 
-Today the engine uses context in three limited ways.
-- **Context only adds evidence; it never changes how a judgment is made.** Transition, close and departure rules, and `key.context_profile`, each score the context and add that score beside the local rules. The charge for a note outside the chord is the same in mid-phrase as at a cadence, and the same whatever key the passage has been heard in.
-- **Each rule decides for itself how far back it looks, and keeps what it finds to itself.** `key.context_profile` halves the weight of a note every 16 quarter notes and stops at 64. `key.area_duration` counts back to where the key area began. `function.diatonic_preference` looks one or two chords back. When two rules need the same fact, such as whether the key has been confirmed, each works it out again from the hypothesis's past.
-- **An explanation cannot say what the listener remembered.** A contextual reason in `harmo explain` can say "the music heard so far fits C major best", but not "the listener has heard G confirmed by the cadence at m. 26", because no rule records that cadence as something remembered.
+A **reading** here means a whole interpretation of the music: its key, its chords, their Roman numerals, where the chords change, and the cadences that follow from those. During the search the engine holds many readings at once, called **hypotheses**, and keeps the best-scoring ones in its **beam**.
 
-Recent rounds show where context is missing. Round 38 ([ranked-low.md](ranked-low.md)) found that 96% of the expert readings missing from the readings offered were thrown away by the search, not cut by the offer margin: the search drops them before any ranking of what to offer is made. Which readings to keep is decided today by scores built almost entirely from the notes at each moment. A listener keeps a reading in mind because it is plausible given what has been heard, and that judgment needs context. Rounds 36 and 37 ([ranked-low.md](ranked-low.md)) found the same gap in the ranking: the acceptable readings that the search holds but ranks too low are mostly the same notes heard another way (another inversion, a seventh chord that takes in a moving note, the same chord in another key), which rules that judge the notes alone cannot tell apart. Round 37 named the evidence that might: the bass a held note sounds over, and the key context. Both are context.
+### How the engine uses context today
 
-One lesson from earlier rounds shapes how memory must be used. Rounds 10 to 12 ([layered-search.md](layered-search.md)) tried several rules that read a hypothesis's past: how long a key area had lasted, whether a cadence had confirmed it, whether it returned to the key before, how late a change of key came. They lost accuracy because a wrong reading builds up the same kind of past as a right one: a V–I heard in the wrong key confirms the wrong key, and a wrong excursion lasts as long as a real modulation. A reading's own memory tends to agree with that reading. To prevent this, no rule rewards a reading for what it remembers of its own hearing. In the example, a reading that changed key to G and one that stayed in C heard the same V–I; that one remembers a cadence in G and the other does not is a consequence of their readings, not evidence for either, so it decides nothing between them. What decides is memory that the notes write, which every reading shares but which fits one reading better than another: how firmly the old key was established before the two readings parted (by cadences in C that both remember), and whether what has been heard since bears out the change of key (F♯ kept and F♮ not heard again) or not (the music turning back to C). The same holds for length: a key area that has lasted long counts for nothing in itself, but the notes heard during it, and whether they fit its key, do.
+The engine already uses some context, but in a limited way:
+- **Each rule looks back on its own terms.** `key.context_profile` weighs the notes of roughly the last 64 quarter notes, halving their weight every 16. `key.area_duration` looks back to where the current key began. `function.diatonic_preference` looks one or two chords back. When two rules need the same fact, such as whether a cadence has confirmed the key, each works it out separately. (The appendix lists every rule that reads the past.)
+- **Context only adds to a score; it never changes how a judgment is made.** For example, the charge for a note outside the chord is the same in the middle of a phrase as at a cadence, and the same whatever key the passage has been heard in. Context comes in only as other rules' scores, added alongside.
+- **Explanations can't say what was remembered.** `harmo explain` can say "the music heard so far fits C major best", but not "the listener has heard G confirmed by the cadence at m. 26", because nothing records that cadence as something remembered.
+
+### Why this matters now
+
+Recent rounds point to context as the missing piece.
+
+- **The search throws away good readings.** Round 38 found that 96% of the expert readings missing from what the engine offers two bars later were not cut by the offer margin: the search had already discarded them. It decides what to keep by scores built almost entirely from the notes at each moment. A listener keeps a reading in mind because it is plausible given what they have heard, and that takes context.
+- **The rules can't tell apart readings of the same notes.** Rounds 36 and 37 ([ranked-low.md](ranked-low.md)) found that the good readings the search holds but ranks too low are mostly the same notes heard another way: another inversion, a seventh chord that absorbs a passing note, or the same chord in another key. Rules that judge only the notes at the moment cannot separate these. Round 37 named the evidence that might: the bass a held note sounds over, and the key context. Both are context.
+
+### A lesson from earlier rounds
+
+Rounds 10 to 12 ([layered-search.md](layered-search.md)) tried rules that read a reading's own past, and every one made the engine less accurate. They rewarded things like how long a key area had lasted, or whether a cadence had confirmed it.
+
+The trouble is that a wrong reading builds up the same kind of past as a right one. Take a passage in C major that turns briefly toward G: a D7 chord, then a G chord. One reading hears a turn within C (V⁷/V, then V); another hears a change of key to G (V⁷, then I). Both heard the same notes. But only the second remembers "a cadence in G", because only it chose to hear those chords as one. A rule that rewards a confirmed key rewards that reading for its own interpretation, and every reading that changes key at a dominant and its tonic gets the same reward, right or wrong. Rewarding a key for lasting long fails the same way: a wrong reading in G lasts exactly as long as a right one.
+
+So the design follows one principle: **no rule rewards a reading for what it remembers of its own hearing.** What decides between readings is memory the notes write: things every reading heard, but which fit one reading better than another. In the example, that would be how firmly C was established before the two readings parted (by cadences in C that both remember), and whether what has been heard since bears out the change of key (F♯ kept and F♮ not heard again) or not (the music turning back to C).
+
+## Goals and non-goals
+
+Goals:
+- One memory that every rule reads the past through, so each fact is worked out once.
+- Context that can change how a rule judges, not only add a score.
+- Explanations that say what was remembered and where it was heard.
+- How long each kind of thing is remembered set in one place, per kind, and easy to change.
+
+Non-goals:
+- Looking ahead in the music. The memory holds only what has been heard.
+- One shared hearing for all readings. Each reading keeps its own memory of how it heard the music.
+- A single memory length or window for everything.
 
 ## The design
 
-The engine keeps a memory of what the listener has heard, and rules ask it about the past instead of looking back for themselves.
+### Two parts: shared and per-reading
 
-**It is built only from what has been heard, and updated as the music arrives.** This is the listener model the engine already follows, and the prefix-invariance test checks it.
+Some of what the listener remembers depends only on the notes: which pitch classes have sounded and how recently, and the metre. Every reading would remember these alike, so we'll compute them once per moment and share them.
 
-**It has two parts: one shared by every reading, and one for each reading.** What the notes alone tell, such as which pitch classes have sounded and how recently, and the metre, is the same for every hypothesis, so it is worked out once per slice and shared. What depends on how the music was heard, such as the key held, the cadences heard, or an applied chord still waiting for its goal, belongs to each hypothesis: one that hears m. 2 in B♭ major remembers a different past from one that hears it in C. A single memory for all hypotheses would have to choose one hearing to remember, committing the listener to one reading; the committed-key study measured what that costs: the key at the time matched the expert's 2.5 points less often ([committed-key.md](committed-key.md)). The engine already reaches each hypothesis's past through its links to earlier segments; the memory works that past out once, keeps it under a name, and gives rules one way to read it.
+The rest depends on how the music was heard: the key held, the cadences heard, an applied chord still waiting for its goal. A reading that hears m. 2 in B♭ major remembers a different past from one that hears it in C. Each hypothesis will therefore keep its own memory. We considered a single memory for all hypotheses, but it would have to pick one hearing to remember, committing the listener to one reading. The committed-key study measured what that costs: the key at the time matched the expert's 2.5 points less often ([committed-key.md](committed-key.md)).
 
-**Each item can say where it was formed, without slowing the search.** The search keeps only the values that scoring needs. When an explanation is asked for, the memory is rebuilt along that reading's path, with the rule finding that formed each item, just as findings are rebuilt today ([engine.md](../engine.md)). So the record costs nothing during the search and cannot drift from the scores.
+### What the memory holds
 
-**Rules read the past only through the memory.** They move over to it one group at a time, each move leaving every figure unchanged, and a test lists the rules that still read the past directly until none does. The layers set one limit: a chord rule may read only the shared memory and the chord layer's own memory, never anything that depends on a key; a key-layer rule may read both.
+We'll start with the kinds of memory below, chosen because the rules already reach for them or recent rounds pointed to them. They are a starting point, not a limit: anything the listener hears that bears on a reading can become a new kind in the same way.
 
-**Memory can change how a rule judges, not only add a score.** It can decide which judgment applies, or how much a finding counts, wherever context bears on an analysis: in the scores that decide which readings the search keeps, in how readings are ranked and offered, and in the judgments of every layer. Each such change passes the usual checks of [measures.md](../measures.md#keeping-a-change). A change aimed at readings the search holds can first be screened with round 37's `probe-ranked-low --contrast --form`, since rounds 36 and 37 found that a change lifting many readings at once lifts more poor ones than good ones unless its evidence tells them apart.
+- **Pitch memory** (shared): how much each pitch class has sounded, recent music counting most. This replaces the window that `key.context_profile` keeps today. Temperley's key model hears each passage in the light of the music before it, with the key tending to persist (2001, pp. 187–188).
+- **Metre and pace**: the metre comes from the score and is shared. The pace, meaning how fast the chords have been changing, depends on where a reading has heard the changes, so each reading keeps its own. Kostka, Payne and Almén call this the harmonic rhythm (2023, p. 149), and Temperley's metrical model prefers evenly spaced beats (2001, p. 34).
+- **The key held** (per reading): the key, where it began, what confirmed it and where (a cadence, a fermata, a cadential six-four), the key before it, and the home key heard at the opening. A cadence is what confirms a key (Caplin 2024, p. 23; Kostka, Payne and Almén 2023, p. 299); time alone does not.
+- **Open items** (per reading): things heard whose completion hasn't been heard yet, such as an applied chord waiting for its goal, a dominant waiting for its tonic, or a seventh or suspension not yet resolved. An item closes when its completion is heard, or when something else is heard instead, which is itself worth knowing: a resolution that did not come, as in a deceptive cadence (Kostka, Payne and Almén 2023, pp. 95–98 and 256–260).
+- **Cadences heard and place in the phrase** (per reading): the last cadence heard (its kind, key and place) and how far into the current phrase the listener is. Caplin ties kinds of progression to places in a phrase: progressions that prolong the tonic to beginnings, cadential progressions to endings (2024, pp. 21–22). For now phrase endings are known only from printed fermatas, so this will be exact only in the chorales.
 
-**When something settles later, the correction is added then; earlier scores are never rewritten.** A judgment that depends on something not yet settled is scored for now under what is known. When it settles (a key area is confirmed, an applied chord reaches its goal, a seventh resolves), the difference is added to the hypothesis's score at that moment, citing both the memory item and the earlier judgment. Rewriting earlier scores instead would undo comparisons that pruning has already acted on. Two rules already work this way: `key.unconfirmed_departure` charges part of its cost when a key area opens and pays it back when a cadence confirms the area, and `chord.implied_harmony` charges a chord change on a single line and pays it back once the line has been heard. Round 12 is a warning: leaving charges out of pruning for a while favoured every early change of key, right or wrong. So how much of a judgment counts before it settles is set for each kind of judgment, and measured.
+Working memory holds only a few items at once (Cowan 2001, summarised in [cognitive-review.md](cognitive-review.md)), so we'll keep each kind small: one open item per kind of chord, for instance, and one cadence.
 
-**How long something is remembered belongs to the kind of memory, not to any rule.** Each kind states how it lasts: some memory fades with time, some lasts until something replaces it, some until something closes it, and some is a running estimate. A kind's parameters (a rate of fading, the events that end it) have a default and a source, as rule parameters do, so changing how long the listener remembers a key changes no rule. Where the literature gives an event rather than a length, such as a cadence confirming a key, the event is the boundary and no number is set.
+### How long things are remembered
 
-## What context the engine uses now
+No rule will say how far back it looks. Instead, each kind of memory says how it lasts:
+- pitch memory fades gradually;
+- the key held lasts until another key replaces it, and the home key lasts the whole piece;
+- an open item lasts until it is completed or something else is heard instead;
+- pace is a running estimate, updated at each change of chord.
 
-The rules below read more than the moment they score. The column on the right says which kind of memory (described in the next section) would hold what they read.
+A new kind may need another way of lasting. Where a kind has a number, such as a rate of fading, the number belongs to the kind, with a default and a source like any rule parameter, so we can change it without touching a rule. Where the literature gives an event rather than a length, as with a cadence confirming a key, the event is the boundary and there is no number at all.
 
-| group | rules | what they read, and how far back | kind of memory |
+### How rules use the memory
+
+A rule will ask the memory a question instead of walking back through the music. Which key is held, and what confirmed it? Is there an open applied chord whose goal is this chord? How fast have the chords been changing? Has a phrase just ended on this tonic? Each answer carries the memory item it came from, so the rule's finding can name it.
+
+Memory can then change a judgment in two ways:
+- **It can decide which judgment applies.** For example, a change of chord on a beat would be judged against the pace heard so far, not against the metre alone.
+- **It can decide how much a finding counts.** For example, a note the reading has already explained as part of an earlier chord would not count a second time as evidence for another key.
+
+Each such change will be a new form of a rule, with its own citation, switched off until it passes the usual checks ([measures.md](../measures.md#keeping-a-change)).
+
+The search uses the same scores, so memory will shape it too. Which readings stay in the beam, which earlier reading a new chord or key builds on, and which chords are proposed at each moment are all decided by scores. A score that reads memory lets the search keep a reading because it is plausible given what has been heard, not only because its notes fit the moment.
+
+One limit comes from the layers. The engine first reads chords without a key, then interprets them in keys. So a chord rule may read only the shared memory and the chord layer's own memory, never anything that depends on a key; a key-layer rule may read both.
+
+### When something settles later
+
+Often a judgment depends on something that hasn't settled yet. Is this F chord the goal of the applied chord before it, or the start of a new key? We'll score such judgments under what is known so far. When the matter settles (a key is confirmed, an applied chord reaches its goal, a seventh resolves), we'll add the difference to the reading's score at that moment, citing both the memory item and the earlier judgment.
+
+We won't rewrite earlier scores, because the search has already compared and discarded readings by them. Two rules already work this way: `key.unconfirmed_departure` charges part of its cost when a key area opens and pays it back when a cadence confirms it, and `chord.implied_harmony` does the same for a chord change heard in a single melodic line. We'll make that pattern general.
+
+Round 12 gives a warning here: leaving charges out of the search's comparisons for a while favoured every early change of key, right or wrong. So we'll set and measure, for each kind of judgment, how much of it counts before it settles.
+
+### Explanations
+
+The search will store only the values that scoring needs. When someone asks for an explanation, we'll rebuild the memory along that reading's path, recording the rule finding that formed each item, just as findings are rebuilt today ([engine.md](../engine.md)). This costs nothing during the search, and the record can't drift from the scores. `harmo explain` will then say what was remembered, and with `--sources`, which rule finding formed it.
+
+## Examples
+
+Three places in the Bach chorales show the kind of evidence memory adds. In each, the engine holds a good reading but ranks it below another reading of the same notes.
+
+**The same chord in another key: chorale 11, m. 2, beat 1.** An F major chord, with four readings offered: V in B♭, I in F, IV⁶ in C and IV in C. Two quarter notes later the engine ranks V in B♭ first and holds I⁶ in F, an expert's label, just below it. Its reasons today are all additive: the change from C costs something, the B♭ counts against C, and the music so far fits C best. What a listener also remembers is that m. 1 ended on V⁴₂/IV in C, an applied chord whose goal is this very F chord, and that the B♭ in its bass was its seventh. With memory, the F chord arrives as the goal of an open item, and the B♭ has already been explained as part of a chord pointing to F within C. The explanation could say: "The listener has heard C major since the opening and, at m. 1, beat 4, an applied chord, V⁴₂/IV, whose goal is this F chord. The B♭ in its bass points to F within C rather than to B♭ major."
+
+**An inversion and a cadence: chorale 45, m. 10, beat 1.** A D major chord over F♯ on the beat, with E in the bass on the off-beat and D on beat 2. The engine holds I⁶ in D, a defensible reading, well below I in D, an unexplained one, and at first hears a perfect authentic cadence in D. In this chorale the chords have been changing every beat or half beat, so a listener who has heard that pace expects I⁶ on beat 1 and a new chord on beat 2; one chord held across both beats over a moving bass would be unusually long. Memory of the pace is the evidence. The cadence also shows why cadences must be remembered per reading: only readings with root-position I there hear one. When the hearing turns to B minor at beat 4, the reading ranked first no longer remembers a cadence in D, and the explanation can say so.
+
+**A tonic at the start of a phrase: chorale 91, m. 5, beat 1.** The phrase before ends at m. 4 on I in A, with a fermata. At m. 5 the engine ranks IV⁶₅ first and holds I in A, an expert's label written another way, below it. The rule that charges for notes outside the chord pushes I down more than any other, because it charges them as it would anywhere. A listener remembers that a phrase has just closed on this tonic and a new one is beginning, where a progression prolonging the tonic is usual (Caplin 2024, pp. 21–22). The rule here would be narrow: a key-layer rule that weighs notes outside the chord differently for a tonic at the start of a phrase that follows a cadence on that tonic. Rounds 36 and 37 found that lifting readings held back by this charge without such a condition costs about thirty times what it gains, so we'd test this one before building it.
+
+## Fit with the search
+
+- **Storage.** Each reading's memory will be stored where a new chord or key begins and shared by every hypothesis that continues it, so the number of records grows with chord and key changes, not with every moment. The shared memory is one record per moment.
+- **Cost.** The beam holds 80 hypotheses and about 64 more beside it. A record of a few dozen bytes per segment adds less than the hypotheses already cost. The open question is time: reading a record must be no slower than the look-back it replaces. Step 2 will measure it.
+- **Merging.** When two hypotheses reach the same reading, the search keeps only the better-scoring one, and the other's memory is lost. Rules that read the past lose it the same way today, so this is no new loss, but it becomes visible. We'll add a probe that counts how often the discarded memory differed in something a rule reads.
+- **Hearing only what has been heard.** Every memory item is formed from music already heard, plus the two quarter notes after it that rules may already read, so the existing test that the engine never uses later music covers the memory without change.
+- **Facts about the whole beam stay out of the rules.** "The key has been open since m. 2" is a fact about all the hypotheses together, not any one of them. A rule that read it would make one hypothesis's score depend on the others, which breaks the search's method of scoring each hypothesis from its own reading alone. Such facts belong in reports.
+
+## Plan
+
+We'll build the memory whatever the first step finds; it will become the only way the engine reads the past. The steps set the order.
+
+**Step 1: find where to start (two to three days, no engine change).** We'll record a few memory facts for readings the search holds and for readings it has thrown away, and count which facts tell good readings from poor ones. Candidate facts: the key held and whether a cadence confirmed it; an open applied chord or dominant whose goal is the reading's chord; the pace heard compared with where the reading's chord changes; a phrase just ended on the reading's tonic; a cadence just heard. Following the principle above, each fact comes from what the compared readings heard in common before they parted, plus each one's open items.
+- For readings the search holds, we'll extend `harmo probe-ranked-low --contrast`. For each fact, it will count gains (a good reading ranked below a poor one, where the fact favours the good one) and losses (the reverse). Lifting readings at random gives about 0.05 gains per loss; round 37's best attempt gave 0.11.
+- For readings the search has thrown away, we'll extend `harmo probe-lost` to record the facts for the last hypothesis that held a good reading before it was discarded, and for the hypotheses that beat it. This shows which facts would have kept good readings, which is where round 38 found most are lost.
+
+The facts that separate good readings from poor ones most clearly will decide which kinds of memory we build first, and whether the first change goes into what the search keeps or into the ranking.
+
+**Step 2: build the memory without changing any result (about one round).** We'll build shared pitch memory and each reading's key held, and move `key.context_profile`, `key.area_duration`, `key.unconfirmed_departure` and `key.absent_tonic` onto it. Every figure from `harmo bench` must stay identical, and running time within 5%. `harmo explain` will then name the remembered key, where it began and what confirmed it. A test will list the rules that still read the past directly, and we'll move them over group by group, each move leaving the figures unchanged. Risks: small rounding differences when sums are computed in another order, and the time each rule takes to read a record.
+
+**Step 3: the first changes of judgment (a round each).** Using what step 1 found, we'll add new forms of rules that let memory change a judgment, in whichever part of the analysis step 1 points to. Each will pass the usual checks, and we'll compare `harmo explain` before and after at the places it targets. A change aimed at the ranking also changes what the search keeps, so each is judged on all the checks.
+
+**Step 4: settle judgments later, generally (a round).** We'll make open items and cadences heard part of the memory, and move `key.unconfirmed_departure` and `chord.implied_harmony` onto the general pattern with identical figures. Then we'll measure how much of each new judgment should count before it settles. Risk: round 12's finding that delaying charges favours early changes of key.
+
+**Step 5: place in the phrase as heard (two rounds or more).** First we'll measure how much is at stake by giving the engine the experts' phrase endings as if heard, on the collections that mark them. If it's worth it, we'll have each reading hear phrase endings from its own cadences. Risk: phrase endings heard at the time are unreliable outside the chorales.
+
+**Step 6: count fading in beats rather than quarter notes,** for pitch memory and pace (cognitive review, proposal 6). This changes only the memory, not any rule.
+
+## Appendix: rules that read the past today
+
+| What they read | Rules | How far back | Will read from |
 |---|---|---|---|
-| Pitch classes heard | `key.context_profile` | every note heard, weighted by duration, halving every 16 quarter notes back to 64, stopping at a fermata; the raised leading tone over the last 64 quarter notes, to choose the minor profile | pitch memory (shared) |
-| | `key.segment_profile` | the pitch classes of the current bar, up to two quarter notes after the slice, within the phrase | the moment itself; stays as it is |
-| | `key.signature`, `key.opening_tonic` | the key signature in force and the opening bass, for the whole piece | home key |
-| The current key area | `key.area_duration`, `key.unconfirmed_departure`, `key.absent_tonic` | the hypothesis's own segments back to where its key began: how long the area has lasted, whether a fermata, V–I or cadential six-four confirmed it, whether its tonic sounded | key held |
-| | `key.modulation` | the key of the segment before | key held |
-| | `key.raised_fourth` | whether the fourth degree last sounded raised, before the dominant moved to its tonic | key held (evidence of the dominant key) |
-| The chord just before | `function.applied_resolution`, `function.dominant_resolution`, `key.cadential_confirmation`, `key.six_four_tonicization` | the segment before: an applied chord or dominant and whether this chord is its goal, a V–I, a cadential six-four | open items; cadences heard |
-| | `function.diatonic_preference` | one or two segments back, to tell a tonicization that goes on from a new one | open items |
-| | `chord.harmonic_variance`, `chord.implied_harmony`, `chord.six_four`, `chord.augmented_sixth_bass` | the chord before, its root, its bass | chord layer's own memory |
-| Phrase | `key.phrase_close`, `function.picardy_third`, and the fermata stop in the profile rules | printed fermatas only (`Slice.phrase`), not phrase endings heard | place in the phrase |
-| Metre and pace | `chord.strong_beat`, `chord.thin_texture_rhythm` | the metric level from the time signature; no memory of how fast the chords have been changing | metre and pace |
-| Notes within the chord layer | `chord.ornamental_dissonance`, `chord.compatibility`, `chord.seventh_evidence`, the bass rules, the held bass | the slice before and the slices since a strong beat; the two quarter notes after the slice | the moment itself; stays as it is |
-| Off by default | `key.held_dominant`, `key.late_change`, `key.late_tone`, `key.brief_return`, `key.nested_return`, `key.established_area` | each with its own reach (8 or 16 quarter notes, or the key area before) | key held |
+| Pitch classes heard | `key.context_profile` | about 64 quarter notes, halving every 16; stops at a fermata | pitch memory |
+| The bar's pitch classes | `key.segment_profile` | the current bar | unchanged (the moment itself) |
+| Signature and opening | `key.signature`, `key.opening_tonic` | the whole piece | the key held (home key) |
+| The current key area | `key.area_duration`, `key.unconfirmed_departure`, `key.absent_tonic`, `key.modulation`, `key.raised_fourth` | back to where the key began, or the segment before | the key held |
+| The chord before | `function.applied_resolution`, `function.dominant_resolution`, `key.cadential_confirmation`, `key.six_four_tonicization`, `function.diatonic_preference` | one or two segments | open items; cadences heard |
+| The chord layer's past | `chord.harmonic_variance`, `chord.implied_harmony`, `chord.six_four`, `chord.augmented_sixth_bass` | the chord before | the chord layer's own memory |
+| Phrase | `key.phrase_close`, `function.picardy_third` | printed fermatas only | cadences heard and place in the phrase |
+| Metre | `chord.strong_beat`, `chord.thin_texture_rhythm` | the time signature; no memory of pace | metre and pace |
+| Notes around the moment | `chord.ornamental_dissonance`, `chord.compatibility`, `chord.seventh_evidence`, the bass rules | the slice before, and two quarter notes after | unchanged (the moment itself) |
 
-The readers that run after the search (the cadence detector, the phrase reader, the committed key) keep memory of their own, the cadences and phrase endings heard so far, but no rule can read it.
-
-Three things stand out. Each rule's reach is its own number: 16, 64, 8, a bar, one or two segments. The same fact is worked out several times: whether the area is confirmed is computed by `key.unconfirmed_departure`, and in a different way by the cadence detector after the search. And three kinds of context are missing entirely: the pace of chord changes heard so far, the place in the phrase as heard (except where a fermata is printed), and an applied chord or dominant still waiting for its goal after more than one segment.
-
-## Kinds of memory to start with
-
-These are the kinds of memory the first steps would build, chosen because the rules already reach for them or round 37 pointed to them. They are a starting point, not a limit: any kind that something heard can form, and that bears on a reading, can be added the same way. Each kind is described by what it holds, what forms it, how long it lasts, and whether it is shared or belongs to each hypothesis.
-
-**Pitch memory** holds how much each pitch class has sounded, recent music counting most. It is formed from the notes alone, so it is shared, and it is computed once per slice. It fades smoothly with time. Temperley's key model hears each passage in the light of the music before it, with the key tending to persist (2001, pp. 187–188), and decaying pitch memories track listeners' sense of key well (Huron and Parncutt 1993, as summarised in [cognitive-review.md](cognitive-review.md); pages to be checked). Its rate of fading is the present `half_life`. It would be counted in beats rather than quarter notes (cognitive review, proposal 6). A phrase ending, once the listener has heard one, is an event that can clear it, as a printed fermata does now.
-
-**Metre and pace** hold the metre and the rate at which chords have been changing. The metre comes from the score and is shared. The pace depends on where a chord hypothesis has heard the changes, so it belongs to each chord hypothesis. Kostka, Payne and Almén call the rate of chord change the harmonic rhythm and note that a cadence's last chord usually falls on a stronger beat than the chord before it (2023, p. 149). Temperley's metrical model prefers beats spaced evenly (2001, p. 34, MPR 3, the Regularity Rule). Pace is a running estimate. It is updated at each change of chord and starts again at a change of time signature. It has no window.
-
-**The key held** holds, for each key hypothesis, the key it is in, where that key began, what has confirmed it and where (a cadence, a fermata, a cadential six-four), the key before it, and the home key heard at the opening (from the signature and the opening bass). It is formed from the hypothesis's own readings and from the findings of the rules that judge confirmation. It lasts until another key replaces it; the home key lasts the whole piece. Confirmation makes a key firmer, and time alone does not: a cadence is what confirms a key (Caplin 2024, p. 23; Kostka, Payne and Almén 2023, p. 299), short modulations that return at once to the first key are better called tonicizations (p. 316), and rounds 10 and 11 found that the length of a stay does not tell a real modulation from a wrong excursion. The key held has no fading parameter at all: it ends only at events.
-
-**Open items** hold things heard whose completion has not been heard yet: an applied chord waiting for its goal, a dominant waiting for its tonic, a seventh or suspension not yet resolved. They depend on the reading, so each hypothesis has its own. An item closes when its completion is heard, or when another harmony is heard instead, which is itself a finding: a resolution that did not come, as in a deceptive cadence (Kostka, Payne and Almén 2023, pp. 95–98 and 256–260, for dominant and applied chords). The literature on expectation (Huron 2006; Krumhansl 1990; pages to be checked) describes such items as held only briefly. Here the item ends after one change of harmony, which is an event, not a length of time. This kind replaces what `function.applied_resolution`, `function.dominant_resolution` and part of `function.diatonic_preference` each find for themselves from the segment before.
-
-**Cadences heard and the place in the phrase** hold the last cadence heard (its kind, key and place) and how far into the current phrase the listener is, as heard so far. A cadence depends on the reading, so this memory belongs to each hypothesis. Caplin ties kinds of progression to places in a phrase: prolonging progressions, which sustain a harmony (most often the tonic), with beginnings, and cadential progressions with endings (2024, pp. 21–22). The item lasts until another cadence or phrase ending is heard. While phrase endings are known only from fermatas, this kind is exact only in the chorales. Hearing phrase endings in every style is cognitive review proposal 4, a separate piece of work.
-
-Working memory holds only a few items at once (Cowan 2001, in [cognitive-review.md](cognitive-review.md)). That is a reason to keep each kind small, for instance one open item per kind of chord and one cadence, not a parameter to tune.
-
-How long memory lasts belongs to each kind. The kinds above use four ways of lasting: fading at a rate (pitch memory), lasting until replaced (the key held, the home key, cadences heard), lasting until closed (open items), or a running estimate (pace); a new kind may need another. Changing a policy, or its rate, changes no rule. Where a policy has a number, the number belongs to the kind and is counted in beats.
-
-## How rules read memory, and what changes in a judgment
-
-A rule asks memory a question instead of walking back through segments: which key is held, and what confirmed it? Is there an open applied chord whose goal is this chord? How fast have the chords been changing? Has a phrase just ended on this tonic? The answer carries the item it came from, so the rule's finding can name it.
-
-Memory can then change a judgment in two ways. It can decide **which judgment applies**: for example, a change of chord on a beat is judged against the pace heard so far, not against the metre alone. Or it can decide **how much a finding counts**: for example, a note that the reading has already explained as part of an earlier chord does not count a second time as evidence for another key. Either way the change is a new form of a rule, with its own citation, behind a parameter that is off until it passes the checks.
-
-The same memory serves the search. Which readings a hypothesis keeps alive, which parents a new segment opens after, and which candidates are proposed at a slice are all decided by scores, and a score that reads memory lets the search keep a reading because it is plausible given what has been heard, not only because its notes fit the moment. Memory also gives the readings offered at a moment a reason that can be shown: each offered reading can say what it remembers that its rivals do not.
-
-Three places from the chorales show the kind of evidence memory adds. In each, the engine holds an acceptable reading but ranks it below another reading of the same notes. Acceptable and unexplained are the groups of [practical-measures.md](practical-measures.md): a reading is right, written differently, defensible (all acceptable), or unexplained by the cited rules.
-
-**The same chord in another key: Bach chorale 11 (`early-choral-bach-johann-sebastian-chorales-011`), m. 2, beat 1.** An F major chord. `harmo explain` gives four readings: V in B♭, I in F, IV⁶ in C and IV in C. Two quarter notes later, V in B♭ ranks first, and I⁶ in F, which is an expert's label, is held 0.33 below it. Once the whole piece is heard, the reading ranked first is IV in C. The reasons the engine gives today are additive: `key.modulation` charges the change from C; the B♭ in m. 2 counts against C; the music heard so far fits C best. What a listener also remembers is that m. 1 ended on V⁴₂/IV in C, an applied chord whose goal is this very F chord, and that the first B♭ heard, in its bass, was its seventh. With memory, the F chord arrives as the goal of an open item, and that B♭ has already been explained as part of a chord pointing to F within C. The explanation could say: "The listener has heard C major since the opening (m. 0) and, at m. 1, beat 4, an applied chord, V⁴₂/IV, whose goal is this F chord. The B♭ in its bass points to F within C rather than to B♭ major."
-
-**An inversion and a cadence: chorale 45, m. 10, beat 1.** A D major chord over F♯ on the beat, with an E in the bass on the off-beat and D on beat 2. The readings are I⁶ in D, I in D, III in B minor and III⁶ in B minor. On the off-beat, the engine holds I⁶ in D, a defensible reading, 2.11 below I in D, an unexplained one. Heard at the time, the engine holds I in D across both beats and hears a perfect authentic cadence in D there. At m. 10, beat 4, the hearing turns to B minor and the cadence is no longer heard. Two kinds of memory bear on this. Pace: in this chorale the chords have been changing every beat or half beat (m. 9 changes at beats 2.5, 3 and 4), so for a listener who has heard that pace, I⁶ on beat 1 with a new chord on beat 2 is the usual pace, and one chord held over the moving bass across both beats is unusually long. Cadences heard: the cadence in D exists only in the hypotheses that read root-position I there, so it must belong to each hypothesis. Within one hypothesis it is never taken back. What changes at m. 10, beat 4 is which hypothesis ranks first, and the one ranked first now remembers no cadence in D. Comparing the two memories lets the explanation say so: "The cadence heard in D at m. 10 was set aside at m. 10, beat 4, when the hearing turned to B minor." The document already records that the cadence was "heard at the time, revised away". Memory would let the rules that relied on it say the same.
-
-**A note outside the chord at the start of a phrase: chorale 91, m. 5, beat 1.** The phrase before ends at m. 4 on I in A, an imperfect authentic cadence with a fermata. At m. 5, beat 1, the engine ranks IV⁶₅ first and holds I in A, an expert's label written another way, 1.87 below it. `chord.ornamental_dissonance` pushes I down by 2.25, more than any other rule, because it charges the notes outside the tonic as it would anywhere. The listener remembers that a phrase has just closed on this tonic and a new one is beginning, where a progression that prolongs the tonic is usual (Caplin 2024, pp. 21–22). Here the condition would be narrow: a key-layer rule that weighs the chord layer's findings of notes outside the chord for a tonic heard at the very start of a phrase that follows a cadence on that tonic. A chord rule could not do this, since it may not know the key. Rounds 36 and 37 found that where `chord.ornamental_dissonance` alone keeps a held reading out, lifting it unconditionally would cost about thirty times as many moments as it gains, so the condition has to be as narrow as the memory that justifies it, and screened before it is benched.
-
-In every case the explanation gains a line that says what was remembered and where it was formed. With `--sources`, it also names the rule finding that formed it, such as `function.applied_resolution` at m. 1, beat 4.
-
-## How memory fits the search
-
-**Each hypothesis has its own memory, and the shared part is computed once.** The memory a reading formed is stored with the key hypothesis that opens a segment, and an extended hypothesis shares its parent's memory unless a slice changes it (an open item closing, for instance). Most kinds change only where a segment begins, so the number of memory records grows with segments, not with slices. A chord hypothesis keeps its own pace and its chord before. The shared memory (pitch memory and metre) is one record per slice, as `key.context_profile` already keeps its weighted window of past notes once per slice.
-
-**Cost.** The beam holds 80 hypotheses and about 64 more beside it. A memory record of a few dozen bytes, stored once per segment and shared by every hypothesis that extends it, adds less than the hypotheses already cost. The open question is time: a rule that now looks one segment back is cheap, and reading a record must be no dearer. Step 2 of the plan measures it.
-
-**Merging.** A new segment opens after the one hypothesis that leads into it best, so two hypotheses with the same reading but different memories become one, and the memory of the one that scored lower is lost. Rules that read the past already lose it this way, so this is no new loss, but it becomes visible. A probe can count how often the best parent's memory differs from the second parent's in an item that a rule reads.
-
-**Settling a judgment later keeps scores in order.** Corrections are added at the moment the settling music is heard, and earlier stored scores are never rewritten, so pruning at each slice compares hypotheses by everything booked up to that slice. Each open judgment waits on one item, and that item closes at an event, so the number of judgments waiting at once stays small.
-
-**Prefix invariance holds by construction,** as long as every item is formed only from slices heard, plus the two quarter notes after them that rules may already read. An item formed from a finding that reads two quarter notes past its slice is formed when those two quarter notes have been heard, not earlier. The existing prefix-invariance test covers it without change.
-
-**What the beam holds as a whole stays out of the rules.** "The key has been open since m. 2" is a fact about the beam, not about any one hypothesis. A rule that read it would make a hypothesis's score depend on the others, which breaks the rule that each hypothesis is scored only from its own reading, and with it Temperley's method of keeping the best interpretation for each state. Such facts stay with the readers after the search and in the reports.
-
-## A staged plan
-
-We'll build the memory whatever the first step finds, and it will become the only way the engine reads the past. The steps below are the order in which we'd build it and start using it.
-
-**Step 1: a diagnostic that chooses where to start.** It changes nothing in the engine. It records a few memory facts for readings the search holds and for readings it has thrown away, and counts which facts tell acceptable readings from unexplained ones. The candidate facts are: the key held and whether a cadence confirmed it; an open applied chord or dominant whose goal is the reading's chord; the pace heard against where the reading's chord changes; a phrase just ended on the reading's tonic; a cadence just heard. Each fact is taken from what the readings being compared heard in common before they parted, plus each one's own open items, so that it is evidence they do not share rather than a reading's agreement with itself.
-- Among readings the search holds, `probe-ranked-low --contrast` is extended to record the facts for each reading held but not offered and for the reading ranked first. `ranked_low.py` counts, for each fact, gains (an acceptable reading below an unexplained one ranked first) and losses (an unexplained reading below an acceptable one) where the fact favours the held reading. For comparison, lifting readings at random gives about 0.05 gains per loss, and round 37's best form gave 0.11.
-- Among readings the search throws away, `harmo probe-lost` is extended to record the same facts for the last hypothesis that held an acceptable reading before it was pruned, and for the hypotheses that outscored it there. This shows which facts would have kept good readings in the search, which is where round 38 found most expert readings are lost.
-
-The facts that separate acceptable from unexplained readings most clearly, in either list, decide which kinds of memory are built first and which judgment is changed first, and whether that judgment belongs to keeping readings in the search or to ranking them. Size: two to three days.
-
-**Step 2: a memory module that changes no figure.** Shared pitch memory and the per-hypothesis key held, with `key.context_profile`, `key.area_duration`, `key.unconfirmed_departure` and `key.absent_tonic` moved to read it. Every bench figure and the prefix-invariance test must stay identical, and the CPU time of `bench --set tune` within 5%. `harmo explain` then names the remembered key, where it began and what confirmed it. A test lists the rules that still read the past directly, and the rest move over group by group, each move leaving the figures unchanged, until every rule that uses the past reads it from memory. Size: about one round for the first group. Risks: rounding differences when a sum is computed in another order (such shifts appeared when each layer began to store its own score; see [layered-search.md](layered-search.md)) and the time each rule takes to read a record.
-
-**Step 3: the first changes of judgment,** chosen by step 1, each as a new form of a rule behind a parameter, in whichever part of the analysis step 1 points to: the scores that decide which readings the search keeps, the ranking, or a layer's own judgments. Each is screened where the screen applies, benched against the checks of [measures.md](../measures.md#keeping-a-change), and its explanations compared with `harmo explain` before and after at the places it was aimed at. Size: a round each. Risk: a change aimed at one part also moves the others (a change to ranking also changes what pruning keeps), so each is judged on all the checks.
-
-**Step 4: settling judgments later, in general.** Open items and cadences heard become memory, and `key.unconfirmed_departure` and `chord.implied_harmony` move to the general pattern with identical figures. Then the provisional share of each new judgment is measured. Size: a round. Risk: round 12's finding that relieving charges favours early changes of key.
-
-**Step 5: phrase position as heard.** The cognitive review's oracle (the experts' phrase endings given as if heard, on the collections that mark them) first shows how much is at stake; then phrase endings are heard from the cadences of each hypothesis. Size: two rounds or more. Risk: phrase endings heard at the time are noisy outside the chorales.
-
-**Step 6: fading counted in beats** for pitch memory and pace (cognitive review, proposal 6), as a change of each kind's unit. No rule changes.
+Six more key rules, switched off by default, each have their own reach of 8 or 16 quarter notes or the key area before. The cadence detector and phrase reader, which run after the search, keep their own memory of cadences and phrase endings, but no rule can read it.
