@@ -10,7 +10,7 @@ use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
 use harmo::bench::{
     bootstrap_coverage, bootstrap_delay, bootstrap_stability, cadence_summary, closure_intervals,
-    phrase_summary,
+    closure_offered, phrase_summary,
 };
 use harmo::bench::{report_committed_key, report_key_status, report_offer_delay};
 use harmo::cli_args::Args;
@@ -159,8 +159,17 @@ fn bench(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
-/// Prints the cadence and phrase figures, with their changes from the previous run.
+/// Prints the cadence and phrase figures: those of the readings offered, which decide, then those of the readings
+/// ranked first, for information, each with its changes from the previous run.
 fn print_cadences(results: &[PieceResult], previous: Option<&RunRecord>) {
+    closure_offered::print_offered(&closure_offered::offered_tables(results));
+    if let Some(previous) = previous {
+        closure_offered::print_offered_changes(results, previous);
+    }
+    println!(
+        "
+the readings ranked first, for information:"
+    );
     cadence_summary::print_cadences(&cadence_summary::summarize_cadences(results));
     phrase_summary::print_phrases(&phrase_summary::summarize_phrases(results));
     closure_intervals::print_closure(&closure_intervals::closure_tables(results));
