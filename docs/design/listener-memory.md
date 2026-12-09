@@ -4,7 +4,7 @@ This is a design study, with no change to the engine yet. It describes how the e
 
 ## The problem
 
-A listener judges a chord partly from the notes sounding at the moment and partly from **context**: everything heard up to now that bears on the reading. Context comes in four kinds:
+A listener judges a chord partly from the notes sounding at the moment and partly from **context**: anything heard up to now that bears on the reading. Some examples of what we have in mind:
 - what was heard before the moment: the key established, the chords leading in;
 - what has been heard since the moment, up to now: a seventh that fell, a cadence that arrived, a resolution that did not come;
 - what the listener has built up over the piece: the metre and the pace at which chords change, the place in the phrase as heard so far;
@@ -63,9 +63,9 @@ The readers that run after the search (the cadence detector, the phrase reader, 
 
 Three things stand out. Each rule's reach is its own number: 16, 64, 8, a bar, one or two segments. The same fact is worked out several times: whether the area is confirmed is computed by `key.unconfirmed_departure`, and in a different way by the cadence detector after the search. And three kinds of context are missing entirely: the pace of chord changes heard so far, the place in the phrase as heard (except where a fermata is printed), and an applied chord or dominant still waiting for its goal after more than one segment.
 
-## The kinds of memory
+## Kinds of memory to start with
 
-Each kind is described by what it holds, what forms it, how long it lasts, and whether it is shared or belongs to each hypothesis.
+These are the kinds of memory the first steps would build, chosen because the rules already reach for them or round 37 pointed to them. They are a starting point, not a limit: any kind that something heard can form, and that bears on a reading, can be added the same way. Each kind is described by what it holds, what forms it, how long it lasts, and whether it is shared or belongs to each hypothesis.
 
 **Pitch memory** holds how much each pitch class has sounded, recent music counting most. It is formed from the notes alone, so it is shared, and it is computed once per slice. It fades smoothly with time. Temperley's key model hears each passage in the light of the music before it, with the key tending to persist (2001, pp. 187–188), and decaying pitch memories track listeners' sense of key well (Huron and Parncutt 1993, as summarised in [cognitive-review.md](cognitive-review.md); pages to be checked). Its rate of fading is the present `half_life`. It would be counted in beats rather than quarter notes (cognitive review, proposal 6). A phrase ending, once the listener has heard one, is an event that can clear it, as a printed fermata does now.
 
@@ -79,7 +79,7 @@ Each kind is described by what it holds, what forms it, how long it lasts, and w
 
 Working memory holds only a few items at once (Cowan 2001, in [cognitive-review.md](cognitive-review.md)). That is a reason to keep each kind small, for instance one open item per kind of chord and one cadence, not a parameter to tune.
 
-How memory lasts is therefore one of four policies, each belonging to a kind: fading at a rate (pitch memory), lasting until replaced (the key held, the home key, cadences heard), lasting until closed (open items), or a running estimate (pace). Changing a policy, or its rate, changes no rule. Where a policy has a number, the number belongs to the kind and is counted in beats.
+How long memory lasts belongs to each kind. The kinds above use four ways of lasting: fading at a rate (pitch memory), lasting until replaced (the key held, the home key, cadences heard), lasting until closed (open items), or a running estimate (pace); a new kind may need another. Changing a policy, or its rate, changes no rule. Where a policy has a number, the number belongs to the kind and is counted in beats.
 
 ## How rules read memory, and what changes in a judgment
 
