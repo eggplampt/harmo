@@ -9,7 +9,7 @@ const UNKNOWN_LENGTH = 1;
 
 /**
  * Builds a box for each cadence or phrase ending that the expert labels, on the chord it arrives on.
- * When they are compared with the final reading, a box is marked where the final reading
+ * When they are compared with the reading ranked first at the end, a box is marked where the reading ranked first at the end
  * has no such cadence, or no phrase ending, within a quarter note.
  */
 export function expertCadenceBoxes(expert: ExpertDocument, compares = true): LaneBox[] {
@@ -23,7 +23,9 @@ export function expertCadenceBoxes(expert: ExpertDocument, compares = true): Lan
       end: segmentAt(labels, cadence.time)?.end ?? cadence.time + UNKNOWN_LENGTH,
       label: agrees ? (cadence.kind ?? "ending") : `${cadence.kind ?? "ending"} ≠`,
       longLabel: agrees ? name : `${name} ≠ harmo: ${cadence.engine_kind ?? "none"}`,
-      hint: compares ? `${marks}; harmo's final reading ${engineWords(cadence)}.` : `${marks}.`,
+      hint: compares
+        ? `${marks}; harmo's reading ranked first ${engineWords(cadence)}.`
+        : `${marks}.`,
       uncertain: false,
       texture: "plain",
       look: agrees ? "expert-cadence" : "expert-cadence-missed",
@@ -31,7 +33,7 @@ export function expertCadenceBoxes(expert: ExpertDocument, compares = true): Lan
   });
 }
 
-/** Reports whether the final reading has the labeled cadence, of the same type, or the labeled phrase ending. */
+/** Reports whether the reading ranked first at the end has the labeled cadence, of the same type, or the labeled phrase ending. */
 export function isMatched(cadence: ExpertCadence): boolean {
   return cadence.is_found && (cadence.kind === null || cadence.engine_kind === cadence.kind);
 }
@@ -48,7 +50,7 @@ function expertWords(cadence: ExpertCadence): string {
   return cadence.key ? `${kind} in ${cadence.key}` : kind;
 }
 
-/** Says what the final reading has where the expert labels a cadence or a phrase ending. */
+/** Says what the reading ranked first at the end has where the expert labels a cadence or a phrase ending. */
 function engineWords(cadence: ExpertCadence): string {
   if (isMatched(cadence)) return "has the same";
   if (cadence.engine_kind) return `has ${withArticle(cadenceKindWords(cadence.engine_kind))}`;

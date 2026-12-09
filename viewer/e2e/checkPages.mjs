@@ -3,9 +3,9 @@
 // For each page: it loads without console errors and opens with the playhead at the start, the main view shows no engine terms,
 // every key does what the list of keys says, stepping the playhead is quick, playing sounds the notes at the score's tempo,
 // no label of the chords and Roman numerals is cut short, and every label starts at the notes that begin at its time.
-// Every tonicization lies inside the band of the key around it, in the final reading and as the listener heard it.
+// Every tonicization lies inside the band of the key around it, in the reading ranked first at the end and as the listener heard it.
 // A page written with --expert also shows every expert label and difference, aligned to the score.
-// The expert's labels stay the same wherever the playhead stands; the differences are marked beside the final reading only.
+// The expert's labels stay the same wherever the playhead stands; the differences are marked beside the reading ranked first at the end only.
 import { statSync } from "node:fs";
 import { basename } from "node:path";
 import { launchBrowser, openPage } from "./browser.mjs";
@@ -77,7 +77,7 @@ async function checkAlignment(page, failures) {
 
 /**
  * Checks that the expert lanes show the whole expert document: every label wherever the playhead stands,
- * and the marks of where the final reading differs beside the final reading only.
+ * and the marks of where the reading ranked first at the end differs beside the reading ranked first at the end only.
  */
 async function checkExpert(page, failures) {
   await page.evaluate(() => window.harmoViewer.showFinalReading(true));
@@ -103,7 +103,7 @@ async function checkExpert(page, failures) {
   return `${counts.analysts} expert analyses: ${counts.labels} labels, ${counts.differences} differences marked`;
 }
 
-/** Checks that every tonicization is shown, and inside the band of the key around it, in the final reading and as the listener heard it. */
+/** Checks that every tonicization is shown, and inside the band of the key around it, in the reading ranked first at the end and as the listener heard it. */
 async function checkNested(page, failures) {
   const nested = await checkNestedKeys(page);
   if (nested.strays.length > 0)
@@ -183,7 +183,7 @@ async function checkPage(browser, file) {
 /** The longest a step of the playhead may take on average, in milliseconds. */
 const STEP_BUDGET = 50;
 
-/** Checks that the end of the piece shows the final reading, then steps through the piece and times it. */
+/** Checks that the end of the piece shows the reading ranked first at the end, then steps through the piece and times it. */
 async function checkPlayhead(page, failures) {
   const atEnd = await readLanes(page);
   await page.evaluate(() => window.harmoViewer.showFinalReading(true));

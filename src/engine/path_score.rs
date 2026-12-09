@@ -94,7 +94,7 @@ mod tests {
     use crate::engine::search::{Config, analyze};
     use crate::engine::test_layers::i_v_i;
 
-    /// Returns the best final hypothesis's ranking score and the score of its path rebuilt and scored again.
+    /// Returns the ranking score of the hypothesis ranked first at the end and the score of its path rebuilt and scored again.
     fn scores() -> (f32, f32) {
         let (slices, rules) =
             (i_v_i(), RuleSet::new(crate::rules::default_rules(), &Default::default()).unwrap());

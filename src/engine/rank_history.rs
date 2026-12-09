@@ -90,7 +90,7 @@ pub fn follow<U, R, T: PartialEq>(
 /// This suits readings that can change while the segment holding them is still open,
 /// such as a chord's bass: a reading may then first be held after `at`, and may return after it left.
 /// `reading_of` also tells whether the reading is final, its segment being closed;
-/// the histories stop once every hypothesis holds the same final reading.
+/// the histories stop once every hypothesis holds the same first-ranked reading.
 pub fn follow_each<U, R, T: PartialEq>(
     store: &Store<U, R>,
     at: usize,

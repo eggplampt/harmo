@@ -19,9 +19,9 @@ export interface LaneBox {
   strength?: "level" | "close" | "far";
   /** The box's place in a block of readings that together keep a span open to interpretation. */
   block?: "first" | "middle" | "last" | "only";
-  /** True for something of the final reading that the listener heard otherwise at the time. */
+  /** True for something of the reading ranked first at the end that the listener heard otherwise at the time. */
   revised?: boolean;
-  /** The reading heard at the time, where the final reading differs from it. */
+  /** The reading heard at the time, where the reading ranked first at the end differs from it. */
   before?: Reading;
   /** True for something shown only as a trace: held at the time and given up, in the final view. */
   ghost?: boolean;
@@ -39,7 +39,7 @@ export interface LaneBox {
   look?: ExpertLook | "pivot" | "nested" | "beat";
 }
 
-/** The kinds of box in an expert lane: the expert's labels, and the marks where the final reading differs. */
+/** The kinds of box in an expert lane: the expert's labels, and the marks where the reading ranked first at the end differs. */
 export type ExpertLook =
   | "expert-cadence"
   | "expert-cadence-missed"

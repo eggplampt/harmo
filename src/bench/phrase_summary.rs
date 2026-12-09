@@ -46,10 +46,10 @@ fn group(results: &[PieceResult], name: &str, set: &str) -> PhraseGroup {
     group
 }
 
-/// Prints each corpus's precision and recall for each row, at the time and in the final reading.
+/// Prints each corpus's precision and recall for each row, at the time and at the end.
 pub fn print_phrases(groups: &[PhraseGroup]) {
     println!(
-        "\nphrase endings (at the time | final reading; detected/matched precision recall), tolerance {} quarter notes",
+        "\nphrase endings (at the time | at the end; detected/matched precision recall), tolerance {} quarter notes",
         super::cadence_match::CADENCE_TOLERANCE
     );
     for group in groups {

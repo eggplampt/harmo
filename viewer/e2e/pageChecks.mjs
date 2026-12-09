@@ -119,9 +119,9 @@ export function countExpert(page) {
 const NESTED_MOMENTS = 300;
 
 /**
- * Looks at the tonicizations in the final reading and at every moment where the listener's tonicizations change,
+ * Looks at the tonicizations in the reading ranked first at the end and at every moment where the listener's tonicizations change,
  * and lists those that do not lie inside a band of the row above them, which is the key around them.
- * It also counts the tonicizations of the final reading and of the expert analyses against those shown.
+ * It also counts the tonicizations of the reading ranked first at the end and of the expert analyses against those shown.
  */
 export function checkNestedKeys(page) {
   return page.evaluate((mostMoments) => {
@@ -314,7 +314,7 @@ async function waitForFirstStep(page) {
     .catch(() => undefined);
 }
 
-/** Lists the labels of the chords and Roman numerals of the final reading that are cut short. */
+/** Lists the labels of the chords and Roman numerals of the reading ranked first at the end that are cut short. */
 export async function cutLabels(page) {
   await page.evaluate(() => window.harmoViewer.showFinalReading(true));
   const cut = await page.evaluate(() =>

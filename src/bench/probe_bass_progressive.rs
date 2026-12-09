@@ -1,4 +1,4 @@
-//! Round 17 probe: what the top reading would score if each slice of a segment took the bass
+//! Round 17 probe: what the reading ranked first at the end would score if each slice of a segment took the bass
 //! decided from the notes heard up to two quarter notes after it, rather than the segment's final bass.
 //! Not part of the benchmark.
 
@@ -67,7 +67,7 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Coun
     counts
 }
 
-/// Returns, for each frame, the top reading's label with the bass its segment had decided
+/// Returns, for each frame, the first-ranked reading's label with the bass its segment had decided
 /// as of the last slice within `lag` quarter notes of the frame's slice.
 fn heard_frames(context: &PieceContext, lag: f64) -> Vec<Option<Label>> {
     let (analysis, slices) = (&context.analysis, &context.piece.slices);

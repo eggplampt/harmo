@@ -11,7 +11,7 @@ use std::collections::HashMap;
 /// The seed of the practical intervals, shared by those of the readings offered.
 pub const SEED: u64 = 5;
 
-/// Returns the low and high ends of the 95% interval of each category's share of the final reading,
+/// Returns the low and high ends of the 95% interval of each category's share of the reading ranked first at the end,
 /// in percent, from resampling the pieces with replacement. A set without frames has none.
 pub fn share_intervals(pieces: &[&PracticalCounts]) -> Option<Vec<(f64, f64)>> {
     let counts: Vec<Vec<f64>> =
@@ -28,7 +28,7 @@ fn frames_and_shares(piece: &PracticalCounts) -> Vec<f64> {
     [piece.frames].into_iter().chain(by_category(&piece.any)).map(|count| count as f64).collect()
 }
 
-/// Prints, for each set, the change in each category's share of the final reading from `previous`,
+/// Prints, for each set, the change in each category's share of the reading ranked first at the end from `previous`,
 /// in points, with a 95% interval from resampling the set's pieces, paired by id.
 /// Pieces missing from either run, or without the verdicts in the previous run, are left out.
 pub fn print_practical_intervals(sets: &[SetRecord], results: &[PieceResult], previous: &RunRecord) {

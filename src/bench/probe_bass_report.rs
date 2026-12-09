@@ -23,7 +23,8 @@ pub fn report(records: &[SpanRecord]) -> String {
     }
     let right: Vec<SpanRecord> = records.iter().filter(|r| r.kind == "right").cloned().collect();
     if !right.is_empty() {
-        writeln!(out, "## Frames the top reading gets right, as a control (frames / spans)\n").unwrap();
+        writeln!(out, "## Frames the reading ranked first gets right, as a control (frames / spans)\n")
+            .unwrap();
         table(&mut out, &right, "undercut", false);
     }
     examples(&mut out, &errors);

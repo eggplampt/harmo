@@ -15,7 +15,7 @@ use crate::bench::runner::{EvalConfig, offered_frames};
 use crate::theory::label::Label;
 use std::collections::BTreeMap;
 
-/// A disagreement frame: its class, the two analysts' labels and the top reading.
+/// A disagreement frame: its class, the two analysts' labels and the reading ranked first at the end.
 type DisagreementFrame = (DisagreementClass, Label, Label, Option<Label>);
 
 /// The readings offered at each frame: the joint list of whole readings, and the readings offered by layer.

@@ -1,4 +1,4 @@
-//! Counts of frames by practical verdict, for the final reading and for the reading at several delays.
+//! Counts of frames by practical verdict, for the reading ranked first at the end and for the reading at several delays.
 
 use super::practical::{CATEGORIES, Category, KINDS, Kind};
 use serde::{Deserialize, Serialize};
@@ -24,9 +24,9 @@ pub struct FrameKinds {
 pub struct PracticalCounts {
     /// Frames that the main expert labels.
     pub frames: u64,
-    /// The final reading against the main expert alone.
+    /// The reading ranked first at the end against the main expert alone.
     pub main: KindCounts,
-    /// The final reading against every expert of the piece, each frame taking its best verdict.
+    /// The reading ranked first at the end against every expert of the piece, each frame taking its best verdict.
     pub any: KindCounts,
     /// Of `any`, the frames where an expert's reading or an equivalent of it is among those offered.
     pub offered: KindCounts,
@@ -42,13 +42,13 @@ pub struct PracticalCounts {
     pub peer_frames: u64,
     /// The second expert's labels on those frames, judged against the main expert's as a reading is.
     pub peer: KindCounts,
-    /// The key alone of the final reading, by category, against every expert, each frame taking its best.
+    /// The key alone of the reading ranked first at the end, by category, against every expert, each frame taking its best.
     #[serde(default)]
     pub key: CategoryCounts,
 }
 
 impl PracticalCounts {
-    /// Adds a frame of the final reading, and whether an expert's reading is offered there.
+    /// Adds a frame of the reading ranked first at the end, and whether an expert's reading is offered there.
     pub fn add_final(&mut self, kinds: FrameKinds, is_offered: bool) {
         self.frames += 1;
         self.main[kinds.main.index()] += 1;
@@ -78,7 +78,7 @@ impl PracticalCounts {
         self.peer[kinds.main.index()] += 1;
     }
 
-    /// Adds the category of the key alone of a frame of the final reading.
+    /// Adds the category of the key alone of a frame of the reading ranked first at the end.
     pub fn add_key(&mut self, category: Category) {
         self.key[category as usize] += 1;
     }

@@ -17,7 +17,7 @@ import { pivotBoxes } from "./pivotBoxes";
  * Builds the key lane: a band per stretch in one key, inside the bands the tonicizations,
  * which turn toward another key without leaving the key around them, in a third row the rival key
  * wherever another key is close, and in a fourth row the pivot chords of the key changes.
- * For the final reading the bands are its keys.
+ * For the reading ranked first at the end the bands are its keys.
  * For the listener at a moment the bands are the committed key, which changes only when another key
  * leads it clearly, and the rival is the key that leads at the time or the one that keeps the key open.
  */
@@ -141,7 +141,7 @@ function keyBand(segment: HeldSegment, nested: NestedKey[]): LaneBox {
 }
 
 /**
- * Builds the box of the rival key under a chord whose key is open. For the final reading it carries
+ * Builds the box of the rival key under a chord whose key is open. For the reading ranked first at the end it carries
  * the mark of a label that is open to interpretation; the listener's view shows the rival without one.
  */
 function openKeyBox(

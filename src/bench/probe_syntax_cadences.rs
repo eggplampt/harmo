@@ -13,7 +13,7 @@ use crate::theory::key::Key;
 use crate::theory::label::Label;
 use serde::Serialize;
 
-/// A typed label and what the readings at the moment and the top reading detect there.
+/// A typed label and what the readings at the moment and the reading ranked first at the end detect there.
 #[derive(Serialize)]
 pub struct CadenceConfusion {
     pub piece: String,
@@ -24,7 +24,7 @@ pub struct CadenceConfusion {
     /// The detection matched in the readings held at the moment, as (type, key, fifths from the label's key).
     pub now: Option<(&'static str, String, i32)>,
     pub top: Option<(&'static str, String, i32)>,
-    /// The chord read at the label by the reading held at the moment and by the top reading,
+    /// The chord read at the label by the reading held at the moment and by the reading ranked first at the end,
     /// as (figure, fifths from the label's key to the key it is read in, degree of its root there).
     pub now_reading: Option<(String, i32, u8)>,
     pub top_reading: Option<(String, i32, u8)>,

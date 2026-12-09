@@ -12,7 +12,7 @@ const UNKNOWN_LENGTH = 1;
 
 /**
  * Builds a box under each pivot chord, labelled with the chord's Roman numeral in both keys.
- * For the final reading these are the pivot chords of its key changes.
+ * For the reading ranked first at the end these are the pivot chords of its key changes.
  * For the listener at a moment they are those of the reading held then,
  * so a chord gets its double label at the moment the listener first hears it as a pivot.
  * A key change into or out of a tonicization shown nested in its key has no box, since the key stays.

@@ -1,4 +1,4 @@
-//! The tonicizations of the analysis document: those of the top reading, each with what decided it,
+//! The tonicizations of the analysis document: those of the reading ranked first at the end, each with what decided it,
 //! and those of the readings held after each slice.
 //!
 //! A tonicization is a stretch that turns toward another key and is heard within the key around it.
@@ -19,7 +19,7 @@ use serde::Serialize;
 
 #[derive(Serialize)]
 pub struct TonicizationsOutput {
-    /// The tonicizations of the top reading, in time order.
+    /// The tonicizations of the reading ranked first at the end, in time order.
     pub top: Vec<TonicizationOutput>,
     /// Every tonicization that the reading held after some slice has, with the moments at which it is held.
     pub held: Vec<HeldTonicizationOutput>,
@@ -81,7 +81,7 @@ impl TonicizationReading {
     }
 }
 
-/// Describes the tonicizations of the top reading and those of the reading held after each slice.
+/// Describes the tonicizations of the reading ranked first at the end and those of the reading held after each slice.
 pub fn tonicizations_output(context: &CadenceContext) -> TonicizationsOutput {
     let segments = settled_segments(context.analysis, context.slices);
     let chords = chords_of(&segments);
@@ -154,7 +154,7 @@ fn tonicizations_held_after(heard: &Heard) -> Vec<TonicizationReading> {
     found.iter().map(|tonicization| tonicization_reading(measures, &segments, tonicization)).collect()
 }
 
-/// Returns the first slice after which the reading held has a tonicization of the top reading.
+/// Returns the first slice after which the reading held has a tonicization of the reading ranked first at the end.
 fn first_heard(
     context: &CadenceContext,
     held: &[HeldTonicizationOutput],

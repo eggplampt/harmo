@@ -23,7 +23,7 @@ export interface StackTop {
   hint: string;
   /** The label, when it is more than the Roman numeral: a reading in another key than the Key lane shows names its key. */
   label?: string;
-  /** The reading heard at the time, where the final reading differs from it. */
+  /** The reading heard at the time, where the reading ranked first at the end differs from it. */
   before?: Reading;
 }
 
@@ -65,8 +65,8 @@ export function beatFigures(offered: Offered): { chord: ChordOffer; index: numbe
 }
 
 /**
- * Builds the boxes of the readings offered under a top reading, one per row from the first row down:
- * first those that keep the place open, which join the top reading in one block, then the rest,
+ * Builds the boxes of the readings offered under a first-ranked reading, one per row from the first row down:
+ * first those that keep the place open, which join the reading ranked first at the end in one block, then the rest,
  * and last the figure heard at the beat.
  */
 export function boxesUnder(document: AnalysisDocument, place: StackPlace, top: Reading): LaneBox[] {
@@ -100,7 +100,7 @@ export function boxesUnder(document: AnalysisDocument, place: StackPlace, top: R
   ];
 }
 
-/** Builds the box of each figure heard at the beat that the top reading does not already name. */
+/** Builds the box of each figure heard at the beat that the reading ranked first at the end does not already name. */
 function beatBoxes(place: StackPlace, top: Reading): LaneBox[] {
   return beatFigures(place.offered).flatMap(({ chord, index }) => {
     const heard = chord.heard_as!;
@@ -125,8 +125,8 @@ function beatBoxes(place: StackPlace, top: Reading): LaneBox[] {
 function offerHint(offer: JointOffer, behind: number): string {
   const standing =
     behind <= LEVEL_GAP
-      ? "level with the best reading"
-      : `${behind.toFixed(1)} behind the best reading`;
+      ? "level with the reading ranked first"
+      : `${behind.toFixed(1)} behind the reading ranked first`;
   const detail = offer.detail ? [detailWords(offer.detail)] : [];
   return [readingInKey(offer.reading), standing, ...detail].join(", ");
 }

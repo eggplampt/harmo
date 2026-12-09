@@ -1,7 +1,7 @@
 import type { Selection } from "../selection";
 import type { Lane, LaneBox, LaneId } from "./lane";
 
-/** The kinds of place in the final reading that the playhead can jump to. */
+/** The kinds of place in the reading ranked first at the end that the playhead can jump to. */
 export type LandmarkKind = "chord" | "cadence" | "phrase" | "open";
 
 /** A place worth jumping to, with the label that selecting it there would show. */
@@ -11,7 +11,7 @@ export interface Landmark {
 }
 
 /**
- * Lists the landmarks of one kind in the lanes of the final reading, in time order:
+ * Lists the landmarks of one kind in the lanes of the reading ranked first at the end, in time order:
  * where each chord begins, where each cadence arrives, where each phrase ends,
  * or where a stretch that is open to interpretation begins.
  */
@@ -29,7 +29,7 @@ function topNumerals(lanes: Lane[]): LaneBox[] {
   return lanes.find((lane) => lane.id === "numerals")?.rows[0] ?? [];
 }
 
-/** Returns the cadences or phrase endings that the final reading keeps. */
+/** Returns the cadences or phrase endings that the reading ranked first at the end keeps. */
 function keptLabels(lanes: Lane[], id: LaneId): LaneBox[] {
   const boxes = lanes.find((lane) => lane.id === id)?.rows.flat() ?? [];
   return boxes.filter((box) => box.selection);

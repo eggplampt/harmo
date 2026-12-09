@@ -19,7 +19,7 @@ export interface NestedKey {
 }
 
 /**
- * Returns the tonicizations to show: those of the final reading,
+ * Returns the tonicizations to show: those of the reading ranked first at the end,
  * or for the listener at a moment those of the reading held then,
  * so that a turn toward another key is nested from the moment the listener hears it so.
  */

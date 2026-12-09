@@ -7,7 +7,7 @@ import { type Lane, type LaneBox, rowsOfStacks } from "./lane";
 import { placeLabel } from "./placeLabel";
 import { type StackPlace, boxesUnder, topBox } from "./numeralStack";
 
-const LANE = { id: "numerals", name: "Roman numerals", note: "best first" } as const;
+const LANE = { id: "numerals", name: "Roman numerals", note: "ranked by score" } as const;
 
 /** Builds the lane of Roman numerals from its stacks: the best reading of each in the first row. */
 export function numeralLane(stacks: LaneBox[][]): Lane {
@@ -16,7 +16,7 @@ export function numeralLane(stacks: LaneBox[][]): Lane {
 
 /**
  * Returns for each chord one stack of Roman-numeral readings (a key and a Roman numeral), the best first.
- * For the final reading the first of each stack is a span of it.
+ * For the reading ranked first at the end the first of each stack is a span of it.
  * For the listener at a moment it is a segment of the reading held then, as long as it is held then,
  * with the readings that had been offered for it by then under it.
  */
@@ -55,7 +55,7 @@ function finalStack(document: AnalysisDocument, span: Segment, index: number): L
   ];
 }
 
-/** Returns the reading the listener held for a span at the time, where the final reading differs from it. */
+/** Returns the reading the listener held for a span at the time, where the reading ranked first at the end differs from it. */
 export function readingAtTheTime(span: Segment): Reading | undefined {
   const heard = span.key_status?.leading_reading;
   return heard && !isSameReading(heard, span.reading) ? heard : undefined;

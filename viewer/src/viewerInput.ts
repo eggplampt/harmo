@@ -26,7 +26,7 @@ export interface ViewerHandle {
   setPlayhead(time: number): void;
   /** Moves the playhead by a number of slices and returns its new position. */
   stepPlayhead(steps: number): number;
-  /** Shows the final reading wherever the playhead stands, or what the listener held there. */
+  /** Shows the reading ranked first at the end wherever the playhead stands, or what the listener held there. */
   showFinalReading(final: boolean): void;
   /**
    * Does what a key asks of the viewer, as when the key is pressed inside it.

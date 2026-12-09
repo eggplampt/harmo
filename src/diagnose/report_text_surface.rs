@@ -5,9 +5,9 @@ use super::report_text::percent;
 use super::summary::SetDiagnosis;
 use crate::bench::surface_counts::{ClassCounts, REPORTED_CLASSES};
 
-/// Prints, for every set, each class's share of labelled frames, the top reading's root, chord and
+/// Prints, for every set, each class's share of labelled frames, the first-ranked reading's root, chord and
 /// full accuracy in it and, on pieces with two analyses, how often the analysts agree on the root
-/// and the chord and how often the top reading has the root and chord they agree on.
+/// and the chord and how often the reading ranked first at the end has the root and chord they agree on.
 pub fn print_surface_overview(sets: &[SetDiagnosis]) {
     println!("\nsurface split: whether the notes under the main analyst's label spell its chord (%)");
     println!(
@@ -61,7 +61,7 @@ pub fn print_surface_kinds(set: &SetDiagnosis) {
     }
 }
 
-/// Prints the longest runs of hard frames where both analysts agree on the root and the top reading does not.
+/// Prints the longest runs of hard frames where both analysts agree on the root and the reading ranked first at the end does not.
 pub fn print_hard_runs(set: &SetDiagnosis) {
     if set.surface.runs.is_empty() {
         return;

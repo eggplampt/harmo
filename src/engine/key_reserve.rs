@@ -17,7 +17,7 @@ pub enum ReserveMode {
     Off,
     /// The reserve only adds to the readings offered.
     Beside,
-    /// The reserve also competes in the final ranking, so the retrospective reading may come from it.
+    /// The reserve also competes in the ranking at the end, so the retrospective reading may come from it.
     Final,
 }
 

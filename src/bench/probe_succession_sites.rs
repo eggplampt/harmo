@@ -1,4 +1,4 @@
-//! The places where the top reading and the analyst disagree about a change of chord,
+//! The places where the reading ranked first at the end and the analyst disagree about a change of chord,
 //! for the round 14 succession probe.
 
 use super::probe_succession_score::has_same_root;
@@ -9,9 +9,9 @@ pub const NEAR: usize = 2;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SiteKind {
-    /// The analyst changes root and the top reading holds its chord.
+    /// The analyst changes root and the reading ranked first at the end holds its chord.
     Missed,
-    /// The top reading changes root and the analyst holds its chord.
+    /// The reading ranked first at the end changes root and the analyst holds its chord.
     False,
     /// Both change root at the same place, to different roots.
     Different,
@@ -41,7 +41,7 @@ pub fn root_changes(labels: &[Option<Label>]) -> Vec<usize> {
     changes
 }
 
-/// Finds every site where the analyst and the top reading differ about a change of root,
+/// Finds every site where the analyst and the reading ranked first at the end differ about a change of root,
 /// leaving out shifts in time, where the reading without the change already holds the new root.
 pub fn find_sites(expert: &[Option<Label>], top: &[Option<Label>]) -> Vec<Site> {
     let (ours, theirs) = (root_changes(expert), root_changes(top));
@@ -61,7 +61,7 @@ pub fn find_sites(expert: &[Option<Label>], top: &[Option<Label>]) -> Vec<Site> 
     sites
 }
 
-/// Finds the analyst's changes of root that the top reading also makes within a sixteenth,
+/// Finds the analyst's changes of root that the reading ranked first at the end also makes within a sixteenth,
 /// to the same root in the same key, as (analyst's change, next change of the analyst's root).
 pub fn shared_changes(expert: &[Option<Label>], top: &[Option<Label>]) -> Vec<(usize, usize)> {
     let (ours, theirs) = (root_changes(expert), root_changes(top));

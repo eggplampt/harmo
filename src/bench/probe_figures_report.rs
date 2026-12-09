@@ -18,7 +18,7 @@ pub fn report(set: &str, counts: &FigureCounts) -> String {
     if !counts.offers.is_empty() {
         let _ = writeln!(
             out,
-            "\n| experts differ in | frames | final matches either | re-read matches either | both chords: final or re-read | both labels: final or re-read | both chords offered | chords offered per frame | both chords offered or re-read | chords per frame | both chords offered or re-read at the time | chords per frame |"
+            "\n| experts differ in | frames | first-ranked matches either | re-read matches either | both chords: first-ranked or re-read | both labels: first-ranked or re-read | both chords offered | chords offered per frame | both chords offered or re-read | chords per frame | both chords offered or re-read at the time | chords per frame |"
         );
         let _ = writeln!(out, "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
         for (class, offers) in &counts.offers {

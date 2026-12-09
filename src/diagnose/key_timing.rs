@@ -1,4 +1,4 @@
-//! Probe for round 23: when the top reading's key is wrong where the analysts agree,
+//! Probe for round 23: when the first-ranked reading's key is wrong where the analysts agree,
 //! whether it is late or early against the main analyst's change of key,
 //! confuses tonicization with modulation, or is wrong throughout an area.
 //! Not part of the benchmark.
@@ -41,14 +41,14 @@ pub struct TimingRun {
     /// Frames on which the analyst's key is offered by layer from the beam two quarters later,
     /// in that beam below the offer, or absent from it.
     pub beam: [u64; 3],
-    /// For late and early runs, where the top reading's change of key lies against the analyst's.
+    /// For late and early runs, where the first-ranked reading's change of key lies against the analyst's.
     pub placement: Option<Placement>,
     /// On pieces with a second analysis, for late and early runs: how far the second analyst places
     /// the same change of key from the main analyst, in quarter notes, if the second analyst makes it.
     pub peer_shift: Option<f64>,
 }
 
-/// A change of key that both analysts make, and what the top reading does where they differ.
+/// A change of key that both analysts make, and what the reading ranked first at the end does where they differ.
 #[derive(Clone, Debug, Serialize)]
 pub struct PeerBoundary {
     pub piece: String,
@@ -59,7 +59,7 @@ pub struct PeerBoundary {
     /// The second analyst's change minus the main analyst's, in quarter notes and in bars.
     pub shift: f64,
     pub shift_bars: f64,
-    /// Frames between the two changes on which the top reading has the main analyst's key,
+    /// Frames between the two changes on which the reading ranked first at the end has the main analyst's key,
     /// the second analyst's, or another.
     pub engine: [u64; 3],
 }

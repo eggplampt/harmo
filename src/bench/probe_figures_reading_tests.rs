@@ -31,7 +31,7 @@ fn bar() -> Vec<Measure> {
     vec![Measure { number: "1".into(), start: 0.0, duration: 4.0, beats: 4, beat_type: 4 }]
 }
 
-/// The final reading's label over the whole bar.
+/// The first-ranked reading's label over the whole bar.
 fn whole_bar(root: &str, quality: Quality, bass: &str) -> Vec<Option<Label>> {
     let key = Key::parse("C", "major").unwrap();
     let label = Label::new(key, None, Chord::new(tpc(root), quality), tpc(bass));

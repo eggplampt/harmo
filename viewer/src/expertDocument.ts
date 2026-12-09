@@ -1,7 +1,7 @@
 import type { Reading } from "./analysisDocument";
 
 /**
- * The expert analyses of a piece of the corpus, compared with the final reading as the bench compares them.
+ * The expert analyses of a piece of the corpus, compared with the reading ranked first at the end as the bench compares them.
  * `harmo view --expert` writes it. Times are in quarter notes from the start of the piece.
  */
 export interface ExpertDocument {
@@ -41,20 +41,20 @@ export interface ExpertLabel {
   reading: Reading;
 }
 
-/** A stretch in which the bench's `full` measure counts the final reading wrong against an analyst. */
+/** A stretch in which the bench's `full` measure counts the reading ranked first at the end wrong against an analyst. */
 export interface Difference {
   start: number;
   end: number;
-  /** The equivalence by which `full eq` counts the final reading right all the same, if one does. */
+  /** The equivalence by which `full eq` counts the reading ranked first at the end right all the same, if one does. */
   credit: string | null;
-  /** True when the analyst's label is among the alternatives of the final reading, as `offered` counts it. */
+  /** True when the analyst's label is among the alternatives of the reading ranked first at the end, as `offered` counts it. */
   offered: boolean;
-  /** True when the final reading is in another key than the analyst's label. */
+  /** True when the reading ranked first at the end is in another key than the analyst's label. */
   key_differs: boolean;
 }
 
 export interface ExpertCadences {
-  /** True when the labels are phrase endings, which are compared with the final reading's phrase endings. */
+  /** True when the labels are phrase endings, which are compared with the first-ranked reading's phrase endings. */
   are_phrase_endings: boolean;
   labels: ExpertCadence[];
 }
@@ -65,8 +65,8 @@ export interface ExpertCadence {
   /** The cadence's type, such as "PAC", or null for a phrase ending. */
   kind: string | null;
   key: string | null;
-  /** True when the final reading has a cadence, or for a phrase ending an ending, within a quarter note. */
+  /** True when the reading ranked first at the end has a cadence, or for a phrase ending an ending, within a quarter note. */
   is_found: boolean;
-  /** The type of the final reading's cadence there, for a labeled cadence that is found. */
+  /** The type of the first-ranked reading's cadence there, for a labeled cadence that is found. */
   engine_kind: string | null;
 }

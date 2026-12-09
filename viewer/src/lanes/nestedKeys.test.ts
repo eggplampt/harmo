@@ -11,7 +11,7 @@ import { analysis, keyChange, reading, segment, tonicization } from "../testing/
 import { keyLane } from "./keyLane";
 import type { LaneBox } from "./lane";
 
-/** The final reading: C, two chords in G, and C again. The chords in G are a tonicization of V within C. */
+/** The reading ranked first at the end: C, two chords in G, and C again. The chords in G are a tonicization of V within C. */
 const spans = [
   segment(0, 2, "I", { reading: reading("C", "I") }),
   segment(2, 4, "V7", { reading: reading("G", "V7") }),

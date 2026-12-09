@@ -28,7 +28,7 @@ export function isSameTurn(a: TonicizationReading, b: TonicizationReading): bool
   return a.start === b.start && a.home === b.home && a.key === b.key;
 }
 
-/** Returns the tonicization of the final reading that a held one became, with its index, if any. */
+/** Returns the tonicization of the reading ranked first at the end that a held one became, with its index, if any. */
 export function finalTonicizationOf(
   document: AnalysisDocument,
   held: TonicizationReading,

@@ -1,22 +1,22 @@
 /**
  * What the reader has selected. A selection belongs to one point of view:
- * the final reading of the whole piece, or what the listener holds at the playhead.
+ * the reading ranked first at the end of the whole piece, or what the listener holds at the playhead.
  */
 export type Selection = FinalSelection | HeldSelection;
 
-/** A label of the final reading. */
+/** A label of the reading ranked first at the end. */
 export type FinalSelection =
   | { kind: "reading"; span: number; offer: number | null }
-  /** The figure heard at the beat among the chords offered for a span of the final reading. */
+  /** The figure heard at the beat among the chords offered for a span of the reading ranked first at the end. */
   | { kind: "beat"; span: number; chord: number }
   | { kind: "cadence"; cadence: number }
   | { kind: "phrase"; phrase: number }
-  /** The pivot chord of a key change of the final reading. */
+  /** The pivot chord of a key change of the reading ranked first at the end. */
   | { kind: "pivot"; change: number }
-  /** A tonicization of the final reading: a stretch that turns toward another key within the key around it. */
+  /** A tonicization of the reading ranked first at the end: a stretch that turns toward another key within the key around it. */
   | { kind: "tonicization"; tonicization: number };
 
-/** A label of what the listener holds at the playhead. It names nothing of the final reading. */
+/** A label of what the listener holds at the playhead. It names nothing of the reading ranked first at the end. */
 export type HeldSelection =
   /** The chord that the reading held begins at a time, or a reading offered there. */
   | { kind: "held"; start: number; offer: number | null }

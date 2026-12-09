@@ -12,7 +12,7 @@ pub enum SearchPart {
     /// Proposing readings in keys, scoring them with the key rules,
     /// choosing what each new reading opens after, and extending and opening key hypotheses.
     Key,
-    /// Pruning, storing the kept hypotheses, and ranking the final ones.
+    /// Pruning, storing the kept hypotheses, and ranking those left at the end.
     Shared,
 }
 

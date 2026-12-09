@@ -8,7 +8,7 @@ import { phraseLane } from "./phraseLane";
 import { numeralLane, numeralStacks } from "./numeralLane";
 
 /**
- * Returns the lanes for a point of view: the final reading of the whole piece,
+ * Returns the lanes for a point of view: the reading ranked first at the end of the whole piece,
  * or what the listener held after a slice, with nothing shown of the music not yet heard.
  */
 export function laneContentsAt(document: AnalysisDocument, heard: Heard): Lane[] {

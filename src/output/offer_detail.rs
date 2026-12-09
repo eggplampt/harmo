@@ -1,4 +1,4 @@
-//! How an offered reading held at another level of detail relates to the strongest reading's segmentation.
+//! How an offered reading held at another level of detail relates to the segmentation of the reading ranked first.
 
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::path::SegmentReading;
@@ -11,8 +11,8 @@ use serde::Serialize;
 /// (see `search::DetailConfig`), relative to the reading of the beam's best hypothesis.
 #[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct DetailOutput {
-    /// `finer` when the reading's chord spans part of the strongest reading's chord,
-    /// `coarser` when it spans the strongest reading's chord and more,
+    /// `finer` when the reading's chord spans part of the chord of the reading ranked first,
+    /// `coarser` when it spans that chord and more,
     /// and `other` when the two chords overlap or share their span.
     pub segmentation: &'static str,
     /// The role in words, with the bass motion of a finer chord where it passes or neighbors.
@@ -32,7 +32,7 @@ pub fn detail_output(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<Detai
     let is_within = own_start >= top_start && own_end <= top_end;
     let is_over = own_start <= top_start && own_end >= top_end;
     Some(if is_within && own.slices != top.slices {
-        let role = format!("a shorter {own_chord} within the strongest reading's {top_chord}");
+        let role = format!("a shorter {own_chord} within the first-ranked reading's {top_chord}");
         let role = match bass_motion(heard.slices(), own.slices, beam_slice) {
             Some(motion) => format!("{role} ({motion})"),
             None => role,
@@ -40,11 +40,12 @@ pub fn detail_output(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<Detai
         DetailOutput { segmentation: "finer", role }
     } else if is_over && own.slices != top.slices {
         let role =
-            format!("{own_chord} over a longer span that takes in the strongest reading's {top_chord}");
+            format!("{own_chord} over a longer span that takes in the first-ranked reading's {top_chord}");
         DetailOutput { segmentation: "coarser", role }
     } else {
-        let role =
-            format!("{own_chord}, with its boundaries placed apart from the strongest reading's {top_chord}");
+        let role = format!(
+            "{own_chord}, with its boundaries placed apart from the first-ranked reading's {top_chord}"
+        );
         DetailOutput { segmentation: "other", role }
     })
 }

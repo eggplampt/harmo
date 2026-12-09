@@ -9,9 +9,9 @@ import { type Lane, type LaneBox, mergeAdjacent } from "./lane";
 /**
  * Builds one lane per analyst: the expert's cadences, keys with the tonicizations inside them
  * and Roman numerals. The expert's labels are a fixed reference: they do not follow the playhead.
- * Beside the final reading, a mark under them shows wherever the final reading differs.
+ * Beside the reading ranked first at the end, a mark under them shows wherever the reading ranked first at the end differs.
  * Beside what the listener holds at the playhead they stand alone (`compares` false),
- * since the marks would tell what the final reading makes of music not yet heard.
+ * since the marks would tell what the reading ranked first at the end makes of music not yet heard.
  */
 export function expertLanes(
   expert: ExpertDocument,
@@ -27,7 +27,7 @@ export function expertLanes(
       id: "expert",
       name: "Expert",
       note: compares
-        ? `${analystWords(analyst.name)} · ≠ where harmo's final reading differs`
+        ? `${analystWords(analyst.name)} · ≠ where harmo's reading ranked first differs`
         : analystWords(analyst.name),
       rows: [
         ...(cadences.length > 0 ? [cadences] : []),

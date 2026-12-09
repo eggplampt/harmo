@@ -1,5 +1,5 @@
 //! Bounds the offers that keys nested inside keys could gain where two experts' keys differ:
-//! how often both experts' keys would be offered if the final reading also offered its rewrites
+//! how often both experts' keys would be offered if the reading ranked first at the end also offered its rewrites
 //! (see `nested_keys`), against how often both are offered now.
 
 use super::area_evidence::corpus;
@@ -23,11 +23,11 @@ pub struct NestedTally {
     pub frames: u64,
     /// Both experts' keys are among the keys offered by layer.
     pub offered_now: u64,
-    /// The final reading's key is one of the experts' keys.
+    /// The first-ranked reading's key is one of the experts' keys.
     pub final_either: u64,
-    /// For each scope, both are among the final reading's key and its rewrites.
+    /// For each scope, both are among the first-ranked reading's key and its rewrites.
     pub final_with_rewrites: [u64; 3],
-    /// For each scope, both are among the keys offered by layer and the final reading's rewrites.
+    /// For each scope, both are among the keys offered by layer and the first-ranked reading's rewrites.
     pub offered_with_rewrites: [u64; 3],
     /// For each scope, the rewritten keys not already offered, summed over the frames.
     pub keys_added: [u64; 3],
@@ -97,7 +97,7 @@ fn class_name(a: &Label, b: &Label) -> String {
     }
 }
 
-/// The keys of one frame: the final reading's, those offered by layer, and the rewrites.
+/// The keys of one frame: the first-ranked reading's, those offered by layer, and the rewrites.
 struct FrameKeys<'a> {
     top: Option<Label>,
     offered: &'a [Key],
@@ -153,8 +153,8 @@ pub fn print(tallies: &NestedTallies) {
 fn print_header() {
     let scopes = |prefix: &str| SCOPES.map(|s| format!("{prefix} ({s})")).join(" | ");
     println!(
-        "| group | frames | final has either key | both offered now | {} | {} | {} |",
-        scopes("final + rewrites"),
+        "| group | frames | first-ranked has either key | both offered now | {} | {} | {} |",
+        scopes("first-ranked + rewrites"),
         scopes("offered + rewrites"),
         scopes("keys added per frame")
     );

@@ -1,6 +1,6 @@
-//! Probe for round 24: for each slice whose reading held at the moment is right and whose top
-//! reading is wrong, how the search came to replace it, and which rules separate the top reading
-//! from the best final hypothesis that kept the moment's reading. Not part of the benchmark.
+//! Probe for round 24: for each slice whose reading held at the moment is right and whose
+//! first-ranked reading at the end is wrong, how the search came to replace it, and which rules separate the reading ranked first at the end
+//! from the hypothesis ranked first at the end that kept the moment's reading. Not part of the benchmark.
 
 use super::flow_shape::{NeighbourKeys, shape_of};
 use super::piece_context::PieceContext;
@@ -26,24 +26,24 @@ pub struct SpoiledSlice {
     pub shape: &'static str,
     pub now: String,
     pub top: String,
-    /// `grew` when the top reading descends from the moment's best hypothesis, whose segment over
+    /// `grew` when the reading ranked first at the end descends from the moment's best hypothesis, whose segment over
     /// the slice grew and was renamed; `overtook` when it descends from a rival that leads the beam at
-    /// the last slice; `final ranking` when the closing charges put it first.
+    /// the last slice; `ranking at the end` when the closing charges put it first.
     pub cause: &'static str,
-    /// Whether the rival the top reading descends from already read the slice as the top reading does.
+    /// Whether the rival the reading ranked first at the end descends from already read the slice as the reading ranked first at the end does.
     pub rival_held_top_reading: bool,
-    /// Each rule's weighted score along the top reading minus that along the best final hypothesis
-    /// holding the moment's reading, largest first; empty when no final hypothesis holds it.
+    /// Each rule's weighted score along the reading ranked first at the end minus that along the hypothesis ranked first at the end
+    /// holding the moment's reading, largest first; empty when no hypothesis at the end holds it.
     pub evidence: Vec<(&'static str, f32)>,
     /// Where the leading hypothesis first stopped reading the slice as at the moment; absent when
-    /// the leader at the last slice still reads it so and only the final ranking changes it.
+    /// the leader at the last slice still reads it so and only the ranking at the end changes it.
     pub flip: Option<Flip>,
-    /// Where the top reading does not lead the beam at the last slice, each rule's share of the
+    /// Where the reading ranked first at the end does not lead the beam at the last slice, each rule's share of the
     /// final gap between it and the hypothesis that does, closing charges included.
     pub against_last_leader: Vec<(&'static str, f32)>,
     /// The closing charges of that gap, by rule.
     pub closing_against_last_leader: Vec<(&'static str, f32)>,
-    /// Whether full eq credits the top reading at the slice's first spoiled frame.
+    /// Whether full eq credits the reading ranked first at the end at the slice's first spoiled frame.
     pub top_credited: bool,
 }
 

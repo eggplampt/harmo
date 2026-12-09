@@ -1,6 +1,6 @@
 //! Rebuilds the choice that ended the hybrid of a stretch's two paths. A new segment opens only after
-//! the hypothesis that leads into it best, so where the top's path opens the segment the hybrid
-//! would need, the hybrid's lead-in lost to the top's. This compares the top's path with the
+//! the hypothesis that leads into it best, so where the first-ranked path opens the segment the hybrid
+//! would need, the hybrid's lead-in lost to the first-ranked path's. This compares the first-ranked path with the
 //! hypothetical hybrid that opens the same segment after the best hybrid of the slice before.
 
 use super::blame_hybrid::Hybrids;
@@ -17,7 +17,7 @@ use serde::Serialize;
 pub struct MergeGap {
     /// From the stretch's end to the start of that segment, in quarter notes.
     pub after: f64,
-    /// The top's path's score there minus the hypothetical hybrid's, both with the segment just opened.
+    /// The first-ranked path's score there minus the hypothetical hybrid's, both with the segment just opened.
     pub gap: f32,
     pub blames: Vec<Blame>,
 }
@@ -31,7 +31,7 @@ pub struct Merge<'a> {
 }
 
 impl Merge<'_> {
-    /// Compares the histories at the top's segment that covers slice `lost`, where the hybrid was lost;
+    /// Compares the histories at the first-ranked path's segment that covers slice `lost`, where the hybrid was lost;
     /// `None` where that segment began by the stretch's end or no hybrid led into it.
     pub fn compare(&mut self, hybrids: &mut Hybrids, lost: usize) -> Option<MergeGap> {
         let (analysis, (rules, stretch)) = (self.analysis, self.split);

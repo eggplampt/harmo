@@ -3,7 +3,7 @@
 // PLACES.json lists {name, piece, time}; time is in quarter notes from the start of the piece.
 // The marks under the experts' labels (≈ and ≠), which say whether full eq credits a difference
 // and whether the expert's reading is offered, are hidden, and so is the legend that explains them.
-// NAME-final.png shows the final reading with the inspector on the span at the place;
+// NAME-final.png shows the reading ranked first at the end with the inspector on the span at the place;
 // NAME-moment.png shows what the listener held with the playhead at the place.
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

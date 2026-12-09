@@ -13,32 +13,32 @@ const CASES: [string, Partial<ExpertCadence>, string][] = [
   [
     "a cadence harmo has",
     {},
-    "The expert marks a perfect authentic cadence in G here; harmo's final reading has the same.",
+    "The expert marks a perfect authentic cadence in G here; harmo's reading ranked first has the same.",
   ],
   [
     "a cadence harmo hears as another kind",
     { engine_kind: "IAC" },
-    "The expert marks a perfect authentic cadence in G here; harmo's final reading has an imperfect authentic cadence.",
+    "The expert marks a perfect authentic cadence in G here; harmo's reading ranked first has an imperfect authentic cadence.",
   ],
   [
     "a cadence harmo lacks",
     { is_found: false, engine_kind: null },
-    "The expert marks a perfect authentic cadence in G here; harmo's final reading has no cadence within a quarter note of it.",
+    "The expert marks a perfect authentic cadence in G here; harmo's reading ranked first has no cadence within a quarter note of it.",
   ],
   [
     "a cadence without a key",
     { kind: "HC", key: null, engine_kind: "HC" },
-    "The expert marks a half cadence here; harmo's final reading has the same.",
+    "The expert marks a half cadence here; harmo's reading ranked first has the same.",
   ],
   [
     "a phrase ending harmo has",
     { kind: null, engine_kind: null },
-    "The expert marks a phrase ending here; harmo's final reading has the same.",
+    "The expert marks a phrase ending here; harmo's reading ranked first has the same.",
   ],
   [
     "a phrase ending harmo lacks",
     { kind: null, is_found: false, engine_kind: null },
-    "The expert marks a phrase ending here; harmo's final reading has no phrase ending within a quarter note of it.",
+    "The expert marks a phrase ending here; harmo's reading ranked first has no phrase ending within a quarter note of it.",
   ],
 ];
 

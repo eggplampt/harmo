@@ -209,7 +209,7 @@ pub struct PieceResult {
     /// How soon each expert reading was offered, when measured.
     #[serde(skip)]
     pub offer_delays: Option<OfferDelays>,
-    /// How far before the end of the piece the final hypotheses part (see `revision_window`),
+    /// How far before the end of the piece the hypotheses left at the end part (see `revision_window`),
     /// in quarter notes, or `None` if the search left none.
     pub revision_window: Option<f64>,
     pub stability: Stability,
@@ -221,7 +221,7 @@ pub struct PieceResult {
     /// How often readings at each score gap match the main analyst, when measured.
     #[serde(skip)]
     pub calibration: Option<Calibration>,
-    /// How many spans of the top reading would be marked open at each margin, when measured.
+    /// How many spans of the reading ranked first at the end would be marked open at each margin, when measured.
     #[serde(skip)]
     pub interpretive_spans: Option<InterpretiveSpans>,
     /// The cadences detected and how they compare with the labels, when measured.
@@ -233,9 +233,9 @@ pub struct PieceResult {
     /// The counts behind the piece's cadence and phrase figures, when measured.
     #[serde(skip)]
     pub closure: Option<PieceClosure>,
-    /// The top reading's accuracy in each class of the surface split.
+    /// The first-ranked reading's accuracy in each class of the surface split.
     pub surface: SurfaceCounts,
-    /// The practical verdicts on the final reading and on the reading at the time.
+    /// The practical verdicts on the reading ranked first at the end and on the reading at the time.
     pub practical: PracticalCounts,
     /// The practical verdicts on the readings offered once settled (see `EvalConfig::settled_lag`).
     pub offered: OfferedCounts,
@@ -400,7 +400,7 @@ fn settled_counts(
     offered_counts(&PieceExperts::new(piece, config), &offered)
 }
 
-/// Detects the cadences of the readings held at each moment and of the top reading, and places phrase
+/// Detects the cadences of the readings held at each moment and of the reading ranked first at the end, and places phrase
 /// endings from them, comparing both with the piece's labels and, where a second analyst marks phrase
 /// endings, with that analyst's.
 fn piece_cadences(
@@ -433,7 +433,7 @@ fn piece_cadences(
     (Some(cadences), phrases, Some(closure))
 }
 
-/// Returns the label of the best final hypothesis at each frame of the piece.
+/// Returns the label of the hypothesis ranked first at the end at each frame of the piece.
 pub fn top_frames(analysis: &Analysis, piece: &BenchPiece) -> Vec<Option<Label>> {
     let count = piece.analyses[0].1.len();
     let top = analysis
@@ -459,7 +459,7 @@ pub fn hypothesis_frames(
 /// A label, or none, for each frame of a piece.
 type FrameLabels = [Option<Label>];
 
-/// Compares the engine's top, in-the-moment and offered readings with every pair of analysts of the piece.
+/// Compares the engine's first-ranked, in-the-moment and offered readings with every pair of analysts of the piece.
 fn agreement(
     piece: &BenchPiece,
     (top, now, offered): (&FrameLabels, &FrameLabels, &[Vec<Label>]),

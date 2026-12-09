@@ -1,6 +1,6 @@
-//! Tallies where the boundary oracle gains and loses frames: under the chords the top reading missed
-//! (changes of the analyst's root with no change of the top reading's root within a sixteenth)
-//! or elsewhere, and what the top reading hears under each missed chord once the oracle is on.
+//! Tallies where the boundary oracle gains and loses frames: under the chords the reading ranked first at the end missed
+//! (changes of the analyst's root with no change of the first-ranked reading's root within a sixteenth)
+//! or elsewhere, and what the reading ranked first at the end hears under each missed chord once the oracle is on.
 
 use super::metrics::feature_matches;
 use super::runner::{BenchPiece, EvalConfig, top_frames};
@@ -16,7 +16,7 @@ const ROOT: usize = 4;
 const FULL: usize = 5;
 const CHORD: usize = 6;
 
-/// Compares the top reading without and with the oracle, frame by frame, and tallies the changes.
+/// Compares the reading ranked first at the end without and with the oracle, frame by frame, and tallies the changes.
 pub fn tally(
     pieces: &[BenchPiece],
     rules: (&RuleSet, &RuleSet),
@@ -90,7 +90,7 @@ fn compare_piece(
     tally
 }
 
-/// Describes what the top reading with the oracle holds at a frame under a missed chord.
+/// Describes what the reading ranked first at the end with the oracle holds at a frame under a missed chord.
 fn state(top: Option<&Label>, truth: &Label, is_heard: bool) -> &'static str {
     let flags = top.map(|l| feature_matches(l, truth));
     let (root, chord) = flags.map_or((false, false), |f| (f[ROOT], f[CHORD]));

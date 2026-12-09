@@ -60,13 +60,13 @@ pub struct SetDiagnosis {
     pub key_survival: SurvivalTally,
     /// How soon the analyst's new key is heard where the analyst changes key.
     pub key_onsets: OnsetTally,
-    /// Frames under chords that the analyst changes to and the top reading does not hear.
+    /// Frames under chords that the analyst changes to and the reading ranked first at the end does not hear.
     pub missed_chords: MissedTally,
     /// Accuracy, agreement and error kinds where the notes spell the expert's chord and where they do not.
     pub surface: SurfaceTally,
     /// Key-error frames by kind of key difference, and how much of each is labelling practice.
     pub key_split: KeySplitTally,
-    /// What later listening corrects and spoils: the reading held at the moment against the top reading.
+    /// What later listening corrects and spoils: the reading held at the moment against the reading ranked first at the end.
     pub flows: FlowTally,
 }
 

@@ -6,17 +6,18 @@ label that differs from the label an expert analyst wrote. Decide, from the note
 label stands at that moment.
 
 The label to judge is the one that PLACES.json gives as "engine". It is one of the readings the
-engine offers at the moment: often its final reading, sometimes one of the alternatives it offers
-beside it. Judge the label you are given in the same way in either case.
+engine offers at the moment: often the one its scores rank first once the whole piece is heard,
+sometimes another it offers beside it. Judge the label you are given in the same way in either case.
 
 What you are given for each place NAME:
 
 - PLACES.json: the piece, the measure, the time of the moment in quarter notes from the start of the
   piece, the expert's label (two labels where the piece has two experts) and the engine's label.
-- shots/NAME-final.png: the score around the moment, with the engine's final reading in the lanes
-  under it (keys, chords, Roman numerals; the best reading is the top row of each stack) and each
-  expert's analysis in the lanes named EXPERT. The moment is the highlighted column. The panel on
-  the right explains the final reading there, which is not always the label you are judging.
+- shots/NAME-final.png: the score around the moment, with the engine's readings once the whole
+  piece is heard in the lanes under it (keys, chords, Roman numerals; each stack lists the readings
+  offered in the order of the engine's scores, the one ranked first on top) and each expert's
+  analysis in the lanes named EXPERT. The moment is the highlighted column. The panel on the right
+  explains the reading ranked first there, which is not always the label you are judging.
 - shots/NAME-moment.png: the same place as the engine heard it at the time, before later music.
 - text/NAME.txt: the same place as text. It lists each expert's labels beside the engine's; at
   every onset, the notes struck there and, in brackets, the notes still sounding from before (each
@@ -57,4 +58,5 @@ Write your verdicts as a JSON list, one object per place, in the order given:
    "reason": "one or two sentences naming the notes or the relation that decided it"}
 
 Judge every place you are given. Work through them one at a time: read the text file first, then
-look at the final screenshot, and at the moment screenshot if it helps.
+look at the screenshot of the whole piece heard (NAME-final.png), and at the moment screenshot if
+it helps.

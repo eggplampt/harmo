@@ -136,7 +136,7 @@ impl<'a> PieceExperts<'a> {
     }
 }
 
-/// Counts the practical verdicts on the final reading and on the reading at the time at each of `DELAYS`,
+/// Counts the practical verdicts on the reading ranked first at the end and on the reading at the time at each of `DELAYS`,
 /// and on the second expert's labels where the piece has them.
 pub fn practical_counts(
     analysis: &Analysis,

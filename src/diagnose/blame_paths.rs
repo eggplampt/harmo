@@ -1,6 +1,6 @@
 //! Follows, after a stretch, the best hypothesis that still reads the stretch as it was read at the
-//! moment (the moment's path) until it leaves the search, and finds the top reading's ancestor there
-//! (the top's path) and where the two parted.
+//! moment (the moment's path) until it leaves the search, and finds the first-ranked reading's ancestor there
+//! (the first-ranked path) and where the two parted.
 
 use crate::bench::runner::reading_at;
 use crate::engine::model::KeyHypothesisId;
@@ -16,9 +16,9 @@ pub enum Loss {
     /// No hypothesis reads the stretch so at the slice after `last`, but one extends a hypothesis
     /// that did: its segment over the stretch grew and was renamed.
     Renamed,
-    /// Hypotheses reading the stretch so lasted to the end; the final ranking put the top first.
+    /// Hypotheses reading the stretch so lasted to the end; the ranking at the end put the first-ranked path first.
     FinalRanking,
-    /// No final hypothesis reads the stretch so, though the beam at the last slice held one.
+    /// No hypothesis at the end reads the stretch so, though the beam at the last slice held one.
     Closing,
 }
 

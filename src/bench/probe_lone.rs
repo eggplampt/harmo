@@ -1,5 +1,5 @@
 //! A probe of cadences and phrase endings placed where the music states no harmony: for each cadence
-//! detected and each phrase ending placed, in the top reading and the readings held at each moment, how
+//! detected and each phrase ending placed, in the reading ranked first at the end and the readings held at each moment, how
 //! many members of its chords sound, whether it lies in a single line, and whether it matches a label.
 
 use super::cadence_labels::CadenceLabel;
@@ -36,16 +36,16 @@ pub struct LoneSite {
     pub time: f64,
     /// Whether a label matches it; `None` where the piece has no labels of its kind.
     pub matched: Option<bool>,
-    /// How many members of the arrival's chord sound in its first two quarter notes (top reading only).
+    /// How many members of the arrival's chord sound in its first two quarter notes (first-ranked reading only).
     pub arrival_members: Option<usize>,
-    /// How many members of the dominant's chord sound in it (top reading only; for a half cadence, the arrival).
+    /// How many members of the dominant's chord sound in it (first-ranked reading only; for a half cadence, the arrival).
     pub dominant_members: Option<usize>,
     /// The texture of the stretch of one pitch class that contains the site, if one does.
     pub texture: Option<&'static str>,
-    /// For a cadence of the top reading, whether at most one note sounds at a time in the arrival's first
+    /// For a cadence of the reading ranked first at the end, whether at most one note sounds at a time in the arrival's first
     /// two quarter notes.
     pub single_voice: Option<bool>,
-    /// For an authentic or deceptive cadence of the top reading, whether at most one note sounds at a time in
+    /// For an authentic or deceptive cadence of the reading ranked first at the end, whether at most one note sounds at a time in
     /// its dominant's first two quarter notes.
     pub dominant_single_voice: Option<bool>,
     /// For a phrase ending in music of one pitch class, whether another part continues the line before the
@@ -54,7 +54,7 @@ pub struct LoneSite {
     /// For a phrase ending, whether it is the melody's last note before a fermata ends. For a `fermata` site,
     /// always true; its `matched` says whether a phrase label lies at it.
     pub fermata: Option<bool>,
-    /// For a `fermata` site, the top reading's chord under the fermata.
+    /// For a `fermata` site, the first-ranked reading's chord under the fermata.
     pub chord: Option<String>,
 }
 

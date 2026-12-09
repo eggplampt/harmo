@@ -1,5 +1,5 @@
-//! For the spoil probe: how the top reading relates to the hypothesis that led at the moment,
-//! and which rules separate it from another final hypothesis.
+//! For the spoil probe: how the reading ranked first at the end relates to the hypothesis that led at the moment,
+//! and which rules separate it from another hypothesis at the end.
 
 use super::piece_context::PieceContext;
 use crate::bench::runner::{EvalConfig, lagged_beam, lagged_slice, reading_at};
@@ -31,7 +31,7 @@ impl<'a> Traces<'a> {
         &self.context.analysis
     }
 
-    /// Returns the cause, whether the rival held the top reading, and the best final hypothesis
+    /// Returns the cause, whether the rival held the reading ranked first at the end, and the hypothesis ranked first at the end
     /// holding the moment's reading of slice `at`.
     pub fn cause(&self, at: usize, config: &EvalConfig) -> (&'static str, bool, Option<KeyHypothesisId>) {
         let (analysis, slices) = (self.analysis(), &self.context.piece.slices);
@@ -52,7 +52,7 @@ impl<'a> Traces<'a> {
         (cause, rival_held && cause != "grew", holder)
     }
 
-    /// Splits the final score gap between the top reading and `holder` by rule.
+    /// Splits the final score gap between the reading ranked first at the end and `holder` by rule.
     pub fn evidence(&mut self, holder: KeyHypothesisId) -> Evidence {
         if let Some(found) = self.cache.get(&holder.0) {
             return found.clone();
@@ -69,7 +69,7 @@ impl<'a> Traces<'a> {
         evidence
     }
 
-    /// Splits the difference in closing charges between the top reading and `holder` by rule.
+    /// Splits the difference in closing charges between the reading ranked first at the end and `holder` by rule.
     pub fn closing(&self, holder: KeyHypothesisId) -> Evidence {
         let (analysis, slices) = (self.analysis(), &self.context.piece.slices);
         let mut closing: Evidence = Vec::new();

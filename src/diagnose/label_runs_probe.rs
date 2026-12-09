@@ -1,5 +1,5 @@
-//! Lists, for each piece, the runs of frames over which the main analyst's label and the top
-//! reading's label both stay the same, so that tallies over keys and chords can be made outside.
+//! Lists, for each piece, the runs of frames over which the main analyst's label and the
+//! first-ranked reading's label both stay the same, so that tallies over keys and chords can be made outside.
 
 use crate::bench::oracle;
 use crate::bench::runner::{BenchPiece, EvalConfig, top_frames};
@@ -23,7 +23,7 @@ pub struct LabelRecord {
     pub figure: String,
 }
 
-/// One run of frames with one analyst label and one top-reading label.
+/// One run of frames with one analyst label and one label of the reading ranked first.
 #[derive(Clone, Debug, Serialize)]
 pub struct RunRecord {
     pub piece: String,

@@ -1,12 +1,12 @@
 // What the step-through view of a page shows at a place of the playhead, read for comparing two pages.
 
-/** What a label of the final reading says or looks like, which the step-through view must not show. */
+/** What a label of the reading ranked first at the end says or looks like, which the step-through view must not show. */
 const FINAL_WORDS = /revised later|only later|final reading|what replaced/i;
 
 /**
  * Moves the playhead of a page to a slice and reads what the page shows there, by name:
  * each label of harmo's lanes, each mark on the map, and the inspector opened on the last label of each row.
- * It also lists whatever the lanes show that belongs to the final reading.
+ * It also lists whatever the lanes show that belongs to the reading ranked first at the end.
  * The expert lanes are left out: they show the expert's analysis of the whole piece.
  */
 export function readListening(page, place) {

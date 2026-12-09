@@ -18,7 +18,7 @@ pub struct PieceContext<'a> {
     pub piece: &'a BenchPiece,
     /// An analysis with pruned hypotheses recorded.
     pub analysis: Analysis,
-    /// The top reading at each frame.
+    /// The reading ranked first at the end at each frame.
     pub top: Vec<Option<Label>>,
     /// The slice sounding at each frame.
     pub frame_slices: Vec<usize>,

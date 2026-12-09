@@ -34,7 +34,7 @@ pub const RULES: &[Rule] = &[Rule {
 /// - `role`: at every slice, a chord whose role (tonic, pre-dominant, dominant) is the analyst's.
 /// - `cadence-full`: the analyst's whole reading, from four quarter notes before each labeled cadence
 ///   or phrase ending to one quarter note after it.
-/// - `full`: the analyst's whole reading at every slice. With a large weight the best final hypothesis
+/// - `full`: the analyst's whole reading at every slice. With a large weight the hypothesis ranked first at the end
 ///   is then the best path the rules can write that reads as the analyst does wherever they can.
 /// - `sixfour`: the analyst's whole reading where the analyst labels a cadential six-four,
 ///   as a tonic six-four followed by V or as V over a six-four.

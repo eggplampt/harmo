@@ -45,7 +45,7 @@ fn divide(engine: f64, analysts: f64) -> f64 {
     if analysts > 0.0 { engine / analysts } else { f64::INFINITY }
 }
 
-/// Prints, for each set with two analyses, the change in the top reading's agreement with the main
+/// Prints, for each set with two analyses, the change in the first-ranked reading's agreement with the main
 /// analyst and with the second under full and full eq, and the first change less the second,
 /// with 95% intervals from resampling the set's pieces, paired by id.
 /// Pieces missing from either run, or without these counts in the previous run, are left out.

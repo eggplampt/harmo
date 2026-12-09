@@ -1,5 +1,5 @@
-//! Prints the music where one pitch class sounds, by texture: how much there is, how the top reading
-//! fares there, how the analyst and the top reading label it, and how much of the error lies there.
+//! Prints the music where one pitch class sounds, by texture: how much there is, how the reading ranked first at the end
+//! fares there, how the analyst and the reading ranked first at the end label it, and how much of the error lies there.
 
 use super::line_tally::{Labelling, TextureCounts};
 use super::line_texture::{BRIEF_QUARTERS, LINE_TEXTURES};

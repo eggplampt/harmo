@@ -78,7 +78,7 @@ pub struct Place {
     pub measure: String,
     /// Each expert's label at the moment, the main expert's first.
     pub experts: Vec<String>,
-    /// The final reading's label at the moment.
+    /// The first-ranked reading's label at the moment.
     pub engine: String,
     pub stratum: &'static str,
     pub kind: &'static str,
@@ -89,7 +89,7 @@ pub struct Place {
     pub stratum_share: f64,
 }
 
-/// A moment that the caller names, to be given the final reading's verdict there.
+/// A moment that the caller names, to be given the first-ranked reading's verdict there.
 #[derive(Clone, Debug, Deserialize)]
 pub struct Moment {
     pub name: String,
@@ -98,7 +98,7 @@ pub struct Moment {
     pub time: f64,
 }
 
-/// Returns the final reading's verdict at each of the moments, in their order,
+/// Returns the first-ranked reading's verdict at each of the moments, in their order,
 /// leaving out those whose piece is not loaded or that no expert labels.
 /// The stratum of an expert's own label is "right", and no stratum's share is given.
 pub fn places_at(
@@ -140,14 +140,14 @@ struct Candidate {
     frame: usize,
     kind: Kind,
     rule: String,
-    /// The final reading's label at the frame.
+    /// The first-ranked reading's label at the frame.
     engine: String,
 }
 
 /// What a sample is drawn from.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Draw {
-    /// The strata of the final reading's verdicts.
+    /// The strata of the first-ranked reading's verdicts.
     Verdicts,
     /// For each refinement tried, the frames whose category it would change.
     Trials,

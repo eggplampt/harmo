@@ -7,7 +7,7 @@ import { type Viewer, boxOf, heardOf, playheadTime, selectionAtPlayhead } from "
 /**
  * Selects a label and opens the inspector on it, or lets go of the selection.
  * A label of another point of view than the lanes show is taken as the label that shows the same thing
- * in the lanes, so that the listener's view never opens on the final reading.
+ * in the lanes, so that the listener's view never opens on the reading ranked first at the end.
  */
 export function select(viewer: Viewer, target: Selection | null): void {
   const { parts, state } = viewer;

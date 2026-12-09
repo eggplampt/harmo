@@ -19,7 +19,7 @@ export interface ViewerState {
   drawn?: DrawnScore;
   /** The playhead's place: the index of a slice, or the number of slices for the end of the piece. */
   position: number;
-  /** True while the final reading is shown wherever the playhead stands. */
+  /** True while the reading ranked first at the end is shown wherever the playhead stands. */
   showsFinal: boolean;
   /** True while playing sounds the notes. */
   hasSound: boolean;
@@ -39,7 +39,7 @@ export function isAtEnd({ piece, state }: Viewer): boolean {
   return !piece.listening || state.position >= endPosition(piece.listening);
 }
 
-/** Returns the point of view of the lanes: the listener at the playhead, or the final reading. */
+/** Returns the point of view of the lanes: the listener at the playhead, or the reading ranked first at the end. */
 export function heardOf(viewer: Viewer): Heard {
   const { listening } = viewer.piece;
   if (!listening || viewer.state.showsFinal || isAtEnd(viewer)) return undefined;

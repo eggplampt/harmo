@@ -37,7 +37,7 @@ pub fn held_key_changes(context: &CadenceContext) -> Vec<HeldKeyChangeOutput> {
     held
 }
 
-/// Returns the first slice after which the reading held has a key change of the final reading:
+/// Returns the first slice after which the reading held has a key change of the reading ranked first at the end:
 /// the same passage between the same keys, wherever the reading held then begins the new key.
 pub fn first_heard(
     context: &CadenceContext,

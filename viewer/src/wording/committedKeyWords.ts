@@ -5,7 +5,7 @@ const ROOM_FOR_WORDS = 2;
 
 /** Says in plain words what the committed key is, for a reader who has not met the term. */
 export const COMMITTED_KEY_MEANING =
-  "A listener who has heard a key keeps it. While two keys are close, the strongest reading can pass from one to the other and back within a beat or two, but a listener does not change key that often. So the Key lane shows the key the listener holds, called the committed key. It begins as the first key heard, and it changes only when another key is clearly ahead, or when no reading in the key is left.";
+  "A listener who has heard a key keeps it. While two keys are close, the reading ranked first can pass from one to the other and back within a beat or two, but a listener does not change key that often. So the Key lane shows the key the listener holds, called the committed key. It begins as the first key heard, and it changes only when another key is clearly ahead, or when no reading in the key is left.";
 
 /** Writes the label of a rival key: "or G major", or "or G" where the stretch is short. */
 export function rivalKeyLabel(key: string, length: number): string {
@@ -29,7 +29,7 @@ export function keyOpenHint(shown: string, rival: string): string {
 
 /** Says how clearly another key must lead before the listener changes key. */
 export function marginSentence(margin: number): string {
-  return `Another key is clearly ahead when its strongest reading scores more than ${margin.toFixed(1)} above the strongest reading in the key held. The same margin decides whether a reading is open to interpretation.`;
+  return `Another key is clearly ahead when its highest-scoring reading scores more than ${margin.toFixed(1)} above the highest-scoring reading in the key held. The same margin decides whether a reading is open to interpretation.`;
 }
 
 /** Says where another key led a committed key without taking over. */

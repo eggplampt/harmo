@@ -106,7 +106,7 @@ fn print_beam(sustained: &[&TimingRun]) {
 }
 
 fn print_placements(sustained: &[&TimingRun]) {
-    println!("  where the top reading changes key, against the analyst's change");
+    println!("  where the reading ranked first changes key, against the analyst's change");
     for class in ["late", "early"] {
         let mut outcomes: BTreeMap<(&str, bool), (u64, u64)> = BTreeMap::new();
         for run in of_class(sustained, class) {

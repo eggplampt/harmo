@@ -1,4 +1,4 @@
-//! How many spans of the top reading `analyze` would mark as open to interpretation (`?`)
+//! How many spans of the reading ranked first at the end `analyze` would mark as open to interpretation (`?`)
 //! at several interpretive margins.
 //!
 //! A span is marked when the joint list of readings for its first slice,
@@ -32,7 +32,7 @@ impl InterpretiveSpans {
     }
 }
 
-/// Counts the spans of the piece's top reading, and those marked at each margin.
+/// Counts the spans of the piece's first-ranked reading, and those marked at each margin.
 pub fn interpretive_spans(analysis: &Analysis, slices: &[Slice], config: &EvalConfig) -> InterpretiveSpans {
     let mut counts = InterpretiveSpans::default();
     for segment in settled_segments(analysis, slices) {

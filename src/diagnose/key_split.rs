@@ -14,7 +14,7 @@ pub enum KeySplitKind {
     Applied,
     /// The same tonic in the other mode.
     Parallel,
-    /// The frame lies in a key area of the top reading in which its tonic is never labelled.
+    /// The frame lies in a key area of the reading ranked first at the end in which its tonic is never labelled.
     NoFooting,
     RestSameChord,
     RestChordDiffers,
@@ -67,7 +67,7 @@ impl KeySplitKind {
 pub struct KeySurroundings {
     /// The expert has the engine's key at some frame within the pivot reach.
     pub is_engine_key_near: bool,
-    /// The top reading's key area around the frame has no chord labelled as its tonic.
+    /// The first-ranked reading's key area around the frame has no chord labelled as its tonic.
     pub is_area_without_tonic: bool,
 }
 

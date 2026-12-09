@@ -5,11 +5,11 @@ usage: harmo probe-spoils --set tune > SPOILS.jsonl
 
 For each shape (or diagnose kind) of spoiled frames, it prints:
 - the share of the labelled frames, and the share whose moment's reading a final hypothesis still holds;
-- how the top reading relates to the moment's best hypothesis: it extends it (its segment grew and
+- how the reading ranked first at the end relates to the moment's best hypothesis: it extends it (its segment grew and
   was renamed) or it extends a rival, which leads the beam at the end (overtook) or is put first by
-  the closing charges (final ranking), and whether that rival already read the moment so;
-- each rule's mean share of the final gap between the top reading and the best final hypothesis
-  holding the moment's reading, positive where the rule favours the top reading;
+  the closing charges (ranking at the end), and whether that rival already read the moment so;
+- each rule's mean share of the final gap between the reading ranked first at the end and the hypothesis ranked first at the end
+  holding the moment's reading, positive where the rule favours the reading ranked first at the end;
 - where the leading hypothesis first stopped reading the moment so: whether its own segment grew
   and was renamed or a rival took the lead, how long after the moment, and each rule's mean share of
   the gap there between the new leader and the best hypothesis still reading the moment so.
@@ -26,7 +26,7 @@ DELAYS = [2.5, 3.0, 4.0, 8.0, 16.0, float("inf")]
 def cause_of(row):
     if row["cause"] == "grew":
         return "grew"
-    held = "rival held the top reading" if row["rival_held_top_reading"] else "rival renamed later"
+    held = "rival held the first-ranked reading" if row["rival_held_top_reading"] else "rival renamed later"
     return f"{row['cause']} ({held})"
 
 

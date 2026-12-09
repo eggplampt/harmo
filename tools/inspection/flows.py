@@ -3,9 +3,9 @@
 usage: uv run tools/inspection/flows.py WORK_DIR
 
 At each change in the notes it compares two readings with the main analysis: the reading held at
-the moment (the best hypothesis two quarter notes later) and the top reading. A label matches when
+the moment (the best hypothesis two quarter notes later) and the reading ranked first at the end. A label matches when
 its key and its figure are the expert's, as `harmo inspect` writes them. Music is weighted by its
-length. The music the top reading loses is split by what the top reading has wrong there.
+length. The music the reading ranked first at the end loses is split by what it has wrong there.
 """
 
 import bisect
@@ -35,7 +35,7 @@ def held_at_the_moment(document):
 
 
 def kind_of_loss(rows, at, top, held):
-    """Names what the top reading has wrong where the reading held at the moment was right."""
+    """Names what the reading ranked first at the end has wrong where the reading held at the moment was right."""
     expert_key = rows[at]["expert"]["key"]
     if top is None or top["key"] == expert_key:
         same_chord = top and (top["root"], top["quality"]) == (held["root"], held["quality"])
@@ -88,11 +88,11 @@ def main():
     share = lambda length: f"{100 * length / music:5.1f}%"
     print(f"{music:.0f} quarter notes of tune")
     print(
-        f"top reading right {share(counts[True, True] + counts[True, False])}, held at the moment right {share(counts[True, True] + counts[False, True])}"
+        f"first-ranked reading right {share(counts[True, True] + counts[True, False])}, held at the moment right {share(counts[True, True] + counts[False, True])}"
     )
-    print(f"right at the moment and in the top reading {share(counts[True, True])}")
-    print(f"wrong at the moment, right in the top reading {share(counts[True, False])}")
-    print(f"right at the moment, wrong in the top reading {share(counts[False, True])}")
+    print(f"right at the moment and in the reading ranked first at the end {share(counts[True, True])}")
+    print(f"wrong at the moment, right in the reading ranked first at the end {share(counts[True, False])}")
+    print(f"right at the moment, wrong in the reading ranked first at the end {share(counts[False, True])}")
     print(f"wrong in both {share(counts[False, False])}")
     for kind, length in losses.most_common():
         print(f"  {share(length)} {kind}")

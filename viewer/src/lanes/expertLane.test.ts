@@ -20,7 +20,7 @@ function cadence(extra: Partial<ExpertCadence> = {}): ExpertCadence {
   return { time: 4, kind: "PAC", key: "G", is_found: true, engine_kind: "PAC", ...extra };
 }
 
-/** An expert document with one analyst, who reads I then IV in G where the final reading has I then V. */
+/** An expert document with one analyst, who reads I then IV in G where the reading ranked first at the end has I then V. */
 function expert(extra: Partial<ExpertDocument> = {}): ExpertDocument {
   const labels = [label(0, 4, "G", "I"), label(4, 8, "G", "IV")];
   return {
@@ -67,7 +67,7 @@ test("a difference whose expert reading is among the alternatives is an alternat
 
 test("the hint of a difference names both readings", () => {
   const box = differenceBox(difference(), expert().analysts[0]!, document);
-  expect(box.hint).toContain("The expert reads IV in G; harmo's final reading is V in G.");
+  expect(box.hint).toContain("The expert reads IV in G; harmo's reading ranked first is V in G.");
 });
 
 test("a difference in key says so where there is room", () => {

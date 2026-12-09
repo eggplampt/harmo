@@ -14,7 +14,7 @@ const RULES_SHOWN: usize = 8;
 /// Prints one line per set: missed chords, their frames, and their lengths.
 pub fn print_missed_overview(sets: &[SetDiagnosis]) {
     println!(
-        "\nmissed chords where the analysts agree: the analyst's root changes and the top reading's does not \
+        "\nmissed chords where the analysts agree: the analyst's root changes and the first-ranked reading's does not \
          within a sixteenth (chords by length: up to an eighth, a quarter, a half note, longer)"
     );
     println!(
@@ -98,7 +98,7 @@ fn format_absence(absent: &AbsenceTally, frames: u64) -> String {
 fn print_evidence(evidence: &EvidenceTally) {
     let count = evidence.frames.max(1) as f64;
     println!(
-        "    rules holding the chord behind in the offer beam ({} frames, mean gap {:.2}; mean share per frame, + favours the top reading)",
+        "    rules holding the chord behind in the offer beam ({} frames, mean gap {:.2}; mean share per frame, + favours the reading ranked first)",
         evidence.frames,
         evidence.gap / count
     );

@@ -1,5 +1,5 @@
 //! How often the key and the chord change, for the main analyst,
-//! for the readings held at the moment and for the top reading traced back from the end.
+//! for the readings held at the moment and for the reading ranked first at the end traced back from the end.
 //!
 //! Only frames that the main analyst labels count, and a change is counted
 //! between two consecutive such frames that both have a value and differ.
@@ -31,7 +31,7 @@ pub struct Stability {
     /// The in-the-moment readings: the key of the best hypothesis of the beam
     /// a short time later (see `EvalConfig::offer_lag`), and the chord of that beam's best chord hypothesis.
     pub now: Changes,
-    /// The top reading, traced back from the best final hypothesis.
+    /// The reading ranked first at the end, traced back from the hypothesis ranked first at the end.
     pub top: Changes,
     /// The changes of the in-the-moment key, by kind.
     #[serde(default)]

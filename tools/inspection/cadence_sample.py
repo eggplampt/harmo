@@ -20,7 +20,7 @@ SEED = 20261208
 
 # (corpus, kind of error, number of sites). A kind is `false TYPE`, a detection that matches no label;
 # `missed TYPE`, a label that no detection matches; `TYPE as TYPE`, a label matched by another type;
-# or `false ending` and `missed ending` for phrase endings of the top reading.
+# or `false ending` and `missed ending` for phrase endings of the reading ranked first at the end.
 QUOTAS = [
     ("MPS", "false IAC", 4),
     ("MPS", "false HC", 4),
@@ -103,7 +103,7 @@ def labeled_endings(entry):
 
 
 def ending_sites(lone):
-    """Yields the top reading's unmatched phrase endings, and DCML's phrase endings that none matches."""
+    """Yields the first-ranked reading's unmatched phrase endings, and DCML's phrase endings that none matches."""
     placed = {}
     for row in lone:
         if row["what"] == "phrase" and row["reading"] == "top":

@@ -1,6 +1,6 @@
 //! How soon the engine hears the analyst's new key where the analyst changes key:
 //! when the new key is first offered by layer, when it first leads the beam,
-//! and when the top reading first takes it, beside when a note of the new key
+//! and when the reading ranked first at the end first takes it, beside when a note of the new key
 //! outside the old one is first heard.
 
 use super::piece_context::PieceContext;
@@ -50,7 +50,7 @@ impl DelayTally {
     }
 }
 
-/// Delays by group of onsets ("missed" where the top reading lacks the new key at the onset,
+/// Delays by group of onsets ("missed" where the reading ranked first at the end lacks the new key at the onset,
 /// "taken" otherwise) and by event.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct OnsetTally {

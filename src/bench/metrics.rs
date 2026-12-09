@@ -78,7 +78,7 @@ fn add_where<const N: usize>(counts: &mut [u64; N], flags: [bool; N]) {
     }
 }
 
-/// Accuracy of the top-ranked reading against one analyst,
+/// Accuracy of the reading ranked first against one analyst,
 /// how often that analyst's reading is among the readings offered,
 /// and how often the in-the-moment reading matches it.
 #[derive(Clone, Debug, Default, Serialize)]
@@ -93,11 +93,11 @@ pub struct Accuracy {
     pub now_key: u64,
     /// Frames whose in-the-moment reading has the right full Roman numeral.
     pub now_rn: u64,
-    /// Frames whose top reading matches under the equivalents measure.
+    /// Frames whose first-ranked reading matches under the equivalents measure.
     pub equivalent: u64,
     /// Frames whose in-the-moment reading matches under the equivalents measure.
     pub now_equivalent: u64,
-    /// Frames whose top reading's key counts as the expert's under the equivalents measure.
+    /// Frames whose first-ranked reading's key counts as the expert's under the equivalents measure.
     pub key_equivalent: u64,
     /// Frames that the equivalents measure credits but the exact one does not,
     /// for each of `EQUIVALENCES`.
@@ -105,7 +105,7 @@ pub struct Accuracy {
 }
 
 impl Accuracy {
-    /// Adds a frame, given the top reading, the offered readings and the in-the-moment reading.
+    /// Adds a frame, given the reading ranked first at the end, the offered readings and the in-the-moment reading.
     pub fn add_frame(&mut self, top: Option<&Label>, offered: &[Label], now: Option<&Label>, truth: &Label) {
         self.frames += 1;
         if let Some(top) = top {
@@ -118,9 +118,9 @@ impl Accuracy {
         self.now_rn += now_matches[FULL] as u64;
     }
 
-    /// Adds how the top reading and the in-the-moment reading
+    /// Adds how the reading ranked first at the end and the in-the-moment reading
     /// of the frame last added match under the equivalents measure,
-    /// and whether the top reading's key counts as the expert's there.
+    /// and whether the first-ranked reading's key counts as the expert's there.
     pub fn add_equivalence(&mut self, top: Option<Credit>, now: Option<Credit>, is_key_credited: bool) {
         self.key_equivalent += is_key_credited as u64;
         self.equivalent += top.is_some() as u64;
@@ -164,10 +164,10 @@ impl Accuracy {
 
 /// Counts comparing the engine with a pair of analysts, frame by frame.
 ///
-/// Where the analysts agree, the engine's top reading should give their common reading
+/// Where the analysts agree, the engine's first-ranked reading should give their common reading
 /// about as often as an expert would, estimated as the square root of the analysts' agreement rate.
 /// How often the in-the-moment reading matches them is counted beside it,
-/// and so is how often the top reading matches each analyst, whether or not they agree.
+/// and so is how often the reading ranked first at the end matches each analyst, whether or not they agree.
 /// Where they disagree, the engine's offered readings should include both analysts' readings.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Agreement {
@@ -180,7 +180,7 @@ pub struct Agreement {
     pub offered_second_analyst: AgreementCounts,
     pub offered_both: AgreementCounts,
     pub top_matches_either: AgreementCounts,
-    /// Frames where the top reading matches the first analyst of the pair, and the second.
+    /// Frames where the reading ranked first at the end matches the first analyst of the pair, and the second.
     pub top_matches_each: [AgreementCounts; 2],
     /// Sum over frames of the number of distinct full readings offered.
     pub offered_readings: u64,
@@ -204,7 +204,7 @@ pub struct EquivalentMatches {
 }
 
 impl Agreement {
-    /// Adds a frame, given the top reading and the in-the-moment reading, the offered readings,
+    /// Adds a frame, given the reading ranked first at the end and the in-the-moment reading, the offered readings,
     /// and the analysts' labels.
     pub fn add_frame(
         &mut self,
@@ -300,7 +300,7 @@ pub struct AgreementSummary {
     pub now_consensus_rate: Option<Vec<f64>>,
     pub disagreement_coverage: Vec<f64>,
     pub disagreement_top_matches_either: Vec<f64>,
-    /// How often the top reading matches one analyst, averaged over the two. Older runs lack it.
+    /// How often the reading ranked first at the end matches one analyst, averaged over the two. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub engine_agreement: Option<Vec<f64>>,
     pub mean_offered: f64,
@@ -317,7 +317,7 @@ pub struct AgreementSummary {
 
 impl AgreementSummary {
     /// Returns, for each feature, the analysts' agreement with each other
-    /// less the top reading's mean agreement with one of them.
+    /// less the first-ranked reading's mean agreement with one of them.
     pub fn gap_to_analysts(&self) -> Option<Vec<f64>> {
         let engine = self.engine_agreement.as_ref()?;
         Some(self.analyst_agreement.iter().zip(engine).map(|(a, e)| a - e).collect())
@@ -457,7 +457,7 @@ mod tests {
         assert_eq!(rate(&merged, "offered"), 1.0 / 3.0);
     }
 
-    /// One frame whose in-the-moment reading is wholly right but whose top reading is in another key.
+    /// One frame whose in-the-moment reading is wholly right but whose first-ranked reading is in another key.
     fn revised() -> Accuracy {
         let mut accuracy = Accuracy::default();
         let truth = label("C", "G", "G");
@@ -499,7 +499,7 @@ mod tests {
         assert_eq!(rate(&merged, "full now"), 0.25);
     }
 
-    /// One frame where the analysts agree, whose top reading is in another key
+    /// One frame where the analysts agree, whose first-ranked reading is in another key
     /// and whose in-the-moment reading matches them.
     fn consensus() -> Agreement {
         let mut agreement = Agreement::default();

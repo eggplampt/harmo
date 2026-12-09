@@ -1,11 +1,11 @@
-//! The lines that `analyze` prints after the cadences: the final reading's phrase endings and those later
+//! The lines that `analyze` prints after the cadences: the first-ranked reading's phrase endings and those later
 //! music revised.
 
 use crate::output::analysis::Status;
 use crate::output::phrases::{AlternativeOutput, PhraseEndingOutput, PhrasesOutput, PlaceOutput};
 use crate::phrase::rules::{CADENCE, FERMATA, GAP, PIECE_END};
 
-/// Returns the phrase section: a line per ending of the final reading, then a line per revised ending.
+/// Returns the phrase section: a line per ending of the reading ranked first at the end, then a line per revised ending.
 pub fn phrase_lines(phrases: &PhrasesOutput) -> Vec<String> {
     let mut lines = vec!["phrase endings:".to_string()];
     lines.extend(phrases.top.iter().map(ending_line));

@@ -32,7 +32,7 @@ export function beatFigureSections(
   ].filter((node): node is HTMLElement => node !== null);
 }
 
-/** Builds the inspector for the figure heard at the beat among the chords offered for a span of the final reading. */
+/** Builds the inspector for the figure heard at the beat among the chords offered for a span of the reading ranked first at the end. */
 export function beatInspector(context: InspectorContext, span: number, index: number): Node[] {
   const segment = context.document.segments[span];
   const figure = segment?.offered.chords?.[index];
@@ -40,7 +40,7 @@ export function beatInspector(context: InspectorContext, span: number, index: nu
   const offered = offeredSection({
     offered: segment.offered,
     top: segment.reading,
-    topTag: "final reading",
+    topTag: "ranked first",
     selected: { beat: index },
     lag: context.document.offer_settings.lag,
     choose: (choice) =>

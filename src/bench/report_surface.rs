@@ -1,10 +1,10 @@
-//! Prints the top reading's accuracy where the notes spell the expert's chord and where they do not.
+//! Prints the first-ranked reading's accuracy where the notes spell the expert's chord and where they do not.
 
 use super::report::SetRecord;
 use super::surface_counts::ClassCounts;
 
 /// Prints, for each set, the share of labelled frames in the clear and hard classes of the surface split
-/// and the top reading's root and chord accuracy in each.
+/// and the first-ranked reading's root and chord accuracy in each.
 pub fn print_surface(sets: &[SetRecord]) {
     let side = format!("{:>6} {:>6} {:>6}", "share", "root", "chord");
     println!("\n{:<28} {:>8}   clear: {side}   hard: {side}", "surface split (%)", "frames");

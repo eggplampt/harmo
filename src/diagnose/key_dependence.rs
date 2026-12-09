@@ -36,7 +36,7 @@ impl ChordLayerCounts {
     }
 }
 
-/// The top reading's chord-layer matches against the main analysis, on frames with the key right and wrong.
+/// The first-ranked reading's chord-layer matches against the main analysis, on frames with the key right and wrong.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
 pub struct KeyDependence {
     pub key_right: ChordLayerCounts,

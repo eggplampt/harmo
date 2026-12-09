@@ -2,7 +2,7 @@
 // as tools/chord_survey/pages.py writes them:
 //   node e2e/placeShots.mjs PLACES.json PAGES_DIR OUT_DIR [NAME...]
 // PLACES.json lists {name, piece, time}; time is in quarter notes from the start of the piece.
-// NAME-final.png shows the final reading with the inspector on the span at the place;
+// NAME-final.png shows the reading ranked first at the end with the inspector on the span at the place;
 // NAME-moment.png shows what the listener held with the playhead at the place.
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

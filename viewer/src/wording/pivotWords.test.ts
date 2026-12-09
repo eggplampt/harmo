@@ -40,9 +40,9 @@ const SENTENCES: [string, string, string][] = [
     "This chord belongs to both keys: it is i in A minor and iv in E major. The change of key from A minor to E major passes through it.",
   ],
   [
-    "the final reading of a pivot chord",
+    "the reading of a pivot chord ranked first at the end",
     pivotFinalSentence(reading("a", "iv")),
-    "In the final reading it is written as iv in A minor.",
+    "In the reading ranked first once the whole piece is heard, it is written as iv in A minor.",
   ],
   [
     "the moment a pivot chord was heard",
@@ -62,7 +62,7 @@ const SENTENCES: [string, string, string][] = [
   [
     "the note on the first span of a key reached through a pivot chord",
     keyChangeSentence(minorToMajor, false, "m. 5, beat 1"),
-    "The final reading is in E major from here. The change of key from A minor passes through the pivot chord a: i = E: iv at m. 5, beat 1.",
+    "The reading ranked first once the whole piece is heard is in E major from here. The change of key from A minor passes through the pivot chord a: i = E: iv at m. 5, beat 1.",
   ],
   [
     "the note on a key change without a pivot chord",

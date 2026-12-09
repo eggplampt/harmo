@@ -1,5 +1,5 @@
 //! Round 30 probe: re-reads the figure (the chord member in the bass, and whether the seventh sounds)
-//! beat by beat inside each harmony of the final reading, keeping its key, root and triad.
+//! beat by beat inside each harmony of the reading ranked first at the end, keeping its key, root and triad.
 //! A harmony is a run of frames with one key, one applied key, one root and one triad.
 //! Each beat's figure uses only the music heard by the beat and at most two quarter notes after it.
 
@@ -27,7 +27,7 @@ pub enum BeatUnit {
 /// When a seventh counts as sounding.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SeventhReading {
-    /// Only a harmony that the final reading reads as a seventh chord somewhere has a seventh, from the beat in which it first sounds.
+    /// Only a harmony that the reading ranked first at the end reads as a seventh chord somewhere has a seventh, from the beat in which it first sounds.
     FromEntry,
     /// Any harmony has a seventh in each beat in which one sounds, and not in the others.
     EachBeat,
@@ -39,7 +39,7 @@ pub struct FigureVariant {
     pub seventh: SeventhReading,
 }
 
-/// Returns the final reading with each harmony's figure re-read beat by beat.
+/// Returns the reading ranked first at the end with each harmony's figure re-read beat by beat.
 pub fn read_figures(
     slices: &[Slice],
     measures: &[Measure],
@@ -61,7 +61,7 @@ pub fn read_figures(
     read
 }
 
-/// Returns the label that stands for a harmony: its first seventh chord, if the final reading has one there,
+/// Returns the label that stands for a harmony: its first seventh chord, if the reading ranked first at the end has one there,
 /// or else its first label.
 fn span_label(labels: &[Option<Label>]) -> Label {
     let is_seventh = |l: &&Label| l.quality.triad().is_some();
@@ -132,7 +132,7 @@ pub fn figure_between(slices: &[Slice], label: Label, (onset, end): (Offset, Off
     span.figure_at((onset, end), label.bass(), SeventhReading::EachBeat)
 }
 
-/// One harmony of the final reading, as its frames are re-read.
+/// One harmony of the reading ranked first at the end, as its frames are re-read.
 struct HarmonySpan<'a> {
     slices: &'a [Slice],
     label: Label,
@@ -179,7 +179,7 @@ impl HarmonySpan<'_> {
     }
 }
 
-/// Returns the seventh chords whose seventh would be heard over a harmony, the final reading's own first.
+/// Returns the seventh chords whose seventh would be heard over a harmony, the first-ranked reading's own first.
 /// An empty list leaves the quality as it is.
 fn seventh_candidates(quality: Quality, reading: SeventhReading) -> Vec<Quality> {
     let own = quality.triad().map(|_| quality);

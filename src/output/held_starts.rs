@@ -1,9 +1,9 @@
 //! The held starts of the analysis document: the places where the reading held after some slice
-//! begins a chord and the final reading does not, with the readings offered there.
+//! begins a chord and the reading ranked first at the end does not, with the readings offered there.
 //!
-//! The readings offered for the spans of the final reading are listed with those spans.
+//! The readings offered for the spans of the reading ranked first at the end are listed with those spans.
 //! A listener at a moment may hold a chord that begins elsewhere, and what was offered for it
-//! is read here, so that the listener's view needs nothing of the final reading.
+//! is read here, so that the listener's view needs nothing of the reading ranked first at the end.
 
 use super::key_status::KeyStatusOutput;
 use super::offers::OffersOutput;
@@ -28,7 +28,7 @@ pub struct HeldStartOutput {
 }
 
 /// Returns, in order, the slices at which the reading held after some slice begins a segment
-/// and the final reading, whose segments are `top`, does not.
+/// and the reading ranked first at the end, whose segments are `top`, does not.
 pub fn held_start_slices(analysis: &Analysis, slices: &[Slice], top: &[SegmentReading]) -> Vec<usize> {
     let held = Heard::moments(analysis, slices, 0.0).flat_map(|heard| heard.held_reading());
     let mut starts: BTreeSet<usize> = held.map(|s| s.slices.0).collect();
@@ -49,7 +49,7 @@ mod tests {
     use crate::rules::default_rules;
 
     /// The slices and analysis of A minor, C, D7, G, in which the listener first hears
-    /// a chord in a key that the final reading gives up.
+    /// a chord in a key that the reading ranked first at the end gives up.
     fn revised() -> (Vec<Slice>, Analysis) {
         let a_minor = [("A", 45), ("C", 64), ("E", 69)];
         let c = [("C", 48), ("E", 64), ("G", 67)];

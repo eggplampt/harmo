@@ -1,5 +1,5 @@
-//! Round 30 probe: how many frames re-reading the figure beat by beat inside the final reading's harmonies
-//! would turn right and wrong against the main expert, and how often the re-read figure and the final reading's
+//! Round 30 probe: how many frames re-reading the figure beat by beat inside the first-ranked reading's harmonies
+//! would turn right and wrong against the main expert, and how often the re-read figure and the first-ranked reading's
 //! together hold both experts' chords where they differ in inversion or seventh only.
 //! Not part of the benchmark.
 
@@ -35,13 +35,13 @@ pub struct Tally {
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct OfferTally {
     pub frames: u64,
-    /// The final reading's chord (root, quality and inversion) matches one expert's.
+    /// The first-ranked reading's chord (root, quality and inversion) matches one expert's.
     pub final_matches_either: u64,
     /// The re-read chord matches one expert's.
     pub read_matches_either: u64,
-    /// Each expert's chord is the final reading's or the re-read one.
+    /// Each expert's chord is the first-ranked reading's or the re-read one.
     pub both_chords: u64,
-    /// Each expert's whole label is the final reading's or the re-read one.
+    /// Each expert's whole label is the first-ranked reading's or the re-read one.
     pub both_full: u64,
     /// Each expert's chord is among the chords the engine offers by layer at the time.
     pub both_offered: u64,
@@ -117,7 +117,7 @@ fn tally_accuracy(counts: &mut FigureCounts, piece: &BenchPiece, config: &EvalCo
             ("class", class),
             ("corpus", corpus.as_str()),
             ("change", change_of(&before, &after)),
-            ("final reading's bass where the bass moved", old_bass),
+            ("first-ranked reading's bass where the bass moved", old_bass),
         ];
         for (grouping, group) in groups {
             let tally = counts.tallies.entry((grouping.to_string(), group.to_string())).or_default();
@@ -126,7 +126,7 @@ fn tally_accuracy(counts: &mut FigureCounts, piece: &BenchPiece, config: &EvalCo
     }
 }
 
-/// Names whether the final reading's bass still sounds at a frame where the re-read figure moved the bass.
+/// Names whether the first-ranked reading's bass still sounds at a frame where the re-read figure moved the bass.
 fn old_bass_at(slice: &Slice, (before, after): (&Label, &Label)) -> &'static str {
     let old = pitch_class(before.bass());
     match slice.notes.iter().position(|n| n.midi.rem_euclid(12) as u8 == old) {

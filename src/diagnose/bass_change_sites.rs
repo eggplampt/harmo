@@ -1,5 +1,5 @@
 //! Counts both sides of the places where the bass moves on a beat: whether the main analyst
-//! changes root there, and whether the top reading does, so that a rule reading a moving bass
+//! changes root there, and whether the reading ranked first at the end does, so that a rule reading a moving bass
 //! as a new harmony can be weighed by the changes it would find against those it would invent.
 
 use super::missed_chord::{ONSET_REACH, has_root_change_near};
@@ -10,7 +10,7 @@ use crate::pitch::pitch_class;
 use crate::theory::chord::Chord;
 use serde::Serialize;
 
-/// Sites at one metric level, by whether the new bass belongs to the chord the top reading held
+/// Sites at one metric level, by whether the new bass belongs to the chord the reading ranked first at the end held
 /// just before it (index 1) or not (index 0).
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct BassSiteTally {

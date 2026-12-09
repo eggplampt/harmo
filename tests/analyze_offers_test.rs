@@ -37,7 +37,7 @@ fn analyze_cadence_with(config: EvalConfig) -> Analyzed {
     Analyzed { slices, analysis, output, config }
 }
 
-/// The first slice of each span of the best final hypothesis.
+/// The first slice of each span of the hypothesis ranked first at the end.
 fn span_starts(analyzed: &Analyzed) -> Vec<usize> {
     settled_segments(&analyzed.analysis, &analyzed.slices).iter().map(|s| s.slices.0).collect()
 }

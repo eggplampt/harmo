@@ -13,7 +13,7 @@ pub const RULES: &[Rule] = &[Rule {
               embellishment within a longer one, as the level of detail desired. When the next chord \
               opens, it also opens after the best hypothesis of the other kind, and that segmentation is \
               held beside the beam, at the other level of detail, so that its readings are offered \
-              without changing the top reading.",
+              without changing the order of the beam's.",
     citations: &[
         Citation {
             source: TEMPERLEY_2001,

@@ -101,7 +101,7 @@ mod tests {
     use crate::engine::search::{Config, analyze};
     use crate::engine::test_layers::i_v_i;
 
-    /// For each final hypothesis of I–V–I,
+    /// For each hypothesis at the end of I–V–I,
     /// returns its trace's weighted sum in the given layer beside the score it should equal:
     /// the ranking score for both layers together,
     /// or for one layer, that layer's hypothesis's score plus the close of its last segment.

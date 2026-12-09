@@ -30,9 +30,9 @@ pub fn print_missed_by_level(missed: &MissedTally, print_side: fn(&MissedSide)) 
 fn print_onset(side: &MissedSide) {
     let (onset, chords) = (&side.onset, side.onset.chords);
     println!(
-        "    onsets ({chords} with a bass): top holds the previous root {:.1}; bass moves {:.1}; \
-         bass in the analyst's chord {:.1}, in the top's {:.1}; moves to a member of the analyst's chord \
-         that the top's lacks {:.1}; notes above the bass: all members {:.1}, one held outside {:.1}, \
+        "    onsets ({chords} with a bass): first-ranked holds the previous root {:.1}; bass moves {:.1}; \
+         bass in the analyst's chord {:.1}, in the first-ranked's {:.1}; moves to a member of the analyst's chord \
+         that the first-ranked's lacks {:.1}; notes above the bass: all members {:.1}, one held outside {:.1}, \
          attacked outside {:.1}",
         percent(onset.top_previous_root, chords),
         percent(onset.bass_moving, chords),
@@ -51,7 +51,9 @@ fn print_bass_sites(missed: &MissedTally) {
          a sixteenth (both / analyst only / engine only / neither)"
     );
     for level in (2..5).rev() {
-        for (membership, name) in [(0, "not in the top's chord before"), (1, "in the top's chord before")] {
+        for (membership, name) in
+            [(0, "not in the first-ranked chord before"), (1, "in the first-ranked chord before")]
+        {
             let cells = &missed.bass_sites[level].by_membership[membership];
             println!("    level {level}, new bass {name}: {}", format_cells(cells));
         }

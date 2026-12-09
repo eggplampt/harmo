@@ -50,15 +50,15 @@ fn group(results: &[PieceResult], name: &str, source: Option<CadenceSource>, set
     group
 }
 
-/// Prints each corpus's figures for the readings at the time, then for the final reading.
+/// Prints each corpus's figures for the readings ranked first at the time, then at the end.
 pub fn print_cadences(groups: &[CadenceGroup]) {
     println!(
-        "\ncadences (at the time | final reading; labels/detected/matched by type), tolerance {} quarter notes",
+        "\ncadences (at the time | at the end; labels/detected/matched by type), tolerance {} quarter notes",
         super::cadence_match::CADENCE_TOLERANCE
     );
     for group in groups {
         println!("{} ({} pieces, {} bars)", group.name, group.pieces, group.bars);
-        for (label, counts) in [("at the time", &group.now), ("final reading", &group.top)] {
+        for (label, counts) in [("at the time", &group.now), ("at the end", &group.top)] {
             println!("  {label}: {}", describe(counts, group.bars));
         }
         if group.source == Some(CadenceSource::Dcml) {
@@ -98,7 +98,7 @@ fn describe(counts: &CadenceCounts, bars: u64) -> String {
     text
 }
 
-/// Describes the recall of the top reading's cadences with their alternatives, by type: of all
+/// Describes the recall of the first-ranked reading's cadences with their alternatives, by type: of all
 /// alternatives, and in parentheses of those of the cadence's own key reading alone.
 fn describe_offered(offered: &OfferedCadences, top: &CadenceCounts) -> String {
     let percent = |a: u64, b: u64| if b == 0 { f64::NAN } else { 100.0 * a as f64 / b as f64 };
@@ -119,7 +119,7 @@ fn describe_offered(offered: &OfferedCadences, top: &CadenceCounts) -> String {
     let labels: u64 = top.labels.iter().sum();
     let same_type: u64 = (0..top.labels.len()).map(|k| top.confusion[k][k]).sum();
     text += &format!(
-        "all types R{:.0} (own reading R{:.0}, final reading alone R{:.0}); readings per arrival {:.2}",
+        "all types R{:.0} (own reading R{:.0}, first-ranked reading alone R{:.0}); readings per arrival {:.2}",
         percent(offered.offered.iter().sum(), labels),
         percent(offered.offered_within.iter().sum(), labels),
         percent(same_type, labels),

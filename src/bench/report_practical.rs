@@ -8,8 +8,8 @@ use super::report::SetRecord;
 /// The index into `DELAYS` of the delay that the other figures at the time use.
 pub const STANDARD_DELAY: usize = 2;
 
-/// Prints, for each set, the share of labelled frames in each category for the final reading
-/// and for the reading at the time, and how much of the unexplained music has an expert's reading offered.
+/// Prints, for each set, the share of labelled frames in each category for the reading ranked first
+/// at the end and at the time, and how much of the unexplained music has an expert's reading offered.
 pub fn print_practical(sets: &[SetRecord]) {
     let columns: String = CATEGORIES.iter().map(|c| format!("{:>21}", c.name())).collect();
     println!(
@@ -36,14 +36,14 @@ pub fn print_practical(sets: &[SetRecord]) {
     }
 }
 
-const FINAL: &str = "final";
+const FINAL: &str = "first at the end";
 
-/// The rows of a set: the final reading, the same against the main expert alone where that differs,
+/// The rows of a set: the reading ranked first at the end, the same against the main expert alone where that differs,
 /// and the reading at the time at each delay.
 fn rows(counts: &PracticalCounts) -> Vec<(String, &KindCounts)> {
     let mut rows = vec![(FINAL.to_string(), &counts.any)];
     if counts.main != counts.any {
-        rows.push(("final, main expert alone".to_string(), &counts.main));
+        rows.push(("first at the end, main expert alone".to_string(), &counts.main));
     }
     for (delay, kinds) in DELAYS.iter().zip(&counts.at_time) {
         rows.push((format!("at the time, {delay} quarter notes on"), kinds));
@@ -60,7 +60,7 @@ fn peer_row(counts: &PracticalCounts) -> Option<String> {
     (counts.peer_frames > 0).then(|| shares(&counts.peer, counts.peer_frames))
 }
 
-/// Returns the share of the unexplained frames of the final reading where an expert's reading is offered.
+/// Returns the share of the unexplained frames of the reading ranked first at the end where an expert's reading is offered.
 fn unexplained_offered(counts: &PracticalCounts) -> String {
     let unexplained = Category::Unexplained as usize;
     format!(

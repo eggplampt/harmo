@@ -22,9 +22,9 @@ export function pivotStatusSentence(change: KeyChangeReading): string {
   return `This chord belongs to both keys: it is ${inBothKeys(change, change.pivot)}. The change of key from ${keyWords(change.from)} to ${keyWords(change.to)} passes through it.`;
 }
 
-/** Says how the final reading names a pivot chord, which it writes in one of the two keys. */
+/** Says how the reading ranked first at the end names a pivot chord, which it writes in one of the two keys. */
 export function pivotFinalSentence(reading: Reading): string {
-  return `In the final reading it is written as ${reading.figure} in ${keyWords(reading.key)}.`;
+  return `In the reading ranked first once the whole piece is heard, it is written as ${reading.figure} in ${keyWords(reading.key)}.`;
 }
 
 /** Says when the listener first heard a chord as the pivot, given the place in words, if the document says. */
@@ -43,7 +43,7 @@ export function keyChangeSentence(
   if (change.pivot && isPivot)
     return `This chord is the pivot chord of the change of key from ${from} to ${to}: ${change.pivot.label}.`;
   if (change.pivot)
-    return `The final reading is in ${to} from here. The change of key from ${from} passes through the pivot chord ${change.pivot.label} at ${place}.`;
+    return `The reading ranked first once the whole piece is heard is in ${to} from here. The change of key from ${from} passes through the pivot chord ${change.pivot.label} at ${place}.`;
   if (change.passage === "change_of_mode")
     return `The mode changes here, from ${from} to ${to}. The tonic stays the same, so this is not a modulation and it has no pivot chord.`;
   return `The key changes here from ${from} to ${to} without a pivot chord: no chord that belongs to both keys leads into it.`;

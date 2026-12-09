@@ -1,11 +1,11 @@
 //! Whether a hypothesis that hears the analyst's key survives in the beam,
-//! for every frame on which the top reading has the key wrong.
+//! for every frame on which the reading ranked first at the end has the key wrong.
 //!
-//! The top reading can only read a slice in the analyst's key if some final hypothesis does,
+//! The reading ranked first at the end can only read a slice in the analyst's key if some hypothesis at the end does,
 //! and a hypothesis's reading of a slice is fixed when the slice is heard.
 //! So each wrong frame meets one of four fates:
 //! no hypothesis in the beam after its slice reads it in the analyst's key (never held);
-//! the descendants of those that do are all pruned while the top reading is still wrong
+//! the descendants of those that do are all pruned while the reading ranked first at the end is still wrong
 //! (pruned in the error) or after it is right again (pruned after the error);
 //! or one lasts to the end and loses on score (outscored).
 //! The same fates are also found for each run of wrong frames as a whole,
@@ -31,7 +31,7 @@ pub struct FateTally {
     /// For pruned fates, the frames whose last hypothesis the limit on chord hypotheses dropped.
     pub chord_limit: u64,
     /// For pruned fates, the score gap below the best when the last hypothesis was dropped;
-    /// for outscored frames, the gap of the best final hypothesis holding the key. One per frame.
+    /// for outscored frames, the gap of the hypothesis ranked first at the end holding the key. One per frame.
     #[serde(skip)]
     pub gaps: Vec<f64>,
     /// For pruned fates, quarter notes from the frame (or the run's end) to the drop. One per frame.
@@ -41,7 +41,7 @@ pub struct FateTally {
     /// the frame's own, or the run's last. One per frame.
     #[serde(skip)]
     pub held_gaps: Vec<f64>,
-    /// For pruned fates, the dropped hypothesis's gap below the top reading's hypothesis. One per frame.
+    /// For pruned fates, the dropped hypothesis's gap below the first-ranked reading's hypothesis. One per frame.
     #[serde(skip)]
     pub death_top_gaps: Vec<f64>,
     pub gap: Option<Quantiles>,
@@ -82,7 +82,7 @@ impl FateTally {
 pub struct SurvivalTally {
     pub frames: BTreeMap<String, FateTally>,
     pub runs: BTreeMap<String, FateTally>,
-    /// The gap of the best hypothesis holding the analyst's key below the top reading's,
+    /// The gap of the best hypothesis holding the analyst's key below the first-ranked reading's,
     /// over the quarter notes after each wrong frame, by sustained or brief error and by relation.
     pub trajectories: BTreeMap<String, Trajectory>,
 }
@@ -105,7 +105,7 @@ impl SurvivalTally {
     }
 }
 
-/// A frame where the top reading's key is wrong: its slice, and the analyst's key.
+/// A frame where the first-ranked reading's key is wrong: its slice, and the analyst's key.
 struct WrongKey {
     frame: usize,
     slice: usize,
@@ -221,7 +221,7 @@ fn pruned_death(context: &PieceContext, slice: usize, held: &[KeyHypothesisId], 
 }
 
 /// How far the best of some hypotheses, all stored at one slice,
-/// falls below the top reading's hypothesis at that slice.
+/// falls below the first-ranked reading's hypothesis at that slice.
 fn gap_below_top(context: &PieceContext, (descent, top): Ancestry, held: &[KeyHypothesisId]) -> Option<f64> {
     let layers = &context.analysis.layers;
     let top = *top.get(descent.slice[held.first()?.0 as usize] as usize)?;
@@ -229,7 +229,7 @@ fn gap_below_top(context: &PieceContext, (descent, top): Ancestry, held: &[KeyHy
     Some((layers.score(top) - best_held) as f64)
 }
 
-/// The top reading's hypothesis at each slice: the best final hypothesis and its ancestors.
+/// The first-ranked reading's hypothesis at each slice: the hypothesis ranked first at the end and its ancestors.
 fn top_path(context: &PieceContext) -> Vec<KeyHypothesisId> {
     let store = &context.analysis.layers.key;
     let Some(&(last, _)) = context.analysis.settled.first() else {
@@ -241,7 +241,7 @@ fn top_path(context: &PieceContext) -> Vec<KeyHypothesisId> {
     path
 }
 
-/// What became of every hypothesis's descendants, and the top reading's hypothesis at each slice.
+/// What became of every hypothesis's descendants, and the first-ranked reading's hypothesis at each slice.
 type Ancestry<'a> = (&'a Descent, &'a [KeyHypothesisId]);
 
 fn add_fate(

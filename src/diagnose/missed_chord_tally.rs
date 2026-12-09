@@ -1,5 +1,5 @@
 //! Counts the frames under missed chords (see `missed_chord`) and what the beam holds of them,
-//! split by whether the top reading has the key right.
+//! split by whether the reading ranked first at the end has the key right.
 
 use super::bass_change_sites::{BassSiteTally, tally_bass_sites};
 use super::error_kind::ErrorKind;
@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 /// an eighth, a quarter and a half note; longer chords fall in a fourth band.
 pub const LENGTH_BANDS: [f64; 3] = [0.5, 1.0, 2.0];
 
-/// Missed chords with the key right and wrong, as the top reading has it at each frame.
+/// Missed chords with the key right and wrong, as the reading ranked first at the end has it at each frame.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct MissedTally {
     pub key_right: MissedSide,
@@ -48,7 +48,7 @@ pub struct MissedSide {
     pub absent: AbsenceTally,
     /// Which rules hold the analyst's chord behind the best hypothesis of the offer beam.
     pub evidence: EvidenceTally,
-    /// What sounds at the chords' onsets and what the top reading holds there.
+    /// What sounds at the chords' onsets and what the reading ranked first at the end holds there.
     pub onset: OnsetTally,
 }
 

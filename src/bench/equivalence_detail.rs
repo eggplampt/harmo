@@ -60,7 +60,7 @@ fn embellishment(labels: &[Option<Label>], runs: &LabelRuns, index: usize) -> Op
     })
 }
 
-/// A sequence of labels judged against an expert's, such as the engine's top reading
+/// A sequence of labels judged against an expert's, such as the engine's first-ranked reading
 /// or another analyst's labels, with its embellishing runs and cadential six-fours found once.
 pub struct JudgedReading<'a> {
     pub labels: &'a [Option<Label>],

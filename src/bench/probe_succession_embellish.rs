@@ -15,7 +15,7 @@ use crate::score::slicing::measure_at;
 use crate::theory::label::Label;
 use rayon::prelude::*;
 
-/// Missed chords (the analyst's), false chords (the top reading's), and chords both change to.
+/// Missed chords (the analyst's), false chords (the first-ranked reading's), and chords both change to.
 pub const GROUPS: [&str; 3] = ["missed", "false", "shared"];
 
 /// One chord change and what surrounds it, in the reading that has the change.

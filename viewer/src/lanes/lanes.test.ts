@@ -81,7 +81,7 @@ test("a reading level with the best is as strong as it, and one behind it is clo
 
 test("the exact gap is given on hover", () => {
   expect(numeralsOf(document, undefined).rows[2]?.[0]?.hint).toBe(
-    "I in G, 0.6 behind the best reading (open to interpretation: these readings are close)",
+    "I in G, 0.6 behind the reading ranked first (open to interpretation: these readings are close)",
   );
 });
 
@@ -113,7 +113,7 @@ test("a reading that divides the music differently is outside the block and says
     block: undefined,
     strength: "far",
     texture: "dashed",
-    hint: "V in G, 0.5 behind the best reading, heard as one longer chord that takes in the best reading's chord",
+    hint: "V in G, 0.5 behind the reading ranked first, heard as one longer chord that takes in the chord of the reading ranked first",
   });
 });
 

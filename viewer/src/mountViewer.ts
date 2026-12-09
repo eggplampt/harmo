@@ -65,7 +65,7 @@ export function mount(container: HTMLElement, input: ViewerInput): ViewerHandle 
 
 /**
  * The viewer starts on a plain time axis with the playhead at the start of the piece, which is the part in view.
- * A piece without a playhead starts with the final reading.
+ * A piece without a playhead starts with the reading ranked first at the end.
  */
 function initialState(piece: Piece): ViewerState {
   const { listening } = piece;

@@ -194,7 +194,7 @@ fn analyze_with_segmentation_rival(weight: f32) -> Analysis {
     analyze(&held_then_brief(), &rules, &Config::default())
 }
 
-/// Returns the score of every hypothesis in the beam after each slice, and the final ranking's scores.
+/// Returns the score of every hypothesis in the beam after each slice, and the scores of the ranking at the end.
 fn beam_scores(analysis: &Analysis) -> (Vec<Vec<f32>>, Vec<f32>) {
     let layers = &analysis.layers;
     let beams = layers.key.rankings().map(|beam| beam.iter().map(|h| layers.score(h)).collect()).collect();

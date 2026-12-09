@@ -5,7 +5,7 @@ import { analysis, keyChange, reading, segment } from "../testing/documentBuilde
 import { keyLane } from "./keyLane";
 import type { LaneBox } from "./lane";
 
-/** The final reading: IV in C, then G from the dominant seventh on. The C chord is the pivot. */
+/** The reading ranked first at the end: IV in C, then G from the dominant seventh on. The C chord is the pivot. */
 const spans = [
   segment(0, 2, "I", { reading: reading("C", "I") }),
   segment(2, 4, "IV", { reading: reading("C", "IV") }),

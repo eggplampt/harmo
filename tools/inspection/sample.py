@@ -1,8 +1,8 @@
-"""Draws the random part of the sample of docs/design/inspection.md: moments the top reading gets wrong.
+"""Draws the random part of the sample of docs/design/inspection.md: moments the reading ranked first at the end gets wrong.
 
 usage: uv run tools/inspection/sample.py WORK_DIR [SEED]
 
-Every stretch of `tune` where the top reading differs from the main analysis is a run. Runs are
+Every stretch of `tune` where the reading ranked first at the end differs from the main analysis is a run. Runs are
 drawn with a chance proportional to their length, a fixed number from each group of collections,
 at most one from a piece, and a moment is drawn within each run. The sample is written to
 WORK_DIR/random-sample.json and printed.
@@ -38,7 +38,7 @@ def group_of(pid, piece):
 
 
 def wrong_runs(work, pid):
-    """Returns the runs of rows where the top reading differs from the expert, as (start, length)."""
+    """Returns the runs of rows where the reading ranked first at the end differs from the expert, as (start, length)."""
     runs = []
     for row in corpus.rows(work, pid):
         if not row["differs"]:
