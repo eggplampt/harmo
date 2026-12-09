@@ -10,16 +10,18 @@ use std::collections::BTreeMap;
 const KIND_LIMIT: usize = 10;
 
 /// Prints the four flows for every set, counting as correct the main expert's label (right), and that label or one
-/// written differently from it (or wd).
+/// written differently from it.
 pub fn print_flows_overview(sets: &[SetDiagnosis]) {
     println!(
         "\nthe reading ranked first at the moment against the reading ranked first at the end (% of frames)"
     );
     let header = format!("{:>8} {:>8} {:>8} {:>8}", "both", "correct", "spoil", "neither");
-    println!("{:<28} {:<7} {header}", "set", "measure");
+    println!("{:<28} {:<28} {header}", "set", "counted as correct");
     for set in sets {
-        for (measure, flows) in [("right", &set.flows.right), ("or wd", &set.flows.written_differently)] {
-            println!("{:<28} {measure:<7} {}", set.name, flow_cells(flows, set.frames));
+        for (measure, flows) in
+            [("right", &set.flows.right), ("right or written differently", &set.flows.written_differently)]
+        {
+            println!("{:<28} {measure:<28} {}", set.name, flow_cells(flows, set.frames));
         }
     }
 }

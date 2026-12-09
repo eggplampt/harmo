@@ -38,13 +38,13 @@ pub fn print_key_split(set: &SetDiagnosis) {
         "\nkey errors split by kind, in order of precedence (% of the set's frames; pivot reach {PIVOT_REACH} quarter notes)"
     );
     println!(
-        "  {:<30} {:>8} {:>6} {:>8} {:>8} {:>8} {:>6}",
-        "kind", "frames", "%", "key wd", "chord", "error", "%"
+        "  {:<30} {:>8} {:>6} {:>32} {:>8} {:>8} {:>6}",
+        "kind", "frames", "%", "key right or written differently", "chord", "error", "%"
     );
     for kind in KEY_SPLIT_KINDS {
         let c = counts(set, kind.name());
         println!(
-            "  {:<30} {:>8} {:>6.2} {:>8} {:>8} {:>8} {:>6.2}",
+            "  {:<30} {:>8} {:>6.2} {:>32} {:>8} {:>8} {:>6.2}",
             kind.label(),
             c.frames,
             percent(c.frames, set.frames),

@@ -10,17 +10,17 @@ use super::report_text_surface::{print_hard_runs, print_surface_kinds, print_sur
 use super::summary::SetDiagnosis;
 use crate::bench::equivalence::EQUIVALENCES;
 
-/// Error groups in the order of the overview table, with short column names.
+/// Error groups in the order of the overview table, with their column names.
 const GROUPS: [(&str, &str); 9] = [
     ("key", "key"),
     ("root", "root"),
-    ("quality", "qual"),
-    ("inversion", "inv"),
-    ("function", "func"),
-    ("unproducible", "unprod"),
+    ("quality", "quality"),
+    ("inversion", "inversion"),
+    ("function", "function"),
+    ("unproducible", "unproducible"),
     ("timing", "timing"),
-    ("disagreement", "disagr"),
-    ("no reading", "none"),
+    ("disagreement", "experts differ"),
+    ("no reading", "no reading"),
 ];
 
 /// Prints an overview of every set, then the details of each set that is not a subset of another.
@@ -41,15 +41,15 @@ pub fn print_report(sets: &[SetDiagnosis]) {
 
 fn print_overview(sets: &[SetDiagnosis]) {
     println!(
-        "\nframes lost, by group (% of frames; right: the reading ranked first at the end is the main expert's label; or wd: it is right or written differently)"
+        "\nframes lost, by group (% of frames; right: the reading ranked first at the end is the main expert's label)"
     );
-    let columns: String = GROUPS.iter().map(|(_, short)| format!("{short:>7}")).collect();
-    println!("{:<28} {:>8} {:>6} {:>6}{columns}", "set", "frames", "right", "or wd");
+    let columns: String = GROUPS.iter().map(|(_, short)| format!("{short:>15}")).collect();
+    println!("{:<28} {:>8} {:>6} {:>28}{columns}", "set", "frames", "right", "right or written differently");
     for set in sets {
         let shares: String =
-            GROUPS.iter().map(|(group, _)| format!("{:>7.1}", group_share(set, group))).collect();
+            GROUPS.iter().map(|(group, _)| format!("{:>15.1}", group_share(set, group))).collect();
         let (right, rewritten) = (percent(set.correct, set.frames), percent(set.equivalent, set.frames));
-        println!("{:<28} {:>8} {right:>6.1} {rewritten:>6.1}{shares}", set.name, set.frames);
+        println!("{:<28} {:>8} {right:>6.1} {rewritten:>28.1}{shares}", set.name, set.frames);
     }
     print_credits(sets);
     println!("\nlargest kinds by set (% of frames)");

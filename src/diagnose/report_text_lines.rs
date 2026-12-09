@@ -27,16 +27,25 @@ pub fn print_lines_overview(sets: &[SetDiagnosis]) {
 /// Prints the accuracy, labelling and error of each texture on one set, and the stretches with most key error.
 pub fn print_lines(set: &SetDiagnosis) {
     println!(
-        "\none pitch class sounding, by texture (single line and unison last {BRIEF_QUARTERS} quarter note or more; % of the texture's frames where the reading ranked first at the end has the main expert's key, chord or whole label (right), is right or written differently (or wd), has the key right or written differently (key wd), and where the reading ranked first at the time has the key right and the whole label right (at t))"
+        "\none pitch class sounding, by texture (single line and unison last {BRIEF_QUARTERS} quarter note or more; % of the texture's frames where the reading ranked first at the end has the main expert's key, chord or whole label, is right or written differently, or has the key right or written differently, and where the reading ranked first at the time has the key right and the whole label right)"
     );
     println!(
-        "  {:<16} {:>8} {:>6} {:>6} {:>6} {:>6} {:>7} {:>6} {:>8} {:>10}",
-        "texture", "frames", "% set", "key", "chord", "right", "or wd", "key wd", "key at t", "right at t"
+        "  {:<16} {:>8} {:>6} {:>6} {:>6} {:>6} {:>28} {:>32} {:>21} {:>17}",
+        "texture",
+        "frames",
+        "% set",
+        "key",
+        "chord",
+        "right",
+        "right or written differently",
+        "key right or written differently",
+        "key right at the time",
+        "right at the time"
     );
     for (name, c) in rows(set) {
         let rate = |part: u64| percent(part, c.frames);
         println!(
-            "  {name:<16} {:>8} {:>6.2} {:>6.1} {:>6.1} {:>6.1} {:>7.1} {:>6.1} {:>8.1} {:>10.1}",
+            "  {name:<16} {:>8} {:>6.2} {:>6.1} {:>6.1} {:>6.1} {:>28.1} {:>32.1} {:>21.1} {:>17.1}",
             c.frames,
             percent(c.frames, set.frames),
             rate(c.key),
