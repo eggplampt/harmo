@@ -22,7 +22,7 @@ By context we mean anything the listener has heard up to now that bears on a rea
 
 The listener only reflects on what has been heard. A reading of an earlier moment can change in the light of music heard since, but nothing is ever judged from music not yet heard.
 
-Two terms matter throughout. A **reading** is how one stretch of music is heard: a chord, its key, and so its Roman numeral, such as V⁷ in G. An **interpretation so far** is a sequence of readings covering all the music heard up to a moment, with the key changes and cadences that follow from them; where the sentence has just said "so far", we write simply "interpretation". During the search the engine holds many interpretations so far at once, called **hypotheses**, and keeps the best-scoring ones in its **beam**. At each moment it offers several readings, taken from different hypotheses.
+Two terms matter throughout. A **reading** is how one stretch of music is heard: a chord, its key, and so its Roman numeral, such as V⁷ in G. An **interpretation so far** is a sequence of readings covering all the music heard up to a moment, with the key changes and cadences that follow from them; where the sentence has just said "so far", we write simply "interpretation". During the search the engine holds many interpretations so far at once, and keeps the best-scoring ones in its **beam**. At each moment it offers several readings, taken from different interpretations.
 
 ### How the engine uses context today
 
@@ -65,7 +65,7 @@ We want to avoid:
 
 Some of what the listener remembers depends only on the notes: which pitch classes have sounded and how recently, and the metre. Every interpretation so far would remember these alike, so we'll compute them once per moment and share them.
 
-The rest depends on how the music was heard: the key held, the cadences heard, an applied chord still waiting for its goal. An interpretation that hears m. 2 in B♭ major remembers a different past from one that hears it in C. Each hypothesis will therefore keep its own memory. We considered a single memory for all hypotheses, but it would have to pick one hearing to remember, committing the listener to one interpretation. The committed-key study measured what that costs: the key at the time matched the expert's 2.5 points less often ([committed-key.md](committed-key.md)).
+The rest depends on how the music was heard: the key held, the cadences heard, an applied chord still waiting for its goal. An interpretation that hears m. 2 in B♭ major remembers a different past from one that hears it in C. Each interpretation will therefore keep its own memory. We considered a single memory for all interpretations, but it would have to pick one hearing to remember, committing the listener to one interpretation. The committed-key study measured what that costs: the key at the time matched the expert's 2.5 points less often ([committed-key.md](committed-key.md)).
 
 ### What the memory holds
 
