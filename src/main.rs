@@ -69,10 +69,13 @@ common options: --data DIR (default: data) --pieces FILE (only the pieces whose 
   --figure-offers 0|1|2|3 (round 30: add to the chords offered the figure heard at the beat inside
     the leading harmony, the default 1; 0 none; 2 inside the two best harmonies; 3 the leader's within
     the limit on chords)
-  --offer-filter 0|1|2|3|4|5|6 (round 31: leave out of the joint list an alternative whose seventh its
+  --offer-filter 0..11 (rounds 31 to 33: leave out of the joint list an alternative whose seventh its
     segment has not heard (1), that has not heard more of its root, third and seventh than the first reading (2),
     that differs in key and chord from every reading before it (3), 2 or 3 (4), as 2 with the root and seventh alone (5),
-    or 5 or held across a change of chord and bass that the first reading hears (6); 0, the default, none)
+    or 5 or held across a change of chord and bass that the first reading hears (6); 7 and 8, 1 and 5 with the
+    reading left out keeping its place; 9, 7 where the first reading is the same triad in the same key; 10, the
+    default, 7 where the alternative adds an unheard seventh to the first reading's triad, in any key; 11, 7 where
+    the alternative has the first reading's root; 0 none)
   --key-offer-margin X --chord-offer-margin X --numeral-offer-margin X (the margins of readings
     offered one layer at a time) --interpretive-margin X (the margin within which another
     reading marks a span as open to interpretation)

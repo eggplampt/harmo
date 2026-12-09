@@ -1,6 +1,6 @@
-//! Forms of a rule, tried in rounds 31 and 32, that leaves out of the readings offered
-//! an alternative that does not fit the music heard by the time it is offered. The default, from round 32, is
-//! `UnheardSeventhOnFirstInPlace`; under the checks of round 31's end, every form of round 31 worsens the key-alone
+//! Forms of a rule, tried in rounds 31 to 33, that leaves out of the readings offered
+//! an alternative that does not fit the music heard by the time it is offered. The default, from round 33, is
+//! `UnheardSeventhOnFirstChordInPlace`; under the checks of round 31's end, every form of round 31 worsens the key-alone
 //! figures of the alternatives (see docs/design/offered-alternatives.md).
 //! Only what is offered changes: the search, the final reading and the reading at the time stay the same.
 
@@ -42,6 +42,18 @@ pub enum OfferFilter {
     /// As `UnheardSeventhInPlace`, only where the first reading names the same triad in the same key,
     /// so that the alternative adds nothing to it but a seventh not yet heard.
     UnheardSeventhOnFirstInPlace,
+    /// As `UnheardSeventhOnFirstInPlace`, in any key and tonicization: the alternative's chord is the first
+    /// reading's triad with a seventh added, which its segment has not heard, as V7/IV in E-flat beside I in E-flat
+    /// before the D-flat sounds. A chord is heard as an applied dominant seventh only once its seventh sounds
+    /// (Kostka, Payne and Almén 2023, p. 219: a seventh chord is named where the seventh sounds).
+    UnheardSeventhOnFirstChordInPlace,
+    /// As `UnheardSeventhInPlace`, only where the alternative's root is the first reading's (round 33, rejected:
+    /// it leaves out seventh chords of another quality that were the only good reading offered).
+    UnheardSeventhOnFirstRootInPlace,
+    /// A chord that holds every pitch class of the first reading's chord, and members beside them that its
+    /// segment has not heard, in any key, a reading left out keeping its place: `UnheardSeventhOnFirstChordInPlace`,
+    /// and also, for instance, vi7 beside I before the sixth degree sounds.
+    UnheardAddedMembersInPlace,
 }
 
 impl OfferFilter {
@@ -57,7 +69,10 @@ impl OfferFilter {
             "7" => Ok(OfferFilter::UnheardSeventhInPlace),
             "8" => Ok(OfferFilter::UnheardRootOrSeventhInPlace),
             "9" => Ok(OfferFilter::UnheardSeventhOnFirstInPlace),
-            other => Err(format!("unknown --offer-filter {other}: use 0 to 9")),
+            "10" => Ok(OfferFilter::UnheardSeventhOnFirstChordInPlace),
+            "11" => Ok(OfferFilter::UnheardSeventhOnFirstRootInPlace),
+            "12" => Ok(OfferFilter::UnheardAddedMembersInPlace),
+            other => Err(format!("unknown --offer-filter {other}: use 0 to 12")),
         }
     }
 
@@ -68,6 +83,9 @@ impl OfferFilter {
             OfferFilter::UnheardSeventhInPlace
                 | OfferFilter::UnheardRootOrSeventhInPlace
                 | OfferFilter::UnheardSeventhOnFirstInPlace
+                | OfferFilter::UnheardSeventhOnFirstChordInPlace
+                | OfferFilter::UnheardSeventhOnFirstRootInPlace
+                | OfferFilter::UnheardAddedMembersInPlace
         )
     }
 }
@@ -118,6 +136,17 @@ pub fn is_left_out(
         OfferFilter::UnheardSeventhOnFirstInPlace => {
             unheard(candidate.hypothesis) & 0b1000 != 0 && adds_seventh_to(&first_label, candidate.label)
         }
+        OfferFilter::UnheardSeventhOnFirstChordInPlace => {
+            unheard(candidate.hypothesis) & 0b1000 != 0
+                && adds_seventh_to_chord(&first_label, candidate.label)
+        }
+        OfferFilter::UnheardSeventhOnFirstRootInPlace => {
+            unheard(candidate.hypothesis) & 0b1000 != 0
+                && pitch_class(first_label.root) == pitch_class(candidate.label.root)
+        }
+        OfferFilter::UnheardAddedMembersInPlace => heard
+            .segment_at(candidate.hypothesis, candidate.at)
+            .is_some_and(|s| adds_only_unheard_members(&first_label, &s.heard)),
         OfferFilter::HeldAcrossArrival => {
             lacks(ROOT_AND_SEVENTH) || is_held_across_arrival(heard, candidate, first)
         }
@@ -159,6 +188,29 @@ fn adds_seventh_to(first: &Label, alternative: &Label) -> bool {
         && !first.quality.is_seventh()
         && alternative.quality.is_seventh()
         && triad & seventh == triad
+}
+
+/// Reports whether `alternative`'s chord is `first`'s triad, on the same root, with a seventh added,
+/// in whatever key and tonicization.
+fn adds_seventh_to_chord(first: &Label, alternative: &Label) -> bool {
+    let pitch_classes =
+        |label: &Label| label.chord().members().fold(0u16, |set, tpc| set | 1 << pitch_class(tpc));
+    let (triad, seventh) = (pitch_classes(first), pitch_classes(alternative));
+    pitch_class(first.root) == pitch_class(alternative.root)
+        && !first.quality.is_seventh()
+        && alternative.quality.is_seventh()
+        && triad & seventh == triad
+}
+
+/// Reports whether the segment's chord holds every pitch class of `first`'s chord and at least one member
+/// beside them, and has heard none of the members beside them.
+fn adds_only_unheard_members(first: &Label, segment: &ChordSegment) -> bool {
+    let first_set = first.chord().members().fold(0u16, |set, tpc| set | 1 << pitch_class(tpc));
+    let members: Vec<_> = segment.chord.members().collect();
+    let set = members.iter().fold(0u16, |set, &tpc| set | 1 << pitch_class(tpc));
+    let added: Vec<usize> =
+        (0..members.len()).filter(|&i| first_set & 1 << pitch_class(members[i]) == 0).collect();
+    set & first_set == first_set && !added.is_empty() && added.iter().all(|&i| !segment.has_heard_member(i))
 }
 
 fn differs_in_key_and_chord(a: &Label, b: &Label) -> bool {
@@ -209,6 +261,19 @@ mod tests {
     #[test]
     fn a_seventh_chord_on_another_triad_adds_nothing_to_the_first_reading() {
         assert!(!adds_seventh_to(&label(0, 1, Quality::Minor), &label(0, 1, Quality::DominantSeventh)));
+    }
+
+    #[test]
+    fn a_dominant_seventh_in_another_key_adds_a_seventh_to_the_first_readings_triad() {
+        // V7/IV in E-flat (or V7 in A-flat) beside I in E-flat: the same triad with a seventh added.
+        let applied =
+            Label::new(Key::new(-4, Mode::Major), None, Chord::new(-3, Quality::DominantSeventh), -3);
+        assert!(adds_seventh_to_chord(&label(-3, -3, Quality::Major), &applied));
+    }
+
+    #[test]
+    fn a_seventh_chord_on_another_triad_adds_nothing_to_the_first_readings_chord() {
+        assert!(!adds_seventh_to_chord(&label(0, 1, Quality::Minor), &label(1, 1, Quality::DominantSeventh)));
     }
 
     #[test]
