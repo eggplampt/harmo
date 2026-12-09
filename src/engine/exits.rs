@@ -129,7 +129,7 @@ fn key_exit_from_start() -> KeyExit {
 
 /// Returns a fingerprint of how a hypothesis reads the music from `window` quarter notes before the moment's
 /// slice: where each of its segments that sounds in that span begins, and its chord, bass and function.
-pub fn history_print(moment: &Moment, hypothesis: KeyHypothesisId, window: f64) -> u64 {
+pub fn history_print(moment: &Moment, hypothesis: KeyHypothesisId, window: f64, function: bool) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     let since = moment.slice().start - window;
@@ -139,7 +139,9 @@ pub fn history_print(moment: &Moment, hypothesis: KeyHypothesisId, window: f64) 
         let start = moment.slices[segment.heard.start as usize].start;
         segment.heard.chord.hash(&mut hasher);
         segment.heard.bass_tpc().hash(&mut hasher);
-        segment.function.hash(&mut hasher);
+        if function {
+            segment.function.hash(&mut hasher);
+        }
         if start <= since {
             break;
         }

@@ -40,13 +40,13 @@ impl Search<'_> {
         let mut exits = self.exits(moment, &held, &proposals);
         exits.detail_start = exits.keys.len() - detail.len();
         if self.config.history_parents > 1 {
-            let window = self.config.history_window;
+            let (window, function) = (self.config.history_window, self.config.history_function);
             let print = |exit: &super::exits::KeyExit| {
                 let hypothesis = exit.hypothesis;
                 if hypothesis == KeyHypothesisId::NONE {
                     0
                 } else {
-                    super::exits::history_print(moment, hypothesis, window)
+                    super::exits::history_print(moment, hypothesis, window, function)
                 }
             };
             exits.histories = exits.keys.iter().map(print).collect();

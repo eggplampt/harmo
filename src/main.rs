@@ -751,6 +751,8 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
             },
             history_parents: number("history-parents", defaults.engine.history_parents as f64)? as usize,
             history_window: number("history-window", defaults.engine.history_window)?,
+            history_function: number("history-function", defaults.engine.history_function as u8 as f64)?
+                != 0.0,
             history_parent_kind: match number(
                 "history-parent-detail",
                 is_detail(defaults.engine.history_parent_kind),

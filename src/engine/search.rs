@@ -64,6 +64,9 @@ pub struct Config {
     pub history_parents: usize,
     /// How far back, in quarter notes, two hypotheses' readings are compared for `history_parents`.
     pub history_window: f64,
+    /// Whether the readings compared for `history_parents` include each segment's key and function,
+    /// or only its chord and bass.
+    pub history_function: bool,
     /// Where a segment opened after a parent with another history is held, as for `key_parent_kind`.
     pub history_parent_kind: RivalKind,
     /// A round 12 probe, off by default: charges for a change of key that pruning leaves out for a while.
@@ -125,6 +128,7 @@ impl Default for Config {
             chord_parent_kind: RivalKind::Detail,
             history_parents: 1,
             history_window: 8.0,
+            history_function: true,
             history_parent_kind: RivalKind::Detail,
             deferred_charge: DeferredCharge::default(),
             detail: DetailConfig { width: 64, chord_width: 32, nested: false, ranked: false },
