@@ -19,7 +19,7 @@ use std::ops::Range;
 pub(super) const GOAL_BARS: usize = 2;
 
 /// Returns the cadences in the readings held at each moment: at each slice, the reading of the best
-/// hypothesis of the beam `lag` quarter notes later, as the benchmark reads key now and full now.
+/// hypothesis of the beam `lag` quarter notes later, as the benchmark reads the reading ranked first at the time.
 /// A cadence is kept as it is heard; one that a later cadence replaces under `cadence.goal_of_passage`
 /// was still heard until then.
 pub fn cadences_now(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cadence> {

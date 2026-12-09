@@ -31,7 +31,7 @@ pub struct SpliceRecord {
     pub frames: usize,
     pub metric_level: u8,
     pub key_right: bool,
-    /// Whether full eq's level-of-detail equivalence credits any of those frames.
+    /// Whether the level-of-detail equivalence credits any of those frames.
     pub detail: bool,
     /// The analyst's labels from the one before the chord to the one after it, as key:figure.
     pub analyst: Vec<String>,

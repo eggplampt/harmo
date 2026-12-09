@@ -15,15 +15,15 @@ const LARGEST_SPANS: usize = 5;
 pub fn print_detail(set: &SetDiagnosis) {
     let wrong = set.frames - set.correct;
     println!(
-        "\n== {} ({} pieces, {} frames, rn {:.1}%, {wrong} wrong frames) ==",
+        "\n== {} ({} pieces, {} frames, right {:.1}%, {wrong} frames not the main expert's label) ==",
         set.name,
         set.pieces,
         set.frames,
         percent(set.correct, set.frames)
     );
     println!(
-        "\nerror kinds, ranked by frames lost ({:>5} = % of all frames, {:>5} = % of the kind that full eq credits)",
-        "%", "eq"
+        "\nerror kinds, ranked by frames lost ({:>5} = % of all frames, {:>5} = % of the kind written differently)",
+        "%", "wd"
     );
     for (name, kind) in &set.kinds {
         println!(

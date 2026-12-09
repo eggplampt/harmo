@@ -32,8 +32,17 @@ from pathlib import Path
 
 HARMO = "./target/release/harmo"
 FOLDS = 5
-# rates in a run's piece records, in the order bench writes them (FEATURES in src/bench/metrics.rs)
-RATE_COLUMNS = {"key": 0, "full": 5, "chord": 6, "full eq": 11, "key eq": 13}
+# the verdicts of a run's piece records: the categories of `Kind` in src/bench/practical.rs, by the kind's index
+KIND_CATEGORIES = [0, 0, 1, 1] + [2] * 10 + [3] * 4
+# the shares that `pool` compares, each read from a piece record as (part, whole)
+POOL_COLUMNS = {
+    "right at the end": lambda p: (category_counts(p["practical"]["any"])[0], p["practical"]["frames"]),
+    "acceptable at the end": lambda p: (
+        sum(category_counts(p["practical"]["any"])[:3]),
+        p["practical"]["frames"],
+    ),
+    "acceptable offered": lambda p: (sum(p["offered"]["best"]["whole"][:3]), p["offered"]["frames"]),
+}
 RESAMPLES = 1000
 
 
@@ -206,8 +215,8 @@ def gradient_of(records: list[dict], current: dict[str, float], violations_only:
         "pieces": len(records),
         "used": used,
         "search_errors": search_errors,
-        "full": round(100 * sum(r["final"]["right"] for r in records) / frames, 2),
-        "expert_path_full": round(100 * sum(r["expert"]["right"] for r in records) / frames, 2),
+        "right": round(100 * sum(r["final"]["right"] for r in records) / frames, 2),
+        "expert_path_right": round(100 * sum(r["expert"]["right"] for r in records) / frames, 2),
     }
     return gradient, summary
 
@@ -219,25 +228,37 @@ def pool_runs(args) -> None:
     """Prints the pooled change of the runs against the base, with paired bootstrap intervals over pieces."""
     base = {p["id"]: p for p in json.loads(args.base.read_text())["pieces"]}
     pieces = [p for run in args.runs for p in json.loads(run.read_text())["pieces"] if p["id"] in base]
-    rows = [paired_row(p, base[p["id"]]) for p in pieces if p["frames"] > 0]
+    rows = [paired_row(p, base[p["id"]]) for p in pieces if p.get("practical", {}).get("frames", 0) > 0]
     rng = random.Random(SEED)
     samples = [pooled_change([rng.choice(rows) for _ in rows]) for _ in range(RESAMPLES)]
     change = pooled_change(rows)
     print(f"{len(rows)} pieces, {sum(r[0] for r in rows):.0f} frames")
-    for index, name in enumerate(RATE_COLUMNS):
+    for index, name in enumerate(POOL_COLUMNS):
         column = sorted(s[index] for s in samples)
         low, high = column[int(0.025 * RESAMPLES)], column[int(0.975 * RESAMPLES) - 1]
-        print(f"{name:>8} {change[index]:+.2f} [{low:+.2f}, {high:+.2f}]")
+        print(f"{name:>22} {change[index]:+.2f} [{low:+.2f}, {high:+.2f}]")
+
+
+def category_counts(kinds: list[int]) -> list[int]:
+    counts = [0, 0, 0, 0]
+    for kind, frames in enumerate(kinds):
+        counts[KIND_CATEGORIES[kind]] += frames
+    return counts
 
 
 def paired_row(piece: dict, old: dict) -> list[float]:
-    frames = piece["frames"]
-    return [frames] + [(piece["rates"][c] - old["rates"][c]) * frames for c in RATE_COLUMNS.values()]
+    """The piece's frames, then the change in each share of `POOL_COLUMNS` times those frames."""
+    frames = piece["practical"]["frames"]
+    changes = []
+    for share in POOL_COLUMNS.values():
+        (part, whole), (old_part, old_whole) = share(piece), share(old)
+        changes.append((part / max(whole, 1) - old_part / max(old_whole, 1)) * frames)
+    return [frames] + changes
 
 
 def pooled_change(rows: list[list[float]]) -> list[float]:
     frames = sum(r[0] for r in rows)
-    return [100 * sum(r[i] for r in rows) / frames for i in range(1, len(RATE_COLUMNS) + 1)]
+    return [100 * sum(r[i] for r in rows) / frames for i in range(1, len(POOL_COLUMNS) + 1)]
 
 
 if __name__ == "__main__":

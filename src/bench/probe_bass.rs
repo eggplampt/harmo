@@ -32,7 +32,7 @@ pub struct SpanRecord {
     pub expert: String,
     pub engine: String,
     pub frames: usize,
-    /// The frames that full eq does not credit.
+    /// The frames that are not written differently.
     pub uncredited: usize,
     pub features: BTreeMap<&'static str, String>,
 }
@@ -74,7 +74,7 @@ fn probe_piece(
         let site = sites.site((expert, expert_run), (engine, segment));
         let mut found: BTreeMap<_, _> = features(&site, &parts).into_iter().collect();
         found.insert("expert chord in beam", chord_held(&context, (0, frames.0), &expert, config));
-        found.insert("full now", now_inversion(now[frames.0].as_ref(), &expert, &engine));
+        found.insert("at the time", now_inversion(now[frames.0].as_ref(), &expert, &engine));
         let marks =
             |labels: &[Option<Label>]| embellishing(&piece.slices, &context.frame_slices, labels, frames.0);
         found.insert("embellishing marks, expert's chord", marks(main));

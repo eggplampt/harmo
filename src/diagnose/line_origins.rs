@@ -43,7 +43,7 @@ pub struct Origin {
     /// Distinct pitch classes sounding in the origin's slice.
     pub pitch_classes: usize,
     /// Frames of lines and unisons, after the origin and outside the stretch it lies in,
-    /// whose wrong key comes from it: all of them, those key eq credits, those naming the identical
+    /// whose wrong key comes from it: all of them, those whose key an equivalence credits, those naming the identical
     /// chord, and the rest (the key split's error part).
     pub carried: u64,
     pub carried_key_eq: u64,
@@ -108,7 +108,7 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
 struct Tally<'a> {
     context: &'a PieceContext<'a>,
     key_errors: Vec<bool>,
-    key_eq: Vec<bool>,
+    key_rewritten: Vec<bool>,
     now: Vec<Option<Label>>,
 }
 
@@ -120,7 +120,7 @@ impl<'a> Tally<'a> {
         Tally {
             context,
             key_errors: key_error_frames(context, kinds),
-            key_eq: (0..frames).map(|f| view.is_key_credited_in(&reading, f)).collect(),
+            key_rewritten: (0..frames).map(|f| view.is_key_credited_in(&reading, f)).collect(),
             now: now_frames(&context.analysis, context.piece, frames, config),
         }
     }
@@ -145,7 +145,7 @@ impl<'a> Tally<'a> {
         origin.carried_error += error;
         let is_now_right = self.now[frame].zip(expert).is_some_and(|(n, e)| n.key == e.key);
         origin.carried_error_now_right += error * is_now_right as u64;
-        if self.key_eq[frame] {
+        if self.key_rewritten[frame] {
             origin.carried_key_eq += 1;
         } else if is_identical_chord(&expert.unwrap(), &engine.unwrap()) {
             origin.carried_same_chord += 1;

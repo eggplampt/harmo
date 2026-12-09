@@ -6,7 +6,7 @@ and HARMO_DATA, the corpus directory (default data). Each takes a work directory
 
 A frame is a thirty-second note, as in the bench. A frame of chord error is one where the main
 analyst and harmo's first-ranked reading have the same key and another chord (root, quality or inversion),
-and a second analyst, where there is one, agrees with the first. Each frame says whether full eq
+and a second analyst, where there is one, agrees with the first. Each frame says whether an equivalence
 credits it; the survey's population is the frames it does not credit.
 """
 

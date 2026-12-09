@@ -1,5 +1,5 @@
 //! How much of two analysts' disagreement bass practice, level of detail, the cadential six-four, the two spellings of a dominant, tonicization and pivot placement explain:
-//! the frames where the analysts differ under the other equivalences of full eq,
+//! the frames where the analysts differ under the other equivalences,
 //! and agree once one of these is allowed.
 
 use super::equivalence::{EXPLAINED_EQUIVALENCES, Equivalences};

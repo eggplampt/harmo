@@ -27,25 +27,25 @@ pub fn print_lines_overview(sets: &[SetDiagnosis]) {
 /// Prints the accuracy, labelling and error of each texture on one set, and the stretches with most key error.
 pub fn print_lines(set: &SetDiagnosis) {
     println!(
-        "\none pitch class sounding, by texture (single line and unison last {BRIEF_QUARTERS} quarter note or more; accuracy in % of the texture's frames)"
+        "\none pitch class sounding, by texture (single line and unison last {BRIEF_QUARTERS} quarter note or more; % of the texture's frames where the reading ranked first at the end has the main expert's key, chord or whole label (right), is right or written differently (or wd), has the key right or written differently (key wd), and where the reading ranked first at the time has the key right and the whole label right (at t))"
     );
     println!(
-        "  {:<16} {:>8} {:>6} {:>6} {:>6} {:>6} {:>7} {:>6} {:>7} {:>8}",
-        "texture", "frames", "% set", "key", "chord", "full", "full eq", "key eq", "key now", "full now"
+        "  {:<16} {:>8} {:>6} {:>6} {:>6} {:>6} {:>7} {:>6} {:>8} {:>10}",
+        "texture", "frames", "% set", "key", "chord", "right", "or wd", "key wd", "key at t", "right at t"
     );
     for (name, c) in rows(set) {
         let rate = |part: u64| percent(part, c.frames);
         println!(
-            "  {name:<16} {:>8} {:>6.2} {:>6.1} {:>6.1} {:>6.1} {:>7.1} {:>6.1} {:>7.1} {:>8.1}",
+            "  {name:<16} {:>8} {:>6.2} {:>6.1} {:>6.1} {:>6.1} {:>7.1} {:>6.1} {:>8.1} {:>10.1}",
             c.frames,
             percent(c.frames, set.frames),
             rate(c.key),
             rate(c.chord),
-            rate(c.full),
-            rate(c.full_eq),
-            rate(c.key_eq),
-            rate(c.key_now),
-            rate(c.full_now)
+            rate(c.right),
+            rate(c.rewritten),
+            rate(c.key_rewritten),
+            rate(c.key_right_at_time),
+            rate(c.right_at_time)
         );
     }
     print_labelling(set);
@@ -77,7 +77,7 @@ fn format_labelling(l: &Labelling, frames: u64) -> String {
 fn print_errors(set: &SetDiagnosis) {
     let (key_total, chord_total) = (set.key_split.total().error, set.lines.chord_error);
     println!(
-        "  error (key: the key split's error part, {:.2}% of the set; chord: key right, chord differs, analysts agree, no full eq credit, {:.2}% of the set)",
+        "  error (key: the key split's error part, {:.2}% of the set; chord: key right, chord differs, analysts agree, not written differently, {:.2}% of the set)",
         percent(key_total, set.frames),
         percent(chord_total, set.frames)
     );

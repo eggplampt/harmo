@@ -2,7 +2,7 @@
 
 usage: uv run tools/chord_survey/sample.py WORK_DIR > places.json
 
-A run is a stretch of frames of chord error that full eq does not credit, with one pair of labels.
+A run is a stretch of frames of chord error that is not written differently, with one pair of labels.
 It draws 24 runs at random, with a chance proportional to their length and a fixed number from each
 collection, and a moment within each; then, for each kind of difference, the longest run in each of
 two collections, in a piece not yet drawn. Two places that docs/design/inspection.md already
@@ -43,7 +43,7 @@ ALREADY_READ = ("op031-no2-1", "op131-5")
 def runs_of(piece):
     """Joins the frames of each difference the page marks into runs with one pair of labels.
 
-    A run is kept when its first frame is a chord error that full eq does not credit.
+    A run is kept when its first frame is a chord error that is not written differently.
     """
     runs = []
     for difference in piece.differences:

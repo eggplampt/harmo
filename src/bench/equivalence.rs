@@ -1,5 +1,5 @@
-//! The full eq measure: a full Roman numeral match that also accepts the engine's label
-//! when it differs from the expert's only by a notational convention.
+//! The equivalences: the conventions by which a label that is not the expert's says the same thing, so that it is
+//! written differently, one of the four practical verdicts.
 //!
 //! Each equivalence is applied against the expert's label as given,
 //! without chaining one onto another,
@@ -170,7 +170,7 @@ fn bit(credit: Credit) -> u16 {
     1 << credit as u16
 }
 
-/// How the full eq measure judges a label, in frames.
+/// How the equivalences judge a label, in frames.
 #[derive(Clone, Copy, Debug)]
 pub struct Judging {
     /// How many frames away the timing tolerance looks.
@@ -183,7 +183,7 @@ pub struct Judging {
     pub equivalences: Equivalences,
     /// Whether the inversion equivalence credits a label only where the bass it names is the lowest note
     /// sounding at the moment, since a chord's inversion is named by the bass that sounds
-    /// (Kostka, Payne and Almén 2023, p. 134). The practical verdicts ask it; full eq does not.
+    /// (Kostka, Payne and Almén 2023, p. 134). The verdicts ask it.
     pub inversion_heard: bool,
 }
 
@@ -340,8 +340,8 @@ impl ExpertView<'_> {
             && is_near_common_run()
     }
 
-    /// Reports whether the reading's key at the frame counts as the expert's under full eq:
-    /// it is the same key, or full eq credits the frame, or the two keys are those of a tonicization
+    /// Reports whether the reading's key at the frame counts as the expert's under the equivalences:
+    /// it is the same key, or an equivalence credits the frame, or the two keys are those of a tonicization
     /// and a short modulation that the tonicization equivalence allows, whatever chords they name.
     pub fn is_key_credited_in(&self, reading: &JudgedReading, frame: usize) -> bool {
         let (Some(label), Some(truth)) = (reading.labels[frame], self.labels[frame]) else {

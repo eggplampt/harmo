@@ -1,4 +1,4 @@
-//! Round 19 probe: lists the places where full eq's bass practice, level of detail, cadential six-four,
+//! Round 19 probe: lists the places where the bass practice, level of detail, cadential six-four,
 //! dominant, tonicization and pivot equivalences credit the reading ranked first at the end against the main analyst, so that they can be checked by eye,
 //! and tells whether each brief chord credited by level of detail lasts a whole beat or bar.
 

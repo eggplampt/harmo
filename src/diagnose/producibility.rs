@@ -61,7 +61,7 @@ pub fn find_gap(rules: &RuleSet, label: &Label, slices: &[Slice]) -> Option<Gap>
 }
 
 /// Returns why the engine cannot produce `label` on any of `slices`,
-/// nor any label that the full eq measure counts as the same wherever it stands,
+/// nor any label that the equivalences counts as the same wherever it stands,
 /// or `None` if it can produce one of them.
 /// Those are, for an applied chord X/Y, X in the key that Y stands for,
 /// and a leading-tone chord applied to the same root in the other mode.

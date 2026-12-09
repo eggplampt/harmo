@@ -16,8 +16,8 @@ by length, by beat, by the degree of the next chord the tone reaches, and by whe
 next chord is reached too, which is what a rule would see. The two rows that matter are those where
 harmo leaves the tone out: where the expert holds it (a rule could fix them) and where the expert
 leaves it out too and harmo's chord is the expert's (a rule could break them). Fixes are split by
-whether full eq already credits harmo's chord or a second analyst disagrees with the first ("credited
-or disputed"), since a rule gains nothing under full eq there. An augmented sixth has no template, so
+whether an equivalence already credits harmo's chord or a second analyst disagrees with the first ("credited
+or disputed"), since a rule gains nothing under the equivalences there. An augmented sixth has no template, so
 it counts as leaving the tone out.
 """
 

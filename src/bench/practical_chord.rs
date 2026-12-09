@@ -1,4 +1,4 @@
-//! The practical verdict on a label's chord where full eq does not credit the label.
+//! The practical verdict on a label's chord where no equivalence credits the label.
 //!
 //! Each defensible relation is decided by the two labels and the notes sounding in the score.
 

@@ -1,5 +1,5 @@
 //! Tables of the round 17 bass probe: frames and spans by class and corpus,
-//! first those full eq does not credit, then all of them.
+//! first those no equivalence credits, then all of them.
 
 use super::probe_bass::SpanRecord;
 use std::collections::BTreeMap;
@@ -15,7 +15,7 @@ type Cell = (usize, usize);
 pub fn report(records: &[SpanRecord]) -> String {
     let mut out = String::new();
     let errors: Vec<SpanRecord> = records.iter().filter(|r| r.kind != "right").cloned().collect();
-    for (title, uncredited) in [("frames full eq does not credit", true), ("all frames", false)] {
+    for (title, uncredited) in [("frames not written differently", true), ("all frames", false)] {
         writeln!(out, "## {title} (frames / spans)\n").unwrap();
         for dimension in dimensions(&errors) {
             table(&mut out, &errors, &dimension, uncredited);

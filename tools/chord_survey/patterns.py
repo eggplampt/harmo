@@ -1,4 +1,4 @@
-"""Sorts the frames of chord error that full eq does not credit by what sounds under them.
+"""Sorts the frames of chord error that is not written differently by what sounds under them.
 
 usage: uv run tools/chord_survey/patterns.py WORK_DIR
 

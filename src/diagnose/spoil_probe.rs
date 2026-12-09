@@ -43,7 +43,7 @@ pub struct SpoiledSlice {
     pub against_last_leader: Vec<(&'static str, f32)>,
     /// The closing charges of that gap, by rule.
     pub closing_against_last_leader: Vec<(&'static str, f32)>,
-    /// Whether full eq credits the reading ranked first at the end at the slice's first spoiled frame.
+    /// Whether an equivalence credits the reading ranked first at the end at the slice's first spoiled frame.
     pub top_credited: bool,
 }
 

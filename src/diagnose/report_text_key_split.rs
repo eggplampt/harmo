@@ -9,7 +9,9 @@ use super::summary::SetDiagnosis;
 /// Prints, for every set, the share of frames with the key wrong, the part that is practice,
 /// and the part that is error in each kind.
 pub fn print_key_split_overview(sets: &[SetDiagnosis]) {
-    println!("\nkey errors split by kind: error part (neither key eq nor the identical chord), % of frames");
+    println!(
+        "\nkey errors split by kind: error part (the key neither right nor written differently, and the chord not the expert's), % of frames"
+    );
     let columns: String = KEY_SPLIT_KINDS.iter().map(|k| format!("{:>9}", k.short_name())).collect();
     println!("{:<28} {:>7} {:>8} {:>6}{columns}", "set", "key", "practice", "error");
     for set in sets {
@@ -37,7 +39,7 @@ pub fn print_key_split(set: &SetDiagnosis) {
     );
     println!(
         "  {:<30} {:>8} {:>6} {:>8} {:>8} {:>8} {:>6}",
-        "kind", "frames", "%", "key eq", "chord", "error", "%"
+        "kind", "frames", "%", "key wd", "chord", "error", "%"
     );
     for kind in KEY_SPLIT_KINDS {
         let c = counts(set, kind.name());

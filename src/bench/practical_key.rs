@@ -1,4 +1,4 @@
-//! The practical verdict on a label's key where full eq does not credit the label.
+//! The practical verdict on a label's key where no equivalence credits the label.
 
 use super::equivalence::ExpertView;
 use super::equivalence_detail::JudgedReading;
@@ -10,7 +10,7 @@ use crate::theory::label::Label;
 /// How a label's key stands against the expert's, the defensible relations in the order they are tried.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum KeyVerdict {
-    /// The expert's key, or one that key eq counts as the expert's.
+    /// The expert's key, or one that the equivalences count as the expert's.
     Same,
     /// The expert holds the label's key within the reach:
     /// the two place a change of key at different chords.
@@ -62,7 +62,7 @@ pub fn key_verdict(view: &ExpertView, reading: &JudgedReading, frame: usize, rel
 }
 
 /// Returns the category of the key alone of the reading's label at the frame, or `None` where the expert
-/// gives no label: right where it is the expert's key, written differently where key eq counts it as the
+/// gives no label: right where it is the expert's key, written differently where the equivalences count it as the
 /// expert's, defensible where it stands in one of the defensible relations whatever the chord, and
 /// unexplained otherwise or where the reading gives no label.
 pub fn key_category(

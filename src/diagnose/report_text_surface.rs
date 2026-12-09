@@ -12,7 +12,7 @@ pub fn print_surface_overview(sets: &[SetDiagnosis]) {
     println!("\nsurface split: whether the notes under the main analyst's label spell its chord (%)");
     println!(
         "{:<38} {:>6} {:>6} {:>6} {:>6}  {:>8} {:>6} {:>6} {:>8} {:>8}",
-        "set, class", "share", "root", "chord", "full", "2 anal.", "agr rt", "agr ch", "cons rt", "cons ch"
+        "set, class", "share", "root", "chord", "right", "2 anal.", "agr rt", "agr ch", "cons rt", "cons ch"
     );
     for set in sets {
         let counts = &set.surface.counts;

@@ -54,16 +54,16 @@ pub struct TextureCounts {
     pub frames: u64,
     pub key: u64,
     pub chord: u64,
-    pub full: u64,
-    pub full_eq: u64,
-    pub key_eq: u64,
-    pub key_now: u64,
-    pub full_now: u64,
+    pub right: u64,
+    pub rewritten: u64,
+    pub key_rewritten: u64,
+    pub key_right_at_time: u64,
+    pub right_at_time: u64,
     pub expert: Labelling,
     pub engine: Labelling,
     /// Frames that the key split counts as error.
     pub key_error: u64,
-    /// Frames where the analysts agree, the key is right, the chord differs and full eq gives no credit.
+    /// Frames where the analysts agree, the key is right, the chord differs and the label is not written differently.
     pub chord_error: u64,
     /// The stretches with the most key error, most first.
     pub examples: Vec<LineExample>,
@@ -84,8 +84,8 @@ pub fn tally_lines(context: &PieceContext, kinds: &[Option<ErrorKind>], config: 
     let facts = FrameFacts {
         context,
         now: now_frames(&context.analysis, context.piece, main.len(), config),
-        full_eq: (0..main.len()).map(|f| view.credit_in(&reading, f).is_some()).collect(),
-        key_eq: (0..main.len()).map(|f| view.is_key_credited_in(&reading, f)).collect(),
+        rewritten: (0..main.len()).map(|f| view.credit_in(&reading, f).is_some()).collect(),
+        key_rewritten: (0..main.len()).map(|f| view.is_key_credited_in(&reading, f)).collect(),
         key_errors: key_error_frames(context, kinds),
     };
     let chord_error = (0..main.len()).filter(|&f| facts.is_chord_error(f)).count() as u64;
@@ -102,8 +102,8 @@ struct FrameFacts<'a> {
     context: &'a PieceContext<'a>,
     /// The reading held at the moment.
     now: Vec<Option<Label>>,
-    full_eq: Vec<bool>,
-    key_eq: Vec<bool>,
+    rewritten: Vec<bool>,
+    key_rewritten: Vec<bool>,
     key_errors: Vec<bool>,
 }
 
@@ -124,11 +124,11 @@ impl FrameFacts<'_> {
             counts.frames += 1;
             counts.key += is(top, |a, b| a.key == b.key);
             counts.chord += is(top, is_identical_chord);
-            counts.full += is(top, is_exact_match);
-            counts.full_eq += self.full_eq[frame] as u64;
-            counts.key_eq += self.key_eq[frame] as u64;
-            counts.key_now += is(&self.now, |a, b| a.key == b.key);
-            counts.full_now += is(&self.now, is_exact_match);
+            counts.right += is(top, is_exact_match);
+            counts.rewritten += self.rewritten[frame] as u64;
+            counts.key_rewritten += self.key_rewritten[frame] as u64;
+            counts.key_right_at_time += is(&self.now, |a, b| a.key == b.key);
+            counts.right_at_time += is(&self.now, is_exact_match);
             add_labelling(&mut counts.expert, Some(expert), expert_before, sounding);
             add_labelling(&mut counts.engine, top[frame], engine_before, sounding);
             counts.key_error += self.key_errors[frame] as u64;
@@ -149,7 +149,7 @@ impl FrameFacts<'_> {
             return false;
         };
         let is_chord_wrong = expert.key == engine.key && !is_identical_chord(&expert, &engine);
-        is_chord_wrong && !self.full_eq[frame] && !context.is_disagreement(frame)
+        is_chord_wrong && !self.rewritten[frame] && !context.is_disagreement(frame)
     }
 
     /// Returns the frames whose slice lies in the stretch.
@@ -239,11 +239,11 @@ impl TextureCounts {
             c.frames,
             c.key,
             c.chord,
-            c.full,
-            c.full_eq,
-            c.key_eq,
-            c.key_now,
-            c.full_now,
+            c.right,
+            c.rewritten,
+            c.key_rewritten,
+            c.key_right_at_time,
+            c.right_at_time,
             c.key_error,
             c.chord_error,
         ]
@@ -255,11 +255,11 @@ impl TextureCounts {
             &mut c.frames,
             &mut c.key,
             &mut c.chord,
-            &mut c.full,
-            &mut c.full_eq,
-            &mut c.key_eq,
-            &mut c.key_now,
-            &mut c.full_now,
+            &mut c.right,
+            &mut c.rewritten,
+            &mut c.key_rewritten,
+            &mut c.key_right_at_time,
+            &mut c.right_at_time,
             &mut c.key_error,
             &mut c.chord_error,
         ]

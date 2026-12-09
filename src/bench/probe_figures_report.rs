@@ -9,7 +9,7 @@ pub fn report(set: &str, counts: &FigureCounts) -> String {
     let _ = writeln!(out, "## {set}\n");
     let _ = writeln!(
         out,
-        "| grouping | group | frames | full gained | full lost | full net | full net, points | full eq gained | full eq lost | full eq net | full eq net, points |"
+        "| grouping | group | frames | right gained | right lost | right net | right net, points | right or written differently gained | lost | net | net, points |"
     );
     let _ = writeln!(out, "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
     for ((grouping, group), tally) in &counts.tallies {

@@ -9,7 +9,8 @@ use std::collections::BTreeMap;
 /// How many error kinds each list shows.
 const KIND_LIMIT: usize = 10;
 
-/// Prints the four flows under full and full eq for every set.
+/// Prints the four flows for every set, counting as correct the main expert's label (right), and that label or one
+/// written differently from it (or wd).
 pub fn print_flows_overview(sets: &[SetDiagnosis]) {
     println!(
         "\nthe reading ranked first at the moment against the reading ranked first at the end (% of frames)"
@@ -17,7 +18,7 @@ pub fn print_flows_overview(sets: &[SetDiagnosis]) {
     let header = format!("{:>8} {:>8} {:>8} {:>8}", "both", "correct", "spoil", "neither");
     println!("{:<28} {:<7} {header}", "set", "measure");
     for set in sets {
-        for (measure, flows) in [("full", &set.flows.full), ("full eq", &set.flows.full_eq)] {
+        for (measure, flows) in [("right", &set.flows.right), ("or wd", &set.flows.written_differently)] {
             println!("{:<28} {measure:<7} {}", set.name, flow_cells(flows, set.frames));
         }
     }

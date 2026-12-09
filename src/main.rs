@@ -85,10 +85,10 @@ common options: --data DIR (default: data) --pieces FILE (only the pieces whose 
     reading marks a span as open to interpretation)
   --offer-delays (bench: also measure how soon each expert reading is first offered, saved in the run)
   --calibration (bench: also measure how often a reading below the best is an expert's, by its score gap, saved in the run)
-  --timing-tolerance QUARTERS (how far the full eq measure looks for a shifted label)
-  --detail-limit QUARTERS (the longest brief chord that full eq's level-of-detail equivalence credits)
-  --pivot-limit QUARTERS (the farthest apart two readings may write one change of key for full eq's pivot equivalence)
-  --without-equivalence NAME (repeatable: leave one of full eq's equivalences out, such as bass)
+  --timing-tolerance QUARTERS (how far the timing equivalence looks for a shifted label)
+  --detail-limit QUARTERS (the longest brief chord that the level-of-detail equivalence credits)
+  --pivot-limit QUARTERS (the farthest apart two readings may write one change of key for the pivot equivalence)
+  --without-equivalence NAME (repeatable: leave one of the equivalences out, such as bass)
   --defer-change QUARTERS [--defer-departures] (round 12 probe: pruning leaves out the charges
     for a change of key until it has lasted that long)
   --weights FILE, --params FILE: JSON objects of rule weights by rule id and of rule
@@ -871,7 +871,7 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
     })
 }
 
-/// Returns every equivalence of the full eq measure except those named by `--without-equivalence`.
+/// Returns every equivalence except those named by `--without-equivalence`.
 fn equivalences(args: &Args) -> Result<Equivalences, String> {
     let without = |set: Equivalences, name: &String| {
         let credit =

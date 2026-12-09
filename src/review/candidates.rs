@@ -77,7 +77,7 @@ fn joint_runs(a: &[Option<Label>], b: &[Option<Label>]) -> Vec<(usize, usize)> {
     spans.filter(|&(start, end)| end - start >= MINIMUM_FRAMES && is_labelled(start)).collect()
 }
 
-/// How a reading stands against an analyst over a span: matching under full eq on every frame,
+/// How a reading stands against an analyst over a span: matching under the equivalences on every frame,
 /// on none, or on some.
 #[derive(PartialEq)]
 enum Standing {
@@ -112,7 +112,7 @@ fn engine_candidates(top: &[Option<Label>], views: &[ExpertView]) -> Vec<Candida
         .collect()
 }
 
-/// Returns each analyst's reading of the spans where neither matches the other under full eq.
+/// Returns each analyst's reading of the spans where neither matches the other under the equivalences.
 fn contested_candidates(
     main: &[Option<Label>],
     second: &[Option<Label>],

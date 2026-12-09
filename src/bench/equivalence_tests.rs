@@ -255,7 +255,7 @@ fn the_other_inversion_does_not_count_where_its_bass_is_not_the_lowest_note_when
 }
 
 #[test]
-fn the_other_inversion_counts_whatever_the_lowest_note_under_full_eq() {
+fn the_other_inversion_counts_whatever_the_lowest_note_when_the_bass_need_not_be_heard() {
     assert_eq!(tonic_relabelled().credit(label(I, "E"), 5, 0), Some(Credit::Inversion));
 }
 

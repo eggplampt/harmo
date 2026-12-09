@@ -40,14 +40,16 @@ pub fn print_report(sets: &[SetDiagnosis]) {
 }
 
 fn print_overview(sets: &[SetDiagnosis]) {
-    println!("\nframes lost, by group (% of frames)");
+    println!(
+        "\nframes lost, by group (% of frames; right: the reading ranked first at the end is the main expert's label; or wd: it is right or written differently)"
+    );
     let columns: String = GROUPS.iter().map(|(_, short)| format!("{short:>7}")).collect();
-    println!("{:<28} {:>8} {:>6} {:>6}{columns}", "set", "frames", "full", "full eq");
+    println!("{:<28} {:>8} {:>6} {:>6}{columns}", "set", "frames", "right", "or wd");
     for set in sets {
         let shares: String =
             GROUPS.iter().map(|(group, _)| format!("{:>7.1}", group_share(set, group))).collect();
-        let (rn, rn_eq) = (percent(set.correct, set.frames), percent(set.equivalent, set.frames));
-        println!("{:<28} {:>8} {rn:>6.1} {rn_eq:>6.1}{shares}", set.name, set.frames);
+        let (right, rewritten) = (percent(set.correct, set.frames), percent(set.equivalent, set.frames));
+        println!("{:<28} {:>8} {right:>6.1} {rewritten:>6.1}{shares}", set.name, set.frames);
     }
     print_credits(sets);
     println!("\nlargest kinds by set (% of frames)");
@@ -66,7 +68,7 @@ fn print_overview(sets: &[SetDiagnosis]) {
 }
 
 fn print_credits(sets: &[SetDiagnosis]) {
-    println!("\nframes that full eq credits and rn does not, by equivalence (% of frames)");
+    println!("\nframes written differently from the main expert's label, by equivalence (% of frames)");
     let columns: String = EQUIVALENCES.iter().map(|e| format!("{:>9}", e.name())).collect();
     println!("{:<28}{columns}", "set");
     for set in sets {

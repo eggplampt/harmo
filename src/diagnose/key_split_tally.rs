@@ -21,7 +21,7 @@ pub const PIVOT_REACH: f64 = 8.0;
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct SplitCounts {
     pub frames: u64,
-    /// Frames whose key key eq counts as the expert's (full eq's credits included).
+    /// Frames whose key the equivalences count as the expert's (including the frames an equivalence credits whole).
     pub key_credited: u64,
     /// Frames not so credited where the two readings name the identical chord.
     pub same_chord: u64,
@@ -112,7 +112,7 @@ pub fn tally_key_split(context: &PieceContext, kinds: &[Option<ErrorKind>]) -> K
 }
 
 /// Marks the frames that the key split counts as error: key-wrong frames that are neither
-/// credited by key eq nor labelled with the identical chord.
+/// credited in its key by an equivalence nor labelled with the identical chord.
 pub fn key_error_frames(context: &PieceContext, kinds: &[Option<ErrorKind>]) -> Vec<bool> {
     split_frames(context, kinds).iter().map(|item| item.as_ref().is_some_and(is_error)).collect()
 }

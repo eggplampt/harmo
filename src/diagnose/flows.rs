@@ -1,5 +1,6 @@
 //! Tallies what later listening corrects and what it spoils: frames by whether the reading held at
-//! the moment (the one behind `full now`) and the reading ranked first at the end are right, under full and full eq,
+//! the moment (the reading ranked first at the time) and the reading ranked first at the end are right, counting as right
+//! first the expert's own label and then also a label written differently,
 //! with the spoiled frames split by the first-ranked reading's error and the corrected ones by the moment's.
 //! It is report-only: no check uses it.
 
@@ -26,15 +27,15 @@ pub struct Flows {
 
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct FlowTally {
-    pub full: Flows,
-    pub full_eq: Flows,
-    /// Spoiled frames under full by the diagnose error kind of the reading ranked first at the end.
+    pub right: Flows,
+    pub written_differently: Flows,
+    /// Spoiled frames, counting only the expert's own label as right, by the diagnose error kind of the reading ranked first at the end.
     pub spoiled_kinds: BTreeMap<String, u64>,
-    /// Corrected frames under full by the diagnose error kind of the reading held at the moment.
+    /// Corrected frames, counting only the expert's own label as right, by the diagnose error kind of the reading held at the moment.
     pub corrected_kinds: BTreeMap<String, u64>,
-    /// Spoiled frames under full by how the reading ranked first at the end differs (see `flow_shape`).
+    /// Spoiled frames, counting only the expert's own label as right, by how the reading ranked first at the end differs (see `flow_shape`).
     pub spoiled_shapes: BTreeMap<String, u64>,
-    /// Corrected frames under full by how the reading held at the moment differs.
+    /// Corrected frames, counting only the expert's own label as right, by how the reading held at the moment differs.
     pub corrected_shapes: BTreeMap<String, u64>,
 }
 
@@ -58,8 +59,8 @@ impl Flows {
 
 impl FlowTally {
     pub fn merge(&mut self, other: &FlowTally) {
-        self.full.merge(&other.full);
-        self.full_eq.merge(&other.full_eq);
+        self.right.merge(&other.right);
+        self.written_differently.merge(&other.written_differently);
         for (mine, theirs) in [
             (&mut self.spoiled_kinds, &other.spoiled_kinds),
             (&mut self.corrected_kinds, &other.corrected_kinds),
@@ -84,8 +85,8 @@ pub fn tally_flows(context: &PieceContext, config: &EvalConfig) -> FlowTally {
         let is_right = |labels: &[Option<Label>]| labels[frame].is_some_and(|l| is_exact_match(&l, expert));
         let flow = (is_right(&context.top), is_right(&now));
         let credited = |reading: &JudgedReading| view.credit_in(reading, frame).is_some();
-        tally.full.add(flow);
-        tally.full_eq.add((credited(&top_reading), credited(&now_reading)));
+        tally.right.add(flow);
+        tally.written_differently.add((credited(&top_reading), credited(&now_reading)));
         let (wrong, runs, kinds, shapes) = match flow {
             (false, true) => {
                 (&context.top, &context.key_runs, &mut tally.spoiled_kinds, &mut tally.spoiled_shapes)

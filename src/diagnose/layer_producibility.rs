@@ -14,7 +14,7 @@ pub struct LayerGaps {
     pub key: Option<Gap>,
     pub chord: Option<Gap>,
     pub joint: Option<Gap>,
-    /// The whole label's gap, unless the engine can produce a label that full eq counts as the same.
+    /// The whole label's gap, unless the engine can produce a label that the equivalences count as the same.
     pub joint_or_equivalent: Option<Gap>,
 }
 

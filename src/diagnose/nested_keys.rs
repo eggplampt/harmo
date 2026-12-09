@@ -13,13 +13,13 @@ use crate::theory::label::Label;
 use crate::tonicization::{Notation, turns};
 
 /// How far a reading's regions may be rewritten, from the narrowest scope to the widest.
-pub const SCOPES: [&str; 3] = ["as full eq", "returning area", "any area"];
+pub const SCOPES: [&str; 3] = ["as an equivalence", "returning area", "any area"];
 
 /// For each frame, the keys of `SCOPES` other than the frame's own key that a rewrite yields.
 pub type RewrittenKeys = [Vec<Vec<Key>>; 3];
 
 /// Returns the keys that each scope of rewriting yields at each frame:
-/// - **as full eq:** the rewrites that full eq's tonicization equivalence credits: chords applied to a key,
+/// - **as an equivalence:** the rewrites that the tonicization equivalence credits: chords applied to a key,
 ///   as that key, and a brief, unconfirmed area that returns at once to the key before it, as that key;
 /// - **returning area:** chords applied to a key, and any area that returns to the key before it;
 /// - **any area:** chords applied to a key, and any area, as the key before it or the key after it.

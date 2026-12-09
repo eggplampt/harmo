@@ -59,7 +59,7 @@ fn probe_piece(
         found.insert("top matches", matched.into());
         found.insert("lowest at disagreement onset", onset_bass(piece, &context, start, (a, b)));
         found.insert("missing chord in beam", chord_held(&context, (missing, start), &label, config));
-        found.insert("full now", now_inversion(now[start].as_ref(), &label, &top));
+        found.insert("at the time", now_inversion(now[start].as_ref(), &label, &top));
         records.push(SpanRecord {
             kind: "disagreement",
             piece: piece.id.clone(),

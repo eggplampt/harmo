@@ -38,7 +38,7 @@ pub struct BlamedStretch {
     pub shape: &'static str,
     pub now: String,
     pub top: String,
-    /// Whether full eq credits the wrong reading at the first frame.
+    /// Whether an equivalence credits the wrong reading at the first frame.
     pub wrong_credited: bool,
     /// `pruned`, `renamed`, `ranking at the end`, `closing`, or `no keeper` when no hypothesis held the moment's
     /// reading of the whole stretch at its moment.
@@ -92,7 +92,7 @@ struct Describer<'a> {
     rules: &'a RuleSet,
     neighbours: NeighbourKeys,
     now_runs: Vec<usize>,
-    /// The reading ranked first at the end and the reading held at the moment, for full eq.
+    /// The reading ranked first at the end and the reading held at the moment, for the equivalences.
     readings: (JudgedReading<'a>, JudgedReading<'a>),
     now: &'a [Option<Label>],
     lag: f64,

@@ -3,7 +3,7 @@
 usage: uv run tools/chord_survey/bass.py WORK_DIR
 
 "Under the label" is the stretch that the expert's label and harmo's span share. For each class
-it prints the frames that full eq does not credit and those it credits, and the most frequent
+it prints the frames that are not written differently and those it credits, and the most frequent
 pairs of labels (the expert's, then harmo's). A bass written as a grace note is found in the score
 file: harmo does not read grace notes.
 """
@@ -95,7 +95,7 @@ def main():
             if not credited:
                 figures = (label["reading"]["figure"], segment["reading"]["figure"])
                 pairs[name][" > ".join(figure.split("/")[0] for figure in figures)] += 1
-    print("frames not credited | credited by full eq, as shares of the labelled frames")
+    print("frames not credited | credited by an equivalence, as shares of the labelled frames")
     for name, frames in counts[False].most_common():
         credited = counts[True][name]
         print(
