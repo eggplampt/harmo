@@ -4,7 +4,6 @@
 use super::practical::Category;
 use super::practical_counts::CategoryCounts;
 use super::practical_tally::{OfferedVerdict, PieceExperts};
-use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
 /// The verdicts on one way of judging the readings offered: on the whole label, its key alone and its chord alone.
@@ -182,9 +181,10 @@ fn is_misordered(verdicts: &[OfferedVerdict]) -> bool {
 }
 
 /// Counts the verdicts on the readings offered at each frame that the main expert labels.
-pub fn offered_counts(experts: &PieceExperts, offered: &[Vec<Label>]) -> OfferedCounts {
+/// `verdicts` are the verdicts on the readings offered at each frame, as `PieceExperts::offered_verdicts` gives them.
+pub fn offered_counts(experts: &PieceExperts, verdicts: &[Vec<OfferedVerdict>]) -> OfferedCounts {
     let mut counts = OfferedCounts::default();
-    for (frame, verdicts) in experts.offered_verdicts(offered).iter().enumerate() {
+    for (frame, verdicts) in verdicts.iter().enumerate() {
         if experts.is_labelled(frame) {
             counts.add_frame(verdicts);
         }

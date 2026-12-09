@@ -52,6 +52,7 @@ pub mod offer_layer;
 pub mod offer_pool;
 pub mod offer_related_keys;
 pub mod offered_counts;
+pub mod offered_lists;
 pub mod oracle;
 pub mod oracle_boundary;
 pub mod oracle_role;

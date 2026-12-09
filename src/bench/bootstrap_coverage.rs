@@ -98,6 +98,7 @@ pub(crate) mod tests {
             closure: None,
             practical: Default::default(),
             offered: Default::default(),
+            offered_lists: Default::default(),
             timing: Default::default(),
         }
     }

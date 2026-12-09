@@ -12,6 +12,7 @@ use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
 use super::metrics::{Agreement, AgreementSummary};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
 use super::offered_counts::OfferedCounts;
+use super::offered_lists::OfferedLists;
 use super::practical::Kind;
 use super::practical_counts::PracticalCounts;
 use super::practice_explained::PracticeSummary;
@@ -103,6 +104,9 @@ pub struct PieceRecord {
     /// The practical verdicts on the readings offered once settled. Older runs lack them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offered: Option<OfferedCounts>,
+    /// The readings offered once settled at each labelled frame, with their verdicts. Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offered_lists: Option<OfferedLists>,
 }
 
 /// Counts behind how often both experts' readings are offered where they differ, in one piece.
@@ -194,6 +198,7 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
         closure: r.closure,
         practical: Some(r.practical.clone()),
         offered: Some(r.offered.clone()),
+        offered_lists: Some(r.offered_lists.clone()),
     };
     results.iter().map(record).collect()
 }

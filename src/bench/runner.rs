@@ -21,6 +21,7 @@ use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
 use super::offer_related_keys::RelatedKeyOffers;
 use super::offered_counts::{OfferedCounts, offered_counts};
+use super::offered_lists::OfferedLists;
 use super::phrase_labels::{load_phrase_ends, load_second_phrase_ends};
 use super::phrase_match::{HeardCadences, PiecePhrases, piece_phrases, second_analyst};
 use super::practical_counts::PracticalCounts;
@@ -241,6 +242,9 @@ pub struct PieceResult {
     pub practical: PracticalCounts,
     /// The practical verdicts on the readings offered once settled (see `EvalConfig::settled_lag`).
     pub offered: OfferedCounts,
+    /// The readings offered once settled at each labelled frame, with their verdicts.
+    #[serde(skip)]
+    pub offered_lists: OfferedLists,
     pub timing: Timing,
 }
 
@@ -330,7 +334,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let layers = layer_frames(&analysis, piece, top.len(), config);
     let layers_seconds = layers_started.elapsed().as_secs_f64();
     let settled_started = Instant::now();
-    let offered_settled = settled_counts(&analysis, piece, top.len(), config);
+    let (offered_settled, offered_lists) = settled_counts(&analysis, piece, top.len(), config);
     let timing = Timing {
         search,
         layers: layers_seconds,
@@ -373,20 +377,25 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         closure,
         practical: practical_counts(&analysis, piece, (&top, &offered), config),
         offered: offered_settled,
+        offered_lists,
         timing,
     }
 }
 
 /// Judges the readings offered at each frame as the beam stood `EvalConfig::settled_lag` quarter notes later.
+/// Also records the readings offered at each labelled frame, with their verdicts.
 fn settled_counts(
     analysis: &Analysis,
     piece: &BenchPiece,
     count: usize,
     config: &EvalConfig,
-) -> OfferedCounts {
+) -> (OfferedCounts, OfferedLists) {
     let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
     let offered = offered_frames(analysis, piece, count, &settled);
-    offered_counts(&PieceExperts::new(piece, config), &offered)
+    let experts = PieceExperts::new(piece, config);
+    let verdicts = experts.offered_verdicts(&offered);
+    let labelled: Vec<bool> = (0..offered.len()).map(|frame| experts.is_labelled(frame)).collect();
+    (offered_counts(&experts, &verdicts), OfferedLists::new(&offered, &verdicts, &labelled))
 }
 
 /// Detects the cadences of the readings held at each moment and of the reading ranked first at the end, and places phrase
