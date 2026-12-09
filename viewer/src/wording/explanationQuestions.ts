@@ -1,4 +1,7 @@
 import type { JointOffer, Reading } from "../analysisDocument";
+import { INVERSIONS } from "./chordSymbol";
+import { noteWords, onsetsWords } from "./explanationNotes";
+import type { ExplanationInput } from "./explanationTypes";
 
 /**
  * What the offered readings of a chord can disagree on: which chord it is, whether it has a seventh,
@@ -23,6 +26,16 @@ function answerOf(reading: Reading, kind: QuestionKind, span?: [number, number])
   if (kind === "chord") return reading.root ?? reading.chord;
   if (kind === "seventh") return hasSeventh(reading) ? "seventh" : "triad";
   return String(reading.inversion);
+}
+
+/** Words for an answer to a question, as a heading of the readings' table: "first inversion", "in D". */
+export function answerWords(input: ExplanationInput, kind: QuestionKind, value: string): string {
+  if (kind === "key") return `in ${value}`;
+  if (kind === "seventh") return value === "seventh" ? "with the seventh" : "triad";
+  if (kind === "bass") return INVERSIONS[Number(value)] ?? value;
+  if (kind === "chord") return /^[A-G][#b]*$/.test(value) ? `${noteWords(value)} chord` : value;
+  const place = onsetsWords(input, [Number(value)], true);
+  return place ? `from ${place}` : value;
 }
 
 export function hasSeventh(reading: Reading): boolean {

@@ -1,7 +1,7 @@
 import type { Reading } from "../analysisDocument";
-import { chordPhrase, chordSymbol } from "./chordSymbol";
+import { INVERSIONS, chordPhrase, chordSymbol } from "./chordSymbol";
 import { capitalized, listWords } from "./grammar";
-import { conditionWords, noteFigure } from "./explanationFigures";
+import { conditionWords, noteFigure, oneFindingEachNote } from "./explanationFigures";
 import { functionName } from "./explanationKey";
 import {
   atWords,
@@ -26,11 +26,16 @@ import {
 const MEMBERS = ["root", "third", "fifth", "seventh"];
 
 /** Names a chord by its function as a teacher heads a question with it: "tonic six-four", "dominant seventh". */
-function functionHeading(reading: Reading): string {
+export function functionHeading(reading: Reading): string {
   const name = functionName(reading.figure) ?? `${noteWords(reading.root ?? reading.chord)} chord`;
   const seventh = hasSeventh(reading) ? " seventh" : "";
   const sixFour = !hasSeventh(reading) && reading.inversion === 2 ? " six-four" : "";
-  return `${name}${seventh}${sixFour}`;
+  const [own, target] = name.split(" of the ");
+  const kind = `${seventh}${sixFour}`;
+  const qualified = own!.endsWith(" chord")
+    ? `${own!.slice(0, -" chord".length)}${kind} chord`
+    : `${own}${kind}`;
+  return target ? `${qualified} of the ${target}` : qualified;
 }
 
 /** Writes the section on which chord the notes form, as each of two readings with different roots hears them. */
@@ -81,33 +86,40 @@ function hearingSentences(input: ExplanationInput, offer: number): Sentence[] {
     "slice_notes",
   );
   const groups = new Map<string, Located[]>();
-  for (const located of outside) {
+  for (const located of oneFindingEachNote(outside)) {
     if (!located.finding.found_notes?.some((n) => n.role === "nonchord")) continue;
     const figure = noteFigure(located.finding);
-    const key = `${figure.about} ${figure.argument.concessions.map((c) => c.name)}`;
+    const motion = noteFigure(located.finding, false, "").words;
+    const key = `${motion} ${figure.argument.concessions.map((c) => c.name)}`;
     groups.set(key, [...(groups.get(key) ?? []), located]);
   }
   const each = [...groups.values()].map((group) => {
     const found = group.flatMap((l) => l.finding.found_notes ?? []);
     const moving = distinctNotes(found.filter((n) => n.role === "nonchord"));
-    const plural = moving.length > 1;
+    const pitchNames = [...new Set(moving.map((n) => noteWords(pitchName(n.name))))];
+    const plural = pitchNames.length > 1;
+    const manyTimes = new Set(moving.map((n) => n.onset)).size > 1;
     const targets = group.map((l) => {
       const to = l.finding.found_notes?.find((n) => n.role === "step_to" || n.role === "moves_to");
       return to ? noteWords(pitchName(to.name)) : "";
     });
-    const figure = noteFigure(group[0]!.finding, plural, listWords(targets.filter(Boolean)));
+    const figure = noteFigure(
+      group[0]!.finding,
+      plural,
+      listWords([...new Set(targets.filter(Boolean))]),
+    );
     const pronoun = plural ? "they" : "it";
     const concessions = figure.argument.concessions.flatMap((c) => conditionWords(c.name) ?? []);
     const fall = plural
       ? concessions.map((words) => words.replace(/^falls/, "fall").replace(/^is /, "are "))
       : concessions;
     const although = fall.length > 0 ? `, although ${pronoun} ${listWords(fall)}` : "";
-    const pitches = listWords(moving.map((n) => noteWords(pitchName(n.name))));
+    const moves = plural || !manyTimes ? pronoun : "each time it";
     const made = sentence(
-      `The ${pitches} ${atWords(
+      `The ${listWords(pitchNames)} ${atWords(
         input,
         moving.map((n) => n.onset),
-      )} ${plural ? "are" : "is"} outside the chord: ${pronoun} ${figure.words}${although}.`,
+      )} ${plural ? "are" : "is"} outside the chord: ${moves} ${figure.words}${although}.`,
       group,
       found,
     );
@@ -140,9 +152,7 @@ export function bassSection(input: ExplanationInput, question: Question): Explan
 }
 
 function positionName(reading: Reading): string {
-  return ["root position", "first inversion", "second inversion", "third inversion"][
-    reading.inversion
-  ]!;
+  return INVERSIONS[reading.inversion] ?? "inversion";
 }
 
 /** Writes the section on where the chord changes: a new chord here, or the chord before going on. */

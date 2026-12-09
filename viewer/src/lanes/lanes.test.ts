@@ -130,7 +130,7 @@ test("where the key is open the rival key is shown hatched beside it", () => {
 });
 
 test("a lower-case key name is a minor key", () => {
-  expect(keyWords("f#")).toBe("F# minor");
+  expect(keyWords("f#")).toBe("F♯ minor");
 });
 
 test("a cadence runs from its first chord through the chord it arrives on", () => {

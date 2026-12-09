@@ -1,7 +1,7 @@
 import type { FoundNote, Reading, RuleFinding } from "../analysisDocument";
 import { chordPhrase } from "./chordSymbol";
 import { capitalized, listWords } from "./grammar";
-import { conditionWords, noteFigure } from "./explanationFigures";
+import { conditionWords, noteFigure, oneFindingEachNote } from "./explanationFigures";
 import {
   atWords,
   distinctNotes,
@@ -10,6 +10,8 @@ import {
   pitchName,
   readingName,
 } from "./explanationNotes";
+import { beatsAtWords, needsMeasure, stretchOf } from "./explanationPlaces";
+import { manyNonchordSentences, soundingSummary } from "./explanationLongSpan";
 import {
   type ExplanationInput,
   type ExplanationSection,
@@ -23,12 +25,7 @@ import {
 
 const MEMBERS = ["root", "third", "fifth", "seventh"];
 
-/** The stretch of music that the offered readings share: from the latest start to the latest end of their chords. */
-export function stretchOf(input: ExplanationInput): [number, number] {
-  const spans = input.offers.flatMap((offer) => (offer.span ? [offer.span] : []));
-  if (spans.length === 0) return [0, 0];
-  return [Math.max(...spans.map((s) => s[0])), Math.max(...spans.map((s) => s[1]))];
-}
+export { stretchOf };
 
 /** A chord as one reading hears it within the stretch: the reading's own chord, or one that follows it. */
 export interface Hearing {
@@ -103,7 +100,9 @@ export function chordSection(input: ExplanationInput, asked?: string): Explanati
     hearingsOf(input, offer).flatMap((h) => h.sounding),
   );
   const heard = notesOf(input, everyone, stretch);
-  const sentences: Sentence[] = [...soundingSentences(input, everyone, heard, stretch[0])];
+  const sentences: Sentence[] = soundingSummary(input, everyone, heard) ?? [
+    ...soundingSentences(input, everyone, heard, stretch[0]),
+  ];
   hearings.forEach((hearing, index) => {
     const span: [number, number] = [
       Math.max(hearing.span[0], stretch[0]),
@@ -130,12 +129,13 @@ function soundingSentences(
   const held = melody
     .filter((note) => note.onset < start - 1e-6)
     .map((note) => noteWords(note.name));
-  const struck = melody
-    .filter((note) => note.onset >= start - 1e-6)
-    .map((note) => `${noteWords(note.name)} ${atWords(input, [note.onset])}`);
+  const struck = struckWords(
+    input,
+    melody.filter((note) => note.onset >= start - 1e-6),
+  );
   const melodyWords = [
     held.length > 0 ? `holds ${listWords(held)}` : "",
-    struck.length > 0 ? `has ${listWords(struck)}` : "",
+    struck ? `has${struck.startsWith("in m.") ? ", " : " "}${struck}` : "",
   ].filter(Boolean);
   const cited = from.slice(0, 1);
   const sentences: Sentence[] = [];
@@ -149,6 +149,21 @@ function soundingSentences(
   return sentences;
 }
 
+/** Names notes with where each is struck, measure by measure: "B4 on beat 1 and D5 on beat 2; in m. 16, C5 on beat 1". */
+function struckWords(input: ExplanationInput, notes: FoundNote[]): string {
+  const byMeasure = new Map<string, string[]>();
+  for (const note of notes) {
+    const measure = input.beatOf(note.onset)?.measure ?? "";
+    const words = `${noteWords(note.name)} ${beatsAtWords(input, [note.onset])}`;
+    byMeasure.set(measure, [...(byMeasure.get(measure) ?? []), words]);
+  }
+  return [...byMeasure.entries()]
+    .map(([measure, items]) =>
+      needsMeasure(input, measure) ? `in m. ${measure}, ${listWords(items)}` : listWords(items),
+    )
+    .join("; ");
+}
+
 /** Writes the lower notes beat by beat: "A3–D4–B3–D4 on beat 2". Notes struck together are joined by spaces. */
 function groupByBeat(input: ExplanationInput, notes: FoundNote[], start: number): string[] {
   const groups = new Map<string, Map<number, FoundNote[]>>();
@@ -160,12 +175,15 @@ function groupByBeat(input: ExplanationInput, notes: FoundNote[], start: number)
     group.set(onset, [...(group.get(onset) ?? []), note]);
     groups.set(beatKey, group);
   }
+  let lastMeasure: string | undefined;
   return [...groups.entries()].map(([beatKey, byOnset]) => {
     const line = [...byOnset.values()].map((struck) =>
       struck.map((n) => noteWords(n.name)).join(" "),
     );
-    const beat = beatKey.split(":")[1];
-    return `${line.join("–")} on beat ${beat}`;
+    const [measure = "", beat] = beatKey.split(":");
+    const named = measure !== lastMeasure && needsMeasure(input, measure);
+    lastMeasure = measure;
+    return `${named ? `in m. ${measure}, ` : ""}${line.join("–")} on beat ${beat}`;
   });
 }
 
@@ -215,7 +233,9 @@ function nonchordSentences(
   span: [number, number],
   asked?: string,
 ): Sentence[] {
-  const found = hearing.nonchord.filter((l) => within(input, l.finding, span));
+  const found = oneFindingEachNote(hearing.nonchord.filter((l) => within(input, l.finding, span)));
+  const summed = manyNonchordSentences(input, found, asked);
+  if (summed) return summed;
   const groups = new Map<string, Located[]>();
   for (const located of found) {
     const note = located.finding.found_notes?.find((n) => n.role === "nonchord");
@@ -238,7 +258,7 @@ function nonchordSentences(
       .map((c) => conditionWords(c.name))
       .filter((words): words is string => words !== undefined);
     const although = concessions.length > 0 ? `, although it ${listWords(concessions)}` : "";
-    const each = notes.length > 1 ? "each time it" : "it";
+    const each = new Set(notes.map((n) => n.onset)).size > 1 ? "each time it" : "it";
     const text = `${subject} is heard outside the chord: ${each} ${figure.words}${although}.`;
     const made = sentence(text, group, [
       ...notes,

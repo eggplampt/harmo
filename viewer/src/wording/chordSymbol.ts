@@ -24,7 +24,13 @@ const AUGMENTED_SIXTHS: Record<string, { words: string; members: number[] }> = {
   "Ger+6": { words: "German augmented sixth chord", members: [0, -10, -6, -9] },
 };
 
-const INVERSIONS = ["root position", "first inversion", "second inversion", "third inversion"];
+/** The names of a chord's positions, by the member in the bass: root position, first inversion, and so on. */
+export const INVERSIONS = [
+  "root position",
+  "first inversion",
+  "second inversion",
+  "third inversion",
+];
 
 /** The letters in the order of the line of fifths, where C is 0 and each fifth up adds 1. */
 const LETTERS = "FCGDAEB";

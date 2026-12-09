@@ -1,7 +1,7 @@
-/** Joins items as in a sentence: "A", "A and B", "A, B and C". */
-export function listWords(items: string[]): string {
+/** Joins items as in a sentence: "A", "A and B", "A, B and C", or with "or" after a negative: "no A, B or C". */
+export function listWords(items: string[], conjunction: "and" | "or" = "and"): string {
   if (items.length <= 1) return items[0] ?? "";
-  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+  return `${items.slice(0, -1).join(", ")} ${conjunction} ${items.at(-1)}`;
 }
 
 /** Writes a count with its noun in the right number: "1 quarter note", "2 quarter notes", "0.5 quarter notes". */

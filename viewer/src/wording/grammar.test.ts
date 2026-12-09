@@ -9,6 +9,10 @@ test.each([
   expect(listWords(items)).toBe(text);
 });
 
+test("items after a negative are joined with or", () => {
+  expect(listWords(["A♭", "E♭", "B"], "or")).toBe("A♭, E♭ or B");
+});
+
 test.each([
   [1, "1 bar"],
   [2, "2 bars"],

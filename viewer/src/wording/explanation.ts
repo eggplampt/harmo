@@ -7,7 +7,7 @@ import { otherFindingsSection, withOtherRules } from "./explanationOtherRules";
 import { keySection } from "./explanationKey";
 import { memorySection } from "./explanationMemory";
 import { bassSection, changeSection, whichChordSection } from "./explanationOtherChord";
-import { type Question, offerQuestions } from "./explanationQuestions";
+import { type Question, answerWords, offerQuestions } from "./explanationQuestions";
 import { seventhSection } from "./explanationSeventh";
 import type {
   ExplanationInput,
@@ -124,14 +124,7 @@ function readingTable(
   input: ExplanationInput,
   [columns, rows]: [Question, Question],
 ): ReadingTable {
-  const label = (question: Question, value: string) =>
-    question.kind === "key"
-      ? `in ${value}`
-      : question.kind === "seventh"
-        ? value === "seventh"
-          ? "with the seventh"
-          : "triad"
-        : value;
+  const label = (question: Question, value: string) => answerWords(input, question.kind, value);
   return {
     columns: columns.answers.map((answer) => label(columns, answer.value)),
     rows: rows.answers.map((row) => ({

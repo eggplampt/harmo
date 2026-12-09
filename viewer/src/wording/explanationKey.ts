@@ -3,6 +3,8 @@ import { listWords } from "./grammar";
 import { goalClause, reachedAt } from "./explanationGoal";
 import { heldDepartureWords } from "./heldDepartureWords";
 import { keyWords } from "./keyWords";
+import { notesOutsideKey } from "./keyMembership";
+import { measuresWords } from "./measuresWords";
 import { figureWords, noteWords } from "./explanationNotes";
 import type { Question } from "./explanationQuestions";
 import {
@@ -112,15 +114,18 @@ function functionSentences(input: ExplanationInput, offers: [number, number]): S
     if (category.finding.conditions?.some((c) => c.name === "diatonic"))
       return [
         sentence(
-          `In ${reading.key}, the ${chordName(reading)} chord belongs to the key: it is ${what}.`,
+          `In ${noteWords(reading.key)}, the ${chordName(reading)} chord belongs to the key: it is ${what}.`,
           [category],
         ),
       ];
     if (tonicized) {
       const profile = findingsOf(input, offer, "key.segment_profile", "measure_set")[0];
-      const outside = (profile?.finding.values?.outside_key as string[] | undefined) ?? [];
+      const outside = notesOutsideKey(
+        (profile?.finding.values?.outside_key as string[] | undefined) ?? [],
+        reading.key,
+      );
       const lacking =
-        outside.length > 0 ? `, which has no ${listWords(outside.map(noteWords))},` : "";
+        outside.length > 0 ? `, which has no ${listWords(outside.map(noteWords), "or")},` : "";
       const continues = category.finding.conditions?.some(
         (c) => c.name === "continues_tonicization",
       )
@@ -128,12 +133,12 @@ function functionSentences(input: ExplanationInput, offers: [number, number]): S
         : "";
       return [
         sentence(
-          `In ${reading.key}${lacking} it is borrowed from ${tonicized} to point toward it: ${what}${continues}.`,
+          `In ${noteWords(reading.key)}${lacking} it is borrowed from ${noteWords(tonicized)} to point toward it: ${what}${continues}.`,
           profile ? [category, profile] : [category],
         ),
       ];
     }
-    return [sentence(`In ${reading.key}, it is an altered chord, ${what}.`, [category])];
+    return [sentence(`In ${noteWords(reading.key)}, it is an altered chord, ${what}.`, [category])];
   });
 }
 
@@ -230,14 +235,24 @@ function favourWords(
     const pitches = sortedFromC((values("measure_set").pitches as string[] | undefined) ?? []).map(
       noteWords,
     );
-    const outside = all
-      .filter((l) => l.reading.key === other)
-      .flatMap((l) => (l.finding.values?.outside_key as string[] | undefined) ?? []);
-    const foreign = [...new Set(outside)].map(noteWords);
-    const place = measures.length > 0 ? ` in m. ${listWords(measures as string[])}` : "";
+    const outsideOf = (key: string) =>
+      all
+        .filter((l) => l.reading.key === key)
+        .flatMap((l) =>
+          notesOutsideKey((l.finding.values?.outside_key as string[] | undefined) ?? [], key),
+        );
+    const alsoOutside = new Set(outsideOf(favoured));
+    const foreign = [...new Set(outsideOf(other))]
+      .filter((note) => !alsoOutside.has(note))
+      .map(noteWords);
+    const place = measures.length > 0 ? ` in ${measuresWords(measures as string[])}` : "";
     if (foreign.length > 0)
       return `The ${listWords(foreign)}${place} ${foreign.length > 1 ? "belong" : "belongs"} to ${keyWords(favoured)} but not to ${keyWords(other)}.`;
-    return `The notes${place} (${listWords(pitches)}) fit ${keyWords(favoured)} better than ${keyWords(other)}.`;
+    const heard = new Set(
+      all.flatMap((l) => (l.finding.values?.pitches as string[] | undefined) ?? []),
+    );
+    const first = heard.size > pitches.length ? " first heard" : "";
+    return `The notes${first}${place} (${listWords(pitches)}) fit ${keyWords(favoured)} better than ${keyWords(other)}.`;
   }
   if (rule === "key.context_profile") {
     const bests = new Set(all.map((l) => l.finding.values?.best_key));
@@ -255,12 +270,12 @@ function favourWords(
   }
   if (rule === "key.modulation") {
     const change = values("change_of_key");
-    return `Hearing ${change.to} means a change of key from ${change.from}.`;
+    return `Hearing ${keyWords(String(change.to))} means a change of key from ${keyWords(String(change.from))}.`;
   }
   if (rule === "key.unconfirmed_departure") {
     if (all.some((l) => l.finding.kind === "area_confirmed"))
-      return `A cadence in ${favoured} confirms it here.`;
-    return `No cadence in ${other} has confirmed it yet.`;
+      return `A cadence in ${keyWords(favoured)} confirms it here.`;
+    return `No cadence in ${keyWords(other)} has confirmed it yet.`;
   }
   if (rule === "function.goal_reached") {
     const source = all.find((l) => l.reading.key === favoured)?.source;
@@ -282,15 +297,17 @@ function signatureWords(fifths: number): string {
   if (fifths === 0) return "no sharps or flats";
   const count = Math.abs(fifths);
   const sign = fifths > 0 ? "sharp" : "flat";
-  return `${count === 1 ? "one" : count} ${sign}${count === 1 ? "" : "s"}`;
+  const number =
+    ["one", "two", "three", "four", "five", "six", "seven"][count - 1] ?? String(count);
+  return `${number} ${sign}${count === 1 ? "" : "s"}`;
 }
 
 /** Says what would settle the key, from the finding that the new key is not yet confirmed. */
 function settleSentence(input: ExplanationInput, away: number): Sentence | null {
   const unconfirmed = findingsOf(input, away, "key.unconfirmed_departure", "unconfirmed_area")[0];
   if (!unconfirmed) return null;
-  const to = unconfirmed.reading.key;
-  const from = unconfirmed.finding.values?.left as string;
+  const to = keyWords(unconfirmed.reading.key);
+  const from = keyWords(unconfirmed.finding.values?.left as string);
   return sentence(
     `A cadence in ${to} would settle the key as ${to}. A return to ${from} before any cadence in ${to} would make the passage a brief turn toward ${to} within ${from}.`,
     [unconfirmed],

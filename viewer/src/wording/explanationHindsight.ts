@@ -7,6 +7,8 @@ import type {
 } from "../analysisDocument";
 import { capitalized, listWords } from "./grammar";
 import { keyWords } from "./keyWords";
+import { notesOutsideKey } from "./keyMembership";
+import { measuresWords } from "./measuresWords";
 import { cadenceInKeyWords } from "./readingWords";
 import { figureWords, noteWords, pitchName, readingName, shareWords } from "./explanationNotes";
 import type { Question } from "./explanationQuestions";
@@ -117,9 +119,10 @@ function revisionSentences(
   const concessions = against.slice(0, 2);
   const though =
     concessions.length > 0 ? `, even though ${listWords(concessions.map((r) => r.clause))}` : "";
+  const where = story.length === 0 ? `${opening(`at ${at}`)}, ` : "";
   const outcome = isKey
-    ? `The hearing turns from ${was} to ${heard} there${though}.`
-    : `From there the chord is heard as ${heard} rather than ${was}${though}.`;
+    ? `${where ? `${where}the hearing` : "The hearing"} turns from ${was} to ${heard}${where ? "" : " there"}${though}.`
+    : `${where || "From there "}the chord is heard as ${heard} rather than ${was}${though}.`;
   story.push(said(outcome, concessions));
   const further = [
     ...toward.filter((r) => !shown.includes(r) && !event?.from.includes(r)),
@@ -177,21 +180,16 @@ function eventWords(
 function foreignNotes(revision: Revision): string[] {
   const share = revision.rules.find((r) => r.rule === "key.segment_profile");
   if (!share) return [];
-  const outsideOf = (f: RuleFinding) => (f.values?.outside_key as string[] | undefined) ?? [];
-  const alsoOutside = new Set(share.to.flatMap(outsideOf));
-  return [...new Set(share.from.flatMap(outsideOf).filter((note) => !alsoOutside.has(note)))];
+  const outsideOf = (key: string) => (f: RuleFinding) =>
+    notesOutsideKey((f.values?.outside_key as string[] | undefined) ?? [], key);
+  const alsoOutside = new Set(share.to.flatMap(outsideOf(revision.to.key)));
+  const outside = share.from.flatMap(outsideOf(revision.from.key));
+  return [...new Set(outside.filter((note) => !alsoOutside.has(note)))];
 }
 
-/** The measures of some findings, once each, in order: "15 and 17". */
+/** The measures of some findings, once each, in order: "mm. 15 and 17". */
 function measuresOf(input: ExplanationInput, findings: RuleFinding[]): string {
-  const measures = [...new Set(findings.flatMap((f) => input.measureOf(f.slice ?? -1) ?? []))].sort(
-    (a, b) => Number(a) - Number(b),
-  );
-  return listWords(measures);
-}
-
-function mWords(measures: string): string {
-  return measures.includes(" and ") ? `mm. ${measures}` : `m. ${measures}`;
+  return measuresWords(findings.flatMap((f) => input.measureOf(f.slice ?? -1) ?? []));
 }
 
 /**
@@ -213,6 +211,7 @@ export function reasonClause(
   const [won, lost] = favoursNew ? [share.to, share.from] : [share.from, share.to];
   const rule = share.rule;
   const reason = (clause: string, about: string) => [{ clause, rule, about, source }];
+  if (rule.startsWith("key.") && winner.key === loser.key) return [];
   if (rule === "function.diatonic_preference") {
     const borrowed = lost.filter((f) => !has(f, "diatonic"));
     if (borrowed.length === 0) return [];
@@ -221,19 +220,24 @@ export function reasonClause(
     const chord = roots.length === 1 && roots[0] ? `${noteWords(roots[0])} chord` : "chord";
     return reason(
       borrowed.length > 1
-        ? `in ${keyWords(loser.key)} the ${chord}s of ${mWords(where)} would each be borrowed`
-        : `in ${keyWords(loser.key)} the ${chord} in ${mWords(where)} would be borrowed`,
+        ? `in ${keyWords(loser.key)} the ${chord}s of ${where} would each be borrowed`
+        : `in ${keyWords(loser.key)} the ${chord} in ${where} would be borrowed`,
       "category.altered",
     );
   }
   if (rule === "key.segment_profile") {
-    const outsideOf = (f: RuleFinding) => (f.values?.outside_key as string[] | undefined) ?? [];
-    const alsoOutside = new Set(won.flatMap(outsideOf));
+    const outsideOf = (f: RuleFinding) =>
+      notesOutsideKey((f.values?.outside_key as string[] | undefined) ?? [], loser.key);
+    const alsoOutside = new Set(
+      won.flatMap((f) =>
+        notesOutsideKey((f.values?.outside_key as string[] | undefined) ?? [], winner.key),
+      ),
+    );
     const outside = lost.filter((f) => outsideOf(f).some((note) => !alsoOutside.has(note)));
     if (outside.length === 0) {
       if (won.length === 0) return [];
       return reason(
-        `the notes of ${mWords(measuresOf(input, won))} fit ${keyWords(winner.key)} better than ${keyWords(loser.key)}`,
+        `the notes of ${measuresOf(input, won)} fit ${keyWords(winner.key)} better than ${keyWords(loser.key)}`,
         "measure_set",
       );
     }
@@ -242,7 +246,7 @@ export function reasonClause(
     ].map(noteWords);
     const plural = notes.length > 1;
     return reason(
-      `the ${listWords(notes)} of ${mWords(measuresOf(input, outside))} ${plural ? "lie" : "lies"} outside ${keyWords(loser.key)} but ${plural ? "belong" : "belongs"} to ${keyWords(winner.key)}`,
+      `the ${listWords(notes)} of ${measuresOf(input, outside)} ${plural ? "lie" : "lies"} outside ${keyWords(loser.key)} but ${plural ? "belong" : "belongs"} to ${keyWords(winner.key)}`,
       "measure_set",
     );
   }
@@ -329,7 +333,8 @@ function answerSentences(
         span !== undefined &&
         change.pivot.time >= span[0] - 1e-6 &&
         change.pivot.time < span[1] - 1e-6;
-      const chord = `${noteWords(change.pivot.chord.replace(/M$/, ""))} chord`;
+      const root = /^[A-G][#b]*/.exec(change.pivot.chord)?.[0] ?? change.pivot.chord;
+      const chord = `${noteWords(root)} chord`;
       sentences.push({
         text: isThis
           ? `Looking back, this chord is the pivot of the change of key: it is ${both}.`

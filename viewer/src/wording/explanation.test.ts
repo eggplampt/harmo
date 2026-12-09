@@ -321,7 +321,7 @@ test("the key section of K. 545/i, m. 15 keeps the strongest reason on each side
     (section) => section.title === "C major or G major?",
   );
   const texts = key!.sentences.filter((s) => !s.more).map((s) => s.text);
-  expect(texts).toContain("Hearing G means a change of key from C.");
+  expect(texts).toContain("Hearing G major means a change of key from C major.");
   expect(texts).toContain(
     "On the other side, the F♯ in m. 15 belongs to G major but not to C major.",
   );
