@@ -41,7 +41,7 @@ const USAGE: &str = "usage:
   harmo inspect <piece-id> [--analyst NAME]
   harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X]
   harmo probe-cadences [--set NAME]... [--lone]
-  harmo probe-lost [--set NAME]... [--facts]
+  harmo probe-lost [--set NAME]... [--facts|--causes [--limit N]]
   harmo probe-recovery [--set NAME]...
   harmo probe-ranked-low [--set NAME]... [--contrast [--form FILE]]
   harmo practical-sample [--set NAME]... [--count N] [--seed N] [--trials | --alternatives [--only RULE]] | --at PLACES.json
@@ -269,6 +269,18 @@ fn probe_lost(args: &Args) -> Result<(), String> {
         for pair in harmo::bench::probe_lost_facts::probe(&pieces, &rules, &config) {
             println!("{}", serde_json::to_string(&pair).map_err(|e| e.to_string())?);
         }
+        return Ok(());
+    }
+    if args.has("causes") {
+        let found = harmo::bench::probe_lost_causes::probe(&pieces, &rules, &config);
+        let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
+        let scores = manifest
+            .pieces
+            .iter()
+            .map(|entry| (entry.id.clone(), manifest.root.join(&entry.score).display().to_string()))
+            .collect();
+        let limit = args.number("limit")?.map_or(5, |limit| limit as usize);
+        harmo::bench::probe_lost_causes::print(&found, limit, &scores);
         return Ok(());
     }
     let counts = harmo::bench::probe_lost::probe(&pieces, &rules, &config);

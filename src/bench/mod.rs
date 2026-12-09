@@ -73,6 +73,7 @@ pub mod probe_cadences;
 
 pub mod probe_lone;
 pub mod probe_lost;
+pub mod probe_lost_causes;
 pub mod probe_lost_facts;
 pub mod probe_offers_relation;
 pub mod probe_ranked_low;
