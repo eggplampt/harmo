@@ -18,13 +18,13 @@ pub fn print_disagreements(classes: &[(String, ClassTally)]) {
          mean quarter notes after the frame at which those were pruned, cut at proposal, never held)"
     );
     println!(
-        "  {:<32} {:<10} {:>7} {:>10} {:>6} | {:>7} {:>20} | {:>6} {:>8} {:>5} {:>6} {:>6}",
+        "  {:<32} {:<10} {:>7} {:>22} {:>6} | {:>12} {:>20} | {:>6} {:>8} {:>5} {:>6} {:>6}",
         "class",
         "layer",
         "frames",
-        "first∈either",
+        "first is either expert's",
         "both",
-        "unprod",
+        "unproducible",
         "below (rank, gap)",
         "width",
         "chords",
@@ -43,7 +43,7 @@ pub fn print_disagreements(classes: &[(String, ClassTally)]) {
 fn print_class((name, layer): (&str, &str), class: &ClassTally) {
     let below = class.missing_below_cutoff.max(1) as f64;
     println!(
-        "  {name:<32} {layer:<10} {:>7} {:>10.1} {:>6.1} | {:>7} {:>7} ({:>4.1}, {:>4.1}) | {:>6} {:>8} {:>5.1} {:>6} {:>6}",
+        "  {name:<32} {layer:<10} {:>7} {:>22.1} {:>6.1} | {:>12} {:>7} ({:>4.1}, {:>4.1}) | {:>6} {:>8} {:>5.1} {:>6} {:>6}",
         class.frames,
         percent(class.top_matches_either, class.frames),
         percent(class.both_offered, class.frames),

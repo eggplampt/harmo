@@ -85,8 +85,8 @@ fn print_key_dependence(sets: &[SetDiagnosis]) {
     println!(
         "\nchord layer with the key right and wrong (% of frames; last column: % of chord-wrong frames with the key right)"
     );
-    println!("{:<29}{:<38}key wrong", "", "key right");
-    let side = format!("{:>8} {:>6} {:>6} {:>6} {:>6}", "frames", "qual", "inv", "root", "chord");
+    println!("{:<29}{:<47}key wrong", "", "key right");
+    let side = format!("{:>8} {:>8} {:>9} {:>6} {:>6}", "frames", "quality", "inversion", "root", "chord");
     println!("{:<28} {side}  {side} {:>8}", "set", "share");
     for set in sets {
         let counts = &set.key_dependence;
@@ -99,7 +99,7 @@ fn print_key_dependence(sets: &[SetDiagnosis]) {
 fn format_layer(counts: &ChordLayerCounts) -> String {
     let rate = |part: u64| percent(part, counts.frames);
     format!(
-        "{:>8} {:>6.1} {:>6.1} {:>6.1} {:>6.1}",
+        "{:>8} {:>8.1} {:>9.1} {:>6.1} {:>6.1}",
         counts.frames,
         rate(counts.quality),
         rate(counts.inversion),
