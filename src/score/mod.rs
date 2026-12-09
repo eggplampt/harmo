@@ -4,4 +4,5 @@ pub mod endings;
 pub mod meter;
 pub mod model;
 pub mod musicxml;
+pub mod numbering;
 pub mod slicing;

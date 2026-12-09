@@ -4,8 +4,8 @@
 //! for example a 5/4 bar written as a 4/4 measure and a 1/4 measure,
 //! or leave the last beat of an ending as a measure of its own.
 //! An analysis counts such a bar once.
-//! When a score's numbering is broken and its bars are numbered by position,
-//! a fragment would take a number and push every later analysis measure one bar early.
+//! When the score numbers such a fragment, or its bars are numbered by position,
+//! the fragment takes a number and pushes every later analysis measure one bar early.
 
 use crate::score::model::Measure;
 

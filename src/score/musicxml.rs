@@ -2,6 +2,7 @@
 
 use super::endings::later_endings;
 use super::model::{KeySignature, Measure, Note, Offset, Score};
+use super::numbering::restore_stray_numbers;
 use crate::pitch::{Tpc, tpc_from_step};
 use roxmltree::{Document, Node, ParsingOptions};
 use std::collections::HashMap;
@@ -82,7 +83,8 @@ pub fn parse_musicxml(text: &str) -> Result<Score, String> {
         return Err("no <part> elements (only score-partwise is supported)".into());
     }
     let readings: Vec<PartReading> = parts.iter().enumerate().map(|(i, p)| read_part(*p, i as u16)).collect();
-    let measures = merge_measures(&readings);
+    let mut measures = merge_measures(&readings);
+    restore_stray_numbers(&mut measures);
     let key_signatures = realign_key_signatures(&readings[0], &measures);
     let notes: Vec<Note> = readings.into_iter().flat_map(|r| realign_notes(r, &measures)).collect();
     let fermata_ends = fermata_ends(&notes);

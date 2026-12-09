@@ -28,20 +28,17 @@ pub fn locate_measures(
 ) -> (Vec<Measure>, Vec<Option<usize>>) {
     let bars = merge_split_bars(measures);
     let mut numbers: Vec<Option<i64>> = bars.iter().map(|b| leading_number(&b.number)).collect();
-    let is_broken = is_numbering_broken(&numbers);
-    if is_broken {
+    if is_numbering_broken(&numbers) {
         numbers = numbers_by_position(&numbers);
     }
     let pickup_shift = pickup_shift(&bars, &numbers, references);
     let find = |numbers: &[Option<i64>], index: usize| {
         find_bar(&bars, numbers, references[index].0 + pickup_shift, references[index].1)
     };
-    if is_broken {
-        let total_fit = |numbers: &[Option<i64>]| {
-            (0..references.len()).map(|i| find(numbers, i).map_or(0.0, |bar| fit(i, &bars[bar]))).sum()
-        };
-        numbers = skip_unfitting_fragments(&bars, numbers, &total_fit);
-    }
+    let total_fit = |numbers: &[Option<i64>]| {
+        (0..references.len()).map(|i| find(numbers, i).map_or(0.0, |bar| fit(i, &bars[bar]))).sum()
+    };
+    numbers = skip_unfitting_fragments(&bars, numbers, &total_fit);
     let resolve = |index: usize, target: Target| match target {
         Target::Bar(bar) => Some(bar),
         Target::Number(number) => find_bar(&bars, &numbers, number + pickup_shift, references[index].1),
@@ -307,6 +304,18 @@ mod tests {
         let layout = [("1", 4.0), ("2", 4.0), ("604", 1.0), ("10", 4.0), ("11", 4.0)];
         let references = [(3, ""), (4, "")];
         let fit = |index: usize, bar: &Measure| f64::from(bar.number == ["10", "11"][index]);
+        let (bars, located) = locate_measures(&bars(&layout), &references, fit);
+        assert_eq!(
+            located.iter().map(|i| i.map(|i| bars[i].start)).collect::<Vec<_>>(),
+            vec![Some(9.0), Some(13.0)]
+        );
+    }
+
+    #[test]
+    fn fragment_left_out_of_sequential_numbering_when_the_harmony_fits_better() {
+        let layout = [("1", 4.0), ("2", 4.0), ("3", 1.0), ("4", 4.0), ("5", 4.0)];
+        let references = [(3, ""), (4, "")];
+        let fit = |index: usize, bar: &Measure| f64::from(bar.number == ["4", "5"][index]);
         let (bars, located) = locate_measures(&bars(&layout), &references, fit);
         assert_eq!(
             located.iter().map(|i| i.map(|i| bars[i].start)).collect::<Vec<_>>(),
