@@ -56,7 +56,7 @@ We want:
 
 We want to avoid:
 - Looking ahead in the music. The memory holds only what has been heard.
-- One shared hearing for all interpretations. A single shared memory would have to record the music as one interpretation heard it, so every other interpretation would be scored against a past it did not hear, and the alternatives that harmo exists to keep alive would be pushed out. Each interpretation therefore keeps its own memory of how it heard the music.
+- One shared hearing for all interpretations. Harmonic analysis is interpretive, and harmo is meant to show the different ways music can be heard, not to settle on one. Each interpretation keeps its own memory of how it heard the music.
 - A single memory length or window for everything.
 
 ## The design
