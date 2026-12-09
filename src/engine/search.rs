@@ -52,6 +52,20 @@ pub struct Config {
     /// Where a segment opened after a parent in another key is held: with `Reading`, at the level of the
     /// hypothesis it competes with; with `Detail`, beside the beam at another level of detail.
     pub key_parent_kind: RivalKind,
+    /// Number of chords among the hypotheses that each new reading opens after:
+    /// besides the parents found by the rules and by key, the best hypothesis whose last segment
+    /// holds each of up to `chord_parents - 1` other chords, counting its bass. One adds none.
+    pub chord_parents: usize,
+    /// Where a segment opened after a parent with another chord is held, as for `key_parent_kind`.
+    pub chord_parent_kind: RivalKind,
+    /// Number of histories among the hypotheses that each new reading opens after: besides the parents
+    /// found otherwise, the best hypothesis that reads the music of the last `history_window` quarter notes
+    /// otherwise than each of them, until `history_parents` such readings are represented. One adds none.
+    pub history_parents: usize,
+    /// How far back, in quarter notes, two hypotheses' readings are compared for `history_parents`.
+    pub history_window: f64,
+    /// Where a segment opened after a parent with another history is held, as for `key_parent_kind`.
+    pub history_parent_kind: RivalKind,
     /// A round 12 probe, off by default: charges for a change of key that pruning leaves out for a while.
     pub deferred_charge: DeferredCharge,
     /// How many hypotheses are held at another level of detail than the beam's.
@@ -107,6 +121,11 @@ impl Default for Config {
             record_pruning: false,
             key_parents: 2,
             key_parent_kind: RivalKind::Detail,
+            chord_parents: 1,
+            chord_parent_kind: RivalKind::Detail,
+            history_parents: 1,
+            history_window: 8.0,
+            history_parent_kind: RivalKind::Detail,
             deferred_charge: DeferredCharge::default(),
             detail: DetailConfig { width: 64, chord_width: 32, nested: false, ranked: false },
             key_reserve: KeyReserve::OFF,

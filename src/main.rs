@@ -741,6 +741,23 @@ fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 0.0 => RivalKind::Reading,
                 _ => RivalKind::Detail,
             },
+            chord_parents: number("chord-parents", defaults.engine.chord_parents as f64)? as usize,
+            chord_parent_kind: match number(
+                "chord-parent-detail",
+                is_detail(defaults.engine.chord_parent_kind),
+            )? {
+                0.0 => RivalKind::Reading,
+                _ => RivalKind::Detail,
+            },
+            history_parents: number("history-parents", defaults.engine.history_parents as f64)? as usize,
+            history_window: number("history-window", defaults.engine.history_window)?,
+            history_parent_kind: match number(
+                "history-parent-detail",
+                is_detail(defaults.engine.history_parent_kind),
+            )? {
+                0.0 => RivalKind::Reading,
+                _ => RivalKind::Detail,
+            },
             deferred_charge: harmo::engine::deferred_charge::DeferredCharge {
                 horizon: number("defer-change", 0.0)?,
                 departures: args.has("defer-departures"),
@@ -823,6 +840,11 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("candidates", config.engine.candidate_limit as f64),
         ("key_parents", config.engine.key_parents as f64),
         ("key_parent_detail", is_detail(config.engine.key_parent_kind)),
+        ("chord_parents", config.engine.chord_parents as f64),
+        ("chord_parent_detail", is_detail(config.engine.chord_parent_kind)),
+        ("history_parents", config.engine.history_parents as f64),
+        ("history_window", config.engine.history_window),
+        ("history_parent_detail", is_detail(config.engine.history_parent_kind)),
         ("detail", config.engine.detail.width as f64),
         ("detail_chords", config.engine.detail.chord_width as f64),
         ("detail_ranked", config.engine.detail.ranked as u8 as f64),
