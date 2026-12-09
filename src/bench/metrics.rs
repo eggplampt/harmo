@@ -2,6 +2,7 @@
 
 use super::layer_coverage::{LayerCoverage, LayerSummary};
 use super::practice_explained::{PracticeExplained, PracticeSummary};
+use super::shared_reading::SharedReading;
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
@@ -32,6 +33,8 @@ pub struct Agreement {
     pub layers: LayerCoverage,
     /// How much of the experts' difference each of several equivalences accounts for.
     pub practice: PracticeExplained,
+    /// Where the experts give the same reading, how often a reading offered once settled keeps it.
+    pub shared: SharedReading,
 }
 
 impl Agreement {
@@ -39,6 +42,7 @@ impl Agreement {
         self.frames += other.frames;
         self.layers.merge(&other.layers);
         self.practice.merge(&other.practice);
+        self.shared.merge(&other.shared);
     }
 
     pub fn summary(&self) -> AgreementSummary {

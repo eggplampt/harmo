@@ -1,5 +1,5 @@
-//! The check on collections: for each figure that decides whether a change is kept, and for the order,
-//! the collection that a change leaves worst off, and in which group. The alternatives of the key alone and
+//! The check on collections: for each figure that decides whether a change is kept, for the order,
+//! and for how often the experts' shared reading is kept, the collection that a change leaves worst off, and in which group. The alternatives of the key alone and
 //! of the chord alone are judged per moment, by their unexplained alternatives.
 
 use super::headline_figures::{Figure, Layer};
@@ -10,7 +10,7 @@ use crate::results::set_names::row_name;
 const SENTENCE: &str = "Collections: no collection more than one point worse in any group above.";
 
 /// The figures checked collection by collection, with their row labels.
-const FIGURES: [(&str, Figure); 8] = [
+const FIGURES: [(&str, Figure); 9] = [
     ("best offered", Figure::Best(Layer::Whole)),
     ("alternatives", Figure::Alternatives(Layer::Whole)),
     ("both views offered", Figure::BothOffered),
@@ -19,6 +19,7 @@ const FIGURES: [(&str, Figure); 8] = [
     ("alternatives per moment, key", Figure::AlternativesPerMoment(Layer::Key)),
     ("alternatives per moment, chord", Figure::AlternativesPerMoment(Layer::Chord)),
     ("order", Figure::Order),
+    ("experts' reading kept", Figure::SharedKept),
 ];
 
 /// How a figure can get worse: the name of the share, and its change from the changes of the figure's values,
@@ -30,6 +31,7 @@ type Worsening = (&'static str, fn(&[f64]) -> f64);
 const BY_GROUP: [Worsening; 3] =
     [("right", |d| -d[0]), ("right or written differently", |d| -(d[0] + d[1])), ("unexplained", |d| d[3])];
 const BY_LAYER: [Worsening; 3] = [("key", |d| -d[0]), ("chord", |d| -d[1]), ("key and chord", |d| -d[2])];
+const BY_SHARED_LAYER: [Worsening; 3] = [("whole", |d| -d[0]), ("key", |d| -d[1]), ("chord", |d| -d[2])];
 const BY_SHARE: [Worsening; 1] = [("share", |d| d[0])];
 /// Leaving out a reading lowers the acceptable alternatives per moment without harm, so only a rise in the
 /// unexplained ones per moment counts.
@@ -57,6 +59,7 @@ pub fn print_collections(headline: &Headline) {
 fn worst(headline: &Headline, collections: &[String], figure: Figure) -> Option<(String, &'static str, f64)> {
     let ways: &[Worsening] = match figure {
         Figure::BothOffered => &BY_LAYER,
+        Figure::SharedKept => &BY_SHARED_LAYER,
         Figure::Order => &BY_SHARE,
         Figure::AlternativesPerMoment(_) => &PER_MOMENT,
         _ => &BY_GROUP,

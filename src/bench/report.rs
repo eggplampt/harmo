@@ -18,6 +18,7 @@ use super::practical_counts::PracticalCounts;
 use super::practice_explained::PracticeSummary;
 use super::quantiles::{Quantiles, quantiles};
 use super::runner::PieceResult;
+use super::shared_reading::SharedReading;
 use super::stability::Stability;
 use crate::engine::search_timing::SearchTiming;
 use serde::{Deserialize, Serialize};
@@ -115,6 +116,10 @@ pub struct PieceCoverage {
     /// The counts with each layer offered on its own. Older runs lack them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layers: Option<LayerCoverage>,
+    /// Where the experts give the same reading, how often a reading offered once settled keeps it.
+    /// Older runs lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shared: Option<SharedReading>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -192,7 +197,10 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
         id: r.id.clone(),
         frames: r.practical.frames,
         seconds: r.seconds,
-        coverage: r.agreement.as_ref().map(|a| PieceCoverage { layers: Some(a.layers.clone()) }),
+        coverage: r
+            .agreement
+            .as_ref()
+            .map(|a| PieceCoverage { layers: Some(a.layers.clone()), shared: Some(a.shared.clone()) }),
         stability: Some(PieceStability::of(r)),
         offer_delays: r.offer_delays.as_ref().map(|d| d.iter().map(PieceDelays::of).collect()),
         closure: r.closure,

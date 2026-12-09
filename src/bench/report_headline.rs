@@ -34,6 +34,9 @@ const ORDER_UNPAIRED: &str = "The run compared with does not record the order at
 of every moment is compared, including those where only this run offers an acceptable reading.";
 const ORDER_SHARE: &str = "Order, not paired by moment: the share of the music where the engine lists an unexplained \
 reading ahead of one that is right, written differently or defensible.";
+const SHARED: &str = "Where experts agree, is their reading kept? Where two experts give the same reading, the share \
+of the music where a reading offered is right or written differently, for the whole reading, the key alone and the \
+chord alone. It counts against a change only if it falls by more than 0.5 points with its interval below zero.";
 const AT_TIME: &str =
     "Ranked first at the time: the reading ranked first two quarter notes after each moment, by group.";
 
@@ -128,6 +131,7 @@ pub fn print_headline(headline: &Headline) {
     section(headline, EARNED, &[(Figure::Earned, &["whole", "key", "chord"])]);
     heading("Must not get worse");
     print_order(headline);
+    section(headline, SHARED, &[(Figure::SharedKept, &["whole", "key", "chord"])]);
     if headline.has_previous() {
         print_collections(headline);
     }
