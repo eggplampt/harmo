@@ -2,6 +2,7 @@
 
 usage: uv run tools/inspection/ranked_low.py FILE.jsonl
        uv run tools/inspection/ranked_low.py --contrast FILE.jsonl
+       uv run tools/inspection/ranked_low.py --form FILE.jsonl
 
 Without --contrast, FILE is the probe's default output: one line per expert label left out of the readings
 offered. It prints how much of it the search holds, and for the held labels, the rule that pushes each furthest
@@ -14,6 +15,11 @@ the reading and the one ranked first, the frames where the rule alone keeps the 
 push exceeds the gap less the margin), split into gains (the reading acceptable, the first unexplained) and
 losses (the reading unexplained, the first acceptable). A rule could lift such readings into the offer without
 lowering the checks only where its gains outweigh its losses.
+
+With --form, FILE is the output of `harmo probe-ranked-low --contrast --form TRIAL.json` (round 37), which also
+gives each reading's gap under a trial's rules. It counts the readings the trial would lift into the offer margin
+(a gap of at least 1.75 before, less after), split into gains and losses as above and by relation, and the
+readings whose gap the trial changes at all. A trial is worth benching only if its gains outnumber its losses.
 """
 
 import collections
@@ -85,7 +91,41 @@ def contrast(rows):
         print(f"{rule:36s} {kind:14s} {g:8d} {lost:8d} {g / max(lost, 1):5.2f}")
 
 
+def form(rows):
+    lifted, changed = collections.Counter(), collections.Counter()
+    for r in rows:
+        if r.get("form_gap") is None or r["first"] == "-":
+            continue
+        acceptable, first_acceptable = r["category"] != "unexplained", r["first_category"] != "unexplained"
+        kind = (
+            "gain"
+            if acceptable and not first_acceptable
+            else "loss"
+            if first_acceptable and not acceptable
+            else "neither"
+        )
+        if abs(r["form_gap"] - r["gap"]) >= 0.005:
+            changed[(kind, "lower" if r["form_gap"] < r["gap"] else "higher")] += r["frames"]
+        if r["gap"] >= MARGIN > r["form_gap"]:
+            lifted[(kind, relation(r["label"], r["first"]))] += r["frames"]
+            lifted[(kind, "all")] += r["frames"]
+            lifted[("acceptable" if acceptable else "unexplained", "all")] += r["frames"]
+    print("frames of held readings whose gap the trial changes:")
+    for (kind, way), count in sorted(changed.items()):
+        print(f"  {kind:8s} {way:7s} {count:9d}")
+    print("frames of held readings the trial lifts into the offer margin:")
+    print(f"{'relation':14s} {'gains':>8s} {'losses':>8s} {'neither':>8s} ratio")
+    for kind in ["all", "other key", "parallel key", "applied", "same root", "other root"]:
+        g, lost, other = lifted[("gain", kind)], lifted[("loss", kind)], lifted[("neither", kind)]
+        print(f"{kind:14s} {g:8d} {lost:8d} {other:8d} {g / max(lost, 1):5.2f}")
+    good, poor = lifted[("acceptable", "all")], lifted[("unexplained", "all")]
+    print(f"lifted, whatever the first: acceptable {good}, unexplained {poor}, ratio {good / max(poor, 1):.2f}")
+
+
 def main():
+    if sys.argv[1] == "--form":
+        form(records(sys.argv[2]))
+        return
     if sys.argv[1] == "--contrast":
         contrast(records(sys.argv[2]))
         return

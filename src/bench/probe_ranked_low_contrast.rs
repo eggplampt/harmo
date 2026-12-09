@@ -34,13 +34,30 @@ pub struct HeldRecord {
     pub label: String,
     pub first: String,
     pub rules: Vec<RuleDifference>,
+    /// The gap the reading would have under a trial rule set (`--form`), for the same two hypotheses:
+    /// the gap less the rules' differences under the engine's rules plus those under the trial's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub form_gap: Option<f32>,
 }
 
-pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec<HeldRecord> {
-    pieces.par_iter().flat_map_iter(|piece| probe_piece(piece, rules, config)).collect()
+/// Lists the readings held but not offered. With `form`, a trial rule set, each record also gives the gap the
+/// reading would have under it, so that a trial can be judged by the readings it would lift into the offer
+/// before it is benched.
+pub fn probe(
+    pieces: &[BenchPiece],
+    rules: &RuleSet,
+    form: Option<&RuleSet>,
+    config: &EvalConfig,
+) -> Vec<HeldRecord> {
+    pieces.par_iter().flat_map_iter(|piece| probe_piece(piece, rules, form, config)).collect()
 }
 
-fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<HeldRecord> {
+fn probe_piece(
+    piece: &BenchPiece,
+    rules: &RuleSet,
+    form: Option<&RuleSet>,
+    config: &EvalConfig,
+) -> Vec<HeldRecord> {
     let analysis = analyze(&piece.slices, rules, &config.engine);
     let slices = &piece.slices;
     let count = piece.analyses[0].1.len();
@@ -81,6 +98,13 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
             let Some(kind) = kinds[first_frame[at]].get(index) else { continue };
             let Some(first_kind) = first_kinds[first_frame[at]].first() else { continue };
             let (rules_apart, _) = heard.trace_difference(rules, (first, *holder));
+            let gap = pool.best - heard.score(*holder);
+            let form_gap = form.map(|form| {
+                let (form_apart, _) = heard.trace_difference(form, (first, *holder));
+                let total =
+                    |differences: &[RuleDifference]| differences.iter().map(|d| d.amount).sum::<f32>();
+                gap - total(&rules_apart) + total(&form_apart)
+            });
             records.push(HeldRecord {
                 piece: piece.id.clone(),
                 time: slices[at].start,
@@ -88,10 +112,11 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
                 rank: *rank,
                 category: kind.category().name(),
                 first_category: first_kind.category().name(),
-                gap: pool.best - heard.score(*holder),
+                gap,
                 label: name(label),
                 first: first_label.clone(),
                 rules: rules_apart,
+                form_gap,
             });
         }
     }
