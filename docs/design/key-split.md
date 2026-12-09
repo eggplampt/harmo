@@ -1,6 +1,6 @@
 # The key errors split by kind (round 24)
 
-This record follows idea 1 of [inspection.md](inspection.md#1-split-the-key-errors-by-kind-and-judge-key-rules-on-the-part-that-is-error). `diagnose` now sorts the frames of the key group into kinds of key difference and marks the part of each that is labelling practice, as [measures.md](../measures.md#the-key-split) defines. This record gives what the split shows on `tune`, what a look at the scores found, and whether any kind is worth a key rule. No rule was changed.
+This record follows idea 1 of [inspection.md](inspection.md#1-split-the-key-errors-by-kind-and-judge-key-rules-on-the-part-that-is-error). `diagnose` now sorts the frames of the key group into kinds of key difference and marks the part of each that is labelling practice, as [commands.md](../commands.md#diagnose) lists them. This record gives what the split shows on `tune`, what a look at the scores found, and whether any kind is worth a key rule. No rule was changed.
 
 The figures are those of branch `r24-key-split` at its first commit, on the engine of `round24` (8c34a24). RESULTS.md gives the current ones.
 

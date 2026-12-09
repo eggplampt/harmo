@@ -1,6 +1,6 @@
 # How accurate the cadences and phrase endings are, and what was changed
 
-Education tools are to rely on the cadences and phrase endings that `harmo analyze` gives, so this record measures how often they match the analysts' labels, reads the largest kinds of error in the scores, and records what was changed and what was tried and rejected. Figures are for the top reading on `tune`, against DCML's cadence labels (Mozart's sonatas, MPS, and 11 BPS first movements) and the phrase endings of the chorales (their fermatas) and of TAVERN. A detection matches a label within a quarter note, and each figure has a 95% interval from resampling pieces ([measures.md](../measures.md#cadence-detection)). None of these changes touches the harmonic search, so the harmonic accuracy figures are unchanged.
+Education tools are to rely on the cadences and phrase endings that `harmo analyze` gives, so this record measures how often they match the analysts' labels, reads the largest kinds of error in the scores, and records what was changed and what was tried and rejected. Figures are for the top reading on `tune`, against DCML's cadence labels (Mozart's sonatas, MPS, and 11 BPS first movements) and the phrase endings of the chorales (their fermatas) and of TAVERN. A detection matches a label within a quarter note, and each figure has a 95% interval from resampling pieces (`bench --cadences`). None of these changes touches the harmonic search, so the harmonic accuracy figures are unchanged.
 
 ## The measures before and after
 

@@ -45,7 +45,7 @@ Each frame that an expert labels gets one verdict. Where a piece has two experts
 
 ### Written differently
 
-These are the equivalences, each with its conditions and sources in [measures.md](../measures.md#full-eq): a seventh or an inversion that the expert writes on one side of a chord and the engine on the other, an applied chord against the same chord in the key it is applied to, a tonicization against a short modulation, a change of key placed at another shared chord, V7 against viio over the same bass, a cadential six-four, and the rest. One is narrowed: another inversion of the expert's chord counts only where the bass that the label names is the lowest note sounding at the moment, since a chord's inversion is "determined only by what member of the chord is in the bass" (Kostka, Payne and Almén 2023, p. 43). Until 2026-12-09 the expert's chord in the expert's key under another numeral, such as V/iv against I, also counted here; it is now defensible ([below](#defensible)). Both changes follow a judged sample ([offered-alternatives.md](offered-alternatives.md#the-alternatives-two-bars-on-judged)).
+These are the equivalences, each with its conditions and sources in `Credit` in `src/bench/equivalence.rs` ([measures.md](../measures.md#full-eq) summarizes them): a seventh or an inversion that the expert writes on one side of a chord and the engine on the other, an applied chord against the same chord in the key it is applied to, a tonicization against a short modulation, a change of key placed at another shared chord, V7 against viio over the same bass, a cadential six-four, and the rest. One is narrowed: another inversion of the expert's chord counts only where the bass that the label names is the lowest note sounding at the moment, since a chord's inversion is "determined only by what member of the chord is in the bass" (Kostka, Payne and Almén 2023, p. 43). Until 2026-12-09 the expert's chord in the expert's key under another numeral, such as V/iv against I, also counted here; it is now defensible ([below](#defensible)). Both changes follow a judged sample ([offered-alternatives.md](offered-alternatives.md#the-alternatives-two-bars-on-judged)).
 
 ### Defensible
 
@@ -107,7 +107,7 @@ The engine models a listener, who cannot use what has not yet sounded. Some of a
 
 ### The readings offered
 
-The engine does not give one answer. At each moment it offers up to four whole readings, key and Roman numeral together, as they stand two quarter notes after the moment: the joint list that the coverage measures use ([measures.md](../measures.md#coverage-by-layer)). The headline has a row for them, in which each frame takes the best category among the readings offered there: right before written differently, before defensible, before unexplained.
+The engine does not give one answer. At each moment it offers up to four whole readings, key and Roman numeral together, as they stand two quarter notes after the moment: the joint list that the coverage measures use. The headline has a row for them, in which each frame takes the best category among the readings offered there: right before written differently, before defensible, before unexplained.
 
 Offering more readings can only help that row, so two things are shown beside it:
 

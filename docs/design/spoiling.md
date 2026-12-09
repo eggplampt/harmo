@@ -4,7 +4,7 @@ Round 24 followed idea 2 of [inspection.md](inspection.md#2-measure-what-later-l
 
 ## Summary
 
-- **Later listening spoils 3.2% of `tune` and corrects 7.5%,** under full; under full eq, 3.2% and 6.6%. `diagnose` and RESULTS.md now report both (see [measures.md](../measures.md#listener-measures)).
+- **Later listening spoils 3.2% of `tune` and corrects 7.5%,** under full; under full eq, 3.2% and 6.6%. `diagnose` and RESULTS.md now report both.
 - **The spoiled music is spread thinly.** By how the top reading differs: another chord in the right key 0.73%, another key 0.63%, the next key taken early 0.56%, only the inversion 0.52%, the key on both sides (the expert's short area not taken) 0.50%, the previous key kept late 0.24%. Full eq credits the top reading on 20% to 43% of each.
 - **A span that grows and renames its own beginning is a small part of it.** In 7% of the spoiled music the leading hypothesis's own segment grew and was renamed; in 92% a rival hypothesis took the lead. Only the inversion has a large share of growth: 35% of its spoiled music, 0.18% of `tune`.
 - **It is not the search.** A beam four times as wide (`--beam 320`) or no limit on chord hypotheses (`--chord-hypotheses 0`) leaves the spoiled share at 3.19% and 3.20%. The rules prefer the rival once more music is heard.

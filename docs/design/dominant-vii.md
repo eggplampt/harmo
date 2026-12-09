@@ -27,7 +27,7 @@ The engine's choice between V and vii° is at the level of the analysts' own dis
 Full eq now counts V or V7 and a leading-tone chord of the same key as one label where an analyst writes them in succession ([measures.md](../measures.md#full-eq)). It applies between analysts too, so the target rises with it. Against round 21's head with the second-analyst check merged:
 - **The engine's credit** is 1,247 frames on `tune`, 172 on `agreement-tune` and 510 on `test`, within the estimate of at most 3,298 and 233 above. Full eq rises from 72.64 to 72.70 on `tune` (+0.06 [+0.04, +0.09]), from 80.04 to 80.11 on `agreement-tune` (+0.07 [+0.01, +0.15]) and from 70.28 to 70.47 on `test` (+0.19 [+0.06, +0.34]). Strict full is unchanged.
 - **Between analysts** it explains 124 of the 26,176 frames where the analysts of `tune` differ under the other equivalences (0.5%), 108 of 16,099 on `agreement-tune` (0.7%) and 12 of 3,977 on `test` (0.3%). Most of the 1,906 frames on which the analysts of `agreement-tune` split V from vii° name one span from opposite sides, which the equivalence does not cover. Where the analysts agree, the full eq target on `agreement-tune` rises from 95.52 to 95.55 and the top reading's rate from 83.74 to 83.78, so the gap to the target stays at 11.8 points; on `tune` it stays at 13.7, and on `test` it narrows from 15.78 to 15.71.
-- **A spot check** of 14 credited places found 13 that name one dominant and one weak case, listed in measures.md.
+- **A spot check** of 14 credited places found 13 that name one dominant and one weak case.
 
 ## Diminished seventh chords as the target (round 23)
 

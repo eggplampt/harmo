@@ -4,6 +4,14 @@
 //! Each equivalence is applied against the expert's label as given,
 //! without chaining one onto another,
 //! except that the timing tolerance also applies the other equivalences to nearby frames.
+//!
+//! This is the full list of what counts as written differently; `Credit` describes each equivalence
+//! and the `equivalence_*` modules hold their conditions.
+//! Genuinely different readings never count: a pedal or passing six-four read as the chord around it,
+//! a leading-tone seventh chord read as V7 outside the expert's own succession of the two,
+//! an applied chord read from another key, relative or parallel keys,
+//! a tonicized area read as a modulation beyond the chords `Tonicization` allows,
+//! a change of key written at a chord that belongs to only one of the keys, or roots a third apart.
 
 use super::equivalence_bass::{SILENT, TwoBasses};
 use super::equivalence_detail::{Embellishment, JudgedReading, embellishments, is_supported};
@@ -54,6 +62,8 @@ pub enum Credit {
     /// where the other still names it in the old one, and every chord between the two changes
     /// is diatonic to both keys, so that either could be the pivot
     /// (Kostka, Payne and Almén 2023, pp. 302–304; Burstein and Straus 2016, pp. 371, 384).
+    /// The two changes lie at most `--pivot-limit` quarter notes apart (8 by default, measured on `tune`:
+    /// between experts the credit stops growing there).
     Pivot,
     /// A dominant seventh without its root against the leading-tone chord (Burstein
     /// and Straus 2016, ch. 13; Kostka, Payne and Almén 2023, ch. 7).
@@ -68,6 +78,8 @@ pub enum Credit {
     Bass,
     /// A brief chord between two statements of another, labelled by one reading
     /// and left inside the chord it embellishes by the other (Burstein and Straus 2016, p. 331).
+    /// A brief chord lasts at most `--detail-limit` quarter notes (one by default, measured on `tune`:
+    /// beyond it the brief chords credited begin to fill whole bars).
     Detail,
     /// A cadential six-four, over the dominant in the bass and resolving to the dominant over the same bass,
     /// labelled as the tonic six-four by one reading and as the dominant by the other
@@ -79,7 +91,8 @@ pub enum Credit {
     /// The two spell one dominant function (Kostka, Payne and Almén 2023, p. 102).
     Dominant,
     /// The expert's label, or an equivalent of it, a little earlier or later.
-    /// No source gives the tolerance; it is a measurement convention.
+    /// No source gives the tolerance; it is a measurement convention, `--timing-tolerance` quarter notes
+    /// (an eighth note by default, measured on `tune`: beyond it each further frame of reach credits less).
     Timing,
 }
 

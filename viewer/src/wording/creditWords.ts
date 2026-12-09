@@ -1,6 +1,6 @@
 /**
  * Says how two labels that the full eq measure counts as equivalent differ, keyed by the name of the equivalence.
- * docs/measures.md defines each equivalence.
+ * `Credit` in src/bench/equivalence.rs defines each equivalence.
  */
 const CREDIT_WORDS: Record<string, string> = {
   exact: "they name the same chord in the same key",

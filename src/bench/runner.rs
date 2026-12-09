@@ -144,19 +144,22 @@ pub struct EvalConfig {
 }
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
-/// No source gives a value; it was chosen from measurements on `tune` at a sixteenth,
-/// an eighth and a quarter note, recorded in docs/measures.md.
+/// No source gives a value; it was chosen on `tune`, where the timing credit grows from 1.5% of frames
+/// at a sixteenth to 2.8% at an eighth and 4.4% at a quarter: each further frame of reach credits less
+/// beyond an eighth, and a quarter note begins to reach whole neighbouring chords.
 pub const TIMING_TOLERANCE: f64 = 0.5;
 
-/// The default limit of the level-of-detail equivalence, in quarter notes,
-/// chosen from measurements on `tune` recorded in docs/measures.md.
+/// The default limit of the level-of-detail equivalence, in quarter notes.
+/// No source gives a value; it was chosen on `tune`, where the credit grows by 0.10 points per frame
+/// of reach up to a quarter note and much less beyond, and longer brief chords begin to fill whole bars.
 pub const DETAIL_LIMIT: f64 = 1.0;
 
 /// The default delay, in quarter notes, at which the readings offered are judged once settled: two bars of 4/4.
 pub const SETTLED_LAG: f64 = 8.0;
 
-/// The default limit of the pivot equivalence, in quarter notes,
-/// chosen from measurements on `tune` recorded in docs/measures.md.
+/// The default limit of the pivot equivalence, in quarter notes.
+/// No source gives a value; it was chosen on `tune`, where each further quarter note of reach credits
+/// less (under 0.005 points beyond eight) and the credit between experts stops growing at eight.
 pub const PIVOT_LIMIT: f64 = 8.0;
 
 impl EvalConfig {

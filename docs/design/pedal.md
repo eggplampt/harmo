@@ -16,7 +16,7 @@ Round 28 tried idea 3 of the [chord survey](chord-survey.md#3-a-pedal-is-a-pedal
 
 ## The cheap test
 
-`tools/chord_survey/pedal.py` reads the population that `population.py` writes and takes each expert label heard over a known pedal: its lowest note is the lowest note of the label before, which has another root, and that note sounds through both, held or struck again. The first chord over the note is left alone, since the listener knows a pedal only once a chord above it has changed. Each label is scored by the fit of the [surface split](../measures.md#the-surface-split), on `tune` at round 28's head before the merges (597b839):
+`tools/chord_survey/pedal.py` reads the population that `population.py` writes and takes each expert label heard over a known pedal: its lowest note is the lowest note of the label before, which has another root, and that note sounds through both, held or struck again. The first chord over the note is left alone, since the listener knows a pedal only once a chord above it has changed. Each label is scored by the fit of the surface split (`src/bench/surface_fit.rs`), on `tune` at round 28's head before the merges (597b839):
 
 | frames over a known pedal | frames | with every note | pedal removed for every chord | pedal neutral for chords that leave it out |
 |---|---:|---:|---:|---:|

@@ -10,7 +10,7 @@ Where a bass or a chord is struck and released while an upper line runs on, or w
 
 ## The cheap test
 
-A probe (commit 59e3898, reverted) kept each released note until its voice struck a note within a given number of semitones (2, or any note), for at most a given time after its release (1 to 8 quarter notes), and added it to the surface split's fit (docs/measures.md, "The surface split") at a weight below a sounding note. It counted, on `tune`, the frames where the top reading's root is wrong and the expert's chord now fits better than every chord on another root, against the frames where the top reading's root is right and the expert's chord, which fitted best before, no longer does. Of 137,056 hard-class frames with a wrong root (47,007 thin) and 885,187 clear-class frames with a right root:
+A probe (commit 59e3898, reverted) kept each released note until its voice struck a note within a given number of semitones (2, or any note), for at most a given time after its release (1 to 8 quarter notes), and added it to the surface split's fit (`src/bench/surface_fit.rs`) at a weight below a sounding note. It counted, on `tune`, the frames where the top reading's root is wrong and the expert's chord now fits better than every chord on another root, against the frames where the top reading's root is right and the expert's chord, which fitted best before, no longer does. Of 137,056 hard-class frames with a wrong root (47,007 thin) and 885,187 clear-class frames with a right root:
 
 | retained notes | wrong root, now fits (hard) | of them thin | right root, no longer fits (clear) |
 |---|---:|---:|---:|

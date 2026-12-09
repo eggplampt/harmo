@@ -1,6 +1,6 @@
 # Defensible readings
 
-Almost every measure of the engine asks whether it gives the reading an expert gave. The project's aim is different: to find where harmonic analysis is determined and where it is open to interpretation, and to give readings a competent analyst could defend. This record sets out what "defensible" can mean, what evidence can judge it without leaning on the engine's own rules, what was measured, and what was built. Round 20's engine is measured throughout. [measures.md](../measures.md#the-engine-as-a-third-analyst) defines the measures that came of it.
+Almost every measure of the engine asks whether it gives the reading an expert gave. The project's aim is different: to find where harmonic analysis is determined and where it is open to interpretation, and to give readings a competent analyst could defend. This record sets out what "defensible" can mean, what evidence can judge it without leaning on the engine's own rules, what was measured, and what was built. Round 20's engine is measured throughout. `harmo bench` reports the measures that came of it.
 
 ## The question
 
@@ -40,7 +40,7 @@ What cannot be checked is whether the two analysts of a piece worked independent
 
 Two tests that would have classed each departure on its own were measured on the two-analysis pieces of `tune` and rejected. Each was asked to do two things: pass the readings on which experts depart from each other, which are competent by assumption, and pick out the engine's departures that a second expert shares.
 
-**Support from the notes.** The test compared how well the reading's chord and the expert's chord fit the notes of the span (the fit of the [surface split](../measures.md#the-surface-split)), the share of the sounding time that belongs to the chord, and the share taken by tones outside it that are neither left by step nor otherwise ornamental in Temperley's sense (2001, p. 152) or Schultz et al.'s (2018, pp. 68–69). Experts fail it more often than the engine does:
+**Support from the notes.** The test compared how well the reading's chord and the expert's chord fit the notes of the span (the fit of the surface split, in `src/bench/surface_fit.rs`), the share of the sounding time that belongs to the chord, and the share taken by tones outside it that are neither left by step nor otherwise ornamental in Temperley's sense (2001, p. 152) or Schultz et al.'s (2018, pp. 68–69). Experts fail it more often than the engine does:
 
 | where one reading's chord differs from an expert's | the engine's departures | experts' departures from each other |
 |---|---:|---:|
@@ -56,7 +56,7 @@ The engine's own score gap, which marks a span as open to interpretation, was no
 
 ## Judging the reading directly
 
-The remaining evidence is a judge. `harmo review` writes a blind sheet ([measures.md](../measures.md#blind-review)): the engine's readings where it departs from the experts, mixed with experts' own readings, which a sound judge accepts, and with labels moved from another bar, which a sound judge rejects.
+The remaining evidence is a judge. `harmo review` writes a blind sheet ([commands.md](../commands.md#review)): the engine's readings where it departs from the experts, mixed with experts' own readings, which a sound judge accepts, and with labels moved from another bar, which a sound judge rejects.
 
 No teacher was available, so the sheets were first read by language-model judges told to judge as a teacher of harmony would. That tests the method and gives a first figure. It is not a teacher's judgment, and the figures below are not in RESULTS.md because no command can reproduce a judge. Two sheets were written with seed 1 from `tune`: one from the pieces with two analyses, and one from five corpora with one analysis each (the Beethoven quartets and sonatas, Haydn's quartets, the lieder and the Well-Tempered Clavier).
 
@@ -80,7 +80,7 @@ The judges being language models of one family is the main weakness. The sheet a
 - **Report, alongside accuracy, the gap to the experts' own agreement and the kinds of departure against theirs.** They are in `bench` and RESULTS.md. The gap now also stands beside the target in the expert agreement tables.
 - **Blind review is the measure of defensibility,** and the only one that reaches pieces with one analysis. It needs a judge and gives a rate for a sample, so it suits the end of a round, not each change.
 - **Three changes to how a change is judged were proposed.** The first two were adopted and the third was replaced:
-  1. **The square-root target is kept, and described as the rate at which another expert gives the experts' common reading,** an expert's rate and not a ceiling, which the measured unevenness of difficulty raises by under half a point. The gap to the experts' own agreement, which says the same without that assumption, is reported beside it ([measures.md](../measures.md#expert-agreement)).
+  1. **The square-root target is kept, and described as the rate at which another expert gives the experts' common reading,** an expert's rate and not a ceiling, which the measured unevenness of difficulty raises by under half a point. The gap to the experts' own agreement, which says the same without that assumption, is reported beside it.
   2. **A change aimed at a kind of departure that the engine already makes about as often as experts do must also gain against the second analyst** ([Keeping a change](../measures.md#keeping-a-change)). "About as often" is read from the departures table's own uncertainty: the kind's ratio has a 95% interval, from resampling the pieces, that reaches 1 or lies below it. No fixed tolerance was chosen, since none could be justified apart from how often the kind occurs and how it is spread over the pieces.
   3. **A teacher's review at the end of each round was proposed, but no teacher is available.** It is replaced by language-model judges, used only as a stand-in and kept out of the checks, as set out below.
 

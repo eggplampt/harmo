@@ -6,7 +6,7 @@ use super::candidates::Candidate;
 use crate::cadence::CadenceKind;
 
 /// The weights of the phrase rules. No source gives values; they were chosen on `tune`
-/// (docs/measures.md, "Phrase endings").
+/// by the F1 of the phrase endings, the harmonic mean of precision and recall.
 #[derive(Clone, Copy, Debug)]
 pub struct Weights {
     /// `phrase.cadence`, for an authentic or half cadence.

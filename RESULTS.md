@@ -48,6 +48,6 @@ A dash means AugmentedNet reports no figure for that collection.
 
 ## How these figures are made
 
-The expert analyses come from published collections: Bach's chorales, the piano sonatas of Mozart and Beethoven, string quartets, songs, and others. We compare each reading with the expert's label at every thirty-second note, so a chord that lasts longer counts for more. Every reading is put in its group by the same rules, whatever its place in the list. The rules that decide what counts as written differently or defensible, and the sources behind each, are in [How we measure](docs/measures.md).
+The expert analyses come from published collections: Bach's chorales, the piano sonatas of Mozart and Beethoven, string quartets, songs, and others. We compare each reading with the expert's label at every thirty-second note, so a chord that lasts longer counts for more. Every reading is put in its group by the same rules, whatever its place in the list. [How we measure](docs/measures.md) says what each group means; the rules that decide what counts as written differently or defensible, with the sources behind each, are in [Practical measures](docs/design/practical-measures.md).
 
 All figures on this page are produced by `harmo results`; the numbers change each time it runs, and the text is not edited by hand.

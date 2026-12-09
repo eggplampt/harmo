@@ -60,7 +60,7 @@ In the last kind, the fixed per-chord terms cancel: `function.diatonic_preferenc
 - **where the open frames fall** on sets with two analyses: the share open where the analysts' keys differ, by class, and where they agree;
 - **settled key changes per bar,** counted between settled frames only, beside the analyst's, the key held at every moment and the top reading.
 
-The [checks for keeping a change](../measures.md#keeping-a-change) now judge a change by settled key changes, the key changes counted between moments not marked open, against the analysts' rate, alongside full.
+The [checks for keeping a change](../measures.md#keeping-a-change) then judged a change by settled key changes, the key changes counted between moments not marked open, against the analysts' rate, alongside full.
 
 ## A dominant held at length (round 22)
 
@@ -106,7 +106,7 @@ The two largest kinds are of about the same size and point in opposite direction
 
 ## Tonicization in full eq (round 24)
 
-Since the sources draw no firm line between a tonicization and a short modulation, round 24 asked full eq to credit either reading where the two name the same chords from different keys, as the applied equivalence already did for the applied chord itself, and to credit the key layer likewise. Strict full is unchanged. The conditions were written from the sources before any measurement, and [Full eq](../measures.md#full-eq) gives them with their citations:
+Since the sources draw no firm line between a tonicization and a short modulation, round 24 asked full eq to credit either reading where the two name the same chords from different keys, as the applied equivalence already did for the applied chord itself, and to credit the key layer likewise. Strict full is unchanged. The conditions were written from the sources before any measurement, and `Credit::Tonicization` in `src/bench/equivalence.rs` gives them with their citations:
 - **The chords that count** are those written relative to the tonicized key: chords applied to it, and its tonic reached from a root-position dominant applied to it, an authentic cadential progression there (Caplin, *Cadence*, pp. 23–24, 44; p. 121, note 198). A tonic reached from V65/V or a leading-tone chord is a half cadence of the main key.
 - **Either reading counts unless the modulation is confirmed:** a cadence in the new key with more music in that key after it (Caplin, pp. 588, 591, 121–124; Kostka, Payne and Almén 2023, p. 256; Burstein and Straus 2016, pp. 374, 380). A modulation reading of a tonicization always counts, since a listener may hear one (Kostka, Payne and Almén 2023, pp. 298–299, 312).
 
