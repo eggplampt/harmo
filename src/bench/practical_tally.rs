@@ -76,6 +76,35 @@ impl<'a> PieceExperts<'a> {
         kinds
     }
 
+    /// Returns the equivalence that credits the reading at each frame, against any expert,
+    /// or `None` where no equivalence credits it. A label credited on its own counts, as in `offered_kinds`.
+    pub fn credits_of(&self, labels: &[Option<Label>]) -> Vec<Option<Credit>> {
+        let reading = JudgedReading::new(labels);
+        let credit = |(frame, label): (usize, &Option<Label>)| {
+            let label = label.as_ref()?;
+            let in_reading = self.views.iter().filter_map(|view| view.credit_in(&reading, frame));
+            let alone = self.views.iter().filter_map(|view| view.credit(label, frame));
+            in_reading.chain(alone).find(|credit| *credit != Credit::Exact)
+        };
+        labels.iter().enumerate().map(credit).collect()
+    }
+
+    /// Returns the equivalence that credits each reading offered at each frame, the first reading first,
+    /// judged as `offered_kinds` judges it, or `None` for a reading that no equivalence credits.
+    pub fn offered_credits(&self, offered: &[Vec<Label>]) -> Vec<Vec<Option<Credit>>> {
+        let ranks = offered.iter().map(Vec::len).max().unwrap_or(0);
+        let mut credits: Vec<Vec<Option<Credit>>> = vec![Vec::new(); offered.len()];
+        for rank in 0..ranks {
+            let labels: Vec<Option<Label>> = offered.iter().map(|at| at.get(rank).copied()).collect();
+            for (frame, credit) in self.credits_of(&labels).into_iter().enumerate() {
+                if labels[frame].is_some() {
+                    credits[frame].push(credit);
+                }
+            }
+        }
+        credits
+    }
+
     /// Returns the verdict of a label that is credited on its own at the frame, where that is better.
     fn better(&self, kind: Kind, label: &Label, frame: usize) -> Kind {
         let credits = self.views.iter().filter_map(|view| view.credit(label, frame));

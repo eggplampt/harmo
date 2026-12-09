@@ -51,7 +51,7 @@ const USAGE: &str = "usage:
   harmo probe-offers [--set NAME]...
   harmo review [--set NAME]... --out DIR [--seed N] [--items N]
   harmo review --score DIR --verdicts FILE.json [--verdicts FILE.json]...
-  harmo practical-sample [--set NAME]... [--count N] [--seed N] [--trials | --alternatives] | --at PLACES.json
+  harmo practical-sample [--set NAME]... [--count N] [--seed N] [--trials | --alternatives [--only RULE]] | --at PLACES.json
   harmo labelfit [--set NAME]... [--piece TEXT [--measures A-B]] [--min-gain FRAMES] [--top N] [--json]
   harmo rules
 common options: --data DIR (default: data) --pieces FILE (only the pieces whose ids it lists, one to a line)
@@ -378,7 +378,7 @@ fn practical_sample(args: &Args) -> Result<(), String> {
                 (_, true) => Draw::Alternatives,
                 _ => Draw::Verdicts,
             };
-            sample(&pieces, &rules, &config, (draw, count, seed))
+            sample(&pieces, &rules, &config, (draw, count, seed), args.value("only"))
         }
     };
     println!("{}", serde_json::to_string_pretty(&places).map_err(|e| e.to_string())?);

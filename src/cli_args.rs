@@ -16,6 +16,8 @@ const SWITCHES: &[&str] = &[
     "second",
     "expert",
     "detail",
+    "trials",
+    "alternatives",
 ];
 
 pub struct Args {

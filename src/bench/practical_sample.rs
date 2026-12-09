@@ -4,6 +4,7 @@
 //! A moment is one frame. Every frame of a group has the same chance, so a judged sample estimates
 //! shares of the music, and the same seed on the same engine draws the same moments.
 
+use super::equivalence::Credit;
 use super::frames::FRAME;
 use super::practical::{Category, Kind, Refinements};
 use super::practical_counts::FrameKinds;
@@ -81,6 +82,9 @@ pub struct Place {
     pub engine: String,
     pub stratum: &'static str,
     pub kind: &'static str,
+    /// The rule that puts the label in its group: the equivalence that credits a label written
+    /// differently as an equivalent (as "equivalent: seventh"), and otherwise the kind.
+    pub rule: String,
     /// The share of the set's labelled frames in the place's stratum, in percent.
     pub stratum_share: f64,
 }
@@ -114,8 +118,9 @@ pub fn places_at(
         let judged = |&(order, moment): &(usize, &Moment)| {
             let frame = (moment.time / FRAME).round() as usize;
             let kind = kinds.get(frame).copied().flatten()?.any;
+            let engine = describe(top[frame].as_ref());
             let candidate =
-                Candidate { rank: 0, piece: 0, frame, kind, engine: describe(top[frame].as_ref()) };
+                Candidate { rank: 0, piece: 0, frame, kind, rule: kind.name().to_string(), engine };
             let stratum = Stratum::of(kind).map_or("right", Stratum::name);
             let named = place(&moment.name, piece, &candidate, (stratum, 0.0));
             Some((order, named))
@@ -134,6 +139,7 @@ struct Candidate {
     piece: usize,
     frame: usize,
     kind: Kind,
+    rule: String,
     /// The final reading's label at the frame.
     engine: String,
 }
@@ -168,16 +174,19 @@ impl Draw {
 
 /// Draws `count` moments from each group, at most one from a piece in each group,
 /// and names them in an order that does not depend on their group.
+/// In a draw of alternatives, `only` keeps the alternatives of one rule (see `Place::rule`),
+/// and the share of a group is then the share of that rule's alternatives in it.
 pub fn sample(
     pieces: &[BenchPiece],
     rules: &RuleSet,
     config: &EvalConfig,
     (draw, count, seed): (Draw, usize, u64),
+    only: Option<&str>,
 ) -> Vec<Place> {
     let found: Vec<PieceCandidates> = pieces
         .par_iter()
         .enumerate()
-        .map(|(index, piece)| candidates(piece, index, (rules, config), (draw, seed)))
+        .map(|(index, piece)| candidates(piece, index, (rules, config), (draw, seed), only))
         .collect();
     let frames: u64 = found.iter().map(|f| f.frames).sum();
     let groups = draw.groups();
@@ -219,11 +228,12 @@ fn candidates(
     index: usize,
     (rules, config): (&RuleSet, &EvalConfig),
     (draw, seed): (Draw, u64),
+    only: Option<&str>,
 ) -> PieceCandidates {
     let analysis = analyze(&piece.slices, rules, &config.engine);
     let top = top_frames(&analysis, piece);
     if draw == Draw::Alternatives {
-        return alternatives(piece, index, (&analysis, top.len()), (config, seed));
+        return alternatives(piece, index, (&analysis, top.len()), (config, seed), only);
     }
     let kinds_by = |refinements| PieceExperts::new(piece, config).with(refinements).kinds_of(&top);
     let (kinds, tried): (_, Vec<_>) = match draw {
@@ -232,6 +242,7 @@ fn candidates(
             (kinds_by(Refinements::NONE), Refinements::TRIED.iter().map(|(_, r)| kinds_by(*r)).collect())
         }
     };
+    let credits = PieceExperts::new(piece, config).credits_of(&top);
     let groups = draw.groups().len();
     let mut found = PieceCandidates { frames: 0, in_group: vec![0; groups], best: vec![None; groups] };
     for (frame, kinds) in kinds.into_iter().enumerate().filter_map(|(frame, k)| Some((frame, k?))) {
@@ -248,8 +259,9 @@ fn candidates(
             found.in_group[group] += 1;
             let rank = mix(seed, id_hash(&piece.id), frame as u64);
             if found.best[group].as_ref().is_none_or(|b| rank < b.rank) {
-                let engine = describe(top[frame].as_ref());
-                found.best[group] = Some(Candidate { rank, piece: index, frame, kind: kinds.any, engine });
+                let (engine, rule) = (describe(top[frame].as_ref()), rule_of(kinds.any, credits[frame]));
+                found.best[group] =
+                    Some(Candidate { rank, piece: index, frame, kind: kinds.any, rule, engine });
             }
         }
     }
@@ -263,9 +275,11 @@ fn alternatives(
     index: usize,
     (analysis, frames): (&Analysis, usize),
     (config, seed): (&EvalConfig, u64),
+    only: Option<&str>,
 ) -> PieceCandidates {
     let offered = offered_frames(analysis, piece, frames, config);
     let experts = PieceExperts::new(piece, config);
+    let credits = experts.offered_credits(&offered);
     let groups = ALTERNATIVES.len();
     let mut found = PieceCandidates { frames: 0, in_group: vec![0; groups], best: vec![None; groups] };
     for (frame, kinds) in experts.offered_kinds(&offered).iter().enumerate() {
@@ -275,16 +289,28 @@ fn alternatives(
             else {
                 continue;
             };
+            let rule = rule_of(*kind, credits[frame].get(rank).copied().flatten());
+            if only.is_some_and(|only| only != rule) {
+                continue;
+            }
             found.in_group[group] += 1;
             let rank_hash = mix(seed, id_hash(&piece.id), (frame * 8 + rank) as u64);
             if found.best[group].as_ref().is_none_or(|b| rank_hash < b.rank) {
                 let engine = describe(Some(&offered[frame][rank]));
                 found.best[group] =
-                    Some(Candidate { rank: rank_hash, piece: index, frame, kind: *kind, engine });
+                    Some(Candidate { rank: rank_hash, piece: index, frame, kind: *kind, rule, engine });
             }
         }
     }
     found
+}
+
+/// Names the rule that puts an alternative in its group: for an equivalent, the equivalence.
+fn rule_of(kind: Kind, credit: Option<Credit>) -> String {
+    match (kind, credit) {
+        (Kind::Equivalent | Kind::EquivalentSecond, Some(credit)) => format!("equivalent: {}", credit.name()),
+        _ => kind.name().to_string(),
+    }
 }
 
 fn place(
@@ -307,6 +333,7 @@ fn place(
         engine: candidate.engine.clone(),
         stratum,
         kind: candidate.kind.name(),
+        rule: candidate.rule.clone(),
         stratum_share,
     }
 }
