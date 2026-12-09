@@ -1,5 +1,5 @@
 //! The contrast of the probe of readings ranked low (round 36): every reading that the search holds for a
-//! slice but does not offer, up to a number of them, with its practical verdict and the rules that separate
+//! slice but does not offer within the offer margin, up to a number of them, with its practical verdict and the rules that separate
 //! it from the reading ranked first, so that the rules that push acceptable readings down can be told
 //! from those that push down unexplained ones as much. Each reading also gives the facts a listener's memory
 //! would hold that favour it or the reading ranked first.
@@ -30,6 +30,8 @@ pub struct HeldRecord {
     pub frames: u64,
     /// The place of the reading among the distinct readings of the pool, the first being 0.
     pub rank: usize,
+    /// Whether the reading is offered all the same, beyond the offer margin, as a reading in a related key.
+    pub offered: bool,
     pub category: &'static str,
     /// The practical verdict of the reading ranked first at the same frames.
     pub first_category: &'static str,
@@ -70,13 +72,13 @@ fn probe_piece(
     let analysis = analyze(&piece.slices, rules, &config.engine);
     let slices = &piece.slices;
     let count = piece.analyses[0].1.len();
-    let held: Vec<Vec<(KeyHypothesisId, Label, usize)>> = (0..slices.len())
+    let held: Vec<Vec<HeldReading>> = (0..slices.len())
         .map(|at| {
             let heard = Heard::at(&analysis, slices, at, config.offer_lag);
             OfferPool::heard(&heard).map_or(vec![], |pool| held_not_offered(&heard, &pool, config))
         })
         .collect();
-    let labels: Vec<Vec<Label>> = held.iter().map(|h| h.iter().map(|(_, l, _)| *l).collect()).collect();
+    let labels: Vec<Vec<Label>> = held.iter().map(|h| h.iter().map(|r| r.label).collect()).collect();
     let by_frame = slice_values_by_frame(slices, count, &labels);
     let experts = PieceExperts::new(piece, config);
     let kinds = experts.offered_kinds(&by_frame);
@@ -103,7 +105,7 @@ fn probe_piece(
         let first = pool.hypotheses[0];
         let first_reading = heard.reading_at(first, at);
         let first_label = first_reading.as_ref().map_or("-".into(), name);
-        for (index, (holder, label, rank)) in held[at].iter().enumerate() {
+        for (index, HeldReading { holder, label, rank, offered }) in held[at].iter().enumerate() {
             let Some(kind) = kinds[first_frame[at]].get(index) else { continue };
             let Some(first_kind) = first_kinds[first_frame[at]].first() else { continue };
             let (rules_apart, _) = heard.trace_difference(rules, (first, *holder));
@@ -123,6 +125,7 @@ fn probe_piece(
                 time: slices[at].start,
                 frames: frames[at],
                 rank: *rank,
+                offered: *offered,
                 category: kind.category().name(),
                 first_category: first_kind.category().name(),
                 gap,
@@ -139,14 +142,24 @@ fn probe_piece(
     records
 }
 
-/// Returns up to `HELD_LIMIT` distinct readings of the slice heard now that the pool holds and does not offer,
-/// best first, each with its best holder and its place among the pool's distinct readings.
-fn held_not_offered(
-    heard: &Heard,
-    pool: &OfferPool,
-    config: &EvalConfig,
-) -> Vec<(KeyHypothesisId, Label, usize)> {
-    let offered: Vec<Label> = offered_holders(heard, pool, config).into_iter().map(|(_, l)| l).collect();
+/// A distinct reading of a slice that the pool holds and does not offer within the offer margin.
+struct HeldReading {
+    /// The best hypothesis holding the reading.
+    holder: KeyHypothesisId,
+    label: Label,
+    /// The reading's place among the pool's distinct readings, the first being 0.
+    rank: usize,
+    /// Whether the reading is offered beyond the margin, as a reading in a related key.
+    offered: bool,
+}
+
+/// Returns up to `HELD_LIMIT` distinct readings of the slice heard now that the pool holds and does not offer
+/// within the offer margin, best first. A reading offered beyond the margin, in a related key, is among them,
+/// so that readings held beside the first are listed alike whether or not that rule offers them.
+fn held_not_offered(heard: &Heard, pool: &OfferPool, config: &EvalConfig) -> Vec<HeldReading> {
+    let offered = offered_holders(heard, pool, config);
+    let is_within = |hypothesis: KeyHypothesisId| pool.best - heard.score(hypothesis) <= config.offer_margin;
+    let within: Vec<Label> = offered.iter().filter(|(n, _)| is_within(*n)).map(|(_, l)| *l).collect();
     let mut seen: Vec<Label> = Vec::new();
     let mut held = Vec::new();
     for &hypothesis in &pool.hypotheses {
@@ -155,8 +168,9 @@ fn held_not_offered(
             continue;
         }
         seen.push(label);
-        if !offered.contains(&label) {
-            held.push((hypothesis, label, seen.len() - 1));
+        if !within.contains(&label) {
+            let offered = offered.iter().any(|(_, l)| *l == label);
+            held.push(HeldReading { holder: hypothesis, label, rank: seen.len() - 1, offered });
             if held.len() == HELD_LIMIT {
                 break;
             }

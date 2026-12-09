@@ -10,8 +10,8 @@ offered. It prints how much of it the search holds, and for the held labels, the
 below the reading ranked first, as a share of their frames, both over all of them and where nothing offered is
 acceptable.
 
-With --contrast, FILE is the output of `harmo probe-ranked-low --contrast`: readings held but not offered.
-For those just outside the offer margin (a gap of 1.75 to 4), it counts, for each rule and each relation between
+With --contrast, FILE is the output of `harmo probe-ranked-low --contrast`: readings held but not offered within
+the offer margin. Those offered beyond it, in a related key, are left out here, since they need no lifting. For those just outside the offer margin (a gap of 1.75 to 4), it counts, for each rule and each relation between
 the reading and the one ranked first, the frames where the rule alone keeps the reading out of the margin (its
 push exceeds the gap less the margin), split into gains (the reading acceptable, the first unexplained) and
 losses (the reading unexplained, the first acceptable). A rule could lift such readings into the offer without
@@ -23,7 +23,7 @@ gives each reading's gap under a trial's rules. It counts the readings the trial
 readings whose gap the trial changes at all. A trial is worth benching only if its gains outnumber its losses.
 
 With --by-gap, FILE is the output of `harmo probe-ranked-low --contrast --offer-margin 0` (round 38), which lists
-the readings held beside the first, offered or not. It gives, for each way a reading differs from the first, the
+the readings held beside the first, offered or not, those in a related key included. It gives, for each way a reading differs from the first, the
 share of its frames that are acceptable in bands of the score gap, so that it shows where the gap tells
 acceptable readings from unexplained ones.
 """
@@ -74,7 +74,7 @@ def relation(label, first):
 def contrast(rows):
     gains, losses = collections.Counter(), collections.Counter()
     for r in rows:
-        if not MARGIN <= r["gap"] < BAND_END or r["first"] == "-":
+        if not MARGIN <= r["gap"] < BAND_END or r["first"] == "-" or r.get("offered"):
             continue
         acceptable, first_acceptable = r["category"] != "unexplained", r["first_category"] != "unexplained"
         tally = (
@@ -100,7 +100,7 @@ def contrast(rows):
 def form(rows):
     lifted, changed = collections.Counter(), collections.Counter()
     for r in rows:
-        if r.get("form_gap") is None or r["first"] == "-":
+        if r.get("form_gap") is None or r["first"] == "-" or r.get("offered"):
             continue
         acceptable, first_acceptable = r["category"] != "unexplained", r["first_category"] != "unexplained"
         kind = (
