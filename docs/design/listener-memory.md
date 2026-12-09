@@ -46,17 +46,17 @@ The trouble is that a wrong interpretation builds up the same kind of past as a 
 
 So the design follows one principle: **no rule raises an interpretation's score for what that interpretation remembers of its own hearing.** What decides between interpretations is memory the notes write: things every interpretation heard, but which fit one better than another. In the example, that would be how firmly C was established before the two interpretations parted (by cadences in C that both remember), and whether what has been heard since bears out the change of key (F♯ kept and F♮ not heard again) or not (the music turning back to C).
 
-## Goals and non-goals
+## Goals
 
-Goals:
+We want:
 - One memory from which every rule gets what it needs about earlier music, so each fact is computed once.
 - Context that can change how a rule scores an interpretation, not only add a separate score.
 - Explanations that say what was remembered and where it was heard.
 - How long each kind of thing is remembered set in one place, per kind, and easy to change.
 
-Non-goals:
+We want to avoid:
 - Looking ahead in the music. The memory holds only what has been heard.
-- One shared hearing for all interpretations. Each interpretation keeps its own memory of how it heard the music.
+- One shared hearing for all interpretations. A single shared memory would have to record the music as one interpretation heard it, so every other interpretation would be scored against a past it did not hear, and the alternatives that harmo exists to keep alive would be pushed out. Each interpretation therefore keeps its own memory of how it heard the music.
 - A single memory length or window for everything.
 
 ## The design
