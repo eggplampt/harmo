@@ -130,7 +130,7 @@ Round 38 took the offer margin itself as its target: it leaves out every reading
 
 ## Forms tried
 
-Each form was written down before it was benched; all leave the search, the reading ranked first and the reading at the time unchanged. A reading is **related** when it has the first reading's chord and inversion in a key that one reading tonicizes where the other modulates, or the relative or parallel key (`--related-key-offers`).
+Each form was written down before it was benched; all leave the search, the reading ranked first and the reading at the time unchanged. A reading is **related** when it has the first reading's chord and inversion in a key that one reading tonicizes where the other modulates, or the relative or parallel key. The forms were trial values of `--related-key-offers` and `--related-key-layer` in commit 19262b2 and were removed after it, except K11, the default (`--related-key-offers 1`), and K9 (`--related-key-offers 2`).
 
 - **K1:** every related reading the search holds is offered, whatever its gap, in the order of the scores, within the offer count.
 - **K5:** K1, the related readings listed right after the first, ahead of the other alternatives, which the count may then leave out.

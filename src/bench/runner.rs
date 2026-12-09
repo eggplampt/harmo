@@ -139,12 +139,8 @@ pub struct EvalConfig {
     pub figure_offers: FigureOffers,
     /// Which alternatives are left out of the joint list (see `offer_filter`).
     pub offer_filter: OfferFilter,
-    /// Which alternatives in a closely related key are offered beyond the offer margin (see `offer_related_keys`).
+    /// Which readings in a closely related key are offered beyond the offer margin (see `offer_related_keys`).
     pub related_key_offers: RelatedKeyOffers,
-    /// Which keys in a closely related key are offered by layer beyond the key margin (round 38 trial forms):
-    /// 0 none; 1 in the places left free; 2 as 1, with the readings themselves among the numerals; 3 the best
-    /// of them where the key layer offers one key alone.
-    pub related_key_layer: u8,
 }
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -202,8 +198,7 @@ impl Default for EvalConfig {
             measure_cadences: false,
             figure_offers: FigureOffers::Leader,
             offer_filter: OfferFilter::UnheardSeventhOnFirstChordInPlace,
-            related_key_offers: RelatedKeyOffers::BestTonicizationBesideLoneFirst,
-            related_key_layer: 0,
+            related_key_offers: RelatedKeyOffers::Tonicization,
         }
     }
 }
@@ -590,22 +585,16 @@ pub fn offered_holders(
     pool: &OfferPool,
     config: &EvalConfig,
 ) -> Vec<(KeyHypothesisId, Label)> {
-    if matches!(
-        config.related_key_offers,
-        RelatedKeyOffers::CloseInFreePlaces
-            | RelatedKeyOffers::CloseBesideLoneFirst
-            | RelatedKeyOffers::BestCloseBesideLoneFirst
-            | RelatedKeyOffers::BestTonicizationBesideLoneFirst
-    ) {
-        return offered_in_free_places(heard, pool, config);
-    }
     let mut offered: Vec<(KeyHypothesisId, Label)> = Vec::new();
     // Readings left out that still take up a place in the list, under a filter that holds places.
     let mut held_places: Vec<Label> = Vec::new();
-    for (hypothesis, label) in offer_candidates(heard, pool, config) {
+    for hypothesis in pool.within(heard, config.offer_margin) {
         if offered.len() + held_places.len() == config.offer_count {
             break;
         }
+        let Some(label) = heard.reading_at(hypothesis, heard.now()) else {
+            continue;
+        };
         let candidate = Candidate { hypothesis, label: &label, at: heard.now() };
         let is_new = !offered.iter().any(|(_, seen)| *seen == label) && !held_places.contains(&label);
         if !is_new {
@@ -617,81 +606,26 @@ pub fn offered_holders(
             held_places.push(label);
         }
     }
+    offered.extend(related_key_reading(heard, pool, config, &offered));
     offered
 }
 
-/// Returns the readings offered within the offer margin, with readings of the first reading's chord in a closely
-/// related key beyond it in the places left free, as the form of `related_key_offers` allows,
-/// and every reading in such a key listed right after the first.
-fn offered_in_free_places(
+/// Returns, where no reading but the first is offered within the offer margin, the best-scoring reading of the
+/// first reading's chord in a closely related key that `related_key_offers` admits, whatever its score gap.
+fn related_key_reading(
     heard: &Heard,
     pool: &OfferPool,
     config: &EvalConfig,
-) -> Vec<(KeyHypothesisId, Label)> {
-    let within = EvalConfig { related_key_offers: RelatedKeyOffers::Off, ..config.clone() };
-    let mut offered = offered_holders(heard, pool, &within);
-    let Some((_, first)) = offered.first().cloned() else { return offered };
-    let form = config.related_key_offers;
-    let is_beside_lone = matches!(
-        form,
-        RelatedKeyOffers::CloseBesideLoneFirst
-            | RelatedKeyOffers::BestCloseBesideLoneFirst
-            | RelatedKeyOffers::BestTonicizationBesideLoneFirst
-    );
-    if is_beside_lone && offered.len() > 1 {
-        return offered;
+    offered: &[(KeyHypothesisId, Label)],
+) -> Option<(KeyHypothesisId, Label)> {
+    let [(_, first)] = offered else { return None };
+    if config.offer_count < 2 {
+        return None;
     }
-    let is_best_only = matches!(
-        form,
-        RelatedKeyOffers::BestCloseBesideLoneFirst | RelatedKeyOffers::BestTonicizationBesideLoneFirst
-    );
-    let count = if is_best_only { 2 } else { config.offer_count };
-    let count = count.min(config.offer_count);
-    for &hypothesis in &pool.hypotheses {
-        if offered.len() >= count {
-            break;
-        }
-        let gap = pool.best - heard.score(hypothesis);
-        let Some(label) = heard.reading_at(hypothesis, heard.now()) else { continue };
-        if gap > config.offer_margin
-            && form.admits(&label, &first, gap)
-            && !offered.iter().any(|(_, seen)| *seen == label)
-        {
-            offered.push((hypothesis, label));
-        }
-    }
-    let rest = offered.split_off(1);
-    let (close, others): (Vec<_>, Vec<_>) = rest
-        .into_iter()
-        .partition(|(hypothesis, label)| form.admits(label, &first, pool.best - heard.score(*hypothesis)));
-    offered.into_iter().chain(close).chain(others).collect()
-}
-
-/// Returns the readings of the hypotheses of `pool` that may be offered, each with its hypothesis, in the order
-/// they are offered: by score, within the offer margin, with those that the form of `related_key_offers` admits
-/// beyond it, listed right after the first reading where the form says so.
-fn offer_candidates(heard: &Heard, pool: &OfferPool, config: &EvalConfig) -> Vec<(KeyHypothesisId, Label)> {
-    let form = config.related_key_offers;
-    let reading = |hypothesis: KeyHypothesisId| heard.reading_at(hypothesis, heard.now());
-    if form == RelatedKeyOffers::Off {
-        let within = pool.within(heard, config.offer_margin);
-        return within.filter_map(|hypothesis| Some((hypothesis, reading(hypothesis)?))).collect();
-    }
-    let first = pool.hypotheses.first().and_then(|&first| reading(first));
-    let mut close = Vec::new();
-    let mut others = Vec::new();
-    for &hypothesis in &pool.hypotheses {
-        let Some(label) = reading(hypothesis) else { continue };
-        let gap = pool.best - heard.score(hypothesis);
-        let is_related = first.as_ref().is_some_and(|first| form.admits(&label, first, gap));
-        if is_related && form.follows_first() && !others.is_empty() {
-            close.push((hypothesis, label));
-        } else if is_related || gap <= config.offer_margin {
-            others.push((hypothesis, label));
-        }
-    }
-    let rest = others.split_off(others.len().min(1));
-    others.into_iter().chain(close).chain(rest).collect()
+    let reading =
+        |hypothesis: KeyHypothesisId| Some((hypothesis, heard.reading_at(hypothesis, heard.now())?));
+    let beyond = pool.hypotheses.iter().filter(|&&n| pool.best - heard.score(n) > config.offer_margin);
+    beyond.filter_map(|&n| reading(n)).find(|(_, label)| config.related_key_offers.admits(label, first))
 }
 
 fn now_at(analysis: &Analysis, slices: &[Slice], at: usize, config: &EvalConfig) -> Option<Label> {
