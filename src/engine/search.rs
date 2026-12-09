@@ -145,7 +145,7 @@ impl Default for Config {
             history_window: 8.0,
             history_function: true,
             history_parent_kind: RivalKind::Detail,
-            history_parent_margin: 0.0,
+            history_parent_margin: 1.75,
             hearing_parent_margin: 0.25,
             near_copies: false,
             plausible_key_margin: 0.0,
