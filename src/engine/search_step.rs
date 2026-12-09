@@ -5,6 +5,7 @@ use super::candidate_cut::CandidateCut;
 use super::continuations::{continuations, extend_chord_hypotheses};
 use super::exits::{ChordExits, Exits, Predecessor};
 use super::hypothesis::Hypothesis;
+use super::memory_parents::closed_memories;
 use super::model::{ChordHypothesisId, KeyHypothesisId};
 use super::moment::Moment;
 use super::near_copies::Recent;
@@ -62,6 +63,9 @@ impl Search<'_> {
                 }
             };
             exits.histories = exits.keys.iter().map(print).collect();
+        }
+        if self.config.memory_parent_margin > 0.0 {
+            exits.memories = closed_memories(&exits, moment);
         }
         let at = |level: Level| move |&hypothesis: &KeyHypothesisId| (hypothesis, level);
         let levels: Vec<(KeyHypothesisId, Level)> =

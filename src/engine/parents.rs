@@ -2,6 +2,7 @@
 
 use super::chord_hooks::{Rival, RivalKind};
 use super::exits::{Exits, Predecessor, best_of};
+use super::memory_parents::MemoryParents;
 use super::moment::Moment;
 use super::proposals::{LayerScores, Opening};
 use super::ruleset::RuleSet;
@@ -19,10 +20,10 @@ pub enum Level {
 /// A hypothesis that a new reading opens after, by its position among the exits,
 /// with what opening after it costs beyond its lead-in and the level at which the new segment is held.
 #[derive(Clone, Copy)]
-struct Parent {
-    position: usize,
-    cost: f32,
-    level: Level,
+pub(super) struct Parent {
+    pub position: usize,
+    pub cost: f32,
+    pub level: Level,
 }
 
 impl Exits {
@@ -33,6 +34,8 @@ impl Exits {
     ///   and the best one whose last segment is in another key than the best's;
     /// - among the hypotheses held at another level of detail, the same, except that rivals of the `Detail` kind
     ///   and the parent in another key are left out.
+    ///
+    /// With `Config::memory_parent_margin`, each level also gains the parents that `MemoryParents::add` finds.
     ///
     /// A new segment opened after a rival of the `Detail` kind or after the parent in another key
     /// is held at another level of detail, unless no hypotheses are held there
@@ -46,8 +49,13 @@ impl Exits {
     ) -> Vec<Predecessor> {
         let lead_in = |position: usize| self.lead_in(position, opening, moment, rules);
         let scored: Vec<Predecessor> = (0..self.keys.len()).map(lead_in).collect();
-        let mut found = self.parents_among(&scored, 0..self.detail_start, Level::Beam, config);
-        found.extend(self.parents_among(&scored, self.detail_start..self.keys.len(), Level::Detail, config));
+        let memory = MemoryParents::of(self, opening, moment, config);
+        let (beam, detail) = (0..self.detail_start, self.detail_start..self.keys.len());
+        let mut found = self.parents_among(&scored, beam.clone(), Level::Beam, config);
+        memory.add(&scored, beam, &mut found);
+        let mut beside = self.parents_among(&scored, detail.clone(), Level::Detail, config);
+        memory.add(&scored, detail, &mut beside);
+        found.extend(beside);
         let charged = |parent: Parent| {
             let score = scored[parent.position].score;
             let score = LayerScores { chord: score.chord - parent.cost, ..score };

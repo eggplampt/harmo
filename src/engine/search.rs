@@ -75,6 +75,10 @@ pub struct Config {
     /// after the best hypothesis of every other reading of the recent music (compared as near-copies are,
     /// see `near_copies`) whose lead-in falls no more than this margin below the best parent's.
     pub history_parent_margin: f32,
+    /// Off at zero: each new reading also opens after the best hypothesis of every memory that its other
+    /// parents do not share, counting only what some rule reads, whose lead-in falls no more than this
+    /// margin below the best parent's. Its new segment is held at the best parent's level.
+    pub memory_parent_margin: f32,
     /// A round 35 probe, off by default: near-copies (see `near_copies`) over the last `history_window`
     /// quarter notes take one place in the beam, and one beside it: only the best of them is kept.
     pub near_copies: bool,
@@ -136,6 +140,7 @@ impl Default for Config {
             history_function: true,
             history_parent_kind: RivalKind::Detail,
             history_parent_margin: 0.0,
+            memory_parent_margin: 0.0,
             near_copies: false,
             plausible_key_margin: 0.0,
             plausible_chord_margin: 0.0,

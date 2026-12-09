@@ -1,6 +1,7 @@
 use super::*;
 use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
 use crate::engine::layers::Layers;
+use crate::engine::memory_parents::closed_memories;
 use crate::engine::model::{Function, KeyHypothesisId, Reading};
 use crate::engine::parents::Level;
 use crate::engine::proposals::LayerScores;
@@ -80,9 +81,28 @@ fn found_parents(
         fit: 0.0,
         segment: chord_segment(opening.reading.chord),
     }];
-    let exits = Exits::of(&moment, &[KeyHypothesisId::new(0), KeyHypothesisId::new(1)], &proposed, rules);
+    let mut exits = Exits::of(&moment, &[KeyHypothesisId::new(0), KeyHypothesisId::new(1)], &proposed, rules);
+    exits.memories = closed_memories(&exits, &moment);
     let found = exits.predecessors(&opening, &moment, rules, config);
     found.iter().map(|p| (exits.keys[p.exit].hypothesis.0, p.level)).collect()
+}
+
+/// Returns the parents found after a beam of G, a dominant left open, then F, one point below it,
+/// when parents with other memories are kept within `margin`.
+fn memory_parents(margin: f32) -> Vec<u32> {
+    let config = Config { memory_parent_margin: margin, ..Config::default() };
+    let found = found_parents(&rules(false), [reading("G"), reading("F")], [0.0, -1.0], &config);
+    found.into_iter().map(|(h, _)| h).collect()
+}
+
+#[test]
+fn a_new_segment_also_opens_after_a_parent_that_remembers_otherwise_within_the_margin() {
+    assert_eq!(memory_parents(2.0), [0, 1]);
+}
+
+#[test]
+fn a_parent_that_remembers_otherwise_beyond_the_margin_is_merged() {
+    assert_eq!(memory_parents(0.5), [0]);
 }
 
 /// Returns the parents found after the beam of `parents`, G then F, under a rival hook of levels of detail.
