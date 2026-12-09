@@ -115,7 +115,7 @@ In every case the explanation gains a line that says what was remembered and whe
 
 ## A staged plan
 
-Memory is built in any case, as the engine's one way to read the past. The steps below set the order in which it is built and first used.
+We'll build the memory whatever the first step finds, and it will become the only way the engine reads the past. The steps below are the order in which we'd build it and start using it.
 
 **Step 1: a diagnostic that chooses where to start.** It changes nothing in the engine. It records a few memory facts for readings the search holds and for readings it has thrown away, and counts which facts tell acceptable readings from unexplained ones. The candidate facts are: the key held and whether a cadence confirmed it; an open applied chord or dominant whose goal is the reading's chord; the pace heard against where the reading's chord changes; a phrase just ended on the reading's tonic; a cadence just heard. Each fact is taken from what the readings being compared heard in common before they parted, plus each one's own open items, so that it is evidence they do not share rather than a reading's agreement with itself.
 - Among readings the search holds, `probe-ranked-low --contrast` is extended to record the facts for each reading held but not offered and for the reading ranked first. `ranked_low.py` counts, for each fact, gains (an acceptable reading below an unexplained one ranked first) and losses (an unexplained reading below an acceptable one) where the fact favours the held reading. For comparison, lifting readings at random gives about 0.05 gains per loss, and round 37's best form gave 0.11.
