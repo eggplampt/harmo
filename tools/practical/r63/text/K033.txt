@@ -1,0 +1,48 @@
+K033: variations-and-grounds-beethoven-ludwig-van-woo-71, measure 303, time 672.375 (quarter notes from the start)
+expert label(s) at this moment: A: viio2/vi | A: viio2/vi
+key to judge: f# (F-sharp minor)
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-71 around 672.375
+--- expert (main)
+m300      664.49   A: viio7/III [B#dd7]
+m301      665.99   A: V/vi [C#M]
+m303      671.99   A: viio2/vi [E#dd7]
+--- expert (B)
+m300      664.49   A: viio7/III [B#dd7]
+m301      665.99   A: V/vi [C#M]
+m303      671.99   A: viio2/vi [E#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m300 664.487: C#2 F#3 A3 [C#4]
+  m300 664.737: C#3 [F#3 A3 C#4]
+  m300 664.987: C#2 [F#3 A3 C#4]
+  m300 665.237: C#3 [F#3 A3 C#4]
+  m300 665.487: C#2 B#3 [F#3 A3]
+  m300 665.737: C#3 [F#3 A3 B#3]
+  m301 665.987: C#2 E#3 G#3 C#4
+  m301 666.237: E#2 [E#3 G#3 C#4]
+  m301 666.487: G#2 [E#3 G#3 C#4]
+  m301 666.737: C#3 [E#3 G#3 C#4]
+  m301 666.987: G#2 [E#3 G#3 C#4]
+  m301 667.237: E#2 [E#3 G#3 C#4]
+  m301 667.487: C#2 [E#3 G#3 C#4]
+  m301 667.737: E#2 [E#3 G#3 C#4]
+  m301 667.987: G#2 [E#3 G#3 C#4]
+  m301 668.237: C#3 [E#3 G#3 C#4]
+  m301 668.487: G#2 [E#3 G#3 C#4]
+  m301 668.737: E#2 [E#3 G#3 C#4]
+  m302 668.987: C#2 [E#3 G#3 C#4]
+  m302 669.237: E#2 [E#3 G#3 C#4]
+  m302 669.487: G#2 [E#3 G#3 C#4]
+  m302 669.737: C#3 [E#3 G#3 C#4]
+  m302 669.987: G#2 [E#3 G#3 C#4]
+  m302 670.237: E#2 [E#3 G#3 C#4]
+  m302 670.487: C#2 [E#3 G#3 C#4]
+  m302 670.737: E#2 [E#3 G#3 C#4]
+  m302 670.987: G#2 [E#3 G#3 C#4]
+  m302 671.237: C#3 [E#3 G#3 C#4]
+  m302 671.487: G#2 [E#3 G#3 C#4]
+  m302 671.737: E#2 [E#3 G#3 C#4]
+  m303 671.987: D2 F3 Ab3 B3
+  m303 672.237: F2 [F3 Ab3 B3]
+  m303 672.487: Ab2 [F3 Ab3 B3]
+  m303 672.737: B2 [F3 Ab3 B3]

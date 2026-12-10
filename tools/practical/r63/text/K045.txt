@@ -1,0 +1,24 @@
+K045: textbooks-tchaikovsky-piotr-ilyich-guide-to-the-practical-study-of-harmony-189, measure 6, time 20.75 (quarter notes from the start)
+expert label(s) at this moment: C: V2
+key to judge: C (C major)
+
+=== textbooks-tchaikovsky-piotr-ilyich-guide-to-the-practical-study-of-harmony-189 around 20.75
+--- expert (main)
+m4         13.00   D: V2 [AMm7]
+m4         14.00   D: I6 [DM]
+m4         15.00   D: V2/II [BMm7]
+m5         16.00   E: I6 [EM]
+m5         17.00   A: V65 [EMm7]
+m5         18.00   D: V2 [AMm7]
+m5         19.00   G: V65 [DMm7]
+m6         20.00   C: V2 [GMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m4 13: G3 E4 A4 C#5
+  m4 14: F#3 D4 A4 D5
+  m4 15: A3 F#4 B4 D#5
+  m5 16: G#3 E4 B4 E5
+  m5 17: G#3 E4 B4 D5
+  m5 18: G3 E4 A4 C#5
+  m5 19: F#3 D4 A4 C5
+  m6 20: F3 D4 G4 B4
+  m6 21: E3 C4 G4 Bb4

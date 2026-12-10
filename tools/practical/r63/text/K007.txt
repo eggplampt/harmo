@@ -1,0 +1,27 @@
+K007: openscore-liedercorpus-lang-josephine-6-lieder-op-12-3-abermals-am-see, measure 4, time 14.5 (quarter notes from the start)
+expert label(s) at this moment: B: I
+key to judge: b (B minor)
+
+=== openscore-liedercorpus-lang-josephine-6-lieder-op-12-3-abermals-am-see around 14.5
+--- expert (main)
+m4          9.00   B: I [BM]
+m5         12.00   B: iv [Em]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m3 6.5: F#4 [F#2 A#3 C#5]
+  m3 7: G#3 B4 [F#2]
+  m3 7.5: F#4 [F#2 G#3 B4]
+  m3 8: A#3 C#5 [F#2]
+  m3 8.5: F#4 [F#2 A#3 C#5]
+  m4 9: B2 B3 D#5
+  m4 9.5: F#4 [B2 B3 D#5]
+  m4 10: F#3 B4 [B2]
+  m4 10.5: F#4 [B2 F#3 B4]
+  m4 11: D#4 F#5 [B2]
+  m4 11.5: F#4 [B2 D#4 F#5]
+  m5 12: E3 G4 B5
+  m5 12.5: B4 [E3 G4 B5]
+  m5 13: E4 G5 [E3]
+  m5 13.5: B4 [E3 E4 G5]
+  m5 14: B3 E5 [E3]
+  m5 14.5: B4 [E3 B3 E5]
+  m6 15: E3 G4 B5

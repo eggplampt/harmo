@@ -1,0 +1,30 @@
+K022: piano-sonatas-beethoven-ludwig-van-op002-no2-1, measure 240, time 481.875 (quarter notes from the start)
+expert label(s) at this moment: E: V7
+key to judge: D (D major)
+
+=== piano-sonatas-beethoven-ludwig-van-op002-no2-1 around 481.875
+--- expert (main)
+m238      474.50   A: I6 [AM]
+m239      476.50   A: V65 [EMm7]
+m240      478.50   A: I [AM]
+m240      479.50   E: V7 [BMm7]
+m241      480.50   E: I [EM]
+m241      481.50   E: V7 [BMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m237 474: D3 B3 G#4
+  m238 474.5: C#3 C#4 A4
+  m238 475: E3 E4
+  m238 475.5: C#3 A4
+  m238 476: A2 C#5
+  m239 476.5: G#2 B4 E5
+  m239 477: E2 G#4 [E5]
+  m239 477.5: F#2 A4 [E5]
+  m239 478: G#2 B4 D5
+  m240 478.5: A2 E4 C#5
+  m240 479: G#2 B4 [E4]
+  m240 479.5: F#2 A4 [E4]
+  m240 480: B2 D#4 B4
+  m241 480.5: E2 E3 B3 G#4
+  m241 481: B2 E4 [E2 B3]
+  m241 481.5: F#3 A3 D#4 A4 [E2]
+  m241 482: B2 B4 [E2 A3 D#4]

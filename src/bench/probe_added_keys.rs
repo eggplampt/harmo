@@ -1,0 +1,127 @@
+//! A probe of the keys that round 63 added to the keys offered by layer: at each labelled frame, each key offered
+//! two bars on that neither the keys offered before those rules nor the readings offered whole hold, with the rule
+//! that added it and the bench's verdict on it, judged as `layer_judged` judges it.
+
+use super::layer_frames::{layer_candidates, layer_offers_from, layer_offers_heard};
+use super::near_key_offers::keys_held_near;
+use super::offer_pool::OfferPool;
+use super::parallel_key_offers::parallel_key;
+use super::practical_tally::PieceExperts;
+use super::runner::{BenchPiece, EvalConfig, offered_from, slice_values_by_frame, top_frames};
+use super::tonicized_key_offers::tonicized_key;
+use crate::compare_runs::position::place_of;
+use crate::engine::ruleset::RuleSet;
+use crate::engine::search::analyze;
+use crate::heard::Heard;
+use crate::theory::key::Key;
+use crate::theory::label::Label;
+use rayon::prelude::*;
+use serde::Serialize;
+
+/// One key added by a round 63 rule, over a run of frames with the same key, rule and verdict.
+#[derive(Clone, Serialize)]
+pub struct AddedKey {
+    pub piece: String,
+    pub place: String,
+    pub first_frame: usize,
+    pub frames: usize,
+    pub key: String,
+    /// `parallel`, `held_near` or `tonicized`.
+    pub rule: &'static str,
+    /// The bench's verdict on the key alone.
+    pub verdict: &'static str,
+    /// The reading that stands for the key, and the first reading held.
+    pub reading: String,
+    pub first: String,
+    pub experts: Vec<String>,
+}
+
+pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec<AddedKey> {
+    pieces.par_iter().flat_map_iter(|piece| piece_added(piece, rules, config)).collect()
+}
+
+type SliceKeys = Vec<(Label, Option<&'static str>)>;
+
+fn piece_added(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<AddedKey> {
+    let analysis = analyze(&piece.slices, rules, &config.engine);
+    let count = top_frames(&analysis, piece).len();
+    let settled = config.settled();
+    let slices = &piece.slices;
+    let per_slice: Vec<SliceKeys> = (0..slices.len())
+        .map(|at| slice_keys(&Heard::at(&analysis, slices, at, settled.offer_lag), &settled))
+        .collect();
+    let frames = slice_values_by_frame(slices, count, &per_slice);
+    let labels: Vec<Vec<Label>> = frames.iter().map(|f| f.iter().map(|(l, _)| *l).collect()).collect();
+    let experts = PieceExperts::new(piece, &settled);
+    let verdicts = experts.offered_verdicts(&labels);
+    let mut found: Vec<AddedKey> = Vec::new();
+    for frame in (0..count).filter(|&f| experts.is_labelled(f)) {
+        for (rank, (label, rule)) in frames[frame].iter().enumerate() {
+            let (Some(rule), Some(verdict)) = (rule, verdicts[frame].get(rank)) else { continue };
+            let next = AddedKey {
+                piece: piece.id.clone(),
+                place: place_of(&piece.measures, frame).unwrap_or_default(),
+                first_frame: frame,
+                frames: 1,
+                key: label.key.name(),
+                rule,
+                verdict: verdict.key.name(),
+                reading: text(label),
+                first: labels[frame].first().map(text).unwrap_or_default(),
+                experts: piece
+                    .analyses
+                    .iter()
+                    .filter_map(|(_, l)| l.get(frame).copied().flatten())
+                    .map(|l| text(&l))
+                    .collect(),
+            };
+            let continues = found.iter_mut().rev().find(|last| {
+                last.key == next.key && last.rule == next.rule && last.first_frame + last.frames == frame
+            });
+            match continues {
+                Some(last) if last.verdict == next.verdict => last.frames += 1,
+                _ => found.push(next),
+            }
+        }
+    }
+    found
+}
+
+/// Returns the reading standing for each key offered by layer, as `layer_judged` finds it, with the round 63 rule
+/// that added the key, if one did.
+fn slice_keys(heard: &Heard, config: &EvalConfig) -> SliceKeys {
+    let (Some(pool), Some((_, candidates))) = (OfferPool::heard(heard), layer_candidates(heard, config))
+    else {
+        return vec![];
+    };
+    let held: Vec<Label> = candidates.into_iter().filter_map(|n| heard.reading_at(n, heard.now())).collect();
+    let whole = offered_from(heard, &pool, config);
+    let base: Vec<Key> = layer_offers_from(heard, &pool, config).keys;
+    let (parallel, near, applied) =
+        (parallel_key(heard, &pool), keys_held_near(heard, &pool), tonicized_key(heard, &pool));
+    let rule = |key: Key| -> Option<&'static str> {
+        if base.contains(&key) || whole.iter().any(|l| l.key == key) {
+            return None;
+        }
+        if parallel == Some(key) {
+            Some("parallel")
+        } else if near.contains(&key) {
+            Some("held_near")
+        } else if applied == Some(key) {
+            Some("tonicized")
+        } else {
+            None
+        }
+    };
+    let find = |key: Key| held.iter().chain(&whole).find(|l| l.key == key).copied();
+    let in_key = |key: Key| {
+        let first = held.first().or(whole.first())?;
+        Some(Label::new(key, None, first.chord(), first.bass()))
+    };
+    let offers = layer_offers_heard(heard, config);
+    offers.keys.iter().filter_map(|&key| Some((find(key).or_else(|| in_key(key))?, rule(key)))).collect()
+}
+
+fn text(label: &Label) -> String {
+    format!("{}: {}", label.key.name(), label.figure())
+}

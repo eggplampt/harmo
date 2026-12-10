@@ -1,0 +1,44 @@
+K046: quartets-haydn-franz-joseph-op20-no6-2, measure 56, time 220.25 (quarter notes from the start)
+expert label(s) at this moment: E: ii6
+key to judge: B (B major)
+
+=== quartets-haydn-franz-joseph-op20-no6-2 around 220.25
+--- expert (main)
+m55       216.00   E: V2/ii [C#Mm7]
+m56       220.00   E: ii6 [F#m]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m54 212.25: F#4 [B3 D4 B5]
+  m54 212.5: D5 [B3 D4 B5]
+  m54 212.75: B4 [B3 D4 B5]
+  m54 213: B3 F#4 [B5]
+  m54 213.25: F#4 [B3 F#4 B5]
+  m54 213.5: D5 [B3 F#4 B5]
+  m54 213.75: B4 [B3 F#4 B5]
+  m54 214: B3 D5 [B5]
+  m54 214.25: F#4 [B3 D5 B5]
+  m54 214.5: D5 A5 [B3 D5]
+  m54 214.75: B4 [B3 D5 A5]
+  m54 215: B3 G#5 [D5]
+  m54 215.25: F#4 [B3 D5 G#5]
+  m54 215.5: D5 F#5 [B3 D5]
+  m54 215.75: B4 [B3 D5 F#5]
+  m55 216: B3 C#5 E#5
+  m55 216.25: G#4 [B3 C#5 E#5]
+  m55 216.5: C#5 [B3 C#5 E#5]
+  m55 216.75: C#4 [B3 C#5 E#5]
+  m55 217: B3 G#4 [E#5]
+  m55 217.25: G#4 [B3 G#4 E#5]
+  m55 217.5: C#5 [B3 G#4 E#5]
+  m55 217.75: C#4 [B3 G#4 E#5]
+  m55 218: B3 E#4 [E#5]
+  m55 218.25: G#4 [B3 E#4 E#5]
+  m55 218.5: C#5 [B3 E#4 E#5]
+  m55 218.75: C#4 [B3 E#4 E#5]
+  m55 219: B3 C#4 [E#5]
+  m55 219.25: G#4 [B3 C#4 E#5]
+  m55 219.5: C#5 [B3 C#4 E#5]
+  m55 219.75: C#4 [B3 C#4 E#5]
+  m56 220: A3 C#5 F#5
+  m56 220.25: C#4 [A3 C#5 F#5]
+  m56 220.5: C#5 [A3 C#5 F#5]
+  m56 220.75: A4 [A3 C#5 F#5]

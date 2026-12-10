@@ -1,0 +1,29 @@
+K035: openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-4-im-herbste, measure 8, time 31.375 (quarter notes from the start)
+expert label(s) at this moment: Bb: viio7/V
+key to judge: F (F major)
+
+=== openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-4-im-herbste around 31.375
+--- expert (main)
+m7         24.00   g: iv [Cm]
+m7         25.00   g: V2 [DMm7]
+m7         26.00   g: viio65/IV [Bdd7]
+m8         28.00   g: ii6 [Am]
+m8         30.00   Bb: viio7/V [Edd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m6 23.5: C4 G4 [Eb2 Eb3 C5]
+  m7 24: C2 C3 Eb5
+  m7 24.5: Eb4 [C2 C3 Eb5]
+  m7 25: F#4 A4 D5 [C2 C3]
+  m7 25.5: C5 [C2 C3]
+  m7 26: D3 Ab3 B3 F5
+  m7 26.5: F4 [D3 Ab3 B3 F5]
+  m7 27: Ab4 B4 Eb5 [D3 Ab3 B3]
+  m7 27.5: D5 [D3 Ab3 B3]
+  m8 28: Eb3 Ab3 B3 D5
+  m8 28.5: F4 Ab4 [Eb3 Ab3 B3 D5]
+  m8 29: G3 C4 C5 [Eb3]
+  m8 29.5: Eb4 G4 [Eb3 G3 C4 C5]
+  m8 30: E2 E3 Bb4
+  m8 30.5: Bb3 Db4 [E2 E3 Bb4]
+  m8 31: G2 G3 E4
+  m8 31.5: Bb3 Db4 [G2 G3 E4]

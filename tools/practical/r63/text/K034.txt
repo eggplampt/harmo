@@ -1,0 +1,44 @@
+K034: variations-and-grounds-mozart-wolfgang-amadeus-k455, measure 39, time 152.625 (quarter notes from the start)
+expert label(s) at this moment: G: V65/ii | G: V65/ii
+key to judge: a (A minor)
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k455 around 152.625
+--- expert (main)
+m37       146.00   G: V6 [DM]
+m38       148.00   G: vi [Em]
+m38       149.00   G: viiø65/V [C#dm7]
+m38       150.00   G: V [DM]
+m39       152.00   G: V65/ii [EMm7]
+--- expert (B)
+m37       146.00   G: V6 [DM]
+m38       148.00   G: vi [Em]
+m38       149.00   G: viiø65/V [C#dm7]
+m38       150.00   G: V [DM]
+m39       152.00   G: V65/ii [EMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m37 144.667: D5 [B4]
+  m37 145: G4 B4 D5
+  m37 145.333: D5 [G4 B4]
+  m37 145.667: D5 [G4 B4 D5]
+  m37 146: F#4 A4 D5
+  m37 146.333: D5 [F#4 A4]
+  m37 146.667: D5 [F#4 A4 D5]
+  m37 147: D5 [F#4 A4]
+  m37 147.333: E5 [F#4 A4]
+  m37 147.667: F#5 [F#4 A4 E5]
+  m38 148: E4 B4 G5
+  m38 148.333: F#5 [E4 B4]
+  m38 148.667: G5 [E4 B4 F#5]
+  m38 149: C#5 B5 [E4]
+  m38 149.333: A5 [E4 C#5]
+  m38 149.667: G5 [E4 C#5 A5]
+  m38 150: D4 D5 G5
+  m38 150.333: E#5 [D4 D5]
+  m38 150.667: F#5 [D4 D5 E#5]
+  m38 151: F#4 F#5 [D5]
+  m38 151.333: A5 [F#4 D5]
+  m38 151.667: D6 [F#4 D5 A5]
+  m39 152: G#4 D6 [D5]
+  m39 152.333: B5 [G#4 D5]
+  m39 152.667: E5 [G#4 D5 B5]
+  m39 153: A4 C5 E5

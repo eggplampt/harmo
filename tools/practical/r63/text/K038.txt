@@ -1,0 +1,63 @@
+K038: variations-and-grounds-mozart-wolfgang-amadeus-k353, measure 139, time 418.375 (quarter notes from the start)
+expert label(s) at this moment: Eb: V7/V | Eb: V7/V
+key to judge: Bb (B-flat major)
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k353 around 418.375
+--- expert (main)
+m137      411.00   Eb: viio/V [Ad]
+m138      412.50   Eb: I/V [BbM]
+m138      414.00   Eb: V7/I [BbMm7]
+m139      415.50   Eb: IV64/V [EbM]
+m139      417.00   Eb: V7/V [FMm7]
+--- expert (B)
+m137      411.00   Eb: viio/V [Ad]
+m138      412.50   Eb: V [BbM]
+m138      414.00   Eb: V7 [BbMm7]
+m139      415.50   Eb: I64 [EbM]
+m139      417.00   Eb: V7/V [FMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m137 410.5: Bb2 Eb3 A4
+  m137 410.75: Bb4 [Bb2 Eb3]
+  m137 411: Bb1 Bb4
+  m137 411.125: G#4 [Bb1]
+  m137 411.25: A4 [Bb1]
+  m137 411.5: Bb2 Eb3 A3 [A4]
+  m137 411.75: A4 [Bb2 Eb3 A3]
+  m137 411.812: C5 [Bb2 Eb3 A3]
+  m137 412: Bb2 Eb3 A3 Bb4
+  m137 412.062: D5 [Bb2 Eb3 A3]
+  m137 412.25: C5 [Bb2 Eb3 A3]
+  m137 412.312: Eb5 [Bb2 Eb3 A3]
+  m138 412.5: Bb2 D3 F3 Bb3 F5
+  m138 413.25: G5
+  m138 413.333: F5
+  m138 413.417: Eb5
+  m138 413.5: D5
+  m138 413.625: C5
+  m138 413.75: D5
+  m138 413.875: Eb5
+  m138 414: F5
+  m138 414.5: Bb3 D4 Ab4 [F5]
+  m138 414.75: Eb5 [Bb3 D4 Ab4]
+  m138 414.875: D5 [Bb3 D4 Ab4]
+  m138 415: Bb3 D4 Ab4 C5
+  m138 415.125: Bb4 [Bb3 D4 Ab4]
+  m138 415.25: F5 [Bb3 D4 Ab4]
+  m138 415.375: Ab5 [Bb3 D4 Ab4]
+  m139 415.5: G5
+  m139 416: Bb3 Eb4 G4 [G5]
+  m139 416.25: G5 [Bb3 Eb4 G4]
+  m139 416.5: Bb3 Eb4 G4 Eb5
+  m139 416.75: C5 [Bb3 Eb4 G4]
+  m139 417: A4
+  m139 417.5: F3 C4 Eb4 [A4]
+  m139 417.625: C5 [F3 C4 Eb4]
+  m139 417.75: Eb5 [F3 C4 Eb4]
+  m139 417.875: F5 [F3 C4 Eb4]
+  m139 418: F3 C4 Eb4 A5
+  m139 418.125: C6 [F3 C4 Eb4]
+  m139 418.25: Eb6 [F3 C4 Eb4]
+  m139 418.375: A5 [F3 C4 Eb4]
+  m140 418.5: Bb3 C4 Eb4 A5
+  m140 418.75: C6 [Bb3 C4 Eb4]
+  m140 418.875: Bb5 [Bb3 C4 Eb4]

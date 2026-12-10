@@ -1,0 +1,107 @@
+[
+ {
+  "name": "K031",
+  "verdict": "doubtful",
+  "relation": "relative major of the experts' key",
+  "confidence": "medium",
+  "reason": "After bars of Ab major only G3-Bb3-E4 has sounded: it can be heard as a rootless C7 pointing to F, but it is one incomplete chord and the Ab/Db just heard favour F minor over F major."
+ },
+ {
+  "name": "K032",
+  "verdict": "wrong",
+  "relation": "unrelated (a tone below the experts' key)",
+  "confidence": "high",
+  "reason": "The whole bar is F#-A#-C#-E and the next chord holds F# and A over C; F#, A# and C# contradict D minor's F natural, C/C# and Bb, and no D minor harmony has sounded."
+ },
+ {
+  "name": "K033",
+  "verdict": "plausible",
+  "relation": "key tonicized by the chord (relative minor)",
+  "confidence": "high",
+  "reason": "C#-F#-A six-four, then six beats of C# major with E#, then the diminished seventh on E# (spelled D-F-Ab-B): a long dominant preparation of F-sharp minor."
+ },
+ {
+  "name": "K034",
+  "verdict": "plausible",
+  "relation": "key tonicized by the chord (supertonic)",
+  "confidence": "medium",
+  "reason": "G#4-D-B-E is the dominant six-five of A minor and resolves at once to A-C-E; a brief but clearly heard lean to A minor inside G major."
+ },
+ {
+  "name": "K035",
+  "verdict": "doubtful",
+  "relation": "key tonicized by the chord (dominant of the experts' key)",
+  "confidence": "medium",
+  "reason": "E-G-Bb-Db is the leading-note seventh of F, but it is a single chord, and its Db and the Ab/Eb of the preceding C minor bars suggest F minor rather than F major."
+ },
+ {
+  "name": "K036",
+  "verdict": "doubtful",
+  "relation": "key just left",
+  "confidence": "medium",
+  "reason": "C minor cadenced in m54, but since then Db has sounded repeatedly, C7 with E natural has resolved to F minor, and the bar now sits on Db-F-Ab; C minor is behind the music."
+ },
+ {
+  "name": "K037",
+  "verdict": "wrong",
+  "relation": "unrelated (a tone above the experts' key)",
+  "confidence": "high",
+  "reason": "G7 to C major, then E minor, A minor, E minor with C and F naturals throughout; nothing supplies B minor's C# or F#, and E minor is heard as v of A minor or iii of C."
+ },
+ {
+  "name": "K038",
+  "verdict": "plausible",
+  "relation": "dominant key, tonicized by the chord",
+  "confidence": "medium",
+  "reason": "Bb pedal with A naturals, a Bb major arrival in m138, then F7 (F-C-Eb-A) resolving onto Bb; only the passing Ab of m138 pulls back to E-flat."
+ },
+ {
+  "name": "K039",
+  "verdict": "wrong",
+  "relation": "unrelated (minor key a third above)",
+  "confidence": "high",
+  "reason": "G half-diminished, C7 with E natural, then F-C-F-Ab: a full cadence in F minor; A-flat minor would need Cb and Fb and has no dominant or tonic here."
+ },
+ {
+  "name": "K040",
+  "verdict": "doubtful",
+  "relation": "subdominant key",
+  "confidence": "medium",
+  "reason": "The bare C natural between unison Ds hints at G with D as its dominant, but F#-D then A-C#-D follow at once and the C# contradicts G major; it rests on that one note."
+ },
+ {
+  "name": "K041",
+  "verdict": "doubtful",
+  "relation": "key tonicized by the chord (subdominant)",
+  "confidence": "medium",
+  "reason": "Right after a full cadence in A minor, Bb5-C#4-G4 forms the diminished seventh of D minor; it points there strongly but is a single unresolved chord just begun."
+ },
+ {
+  "name": "K042",
+  "verdict": "plausible",
+  "relation": "same key",
+  "confidence": "high",
+  "reason": "E-flat major chord decorated by Ab-Cb, Bb-Db and Fb-Ab-D neighbours: a dominant with A-flat minor's Cb and Fb."
+ },
+ {
+  "name": "K043",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "G major, C7 with E natural, a full bar of F major with A natural, then D7 with F#: no Eb or Ab has sounded, so the major mode on C is as tenable as the minor."
+ },
+ {
+  "name": "K044",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "high",
+  "reason": "Cb and Fb sound in every chord (Ab-Cb-Eb, Fb major, Bb diminished with Fb, Gb in the melody); the major third C never appears."
+ },
+ {
+  "name": "K045",
+  "verdict": "plausible",
+  "relation": "same key",
+  "confidence": "medium",
+  "reason": "G-B-D over F in the bass is the dominant four-two of C, continuing a sequence of dominants each resolving to a first-inversion tonic (E, A, D, G); C is the expected goal even though it rests on one chord."
+ }
+]

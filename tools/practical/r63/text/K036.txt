@@ -1,0 +1,47 @@
+K036: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-07, measure 56, time 221.375 (quarter notes from the start)
+expert label(s) at this moment: Ab: IV6
+key to judge: c (C minor)
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-07 around 221.375
+--- expert (main)
+m54       214.00   c: V2 [GMm7]
+m54       215.00   c: i6 [Cm]
+m55       216.00   c: VI [AbM]
+m55       217.00   f: i6 [Fm]
+m55       218.00   f: V7 [CMm7]
+m56       220.00   f: i [Fm]
+m56       221.00   Ab: IV6 [DbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m54 213.5: F3 Eb5 [Ab3]
+  m54 213.75: F5 [F3 Ab3]
+  m54 214: F3 G3 D4 B4
+  m54 214.5: C5 [F3 G3 D4]
+  m54 214.75: D5 [F3 G3 D4]
+  m54 215: Eb3 G4 C5 [G3]
+  m54 215.25: Bb4 [Eb3 G3 G4]
+  m54 215.5: Ab4 [Eb3 G3 G4]
+  m54 215.75: G4 [Eb3 G3 G4]
+  m55 216: Ab3 C5 [G4]
+  m55 216.25: C4 [Ab3 G4 C5]
+  m55 216.5: Db4 [Ab3 G4 C5]
+  m55 216.75: Eb4 [Ab3 G4 C5]
+  m55 217: Db4 F4 [Ab3 C5]
+  m55 217.25: C4 [Ab3 F4 C5]
+  m55 217.5: Bb3 [Ab3 F4 C5]
+  m55 217.75: Ab3 [Ab3 F4 C5]
+  m55 218: G3 Bb4 [C5]
+  m55 218.25: E3 [G3 Bb4 C5]
+  m55 218.5: F3 D5 [G3 Bb4]
+  m55 218.75: G3 [G3 Bb4 D5]
+  m55 219: F3 E5 [G3 Bb4]
+  m55 219.25: E3 [G3 Bb4 E5]
+  m55 219.5: D3 [G3 Bb4 E5]
+  m55 219.75: C3 [G3 Bb4 E5]
+  m56 220: F3 F5 [Bb4]
+  m56 220.25: C5 [F3 Bb4]
+  m56 220.5: Ab4 Db5 [F3]
+  m56 220.75: Eb5 [F3 Ab4]
+  m56 221: Db5 [F3]
+  m56 221.25: Ab3 C5 [F3 Db5]
+  m56 221.5: Bb3 Bb4 [F3 Db5]
+  m56 221.75: C4 Ab4 [F3 Db5]

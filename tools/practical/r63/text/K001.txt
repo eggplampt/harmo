@@ -1,0 +1,53 @@
+K001: piano-sonatas-mozart-wolfgang-amadeus-k279-1, measure 63, time 262.5 (quarter notes from the start)
+expert label(s) at this moment: C: IV6 | C: IV6
+key to judge: c (C minor)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k279-1 around 262.5
+--- expert (main)
+m65       256.00   C: viio64/ii [C#d]
+m65       258.00   C: viio43 [Bdd7]
+m66       260.00   C: I6 [CM]
+m66       261.00   C: i6 [Cm]
+m66       262.00   C: V7/V [DMm7]
+--- expert (DT)
+m65       256.00   C: viio43/ii [C#dd7]
+m65       258.00   C: viio43 [Bdd7]
+m66       260.00   C: I6 [CM]
+m66       261.00   C: i6 [Cm]
+m66       262.00   C: V7/V [DMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m64 254.5: Bb3 [Bb5]
+  m64 254.75: E4 [Bb5]
+  m64 255: G3 C#5
+  m64 255.25: E4 [C#5]
+  m64 255.5: Bb3
+  m64 255.75: E4
+  m65 256: G3
+  m65 256.25: E4
+  m65 256.5: C#4 E5
+  m65 256.75: E4 [E5]
+  m65 257: G3 F5
+  m65 257.25: E4 [F5]
+  m65 257.5: C#4 G5
+  m65 257.75: E4 [G5]
+  m65 258: F3 Ab5
+  m65 258.25: D4 [Ab5]
+  m65 258.5: Ab3 [Ab5]
+  m65 258.75: D4 [Ab5]
+  m65 259: F3 B4
+  m65 259.25: D4 [B4]
+  m65 259.5: Ab3
+  m65 259.75: D4
+  m66 260: E3
+  m66 260.25: C4
+  m66 260.5: G3 C5
+  m66 260.75: C4 [C5]
+  m66 261: Eb3 G5
+  m66 261.25: C4 [G5]
+  m66 261.5: G3 [G5]
+  m66 261.75: C4 [G5]
+  m66 262: D3 [G5]
+  m66 262.25: C4 [G5]
+  m66 262.5: A3 F#5
+  m66 262.75: C4 [F#5]
+  m66 263: B2 F5

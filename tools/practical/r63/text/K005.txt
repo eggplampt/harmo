@@ -1,0 +1,52 @@
+K005: piano-sonatas-mozart-wolfgang-amadeus-k576-2, measure 47, time 143.125 (quarter notes from the start)
+expert label(s) at this moment: A: I64 | A: I64
+key to judge: a (A minor)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k576-2 around 143.125
+--- expert (main)
+m46       136.00   A: IV6 [DM]
+m46       137.00   A: ii6 [Bm]
+m47       138.00   A: I64 [AM]
+m47       139.00   A: V [EM]
+m48       141.00   A: I [AM]
+m48       142.00   A: V43 [EMm7]
+m48       143.00   A: V2 [EMm7]
+--- expert (DT)
+m46       136.00   A: ii6 [Bm]
+m47       138.00   A: I64 [AM]
+m47       139.00   A: V [EM]
+m48       141.00   A: I [AM]
+m48       142.00   A: V43 [EMm7]
+m48       143.00   A: V2 [EMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m46 135.25: A5 [A4 C#5]
+  m46 135.5: G#5 [A4 C#5]
+  m46 135.75: G5 [A4 C#5]
+  m46 136: D4 D5 E#5
+  m46 136.25: F#5 [D4 D5]
+  m46 136.5: E5 [D4 D5]
+  m46 136.75: D5 [D4 D5]
+  m46 137: C#5
+  m46 137.25: B4
+  m46 137.5: D5
+  m46 137.75: F#5
+  m47 138: E3 C#4 A4
+  m47 138.75: B4 [E3 C#4]
+  m47 138.875: A4 [E3 C#4]
+  m47 139: B3 G#4 [E3]
+  m47 139.25: E4 [E3 B3]
+  m47 139.5: F#4 [E3 B3]
+  m47 139.75: G#4 [E3 B3]
+  m47 140: A4
+  m47 140.25: A#4
+  m47 140.5: B4
+  m47 140.75: B#4
+  m48 141: A3 A4 C#5
+  m48 141.75: D5 [A3 A4]
+  m48 141.812: C#5 [A3 A4]
+  m48 141.875: B4 [A3 A4]
+  m48 141.938: C#5 [A3 A4]
+  m48 142: B3 G#4 E5
+  m48 142.5: D5 [B3 G#4]
+  m48 143: D4 E4 B4
+  m48 143.5: G#4 [D4 E4]
