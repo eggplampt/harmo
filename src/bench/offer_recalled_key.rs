@@ -11,19 +11,22 @@
 
 use super::offer_pool::OfferPool;
 use super::probe_offers_relation::label_relation;
-use super::runner::{EvalConfig, offered_holders};
+use super::runner::{EvalConfig, PIVOT_RULE, offered_holders};
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
 use crate::theory::label::Label;
 
 /// Returns the best reading of `first`'s chord in another key among the readings offered `config.recall_lag`
-/// quarter notes after the moment, where readings are offered later than that and `first` is offered alone.
+/// quarter notes after the moment, where readings are offered later than that and `first` is offered alone. A
+/// reading that the change of key placed at another chord offered then is not recalled: it offers a key held just
+/// before the moment beside other readings, and the first now stands alone, as where that rule offers nothing.
 pub fn recalled_key_reading(
     heard: &Heard,
     config: &EvalConfig,
     first: &Label,
 ) -> Option<(KeyHypothesisId, Label)> {
-    offered_at_the_time(heard, config)?
+    let without_pivot = EvalConfig { offer_rules: config.offer_rules & !(1 << PIVOT_RULE), ..config.clone() };
+    offered_at_the_time(heard, &without_pivot)?
         .into_iter()
         .find(|(_, label)| is_same_chord_in_another_key(label, first))
 }

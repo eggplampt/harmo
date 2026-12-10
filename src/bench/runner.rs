@@ -160,6 +160,9 @@ pub struct EvalConfig {
     pub merged_offers: Option<usize>,
 }
 
+/// The bit of `EvalConfig::offer_rules` that switches the change of key placed at another chord.
+pub const PIVOT_RULE: u8 = 2;
+
 /// The offer rules that `EvalConfig::offer_rules` switches, by bit.
 pub const OFFER_RULES: [&str; 8] = [
     "related key",
@@ -688,7 +691,7 @@ pub fn offered_holders(
     }
     // Then, beside other readings, the first reading's chord in another key that its interpretation held just before
     // the moment (round 61). Where the first reading stands alone, such a reading was mostly judged wrong (round 64).
-    if offered.len() > 1 && offered.len() < config.offer_count && rule(2) {
+    if offered.len() > 1 && offered.len() < config.offer_count && rule(PIVOT_RULE) {
         let found = related_key_reading(heard, pool, config, &offered, true);
         offered.extend(found.filter(|(_, label)| !offered.iter().any(|(_, seen)| seen == label)));
     }

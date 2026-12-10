@@ -11,7 +11,7 @@ use super::offer_pool::OfferPool;
 use super::parallel_key_offers::parallel_key;
 use super::practical_key::KeyVerdict;
 use super::practical_tally::PieceExperts;
-use super::runner::{BenchPiece, EvalConfig, offered_from, slice_values_by_frame, top_frames};
+use super::runner::{BenchPiece, EvalConfig, PIVOT_RULE, offered_from, slice_values_by_frame, top_frames};
 use super::tonicized_key_offers::tonicized_key;
 use crate::compare_runs::position::place_of;
 use crate::engine::ruleset::RuleSet;
@@ -113,7 +113,7 @@ fn slice_keys(heard: &Heard, config: &EvalConfig) -> SliceKeys {
     };
     let held: Vec<Label> = candidates.into_iter().filter_map(|n| heard.reading_at(n, heard.now())).collect();
     let whole = offered_from(heard, &pool, config);
-    let without_pivot = EvalConfig { offer_rules: config.offer_rules & !(1 << PIVOT_BIT), ..config.clone() };
+    let without_pivot = EvalConfig { offer_rules: config.offer_rules & !(1 << PIVOT_RULE), ..config.clone() };
     let before = offered_from(heard, &pool, &without_pivot);
     let pivot = if before.len() == 1 { "pivot_alone" } else { "pivot_beside" };
     let base: Vec<Key> = layer_offers_from(heard, &pool, config).keys;
@@ -140,9 +140,6 @@ fn slice_keys(heard: &Heard, config: &EvalConfig) -> SliceKeys {
     let offers = layer_offers_heard(heard, config);
     offers.keys.iter().filter_map(|&key| Some((find(key).or_else(|| in_key(key))?, rule(key)))).collect()
 }
-
-/// The bit of `EvalConfig::offer_rules` that switches the change of key placed at another chord.
-const PIVOT_BIT: u8 = 2;
 
 fn text(label: &Label) -> String {
     format!("{}: {}", label.key.name(), label.figure())
