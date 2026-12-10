@@ -10,7 +10,7 @@ use crate::engine::path::{SegmentReading, segment_covering, segments_of};
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::trace_findings;
-use crate::engine::trace_difference::trace_difference;
+use crate::engine::trace_difference::{RuleDifference, trace_difference};
 use crate::score::model::Score;
 use crate::score::slicing::Slice;
 use crate::score::slicing::measure_at;
@@ -250,12 +250,20 @@ pub fn rule_shares(
             .flat_map(|segment| {
                 trace_findings(&analysis.layers, (slices, segment.slices), rules, segment.hypothesis)
             })
-            .filter(|finding| !LEFT_OUT.contains(&finding.rule))
             .collect()
     };
-    let (in_new, in_old) = (found(new), found(old));
-    let of = |findings: &[Finding], rule: &str| findings.iter().filter(|f| f.rule == rule).cloned().collect();
-    let shares = differences
+    (with_findings(differences, (found(new), found(old))), Some(parted))
+}
+
+/// Keeps the rules' shares worth giving, each with what the rule found in the new hearing and in the old.
+pub fn with_findings(
+    differences: Vec<RuleDifference>,
+    (in_new, in_old): (Vec<Finding>, Vec<Finding>),
+) -> Vec<RevisionRule> {
+    let of = |findings: &[Finding], rule: &str| {
+        findings.iter().filter(|f| f.rule == rule && !LEFT_OUT.contains(&f.rule)).cloned().collect()
+    };
+    differences
         .into_iter()
         .filter(|difference| difference.amount.abs() >= KEPT_SHARE)
         .map(|difference| RevisionRule {
@@ -264,6 +272,5 @@ pub fn rule_shares(
             to: of(&in_new, difference.rule),
             from: of(&in_old, difference.rule),
         })
-        .collect();
-    (shares, Some(parted))
+        .collect()
 }

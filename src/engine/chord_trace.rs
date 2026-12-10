@@ -29,15 +29,25 @@ impl<'a> ChordTrace<'a> {
         last: ChordHypothesisId,
         span: (usize, usize),
     ) -> Self {
-        let hypothesis = layers.chord.get(last);
-        let segment = &hypothesis.unit;
-        let previous = (hypothesis.previous != ChordHypothesisId::NONE)
-            .then(|| &layers.chord.get(hypothesis.previous).unit);
+        Self::after(layers, slices, (layers.chord.get(last).previous, last), span)
+    }
+
+    /// Returns what the hooks would receive for the segment that `last` ends in had it opened after
+    /// `previous_hypothesis` rather than after its own parent.
+    pub fn after(
+        layers: &'a Layers,
+        slices: &'a [Slice],
+        (previous_hypothesis, last): (ChordHypothesisId, ChordHypothesisId),
+        span: (usize, usize),
+    ) -> Self {
+        let segment = &layers.chord.get(last).unit;
+        let previous = (previous_hypothesis != ChordHypothesisId::NONE)
+            .then(|| &layers.chord.get(previous_hypothesis).unit);
         let transition = ChordTransitionContext {
             previous,
             next: segment.chord,
             slice: &slices[span.0],
-            history: ChordHistory::new(layers, slices, hypothesis.previous),
+            history: ChordHistory::new(layers, slices, previous_hypothesis),
         };
         let history = ChordHistory::new(layers, slices, last);
         ChordTrace { slices, span, segment, transition, history }

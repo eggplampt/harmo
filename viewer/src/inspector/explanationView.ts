@@ -231,6 +231,8 @@ function sourceRow(
     ]);
   }
   if (source.kind === "unoffered") return row([el("b", "", "rule share of a reading not offered")]);
+  if (source.kind === "merge")
+    return row([el("b", "", "rule share of a lead-in into a new chord")]);
   const offer = offers[source.offer]!;
   if (source.kind === "memory") {
     const kind = source.memory;
