@@ -14,7 +14,6 @@ pub mod chord_completeness;
 pub mod chord_fit;
 pub mod chord_implied_harmony;
 pub mod chord_ornament_figure;
-pub mod chord_passing_chord;
 pub mod chord_pedal;
 pub mod chord_proposal;
 pub mod chord_rhythm;
@@ -70,7 +69,6 @@ pub fn default_rules() -> Vec<Rule> {
         chord_rhythm::RULES,
         chord_attack::RULES,
         chord_completeness::RULES,
-        chord_passing_chord::RULES,
         chord_unheard_member::RULES,
         chord_struck_triad::RULES,
         chord_bass::RULES,

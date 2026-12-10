@@ -79,7 +79,6 @@ impl<'a> ChordTrace<'a> {
             Explainer::ChordSlice(f) => {
                 (first..end).map(|i| f(&self.slice_context(i, first), params, findings)).sum()
             }
-            Explainer::ChordTransition(f) => f(&self.transition, params, findings),
             Explainer::ChordClose(f) => {
                 let (slices, next_slice, history) =
                     (&self.slices[first..end], self.slices.get(end), self.history);
