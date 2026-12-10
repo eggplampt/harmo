@@ -58,7 +58,7 @@ pub const RULES: &[Rule] = &[Rule {
     }],
     explainers: &[Explainer::KeySlice(assess_segment_fit)],
     default_weight: 0.25,
-    params: &[LOOK_AHEAD, TONICIZED_SHARE, DOMINANT_ALLOWANCE],
+    params: &[LOOK_AHEAD, TONICIZED_SHARE, DOMINANT_ALLOWANCE, TRIAD_ALLOWANCE],
     hooks: &[Hook::Key(KeyHook::Slice(segment_fit))],
 }];
 
@@ -91,6 +91,14 @@ const DOMINANT_ALLOWANCE: Param = Param {
 /// The length of a segment in quarter notes, a measure of common time.
 /// Its score scales with the slice's duration over this length,
 /// so the length acts only as a scale on the rule's weight.
+const TRIAD_ALLOWANCE: Param = Param {
+    index: 3,
+    name: "triad_allowance",
+    default: 1.0,
+    unit: "ratio",
+    provenance: "trial: r53 (1.0 and 0.3 rejected)",
+};
+
 const SEGMENT: f64 = 4.0;
 
 fn segment_fit(context: &KeySliceContext, params: &[f64]) -> f32 {
@@ -109,7 +117,8 @@ pub fn assess_segment_fit<R: Recorder>(context: &KeySliceContext, params: &[f64]
     let allowance = DOMINANT_ALLOWANCE.read(params) as f32;
     let fit_in = |key| key_score(&scores, key) + allowance * dominant_allowance(&present, key, chord);
     let key = context.reading.function.key;
-    let home = fit_in(key);
+    let triad = TRIAD_ALLOWANCE.read(params) as f32;
+    let home = fit_in(key) + triad * triad_allowance(&present, *context.reading);
     let share = TONICIZED_SHARE.read(params) as f32;
     let fit = match context.reading.function.tonicized {
         Some(local) => share * fit_in(local) + (1.0 - share) * home,
@@ -165,6 +174,27 @@ fn dominant_allowance(present: &[bool; 12], key: Key, chord: Chord) -> f32 {
         return 0.0;
     }
     -(1.0 - profile_proportions(Mode::Major)[0]).ln()
+}
+
+/// Returns what the tonic triad's absent members cost a key, where a diatonic triad other than the tonic
+/// is heard in it and those members are not the triad's own.
+fn triad_allowance(present: &[bool; 12], reading: crate::engine::model::Reading) -> f32 {
+    use crate::engine::model::Category;
+    let (key, chord) = (reading.function.key, reading.chord);
+    let is_triad = matches!(chord.quality, Quality::Major | Quality::Minor);
+    let diatonic = reading.function.category == Category::Diatonic && reading.function.tonicized.is_none();
+    if !is_triad || !diatonic || chord.root == key.tonic || !key.is_scale_tone(chord.root) {
+        return 0.0;
+    }
+    let tonic = pitch_class(key.tonic) as usize;
+    let third = if key.mode == Mode::Major { 4 } else { 3 };
+    let members: Vec<usize> = chord.members().map(|t| pitch_class(t) as usize).collect();
+    let profile = profile_proportions(key.mode);
+    [0, third, 7]
+        .into_iter()
+        .filter(|&step| !present[(tonic + step) % 12] && !members.contains(&((tonic + step) % 12)))
+        .map(|step| -(1.0 - profile[step]).ln())
+        .sum()
 }
 
 /// Looks up a key in scores listed by tonic pitch class, major keys first.
