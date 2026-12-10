@@ -1,0 +1,57 @@
+C013: openscore-liedercorpus-schubert-franz-schwanengesang-d-957-12-am-meer, measure 34, time 135 (quarter notes from the start)
+judging point: time 143 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: V6
+chord to judge: G M 64 (G major triad, second inversion)
+
+=== openscore-liedercorpus-schubert-franz-schwanengesang-d-957-12-am-meer around 135
+--- expert (main)
+m33       128.00   C: i [Cm]
+m34       132.00   C: V6 [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m33 128: C3 C4 Eb4
+  m33 128.125: Eb3 G3
+  m33 128.25: C3 C4 Eb4
+  m33 128.375: Eb3 G3
+  m33 128.5: C3 C4 Eb4
+  m33 128.625: Eb3 G3
+  m33 128.75: C3 C4 Eb4
+  m33 128.875: Eb3 G3
+  m33 129: C3 C4 Eb4
+  m33 129.125: Eb3 G3
+  m33 129.25: C3 C4 Eb4
+  m33 129.375: Eb3 G3
+  m33 129.5: C3 C4 Eb4
+  m33 129.625: Eb3 G3
+  m33 129.75: C3 C4 Eb4
+  m33 129.875: Eb3 G3
+  m33 130: C3 C4 Eb4
+  m33 130.125: Eb3 G3
+  m33 130.25: C3 C4 Eb4
+  m33 130.375: Eb3 G3
+  m33 130.5: C3 C4 Eb4
+  m33 130.625: Eb3 G3
+  m33 130.75: C3 C4 Eb4
+  m33 130.875: Eb3 G3
+  m33 131: C3 C4 Eb4
+  m33 131.125: Eb3 G3
+  m33 131.25: C3 C4 Eb4
+  m33 131.375: Eb3 G3
+  m33 131.5: C3 C4 Eb4 G4
+  m33 131.625: Eb3 G3 [G4]
+  m33 131.75: C3 C4 Eb4 [G4]
+  m33 131.875: Eb3 G3 [G4]
+  m34 132: B2 D4 G4
+  m34 133: D3 G3 [G4]
+  m34 133.5: G4 [D3 G3]
+  m34 134: B2 D4 G4 D5
+  m34 135: D3 G3 D5   <== the moment
+  m35 136: Bb2 D4 G4
+  m35 137: D3 G3
+  m35 137.5: D5 [D3 G3]
+  m35 138: Bb2 D4 G4 D5
+  m35 139: D3 G3 D5
+  m35 139.5: E5 [D3 G3]
+  m36 140: A2 C#4 G4 C#5
+  m36 141: E3 A3 [C#5]
+  m36 142: A2 E3 C#4 E4 Bb4
+  m36 143: G3 Bb3 C#5   (last onset heard by the judging point)

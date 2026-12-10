@@ -1,0 +1,70 @@
+C014: quartets-haydn-franz-joseph-op20-no1-1, measure 58, time 231.75 (quarter notes from the start)
+judging point: time 239.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Eb: viio43/vi
+chord to judge: B dd7 65 (B diminished seventh, first inversion)
+
+=== quartets-haydn-franz-joseph-op20-no1-1 around 231.75
+--- expert (main)
+m57       224.00   Eb: vi [Cm]
+m57       226.00   Eb: viio43/vi [Bdd7]
+m58       228.00   Eb: vi [Cm]
+m58       230.00   Eb: viio43/vi [Bdd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m56 223.75: G3 [G4 Eb5]
+  m57 224: Eb3 C4 [G4 Eb5]
+  m57 224.25: G4 [Eb3 G4 Eb5]
+  m57 224.5: Eb4 [Eb3 G4 Eb5]
+  m57 224.75: C5 [Eb3 G4 Eb5]
+  m57 225: G4 [G4 Eb5]
+  m57 225.25: Eb5 [G4 Eb5]
+  m57 225.5: C5 [G4 Eb5]
+  m57 225.75: G5 [G4 Eb5]
+  m57 226: F3 B4 Ab5
+  m57 226.25: D4 [F3 B4 Ab5]
+  m57 226.5: B4 [F3 B4 Ab5]
+  m57 226.75: D4 [F3 B4 Ab5]
+  m57 227: F4 [B4]
+  m57 227.25: D4 [F4 B4]
+  m57 227.5: B4 [F4 B4]
+  m57 227.75: D4 [F4 B4]
+  m58 228: Eb4 C5 G5
+  m58 228.25: C4 [Eb4 C5 G5]
+  m58 228.5: C5 [Eb4 C5 G5]
+  m58 228.75: C4 [Eb4 C5 G5]
+  m58 229: Eb3 F5 [C5]
+  m58 229.25: C4 Eb5 [Eb3 C5]
+  m58 229.5: C5 D5 [Eb3 C5]
+  m58 229.75: C4 C5 [Eb3 C5]
+  m58 230: F3 B4 Ab5
+  m58 230.25: D4 [F3 B4 Ab5]
+  m58 230.5: B4 [F3 B4 Ab5]
+  m58 230.75: D4 [F3 B4 Ab5]
+  m58 231: F4 [B4 Ab5]
+  m58 231.25: D4 [F4 B4 Ab5]
+  m58 231.5: B4 [F4 B4 Ab5]
+  m58 231.75: D4 [F4 B4 Ab5]   <== the moment
+  m59 232: Eb4 C5 G5
+  m59 232.25: C4 [Eb4 C5 G5]
+  m59 232.5: C5 [Eb4 C5 G5]
+  m59 232.75: C4 [Eb4 C5 G5]
+  m59 233: Eb3 F5 [C5]
+  m59 233.25: C4 Eb5 [Eb3 C5]
+  m59 233.5: G4 C5 D5 [Eb3]
+  m59 233.75: C4 C5 [Eb3 G4]
+  m59 234: F3 F4 Ab4 Db5
+  m59 234.25: Db5 [F3 F4 Ab4]
+  m59 234.5: C5 [F3 F4 Ab4]
+  m59 234.75: Db5 [F3 F4 Ab4]
+  m59 235: Eb5
+  m59 235.25: Db5
+  m59 235.5: F5
+  m59 235.75: Db5
+  m60 236: Ab5
+  m60 237: G5
+  m60 237.25: F5
+  m60 237.5: Eb5
+  m60 237.75: D5
+  m60 238: C5
+  m60 238.5: F#3 A3 Eb4 [C5]
+  m60 239: G3 [C5]
+  m60 239.5: G2 G3 F4 D5   (last onset heard by the judging point)

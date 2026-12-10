@@ -99,7 +99,9 @@ function beatRow(chord: ChordOffer, isSelected: boolean, onClick: () => void): H
       ? "without its silent seventh"
       : chord.arpeggiated_bass
         ? "over the other note of the bass"
-        : "heard at the beat";
+        : chord.bass_at_moment
+          ? "over the bass sounding now"
+          : "heard at the beat";
   return rowButton(chord.heard_as!, tag, "", isSelected, onClick);
 }
 

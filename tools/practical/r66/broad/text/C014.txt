@@ -1,0 +1,75 @@
+C014: quartets-beethoven-ludwig-van-op132-1, measure 175, time 697.25 (quarter notes from the start)
+judging point: time 705.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: IV
+chord to judge: F M 6 (F major triad, first inversion)
+
+=== quartets-beethoven-ludwig-van-op132-1 around 697.25
+--- expert (main)
+m173      690.00   C: I6 [CM]
+m173      691.00   C: V2 [GMm7]
+m174      692.00   C: I [CM]
+m174      693.00   C: I6 [CM]
+m174      694.00   C: vi [Am]
+m174      695.00   C: I [CM]
+m175      696.00   C: vi6 [Am]
+m175      697.00   C: IV [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m173 689.5: C5 A5 [F3 D4]
+  m173 689.75: D5 B5 [F3 D4]
+  m173 690: E3 C4 E5 C6
+  m173 690.5: F5 [E3 C4 C6]
+  m173 690.75: E5 [E3 C4 C6]
+  m173 691: F3 G3 D5 B5
+  m173 691.5: E3 E5 C6 [G3]
+  m173 691.75: D3 D5 F5 D6
+  m174 692: C3 E3 G5 E6
+  m174 692.5: C3 E3 G4 [E6]
+  m174 692.75: D3 F3 [G4 E6]
+  m174 693: E3 G3 [G4 E6]
+  m174 693.25: G3 [E3 G3 E6]
+  m174 693.5: F3 A3 G4 E6
+  m174 693.75: G3 B3 F4 D6
+  m174 694: A3 C4 E4 C6
+  m174 694.5: A3 C4 E5 [C6]
+  m174 694.75: B3 D4 [E5 C6]
+  m174 695: C4 E4 [E5 C6]
+  m174 695.25: E4 [C4 E4 C6]
+  m174 695.5: E5 C6 [C4 E4]
+  m174 695.75: D5 B5 [C4 E4]
+  m175 696: C5 A5 [C4 E4]
+  m175 696.5: D4 F4 A4 C5
+  m175 696.75: E4 G4 [A4 C5]
+  m175 697: F4 A4 [A4 C5]
+  m175 697.25: A3 C4 [F4 A4]   <== the moment
+  m175 697.5: A4 C5 [F4 A4]
+  m175 697.75: G4 B4 [F4 A4]
+  m175 698: F4 A4 [F4 A4]
+  m175 698.25: B4 G5 [F4 A4]
+  m175 698.5: F2 A3 A4 F5
+  m175 698.75: G4 E5 [F2 A3]
+  m175 699: F3 A3 F4 D5
+  m175 699.25: E4 C5 [F3 A3]
+  m175 699.5: F3 A3 D4 B4
+  m175 699.75: C4 A4 [F3 A3]
+  m176 700: F3 B3 D4 G4
+  m176 700.25: E3 C4 A4
+  m176 700.5: D3 B3 D4 B4
+  m176 700.75: C3 A3 E4 C5
+  m176 701: B2 G3 F4 D5
+  m176 701.25: C3 A3 E4 C5
+  m176 701.5: D3 B3 D4 B4
+  m176 701.75: E3 C4 A4
+  m176 702: F3 B3 D4 G4
+  m176 702.25: E3 C4 A4
+  m176 702.5: D3 B3 D4 B4
+  m176 702.75: C3 A3 E4 C5
+  m176 703: B2 G3 F4 D5
+  m176 703.25: A2 F3 G4 E5
+  m176 703.5: G2 E3 A4 F5
+  m176 703.75: F2 D3 B4 G5
+  m177 704: E2 C3 C5 G5
+  m177 704.25: F2 D3 [C5 G5]
+  m177 704.5: G2 E3 [C5 G5]
+  m177 704.75: A2 F3 [C5 G5]
+  m177 705: B2 G3
+  m177 705.25: C3 A3   (last onset heard by the judging point)

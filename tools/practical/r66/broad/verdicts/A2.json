@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "doubtful", "relation": "another inversion", "confidence": "low",
+  "reason": "The bar begins on A4 and the E4 at the moment is a quick passing note in a run A4-F#4-E4-D4-C#4; the beat around it (F#4, B4, E4, D4) is not clearly A major, so an E-bass 6/4 strains."},
+ {"name": "C003", "verdict": "plausible", "relation": "another inversion, seventh left out", "confidence": "medium",
+  "reason": "A3 is the lowest note at the moment and the bar arpeggiates D#-F#-A-C over A3/F#3; the triad D#-F#-A over A fits, though C4 sounds in the figuration, so the seventh is really present."},
+ {"name": "C005", "verdict": "wrong", "relation": "another inversion, seventh left out", "confidence": "medium",
+  "reason": "The beat's broken bass is E3-G3-C4, so E3 is the bass; G3 is only the second note of the arpeggio, and Bb4 later in the beat gives the dominant seventh."},
+ {"name": "C007", "verdict": "wrong", "relation": "another inversion, seventh left out", "confidence": "high",
+  "reason": "Bb1/Bb2 on the downbeat is the bass and D3 is just the next note of the broken figure Bb-D-Ab-Bb; Ab3 follows at once, so the harmony is Bb7 in root position."},
+ {"name": "C009", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "The octave bass descends F-E-D-C under the dominant, and at the moment D2/D3 sounds under held G3/G4, which reads as a passing G 6/4 on the way to C."},
+ {"name": "C011", "verdict": "wrong", "relation": "another inversion", "confidence": "medium",
+  "reason": "The left hand arpeggiates G3-Bb3-Eb4-G3, so G3 is the bass of the beat (I6); Bb3 is an inner note of the figure, never the lowest."},
+ {"name": "C013", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bar alternates B2 on strong beats with D3-G3 on weak beats, so B2 is the bass of G major; D3 on the afterbeat is the upper part of an oom-pah pattern."},
+ {"name": "C015", "verdict": "plausible", "relation": "same chord (seventh as one expert names it)", "confidence": "high",
+  "reason": "G#3-E4-B4 with D5 held over from the previous chord makes E7 over G#, and D resolves to C#5 on the next beat as a seventh should."},
+ {"name": "C017", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "At the moment D3 is the lowest sounding note under F#5-A5-C6-F#6, giving D7 in root position; the D3 pedal recurs each beat while the lower bass moves A2-G2-F#2."},
+ {"name": "C019", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The beat is B2-D3-G3-D3, a G-major broken chord with B in the bass; E5 is a neighbor that resolves to D5, so E minor over G misreads both the bass and the harmony."}
+]

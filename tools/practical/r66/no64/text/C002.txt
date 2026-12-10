@@ -1,0 +1,44 @@
+C002: openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-1-nach-suden, measure 37, time 190 (quarter notes from the start)
+judging point: time 198 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: E: Fr43
+chord to judge: F# Fr+6 65 (F-sharp French sixth, first inversion)
+
+=== openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-1-nach-suden around 190
+--- expert (main)
+m37       186.00   E: vi [C#m]
+m37       187.50   E: vi64 [C#m]
+m37       189.00   E: Fr43 [F#Fr+6]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m36 182: D#4 G#4 D#5 [G#3 B#3]
+  m36 182.5: D#4 G#4 D#5
+  m36 183: B#3 D#4
+  m36 183.5: G#4 D#5 G#5 [B#3 D#4]
+  m36 184: G#4 D#5 G#5
+  m36 184.5: G#3 B#3
+  m36 185: F#4 G#4 D#5 [G#3 B#3]
+  m36 185.5: F#4 G#4 D#5
+  m37 186: C#2 C#3 E4 E5
+  m37 186.5: G#4 C#5 [C#2 C#3 E5]
+  m37 187: G#4 C#5 [E5]
+  m37 187.5: G#3 C#4 D#4 D#5
+  m37 188: G#4 C#5 [G#3 C#4 D#5]
+  m37 188.5: E4 G#4 C#5 E5
+  m37 189: C2 C3 F#4 F#5
+  m37 189.5: A#4 [C2 C3 F#5]
+  m37 190: A#4 [F#5]   <== the moment
+  m37 190.5: F#3 C4 E4 E5
+  m37 191: F#4 A#4 [F#3 C4 E5]
+  m37 191.5: F#4 A#4 [E5]
+  m38 192: B1 B2 E4 E5
+  m38 192.5: F#4 A4 [B1 B2 E5]
+  m38 193: F#4 A4 [E5]
+  m38 193.5: F#3 B3 D#4 D#5
+  m38 194: F#4 A4 [F#3 B3 D#5]
+  m38 194.5: F#4 A4 D#5
+  m38 195: C#2 C#3 C#4 C#5
+  m38 195.5: F#4 A4 [C#2 C#3 C#5]
+  m38 196: F#4 A4 [C#5]
+  m38 196.5: D#2 D#3 B3 B4
+  m38 197: F#4 A4 [D#2 D#3 B4]
+  m38 197.5: F#4 A4 [B4]
+  m39 198: C#2 C#3 E4 E5   (last onset heard by the judging point)

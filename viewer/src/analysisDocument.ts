@@ -321,6 +321,8 @@ export interface ChordOffer {
   without_seventh?: boolean;
   /** True for the chord of the reading that holds it with the other of its root and third as the bass, which the bass arpeggiates. */
   arpeggiated_bass?: boolean;
+  /** True for the harmony of the reading that holds it over the bass at the moment itself, the lowest note of the beat so far. */
+  bass_at_moment?: boolean;
   /**
    * For a figure heard at the beat, another spelling of the dominant or a triad without its seventh, the Roman
    * numeral it makes of the harmony of the reading that holds it.

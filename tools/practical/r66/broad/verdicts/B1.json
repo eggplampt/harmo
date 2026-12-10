@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "doubtful", "relation": "seventh added, another inversion", "confidence": "medium",
+  "reason": "D4 F4 are held over the bar while the bass F3-G3-A3-Bb3 and the upper C5 move in passing parallel tenths; the A3 bass and the seventh C5 at the moment are passing tones, though A3 D4 F4 C5 do literally form Dm7/A."},
+ {"name": "C004", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The Alberti bass G3-Bb3-Eb3-Bb3 puts the bass on G3 then Eb3; the Bb3 at the moment is the repeated inner note of the figure, a chord member but hardly heard as the bass."},
+ {"name": "C006", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 A3 C5 Eb5 form F7 in root position, with G3 only a passing sixteenth before Bb2 resolves it."},
+ {"name": "C008", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bar is D major over a D2 downbeat bass; the A2 at the moment is an offbeat leap within the chord that launches a scale D3-E3-F#3-G#3, so a listener keeps D as the bass."},
+ {"name": "C010", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The German sixth Ab3 C4 Eb F# has Ab3 in the bass on the beat; C4 at the moment is an offbeat arpeggiated chord member before the bass moves to A3, so the C bass is brief."},
+ {"name": "C012", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G3 G4 B4 D5 on the beat is G major in root position; F3 E3 D3 that follow are passing tones toward the next chord."},
+ {"name": "C014", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "Beat 697 has no low bass: F4 A4 then A3 C4 then A4 C5; A3 is the lowest note of the beat with F4 sounding above it, so F/A is a fair hearing of this F-major figuration before the F2 bass enters."},
+ {"name": "C016", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The lower voice alternates B4-D5-C5-D5-B4, with D5 a repeated upper note of the broken figure; the beat's bass is B4, so D as bass is weak."},
+ {"name": "C018", "verdict": "wrong", "relation": "another inversion", "confidence": "medium",
+  "reason": "Beat 633 is F2 Ab3 then C5 Ab5; the C5 at the moment is an upper-voice note two octaves above the F2 bass struck on the beat, so it is not heard as the bass."},
+ {"name": "C020", "verdict": "doubtful", "relation": "seventh left out, another inversion", "confidence": "medium",
+  "reason": "The bar is Bb7 over D3 with Ab sounding on the beats (Ab4, Ab3); F3 at the moment is a figuration note, and leaving out the clearly sounding seventh Ab strains the reading."}
+]

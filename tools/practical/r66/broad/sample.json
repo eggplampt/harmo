@@ -1,0 +1,347 @@
+[
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "place": "214.1.667",
+  "time": 430.16666666666924,
+  "first_frame": 3442,
+  "frames": 1,
+  "experts": [
+   "A: I",
+   "A: I"
+  ],
+  "first": "A: I",
+  "judged": "A M 64",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-tavern",
+  "name": "C001"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-05",
+  "place": "71.2.5",
+  "time": 281.5,
+  "first_frame": 2252,
+  "frames": 4,
+  "experts": [
+   "Bb: iii"
+  ],
+  "first": "Bb: iii6",
+  "judged": "D mm7 43",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-early_choral",
+  "name": "C002"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-20",
+  "place": "7.3",
+  "time": 29.0,
+  "first_frame": 232,
+  "frames": 2,
+  "experts": [
+   "e: viio65"
+  ],
+  "first": "e: viio65",
+  "judged": "D# d 64",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wirwtc",
+  "name": "C003"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k282-2",
+  "place": "66.1.5",
+  "time": 196.5000000000001,
+  "first_frame": 1572,
+  "frames": 4,
+  "experts": [
+   "Eb: I6",
+   "Eb: I6"
+  ],
+  "first": "Eb: I",
+  "judged": "Eb M 64",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-mps",
+  "name": "C004"
+ },
+ {
+  "piece": "openscore-liedercorpus-mayer-emilie-3-lieder-op-7-1-du-bist-wie-eine-blume",
+  "place": "10.1.333",
+  "time": 36.33333333333338,
+  "first_frame": 291,
+  "frames": 3,
+  "experts": [
+   "F: V65"
+  ],
+  "first": "Ab: V6/vi",
+  "judged": "C M 64",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-openscore-liedercorpus",
+  "name": "C005"
+ },
+ {
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex19-11",
+  "place": "4.3.5",
+  "time": 11.5,
+  "first_frame": 92,
+  "frames": 2,
+  "experts": [
+   "Bb: V7"
+  ],
+  "first": "Bb: V43",
+  "judged": "F Mm7 7",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-textbooks",
+  "name": "C006"
+ },
+ {
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-26-1-wiegenlied",
+  "place": "69.1.5",
+  "time": 204.5,
+  "first_frame": 1636,
+  "frames": 4,
+  "experts": [
+   "Eb: V7"
+  ],
+  "first": "Eb: V7",
+  "judged": "Bb M 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-openscore-liedercorpus",
+  "name": "C007"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-clara-die-gute-nacht",
+  "place": "17.1.5",
+  "time": 49.5,
+  "first_frame": 396,
+  "frames": 4,
+  "experts": [
+   "D: I"
+  ],
+  "first": "D: I",
+  "judged": "D M 64",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wir",
+  "name": "C008"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k179",
+  "place": "271.3.5",
+  "time": 812.4999999999986,
+  "first_frame": 6500,
+  "frames": 4,
+  "experts": [
+   "C: V",
+   "C: V"
+  ],
+  "first": "C: V7",
+  "judged": "G M 64",
+  "verdict": "written differently",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-tavern",
+  "name": "C009"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no3-2",
+  "place": "87.1.5",
+  "time": 258.5,
+  "first_frame": 2068,
+  "frames": 4,
+  "experts": [
+   "c: Ger65"
+  ],
+  "first": "c: Ger65",
+  "judged": "F# Ger+6 43",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-abc_dcml",
+  "name": "C010"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-2",
+  "place": "52.3.25",
+  "time": 155.25,
+  "first_frame": 1242,
+  "frames": 2,
+  "experts": [
+   "Eb: I6",
+   "Eb: I6"
+  ],
+  "first": "Eb: I6",
+  "judged": "Eb M 64",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-mps",
+  "name": "C011"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no2-4",
+  "place": "21.3",
+  "time": 62.0,
+  "first_frame": 496,
+  "frames": 2,
+  "experts": [
+   "C: V"
+  ],
+  "first": "C: V43",
+  "judged": "G M",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-haydnsun",
+  "name": "C012"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-12-am-meer",
+  "place": "34.4",
+  "time": 135.0,
+  "first_frame": 1080,
+  "frames": 8,
+  "experts": [
+   "C: V6"
+  ],
+  "first": "C: V6",
+  "judged": "G M 64",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wir",
+  "name": "C013"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-1",
+  "place": "175.2.25",
+  "time": 697.2500000000027,
+  "first_frame": 5578,
+  "frames": 2,
+  "experts": [
+   "C: IV"
+  ],
+  "first": "C: IV",
+  "judged": "F M 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-abc_dcml",
+  "name": "C014"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-055",
+  "place": "8.2.5",
+  "time": 26.5,
+  "first_frame": 212,
+  "frames": 4,
+  "experts": [
+   "A: V65",
+   "A: V6"
+  ],
+  "first": "A: V7",
+  "judged": "E Mm7 65",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-early_choral",
+  "name": "C015"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op049-no2-1",
+  "place": "96.1.5",
+  "time": 380.5000000000004,
+  "first_frame": 3044,
+  "frames": 4,
+  "experts": [
+   "G: I6"
+  ],
+  "first": "G: I6",
+  "judged": "G M 64",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-bps",
+  "name": "C016"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "place": "43.2.5",
+  "time": 170.0,
+  "first_frame": 1360,
+  "frames": 4,
+  "experts": [
+   "G: V7"
+  ],
+  "first": "g: V43",
+  "judged": "D Mm7 7",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-bps",
+  "name": "C017"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no5-1",
+  "place": "159.2.5",
+  "time": 633.5000000000002,
+  "first_frame": 5068,
+  "frames": 4,
+  "experts": [
+   "f: i"
+  ],
+  "first": "f: i",
+  "judged": "F m 64",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-haydnsun",
+  "name": "C018"
+ },
+ {
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex19-1",
+  "place": "2.1.5",
+  "time": 2.5,
+  "first_frame": 20,
+  "frames": 2,
+  "experts": [
+   "G: I6"
+  ],
+  "first": "G: vi64",
+  "judged": "E m 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-textbooks",
+  "name": "C019"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-02",
+  "place": "13.2.25",
+  "time": 49.25,
+  "first_frame": 394,
+  "frames": 2,
+  "experts": [
+   "Eb: V65"
+  ],
+  "first": "Eb: V65",
+  "judged": "Bb M 64",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wirwtc",
+  "name": "C020"
+ }
+]

@@ -1,0 +1,68 @@
+C004: openscore-liedercorpus-schubert-franz-winterreise-d-911-11-fruhlingstraum, measure 79, time 211 (quarter notes from the start)
+judging point: time 219 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: iii6
+chord to judge: E M (E major triad, root position)
+
+=== openscore-liedercorpus-schubert-franz-winterreise-d-911-11-fruhlingstraum around 211
+--- expert (main)
+m75       203.00   A: V [EM]
+m76       203.50   A: I [AM]
+m77       205.50   A: V2 [EMm7]
+m78       207.50   A: I6 [AM]
+m79       209.50   A: V2 [EMm7]
+m79       210.50   A: viiø2 [G#dm7]
+m79       211.00   A: iii6 [C#m]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m75 203: E3 G#3 E5 [E4]
+  m75 203.25: D5 [E3 G#3 E4 E5]
+  m76 203.5: A2 E3 A3 C#5
+  m76 203.75: E4 [A2 E3 A3 C#5]
+  m76 204: E5 [A2 E3 A3 E4 C#5]
+  m76 204.5: A3 C#4
+  m76 204.75: E4 [A3 C#4]
+  m76 205: E3 A3 C#5 E5 [E4]
+  m77 205.5: D3 G#3 C#5
+  m77 205.75: E4 B4 [D3 G#3]
+  m77 206: B4 E5 [D3 G#3 E4]
+  m77 206.5: D3 G#3 B4
+  m77 206.75: E4 [D3 G#3 B4]
+  m77 207: E3 G#3 C#5 E5 [E4]
+  m78 207.5: C#3 A3 A4
+  m78 207.75: E4 [C#3 A3 A4]
+  m78 208: E5 [C#3 A3 E4 A4]
+  m78 208.5: C#3 A3 E4
+  m78 208.75: E4 [C#3 A3 E4]
+  m78 209: E3 A3 C#5 E5 [E4]
+  m79 209.5: D3 G#3 B4
+  m79 209.75: E4 [D3 G#3 B4]
+  m79 210: E5 [D3 G#3 E4 B4]
+  m79 210.25: B4 [D3 G#3 E4 E5]
+  m79 210.5: F#3 G#3 D5
+  m79 210.75: E4 [F#3 G#3 D5]
+  m79 211: E3 G#3 C#5 E5 [E4]   <== the moment
+  m80 211.5: C#3 A3 A4
+  m80 211.75: E4 [C#3 A3 A4]
+  m80 212: E5 [C#3 A3 E4 A4]
+  m80 212.5: C#3 A3
+  m80 212.75: E4 [C#3 A3]
+  m80 213: A4 E5 [C#3 A3 E4]
+  m81 213.5: D3 A3 A4
+  m81 213.75: F4 A4 [D3 A3]
+  m81 214: F4 E5 [D3 A3 F4 A4]
+  m81 214.5: D3 A3 F4
+  m81 214.75: F4 A4 [D3 A3 F4]
+  m81 215: F4 F#5 [D3 A3 F4 A4]
+  m81 215.25: A4 [D3 A3 F4 A4 F#5]
+  m82 215.5: C3 A3 E4
+  m82 215.75: E4 A4 [C3 A3 E4]
+  m82 216: E4 E5 [C3 A3 E4 A4]
+  m82 216.5: C3 A3
+  m82 216.75: E4 A4 [C3 A3]
+  m82 217: E4 E5 [C3 A3 E4 A4]
+  m83 217.5: D3 A3 G4
+  m83 217.75: F4 A4 [D3 A3 G4]
+  m83 218: F4 F5 [D3 A3 F4 A4]
+  m83 218.25: A4 [D3 A3 F4 A4 F5]
+  m83 218.5: D3 A3 D5
+  m83 218.75: F4 A4 [D3 A3 D5]
+  m83 219: F5 [D3 A3 F4 A4]   (last onset heard by the judging point)

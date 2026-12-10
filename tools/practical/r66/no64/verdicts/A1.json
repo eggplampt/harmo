@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "The C3 bass sounded only at the downbeat of m38, two beats earlier; over beat 76 the chords are A4 C5 F5 and F4 A4 C5, so the lowest note heard is F4 and the F triad sounds in root position."},
+ {"name": "C003", "verdict": "plausible", "relation": "another inversion", "confidence": "high",
+  "reason": "B2 sounds for only one beat; from the moment on the bass is E3, held under E3 G#4 E5 B5 at 630, so E major in root position is a natural hearing."},
+ {"name": "C005", "verdict": "wrong", "relation": "seventh added, different inversion", "confidence": "medium",
+  "reason": "At 24.5 the sounding notes are F3 D4 A4 D5, a D minor sonority with no G or B. The F3 is a passing note in the bass line G3-F3-E3, not the seventh of a G chord in third inversion."},
+ {"name": "C007", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The moment sounds C4 Eb4 Ab4 Ab5, an Ab major triad over C. There is no G, and the Ab does not resolve over C, since every voice moves on to B3 D4 G4 at 232.5."},
+ {"name": "C009", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "F3 at 28.5 is the bass of the figure. A3 is the low note of the repeating accompaniment pattern (A3, C4 F4), in the same way that Bb3 repeats under the Bb2 bass in the bar before."},
+ {"name": "C011", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "B1 is a weak sixteenth in the bass turn C2-B1-A1-G1, which returns to G1 on every beat over the held G3. The bass of the harmony is G."},
+ {"name": "C013", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "C3 is struck as the bass at each half bar (4, 6), and the Ab3 at 6.25 is the lower note of the figure that repeats inside the pattern, so the listener hears an F minor harmony over C."},
+ {"name": "C015", "verdict": "plausible", "relation": "different chord (passing dominant seventh)", "confidence": "low",
+  "reason": "On the second half of the beat, F4 Ab4 sound under the held Bb4. With no lower part, these form an incomplete Bb7 with F lowest, a passing V43 between the Eb chord over G4 and the Bb3 at 340."},
+ {"name": "C017", "verdict": "doubtful", "relation": "different chord from viio/IV; another inversion of g: i", "confidence": "low",
+  "reason": "The bass line on the beats and half beats steps down G3-F3-E3-D3-C3, with E3 on the beat. Bb3 is the repeated inner note of the figure, and only Bb3 and G5 sound at the moment, with no D."},
+ {"name": "C019", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The triplet bass arpeggio B2-D3-G3 begins on B2 each beat (338, 341, 342, 343), so B2 is the bass. G3 is the top of the broken figure on the last triplet."}
+]

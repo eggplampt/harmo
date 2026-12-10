@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "wrong", "relation": "another inversion", "confidence": "medium",
+  "reason": "The harmony C-E-F#-A# has C2/C3 struck as bass at 189 and F#3 entering below at 190.5; A#4 is lowest only for the off-beat eighth at 190 in the middle register, never heard as the bass."},
+ {"name": "C004", "verdict": "doubtful", "relation": "seventh added, another inversion", "confidence": "medium",
+  "reason": "Over the beat C4 F4 G4 (dominant with F suspended), the bass Bb3 is a passing eighth descending C4-Bb3-A3 before C3 at 12; Bb belongs to the V7 that follows, but at the moment it is a passing bass tone."},
+ {"name": "C006", "verdict": "wrong", "relation": "another inversion", "confidence": "medium",
+  "reason": "E4 is the repeated upper pedal of the left-hand figure (A3-E4-D#4-E4-C#4-E4-B3-E4-D#4-E4); the bass voice under the E7 is B3 then D#4, and E only sounds as lowest in a sixteenth above them."},
+ {"name": "C008", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "F#2/F#3 is struck as bass on the beat at 116; the C#4 A#4 chord at 116.5 is the off-beat accompaniment chord, so C# as bass rests only on the short bass note having stopped."},
+ {"name": "C010", "verdict": "wrong", "relation": "another inversion", "confidence": "high",
+  "reason": "The Alberti figure D3-G3-B3 puts D3 in the bass on every beat; B3 at the moment is the top of the broken figure, not the bass of a G6 chord."},
+ {"name": "C012", "verdict": "wrong", "relation": "seventh left out, another inversion", "confidence": "medium",
+  "reason": "Eb3 is the beat's bass at 179 (V2/IV resolving to IV6 on D3 at 180); F3 at the moment is the off-beat filler note of the accompaniment pattern, and dropping the Eb seventh removes the chord's defining note."},
+ {"name": "C014", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bass arpeggiates B2-D#3-F#3-B3 under D#4 A4, so F#3 on the beat at 76 is a chord member the bass moves through; B7 in another inversion of the same harmony."},
+ {"name": "C016", "verdict": "wrong", "relation": "seventh left out, another inversion", "confidence": "high",
+  "reason": "The broken bass A2-C3-F#3-C3 puts A2 on the beats and sounds C3 throughout; F#3 is the top of the figure and C the seventh is plainly part of the harmony."},
+ {"name": "C018", "verdict": "wrong", "relation": "another inversion", "confidence": "high",
+  "reason": "The Alberti figure B3-A4-D#4-A4-B3-A4 keeps B3 as bass; A4 at the moment is the upper repeated note of the figure, not a bass."},
+ {"name": "C020", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "E3 is struck as bass on the downbeat of m306 (I6); C4 at the moment is the main note of the inner C4-B3-C4-D4 figure, lowest only because E3 is not held."}
+]

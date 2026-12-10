@@ -1,0 +1,43 @@
+C016: piano-sonatas-beethoven-ludwig-van-op049-no2-1, measure 96, time 380.5 (quarter notes from the start)
+judging point: time 388.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: I6
+chord to judge: G M 64 (G major triad, second inversion)
+
+=== piano-sonatas-beethoven-ludwig-van-op049-no2-1 around 380.5
+--- expert (main)
+m94       374.00   G: V65/V [AMm7]
+m95       376.00   G: V [DM]
+m96       380.00   G: I6 [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m94 373: C4 E4
+  m94 373.5: A4 [C4 E4]
+  m94 374: A4
+  m94 374.5: G4
+  m94 375: C#4 E4
+  m94 375.5: G4 [C#4 E4]
+  m95 376: D4 F#4
+  m95 376.5: G4 [D4]
+  m95 377: A4
+  m95 377.5: B4
+  m95 378: C5
+  m95 378.5: D5
+  m95 379: E5
+  m95 379.5: F#5
+  m96 380: B4 G5
+  m96 380.5: D5 [G5]   <== the moment
+  m96 381: C5 F#5
+  m96 381.5: D5 [F#5]
+  m96 382: B4 G5
+  m96 382.5: D5 [G5]
+  m96 383: F#4 A5
+  m96 383.5: D5 [A5]
+  m97 384: G4 C6
+  m97 384.5: D5 B5
+  m97 385: F#4 A5
+  m97 385.5: D5 [A5]
+  m97 386: D4
+  m97 386.5: D5 [D4]
+  m97 387: D5
+  m97 387.5: D5
+  m98 388: C5 A5
+  m98 388.5: D5 [A5]   (last onset heard by the judging point)

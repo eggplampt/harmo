@@ -1,0 +1,61 @@
+C012: quartets-beethoven-ludwig-van-op132-1, measure 45, time 179.75 (quarter notes from the start)
+judging point: time 187.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: V2/IV
+chord to judge: F M (F major triad, root position)
+
+=== quartets-beethoven-ludwig-van-op132-1 around 179.75
+--- expert (main)
+m44       172.00   F: V7 [CMm7]
+m44       174.00   F: I64 [FM]
+m45       176.00   F: V [CM]
+m45       178.00   F: I64 [FM]
+m45       179.00   F: V2/IV [FMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m44 172: C3 G3 C5 F5
+  m44 172.5: C3 Bb3 G4 [F5]
+  m44 172.75: D#5 [C3 Bb3 G4]
+  m44 173: C3 G4 C5 E5
+  m44 173.5: Bb3 C4 G4 [E5]
+  m44 173.75: G5 [Bb3 C4 G4]
+  m44 174: C3 F4 C5 G5
+  m44 174.5: A3 C4 F4 [G5]
+  m44 174.75: F5 [A3 C4 F4]
+  m44 175: C3 A4 C5 F5
+  m44 175.5: A3 C4 [F5]
+  m44 175.75: F#5 [A3 C4]
+  m45 176: C3 G4 C5 F#5
+  m45 176.5: E3 C4 G4 [F#5]
+  m45 176.75: G5 [E3 C4 G4]
+  m45 177: C3 C4 G4 G5
+  m45 177.5: E3 G3 C4 [G5]
+  m45 177.75: G#5 [E3 G3 C4]
+  m45 178: C3 C4 F4 G#5
+  m45 178.5: F3 C4 [G#5]
+  m45 178.75: A5 [F3 C4]
+  m45 179: Eb3 F4 A4 A5
+  m45 179.5: F3 A3 F4 [A5]
+  m45 179.75: Bb5 [F3 A3 F4]   <== the moment
+  m46 180: D3 F4 Bb4 Bb5
+  m46 180.5: F3 D4 F4 [Bb5]
+  m46 180.75: B5 [F3 D4 F4]
+  m46 181: A2 F4 C5 B5
+  m46 181.5: F3 C4 F4 [B5]
+  m46 181.75: C6 [F3 C4 F4]
+  m46 182: Bb2 F4 Bb4 C6
+  m46 182.5: F3 Bb3 F4 [C6]
+  m46 182.75: C#6 [F3 Bb3 F4]
+  m46 183: Bb2 Bb3 F4 C#6
+  m46 183.5: F3 Bb3 [C#6]
+  m46 183.75: D6 [F3 Bb3]
+  m47 184: Bb2 D4 F4 D6
+  m47 184.5: F3 D4 [D6]
+  m47 184.75: E6 [F3 D4]
+  m47 185: B2 D4 G4 E6
+  m47 185.5: G3 D4 [E6]
+  m47 185.75: F6 [G3 D4]
+  m47 186: C3 F4 A4 F6
+  m47 186.5: A3 F4 [F6]
+  m47 186.75: F5 [A3 F4]
+  m47 187: C3 Bb3 E4 A5
+  m47 187.5: E3 G3 Bb3 [A5]
+  m47 187.75: G5 [E3 G3 Bb3]   (last onset heard by the judging point)

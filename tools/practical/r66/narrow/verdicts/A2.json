@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "doubtful", "relation": "seventh left out", "confidence": "medium",
+  "reason": "The beat is A#3 C#4 E4 F#4, with E4 struck again at 261 and 262, so the seventh is a steady chord member of an F#7 over A#; F# major over A# fits the bass and root but drops a seventh that is clearly part of the harmony."},
+ {"name": "C003", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "At the moment A3 C4 sound against F4 and D5 held over, with F natural and no F#, as passing motion from Bb to G; the notes do not form D major-minor seventh."},
+ {"name": "C005", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The figuration's lowest notes in the bar are D3 on the half-beats and A2; F#3 is lowest only on off-beat sixteenths of the broken accompaniment, so D major is heard in root position and the F# bass strains."},
+ {"name": "C007", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "Across the half bar the notes are B4 D5, then F#4 A4 D5, then F#4 A4 B4, which gives B D F# A over F#4 as the lowest note, a B minor seventh in second inversion."},
+ {"name": "C009", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "Bb3 and D5 belong to a run of parallel tenths falling from the E-flat chord (Eb4 G4) toward F (F3 A4); Bb is a member of the E-flat chord, but D is a passing tone in the scale, not a seventh."},
+ {"name": "C011", "verdict": "wrong", "relation": "seventh added", "confidence": "medium",
+  "reason": "E4 alternates with F4 in sixteenths under A4 C5 as a measured trill, so it is a neighbour note under an F major chord, not a seventh in the bass."},
+ {"name": "C013", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G3 in the bass under E4 A4 C#5, passing from A3 to F#3, gives A7 over its seventh, a standard passing V2 in a chorale."},
+ {"name": "C015", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The C dominant seventh (C4 E4 Bb4 with D5) rests on C2 C3 at the downbeat; G3 is only the lower note of the off-beat chord in the accompaniment, so the G bass is arguable but strains."},
+ {"name": "C017", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "D3 F4 B4 D5 is G7 without its root, over D in the bass, which follows from the G chord at 24 and leads to C over C3."},
+ {"name": "C019", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "The F4 from 77.5 resolves down to E4 under G4 C5 C6, which gives C major over E, the first note of the descending line E-D-C-B-C."}
+]

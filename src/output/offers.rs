@@ -10,6 +10,7 @@ use crate::bench::beat_figure::triad_of;
 use crate::bench::figure_offers::beat_figure;
 use crate::bench::layer_frames::{layer_candidates, layer_offers_heard};
 use crate::bench::layer_offers::ChordName;
+use crate::bench::moment_bass_offers::moment_bass;
 use crate::bench::offer_pool::OfferPool;
 use crate::bench::parallel_key_offers::parallel_key;
 use crate::bench::rootless_offers::rootless_spelling;
@@ -158,6 +159,10 @@ pub struct ChordOfferOutput {
     /// arpeggiates.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub arpeggiated_bass: bool,
+    /// Whether the chord is its holder's harmony over the bass at the moment itself, the lowest note of the beat so
+    /// far.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub bass_at_moment: bool,
     /// For a figure heard at the beat, another spelling of the dominant or a triad without its seventh, the
     /// Roman-numeral reading that it makes of its holder's harmony: the holder's reading with the bass and the
     /// seventh heard at the beat, with the other spelling, or without the seventh.
@@ -324,13 +329,24 @@ fn chord_offers(context: &OfferContext) -> Vec<ChordOfferOutput> {
                 && beat_figure(context.heard, holder) != Some(chord)
         };
         let arpeggiated_bass = held.is_none() && figured.is_some() && !without_seventh && is_arpeggio();
+        let is_moment_bass = || {
+            moment_bass(context.heard, holder) == Some(chord)
+                && beat_figure(context.heard, holder) != Some(chord)
+        };
+        let bass_at_moment =
+            held.is_none() && figured.is_some() && !without_seventh && !arpeggiated_bass && is_moment_bass();
         ChordOfferOutput {
             chord: format!("{}{}", tpc_name(chord.root), chord.quality.label()),
             inversion: chord.inversion,
-            heard_at_beat: held.is_none() && figured.is_some() && !without_seventh && !arpeggiated_bass,
+            heard_at_beat: held.is_none()
+                && figured.is_some()
+                && !without_seventh
+                && !arpeggiated_bass
+                && !bass_at_moment,
             rootless: figured.is_none(),
             without_seventh,
             arpeggiated_bass,
+            bass_at_moment,
             heard_as: held.is_none().then(|| heard_reading(context, holder, chord)),
             holder: holder_output(context, holder),
         }

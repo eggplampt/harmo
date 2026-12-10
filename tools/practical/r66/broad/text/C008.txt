@@ -1,0 +1,27 @@
+C008: openscore-liedercorpus-schumann-clara-die-gute-nacht, measure 17, time 49.5 (quarter notes from the start)
+judging point: time 57.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: I
+chord to judge: D M 64 (D major triad, second inversion)
+
+=== openscore-liedercorpus-schumann-clara-die-gute-nacht around 49.5
+--- expert (main)
+m15        43.00   D: I [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m14 42: E3 G3 E4 G4 [C#4]
+  m15 43: D2 A2 D3 F#3 A3 D4 F#4
+  m16 48: F#4 [D2 A2 D3 F#3 A3 D4 F#4]
+  m17 49: D2 D4 F#4
+  m17 49.5: A2 [D4 F#4]   <== the moment
+  m17 50: D3 [D4 F#4]
+  m17 50.5: E3 [D4 F#4]
+  m17 51: F#3 F#4 [D4 F#4]
+  m17 51.5: G#3 [D4 F#4]
+  m18 52: C#2 A2 C#3 E3 A3 C#4 E4
+  m18 53: E4 [C#2 A2 C#3 E3 A3 C#4 E4]
+  m18 54: E4 [C#2 A2 C#3 E3 A3 C#4 E4]
+  m19 55: B1 G2 D4 G4
+  m19 55.5: B2 [D4 G4]
+  m19 56: D3 G3 [D4 G4]
+  m19 56.5: G3 A3 [D4 G4]
+  m19 57: B3 G4 [D4 G4]
+  m19 57.5: C#4 [D4 G4]   (last onset heard by the judging point)

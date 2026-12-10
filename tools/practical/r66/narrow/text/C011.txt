@@ -1,0 +1,74 @@
+C011: piano-sonatas-beethoven-ludwig-van-op022-1, measure 23, time 91.25 (quarter notes from the start)
+judging point: time 99.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: I
+chord to judge: F MM7 2 (F major seventh, 2)
+
+=== piano-sonatas-beethoven-ludwig-van-op022-1 around 91.25
+--- expert (main)
+m22        85.00   F: I [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m21 83.25: B4
+  m21 83.5: C5
+  m21 83.75: B4
+  m21 84: C5
+  m21 84.25: B4
+  m21 84.5: C5
+  m21 84.75: B4
+  m22 85: A4 C5
+  m22 85.25: F3 [A4 C5]
+  m22 85.5: G3 [A4 C5]
+  m22 85.75: A3 [A4 C5]
+  m22 86: Bb3 [A4 C5]
+  m22 86.25: C4 [A4 C5]
+  m22 86.5: D4 [A4 C5]
+  m22 86.75: E4 [A4 C5]
+  m22 87: F4 A4
+  m22 87.25: E4 [A4]
+  m22 87.5: F4 [A4]
+  m22 87.75: E4 [A4]
+  m22 88: F4 F5
+  m22 88.25: E4 [F5]
+  m22 88.5: F4 [F5]
+  m22 88.75: E4 [F5]
+  m23 89: F4 A4 C5
+  m23 89.25: E4 [A4 C5]
+  m23 89.5: F4 [A4 C5]
+  m23 89.75: E4 [A4 C5]
+  m23 90: F4 F5 A5
+  m23 90.25: E4 [F5 A5]
+  m23 90.5: F4 [F5 A5]
+  m23 90.75: E4 [F5 A5]
+  m23 91: F4 A4 C5
+  m23 91.25: E4 [A4 C5]   <== the moment
+  m23 91.5: F4 [A4 C5]
+  m23 91.75: E4 [A4 C5]
+  m23 92: F4 A5 C6
+  m23 92.25: E4 [A5 C6]
+  m23 92.5: F4 [A5 C6]
+  m23 92.75: E4 [A5 C6]
+  m24 93: F4 A4 C5
+  m24 93.25: F3 [A4 C5]
+  m24 93.5: G3 [A4 C5]
+  m24 93.75: A3 [A4 C5]
+  m24 94: Bb3 [A4 C5]
+  m24 94.25: C4 [A4 C5]
+  m24 94.5: D4 [A4 C5]
+  m24 94.75: E4 [A4 C5]
+  m24 95: F4 A4
+  m24 95.25: E4 [A4]
+  m24 95.5: F4 [A4]
+  m24 95.75: E4 [A4]
+  m24 96: F4 F5
+  m24 96.25: E4 [F5]
+  m24 96.5: F4 [F5]
+  m24 96.75: E4 [F5]
+  m25 97: F4 A4 C5
+  m25 97.25: E4 [A4 C5]
+  m25 97.5: F4 [A4 C5]
+  m25 97.75: E4 [A4 C5]
+  m25 98: F4 F5 A5
+  m25 98.25: E4 [F5 A5]
+  m25 98.5: F4 [F5 A5]
+  m25 98.75: E4 [F5 A5]
+  m25 99: F4 A4 C5
+  m25 99.25: E4 [A4 C5]   (last onset heard by the judging point)

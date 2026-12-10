@@ -1,0 +1,65 @@
+C001: variations-and-grounds-beethoven-ludwig-van-woo-66, measure 214, time 430.167 (quarter notes from the start)
+judging point: time 438.167 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: I | A: I
+chord to judge: A M 64 (A major triad, second inversion)
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-66 around 430.167
+--- expert (main)
+m212      423.50   A: I [AM]
+m212      424.50   A: I6 [AM]
+m212      425.00   A: V43 [EMm7]
+m212      426.00   A: I [AM]
+m213      426.50   A: V [EM]
+m213      427.50   A: I [AM]
+--- expert (B)
+m212      423.50   A: I [AM]
+m212      425.00   A: V43 [EMm7]
+m212      426.00   A: I [AM]
+m213      426.50   A: V [EM]
+m214      429.50   A: I [AM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m211 423: G#3 E4 B4 D5
+  m212 423.5: A3 E4 C#5
+  m212 424: B4 [A3 E4]
+  m212 424.5: C#4 A4 [E4]
+  m212 425: B3 E4 G#4 D5
+  m212 426: A3 E4 A4 C#5
+  m213 426.5: E3 E4 A4 C#5
+  m213 427.5: F#4 E5 [E3 E4]
+  m213 428: G#4 B4 [E3 E4]
+  m213 429: E4
+  m214 429.5: A4
+  m214 430: F#4 B4
+  m214 430.167: E4 [B4]   <== the moment
+  m214 430.333: D4 [E4 B4]
+  m214 430.5: C#4 C#5
+  m214 431: C#4 D5
+  m214 431.167: B3 [D5]
+  m214 431.333: A3 [B3 D5]
+  m215 431.5: G#3 E4 B4 E5
+  m215 432: A3 [E4 B4 E5]
+  m215 432.167: G#3 [E4 B4 E5]
+  m215 432.333: F#3 [G#3 E4 B4 E5]
+  m215 432.5: G#3 [E4 B4 E5]
+  m215 433: E3 D5 [E4 B4]
+  m215 433.167: F#3 [E4 B4 D5]
+  m215 433.333: G#3 [F#3 E4 B4 D5]
+  m216 433.5: A3 C#5
+  m216 434: F#3 B4 B5
+  m216 434.167: E3 [B4 B5]
+  m216 434.333: D3 [E3 B4 B5]
+  m216 434.5: C#3 C#5 C#6
+  m216 435: C#3 D5 D6
+  m216 435.167: B2 [D5 D6]
+  m216 435.333: A2 [B2 D5 D6]
+  m217 435.5: G#2 E5 E6
+  m217 436: A2 [E5 E6]
+  m217 436.167: G#2 [E5 E6]
+  m217 436.333: F#2 [G#2 E5 E6]
+  m217 436.5: G#2 [E5 E6]
+  m217 437: E2 D6 [E5]
+  m217 437.167: F#2 [E5 D6]
+  m217 437.333: G#2 [F#2 E5 D6]
+  m218 437.5: A2 E5 C#6
+  m218 438: B2 E5 C#6
+  m218 438.167: C#3 [E5 C#6]   (last onset heard by the judging point)

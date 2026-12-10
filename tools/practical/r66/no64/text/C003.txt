@@ -1,0 +1,29 @@
+C003: quartets-beethoven-ludwig-van-op131-5, measure 157, time 629 (quarter notes from the start)
+judging point: time 637 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: V64
+chord to judge: E M (E major triad, root position)
+
+=== quartets-beethoven-ludwig-van-op131-5 around 629
+--- expert (main)
+m155      622.00   A: V6 [EM]
+m156      624.00   A: V2/V [BMm7]
+m156      626.00   A: V43/V [BMm7]
+m157      628.00   A: V64 [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m155 621: G#2 [G#3]
+  m155 622: G#2 E4 B5
+  m155 623: G#5 [G#2 E4]
+  m156 624: A2 D#4
+  m156 625: F#2 [D#4]
+  m156 626: F#2 B4 A5
+  m156 627: F#2 F#5 [B4]
+  m157 628: B2 G#4
+  m157 629: E3 [G#4]   <== the moment
+  m157 630: E3 G#4 E5 B5
+  m157 631: E6 [E3 G#4 E5]
+  m158 632: A2 D#4
+  m158 633: F#2 [D#4]
+  m158 634: F#2 B4 A5
+  m158 635: F#2 F#5 [B4]
+  m159 636: B2 G#4
+  m159 637: E3 [G#4]   (last onset heard by the judging point)

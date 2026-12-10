@@ -81,6 +81,7 @@ pub mod practice_explained;
 pub mod probe_cadences;
 
 pub mod arpeggio_offers;
+pub mod moment_bass_offers;
 pub mod probe_added_keys;
 pub mod probe_both_chords;
 pub mod probe_both_keys;

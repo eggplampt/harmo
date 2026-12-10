@@ -5,6 +5,7 @@ import { sentenceFaults } from "../testing/sentenceFaults";
 import {
   BEAT_FIGURE_MEANING,
   ARPEGGIATED_BASS_MEANING,
+  BASS_AT_MOMENT_MEANING,
   ROOTLESS_MEANING,
   WITHOUT_SEVENTH_MEANING,
   beatFigureHint,
@@ -86,6 +87,24 @@ test("the hover text of a chord over the other note of an arpeggiated bass names
   );
 });
 
+/** A dominant seventh in C over its root, offered over its third, to which the bass has moved within the beat. */
+const momentBass: ChordOffer = {
+  chord: "G7",
+  inversion: 1,
+  heard_at_beat: false,
+  bass_at_moment: true,
+  heard_as: reading("C", "V65", { chord: "G7", root: "G", quality: "Mm7", inversion: 1 }),
+  shortfall: 0,
+  held_by: reading("C", "V7", { chord: "G7", root: "G", quality: "Mm7", inversion: 0 }),
+  trace: [],
+};
+
+test("the hover text of a chord over the bass sounding at the moment names it and its reading", () => {
+  expect(beatFigureHint(momentBass)).toBe(
+    "V65 in C: V7 in C over the bass it has reached at this moment",
+  );
+});
+
 test.each([
   ["what the figure heard at the beat is", BEAT_FIGURE_MEANING],
   ["how a figure heard at the beat relates to its harmony", beatFigureSentence(figure)],
@@ -95,6 +114,8 @@ test.each([
   ["why a chord is offered over another bass", ARPEGGIATED_BASS_MEANING],
   ["how a chord over an arpeggiated bass relates to its reading", beatFigureSentence(arpeggio)],
   ["how a triad without its seventh relates to its reading", beatFigureSentence(triad)],
+  ["why a chord is offered over the bass sounding now", BASS_AT_MOMENT_MEANING],
+  ["how a chord over the bass sounding now relates to its reading", beatFigureSentence(momentBass)],
 ])("%s is well formed", (_, said) => {
   expect(sentenceFaults(said)).toEqual([]);
 });
