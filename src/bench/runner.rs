@@ -616,19 +616,10 @@ pub fn offered_holders(
             offered.push((hypothesis, label));
         }
     }
-    let slot = std::env::var("R46_SLOT").unwrap_or_default();
-    let early_key = match offered.as_slice() {
-        [(_, first)] if config.offer_count >= 2 => recalled_key_reading(heard, config, first),
-        _ => None,
-    };
-    let key_first = early_key.filter(|_| slot == "key-first");
-    let key_after = early_key.filter(|_| slot == "key");
     let related = related_key_reading(heard, pool, config, &offered, false);
-    let related = key_first.or(related);
     let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2);
     let pivot = || related_key_reading(heard, pool, config, &offered, true);
-    let key_pivot = early_key.filter(|_| slot == "key-pivot");
-    let added = related.or(key_after).or_else(figure).or(key_pivot).or_else(pivot);
+    let added = related.or_else(figure).or_else(pivot);
     offered.extend(added);
     if offered.len() == 1 && config.offer_count >= 2 {
         let recalled = recalled_key_reading(heard, config, &offered[0].1);
