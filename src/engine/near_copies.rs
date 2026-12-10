@@ -73,7 +73,7 @@ impl Recent<'_> {
         while last != KeyHypothesisId::NONE {
             let heard = self.layers.segment(last).heard;
             let start = heard.start as usize;
-            if kin >= 1 {
+            if (1..=4).contains(&kin) {
                 heard.chord.root.hash(&mut hasher);
             }
             if kin >= 2 {
@@ -82,7 +82,7 @@ impl Recent<'_> {
             if kin == 3 {
                 heard.chord.quality.triad().hash(&mut hasher);
             }
-            if kin >= 4 {
+            if kin == 4 {
                 heard.chord.quality.hash(&mut hasher);
             }
             if self.slices[start].start <= since {

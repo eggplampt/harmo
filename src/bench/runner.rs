@@ -680,6 +680,14 @@ pub fn offered_holders(
     }
     if let Some(count) = config.merged_offers {
         let limit = config.offer_count.min(offered.len() + held_places.len() + count);
+        let first = offered.first().map(|&(_, label)| label);
+        let merged_last: Vec<KeyHypothesisId> = match (first, std::env::var("R61_MERGED").ok()) {
+            (Some(first), Some(mode)) => merged_last
+                .into_iter()
+                .filter(|&h| heard.reading_at(h, heard.now()).is_some_and(|l| r61_admits(&mode, &l, &first)))
+                .collect(),
+            _ => merged_last,
+        };
         take_within(heard, config, &merged_last, (&mut offered, &mut held_places), limit);
     }
     offered
@@ -751,4 +759,23 @@ fn now_at(analysis: &Analysis, slices: &[Slice], at: usize, config: &EvalConfig)
 /// Returns the label that the hypothesis `hypothesis` gives the slice `at`.
 pub fn reading_at(analysis: &Analysis, hypothesis: KeyHypothesisId, at: usize) -> Option<Label> {
     segment_at(analysis, hypothesis, at).map(|segment| segment.label())
+}
+
+/// Round 61 trial: which merged hearings may be offered, by how their reading relates to the first reading.
+fn r61_admits(mode: &str, label: &Label, first: &Label) -> bool {
+    let same_chord =
+        label.root == first.root && label.quality == first.quality && label.inversion == first.inversion;
+    if same_chord {
+        return true;
+    }
+    let same_key = label.key == first.key;
+    let same_bass = crate::pitch::pitch_class(label.bass()) == crate::pitch::pitch_class(first.bass());
+    let fifths = label.root - first.root;
+    let third = matches!(fifths, 3 | -3 | 4 | -4);
+    match mode {
+        "third" => same_key && same_bass && third,
+        "bass" => same_key && same_bass,
+        "seventh" => same_key && same_bass && label.root == first.root,
+        _ => true,
+    }
 }
