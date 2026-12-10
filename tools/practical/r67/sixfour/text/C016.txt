@@ -1,0 +1,31 @@
+C016: quartets-beethoven-ludwig-van-op131-7, measure 40, time 161.5 (quarter notes from the start)
+judging point: time 169.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c#: i64
+chord to judge: i64 in c# (C-sharp minor), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op131-7 around 161.5
+--- expert (main)
+m38       154.00   c#: i64 [C#m]
+m38       155.00   c#: V43 [G#Mm7]
+m39       156.00   c#: i [C#m]
+m39       158.00   c#: i64 [C#m]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m38 154: G#2 G#3 E4 C#5
+  m38 155: D#4 F#4 G#4 B#4
+  m39 156: C#4 E4 G#4 C#5
+  m39 157.5: G#4 C#5 E5
+  m39 158: G#4 C#5 E5
+  m39 159.5: G#4 C#5 E5
+  m40 160: G#4 C#5 E5
+  m40 161: C#4
+  m40 161.5: E4 G#4 C#5 E5   <== the moment
+  m40 162: G#4 C#5 E5
+  m40 163: A4
+  m40 163.5: C#4 G#4 C#5 E5
+  m41 164: B#3 G#4 D#5 F#5
+  m41 165.5: G#4 D#5 F#5
+  m41 166: G#4 D#5 F#5
+  m41 167.5: G#4 D#5 F#5
+  m42 168: G#4 D#5 F#5
+  m42 169: B#3
+  m42 169.5: D#4 G#4 D#5 F#5   (last onset heard by the judging point)

@@ -1,0 +1,54 @@
+C019: quartets-beethoven-ludwig-van-op132-5, measure 136, time 405.5 (quarter notes from the start)
+judging point: time 413.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: I64
+chord to judge: I64 in C (C major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op132-5 around 405.5
+--- expert (main)
+m133      397.50   C: viio6 [Bd]
+m133      398.00   C: vi65 [Amm7]
+m133      398.50   C: viio6 [Bd]
+m134      399.00   C: I6 [CM]
+m134      400.50   C: iii6 [Em]
+m134      401.00   C: viio [Bd]
+m134      401.50   C: I [CM]
+m135      402.00   C: ii [Dm]
+m135      403.50   C: viio64 [Bd]
+m135      404.00   C: vi6 [Am]
+m135      404.50   C: viio6 [Bd]
+m136      405.00   C: V [GM]
+m136      405.50   C: I64 [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m133 397.5: D4 F4 B4
+  m133 398: C2 C3 C4 A4 G5
+  m133 398.5: D4 B4 F5
+  m134 399: C2 C3 E3 C4
+  m134 399.5: B2 F3 D4
+  m134 400: C2 C3 E3 C4
+  m134 400.5: G4 E5 G5
+  m134 401: C2 C3 B4 F5 D6
+  m134 401.5: C5 E5 C6
+  m135 402: C2 C3 D3 F4
+  m135 402.5: B2 E3 G4
+  m135 403: C2 C3 D3 F4
+  m135 403.5: F4 D5 B5
+  m135 404: C2 C3 C4 A4 G6
+  m135 404.5: D4 B4 F6
+  m136 405: G3 G4 D#6
+  m136 405.5: G4 G5 E6   <== the moment
+  m136 406: F#4 F#5 A5
+  m136 406.5: F4 F5 D6
+  m136 407: G4 G5 B5
+  m136 407.5: E4 E5 C6
+  m137 408: F5 [E4 E5]
+  m137 408.5: D4 D5 B5
+  m137 409: C#4 C#5 E5
+  m137 409.5: C4 C5 A5
+  m137 410: D4 D5 F#5
+  m137 410.5: B3 B4 G5
+  m138 411: Bb3 Bb4 C5
+  m138 411.5: A3 A4 F5
+  m138 412: G#3 G#4 B4
+  m138 412.5: G3 G4 E5
+  m138 413: A3 A4 C#5
+  m138 413.5: F3 F4 D5   (last onset heard by the judging point)

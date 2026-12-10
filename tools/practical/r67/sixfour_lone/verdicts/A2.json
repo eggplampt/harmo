@@ -1,0 +1,22 @@
+[
+ {"name": "C011", "verdict": "wrong", "relation": "another inversion", "confidence": "high",
+  "reason": "The left hand keeps F2 A2 C3 under the whole bar with F2 lowest; the C6 at the moment is a melody note in the right-hand figuration, so C is not the bass."},
+ {"name": "C012", "verdict": "doubtful", "relation": "another inversion", "confidence": "low",
+  "reason": "A single line falls through G-B pairs (G4 B4, G3 B3, G2 B2), and G starts each pair and is the lower note of it. B3 at the moment reads as the upper note of the G3-B3 pair, not as the bass."},
+ {"name": "C013", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "F#3 is struck on the beat at 157 and again at 158 under F#5 and D#5, and the C#5 resolves to B# as a suspension. That gives B# diminished seventh over F#; the D#3 bass comes only off the beat."},
+ {"name": "C014", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bar is Ab major throughout over an Ab3 pedal figure. Its lower bass notes go C3, Eb3, C3 on the three beats, so Eb3 is the full-beat bass at the moment: a broken bass between chord members."},
+ {"name": "C015", "verdict": "wrong", "relation": "another inversion", "confidence": "high",
+  "reason": "Only Bb4 sounds at the moment, as one note of a rising scale run (G4 Ab4 Bb4 C5 D5 Eb5). The last bass was Eb2, and nothing puts Bb in the bass."},
+ {"name": "C016", "verdict": "doubtful", "relation": "another inversion", "confidence": "low",
+  "reason": "The moment is a lone G5 upbeat with no accompaniment, and the next bar sets C4 in the bass. The G is a melody note, so a bass is hardly established, though it is the only note sounding."},
+ {"name": "C017", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The left hand runs an Alberti figure G2 Bb2 E3 Bb2 whose lowest note is G2. Bb2 falls on the beat at the moment, but most would hear G as the bass of the figure."},
+ {"name": "C018", "verdict": "wrong", "relation": "another inversion, seventh left out", "confidence": "high",
+  "reason": "D5 at the downbeat is a held top note. The arpeggio below it starts on G2 a sixteenth later and adds F4, so the harmony is G7 over G, not G over D."},
+ {"name": "C019", "verdict": "doubtful", "relation": "another inversion, seventh left out", "confidence": "medium",
+  "reason": "F#3 is a full-beat bass under B4 D#5 A5 B5, so F# as bass is reasonable. But A5 sounds through the beat as a real seventh, so naming the chord without its seventh strains."},
+ {"name": "C020", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "G3 on beat 2 continues a left-hand arpeggio rising from C3 on the downbeat (C3 Eb3 G3 C4 Eb4), so C is heard as the bass of the half-bar. G3 is the lowest note only within the beat."}
+]

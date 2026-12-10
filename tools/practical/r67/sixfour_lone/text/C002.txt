@@ -1,0 +1,21 @@
+C002: openscore-liedercorpus-schumann-robert-dichterliebe-op-48-15-aus-alten-marchen-winkt-es, measure 83, time 247 (quarter notes from the start)
+judging point: time 255 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: E: I
+chord to judge: I64 in E (E major), as a Roman numeral
+
+=== openscore-liedercorpus-schumann-robert-dichterliebe-op-48-15-aus-alten-marchen-winkt-es around 247
+--- expert (main)
+m81       241.00   E: ii7 [F#mm7]
+m82       244.00   E: V [BM]
+m83       247.00   E: I [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m80 240.5: E2 B4 [E4 G#4 B4]
+  m81 241: C#3 E3 A3 C#4 E4 A4
+  m81 243.5: F#2 A4 [C#4 E4 A4]
+  m82 244: D#3 F#3 B3 D#4 F#4 B4
+  m82 246.5: B1 B4 [D#4 F#4 B4]
+  m83 247: B2 E3 G#3 B3 E4 G#4   <== the moment
+  m83 249.5: E2 [B2 E3 G#3 B3 E4 G#4]
+  m84 251.5: B2 E3 G#3 B3 E4 G#4
+  m85 253: B2 D#3 F#3 B3 D#4 F#4
+  m85 254.5: E3 G#3 E4 G#4 [B2 B3]   (last onset heard by the judging point)

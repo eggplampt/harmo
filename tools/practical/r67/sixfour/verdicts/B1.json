@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "Bar 40 is an Eb arpeggio rising from Eb2 (Bb2 Eb3 G3 Bb3 Eb4); the Bb3 at the moment is the lowest note only because the sweep has climbed, so most would hear Eb2 as the bass and Bb3 as figuration."},
+ {"name": "C002", "verdict": "doubtful", "relation": "seventh left out", "confidence": "medium",
+  "reason": "The C harmony has G3 as its lowest note on the beat within the broken bass C3-G3-Bb3-G3-C3, so a G bass can be argued, but the seventh Bb (Bb3 at 46.5 and 48.5, Bb4 at 48.25) belongs to the harmony, so leaving it out strains."},
+ {"name": "C003", "verdict": "doubtful", "relation": "same chord as the expert's I64, but the bass at the moment is E", "confidence": "medium",
+  "reason": "At the moment E3 is the lowest note under G4 C5, in a bass that falls C4-G3-E3-C3 through one C chord; G3 sounded a beat earlier and is no longer sounding, so the G bass is named from a neighbouring beat."},
+ {"name": "C004", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "Ab2 is struck on the beat as the lowest note under Db4 F4 Ab4 (Db2 was struck only on the off-beat before it and no longer sounds); the bass breaks Db2-Ab2-F3 within one Db harmony, so a fifth-in-the-bass hearing is reasonable."},
+ {"name": "C005", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "The G B chord (G5 B5 with D5) alternates with D major over a D3 that is struck on every beat, so it is heard as a neighbouring IV64 over a tonic pedal, even though G3 is struck under it."},
+ {"name": "C006", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "A3 is the lowest note under D4 D5 F5, so the D minor chord here has its fifth in the bass; it passes between the A7 chord and the C-A-Eb-F# chord that follows."},
+ {"name": "C007", "verdict": "plausible", "relation": "different chord", "confidence": "medium",
+  "reason": "D4 with B4 on the beat, and A4 as a neighbour returning to B4, which leads into the G chord over D4 (B4 G5) at the next bar; no F# sounds, so G over D fits better than D major with an appoggiatura."},
+ {"name": "C008", "verdict": "wrong", "relation": "different chord", "confidence": "medium",
+  "reason": "At the moment Ab3 sounds over the Db3 bass with Bb4: Bb-Db-Ab, the ii7 harmony. The G3s around it are lower neighbours to the repeated Ab3, so the Db-G-Bb chord it names is not formed here."},
+ {"name": "C009", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "B2 is the bass on the downbeat under E5 and E4, and the bass then moves to E2 within the same dominant span, so a B-bass position of E major is reasonable."},
+ {"name": "C010", "verdict": "doubtful", "relation": "seventh left out", "confidence": "medium",
+  "reason": "B3 is the bass under E5 and E4, but D5 (at 313.75, 314.438 and 314.625) and D6 (at 314.25) recur through the E-major span, so the seventh belongs to the harmony rather than passing; a B bass fits, but the triad without the seventh strains."}
+]

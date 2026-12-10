@@ -1,0 +1,81 @@
+C009: variations-and-grounds-beethoven-ludwig-van-woo-66, measure 414, time 879.5 (quarter notes from the start)
+judging point: time 887.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: V | A: V64
+chord to judge: V64 in A (A major), as a Roman numeral
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-66 around 879.5
+--- expert (main)
+m412      873.50   A: V [EM]
+m413      876.50   A: I [AM]
+m414      879.50   A: V [EM]
+--- expert (B)
+m412      873.50   A: V64 [EM]
+m413      876.50   A: I [AM]
+m413      878.00   A: IV7 [DMM7]
+m414      879.50   A: V64 [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m411 871.5: B2 F#4
+  m411 871.75: E4 [B2]
+  m411 872: C#3 E5
+  m411 872.25: E4 [C#3]
+  m411 872.5: A2 F#4
+  m411 872.75: E4 [A2]
+  m411 873: D3 F#4
+  m411 873.25: E4 [D3]
+  m412 873.5: E3 E5
+  m412 873.75: E4 [E3]
+  m412 874: B2 F#4
+  m412 874.25: E4 [B2]
+  m412 874.5: F#3 F#4
+  m412 874.75: E4 [F#3]
+  m412 875: E3 G#4
+  m412 875.25: E4 [E3]
+  m412 875.5: B2 F#4
+  m412 875.75: E4 [B2]
+  m412 876: D3 F#4
+  m412 876.25: E4 [D3]
+  m413 876.5: C#3 A4
+  m413 876.75: E4 [C#3]
+  m413 877: A2 F#4
+  m413 877.25: E4 [A2]
+  m413 877.5: E3 F#4
+  m413 877.75: E4 [E3]
+  m413 878: D3 C#5
+  m413 878.25: E4 [D3]
+  m413 878.5: A2 F#4
+  m413 878.75: E4 [A2]
+  m413 879: C#3 F#4
+  m413 879.25: E4 [C#3]
+  m414 879.5: B2 E5   <== the moment
+  m414 879.75: E4 [B2]
+  m414 880: E2 F#4
+  m414 880.25: E4 [E2]
+  m414 880.5: A2 F#4
+  m414 880.75: E4 [A2]
+  m414 881: B2 F#4
+  m414 881.25: E4 [B2]
+  m414 881.5: F#4
+  m414 881.75: E4
+  m414 882: E2 F#4
+  m414 882.25: E4 [E2]
+  m415 882.5: A2 E5
+  m415 882.75: E4 [A2]
+  m415 883: E2 F#4
+  m415 883.25: E4 [E2]
+  m415 883.5: B2 F#4
+  m415 883.75: E4 [B2]
+  m415 884: C#3 E5
+  m415 884.25: E4 [C#3]
+  m415 884.5: A2 F#4
+  m415 884.75: E4 [A2]
+  m415 885: D3 F#4
+  m415 885.25: E4 [D3]
+  m416 885.5: E3 E5
+  m416 885.75: E4 [E3]
+  m416 886: B2 F#4
+  m416 886.25: E4 [B2]
+  m416 886.5: F#3 F#4
+  m416 886.75: E4 [F#3]
+  m416 887: E3 G#4
+  m416 887.25: E4 [E3]
+  m416 887.5: B2 F#4   (last onset heard by the judging point)

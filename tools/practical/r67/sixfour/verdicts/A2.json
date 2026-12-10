@@ -1,0 +1,22 @@
+[
+{"name": "C011", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+ "reason": "The bar arpeggiates A-C-Eb in the low voice (C4, A3, then Eb4 at the moment); Eb4 is the chord's fifth and the lowest note for the whole beat, and D4 enters only off the beat at 660.5."},
+{"name": "C012", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+ "reason": "The bar is all Eb major, with the bass alternating Eb2 and Bb2; at the moment the bass is Bb2 under Eb4, G3 and Bb3. It is a weak-beat alternate bass, so many listeners would still hear root position."},
+{"name": "C013", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+ "reason": "E3 is the bass on the beat, but under a suspended D4 (E-A-D-E). The bass leaps to A2 at 135.5, where C#4 resolves the suspension, so the A major harmony is heard with A as its bass."},
+{"name": "C014", "verdict": "plausible", "relation": "another inversion", "confidence": "high",
+ "reason": "E3 A3 C#4 sounds over E3, which is struck at the moment and held to 18; the A major triad really sits over its fifth before the bass moves to D3."},
+{"name": "C015", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+ "reason": "At the moment only a pickup B3-E4 sounds after the E1/E2 bass of the V chord has stopped, and it leads to A at 93. B3 is lowest only because the bass has dropped out, so E is still heard as the harmony's bass."},
+{"name": "C016", "verdict": "wrong", "relation": "another inversion", "confidence": "medium",
+ "reason": "In bar 40 the lowest voice plays C#4 and then E4 at the moment, under G#4 C#5 E5, and then A4 and C#4. G# is never the lowest note here, so the C# minor harmony is in root position or first inversion, not over G#."},
+{"name": "C017", "verdict": "doubtful", "relation": "another inversion", "confidence": "low",
+ "reason": "Only G4 and E5 sound because the lower voices are resting after the C3-based C major chord at 100. G4 is lowest only through that gap, and C is absent, so a C major over G is weakly supported."},
+{"name": "C018", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+ "reason": "The beat's broken bass is B2 A2 G#2 B2. In the piece's pattern (as at 12 and 14) the lowest note, here G#2, is the chord's bass, so the E#-G#-B harmony is heard as viio6. B2 on the beat is a chord member, but it acts as the upper note of the figure."},
+{"name": "C019", "verdict": "plausible", "relation": "same chord", "confidence": "low",
+ "reason": "G4 G5 E6 follows G3 G4 D#6, with D# resolving to E over G, and it reads as C over G in a C major context. With no C, though, the bare G-E sixth in a chain of parallel sixths could also be heard as E minor in first inversion."},
+{"name": "C020", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+ "reason": "B3 E4 G#4 G#5 over B3, held through 132.5 and resolving to B3 D#4 B4 F#5 at 133, is a clear cadential E major chord over B going to V."}
+]

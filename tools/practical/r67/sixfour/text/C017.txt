@@ -1,0 +1,23 @@
+C017: early-choral-monteverdi-claudio-madrigals-book-3-02, measure 27, time 104 (quarter notes from the start)
+judging point: time 112 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: I
+chord to judge: I64 in C (C major), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-3-02 around 104
+--- expert (main)
+m25        96.00   C: V [GM]
+m26       100.00   C: I [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m25 96: G3 D4 G4 C5 D5
+  m25 98: B4 [G3 D4 G4 D5]
+  m26 100: C3 C4 G4 C5 E5
+  m26 102: G5 [C3 C4 G4 C5]
+  m27 104: G4 E5   <== the moment
+  m27 105.5: E5 [G4]
+  m27 106: E5 G5 [G4]
+  m27 107: G3 D5 [G4 G5]
+  m28 108: C4 C5 E5
+  m28 109.5: C4 B4 E5
+  m28 110: C4 A4 E5
+  m28 111: D4 B4 D5
+  m29 112: E4 B4 C5   (last onset heard by the judging point)
