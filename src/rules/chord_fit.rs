@@ -7,7 +7,9 @@ use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023,
 use crate::engine::chord_hooks::{ChordHook, ChordSliceContext};
 use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
+use crate::pitch::{Tpc, pitch_class};
 use crate::score::slicing::{Slice, SliceNote};
+use crate::theory::chord::{Chord, QUALITIES, Quality};
 
 pub const RULES: &[Rule] = &[
     Rule {
@@ -91,7 +93,10 @@ pub const RULES: &[Rule] = &[
                   still: there the arriving bass is heard as the new harmony and the upper voices as \
                   its suspensions and appoggiaturas. So an upper note that has sounded since a strong beat \
                   where the bass arrived as a member of the chord, and that moves by step to a member of \
-                  the chord within two quarter notes, costs as a note resolved in the next slice does.",
+                  the chord within two quarter notes, costs as a note resolved in the next slice does. \
+                  An accented upper note struck together with every other voice, where the notes struck \
+                  form a whole triad or seventh chord in root position or first inversion, keeps only part \
+                  of the step's discount: struck so, it is as readily heard as a member of that chord.",
         citations: &[
             Citation { source: TEMPERLEY_2001, locator: "pp. 153–154 (HPR 4, Ornamental Dissonance Rule)" },
             Citation { source: KOSTKA_PAYNE_ALMEN_2023, locator: "pp. 185–216 (nonchord tones)" },
@@ -110,6 +115,21 @@ pub const RULES: &[Rule] = &[
                 source: BURSTEIN_STRAUS_2016,
                 locator: "p. 285 (the change of harmony is heard where the bass arrives, and the upper notes \
                           held over it are suspensions)",
+            },
+            Citation {
+                source: BURSTEIN_STRAUS_2016,
+                locator: "pp. 289–290 (embellishing tones may create an apparent chord, to be labelled only \
+                          where it is part of a stylistically normal progression)",
+            },
+            Citation {
+                source: TEMPERLEY_2001,
+                locator: "p. 220 (whether notes form a chord or are ornamental is often ambiguous, as with \
+                          passing chords)",
+            },
+            Citation {
+                source: KOSTKA_PAYNE_ALMEN_2023,
+                locator: "p. 133 (a triad in second inversion is much less stable, and is not heard as a \
+                          chord in its own right as root-position and first-inversion triads are)",
             },
         ],
         principles: &[
@@ -144,6 +164,13 @@ pub const RULES: &[Rule] = &[
                 pages: "p. 285",
             },
             Principle {
+                about: "nonchord_tone.struck_chord",
+                text: "Notes struck together that form a whole chord in root position or first inversion \
+                       may be heard as that chord rather than as decoration of another.",
+                citation: 5,
+                pages: "pp. 289–290",
+            },
+            Principle {
                 about: "nonchord_tone.strong_bass",
                 text: "A bass note struck on a strong beat is heard as the new harmony, not as decoration.",
                 citation: 4,
@@ -161,6 +188,7 @@ pub const RULES: &[Rule] = &[
             DISSONANCE_PEDAL_DISCOUNT,
             DISSONANCE_PEDAL_FROM_CHORD_TONE,
             DISSONANCE_PEDAL_ROOT_TEST,
+            STRUCK_TOGETHER,
         ],
         hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
@@ -372,7 +400,9 @@ pub fn assess_dissonance<R: Recorder>(context: &ChordSliceContext, params: &[f64
     let count = f64::from(heard).max(MIN_NOTES.read(params));
     let scale = context.slice.duration as f32 / count as f32;
     let note_cost = |n: &SliceNote| {
-        dissonance_cost(n, context.slice, resolves(context, n, params), params) * pedal.weight(context, n)
+        dissonance_cost(n, context.slice, resolves(context, n, params), params)
+            * struck_together(context, n, params)
+            * pedal.weight(context, n)
     };
     let cost: f32 = notes.iter().filter(is_ornamental).map(note_cost).sum();
     if R::ON {
@@ -406,7 +436,8 @@ fn nonchord_finding(
             Bears::For,
         )
         .condition_if(is_accented(note, context.slice), "accented", Bears::Against)
-        .condition_if(is_strong_bass(note, context.slice, params), "strong_bass", Bears::Against);
+        .condition_if(is_strong_bass(note, context.slice, params), "strong_bass", Bears::Against)
+        .condition_if(is_struck_chord(context, note), "struck_chord", Bears::Against);
     if let Some(step) = step_to {
         finding = finding.note(context.index + 1, step, "step_to");
     } else if let Some(next) = context.next_slice {
@@ -476,6 +507,55 @@ fn resolves(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> bo
     let level = BASS_LEVEL.read(params) as u8;
     is_followed_by_step(note, context.next_slice)
         || is_arrival_figure(context.slices, context.index, note, context.chord, level)
+}
+
+/// Cost factor for an accented upper note struck together with every other voice, where the notes struck
+/// form a whole chord in root position or first inversion (see `is_struck_chord`).
+const STRUCK_TOGETHER: Param = Param {
+    index: 8,
+    name: "struck_together",
+    default: 2.0,
+    unit: "ratio",
+    provenance: "trial: r50 (against main, with omitted-seventh parents beside the beam, both experts' \
+                 chords offered where they differ on tune: 1.5 +0.52, 2 +0.46 [+0.23,+0.75], 2.5 +0.30; \
+                 2 kept for the larger acceptable gain, +0.09 [+0.05,+0.13])",
+};
+
+/// Returns `STRUCK_TOGETHER` for a note `is_struck_chord` accepts, and 1 otherwise.
+fn struck_together(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> f32 {
+    if is_struck_chord(context, note) { STRUCK_TOGETHER.read(params) as f32 } else { 1.0 }
+}
+
+/// Returns whether a note is accented, attacked above the bass with every other voice, three or more,
+/// and followed by a step, where the notes struck form a whole chord in root position or first inversion.
+fn is_struck_chord(context: &ChordSliceContext, note: &SliceNote) -> bool {
+    let slice = context.slice;
+    let is_bass = slice.bass().is_some_and(|bass| std::ptr::eq(bass, note));
+    note.attacked
+        && !is_bass
+        && is_accented(note, slice)
+        && slice.is_struck_together(3)
+        && is_followed_by_step(note, context.next_slice)
+        && forms_stable_chord(slice)
+}
+
+/// Returns whether the slice's notes, three pitch classes or more, are all members of one triad
+/// or seventh chord rooted on one of them that sounds its root and third and has its root or third in the bass.
+fn forms_stable_chord(slice: &Slice) -> bool {
+    let pcs: std::collections::BTreeSet<u8> = slice.notes.iter().map(|n| pitch_class(n.tpc)).collect();
+    let bass = slice.bass().map(|n| pitch_class(n.tpc));
+    if pcs.len() < 3 {
+        return false;
+    }
+    let fits = |root: Tpc, quality: Quality| {
+        let members: Vec<u8> = Chord::new(root, quality).members().map(pitch_class).collect();
+        pcs.iter().all(|pc| members.contains(pc))
+            && pcs.contains(&members[0])
+            && pcs.contains(&members[1])
+            && (bass == Some(members[0]) || bass == Some(members[1]))
+    };
+    let qualities = QUALITIES[..10].iter();
+    slice.notes.iter().any(|n| qualities.clone().any(|&q| fits(n.tpc, q)))
 }
 
 /// Returns whether the note is the lowest of a slice of more than one pitch class

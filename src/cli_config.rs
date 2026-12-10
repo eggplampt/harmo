@@ -59,6 +59,10 @@ pub fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 0.0 => RivalKind::Reading,
                 _ => RivalKind::Detail,
             },
+            seventh_parent_omits: number(
+                "seventh-parent-omits",
+                f64::from(defaults.engine.seventh_parent_omits),
+            )? as u8,
             near_copies: number("near-copies", 0.0)? != 0.0,
             plausible_key_margin: number("plausible-key-margin", 0.0)? as f32,
             plausible_chord_margin: number("plausible-chord-margin", 0.0)? as f32,
