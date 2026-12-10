@@ -80,6 +80,11 @@ EXCLUDED_SPANS = {
         44,
         "The local key stays F minor through the F-major Allegro.",
     ),
+    ("textbooks-reger-max-modulation-41", "main"): (
+        1,
+        None,
+        "The score is a placeholder with one empty bar, so no label can be checked or offered.",
+    ),
     # The second ending (mm. 114b-121b) labels only V65, I6 and viio6, leaving out the chords the first ending
     # labels on the upbeat of m116 and in mm. 120-121, which also sound here. Without them the held labels name
     # chords that do not sound: V65 over the ii6 of m116b and the downbeat of m117b, whose I6 enters on the
