@@ -1,5 +1,5 @@
 //! Round 63: adds to the keys offered at a moment the parallel key of the first key offered, where the notes heard
-//! near the moment sound a degree of the parallel mode that the key's own scale lacks. Moving between parallel keys
+//! in the bars up to the moment sound a degree of the parallel mode that the key's own scale lacks. Moving between parallel keys
 //! is not a modulation but a change of mode, or mode mixture (Kostka, Payne and Almén 2023, p. 300): the tonic stays,
 //! so a passage that borrows from the parallel mode may be written as borrowed chords in the key or in the parallel
 //! key, and the minor tonic itself appears "more often in longer passages in the parallel minor" (p. 362).
@@ -18,7 +18,7 @@ use crate::theory::key::{Key, Mode};
 const MIXTURE_WINDOW: f64 = 8.0;
 
 /// Adds to the keys offered at the moment, beyond the limit on keys offered, the parallel key of the key of the
-/// best-scoring hypothesis, where the parallel mode is heard near the moment.
+/// best-scoring hypothesis, where the parallel mode has been heard by the moment.
 pub fn add_parallel_key(offers: &mut LayerOffers, (heard, pool): (&Heard, &OfferPool)) {
     let Some(key) = parallel_key(heard, pool) else { return };
     if !offers.keys.contains(&key) {
@@ -26,14 +26,16 @@ pub fn add_parallel_key(offers: &mut LayerOffers, (heard, pool): (&Heard, &Offer
     }
 }
 
-/// Returns the parallel key of the best-scoring hypothesis's key at the moment, where the music heard from
-/// `MIXTURE_WINDOW` before the moment to the last slice heard sounds a degree that marks the parallel mode.
+/// Returns the parallel key of the best-scoring hypothesis's key at the moment, where the music from
+/// `MIXTURE_WINDOW` before the moment up to the moment itself sounds a degree that marks the parallel mode.
+/// Music heard after the moment is left out: a note of the other mode that has yet to sound says nothing of the
+/// key a listener can hear at the moment.
 pub fn parallel_key(heard: &Heard, pool: &OfferPool) -> Option<Key> {
     let first = *pool.hypotheses.first()?;
     let key = heard.reading_at(first, heard.now())?.key;
     let moment = heard.slices()[heard.now()].start;
     let near =
-        heard.slices()[..=heard.last()].iter().filter(|s| s.start + s.duration > moment - MIXTURE_WINDOW);
+        heard.slices()[..=heard.now()].iter().filter(|s| s.start + s.duration > moment - MIXTURE_WINDOW);
     sounds_parallel_mode(near, key).then_some(parallel(key))
 }
 
