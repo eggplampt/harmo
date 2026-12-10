@@ -31,8 +31,8 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     principles: &[],
     explainers: &[],
-    default_weight: 1.0,
-    params: &[ESTABLISHED_AREA, ONLY_UNCONFIRMED, ONLY_TO_CONFIRMED],
+    default_weight: 0.0,
+    params: &[ESTABLISHED_AREA, ONLY_UNCONFIRMED],
     hooks: &[Hook::Key(KeyHook::Transition(nested_return))],
 }];
 
@@ -40,18 +40,9 @@ pub const RULES: &[Rule] = &[Rule {
 const ONLY_UNCONFIRMED: Param = Param {
     index: 1,
     name: "only_unconfirmed",
-    default: 1.0,
+    default: 0.0,
     unit: "0 or 1",
     provenance: "chosen: round 30 trial (a confirmed area is a modulation; Burstein and Straus 2016, p. 374)",
-};
-
-/// Whether only a return to a key that a cadence confirmed before the music left it is repaid.
-const ONLY_TO_CONFIRMED: Param = Param {
-    index: 2,
-    name: "only_to_confirmed",
-    default: 1.0,
-    unit: "0 or 1",
-    provenance: "round 55 trial (a key confirmed by a cadence persists through a turn away that no cadence confirms)",
 };
 
 /// Repays a change of key that returns to the key heard before a brief area.
@@ -66,11 +57,6 @@ fn nested_return(context: &KeyTransitionContext, params: &[f64]) -> f32 {
         return 0.0;
     }
     let strong_beat = STRONG_BEAT.default as u8;
-    let was_confirmed = held.before_cadence.is_some_and(|arrival| arrival.level >= strong_beat)
-        || held.before_six_four.is_some();
-    if ONLY_TO_CONFIRMED.read(params) > 0.5 && !was_confirmed {
-        return 0.0;
-    }
     let is_confirmed = || held.confirmation(context.history.slices, context.slice, strong_beat).is_some();
     if ONLY_UNCONFIRMED.read(params) > 0.5 && is_confirmed() { 0.0 } else { 1.0 }
 }
