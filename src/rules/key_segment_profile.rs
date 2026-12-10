@@ -107,7 +107,12 @@ pub fn assess_segment_fit<R: Recorder>(context: &KeySliceContext, params: &[f64]
     let (present, scores) = cached_key_scores(context.slices, context.index, look_ahead);
     let chord = context.reading.chord;
     let allowance = DOMINANT_ALLOWANCE.read(params) as f32;
-    let fit_in = |key| key_score(&scores, key) + allowance * dominant_allowance(&present, key, chord);
+    let spelled = measure_spellings(context.slices, context.index, look_ahead);
+    let fit_in = |key| {
+        key_score(&scores, key)
+            + allowance * dominant_allowance(&present, key, chord)
+            + chromatic_allowance(&spelled, key, chord)
+    };
     let key = context.reading.function.key;
     let home = fit_in(key);
     let share = TONICIZED_SHARE.read(params) as f32;
@@ -117,7 +122,6 @@ pub fn assess_segment_fit<R: Recorder>(context: &KeySliceContext, params: &[f64]
     };
     let score = fit * (context.slice.duration / SEGMENT) as f32;
     if R::ON {
-        let spelled = measure_spellings(context.slices, context.index, look_ahead);
         let outside: Vec<String> =
             spelled.iter().filter(|&&t| !key.is_scale_tone(t)).map(|&t| tpc_name(t)).collect();
         let best = (0..24).max_by(|&a, &b| scores[a].total_cmp(&scores[b])).unwrap_or(0);
@@ -165,6 +169,18 @@ fn dominant_allowance(present: &[bool; 12], key: Key, chord: Chord) -> f32 {
         return 0.0;
     }
     -(1.0 - profile_proportions(Mode::Major)[0]).ln()
+}
+
+/// Returns what the measure's notes outside the key's scale that are not members of the chord
+/// would cost the key, so that such chromatic decoration does not count against it:
+/// each counts as if absent rather than present.
+fn chromatic_allowance(spelled: &[crate::pitch::Tpc], key: Key, chord: Chord) -> f32 {
+    let profile = profile_proportions(key.mode);
+    let tonic = pitch_class(key.tonic) as usize;
+    let is_decoration =
+        |&&t: &&crate::pitch::Tpc| !key.is_scale_tone(t) && chord.member_index_enharmonic(t).is_none();
+    let share = |t: crate::pitch::Tpc| profile[(pitch_class(t) as usize + 12 - tonic) % 12];
+    spelled.iter().filter(is_decoration).map(|&t| (1.0 - share(t)).ln() - share(t).ln()).sum()
 }
 
 /// Looks up a key in scores listed by tonic pitch class, major keys first.
