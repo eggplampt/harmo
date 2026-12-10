@@ -94,11 +94,7 @@ fn keep_resolutions(slices: &[Slice], index: usize, params: &[f64]) -> Vec<(Chor
     let pitches: Vec<Tpc> = resolved.iter().map(|&(tpc, to)| to.unwrap_or(tpc)).chain([bass.tpc]).collect();
     let count = KEPT_READINGS.read(params) as usize;
     let holds_all = |chord: &Chord| pitches.iter().all(|&p| chord.member_index(p).is_some());
-    let mut kept: Vec<(Chord, usize)> =
-        templates_of(pitches.clone()).into_iter().filter(holds_all).map(|chord| (chord, count)).collect();
-    let whole = whole_resolution(slices, index).into_iter().flat_map(chords_holding);
-    kept.extend(whole.map(|chord| (chord, count)));
-    kept
+    templates_of(pitches.clone()).into_iter().filter(holds_all).map(|chord| (chord, count)).collect()
 }
 
 fn propose_templates(slices: &[Slice], index: usize) -> Vec<Chord> {
@@ -121,26 +117,7 @@ fn propose_resolutions(slices: &[Slice], index: usize) -> Vec<Chord> {
         return vec![];
     }
     let pitches = resolved.iter().map(|&(tpc, to)| to.unwrap_or(tpc)).chain([bass.tpc]).collect();
-    let mut chords: Vec<Chord> =
-        templates_of(pitches).into_iter().filter(|chord| chord.member_index(bass.tpc).is_some()).collect();
-    chords.extend(whole_resolution(slices, index).into_iter().flat_map(chords_holding));
-    chords
-}
-
-/// Returns the pitches that every note of a beat, the bass among them, moves to by step within the look-ahead,
-/// if every note does, as when a whole chord of appoggiaturas resolves together.
-fn whole_resolution(slices: &[Slice], index: usize) -> Option<Vec<Tpc>> {
-    let slice = &slices[index];
-    if slice.metric_level < RESOLUTION_LEVEL || slice.is_single_line() || slice.notes.len() < 2 {
-        return None;
-    }
-    slice.notes.iter().map(|note| resolution(slices, index, note).map(|(_, to)| to.tpc)).collect()
-}
-
-/// Returns the chord templates that hold every one of the pitches.
-fn chords_holding(pitches: Vec<Tpc>) -> Vec<Chord> {
-    let holds_all = |chord: &Chord| pitches.iter().all(|&p| chord.member_index(p).is_some());
-    templates_of(pitches.clone()).into_iter().filter(holds_all).collect()
+    templates_of(pitches).into_iter().filter(|chord| chord.member_index(bass.tpc).is_some()).collect()
 }
 
 /// Returns every chord template that contains at least two of the pitches, or the only pitch when there is one.
