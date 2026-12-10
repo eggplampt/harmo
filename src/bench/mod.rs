@@ -108,4 +108,5 @@ pub mod surface_fit;
 pub mod surface_split;
 pub mod sweep;
 pub mod thin_texture;
+pub mod third_offers;
 pub mod triad_offers;
