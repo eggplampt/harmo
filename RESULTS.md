@@ -16,8 +16,8 @@ We sort each reading into four groups:
 | | Right | Written differently | Defensible | Unexplained |
 |---|---:|---:|---:|---:|
 | The best of the readings it offers as it hears each moment, about three | 77% | 9% | 8% | 5% |
-| The best of the readings it still offers two bars later, 1.9 on average | 74% | 9% | 9% | 7% |
-| Every reading it still offers two bars later | 39% | 18% | 22% | 21% |
+| The best of the readings it still offers two bars later, 1.9 on average | 74% | 10% | 9% | 7% |
+| Every reading it still offers two bars later | 39% | 19% | 22% | 21% |
 
 The first two rows take, at each moment, the best of the readings offered for it. The last row counts every reading offered, each on its own, so its shares are of all the readings offered rather than of the music.
 
@@ -29,6 +29,8 @@ These are the 975 pieces we develop on. On 60 pieces held back for testing, the 
 - **Some of the readings it offers are poor.** Of every reading it still offers two bars later, 21% are unexplained, which matters if a student is shown them as plausible.
 - **It drops most of its readings within two bars.** Two quarter notes after a moment, it offers about three readings of it; two bars later, 1.9 on average.
 - **Where two experts disagree, it often offers only one of their readings.** On the 150 pieces with two analyses, where the experts differ, it offers both their keys for 61% of the music, both their chords for 23%, and both whole labels for 26%.
+- **Where two experts agree, it sometimes misses their reading.** On the pieces we develop on, where two experts give the same label, one of the readings it still offers two bars later is right or written differently for 90.9% of the music; leaving out the Mozart and Beethoven variations, whose analyses carry errors at many cadences, for 92.9%. The misses there are among its clearest faults: the experts agree, and the label is usually plain from the notes.
+- **Where the notes state no chord, the harmony is harder to read, and we count it apart.** For 6.6% of the music only a single line, octaves or two voices sound, and they hold no complete chord within a beat; the harmony there is implied rather than stated, and several readings may fit. A good reading is offered for 82% of these moments, against 94% elsewhere.
 
 ## Compared with other systems
 
