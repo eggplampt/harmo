@@ -11,6 +11,6 @@ The engine is improved by repeating four steps. Both the engine and the ways of 
 
 **Improve the tools when progress stalls.** When changes keep failing, or the places don't show why the engine goes wrong, make the tools show more before trying further changes: what the engine held and dropped, why a reading was not offered, what changed between two runs. Note what a tool lacked whenever it got in the way.
 
-**Review the method every few rounds**: sort the places still missed by cause, and aim the next rounds, and any revision of measures, checks or tools, at the causes that could return the most.
+**Review the method every few rounds**: from the gain per round and the places still missed, sorted by cause, decide where the next rounds aim and which measures, checks or tools need revising.
 
 Find faults and tune on `tune`. Use `test` only to report results, by regenerating RESULTS.md with `harmo results`.
