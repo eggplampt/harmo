@@ -54,7 +54,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     explainers: &[Explainer::KeyTransition(assess_held_departure), Explainer::KeyDeparture(assess_area_left)],
     default_weight: 0.25,
-    params: &[PROVISIONAL_SHARE, CONFIRMED_EXTRA],
+    params: &[PROVISIONAL_SHARE],
     hooks: &[Hook::Key(KeyHook::Transition(held_departure)), Hook::Key(KeyHook::Departure(area_left))],
 }];
 
@@ -64,15 +64,6 @@ const PROVISIONAL_SHARE: Param = share_param(
     1.0,
     "measured: memory revisit (no source says how much counts before the change is borne out; weight 0.25 at share 1 / 0.5 against none: tune alternatives unexplained -0.40 / -0.22, and share 0.5 gains about what weight 0.125 does)",
 );
-
-/// How much more leaving a key confirmed by a cadence costs, as a share of the charge.
-const CONFIRMED_EXTRA: Param = Param {
-    index: 1,
-    name: "confirmed_extra",
-    default: 1.0,
-    unit: "share of the charge",
-    provenance: "round 55 trial: 1 / 3 rejected (both experts' keys offered +0.27 / +0.02, not significant; acceptable offered, whole -0.04 / -0.06)",
-};
 
 /// The weakest metric level at which a cadence's tonic may arrive, as in `key.cadential_confirmation`.
 const STRONG_BEAT: u8 = 3;
@@ -98,12 +89,9 @@ pub fn assess_held_departure<R: Recorder>(
     let memory = context.history.remembered();
     if context.departure().is_some() {
         let shared = is_diatonic(context.next.chord, memory.held.key);
-        let confirmed = is_confirmed(memory.held.cadence, memory.held.six_four);
-        let charge = charge_for(confirmed, params);
-        let score = if shared { provisional.counted(charge) } else { 0.0 };
+        let score = if shared { provisional.counted(UNMOTIVATED) } else { 0.0 };
         if R::ON && score != 0.0 {
             let finding = Finding::new("held_departure", score)
-                .condition_if(confirmed, "key_left_confirmed", Bears::Against)
                 .value("from", memory.held.key.name())
                 .value("to", context.next.function.key.name())
                 .value("root", tpc_name(context.next.chord.root))
@@ -121,8 +109,7 @@ pub fn assess_held_departure<R: Recorder>(
     if !evidence.bears_out() {
         return 0.0;
     }
-    let charge = charge_for(is_confirmed(memory.held.before_cadence, memory.held.before_six_four), params);
-    let score = provisional.settled(charge, 1.0);
+    let score = provisional.settled(UNMOTIVATED, 1.0);
     if R::ON && score != 0.0 {
         recorder.record(evidence.finding(score, context.next.chord, (before, &memory.held)));
     }
@@ -140,8 +127,7 @@ pub fn assess_area_left<R: Recorder>(context: &KeyDepartureContext, params: &[f6
     if was_borne_out(&held) {
         return 0.0;
     }
-    let charge = charge_for(is_confirmed(held.before_cadence, held.before_six_four), params);
-    let score = Provisional::from_param(&PROVISIONAL_SHARE, params).settled(charge, 0.0);
+    let score = Provisional::from_param(&PROVISIONAL_SHARE, params).settled(UNMOTIVATED, 0.0);
     if R::ON && score != 0.0 {
         let finding = Finding::new("left_unborne", score)
             .value("from", before.name())
@@ -192,18 +178,6 @@ impl Evidence {
             .condition_if(self.cadence, "cadence", Bears::For)
             .condition_if(self.six_four, "six_four", Bears::For)
     }
-}
-
-/// Reports whether a key area was confirmed by a cadence: an authentic cadence whose tonic arrived on a strong beat,
-/// or a cadential six-four resolving to V.
-fn is_confirmed(cadence: Option<crate::memory::key_memory::Arrival>, six_four: Option<u32>) -> bool {
-    cadence.is_some_and(|arrival| arrival.level >= STRONG_BEAT) || six_four.is_some()
-}
-
-/// Returns what leaving the key held at one of its own chords costs, more if a cadence had confirmed it.
-fn charge_for(confirmed: bool, params: &[f64]) -> f32 {
-    let extra = if confirmed { CONFIRMED_EXTRA.read(params) as f32 } else { 0.0 };
-    UNMOTIVATED * (1.0 + extra)
 }
 
 /// Reports whether the area held has been borne out: by a chord of its own or by a cadence.
