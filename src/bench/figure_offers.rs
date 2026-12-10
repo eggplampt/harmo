@@ -27,7 +27,7 @@ pub fn add_figures(offers: &mut LayerOffers, (heard, pool): (&Heard, &OfferPool)
 
 /// Returns the figure heard at the beat of the slice heard now inside the hypothesis's harmony,
 /// if it has a segment then.
-fn beat_figure(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<ChordName> {
+pub fn beat_figure(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<ChordName> {
     let segment = heard.segment_at(hypothesis, heard.now())?;
     let window = beat_window(heard, segment.heard.start as usize);
     Some(ChordName::of(&figure_between(heard.slices(), segment.label(), window)))
