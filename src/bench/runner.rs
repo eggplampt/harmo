@@ -20,7 +20,7 @@ use super::offer_beat_figure::beat_figure_reading;
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
-use super::offer_related_keys::RelatedKeyOffers;
+use super::offer_related_keys::{RelatedKeyOffers, places_change_elsewhere};
 use super::offered_closure::hear_offered;
 use super::offered_counts::{OfferedCounts, offered_counts};
 use super::offered_lists::OfferedLists;
@@ -603,29 +603,40 @@ pub fn offered_holders(
             offered.push((hypothesis, label));
         }
     }
-    let related = related_key_reading(heard, pool, config, &offered);
+    let related = related_key_reading(heard, pool, config, &offered, false);
     let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2);
-    let added = related.or_else(figure);
+    let pivot = || related_key_reading(heard, pool, config, &offered, true);
+    let added = related.or_else(figure).or_else(pivot);
     offered.extend(added);
     offered
 }
 
 /// Returns, where no reading but the first is offered within the offer margin, the best-scoring reading of the
-/// first reading's chord in a related key that `related_key_offers` admits, whatever its score gap.
+/// first reading's chord in a related key that `related_key_offers` admits, whatever its score gap; or, with
+/// `pivot`, in a key a fifth away that the first reading's interpretation holds near the moment
+/// (`places_change_elsewhere`).
 fn related_key_reading(
     heard: &Heard,
     pool: &OfferPool,
     config: &EvalConfig,
     offered: &[(KeyHypothesisId, Label)],
+    pivot: bool,
 ) -> Option<(KeyHypothesisId, Label)> {
-    let [(_, first)] = offered else { return None };
-    if config.offer_count < 2 {
+    let [(first_holder, first)] = offered else { return None };
+    if config.offer_count < 2 || config.related_key_offers == RelatedKeyOffers::Off {
         return None;
     }
     let reading =
         |hypothesis: KeyHypothesisId| Some((hypothesis, heard.reading_at(hypothesis, heard.now())?));
     let beyond = pool.hypotheses.iter().filter(|&&n| pool.best - heard.score(n) > config.offer_margin);
-    beyond.filter_map(|&n| reading(n)).find(|(_, label)| config.related_key_offers.admits(label, first))
+    let admits = |(_, label): &(KeyHypothesisId, Label)| {
+        if pivot {
+            places_change_elsewhere(heard, (*first_holder, first), label)
+        } else {
+            config.related_key_offers.admits(label, first)
+        }
+    };
+    beyond.filter_map(|&n| reading(n)).find(admits)
 }
 
 fn now_at(analysis: &Analysis, slices: &[Slice], at: usize, config: &EvalConfig) -> Option<Label> {
