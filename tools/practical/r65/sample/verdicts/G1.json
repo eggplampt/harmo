@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "doubtful", "relation": "different chord (ii6 for I6), seventh added", "confidence": "medium",
+  "reason": "The moment is Ab3 F4 Ab4, an F minor triad over Ab, so root, quality and bass fit; but the seventh Eb4 sounds only at 189.667 over the chromatic passing bass A3, not with the F minor sonority."},
+ {"name": "C004", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "Bar 113 arpeggiates Bb1-D3-F3-Ab3-Bb3-D4, a Bb7 broken across the bass; at the moment F3 is the lowest sounding note and Ab3 follows, so F as the bass of the same V7 is a reasonable reading though the bar's bass is Bb."},
+ {"name": "C006", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "D3 A3 D4 F4 is a D minor triad; the C3 that would supply the seventh is an off-beat passing tone in the bass (D3-C3-Bb2), so it is more naturally a nonchord tone than a seventh over a root-position D."},
+ {"name": "C008", "verdict": "wrong", "relation": "different chord", "confidence": "medium",
+  "reason": "The moment sounds only Eb3 G4, the tail of the Eb chord; the D3 that would be the major seventh arrives at 191.75 as the bass of the Bb7 (F3 Bb3 Ab4, D3 F4), not as part of an Eb harmony."},
+ {"name": "C010", "verdict": "doubtful", "relation": "seventh added", "confidence": "low",
+  "reason": "Over F3 the beat has F5, C5, Ab4 with Db5 neighbors; the Eb5 that would be the seventh is a single sixteenth neighbor (Db5-Eb5-Db5), heard as a nonchord tone."},
+ {"name": "C012", "verdict": "wrong", "relation": "different chord (pedal read as root)", "confidence": "high",
+  "reason": "Over the C2-G2 pedal the upper notes are D3 G3, then B3 A3 G3: a G harmony over a tonic pedal; there is no E, and D is not a member of C-E-G-B."},
+ {"name": "C014", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "Db4 F4 Ab4 is a Db major triad; the C4 at 107.5 is an off-beat passing tone in the bass (Db-C-Bb) leading to the Bb chord, so the major seventh is a nonchord tone."},
+ {"name": "C016", "verdict": "plausible", "relation": "another inversion", "confidence": "low",
+  "reason": "The harmony is Ab major (Ab3 Eb4 Ab4 C5); Ab3 is the bass on the beat but it is released and C4 is the lowest note at 1.5, so a first-inversion hearing of the same chord over the beat is arguable."},
+ {"name": "C018", "verdict": "wrong", "relation": "different inversion, seventh left out", "confidence": "high",
+  "reason": "The bar's bass is G#2 struck on each half bar, with G#3 B3 D4 E4 arpeggiated above it; E is never the bass here and D4 is a regular arpeggio member, so this is E7 over G#, not a root-position E triad."},
+ {"name": "C020", "verdict": "doubtful", "relation": "another inversion, seventh added", "confidence": "medium",
+  "reason": "Upper F4 Ab4 C6 hold an F minor chord over a sixteenth bass scale Ab3-G3-F3-Eb3-Db3; F3 is a chord member but only a passing scale step after the Ab3 bass on the beat, and the Eb3 seventh is a passing tone."}
+]

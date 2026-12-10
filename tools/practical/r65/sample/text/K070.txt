@@ -1,0 +1,55 @@
+K070: openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-1-4-mayenlied, measure 33, time 97.333 (quarter notes from the start)
+judging point: time 105.333 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: V
+key to judge: B (B major)
+
+=== openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-1-4-mayenlied around 97.3333
+--- expert (main)
+m31        90.00   B: I [BM]
+m32        93.00   G: ii [Am]
+m33        96.00   G: V [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m30 89.5: F#4 [B3 E4 D#5]
+  m30 89.6667: A#3 C#5 [E4 F#4]
+  m31 90: B2 B4 F#5
+  m31 90.3333: B3 D#4 F#4 B4 [B4 F#5]
+  m31 90.6667: B3 D#4 F#4 B4 [B4 F#5]
+  m31 91: B3 D#4 F#4 B4 [F#5]
+  m31 91.3333: G#4 E5 [F#4 B4]
+  m31 91.6667: F#4 D#5 [F#4 B4]
+  m31 92: E4 C#5
+  m31 92.3333: F#4 D#5
+  m31 92.6667: D#4 B4
+  m32 93: A2 A3 E4 A4 C5
+  m32 93.5: D#4 A4 B4
+  m32 94: E4 A4 C5
+  m32 94.5: D#4 A4 B4
+  m32 95: E4 A4 C5
+  m32 95.5: C#5
+  m33 96: D2 D3 A4 D5 E5 F#5 C6
+  m33 96.3333: D4 A4 C5 B5 [E5]
+  m33 96.6667: D4 A4 C5 A5 [E5]
+  m33 97: D4 A4 C5 D5 G5
+  m33 97.3333: D4 A4 C5 F#5 [D5]
+  m33 97.6667: D4 A4 C5 E5 [D5]   <== the moment
+  m33 98: D4 F#4 A4 D5
+  m33 98.3333: D4 F#4 A4 C5
+  m33 98.6667: D4 F#4 A4 B4
+  m34 99: A2 A3 E4 A4 C5
+  m34 99.5: D#4 B4 [A2 A3]
+  m34 100: E4 A4 C5
+  m34 100.5: D#4 B4
+  m34 101: E4 A4 C5
+  m34 101.5: C#5
+  m35 102: D2 D3 A4 D5 E5 F#5 C6
+  m35 102.333: D4 A4 C5 B5 [E5]
+  m35 102.667: D4 A4 C5 A5 [E5]
+  m35 103: D4 A4 C5 D5 G5
+  m35 103.333: D4 A4 C5 F#5 [D5]
+  m35 103.667: D4 A4 C5 E5
+  m35 104: C3 C4 D5
+  m35 104.333: D4 F#4 C5 [C3 C4 D5]
+  m35 104.5: D5 [C3 C4 D4 F#4 C5]
+  m35 104.667: D4 F#4 A4 [C3 C4 D5]
+  m36 105: B2 B3 D5 G5
+  m36 105.333: D4 G4 [B2 B3 D5 G5]   (last onset heard by the judging point)

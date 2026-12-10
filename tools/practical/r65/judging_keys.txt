@@ -1,0 +1,57 @@
+Judging a key for a moment heard in retrospect: instructions for a judge
+
+You are judging a key as an experienced musician and theory teacher would. Each place is one moment in a
+piece of music. A key is proposed for that moment, beside the labels that one or two expert analysts
+wrote there. Decide, from the notes, whether a listener could hear the moment in that key once they have
+heard the music up to the judging point, 8 quarter notes after the moment.
+
+A listener does not settle how they hear a moment as it sounds. They make sense of it from what follows,
+as one rehears a chord once one knows where it led. So the question is not what the listener could hold
+at the moment itself, but how they could hear the moment once they have heard up to the judging point,
+looking back. The music between the moment and the judging point counts as evidence. Nothing after the
+judging point does: you are not shown it, and you should not guess at it.
+
+What you are given for each place NAME:
+
+- PLACES.json: the piece, the measure, the time of the moment in quarter notes from the start of the
+  piece, the judging point, the experts' labels at the moment (two labels where the piece has two
+  experts) and the key to judge ("key"). Lower-case key names are minor, upper-case major: "c" is
+  C minor, "Eb" E-flat major.
+- text/NAME.txt: the same place as text. It lists each expert's Roman-numeral labels over the bars
+  before the moment, up to the moment, and at every onset the notes struck there and, in brackets, the
+  notes still sounding from before (each lowest first, with octaves). Read the notes here: they are
+  exact. The onset of the moment is marked "<== the moment". The notes run on to the judging point and
+  stop there. The experts' labels after the moment are not shown; read that music from the notes.
+
+Judge the key only, not any chord. Answer two questions for each place.
+
+1. "verdict": having heard the music up to the judging point, could a competent listener or theory
+   teacher hear the moment in this key?
+   - "plausible": yes. The notes support hearing the moment in this key at least reasonably: its tonic
+     and scale fit the moment and the passage around it as heard by the judging point, for instance
+     as the key the passage is in, a key the moment leads into or is already part of, a key just left
+     that the moment can still belong to, or a key it borrows from, even if you or the experts would
+     name another key.
+   - "doubtful": it can be argued, but strains: the key rests on one note or one chord, on music some
+     way from the moment, or on a change the music has barely begun by the judging point.
+   - "wrong": a competent musician would reject it. Heard from the judging point, the music does not
+     support it as the key of the moment: its scale clashes with what sounds at the moment, or it names
+     a key that the music had left well before the moment or reaches only well after it, without the
+     moment taking part in the change.
+   Judge the moment itself, in its context. Do not defer to the experts: they may be right, and still
+   another key may be plausible. Decide the line between "plausible", "doubtful" and "wrong" from the
+   notes, not from which key is more usual.
+
+2. "relation": how the key relates to the experts' key at the moment, in a few words, such as "same
+   key", "parallel key", "relative key", "dominant key", "key tonicized by the chord", "key just left",
+   "key reached after the moment", "unrelated".
+
+Write your answers as a JSON list, one object per place, in the order given:
+
+  {"name": "K001", "verdict": "plausible" | "doubtful" | "wrong",
+   "relation": "...",
+   "confidence": "high" | "medium" | "low",
+   "reason": "one or two sentences naming the notes or the passage that decided it"}
+
+Judge every place you are given. Work through them one at a time: read the text file first, then
+decide.

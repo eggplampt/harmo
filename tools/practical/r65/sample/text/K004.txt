@@ -1,0 +1,48 @@
+K004: piano-sonatas-beethoven-ludwig-van-op013-pathetique-1, measure 44, time 174.498 (quarter notes from the start)
+judging point: time 182.498 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: I6
+key to judge: c (C minor)
+
+=== piano-sonatas-beethoven-ludwig-van-op013-pathetique-1 around 174.498
+--- expert (main)
+m43       168.00   Bb: I [BbM]
+m43       169.00   Bb: viio [Ad]
+m43       170.00   Bb: I [BbM]
+m43       171.00   Bb: viio [Ad]
+m44       172.00   Bb: I [BbM]
+m44       173.00   Bb: viio64 [Ad]
+m44       174.00   Bb: I6 [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m42 166.498: A2 [C4 Eb4 Gb4]
+  m42 166.998: A1 [C4 Eb4 Gb4]
+  m42 167.498: A2 [C4 Eb4 Gb4]
+  m43 167.998: Bb1 D4 F4
+  m43 168.498: Bb2 [D4 F4]
+  m43 168.998: Bb1 A4 Eb5
+  m43 169.498: Bb2 [A4 Eb5]
+  m43 169.998: Bb1 Bb4 D5
+  m43 170.498: Bb2 [Bb4 D5]
+  m43 170.998: Bb1 Eb5 A5
+  m43 171.498: Bb2 [Eb5 A5]
+  m44 171.998: Bb1 D5 Bb5
+  m44 172.498: Bb2 [D5 Bb5]
+  m44 172.998: Bb1 A5 Eb6
+  m44 173.498: Bb2 [A5 Eb6]
+  m44 173.998: Bb1 Bb5 D6
+  m44 174.498: Bb2 [Bb5 D6]   <== the moment
+  m44 174.998: Bb1 A5 Eb6
+  m44 175.498: Bb2 [A5 Eb6]
+  m45 175.998: Bb1 Bb5 D6
+  m45 176.498: Bb2 [Bb5 D6]
+  m45 176.998: Bb1
+  m45 177.498: Bb2
+  m45 177.998: Bb1 Eb5 A5
+  m45 178.498: Bb2 [Eb5 A5]
+  m45 178.998: Bb1 [Eb5 A5]
+  m45 179.498: Bb2 [Eb5 A5]
+  m46 179.998: Bb1 D5 Bb5
+  m46 180.498: Bb2 [D5 Bb5]
+  m46 180.998: Bb1
+  m46 181.498: Bb2
+  m46 181.998: Bb1 A4 Eb5
+  m46 182.498: Bb2 [A4 Eb5]   (last onset heard by the judging point)

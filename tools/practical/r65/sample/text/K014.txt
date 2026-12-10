@@ -1,0 +1,17 @@
+K014: piano-sonatas-beethoven-ludwig-van-op031-no2-1, measure 94, time 372 (quarter notes from the start)
+judging point: time 380 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: f#: VI6
+key to judge: c# (C-sharp minor)
+
+=== piano-sonatas-beethoven-ludwig-van-op031-no2-1 around 372
+--- expert (main)
+m93       368.00   f#: VI6 [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m93 368: F#1 A1 D2 F#2 A2 D3 F#3 A3 D4
+  m93 370: F#4
+  m93 371: A4
+  m94 372: D5   <== the moment
+  m95 376: B#1 D#2 F#2 A2 B#2 D#3 F#3 A3 B#3 D#4 F#4
+  m95 378: A4
+  m95 379: D#5
+  m96 380: F#5   (last onset heard by the judging point)

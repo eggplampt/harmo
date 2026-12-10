@@ -1,0 +1,22 @@
+K060: piano-sonatas-beethoven-ludwig-van-op010-no1-1, measure 189, time 567 (quarter notes from the start)
+judging point: time 575 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c: i
+key to judge: gb (G-flat minor)
+
+=== piano-sonatas-beethoven-ludwig-van-op010-no1-1 around 567
+--- expert (main)
+m188      561.00   c: i64 [Cm]
+m188      562.00   c: V7 [GMm7]
+m189      564.00   c: i [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m188 562: G3
+  m188 562.333: B3
+  m188 562.667: D4 [B3]
+  m188 563: G1 G2 F4
+  m188 563.333: D4 [G1 G2]
+  m188 563.667: B3 [G1 G2 D4]
+  m189 564: C2 C3 C4
+  m191 570: Db4   <== the moment
+  m192 573: Cb4 [Db4]
+  m192 574: F4 [Cb4 Db4]
+  m192 575: Db5 [Cb4 Db4 F4]   (last onset heard by the judging point)

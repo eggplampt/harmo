@@ -1,0 +1,34 @@
+K025: variations-and-grounds-beethoven-ludwig-van-woo-66, measure 246, time 495.5 (quarter notes from the start)
+judging point: time 503.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: a: V7/v | a: V7/v
+key to judge: E (E major)
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-66 around 495.5
+--- expert (main)
+m243      488.50   a: V7/v [BMm7]
+m244      489.50   a: v64 [Em]
+m244      490.50   a: V7/v [BMm7]
+m245      491.50   a: v64 [Em]
+m246      493.50   a: V7/v [BMm7]
+--- expert (B)
+m243      488.50   a: V7/v [BMm7]
+m244      489.50   a: i64/v [Em]
+m244      490.50   a: V7/v [BMm7]
+m245      491.50   a: i64/v [Em]
+m246      493.50   a: V7/v [BMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m243 488: G3 G4
+  m243 488.5: B2 D#4
+  m243 489: F#3 A3 [D#4]
+  m244 489.5: B2 E4
+  m244 490: E3 G3 B4
+  m244 490.5: B2 D#4
+  m244 491: F#3 A3 [D#4]
+  m245 491.5: B2 E4
+  m245 492.5: E3 G3 B4 [B2]
+  m246 493.5: B2 D#4
+  m246 494.5: F#3 A3 [B2 D#4]
+  m248 497.5: E3 E4   <== the moment
+  m249 499.5: D3 A3 F4
+  m250 501.5: B2 E3 G#3 D4
+  m251 503.5: A2 E3 A3 [D4]   (last onset heard by the judging point)

@@ -1,0 +1,26 @@
+K058: textbooks-kostka-stefan-tonal-harmony-ex19-4, measure 14, time 41.0 (quarter notes from the start)
+judging point: time 49.0 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Gb: iv
+key to judge: C (C major)
+
+=== textbooks-kostka-stefan-tonal-harmony-ex19-4 around 41
+--- expert (main)
+m12        33.00   Gb: I [GbM]
+m12        34.00   Gb: ii7 [Abmm7]
+m12        35.00   Gb: I6 [GbM]
+m13        36.00   Gb: iv [Cbm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m12 33: Gb2 Gb3 Bb4 Gb5 Bb5
+  m12 34: Ab2 Gb3 Ab3 Cb5 Gb5 Cb6
+  m12 35: Bb2 Gb3 Bb3 Db5 Gb5 Db6
+  m13 36: B2 F#3 B3 D5 F#5 D6
+  m13 38: B2 F#3 B3 D5 F#5 D6
+  m14 39: B2 F#3 B3 D5 F#5 D6
+  m14 40: B2 F#3 B3 D5 F#5 D6
+  m14 41: B2 F#3 B3 D5 F#5 D6   <== the moment
+  m15 42: G1 G2 F5 G5 B5 D6 G6
+  m15 44: G1 G2 F5 G5 B5 D6 G6
+  m16 45: B1 B2 F5 G5 B5 D6 G6
+  m16 46: D2 D3 F5 G5 B5 D6 G6
+  m16 47: G2 G3 F5 G5 B5 D6 G6
+  m17 48: C2 C3 E5 G5 C6 E6   (last onset heard by the judging point)

@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "wrong", "relation": "another inversion", "confidence": "high",
+  "reason": "The Alberti bass at the moment is C4-G4-E4-G4, so C4 is plainly the bass; E4 is only an inner note of the figure, so first inversion is not heard."},
+ {"name": "C003", "verdict": "wrong", "relation": "seventh added", "confidence": "high",
+  "reason": "Beat 202 is a plain D-F#-A arpeggio over D3. The C#4 arrives at 203.667 with G4 and E4 as part of the alternating V2 over the D pedal, not as a seventh of the D chord."},
+ {"name": "C005", "verdict": "wrong", "relation": "seventh added", "confidence": "high",
+  "reason": "The moment is a pure Bb-D-F chord. The A natural only sounds in the alternating Cb-Eb-A-F (French sixth) chord, a different harmony, never with the Bb triad."},
+ {"name": "C007", "verdict": "wrong", "relation": "another inversion", "confidence": "high",
+  "reason": "Bb5 at 333.5 is just the top of a descending upper-voice arpeggio (Bb-G-E-C). The real bass around it is E3 (m83 and m85), so the harmony is V65, not V42."},
+ {"name": "C009", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "Over the beat the harmony is G-Bb-D with E6 and C#6 as neighbor notes. F4 enters only on the last sixteenth (378.75), after Bb has been released and against B5, as part of a passing G7 toward C, so it is not the seventh of G minor."},
+ {"name": "C011", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "On the beat the lowest note is G3, continuing the G2 bass of the I6. Eb3 enters only on the offbeat (217.5) and starts a rising line in tenths (Eb-F-G), so a root-position reading rests on a weak offbeat note."},
+ {"name": "C013", "verdict": "wrong", "relation": "another inversion, seventh added", "confidence": "high",
+  "reason": "At 232 the bass is F#4 with A#4 above it, and F# is repeated as a pedal through the bar, so A# is not the bass. The E only appears later as a melodic tone over the pedal."},
+ {"name": "C015", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "The bass is G2 and the chord is Eb-G-Bb. D5 is an offbeat passing tone (Eb5-D5-C5) over a passing F2 in the bass, so it is heard as a nonchord tone, not a chord seventh."},
+ {"name": "C017", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "The beat is F-A-C over F3. The E3 is an offbeat passing tone in the bass (F-E-D toward vi), so the named seventh is a passing note, and in the bass it does not fit root position anyway."},
+ {"name": "C019", "verdict": "doubtful", "relation": "another inversion", "confidence": "low",
+  "reason": "At the moment the bass C3 from 52.5 is still sounding under E5 and G5. E4 only becomes the lowest note at 53.5, where it starts a running lower line (E-F-G), so first inversion is arguable but strained."}
+]

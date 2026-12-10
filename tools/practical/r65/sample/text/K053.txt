@@ -1,0 +1,80 @@
+K053: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-05, measure 24, time 92.5 (quarter notes from the start)
+judging point: time 100.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: ii
+key to judge: G (G major)
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-05 around 92.5
+--- expert (main)
+m22        85.00   G: I7 [GMM7]
+m22        86.00   G: vi6 [Em]
+m22        87.00   G: vi65 [Emm7]
+m23        88.00   D: V2 [AMm7]
+m23        90.00   D: I6 [DM]
+m23        91.00   D: vi43 [Bmm7]
+m24        92.00   D: ii [Em]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m22 84.5: A4
+  m22 84.75: B4
+  m22 85: G3 D4
+  m22 85.25: F#4 [G3]
+  m22 85.5: E4
+  m22 85.75: D4
+  m22 86: G2 E4
+  m22 86.25: G4 [G2]
+  m22 86.5: A4
+  m22 86.75: B4
+  m22 87: G3 E4
+  m22 87.25: D5 [G3]
+  m22 87.5: C#5
+  m22 87.75: B4
+  m23 88: G2 C#5
+  m23 88.25: A4 [G2]
+  m23 88.5: B4
+  m23 88.75: C#5
+  m23 89: C#3 E4
+  m23 89.25: G4 [C#3]
+  m23 89.5: F#4
+  m23 89.75: E4
+  m23 90: F#2 D4
+  m23 90.25: F#4 [F#2]
+  m23 90.5: G4
+  m23 90.75: A4
+  m23 91: D3 B3
+  m23 91.25: A4 [D3]
+  m23 91.5: G4
+  m23 91.75: F#4
+  m24 92: E2 G4
+  m24 92.25: E4 [E2]
+  m24 92.5: F#4   <== the moment
+  m24 92.75: G4
+  m24 93: D3 B3
+  m24 93.25: D4 [D3]
+  m24 93.5: C#4
+  m24 93.75: B3
+  m24 94: A2 C#4
+  m24 94.25: E4 [A2]
+  m24 94.5: F#4
+  m24 94.75: G4
+  m24 95: C#3 A3
+  m24 95.25: G4 [C#3]
+  m24 95.5: F#4
+  m24 95.75: E4
+  m25 96: D2 F#4
+  m25 96.25: D4 [D2]
+  m25 96.5: E4
+  m25 96.75: F#4
+  m25 97: D3 A3
+  m25 97.25: F#4 [D3]
+  m25 97.5: E4
+  m25 97.75: D4
+  m25 98: F#2 A4
+  m25 98.25: F#4 [F#2]
+  m25 98.5: G4
+  m25 98.75: A4
+  m25 99: A3 D4
+  m25 99.25: C5 [A3]
+  m25 99.5: B4
+  m25 99.75: A4
+  m26 100: G2 B4
+  m26 100.25: G4 [G2]
+  m26 100.5: A4   (last onset heard by the judging point)

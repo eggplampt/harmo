@@ -1,0 +1,35 @@
+C014: openscore-liedercorpus-brahms-johannes-marienlieder-op-22-1-der-englische-gruss, measure 36, time 107.0 (quarter notes from the start)
+judging point: time 115.0 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Eb: bVII
+chord to judge: Db MM7 7 (D-flat major seventh, root position)
+
+=== openscore-liedercorpus-brahms-johannes-marienlieder-op-22-1-der-englische-gruss around 107
+--- expert (main)
+m33        99.00   F: IV [BbM]
+m34       100.00   Eb: IV [AbM]
+m34       101.00   Eb: V [BbM]
+m34       102.00   Eb: vi [Cm]
+m35       103.00   Eb: ii [Fm]
+m35       104.00   Eb: iii [Gm]
+m35       105.00   Eb: IV [AbM]
+m36       106.00   Eb: bVII [DbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m33 99: Bb3 D4 F4 Bb4
+  m34 100: Ab3 Eb4 Ab4 C5
+  m34 101: Bb3 D4 F4 Bb4
+  m34 102: C4 Eb4 G4
+  m35 103: F3 C4 F4 Ab4
+  m35 104: G3 Bb3 D4 G4
+  m35 105: Ab3 C4 Eb4
+  m36 106: Db4 F4
+  m36 107: Db4 F4 Ab4 [Db4]   <== the moment
+  m36 107.5: C4 [Db4 F4 Ab4]
+  m36 108: Bb3 D4 F4 Bb4
+  m36 108.5: Ab3 [D4 F4 Bb4]
+  m37 109: G3 G4 Bb4 Eb5
+  m37 110: Ab3 C5 [G4 Eb5]
+  m37 111: Bb3 F4 Bb4 D5
+  m37 111.5: Ab4 [Bb3 F4 D5]
+  m38 112: Eb3 Eb4 G4 Eb5
+  mX2 114: Eb4
+  m39 115: Bb4   (last onset heard by the judging point)
