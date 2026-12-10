@@ -39,6 +39,7 @@ pub mod groundtruth_measures;
 pub mod headline_figures;
 pub mod headline_table;
 pub mod interpretive_spans;
+pub mod key_layer_offers;
 pub mod key_status;
 pub mod key_status_analysts;
 pub mod key_status_counts;
