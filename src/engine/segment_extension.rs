@@ -19,7 +19,30 @@ pub fn open_segment(chord: Chord, moment: &Moment, rules: &RuleSet) -> ChordSegm
         bass: Bass::default(),
         held_bass: None,
     };
-    extend_segment(empty, moment.slice(), rules)
+    extend_segment(hear_remembered_bass(empty, moment, rules), moment.slice(), rules)
+}
+
+/// Hands the bass rules the bass remembered below the moment's slice, if it is a chord tone.
+fn hear_remembered_bass(mut segment: ChordSegment, moment: &Moment, rules: &RuleSet) -> ChordSegment {
+    let Some(held) = moment.layers.bass.get(moment.index).and_then(|memory| memory.remembered) else {
+        return segment;
+    };
+    let Some(member) = segment.chord.member_index(held.tpc) else {
+        return segment;
+    };
+    let heard = BassNote {
+        midi: held.midi,
+        tpc: held.tpc,
+        member,
+        is_slice_bass: false,
+        attacked: false,
+        is_bass_part: false,
+        metric_level: 0,
+        opens_segment: true,
+        remembered: true,
+    };
+    segment.bass = rules.chord.hear_bass(segment.bass, &heard);
+    segment
 }
 
 /// Returns the lowest note of the moment's slice if it sounded on, held or struck again,
@@ -61,6 +84,7 @@ pub fn extend_segment(mut segment: ChordSegment, slice: &Slice, rules: &RuleSet)
             is_bass_part,
             metric_level,
             opens_segment,
+            remembered: false,
         };
         segment.bass = rules.chord.hear_bass(segment.bass, &heard);
     }

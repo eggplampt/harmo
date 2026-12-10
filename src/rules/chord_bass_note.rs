@@ -38,7 +38,7 @@ pub const RULES: &[Rule] = &[Rule {
     }],
     explainers: &[],
     default_weight: 1.0,
-    params: &[ACCENT_LEVEL, ROOT_REGISTER],
+    params: &[ACCENT_LEVEL, ROOT_REGISTER, REMEMBERED],
     hooks: &[Hook::Chord(ChordHook::Bass(hear))],
 }];
 
@@ -62,12 +62,20 @@ const ROOT_REGISTER: Param = Param {
                  bass depends on register); measured: round 7 against round7-base2, see the commit adding this rule (7 / 24: tune full +0.00 \
                  / +0.05 [-0.00, +0.12], inversion +0.00 / +0.10; no exception: full -0.44, inversion -0.77; kept)",
 };
+/// Whether the bass remembered below a segment's opening slice (`memory.bass`) is heard as its
+/// lowest chord tone: 1 to hear it, 0 not to.
+const REMEMBERED: Param =
+    Param { index: 2, name: "remembered", default: 0.0, unit: "switch", provenance: "round 51 trial" };
 /// The chord member index of the root and of the fifth.
 const ROOT: usize = 0;
 const FIFTH: usize = 2;
 
 /// Records one more chord tone and decides the bass from the evidence so far.
 fn hear(mut bass: Bass, note: &BassNote, params: &[f64]) -> Bass {
+    let remembered = REMEMBERED.read(params);
+    if note.remembered && (remembered == 0.0 || (remembered == 2.0 && note.member != ROOT)) {
+        return bass;
+    }
     let accent_level = ACCENT_LEVEL.read(params) as u8;
     let register = ROOT_REGISTER.read(params) as i32;
     let is_accented = note.is_slice_bass && (note.opens_segment || note.metric_level >= accent_level);
@@ -120,6 +128,7 @@ mod tests {
             is_bass_part: true,
             metric_level,
             opens_segment: false,
+            remembered: false,
         }
     }
 

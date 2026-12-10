@@ -15,7 +15,11 @@ pub fn run(args: &Args) -> Result<(), String> {
     let last = args.positional(2).unwrap_or(first);
     let score = read_score(Path::new(path))?;
     let slices = slice_score(&score);
-    let index_of = |number: &str| score.measures.iter().position(|m| m.number == number);
+    let index_of = |number: &str| match number {
+        "start" => Some(0),
+        "end" => score.measures.len().checked_sub(1),
+        _ => score.measures.iter().position(|m| m.number == number),
+    };
     let from = index_of(first).ok_or("no such first measure")?;
     let to = index_of(last).ok_or("no such last measure")?;
     for slice in slices.iter().filter(|s| (from..=to).contains(&s.measure)) {

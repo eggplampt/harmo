@@ -121,6 +121,7 @@ mod tests {
             is_bass_part: true,
             metric_level,
             opens_segment: false,
+            remembered: false,
         }
     }
 

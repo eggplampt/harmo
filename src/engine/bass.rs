@@ -10,7 +10,7 @@ use super::chord_hooks::RivalKind;
 use crate::pitch::Tpc;
 
 /// The most rival bass notes the rules may hear for one segment.
-pub const RIVALS: usize = 3;
+pub const RIVALS: usize = 4;
 
 /// The bass evidence gathered while a segment is extended slice by slice, kept by the bass rules.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -33,6 +33,8 @@ pub struct Bass {
     pub lower: Option<i32>,
     /// How often that tone has been struck since it became the lowest.
     pub lower_attacks: u8,
+    /// The bass remembered below the segment's opening slice, where it is a chord tone (`memory.bass`).
+    pub remembered: Option<(i32, Tpc)>,
     /// The lowest chord tone heard so far in the bass part: in each slice, the sounding part
     /// lowest in score order, such as a quartet's cello, whatever part sounds lowest.
     pub part_lowest: Option<(i32, Tpc)>,
@@ -66,6 +68,9 @@ pub struct BassNote {
     pub metric_level: u8,
     /// Whether the slice opens the segment.
     pub opens_segment: bool,
+    /// Whether the note is not sounding but remembered as the bass below the opening slice's notes
+    /// (`memory.bass`), handed to the rules before the opening slice's notes.
+    pub remembered: bool,
 }
 
 impl Bass {
@@ -104,7 +109,7 @@ mod tests {
     }
 
     fn bass(bass: &str, rival: &str) -> Bass {
-        Bass { note: note(bass), rivals: [note(rival), None, None], ..Bass::default() }
+        Bass { note: note(bass), rivals: [note(rival), None, None, None], ..Bass::default() }
     }
 
     #[test]

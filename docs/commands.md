@@ -341,7 +341,7 @@ It then gives each rule's share of the gap between the reading ranked first and 
 
 ## notes
 
-`notes SCORE FIRST [LAST]` prints the notes of each slice from measure FIRST to measure LAST (as the score numbers them), one slice to a line: its place (MEASURE and beat), its start and length in quarter notes, its metric level, and its notes lowest first, spelled with their octave, `*` marking a note struck with the slice rather than held from before. It shows what the engine hears at a place, such as which note sounds lowest on each beat, without opening the viewer.
+`notes SCORE FIRST [LAST]` prints the notes of each slice from measure FIRST to measure LAST (as the score numbers them, or `start` and `end` for the first and last measure), one slice to a line: its place (MEASURE and beat), its start and length in quarter notes, its metric level, and its notes lowest first, spelled with their octave, `*` marking a note struck with the slice rather than held from before. It shows what the engine hears at a place, such as which note sounds lowest on each beat, without opening the viewer.
 
 ## labelfit
 
