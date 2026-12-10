@@ -5,6 +5,7 @@ use super::arpeggio_offers::add_arpeggio;
 use super::figure_offers::add_figures;
 use super::layer_offers::{ChordName, LayerLimits, LayerOffers, layer_offers};
 use super::offer_pool::OfferPool;
+use super::parallel_key_offers::add_parallel_key;
 use super::rootless_offers::add_rootless;
 use super::runner::{BenchPiece, EvalConfig, offered_from, reading_at, slice_values_by_frame};
 use super::triad_offers::add_triad;
@@ -46,6 +47,7 @@ pub fn layer_offers_heard(heard: &Heard, config: &EvalConfig) -> LayerOffers {
     add_rootless(&mut offers, (heard, &pool), config);
     add_triad(&mut offers, (heard, &pool), config);
     add_arpeggio(&mut offers, (heard, &pool), config);
+    add_parallel_key(&mut offers, (heard, &pool));
     add_whole_readings(&mut offers, &offered_from(heard, &pool, config));
     offers
 }

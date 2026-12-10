@@ -11,6 +11,7 @@ use crate::bench::figure_offers::beat_figure;
 use crate::bench::layer_frames::{layer_candidates, layer_offers_heard};
 use crate::bench::layer_offers::ChordName;
 use crate::bench::offer_pool::OfferPool;
+use crate::bench::parallel_key_offers::parallel_key;
 use crate::bench::rootless_offers::rootless_spelling;
 use crate::bench::runner::{EvalConfig, offered_holders};
 use crate::bench::triad_offers::triad_without_seventh;
@@ -127,6 +128,10 @@ pub struct FollowingOutput {
 #[derive(Serialize)]
 pub struct KeyOfferOutput {
     pub key: String,
+    /// Whether the key is the parallel key of its holder's, which no hypothesis offered holds, offered where the
+    /// notes near the moment sound a degree of the parallel mode.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub parallel_mode: bool,
     #[serde(flatten)]
     pub holder: HolderOutput,
 }
@@ -279,12 +284,13 @@ fn following(
 
 fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
     let keys = layer_offers_heard(context.heard, context.config).keys;
-    let offer = |key: Key| KeyOfferOutput {
-        key: key.name(),
-        holder: holder_output(
-            context,
-            best_holder(context, &|label| label.key == key).expect("an offered key has a holder"),
-        ),
+    let pool = OfferPool::heard(context.heard).expect("an offered key has a beam");
+    let parallel = parallel_key(context.heard, &pool);
+    let offer = |key: Key| {
+        let held = best_holder(context, &|label| label.key == key);
+        let parallel_mode = held.is_none() && parallel == Some(key);
+        let holder = held.or(parallel_mode.then(|| pool.hypotheses[0])).expect("an offered key has a holder");
+        KeyOfferOutput { key: key.name(), parallel_mode, holder: holder_output(context, holder) }
     };
     keys.into_iter().map(offer).collect()
 }
