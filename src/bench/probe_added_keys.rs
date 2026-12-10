@@ -7,7 +7,6 @@
 //! offered at the time that the key heard at the time recalls.
 
 use super::layer_frames::{layer_candidates, layer_offers_from, layer_offers_heard};
-use super::near_key_offers::keys_held_near;
 use super::offer_pool::OfferPool;
 use super::parallel_key_offers::parallel_key;
 use super::practical_key::KeyVerdict;
@@ -31,7 +30,7 @@ pub struct AddedKey {
     pub first_frame: usize,
     pub frames: usize,
     pub key: String,
-    /// `parallel`, `held_near`, `tonicized`, `pivot_alone` or `pivot_beside`.
+    /// `parallel`, `tonicized`, `pivot_alone` or `pivot_beside`.
     pub rule: &'static str,
     /// The bench's verdict on the key alone.
     pub verdict: &'static str,
@@ -119,15 +118,12 @@ fn slice_keys(heard: &Heard, config: &EvalConfig) -> SliceKeys {
     let pivot = if before.len() == 1 { "pivot_alone" } else { "pivot_beside" };
     let base: Vec<Key> = layer_offers_from(heard, &pool, config).keys;
     let (parallel, applied) = (parallel_key(heard, &pool), tonicized_key(heard, &pool));
-    let near = keys_held_near(heard, &pool);
     let rule = |key: Key| -> Option<&'static str> {
         if base.contains(&key) || before.iter().any(|l| l.key == key) {
             return None;
         }
         if parallel == Some(key) {
             Some("parallel")
-        } else if near.contains(&key) {
-            Some("held_near")
         } else if applied == Some(key) {
             Some("tonicized")
         } else if whole.iter().any(|l| l.key == key) {
