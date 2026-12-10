@@ -1,0 +1,81 @@
+C018: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-05, measure 11, time 42 (quarter notes from the start)
+judging point: time 50 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: viio7/ii
+chord to judge: C M 6 (C major triad, first inversion)
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-05 around 42
+--- expert (main)
+m9         34.00   e: V7/ii [C#Mm7]
+m10        36.00   e: ii [F#m]
+m10        37.00   e: ii7 [F#mm7]
+m10        38.00   e: V [BM]
+m10        39.00   e: V7 [BMm7]
+m11        40.00   e: i [Em]
+m11        41.00   D: ii7 [Emm7]
+m11        42.00   D: viio7/ii [D#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m9 34: F#2 G#5
+  m9 34.25: E#5 [F#2]
+  m9 34.5: F#5
+  m9 34.75: G#5
+  m9 35: F#3 C#5
+  m9 35.25: B5 [F#3]
+  m9 35.5: A5
+  m9 35.75: G#5
+  m10 36: F#2 A5
+  m10 36.25: F#5 [F#2]
+  m10 36.5: G#5
+  m10 36.75: A5
+  m10 37: F#3 C#5
+  m10 37.25: E5 [F#3]
+  m10 37.5: D#5
+  m10 37.75: C#5
+  m10 38: B2 D#5
+  m10 38.25: F#5 [B2]
+  m10 38.5: G5
+  m10 38.75: A5
+  m10 39: D#3 B4
+  m10 39.25: A5 [D#3]
+  m10 39.5: G5
+  m10 39.75: F#5
+  m11 40: E2 G5
+  m11 40.25: E5 [E2]
+  m11 40.5: F#5
+  m11 40.75: G5
+  m11 41: E3 B4
+  m11 41.25: D5 [E3]
+  m11 41.5: C5
+  m11 41.75: B4
+  m11 42: E2 C5   <== the moment
+  m11 42.25: D#5 [E2]
+  m11 42.5: E5
+  m11 42.75: F#5
+  m11 43: D#3 A4
+  m11 43.25: C5 [D#3]
+  m11 43.5: B4
+  m11 43.75: A4
+  m12 44: E2 G4
+  m12 44.25: E5 [E2]
+  m12 44.5: F#5
+  m12 44.75: G5
+  m12 45: E3 B4
+  m12 45.25: D5 [E3]
+  m12 45.5: C#5
+  m12 45.75: B4
+  m12 46: A2 C#5
+  m12 46.25: E5 [A2]
+  m12 46.5: F#5
+  m12 46.75: G5
+  m12 47: C#3 A4
+  m12 47.25: G5 [C#3]
+  m12 47.5: F#5
+  m12 47.75: E5
+  m13 48: D2 F#5
+  m13 48.25: D5 [D2]
+  m13 48.5: E5
+  m13 48.75: F#5
+  m13 49: D3 A4
+  m13 49.25: C5 [D3]
+  m13 49.5: B4
+  m13 49.75: A4
+  m13 50: D2 B4   (last onset heard by the judging point)
