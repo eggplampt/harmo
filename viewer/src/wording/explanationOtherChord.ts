@@ -1,5 +1,5 @@
 import type { Reading } from "../analysisDocument";
-import { INVERSIONS, chordPhrase, chordSymbol } from "./chordSymbol";
+import { INVERSIONS, bassOf, chordPhrase, chordSymbol, isBassOf } from "./chordSymbol";
 import { capitalized, listWords } from "./grammar";
 import { conditionWords, noteFigure, oneFindingEachNote } from "./explanationFigures";
 import { functionName } from "./explanationKey";
@@ -137,9 +137,11 @@ export function bassSection(input: ExplanationInput, question: Question): Explan
     const reading = input.offers[offer]!.reading;
     const bass = findingsOf(input, offer, "chord.bass_note", "bass");
     const note = bass[0]?.finding.found_notes?.[0];
-    const words = note
-      ? `the bass is ${noteWords(note.name)}, on ${onsetsWords(input, [note.onset])}`
-      : "the bass is not recorded";
+    const words = !note
+      ? "the bass is not recorded"
+      : isBassOf(reading, note.name)
+        ? `the bass is ${noteWords(note.name)}, on ${onsetsWords(input, [note.onset])}`
+        : `the bass is ${noteWords(bassOf(reading)!)}, the chord member sounding lowest at the beat`;
     return because(
       input,
       sentence(`Heard as ${readingName(reading)}, ${words}.`, bass, note ? [note] : []),

@@ -1,5 +1,5 @@
 import type { FoundNote, Reading, RuleFinding } from "../analysisDocument";
-import { chordPhrase } from "./chordSymbol";
+import { bassOf, chordPhrase, isBassOf } from "./chordSymbol";
 import { capitalized, listWords } from "./grammar";
 import { conditionWords, noteFigure, oneFindingEachNote } from "./explanationFigures";
 import {
@@ -201,7 +201,11 @@ function membersSentence(
   if (members.length === 0) return null;
   const bassNote = hearing.bass[0]?.finding.found_notes?.[0];
   const verb = members.length > 1 ? "form" : "forms";
-  const bass = bassNote ? `, with ${noteWords(pitchName(bassNote.name))} in the bass` : "";
+  const bass = !bassNote
+    ? ""
+    : isBassOf(hearing.reading, bassNote.name)
+      ? `, with ${noteWords(pitchName(bassNote.name))} in the bass`
+      : `, with ${noteWords(bassOf(hearing.reading)!)} in the bass, as heard at the beat`;
   const unheard = MEMBERS.slice(0, (hearing.reading.quality ?? "").includes("7") ? 4 : 3).filter(
     (member) => !notes.some((n) => n.role === member),
   );

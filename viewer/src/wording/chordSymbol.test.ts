@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Reading } from "../analysisDocument";
-import { chordSymbol, chordWords, fifthsOf, noteNameOf } from "./chordSymbol";
+import { chordSymbol, chordWords, fifthsOf, isBassOf, noteNameOf } from "./chordSymbol";
 
 const chord = (root: string, quality: string, inversion = 0): Reading => ({
   key: "C",
@@ -48,4 +48,12 @@ test("the words name the quality and what is in the bass", () => {
 test("note names and places on the line of fifths convert both ways", () => {
   const names = ["Fb", "Bb", "F", "C", "B", "F#", "C##"];
   expect(names.map((name) => noteNameOf(fifthsOf(name)))).toEqual(names);
+});
+
+test("a note with its octave is the bass of a reading whose figure names it", () => {
+  expect(isBassOf(chord("C", "Mm7", 2), "G3")).toBe(true);
+});
+
+test("a note is not the bass of a reading whose figure names another", () => {
+  expect(isBassOf(chord("C", "Mm7", 2), "C2")).toBe(false);
 });
