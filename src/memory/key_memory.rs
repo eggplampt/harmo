@@ -100,6 +100,10 @@ pub struct KeyHeld {
     pub opens_piece: bool,
     /// The key of the area before, if any.
     pub before: Option<Key>,
+    /// The strongest authentic cadence heard in the area before, if any, as the music left it.
+    pub before_cadence: Option<Arrival>,
+    /// The first slice of the dominant that resolved a cadential six-four in the area before, if one did.
+    pub before_six_four: Option<u32>,
     /// The key of the first area of the piece.
     pub home: Key,
 }
@@ -217,7 +221,9 @@ impl KeyMemory {
         if key == self.held.key {
             return *self;
         }
-        let held = KeyHeld::begun(key, start, Some(self.held.key), self.held.home);
+        let mut held = KeyHeld::begun(key, start, Some(self.held.key), self.held.home);
+        held.before_cadence = self.held.cadence;
+        held.before_six_four = self.held.six_four;
         let open = OpenItems { goal: self.open.goal, ..OpenItems::default() };
         KeyMemory { held, open, cadence: self.cadence }
     }
@@ -239,6 +245,8 @@ impl KeyHeld {
             tonic_arrival,
             opens_piece,
             before,
+            before_cadence: None,
+            before_six_four: None,
             home,
         }
     }
