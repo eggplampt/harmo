@@ -21,7 +21,7 @@ We sort each reading into four groups:
 
 The first two rows take, at each moment, the best of the readings offered for it. The last row counts every reading offered, each on its own, so its shares are of all the readings offered rather than of the music.
 
-These are the 975 pieces we develop on. On 60 pieces held back for testing, the best of the readings still offered two bars later is 67% right and 11% unexplained.
+These are the 975 pieces we develop on. On 60 pieces held back for testing, the best of the readings still offered two bars later is 67% right and 10% unexplained.
 
 ## Where it is weak
 
