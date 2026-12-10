@@ -76,7 +76,7 @@ pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Los
 fn piece_losses(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> (u64, Vec<Loss>) {
     let analysis = analyze(&piece.slices, rules, &config.engine);
     let count = top_frames(&analysis, piece).len();
-    let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
+    let settled = config.settled();
     let early = offered_frames(&analysis, piece, count, config);
     let late = offered_frames(&analysis, piece, count, &settled);
     let experts = PieceExperts::new(piece, config);

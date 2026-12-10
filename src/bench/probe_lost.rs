@@ -50,7 +50,7 @@ pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Los
 fn piece_counts(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> LostCounts {
     let analysis = analyze(&piece.slices, rules, &config.engine);
     let count = top_frames(&analysis, piece).len();
-    let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
+    let settled = config.settled();
     let held = EvalConfig {
         offer_count: usize::MAX,
         offer_margin: f32::INFINITY,

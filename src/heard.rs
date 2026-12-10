@@ -72,6 +72,13 @@ impl<'a> Heard<'a> {
         }
     }
 
+    /// Returns what had been heard at the same moment once only `lag` quarter notes more had begun,
+    /// which is never more than has been heard now.
+    pub fn earlier(&self, lag: f64) -> Heard<'a> {
+        let last = lagged_slice(self.searched, self.now, lag).min(self.last());
+        Heard { melody: &[], bars: &[], ..Heard::through(self.analysis, self.searched, self.now, last) }
+    }
+
     /// Returns what has been heard at each slice in turn, `lag` quarter notes after it begins.
     pub fn moments(analysis: &'a Analysis, slices: &'a [Slice], lag: f64) -> impl Iterator<Item = Heard<'a>> {
         (0..slices.len()).map(move |now| Heard::at(analysis, slices, now, lag))

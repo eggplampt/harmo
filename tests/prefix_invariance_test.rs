@@ -238,10 +238,11 @@ fn offered(run: &Context, heard: &mut Heard) {
 fn settled_offers(run: &Context, heard: &mut Heard) {
     let lag = run.config.settled_lag;
     let melody = melody_of(run.score);
+    let settled = run.config.settled();
     for at in 0..run.slices.len() {
         let beam = lagged_slice(run.slices, at, lag);
         let moment = Moment::through(run.analysis, run.slices, at, beam);
-        let offered = OfferPool::heard(&moment).map(|pool| offered_from(&moment, &pool, run.config));
+        let offered = OfferPool::heard(&moment).map(|pool| offered_from(&moment, &pool, &settled));
         heard.insert((beam, slice_kind("settled offers", at)), format!("{offered:?}"));
         let moment = moment.with_score(&melody, &run.score.measures);
         let closure: Vec<_> = hear_offered(std::iter::once(moment), run.config)[0]

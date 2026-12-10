@@ -20,7 +20,7 @@ pub struct SettledOffers {
 
 impl SettledOffers {
     pub fn new(context: &PieceContext, config: &EvalConfig) -> SettledOffers {
-        let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
+        let settled = config.settled();
         let offered = offered_frames(&context.analysis, context.piece, context.top.len(), &settled);
         let experts = PieceExperts::new(context.piece, config);
         let verdicts = experts.offered_verdicts(&offered);

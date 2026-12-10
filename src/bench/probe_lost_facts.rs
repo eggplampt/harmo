@@ -115,7 +115,7 @@ fn piece_pairs(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
 /// reading ranked first is the same at both times, each with its verdict, per slice.
 fn lost_readings(analysis: &Analysis, piece: &BenchPiece, config: &EvalConfig) -> Vec<Lost> {
     let count = top_frames(analysis, piece).len();
-    let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
+    let settled = config.settled();
     let held = EvalConfig {
         offer_count: usize::MAX,
         offer_margin: f32::INFINITY,

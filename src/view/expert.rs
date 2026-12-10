@@ -115,7 +115,7 @@ pub fn load_expert(
 /// Compares the readings the engine offers in a piece, two bars after each moment as the checks judge them, with
 /// each of its expert analyses, frame by frame by the bench's practical verdicts.
 pub fn expert_output(piece: &BenchPiece, engine: &EngineReading) -> ExpertOutput {
-    let settled = EvalConfig { offer_lag: engine.config.settled_lag, ..engine.config.clone() };
+    let settled = engine.config.settled();
     let offered = offered_frames(engine.analysis, piece, piece.analyses[0].1.len(), &settled);
     let experts = PieceExperts::new(piece, engine.config);
     let analyst = |(index, (name, labels)): (usize, &(String, Vec<Option<Label>>))| AnalystOutput {

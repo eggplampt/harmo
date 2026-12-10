@@ -66,7 +66,7 @@ pub fn run(args: &Args) -> Result<(), String> {
     let mut search = search_score(args, &score)?;
     let early_lag = search.config.offer_lag;
     if args.value("offer-lag").is_none() {
-        search.config.offer_lag = search.config.settled_lag;
+        search.config = search.config.settled();
     }
     let document = search.output(&score);
     let at = search

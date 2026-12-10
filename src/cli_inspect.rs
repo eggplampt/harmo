@@ -34,7 +34,7 @@ pub fn run(args: &Args, weights: &Weights, config: &EvalConfig) -> Result<(), St
     let analysis = analyze(&piece.slices, &rules, &config.engine);
     let ranked_first = settled_segments(&analysis, &piece.slices);
     let frames = top_frames(&analysis, &piece).len();
-    let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
+    let settled = config.settled();
     let offered = offered_frames(&analysis, &piece, frames, &settled);
     let verdicts = PieceExperts::new(&piece, config).offered_verdicts(&offered);
     println!(

@@ -20,6 +20,7 @@ use super::offer_beat_figure::beat_figure_reading;
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
+use super::offer_recalled_key::recalled_key_reading;
 use super::offer_related_keys::RelatedKeyOffers;
 use super::offered_closure::hear_offered;
 use super::offered_counts::{OfferedCounts, offered_counts};
@@ -141,6 +142,9 @@ pub struct EvalConfig {
     pub offer_filter: OfferFilter,
     /// Which readings in a closely related key are offered beyond the offer margin (see `offer_related_keys`).
     pub related_key_offers: RelatedKeyOffers,
+    /// Where readings are offered once settled, the delay after the moment at which they were first offered,
+    /// whose readings of the first reading's chord in another key are recalled (see `offer_recalled_key`).
+    pub recall_lag: Option<f64>,
 }
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -163,6 +167,12 @@ pub const SETTLED_LAG: f64 = 8.0;
 pub const PIVOT_LIMIT: f64 = 8.0;
 
 impl EvalConfig {
+    /// Returns the configuration that offers readings as they stand once settled, `settled_lag` quarter notes
+    /// after the moment, recalling those offered `offer_lag` quarter notes after it.
+    pub fn settled(&self) -> EvalConfig {
+        EvalConfig { offer_lag: self.settled_lag, recall_lag: Some(self.offer_lag), ..self.clone() }
+    }
+
     /// Returns how the equivalents measure judges labels, in frames.
     pub fn judging(&self) -> Judging {
         let frames = |quarters: f64| (quarters / FRAME).round() as usize;
@@ -201,6 +211,7 @@ impl Default for EvalConfig {
             measure_cadences: false,
             offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
+            recall_lag: None,
         }
     }
 }
@@ -333,7 +344,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let offered = offered_frames(&analysis, piece, top.len(), config);
     let now = now_frames(&analysis, piece, top.len(), config);
     let layers_started = Instant::now();
-    let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
+    let settled = config.settled();
     let layers = layer_frames(&analysis, piece, top.len(), &settled);
     let layers_seconds = layers_started.elapsed().as_secs_f64();
     let settled_started = Instant::now();
@@ -395,7 +406,7 @@ fn settled_counts(
     count: usize,
     config: &EvalConfig,
 ) -> (OfferedCounts, OfferedLists, Vec<Vec<OfferedVerdict>>) {
-    let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
+    let settled = config.settled();
     let offered = offered_frames(analysis, piece, count, &settled);
     let experts = PieceExperts::new(piece, config);
     let verdicts = experts.offered_verdicts(&offered);
@@ -607,6 +618,10 @@ pub fn offered_holders(
     let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2);
     let added = related.or_else(figure);
     offered.extend(added);
+    if offered.len() == 1 && config.offer_count >= 2 {
+        let recalled = recalled_key_reading(heard, config, &offered[0].1);
+        offered.extend(recalled);
+    }
     offered
 }
 
