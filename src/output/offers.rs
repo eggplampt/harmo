@@ -15,6 +15,7 @@ use crate::bench::offer_pool::OfferPool;
 use crate::bench::parallel_key_offers::parallel_key;
 use crate::bench::rootless_offers::rootless_spelling;
 use crate::bench::runner::{EvalConfig, offered_holders};
+use crate::bench::tonicized_key_offers::tonicized_key;
 use crate::bench::triad_offers::triad_without_seventh;
 use crate::engine::finding::Finding;
 use crate::engine::history::ReadingHistory;
@@ -137,6 +138,9 @@ pub struct KeyOfferOutput {
     /// no hypothesis offered holds it at the moment.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub held_near: bool,
+    /// Whether the key is the one that its holder's applied chord tonicizes, though no hypothesis offered holds it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub tonicized: bool,
     #[serde(flatten)]
     pub holder: HolderOutput,
 }
@@ -292,13 +296,16 @@ fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
     let pool = OfferPool::heard(context.heard).expect("an offered key has a beam");
     let parallel = parallel_key(context.heard, &pool);
     let near = keys_held_near(context.heard, &pool);
+    let applied = tonicized_key(context.heard, &pool);
     let offer = |key: Key| {
         let held = best_holder(context, &|label| label.key == key);
         let parallel_mode = held.is_none() && parallel == Some(key);
         let held_near = held.is_none() && !parallel_mode && near.contains(&key);
-        let first = (parallel_mode || held_near).then(|| pool.hypotheses[0]);
+        let tonicized = held.is_none() && !parallel_mode && !held_near && applied == Some(key);
+        let first = (parallel_mode || held_near || tonicized).then(|| pool.hypotheses[0]);
         let holder = held.or(first).expect("an offered key has a holder");
-        KeyOfferOutput { key: key.name(), parallel_mode, held_near, holder: holder_output(context, holder) }
+        let holder = holder_output(context, holder);
+        KeyOfferOutput { key: key.name(), parallel_mode, held_near, tonicized, holder }
     };
     keys.into_iter().map(offer).collect()
 }
