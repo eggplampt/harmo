@@ -20,20 +20,14 @@ fn frames_of(spans: &[(Label, usize)]) -> Vec<Option<Label>> {
 
 /// Returns the verdict on the reading's key at the first frame, with a reach of four frames.
 fn verdict(expert: &[(Label, usize)], reading: &[(Label, usize)]) -> KeyVerdict {
-    judge(expert, reading, (0, key_verdict))
+    judge(expert, reading, (0, Judged::Whole))
 }
 
-/// Returns the verdict on the reading's key at the frame, judged as a key alone, with a reach of four frames.
-fn verdict_alone(expert: &[(Label, usize)], reading: &[(Label, usize)], frame: usize) -> KeyVerdict {
-    judge(expert, reading, (frame, key_alone_verdict))
-}
-
-type Judge = fn(&ExpertView, &JudgedReading, usize, bool) -> KeyVerdict;
-
+/// Returns the verdict on the reading's key at the frame, judged as `judged` says, with a reach of four frames.
 fn judge(
     expert: &[(Label, usize)],
     reading: &[(Label, usize)],
-    (frame, judge): (usize, Judge),
+    (frame, judged): (usize, Judged),
 ) -> KeyVerdict {
     let labels = frames_of(expert);
     let sounds = FrameSounds {
@@ -51,7 +45,7 @@ fn judge(
     };
     let view = ExpertView { labels: &labels, equivalents: &equivalents, sounds: &sounds, judging };
     let reading_labels = frames_of(reading);
-    judge(&view, &JudgedReading::new(&reading_labels), frame, true)
+    key_relation(&view, &JudgedReading::new(&reading_labels), frame, (true, judged))
 }
 
 #[test]
@@ -111,32 +105,45 @@ fn an_unrelated_key_is_unexplained() {
 }
 
 #[test]
-fn a_key_alone_that_the_expert_took_before_the_moment_is_a_change_placed_elsewhere() {
+fn a_bare_key_that_the_expert_took_before_the_moment_is_a_change_placed_elsewhere() {
     let expert = [(chord_in("G", None, "D"), 2), (chord_in("C", None, "A"), 6)];
-    assert_eq!(verdict_alone(&expert, &[(chord_in("G", None, "A"), 8)], 4), KeyVerdict::Placement);
+    assert_eq!(judge(&expert, &[(chord_in("G", None, "A"), 8)], (4, Judged::Bare)), KeyVerdict::Placement);
 }
 
 #[test]
-fn a_key_alone_that_the_expert_takes_only_after_the_moment_is_unexplained() {
+fn a_bare_key_that_the_expert_takes_only_after_the_moment_is_unexplained() {
     let expert = [(chord_in("C", None, "A"), 3), (chord_in("G", None, "D"), 5)];
-    assert_eq!(verdict_alone(&expert, &[(chord_in("G", None, "A"), 8)], 0), KeyVerdict::Unexplained);
+    assert_eq!(judge(&expert, &[(chord_in("G", None, "A"), 8)], (0, Judged::Bare)), KeyVerdict::Unexplained);
 }
 
 #[test]
-fn a_key_alone_that_the_expert_tonicizes_only_after_the_moment_is_unexplained() {
+fn a_bare_key_that_the_expert_tonicizes_only_after_the_moment_is_unexplained() {
     let expert = [(chord_in("C", None, "E"), 3), (chord_in("C", Some("G"), "D"), 5)];
-    assert_eq!(verdict_alone(&expert, &[(chord_in("G", None, "E"), 8)], 0), KeyVerdict::Unexplained);
+    assert_eq!(judge(&expert, &[(chord_in("G", None, "E"), 8)], (0, Judged::Bare)), KeyVerdict::Unexplained);
+}
+
+#[test]
+fn a_key_alone_with_a_reading_that_the_expert_takes_after_the_moment_is_a_change_placed_elsewhere() {
+    let expert = [(chord_in("C", None, "A"), 3), (chord_in("G", None, "D"), 5)];
+    assert_eq!(judge(&expert, &[(chord_in("G", None, "A"), 8)], (0, Judged::Alone)), KeyVerdict::Placement);
 }
 
 #[test]
 fn the_parallel_minor_of_the_experts_major_key_alone_is_parallel() {
-    let verdict = verdict_alone(&[(chord_in("C", None, "G"), 8)], &[(chord_in("c", None, "G"), 8)], 0);
+    let verdict =
+        judge(&[(chord_in("C", None, "G"), 8)], &[(chord_in("c", None, "G"), 8)], (0, Judged::Alone));
+    assert_eq!(verdict, KeyVerdict::Parallel);
+}
+
+#[test]
+fn the_parallel_major_of_the_experts_minor_key_is_parallel_in_a_whole_reading() {
+    let verdict = verdict(&[(chord_in("c", None, "G"), 8)], &[(chord_in("C", None, "G"), 8)]);
     assert_eq!(verdict, KeyVerdict::Parallel);
 }
 
 #[test]
 fn the_parallel_major_of_the_experts_minor_key_alone_is_unexplained() {
-    let expert = [(chord_in("c", None, "G"), 8)];
-    assert_eq!(verdict(&expert, &[(chord_in("C", None, "G"), 8)]), KeyVerdict::Parallel);
-    assert_eq!(verdict_alone(&expert, &[(chord_in("C", None, "G"), 8)], 0), KeyVerdict::Unexplained);
+    let verdict =
+        judge(&[(chord_in("c", None, "G"), 8)], &[(chord_in("C", None, "G"), 8)], (0, Judged::Alone));
+    assert_eq!(verdict, KeyVerdict::Unexplained);
 }

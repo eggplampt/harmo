@@ -7,9 +7,10 @@
 //! offered at the time that the key heard at the time recalls.
 
 use super::layer_frames::{layer_candidates, layer_offers_from, layer_offers_heard};
+use super::layer_judged::{LayerKey, layer_key_verdicts};
 use super::offer_pool::OfferPool;
 use super::parallel_key_offers::parallel_key;
-use super::practical_key::KeyVerdict;
+use super::practical_key::{Judged, KeyVerdict};
 use super::practical_tally::PieceExperts;
 use super::runner::{BenchPiece, EvalConfig, PIVOT_RULE, offered_from, slice_values_by_frame, top_frames};
 use super::tonicized_key_offers::tonicized_key;
@@ -46,7 +47,7 @@ pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec
     pieces.par_iter().flat_map_iter(|piece| piece_added(piece, rules, config)).collect()
 }
 
-type SliceKeys = Vec<(Label, Option<&'static str>)>;
+type SliceKeys = Vec<(LayerKey, Option<&'static str>)>;
 
 fn piece_added(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<AddedKey> {
     let analysis = analyze(&piece.slices, rules, &config.engine);
@@ -57,18 +58,21 @@ fn piece_added(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
         .map(|at| slice_keys(&Heard::at(&analysis, slices, at, settled.offer_lag), &settled))
         .collect();
     let frames = slice_values_by_frame(slices, count, &per_slice);
-    let labels: Vec<Vec<Label>> = frames.iter().map(|f| f.iter().map(|(l, _)| *l).collect()).collect();
+    let keys: Vec<Vec<LayerKey>> = frames.iter().map(|f| f.iter().map(|(k, _)| *k).collect()).collect();
+    let labels: Vec<Vec<Label>> = keys.iter().map(|at| at.iter().map(|(l, _)| *l).collect()).collect();
     let experts = PieceExperts::new(piece, &settled);
-    let verdicts = experts.offered_verdicts(&labels);
+    let verdicts = layer_key_verdicts(&experts, &keys);
     let ranks = labels.iter().map(Vec::len).max().unwrap_or(0);
     let relations: Vec<Vec<Option<KeyVerdict>>> = (0..ranks)
         .map(|rank| {
-            experts.key_relations_of(&labels.iter().map(|at| at.get(rank).copied()).collect::<Vec<_>>())
+            let judged = |frame: usize| keys[frame].get(rank).map_or(Judged::Alone, |(_, judged)| *judged);
+            experts
+                .key_relations_of(&labels.iter().map(|at| at.get(rank).copied()).collect::<Vec<_>>(), &judged)
         })
         .collect();
     let mut found: Vec<AddedKey> = Vec::new();
     for frame in (0..count).filter(|&f| experts.is_labelled(f)) {
-        for (rank, (label, rule)) in frames[frame].iter().enumerate() {
+        for (rank, ((label, _), rule)) in frames[frame].iter().enumerate() {
             let (Some(rule), Some(verdict)) = (rule, verdicts[frame].get(rank)) else { continue };
             let next = AddedKey {
                 piece: piece.id.clone(),
@@ -132,10 +136,10 @@ fn slice_keys(heard: &Heard, config: &EvalConfig) -> SliceKeys {
             None
         }
     };
-    let find = |key: Key| held.iter().chain(&whole).find(|l| l.key == key).copied();
+    let find = |key: Key| held.iter().chain(&whole).find(|l| l.key == key).map(|l| (*l, Judged::Alone));
     let in_key = |key: Key| {
         let first = held.first().or(whole.first())?;
-        Some(Label::new(key, None, first.chord(), first.bass()))
+        Some((Label::new(key, None, first.chord(), first.bass()), Judged::Bare))
     };
     let offers = layer_offers_heard(heard, config);
     offers.keys.iter().filter_map(|&key| Some((find(key).or_else(|| in_key(key))?, rule(key)))).collect()

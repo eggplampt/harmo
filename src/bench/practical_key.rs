@@ -34,36 +34,32 @@ pub enum KeyVerdict {
     Unexplained,
 }
 
+/// What a key is judged as.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Judged {
+    /// The key of a whole reading.
+    Whole,
+    /// A key alone, offered with a reading of the moment's chord in it.
+    Alone,
+    /// A key alone, offered with no reading of the moment's chord in it, such as a key offered by layer that no
+    /// hypothesis offered holds.
+    Bare,
+}
+
 /// Returns how the key of the reading's label at the frame stands against the expert's, for a whole reading.
 /// Both must give a label there. The reach is that of the pivot equivalence.
 /// A relative or respelled key counts only where `related` allows it.
 pub fn key_verdict(view: &ExpertView, reading: &JudgedReading, frame: usize, related: bool) -> KeyVerdict {
-    relation(view, reading, frame, (related, Judged::Whole))
+    key_relation(view, reading, frame, (related, Judged::Whole))
 }
 
-/// Returns how the key of the reading's label at the frame stands against the expert's, for a key judged alone.
-/// A key judged alone is held whatever the chord, so it is defensible in fewer ways than a whole reading:
-/// a change of key placed at another chord, and a tonicization, count only from the labels up to the moment,
-/// and the other mode only as the parallel minor of the expert's major key.
-/// Mixture borrows from the parallel minor into a major key (Kostka, Payne and Almén 2023, p. 357),
-/// and a passage stays mainly in its own mode (p. 381).
-pub fn key_alone_verdict(
-    view: &ExpertView,
-    reading: &JudgedReading,
-    frame: usize,
-    related: bool,
-) -> KeyVerdict {
-    relation(view, reading, frame, (related, Judged::Alone))
-}
-
-/// What a key is judged as: the key of a whole reading, or a key on its own.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Judged {
-    Whole,
-    Alone,
-}
-
-fn relation(
+/// Returns how the key of the reading's label at the frame stands against the expert's, judged as `judged` says.
+/// A key judged alone is held whatever the chord, so it is defensible in fewer ways than a whole reading: the other
+/// mode counts only as the parallel minor of the expert's major key, since mixture borrows from the parallel minor
+/// into a major key (Kostka, Payne and Almén 2023, p. 357) and a passage stays mainly in its own mode (p. 381).
+/// A key offered with no reading of the moment's chord in it counts as a change of key placed at another chord, or as
+/// a tonicization, only from the labels up to the moment.
+pub fn key_relation(
     view: &ExpertView,
     reading: &JudgedReading,
     frame: usize,
@@ -73,7 +69,7 @@ fn relation(
         return KeyVerdict::Unexplained;
     };
     let reach = view.judging.pivot_frames;
-    let after = if judged == Judged::Alone { 0 } else { reach };
+    let after = if judged == Judged::Bare { 0 } else { reach };
     let span = (frame, reach, after);
     if view.is_key_credited_in(reading, frame) {
         KeyVerdict::Same
@@ -96,13 +92,13 @@ fn relation(
 
 /// Returns the category of the key alone of the reading's label at the frame, or `None` where the expert
 /// gives no label: right where it is the expert's key, written differently where the equivalences count it as the
-/// expert's, defensible where it stands in one of the relations that `key_alone_verdict` admits whatever the chord,
+/// expert's, defensible where it stands in one of the relations that `key_relation` admits for the key as `judged`,
 /// and unexplained otherwise or where the reading gives no label.
 pub fn key_category(
     view: &ExpertView,
     reading: &JudgedReading,
     frame: usize,
-    related: bool,
+    judging: (bool, Judged),
 ) -> Option<Category> {
     let truth = view.labels.get(frame).copied().flatten()?;
     let Some(label) = reading.labels[frame] else {
@@ -111,14 +107,14 @@ pub fn key_category(
     if label.key == truth.key {
         return Some(Category::Right);
     }
-    Some(match key_alone_verdict(view, reading, frame, related) {
+    Some(match key_relation(view, reading, frame, judging) {
         KeyVerdict::Same => Category::Rewritten,
         KeyVerdict::Unexplained => Category::Unexplained,
         _ => Category::Defensible,
     })
 }
 
-/// Reports whether `label` is the expert's tonic in the other mode, judged as `judged` admits:
+/// Reports whether `label` is the expert's tonic in the other mode, as `judged` admits:
 /// for a key judged alone, only the parallel minor of a major key.
 fn is_other_mode(label: Key, expert: Key, judged: Judged) -> bool {
     let is_borrowed = label.mode == Mode::Minor && expert.mode == Mode::Major;

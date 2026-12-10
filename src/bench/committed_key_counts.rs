@@ -7,7 +7,7 @@ use super::committed_key::{KEY_BELIEFS, committed_keys};
 use super::equivalence::{ExpertView, Judging};
 use super::equivalence_detail::JudgedReading;
 use super::practical::{Category, Refinements};
-use super::practical_key::key_category;
+use super::practical_key::{Judged, key_category};
 use super::runner::{BenchPiece, EvalConfig, reading_at, slice_values_by_frame};
 use super::stability_kinds::{is_change, undone_changes};
 use crate::engine::search::Analysis;
@@ -99,7 +99,8 @@ fn key_at_time(main: &ExpertView, labels: &[Option<Label>]) -> KeyAtTime {
         let (Some(truth), Some(label)) = (truth, labels[frame]) else { continue };
         counts.frames += 1;
         counts.right += (label.key == truth.key) as u64;
-        let category = key_category(main, &reading, frame, Refinements::ADOPTED.related_keys);
+        let category =
+            key_category(main, &reading, frame, (Refinements::ADOPTED.related_keys, Judged::Alone));
         counts.acceptable += category.is_some_and(|c| c != Category::Unexplained) as u64;
     }
     let keys: Vec<Option<Key>> =

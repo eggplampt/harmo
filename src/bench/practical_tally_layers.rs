@@ -5,6 +5,7 @@ use crate::bench::equivalence_detail::JudgedReading;
 use crate::bench::frames::LabelRuns;
 use crate::bench::practical::{Category, ExpertRuns, Kind, ReadingRuns};
 use crate::bench::practical_chord::ChordPlace;
+use crate::bench::practical_key::Judged;
 use crate::bench::practical_layers::chord_category;
 use crate::theory::label::Label;
 
@@ -25,12 +26,21 @@ impl PieceExperts<'_> {
     /// and a label also counts as right or written differently wherever it is credited on its own.
     /// The key and the chord of a label that is right or written differently count as written differently at least.
     pub fn offered_verdicts(&self, offered: &[Vec<Label>]) -> Vec<Vec<OfferedVerdict>> {
+        self.offered_verdicts_as(offered, &|_, _| Judged::Alone)
+    }
+
+    /// As `offered_verdicts`, with the key alone of the reading at each frame and rank judged as `judged` says.
+    pub fn offered_verdicts_as(
+        &self,
+        offered: &[Vec<Label>],
+        judged: &dyn Fn(usize, usize) -> Judged,
+    ) -> Vec<Vec<OfferedVerdict>> {
         let ranks = offered.iter().map(Vec::len).max().unwrap_or(0);
         let mut verdicts: Vec<Vec<OfferedVerdict>> = vec![Vec::new(); offered.len()];
         for rank in 0..ranks {
             let labels: Vec<Option<Label>> = offered.iter().map(|at| at.get(rank).copied()).collect();
             let kinds = self.kinds_of(&labels);
-            let keys = self.key_categories_of(&labels);
+            let keys = self.key_categories_of(&labels, &|frame| judged(frame, rank));
             let chords = self.chord_categories_of(&labels);
             for (frame, label) in labels.iter().enumerate() {
                 let (Some(label), Some(kinds), Some(key), Some(chord)) =

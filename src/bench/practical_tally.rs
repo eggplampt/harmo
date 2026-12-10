@@ -6,7 +6,7 @@ use super::frames::LabelRuns;
 use super::practical::{Category, ExpertRuns, Kind, ReadingRuns, Refinements, kind_against};
 use super::practical_chord::ChordPlace;
 use super::practical_counts::{DELAYS, FrameKinds, PracticalCounts};
-use super::practical_key::{KeyVerdict, key_alone_verdict, key_category};
+use super::practical_key::{Judged, KeyVerdict, key_category, key_relation};
 use super::runner::{BenchPiece, EvalConfig, now_frames};
 use crate::engine::search::Analysis;
 use crate::theory::label::Label;
@@ -132,22 +132,31 @@ impl<'a> PieceExperts<'a> {
         alone.chain([kind]).min_by_key(|kind| kind.category()).unwrap_or(kind)
     }
 
-    /// Returns the category of the key alone of the reading at each frame, the best against any expert,
-    /// or `None` where the main expert gives no label.
-    pub fn key_categories_of(&self, labels: &[Option<Label>]) -> Vec<Option<Category>> {
+    /// Returns the category of the key alone of the reading at each frame, judged at each frame as `judged` says,
+    /// the best against any expert, or `None` where the main expert gives no label.
+    pub fn key_categories_of(
+        &self,
+        labels: &[Option<Label>],
+        judged: &dyn Fn(usize) -> Judged,
+    ) -> Vec<Option<Category>> {
         let reading = JudgedReading::new(labels);
         let related = self.refinements.related_keys;
         let at = |frame: usize| {
-            key_category(&self.views[0], &reading, frame, related)?;
-            self.views.iter().filter_map(|view| key_category(view, &reading, frame, related)).min()
+            let judging = (related, judged(frame));
+            key_category(&self.views[0], &reading, frame, judging)?;
+            self.views.iter().filter_map(|view| key_category(view, &reading, frame, judging)).min()
         };
         (0..labels.len()).map(at).collect()
     }
 
     /// Returns how the key of the reading at each frame stands against the experts' keys: the relation that its
-    /// verdict on the key alone rests on, the best against any expert, or `None` where the main expert or the
-    /// reading gives no label.
-    pub fn key_relations_of(&self, labels: &[Option<Label>]) -> Vec<Option<KeyVerdict>> {
+    /// verdict on the key alone, judged at each frame as `judged` says, rests on, the best against any expert, or
+    /// `None` where the main expert or the reading gives no label.
+    pub fn key_relations_of(
+        &self,
+        labels: &[Option<Label>],
+        judged: &dyn Fn(usize) -> Judged,
+    ) -> Vec<Option<KeyVerdict>> {
         let reading = JudgedReading::new(labels);
         let related = self.refinements.related_keys;
         let at = |frame: usize| {
@@ -159,7 +168,7 @@ impl<'a> PieceExperts<'a> {
                 Some(if is_same {
                     KeyVerdict::Same
                 } else {
-                    key_alone_verdict(view, &reading, frame, related)
+                    key_relation(view, &reading, frame, (related, judged(frame)))
                 })
             };
             self.views.iter().filter_map(against).min_by_key(|relation| *relation as u8)
@@ -204,7 +213,11 @@ pub fn practical_counts(
             }
         }
     }
-    experts.key_categories_of(top).into_iter().flatten().for_each(|category| counts.add_key(category));
+    experts
+        .key_categories_of(top, &|_| Judged::Alone)
+        .into_iter()
+        .flatten()
+        .for_each(|category| counts.add_key(category));
     for (frame, kinds) in experts.offered_kinds(offered).iter().enumerate() {
         if experts.is_labelled(frame) {
             counts.add_offered(kinds);

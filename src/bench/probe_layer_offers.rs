@@ -4,7 +4,7 @@
 //! matched by piece and time and their offers compared.
 
 use super::frames::frame_slices;
-use super::layer_judged::layer_readings;
+use super::layer_judged::{LayerKey, layer_key_verdicts, layer_readings};
 use super::layer_offers::ChordName;
 use super::offer_pool::OfferPool;
 use super::practical_tally::{OfferedVerdict, PieceExperts};
@@ -45,7 +45,7 @@ pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec
     pieces.par_iter().flat_map_iter(|piece| piece_offers(piece, rules, config)).collect()
 }
 
-type SliceReadings = (Vec<Label>, Vec<Label>, Option<Label>);
+type SliceReadings = (Vec<LayerKey>, Vec<Label>, Option<Label>);
 
 fn piece_offers(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<SliceOffers> {
     let analysis = analyze(&piece.slices, rules, &config.engine);
@@ -56,10 +56,12 @@ fn piece_offers(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec
         .map(|at| slice_readings(&Heard::at(&analysis, slices, at, settled.offer_lag), &settled))
         .collect();
     let by_frame = slice_values_by_frame(slices, count, &per_slice);
-    let keys: Vec<Vec<Label>> = by_frame.iter().map(|(k, _, _)| k.clone()).collect();
+    let layer_keys: Vec<Vec<LayerKey>> = by_frame.iter().map(|(k, _, _)| k.clone()).collect();
+    let keys: Vec<Vec<Label>> = layer_keys.iter().map(|at| at.iter().map(|(l, _)| *l).collect()).collect();
     let chords: Vec<Vec<Label>> = by_frame.iter().map(|(_, c, _)| c.clone()).collect();
     let experts = PieceExperts::new(piece, config);
-    let (key_verdicts, chord_verdicts) = (experts.offered_verdicts(&keys), experts.offered_verdicts(&chords));
+    let (key_verdicts, chord_verdicts) =
+        (layer_key_verdicts(&experts, &layer_keys), experts.offered_verdicts(&chords));
     let named = |readings: &[Label],
                  verdicts: &[OfferedVerdict],
                  name: &dyn Fn(&Label, &OfferedVerdict) -> Offered| {
