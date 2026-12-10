@@ -130,7 +130,8 @@ fn step_after(readings: &[Reading], rules: &RuleSet) -> Pending {
     layers.pitch = crate::engine::test_layers::pitch_of(&slices);
     let beam: Vec<KeyHypothesisId> = (0..readings.len() as u32).map(KeyHypothesisId::new).collect();
     let config = Config::default();
-    let mut search = Search { rules, config: &config, stopwatch: Stopwatch::start(), stretches: &[] };
+    let stretches = crate::engine::near_copies::stretch_starts(&slices);
+    let mut search = Search { rules, config: &config, stopwatch: Stopwatch::start(), stretches: &stretches };
     search.step(&Moment { slices: &slices, index: 1, layers: &layers }, &beam, &[]).0
 }
 
