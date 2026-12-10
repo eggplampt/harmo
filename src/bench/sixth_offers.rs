@@ -34,9 +34,7 @@ pub fn subdominant_sixth(reading: &Label, slice: &Slice) -> Option<ChordName> {
         Quality::Minor => (reading.root, reading.root - 3, reading.root + 1),
         _ => return None,
     };
-    let tonic = reading.reference_key().tonic;
-    let is_other = std::env::var("R66_OTHER").is_ok() && reading.root != tonic && reading.root != tonic + 1;
-    let is_subdominant = (is_other || reading.root == tonic - 1) && reading.inversion == 0;
+    let is_subdominant = reading.root == reading.reference_key().tonic - 1 && reading.inversion == 0;
     let sounds = |tpc: Tpc| slice.notes.iter().any(|note| pitch_class(note.tpc) == pitch_class(tpc));
     let lowest = slice.bass().map(|note| pitch_class(note.tpc));
     if !is_subdominant || lowest != Some(pitch_class(root)) || sounds(fifth) {
