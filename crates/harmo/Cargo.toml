@@ -1,0 +1,15 @@
+[package]
+name = "harmo"
+description = "The harmo engine: rules-based, multi-interpretation harmonic analysis of MusicXML scores."
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+roxmltree.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zip.workspace = true
+
+[features]
+# Builders of engine state for the tests of the crates that depend on this one.
+test-support = []

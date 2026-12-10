@@ -1,0 +1,14 @@
+[package]
+name = "harmo-bench"
+description = "Benchmarks the harmo engine against expert Roman numeral analyses."
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+harmo.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+harmo = { workspace = true, features = ["test-support"] }

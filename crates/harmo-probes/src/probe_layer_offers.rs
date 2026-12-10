@@ -1,0 +1,115 @@
+//! A probe of the keys and chords offered by layer at each moment, as `layer_judged` judges them two bars on: one
+//! record for each slice that covers a labelled frame, with each key and chord offered and the bench's verdict on it
+//! at the first labelled frame. The names are plain text, so that the records of two builds of the engine can be
+//! matched by piece and time and their offers compared.
+
+use harmo::engine::ruleset::RuleSet;
+use harmo::engine::search::analyze;
+use harmo::heard::Heard;
+use harmo::offers::layer_offers::ChordName;
+use harmo::offers::offer_pool::OfferPool;
+use harmo::offers::offered_holders::offered_from;
+use harmo::score::frames::frame_slices;
+use harmo::theory::label::Label;
+use harmo_bench::bench::layer_judged::layer_readings;
+use harmo_bench::bench::practical_tally::{OfferedVerdict, PieceExperts};
+use harmo_bench::bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame, top_frames};
+use harmo_bench::compare_runs::position::place_at;
+use rayon::prelude::*;
+use serde::Serialize;
+
+/// The keys and chords offered by layer for one slice, judged at the first labelled frame it covers.
+#[derive(Clone, Serialize)]
+pub struct SliceOffers {
+    pub piece: String,
+    pub place: String,
+    /// The slice's start in quarter notes.
+    pub time: f64,
+    pub first_frame: usize,
+    /// The labelled frames that the slice covers.
+    pub frames: usize,
+    pub experts: Vec<String>,
+    /// The first reading offered whole.
+    pub first: String,
+    pub keys: Vec<Offered>,
+    pub chords: Vec<Offered>,
+}
+
+/// A key or chord offered by layer, with the bench's verdict on it alone.
+#[derive(Clone, Serialize)]
+pub struct Offered {
+    pub name: String,
+    pub verdict: &'static str,
+}
+
+pub fn probe(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec<SliceOffers> {
+    pieces.par_iter().flat_map_iter(|piece| piece_offers(piece, rules, config)).collect()
+}
+
+type SliceReadings = (Vec<Label>, Vec<Label>, Option<Label>);
+
+fn piece_offers(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<SliceOffers> {
+    let analysis = analyze(&piece.slices, rules, &config.offers.engine);
+    let count = top_frames(&analysis, piece).len();
+    let settled = config.settled();
+    let slices = &piece.slices;
+    let per_slice: Vec<SliceReadings> = (0..slices.len())
+        .map(|at| slice_readings(&Heard::at(&analysis, slices, at, settled.offers.offer_lag), &settled))
+        .collect();
+    let by_frame = slice_values_by_frame(slices, count, &per_slice);
+    let keys: Vec<Vec<Label>> = by_frame.iter().map(|(k, _, _)| k.clone()).collect();
+    let chords: Vec<Vec<Label>> = by_frame.iter().map(|(_, c, _)| c.clone()).collect();
+    let experts = PieceExperts::new(piece, config);
+    let (key_verdicts, chord_verdicts) = (experts.offered_verdicts(&keys), experts.offered_verdicts(&chords));
+    let named = |readings: &[Label],
+                 verdicts: &[OfferedVerdict],
+                 name: &dyn Fn(&Label, &OfferedVerdict) -> Offered| {
+        readings.iter().zip(verdicts).map(|(l, v)| name(l, v)).collect::<Vec<_>>()
+    };
+    let frame_slice = frame_slices(slices, count);
+    let mut found: Vec<SliceOffers> = Vec::new();
+    for frame in (0..count).filter(|&f| experts.is_labelled(f)) {
+        let slice = frame_slice[frame];
+        if let Some(last) = found.last_mut().filter(|last| frame_slice[last.first_frame] == slice) {
+            last.frames += 1;
+            continue;
+        }
+        let time = slices[slice].start;
+        found.push(SliceOffers {
+            piece: piece.id.clone(),
+            place: place_at(&piece.measures, time).unwrap_or_default(),
+            time,
+            first_frame: frame,
+            frames: 1,
+            experts: piece
+                .analyses
+                .iter()
+                .filter_map(|(_, l)| l.get(frame).copied().flatten())
+                .map(|l| text(&l))
+                .collect(),
+            first: by_frame[frame].2.as_ref().map(text).unwrap_or_default(),
+            keys: named(&keys[frame], &key_verdicts[frame], &|l, v| Offered {
+                name: l.key.name(),
+                verdict: v.key.name(),
+            }),
+            chords: named(&chords[frame], &chord_verdicts[frame], &|l, v| Offered {
+                name: ChordName::of(l).name(),
+                verdict: v.chord.name(),
+            }),
+        });
+    }
+    found
+}
+
+/// Returns the readings standing for the keys and chords offered by layer, as `layer_judged` finds them, and the
+/// first reading offered whole.
+fn slice_readings(heard: &Heard, config: &EvalConfig) -> SliceReadings {
+    let (keys, chords) = layer_readings(heard, config);
+    let first =
+        OfferPool::heard(heard).and_then(|pool| offered_from(heard, &pool, &config.offers).first().copied());
+    (keys, chords, first)
+}
+
+fn text(label: &Label) -> String {
+    format!("{}: {}", label.key.name(), label.figure())
+}
