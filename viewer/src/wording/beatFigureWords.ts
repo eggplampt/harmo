@@ -22,6 +22,12 @@ export const ARPEGGIATED_BASS_MEANING =
 export const BASS_AT_MOMENT_MEANING =
   "A chord's position is decided by the note in the bass. Where the lowest note of a beat so far is another note of the chord than the one its reading takes as the bass, the chord can be heard over that note at this moment, so it is offered in that position too, with its seventh only if the seventh sounds then.";
 
+/** Tags a chord or reading offered over the bass sounding at the moment. */
+export const BASS_AT_MOMENT_TAG = "over the bass sounding now";
+
+/** Says how a chord or reading offered over the bass sounding at the moment relates to the harmony it is heard in. */
+export const BASS_AT_MOMENT_WORDS = "over the bass it has reached at this moment";
+
 /** Returns the heading and the paragraph that say what an offered figure is. */
 export function figureMeaning(chord: ChordOffer): [string, string] {
   if (chord.rootless) return ["Why the dominant has two names here", ROOTLESS_MEANING];
@@ -44,7 +50,7 @@ export function beatFigureHint(chord: ChordOffer): string {
     return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} over the other note of its arpeggiated bass`;
   }
   if (chord.bass_at_moment) {
-    return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} over the bass it has reached at this moment`;
+    return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} ${BASS_AT_MOMENT_WORDS}`;
   }
   if (chord.without_seventh) {
     return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} without its seventh, which does not sound now`;

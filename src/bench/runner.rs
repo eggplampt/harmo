@@ -17,6 +17,7 @@ use super::layer_judged::{LayerAlternatives, layer_alternatives};
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::Agreement;
+use super::moment_bass_offers::moment_bass_reading;
 use super::offer_beat_figure::{beat_figure_reading, struck_figure_reading};
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
@@ -153,7 +154,7 @@ pub struct EvalConfig {
     /// are recalled (see `offer_recalled_key` and `offer_recalled_chord`).
     pub recall_lag: Option<f64>,
     /// Which offer rules add readings beyond the offer margin, one bit each, in the order of `OFFER_RULES`.
-    pub offer_rules: u8,
+    pub offer_rules: u16,
     /// Where set, the most hearings merged away at a new chord that are offered, at the end of the list, after
     /// the readings held in the beam or beside it and those the offer rules add; where unset, they are ranked
     /// among the held readings by their standing.
@@ -164,7 +165,7 @@ pub struct EvalConfig {
 pub const PIVOT_RULE: u8 = 2;
 
 /// The offer rules that `EvalConfig::offer_rules` switches, by bit.
-pub const OFFER_RULES: [&str; 8] = [
+pub const OFFER_RULES: [&str; 9] = [
     "related key",
     "figure at the beat",
     "key held near",
@@ -173,6 +174,7 @@ pub const OFFER_RULES: [&str; 8] = [
     "bass struck",
     "root remembered",
     "tonic arrival",
+    "bass at the moment",
 ];
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -240,7 +242,7 @@ impl Default for EvalConfig {
             offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
             recall_lag: None,
-            offer_rules: 0xff,
+            offer_rules: 0x1ff,
             merged_offers: Some(1),
         }
     }
@@ -675,6 +677,14 @@ pub fn offered_holders(
         && let Some(figure) = struck_figure_reading(heard, &offered)
     {
         offered.push(figure);
+    }
+    // Then the first reading as heard over the bass sounding at the moment: judged blind, such readings were
+    // plausible at 23 of 40 judgements and wrong at 7 (round 66).
+    if offered.len() < config.offer_count
+        && rule(8)
+        && let Some(reading) = moment_bass_reading(heard, &offered)
+    {
+        offered.push(reading);
     }
     // Last, the first reading over the root remembered as the bass below the notes sounding, where it was struck on
     // a strong beat: such readings are acceptable about twice as often as unexplained (round 51).

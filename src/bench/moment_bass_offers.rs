@@ -12,6 +12,7 @@ use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
 use crate::pitch::pitch_class;
 use crate::theory::chord::{Chord, Quality};
+use crate::theory::label::Label;
 
 /// Adds to the chords offered at the moment, beyond the limit on chords offered, the chord of the best-scoring
 /// hypothesis within the chord offer margin as heard over the bass at the moment.
@@ -53,6 +54,23 @@ pub fn moment_bass(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<ChordNa
     let defining = named.members().take(2).map(pitch_class).collect::<Vec<_>>();
     let is_named = classes.iter().any(|class| defining.contains(class));
     (figure != chord && !is_triad_six_four && is_named).then_some(figure)
+}
+
+/// Returns the first reading offered, in its key, as heard over the bass at the moment (see `moment_bass`), with its
+/// holder, where that chord has the first reading's root and is not offered yet.
+pub fn moment_bass_reading(
+    heard: &Heard,
+    offered: &[(KeyHypothesisId, Label)],
+) -> Option<(KeyHypothesisId, Label)> {
+    let &(holder, first) = offered.first()?;
+    let figure = moment_bass(heard, holder)?;
+    if figure.root != first.root {
+        return None;
+    }
+    let chord = Chord::new(figure.root, figure.quality);
+    let bass = chord.members().nth(figure.inversion as usize)?;
+    let label = Label::new(first.key, first.tonicized, chord, bass);
+    (!offered.iter().any(|(_, seen)| *seen == label)).then_some((holder, label))
 }
 
 fn is_triad(quality: Quality) -> bool {

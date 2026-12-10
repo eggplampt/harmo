@@ -93,7 +93,7 @@ pub fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
         measure_calibration: args.has("calibration"),
         measure_cadences: args.has("cadences"),
-        offer_rules: number("offer-rules", defaults.offer_rules as f64)? as u8,
+        offer_rules: number("offer-rules", defaults.offer_rules as f64)? as u16,
         merged_offers: match number("merged-offers", -1.0)? {
             n if n < -1.5 => None,
             n if n < 0.0 => defaults.merged_offers,

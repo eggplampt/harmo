@@ -1,6 +1,7 @@
 import type { ChordOffer, JointOffer, Offered, Reading } from "../analysisDocument";
 import { el } from "../dom/element";
 import { beatFigures } from "../lanes/numeralStack";
+import { BASS_AT_MOMENT_TAG } from "../wording/beatFigureWords";
 import { chordSymbol } from "../wording/chordSymbol";
 import { offeredNote } from "../wording/countSentences";
 import { countWords, listWords } from "../wording/grammar";
@@ -64,6 +65,7 @@ function offerTag(offer: JointOffer): string {
   if (offer.recalled) return "as first heard";
   if (offer.merged) return "merged at a new chord";
   if (offer.remembered_bass) return "over the bass remembered";
+  if (offer.bass_at_moment) return BASS_AT_MOMENT_TAG;
   return offer.heard_at_beat ? "heard at the beat" : "";
 }
 
@@ -100,7 +102,7 @@ function beatRow(chord: ChordOffer, isSelected: boolean, onClick: () => void): H
       : chord.arpeggiated_bass
         ? "over the other note of the bass"
         : chord.bass_at_moment
-          ? "over the bass sounding now"
+          ? BASS_AT_MOMENT_TAG
           : "heard at the beat";
   return rowButton(chord.heard_as!, tag, "", isSelected, onClick);
 }
