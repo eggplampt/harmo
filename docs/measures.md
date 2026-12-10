@@ -55,6 +55,8 @@ They found:
 
 Before trying a change, write down what it is meant to improve and roughly how much of the music is involved. Then run `harmo bench --set tune --set agreement-tune --compare FILE`, where FILE is a run of the engine without the change. An **acceptable** reading is one that is right, written differently or defensible.
 
+**Targets.** We aim to offer the experts' reading almost everywhere they agree (figure 4), to offer both their views more often where they disagree (figure 3), and to leave fewer places with no acceptable reading (figure 1). Extra readings (figure 2) are a limit, not a target.
+
 **What a change should improve.** At least one of these, for the whole reading, the key alone or the chord alone:
 1. **A good reading is offered:** the share of the music where at least one reading offered is acceptable, leaving out the moments whose notes state no chord ([above](#thin-textures)), which are judged apart.
 2. **Fewer poor extra readings:** the unexplained readings offered after the first, per moment.
