@@ -40,6 +40,19 @@ impl MergedHearings {
         MergedHearings { margin: 0.0, by_opening: BTreeMap::new(), opened_at: Vec::new() }
     }
 
+    /// Returns the hearings recorded for the first `count` key hypotheses stored, and for no later one.
+    pub fn of_first(&self, count: usize) -> MergedHearings {
+        MergedHearings {
+            margin: self.margin,
+            by_opening: self
+                .by_opening
+                .range(..count as u32)
+                .map(|(&id, merged)| (id, merged.clone()))
+                .collect(),
+            opened_at: self.opened_at.iter().take(count).copied().collect(),
+        }
+    }
+
     /// Returns the hearings merged into the segment that `opening` opened.
     pub fn into(&self, opening: KeyHypothesisId) -> &[Merged] {
         self.by_opening.get(&opening.0).map_or(&[], Vec::as_slice)
