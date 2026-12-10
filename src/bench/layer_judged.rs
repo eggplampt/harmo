@@ -1,6 +1,7 @@
 //! Judges the keys and chords offered by layer once settled, as the readings offered whole are judged, so that a
 //! change to what is offered by layer alone can fail the checks. Each key is judged as the reading of the best
-//! hypothesis that holds it, by its key alone; each chord as the reading that holds it, or for a figure heard at the
+//! hypothesis that holds it, or for a key that no hypothesis offered holds, the first reading's chord in that key, by
+//! its key alone; each chord as the reading that holds it, or for a figure heard at the
 //! beat its holder's reading with that figure, or for a chord that no hypothesis offered holds, the first reading's
 //! key and function with that chord, by its chord alone. The first of each layer stands for the reading
 //! ranked first, so the counts are of the others, as for the alternatives offered whole.
@@ -15,6 +16,7 @@ use super::runner::{BenchPiece, EvalConfig, offered_from, slice_values_by_frame}
 use crate::engine::search::Analysis;
 use crate::heard::Heard;
 use crate::theory::chord::Chord;
+use crate::theory::key::Key;
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
@@ -69,7 +71,12 @@ fn layer_readings(heard: &Heard, config: &EvalConfig) -> (Vec<Label>, Vec<Label>
     let whole = offered_from(heard, &pool, config);
     let find = |holds: &dyn Fn(&Label) -> bool| held.iter().chain(&whole).find(|l| holds(l)).copied();
     let offers = layer_offers_heard(heard, config);
-    let keys = offers.keys.iter().filter_map(|&key| find(&|l| l.key == key)).collect();
+    let in_key = |key: Key| {
+        let first = held.first().or(whole.first())?;
+        Some(Label::new(key, None, first.chord(), first.bass()))
+    };
+    let keys =
+        offers.keys.iter().filter_map(|&key| find(&|l| l.key == key).or_else(|| in_key(key))).collect();
     let chord = |chord: ChordName| {
         let in_harmony = |l: &Label| l.root == chord.root && triad_of(l.quality) == triad_of(chord.quality);
         find(&|l| ChordName::of(l) == chord)

@@ -37,7 +37,7 @@ impl RelatedKeyOffers {
 /// against 8: both experts' keys offered on tune +0.49 / +0.61 / +0.80 / +0.67 / +0.87 against +0.42), but the
 /// readings they add beyond those of 8 have the expert's key right or written differently no more often than
 /// unexplained, where those of 8 have it seven times as often.
-const PIVOT_WINDOW: f64 = 8.0;
+pub const PIVOT_WINDOW: f64 = 8.0;
 
 /// Reports whether an alternative reads the first reading's chord in another key that the first reading's own
 /// interpretation holds within the window around the moment, before it or in the music heard since. The two then

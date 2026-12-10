@@ -100,6 +100,7 @@ fn main() {
         Some("probe-cadences") => probe_cadences(&args),
         Some("probe-lost") => probe_lost(&args),
         Some("probe-both-chords") => probe_both_chords(&args),
+        Some("probe-both-keys") => probe_both_keys(&args),
         Some("probe-recovery") => probe_recovery(&args),
         Some("probe-ranked-low") => probe_ranked_low(&args),
         Some("results") => results(&args),
@@ -305,6 +306,22 @@ fn probe_both_chords(args: &Args) -> Result<(), String> {
         return Ok(());
     }
     harmo::bench::probe_both_chords::print_summary(&missed);
+    Ok(())
+}
+
+fn probe_both_keys(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["agreement-tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    let missed = harmo::bench::probe_both_keys::probe(&pieces, &rules, &config);
+    if args.has("json") {
+        for found in &missed {
+            println!("{}", serde_json::to_string(found).map_err(|e| e.to_string())?);
+        }
+        return Ok(());
+    }
+    harmo::bench::probe_both_keys::print_summary(&missed);
     Ok(())
 }
 
