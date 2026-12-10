@@ -68,7 +68,7 @@ pub const RULES: &[Rule] = &[Rule {
         pages: "pp. 187–188",
     }],
     explainers: &[Explainer::KeySlice(assess_context_fit)],
-    default_weight: 0.4,
+    default_weight: 0.5,
     params: &[MODAL_LOOK_BACK],
     hooks: &[Hook::Key(KeyHook::Slice(context_fit))],
 }];
