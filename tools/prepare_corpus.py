@@ -779,6 +779,21 @@ for _analyst in ("main", "B"):
     KEY_CORRECTIONS[("variations-and-grounds-mozart-wolfgang-amadeus-k455", _analyst)].extend(
         K455_CADENCE_CORRECTIONS
     )
+# Round 58 labelfit check of WoO 71. From m325 the left hand alternates tonic and dominant within each bar,
+# where the analyses hold V7: m326 sounds G2-D3-G3-B3-D4 for two beats before D-F#-A-C over C4, m328 the
+# same G-major chord before E3-G#3 under D-E-B (V7 of A minor), and mm. 330 and 332 A2-E3-A3-C4-E4 before
+# E-G#-B-D over D4 and B-D#-A. m332 lost its label in the conversion. The bars between (mm. 325, 327, 329
+# and 331) begin with a six-four over the dominant bass, which the analyses read as V, and are left
+# (piece 0.848 -> 0.852 main, 0.863 -> 0.867 B).
+for _analyst in ("main", "B"):
+    KEY_CORRECTIONS[("variations-and-grounds-beethoven-ludwig-van-woo-71", _analyst)].extend(
+        [
+            ("m326 V7", "m326 I b2.33 V42"),
+            ("m328 a: V7", "m328 I b2 a: V7"),
+            ("m330 V7", "m330 i b2.33 V42"),
+            ("m331 V7\n\nm333 V", "m331 V7\nm332 i b2.33 V7/V\nm333 V"),
+        ]
+    )
 # Inversions that every part contradicts, found with the inversion check of `harmo labelfit`.
 INVERSION_CORRECTIONS = {
     # The cello holds G2 under E-G-B-flat-D-flat (B-flat is in the second violin): viio65, not viio43.
