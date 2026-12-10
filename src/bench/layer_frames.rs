@@ -1,6 +1,7 @@
 //! The keys, chords and numerals offered at each frame one layer at a time,
 //! as the beam stood a short time later.
 
+use super::arpeggio_offers::add_arpeggio;
 use super::figure_offers::add_figures;
 use super::layer_offers::{ChordName, LayerLimits, LayerOffers, layer_offers};
 use super::offer_pool::OfferPool;
@@ -44,6 +45,7 @@ pub fn layer_offers_heard(heard: &Heard, config: &EvalConfig) -> LayerOffers {
     add_figures(&mut offers, (heard, &pool), config);
     add_rootless(&mut offers, (heard, &pool), config);
     add_triad(&mut offers, (heard, &pool), config);
+    add_arpeggio(&mut offers, (heard, &pool), config);
     add_whole_readings(&mut offers, &offered_from(heard, &pool, config));
     offers
 }

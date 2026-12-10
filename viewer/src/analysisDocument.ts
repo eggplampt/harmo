@@ -319,6 +319,8 @@ export interface ChordOffer {
   rootless?: boolean;
   /** True for the seventh chord of the reading that holds it without its seventh, which is silent at the moment. */
   without_seventh?: boolean;
+  /** True for the chord of the reading that holds it with the other of its root and third as the bass, which the bass arpeggiates. */
+  arpeggiated_bass?: boolean;
   /**
    * For a figure heard at the beat, another spelling of the dominant or a triad without its seventh, the Roman
    * numeral it makes of the harmony of the reading that holds it.

@@ -4,6 +4,7 @@ import { reading } from "../testing/documentBuilders";
 import { sentenceFaults } from "../testing/sentenceFaults";
 import {
   BEAT_FIGURE_MEANING,
+  ARPEGGIATED_BASS_MEANING,
   ROOTLESS_MEANING,
   WITHOUT_SEVENTH_MEANING,
   beatFigureHint,
@@ -67,12 +68,32 @@ test("the hover text of a triad without its seventh names it and the reading it 
   );
 });
 
+/** A tonic in F over its root, offered with its third in the bass, which the bass arpeggiates. */
+const arpeggio: ChordOffer = {
+  chord: "FM",
+  inversion: 1,
+  heard_at_beat: false,
+  arpeggiated_bass: true,
+  heard_as: reading("F", "I6", { chord: "FM", root: "F", quality: "M", inversion: 1 }),
+  shortfall: 0,
+  held_by: reading("F", "I", { chord: "FM", root: "F", quality: "M", inversion: 0 }),
+  trace: [],
+};
+
+test("the hover text of a chord over the other note of an arpeggiated bass names it and its reading", () => {
+  expect(beatFigureHint(arpeggio)).toBe(
+    "I6 in F: I in F over the other note of its arpeggiated bass",
+  );
+});
+
 test.each([
   ["what the figure heard at the beat is", BEAT_FIGURE_MEANING],
   ["how a figure heard at the beat relates to its harmony", beatFigureSentence(figure)],
   ["why the dominant has two names", ROOTLESS_MEANING],
   ["how another spelling of the dominant relates to its reading", beatFigureSentence(rootless)],
   ["why a chord is offered without its seventh", WITHOUT_SEVENTH_MEANING],
+  ["why a chord is offered over another bass", ARPEGGIATED_BASS_MEANING],
+  ["how a chord over an arpeggiated bass relates to its reading", beatFigureSentence(arpeggio)],
   ["how a triad without its seventh relates to its reading", beatFigureSentence(triad)],
 ])("%s is well formed", (_, said) => {
   expect(sentenceFaults(said)).toEqual([]);

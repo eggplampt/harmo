@@ -79,6 +79,7 @@ pub mod practical_tally;
 pub mod practice_explained;
 pub mod probe_cadences;
 
+pub mod arpeggio_offers;
 pub mod probe_both_chords;
 pub mod probe_lone;
 pub mod probe_lost;

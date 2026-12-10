@@ -14,11 +14,17 @@ export const ROOTLESS_MEANING =
 export const WITHOUT_SEVENTH_MEANING =
   "A seventh that sounds for only part of a chord may be heard as a member of the chord or as a note outside it that passes through. Where the seventh does not sound, the triad alone fits the notes, so it is offered beside the seventh chord.";
 
+/** Says in plain words why a chord is also offered over the other note of an arpeggiated bass. */
+export const ARPEGGIATED_BASS_MEANING =
+  "Where the bass leaps back and forth between the root and the third of a chord, either note may be heard as its real bass, so the chord is offered both in root position and with its third in the bass.";
+
 /** Returns the heading and the paragraph that say what an offered figure is. */
 export function figureMeaning(chord: ChordOffer): [string, string] {
   if (chord.rootless) return ["Why the dominant has two names here", ROOTLESS_MEANING];
   if (chord.without_seventh)
     return ["Why the chord is offered without its seventh", WITHOUT_SEVENTH_MEANING];
+  if (chord.arpeggiated_bass)
+    return ["Why the chord is offered over another bass", ARPEGGIATED_BASS_MEANING];
   return ["What the figure heard at the beat is", BEAT_FIGURE_MEANING];
 }
 
@@ -27,6 +33,9 @@ export function beatFigureHint(chord: ChordOffer): string {
   const heard = chord.heard_as ?? chord.held_by;
   if (chord.rootless) {
     return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} named the other way, since the root of the dominant does not sound now`;
+  }
+  if (chord.arpeggiated_bass) {
+    return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} over the other note of its arpeggiated bass`;
   }
   if (chord.without_seventh) {
     return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} without its seventh, which does not sound now`;
@@ -38,6 +47,9 @@ export function beatFigureHint(chord: ChordOffer): string {
 export function beatFigureSentence(chord: ChordOffer): string {
   const heard = chord.heard_as ?? chord.held_by;
   const held = readingInKey(chord.held_by);
+  if (chord.arpeggiated_bass) {
+    return `The listener hears the chord here as ${held}. Its bass leaps between the root and the third, and either may be heard as the real bass, so the same harmony is also ${heard.figure} (${chordSymbol(heard)}). None of the readings the listener keeps in mind writes the chord this way, so it is offered beside them.`;
+  }
   if (chord.without_seventh) {
     return `The listener hears the chord here as ${held}. Its seventh does not sound here, and a seventh that sounds for only part of a chord may be heard as a note outside it, so the same harmony is also ${heard.figure} (${chordSymbol(heard)}). None of the readings the listener keeps in mind writes the chord this way, so it is offered beside them.`;
   }
