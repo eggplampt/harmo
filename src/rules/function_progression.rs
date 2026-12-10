@@ -65,7 +65,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     explainers: &[Explainer::KeyTransition(assess_diatonic)],
     default_weight: 1.0,
-    params: &[LOWERED_SIXTH_MIXTURE, CONTINUED_TONICIZATION, SOUNDED_PREDOMINANT, SOUNDED_APPLIED],
+    params: &[LOWERED_SIXTH_MIXTURE, CONTINUED_TONICIZATION, SOUNDED_PREDOMINANT],
     hooks: &[Hook::Key(KeyHook::Transition(diatonic_preference))],
 }];
 
@@ -96,10 +96,6 @@ const SOUNDED_PREDOMINANT: Param = Param {
     provenance: "measured: round 45 (0 / 0.5 against 1: shared reading, whole, tune +0.07 / +0.09, agreement-tune +0.11 / +0.09; acceptable offered, whole, tune +0.09 / +0.05; at 0 the order in Variations and grounds fails its tolerance; 0.5 kept)",
 };
 
-/// The cost of an applied chord whose tone foreign to the key sounds as it opens, against 1 for other altered chords.
-const SOUNDED_APPLIED: Param =
-    Param { index: 3, name: "sounded_applied", default: 0.5, unit: "ratio", provenance: "round 61 trial" };
-
 fn diatonic_preference(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     assess_diatonic(context, params, &mut Silent)
 }
@@ -121,12 +117,9 @@ const NEAPOLITAN_ROOT: i32 = -5;
 /// and a member of it that is foreign to its key sounds in the slice that opens it.
 fn sounds_predominant(context: &KeyTransitionContext) -> bool {
     let reading = context.next;
-    is_chromatic_predominant(reading) && altered_tone_sounds(context)
-}
-
-/// Reports whether a member of the new reading's chord that is foreign to its key sounds in the slice that opens it.
-fn altered_tone_sounds(context: &KeyTransitionContext) -> bool {
-    let reading = context.next;
+    if !is_chromatic_predominant(reading) {
+        return false;
+    }
     let is_altered = |&tpc: &Tpc| reading.function.key.degree_of(tpc).alteration != 0;
     let altered: Vec<u8> =
         reading.chord.members().filter(is_altered).map(crate::pitch::pitch_class).collect();
@@ -143,9 +136,6 @@ pub fn assess_diatonic<R: Recorder>(context: &KeyTransitionContext, params: &[f6
         Category::Diatonic => (("diatonic", Bears::For), 0.0),
         Category::Mixture if borrows_only_lowered_sixth(next) => {
             (("lowered_sixth_only", Bears::Against), -LOWERED_SIXTH_MIXTURE.read(params) as f32)
-        }
-        Category::Applied if altered_tone_sounds(context) => {
-            (("applied_tone_sounds", Bears::Against), -SOUNDED_APPLIED.read(params) as f32)
         }
         Category::Applied if continues_tonicization(context) => {
             (("continues_tonicization", Bears::Against), -CONTINUED_TONICIZATION.read(params) as f32)
