@@ -93,6 +93,23 @@ pub fn rule_scores(
     scores
 }
 
+/// Returns each segment's own rule scores along a path, slice hooks included.
+pub fn segment_rule_scores(
+    (layers, slices): (&Layers, &[Slice]),
+    rules: &RuleSet,
+    path: &[PathSegment],
+) -> Vec<BTreeMap<&'static str, f32>> {
+    let segment_scores = |(index, segment): (usize, &PathSegment)| {
+        let mut scores = BTreeMap::new();
+        let last = HypothesisId::new(index as u32);
+        for c in trace_hooks(layers, (slices, segment.slices), rules, last, true) {
+            *scores.entry(c.rule).or_insert(0.0) += c.weighted;
+        }
+        scores
+    };
+    path.iter().enumerate().map(segment_scores).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

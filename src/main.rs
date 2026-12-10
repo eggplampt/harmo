@@ -40,7 +40,7 @@ const USAGE: &str = "usage:
   harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
-  harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X]
+  harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X] [--regions]
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-lost [--set NAME]... [--facts|--causes [--limit N]]
   harmo probe-recovery [--set NAME]...
@@ -394,7 +394,7 @@ fn probe_fit(args: &Args) -> Result<(), String> {
     let pieces = load(args, &sets)?;
     let top = cost.as_ref().unwrap_or(&base);
     let rules = harmo::bench::fit_totals::FitRules { base: &base, top, constrained: &constrained };
-    for record in harmo::bench::fit_totals::probe(&pieces, rules, &config) {
+    for record in harmo::bench::fit_totals::probe(&pieces, rules, &config, args.has("regions")) {
         println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
     }
     Ok(())
