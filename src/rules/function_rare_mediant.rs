@@ -13,8 +13,9 @@ pub const RULES: &[Rule] = &[Rule {
     location: concat!(file!(), ":", line!()),
     topic: Topic::Function,
     summary: "Avoid reading the mediant triad (iii) in major, the least used diatonic triad. A third or \
-              sixth over the third degree in the bass is almost always I6 rather than iii. In minor, \
-              the mediant is the major triad III; the augmented III+ is rare.",
+              sixth over the third degree in the bass is almost always I6 rather than iii. Over the fifth \
+              degree in the bass, iii6 serves as a cadential six-four does, so it costs nothing there. In \
+              minor, the mediant is the major triad III; the augmented III+ is rare.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -28,6 +29,10 @@ pub const RULES: &[Rule] = &[Rule {
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 58 (the common diatonic triads in minor include III but no augmented triad)",
         },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 323 (the iii6 serves the same function as a cadential I64)",
+        },
     ],
     principles: &[],
     explainers: &[],
@@ -40,6 +45,8 @@ pub const RULES: &[Rule] = &[Rule {
 const MEDIANT: i32 = 4;
 /// The mediant root in minor, in fifths above the tonic.
 const MINOR_MEDIANT: i32 = -3;
+/// The dominant, in fifths above the tonic.
+const DOMINANT: i32 = 1;
 
 fn rare_mediant(context: &KeyCloseContext, _: &[f64]) -> f32 {
     let (chord, function) = (context.segment.heard.chord, context.segment.function);
@@ -48,7 +55,10 @@ fn rare_mediant(context: &KeyCloseContext, _: &[f64]) -> f32 {
     }
     let degree = chord.root - function.key.tonic;
     let is_rare = match function.key.mode {
-        Mode::Major => chord.quality == Quality::Minor && degree == MEDIANT,
+        Mode::Major => {
+            let bass_degree = context.segment.heard.bass_tpc() - function.key.tonic;
+            chord.quality == Quality::Minor && degree == MEDIANT && bass_degree != DOMINANT
+        }
         Mode::Minor => chord.quality == Quality::Augmented && degree == MINOR_MEDIANT,
     };
     if is_rare { -1.0 } else { 0.0 }
@@ -67,10 +77,16 @@ mod tests {
 
     /// Scores a diatonic chord read in the given key.
     fn score(tonic: &str, mode: &str, root: &str, quality: Quality) -> f32 {
+        score_over(tonic, mode, root, quality, None)
+    }
+
+    /// Scores a diatonic chord read in the given key, over the given bass note if any.
+    fn score_over(tonic: &str, mode: &str, root: &str, quality: Quality, bass: Option<&str>) -> f32 {
         let key = Key::parse(tonic, mode).unwrap();
         let chord = Chord::new(tpc_from_name(root).unwrap(), quality);
         let reading = Reading { chord, function: Function::diatonic(key) };
-        let segment = key_segment(reading);
+        let mut segment = key_segment(reading);
+        segment.heard.bass.note = bass.map(|name| (55, tpc_from_name(name).unwrap()));
         rare_mediant(
             &KeyCloseContext {
                 segment: &segment,
@@ -85,6 +101,16 @@ mod tests {
     #[test]
     fn mediant_in_major_costs() {
         assert_eq!(score("C", "major", "E", Quality::Minor), -1.0);
+    }
+
+    #[test]
+    fn mediant_over_the_dominant_is_free() {
+        assert_eq!(score_over("C", "major", "E", Quality::Minor, Some("G")), 0.0);
+    }
+
+    #[test]
+    fn mediant_over_its_root_costs() {
+        assert_eq!(score_over("C", "major", "E", Quality::Minor, Some("E")), -1.0);
     }
 
     #[test]
