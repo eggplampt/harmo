@@ -196,8 +196,10 @@ fn matches_but_inversion(reading: &Reading, truth: &Label) -> bool {
 
 /// Takes back, once a segment's bass is known, the reward of each marked slice of the segment
 /// whose inversion is not the analyst's, so that the modes that reward the whole reading reward full readings.
+/// The `full` mode leaves it out: a charge that waits for a segment to close, at the oracle's weight,
+/// lets a hypothesis that never closes its segment outrun every other by hundreds and keep one chord to the end.
 fn inversion_correction(context: &KeyCloseContext, _: &[f64]) -> f32 {
-    if !rewards_whole_reading() {
+    if !rewards_whole_reading() || mode() == "full" {
         return 0.0;
     }
     let label = context.segment.label();
