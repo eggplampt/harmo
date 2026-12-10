@@ -56,6 +56,9 @@ pub struct Exits {
     /// For each exit in `keys`, what its hypothesis has heard once its last segment closes
     /// (see `Config::hearing_parent_margin`), or empty when no parents are kept apart by it.
     pub hearings: Vec<Hearing>,
+    /// For each exit in `keys`, how its hypothesis hears the sevenths of the recent music
+    /// (see `Config::seventh_parent_margin`), or empty when no parents are kept apart by it.
+    pub seventh_hearings: Vec<super::seventh_parents::SeventhHearing>,
 }
 
 /// A hypothesis that a new reading opens after.
@@ -114,7 +117,14 @@ impl ChordExits {
             keys.push(key_exit_from_start());
         }
         let detail_start = keys.len();
-        Exits { chords: self.chords, keys, detail_start, histories: Vec::new(), hearings: Vec::new() }
+        Exits {
+            chords: self.chords,
+            keys,
+            detail_start,
+            histories: Vec::new(),
+            hearings: Vec::new(),
+            seventh_hearings: Vec::new(),
+        }
     }
 }
 
