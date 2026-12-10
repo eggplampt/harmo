@@ -1,7 +1,7 @@
 //! Scores how well the notes of a slice fit the chord of a reading.
 
 use super::chord_bass_arrival::is_arrival_figure;
-use super::chord_ornament_figure::{OrnamentFigure, ornament_figure, resolution};
+use super::chord_ornament_figure::{OrnamentFigure, ornament_figure};
 use super::chord_pedal::PedalTest;
 use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::chord_hooks::{ChordHook, ChordSliceContext};
@@ -161,8 +161,6 @@ pub const RULES: &[Rule] = &[
             DISSONANCE_PEDAL_DISCOUNT,
             DISSONANCE_PEDAL_FROM_CHORD_TONE,
             DISSONANCE_PEDAL_ROOT_TEST,
-            SUSTAINED,
-            STRUCK_TOGETHER,
         ],
         hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
@@ -374,10 +372,7 @@ pub fn assess_dissonance<R: Recorder>(context: &ChordSliceContext, params: &[f64
     let count = f64::from(heard).max(MIN_NOTES.read(params));
     let scale = context.slice.duration as f32 / count as f32;
     let note_cost = |n: &SliceNote| {
-        dissonance_cost(n, context.slice, resolves(context, n, params), params)
-            * sustained(context, n, params)
-            * struck_together(context, n, params)
-            * pedal.weight(context, n)
+        dissonance_cost(n, context.slice, resolves(context, n, params), params) * pedal.weight(context, n)
     };
     let cost: f32 = notes.iter().filter(is_ornamental).map(note_cost).sum();
     if R::ON {
@@ -468,11 +463,6 @@ const BASS_LEVEL: Param = Param {
     provenance: "chosen: r14-downbeat, round 14 (half bar and downbeat: on other beats most moves of the bass the engine holds through are held through by the analysts too); measured: r14-downbeat, round 14 (at bass_accent 1.5, 2 / 4: tune full +0.06 / +0.05, chord +0.14 / +0.08, offered -0.10 / -0.03 against +0.07, +0.11, -0.03 at 3; 3 kept)",
 };
 
-/// Cost factor for a nonchord tone held over from an earlier slice that does not move on by step
-/// within the look-ahead: a sustained note that fits none of the usual figures.
-const SUSTAINED: Param =
-    Param { index: 8, name: "sustained", default: 1.5, unit: "ratio", provenance: "trial: r48-chord" };
-
 fn dissonance_cost(note: &SliceNote, slice: &Slice, resolves: bool, params: &[f64]) -> f32 {
     let resolution = if resolves { STEP_RESOLUTION.read(params) as f32 } else { 1.0 };
     let accent = if is_accented(note, slice) { ACCENT.read(params) as f32 } else { 1.0 };
@@ -480,33 +470,12 @@ fn dissonance_cost(note: &SliceNote, slice: &Slice, resolves: bool, params: &[f6
     resolution * accent * bass
 }
 
-/// Cost factor for an accented note struck together with every other sounding voice (three or more)
-/// that is followed by a step: such a note keeps only part of the step's discount.
-const STRUCK_TOGETHER: Param =
-    Param { index: 9, name: "struck_together", default: 2.0, unit: "ratio", provenance: "trial: r48-chord" };
-
 /// Returns whether a nonchord tone resolves by step: in the next slice, or, as a suspension or appoggiatura
 /// over a bass that has just arrived on a strong beat as a member of the chord, into the chord within the look-ahead.
 fn resolves(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> bool {
     let level = BASS_LEVEL.read(params) as u8;
     is_followed_by_step(note, context.next_slice)
         || is_arrival_figure(context.slices, context.index, note, context.chord, level)
-}
-
-/// Returns `STRUCK_TOGETHER` for an accented note struck together with every other voice, three or more,
-/// and followed by a step, and 1 otherwise.
-fn struck_together(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> f32 {
-    let is_block = note.attacked && is_accented(note, context.slice) && context.slice.is_struck_together(3);
-    let is_stepped = is_block && is_followed_by_step(note, context.next_slice);
-    if is_stepped { STRUCK_TOGETHER.read(params) as f32 } else { 1.0 }
-}
-
-/// Returns `SUSTAINED` for a note held over from an earlier slice that neither resolves nor is released
-/// onto a note a step away within the look-ahead, and 1 otherwise.
-fn sustained(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> f32 {
-    let moves_on =
-        || resolves(context, note, params) || resolution(context.slices, context.index, note).is_some();
-    if note.attacked || moves_on() { 1.0 } else { SUSTAINED.read(params) as f32 }
 }
 
 /// Returns whether the note is the lowest of a slice of more than one pitch class
