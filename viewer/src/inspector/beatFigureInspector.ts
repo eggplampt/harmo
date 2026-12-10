@@ -1,7 +1,7 @@
 import type { ChordOffer } from "../analysisDocument";
 import { el } from "../dom/element";
 import { spanOffers } from "../listening/listening";
-import { BEAT_FIGURE_MEANING, beatFigureSentence } from "../wording/beatFigureWords";
+import { beatFigureSentence, figureMeaning } from "../wording/beatFigureWords";
 import { readingInKey } from "../wording/readingWords";
 import type { InspectorContext } from "./inspectorContext";
 import { offeredSection } from "./offeredSection";
@@ -27,7 +27,7 @@ export function beatFigureSections(
     el("p", "insp-place", place),
     chordLine(heard),
     el("p", "insp-status", beatFigureSentence(figure)),
-    section("What the figure heard at the beat is", [el("p", "", BEAT_FIGURE_MEANING)]),
+    section(figureMeaning(figure)[0], [el("p", "", figureMeaning(figure)[1])]),
     offered,
     rules,
   ].filter((node): node is HTMLElement => node !== null);

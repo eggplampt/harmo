@@ -2,7 +2,12 @@ import { expect, test } from "vitest";
 import type { ChordOffer } from "../analysisDocument";
 import { reading } from "../testing/documentBuilders";
 import { sentenceFaults } from "../testing/sentenceFaults";
-import { BEAT_FIGURE_MEANING, beatFigureHint, beatFigureSentence } from "./beatFigureWords";
+import {
+  BEAT_FIGURE_MEANING,
+  ROOTLESS_MEANING,
+  beatFigureHint,
+  beatFigureSentence,
+} from "./beatFigureWords";
 
 /** A tonic harmony in G whose bass at the beat is D and which has a seventh there. */
 const figure: ChordOffer = {
@@ -25,9 +30,29 @@ test("a figure without its own reading is named by the reading that holds its ha
   expect(beatFigureHint({ ...figure, heard_as: undefined })).toMatch(/^I64 in G:/);
 });
 
+/** A dominant seventh in C over D, whose root is silent, named as the leading-tone triad. */
+const rootless: ChordOffer = {
+  chord: "Bo",
+  inversion: 1,
+  heard_at_beat: false,
+  rootless: true,
+  heard_as: reading("C", "viio6", { chord: "Bo", root: "B", quality: "o", inversion: 1 }),
+  shortfall: 0,
+  held_by: reading("C", "V43", { chord: "G7", root: "G", quality: "Mm7", inversion: 2 }),
+  trace: [],
+};
+
+test("the hover text of another spelling of the dominant names it and the reading it renames", () => {
+  expect(beatFigureHint(rootless)).toBe(
+    "viio6 in C: V43 in C named the other way, since the root of the dominant does not sound now",
+  );
+});
+
 test.each([
   ["what the figure heard at the beat is", BEAT_FIGURE_MEANING],
   ["how a figure heard at the beat relates to its harmony", beatFigureSentence(figure)],
+  ["why the dominant has two names", ROOTLESS_MEANING],
+  ["how another spelling of the dominant relates to its reading", beatFigureSentence(rootless)],
 ])("%s is well formed", (_, said) => {
   expect(sentenceFaults(said)).toEqual([]);
 });

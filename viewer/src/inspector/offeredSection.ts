@@ -93,7 +93,8 @@ function offerRow(
 }
 
 function beatRow(chord: ChordOffer, isSelected: boolean, onClick: () => void): HTMLElement {
-  return rowButton(chord.heard_as!, "heard at the beat", "", isSelected, onClick);
+  const tag = chord.rootless ? "the dominant named the other way" : "heard at the beat";
+  return rowButton(chord.heard_as!, tag, "", isSelected, onClick);
 }
 
 function rowButton(

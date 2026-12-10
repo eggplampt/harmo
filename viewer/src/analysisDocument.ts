@@ -312,7 +312,15 @@ export interface ChordOffer {
    * inside a harmony that some reading holds, though no reading holds the chord in this form.
    */
   heard_at_beat: boolean;
-  /** For a figure heard at the beat, the Roman numeral it makes of the harmony of the reading that holds it. */
+  /**
+   * True for the other spelling of the dominant: the leading-tone triad beside a dominant seventh whose root is
+   * silent, or the dominant seventh beside the leading-tone triad, which no reading holds in this form.
+   */
+  rootless?: boolean;
+  /**
+   * For a figure heard at the beat or another spelling of the dominant, the Roman numeral it makes of the harmony
+   * of the reading that holds it.
+   */
   heard_as?: Reading;
   /** How far the reading that holds the chord, or its harmony, stood behind the strongest. */
   shortfall: number;

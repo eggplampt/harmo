@@ -9,6 +9,7 @@ use crate::bench::beat_figure::triad_of;
 use crate::bench::layer_frames::{layer_candidates, layer_offers_heard};
 use crate::bench::layer_offers::ChordName;
 use crate::bench::offer_pool::OfferPool;
+use crate::bench::rootless_offers::rootless_spelling;
 use crate::bench::runner::{EvalConfig, offered_holders};
 use crate::engine::finding::Finding;
 use crate::engine::history::ReadingHistory;
@@ -18,6 +19,7 @@ use crate::engine::ruleset::RuleSet;
 use crate::engine::trace::Contribution;
 use crate::heard::Heard;
 use crate::pitch::tpc_name;
+use crate::theory::chord::Chord;
 use crate::theory::key::Key;
 use crate::theory::label::Label;
 use serde::Serialize;
@@ -133,8 +135,13 @@ pub struct ChordOfferOutput {
     /// Whether the chord is the figure heard at the beat inside a held harmony,
     /// which no hypothesis holds in this figure; its holder then holds the harmony.
     pub heard_at_beat: bool,
-    /// For a figure heard at the beat, the Roman-numeral reading that it makes of its holder's harmony:
-    /// the holder's reading with the bass and the seventh heard at the beat.
+    /// Whether the chord is the other spelling of its holder's dominant function, which no hypothesis holds:
+    /// the leading-tone triad beside a dominant seventh whose root is silent, or the reverse.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub rootless: bool,
+    /// For a figure heard at the beat or another spelling of the dominant, the Roman-numeral reading that it makes
+    /// of its holder's harmony: the holder's reading with the bass and the seventh heard at the beat, or with the
+    /// other spelling.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub heard_as: Option<ReadingOutput>,
     #[serde(flatten)]
@@ -278,12 +285,14 @@ fn chord_offers(context: &OfferContext) -> Vec<ChordOfferOutput> {
         let held = best_holder(context, &|label| ChordName::of(label) == chord);
         let in_harmony =
             |label: &Label| label.root == chord.root && triad_of(label.quality) == triad_of(chord.quality);
-        let holder =
-            held.or_else(|| best_holder(context, &in_harmony)).expect("an offered chord has a holder");
+        let figured = held.or_else(|| best_holder(context, &in_harmony));
+        let rootless = || best_holder(context, &|label| rootless_of(context, label) == Some(chord));
+        let holder = figured.or_else(rootless).expect("an offered chord has a holder");
         ChordOfferOutput {
             chord: format!("{}{}", tpc_name(chord.root), chord.quality.label()),
             inversion: chord.inversion,
-            heard_at_beat: held.is_none(),
+            heard_at_beat: held.is_none() && figured.is_some(),
+            rootless: figured.is_none(),
             heard_as: held.is_none().then(|| heard_reading(context, holder, chord)),
             holder: holder_output(context, holder),
         }
@@ -291,11 +300,19 @@ fn chord_offers(context: &OfferContext) -> Vec<ChordOfferOutput> {
     chords.into_iter().map(offer).collect()
 }
 
-/// Returns the holder's reading of the slice with the figure of `chord`, which shares its root and triad.
+/// Returns the holder's reading of the slice with the figure of `chord`, which shares its root and triad, or with
+/// `chord` as the other spelling of its dominant function.
 fn heard_reading(context: &OfferContext, holder: KeyHypothesisId, chord: ChordName) -> ReadingOutput {
     let segment = covering(context, holder);
-    let label = Label { quality: chord.quality, inversion: chord.inversion, ..segment.label };
+    let named = Chord::new(chord.root, chord.quality);
+    let bass = named.members().nth(chord.inversion as usize).unwrap_or(chord.root);
+    let label = Label::new(segment.label.key, segment.label.tonicized, named, bass);
     reading_output(&label, segment.reading.function.category)
+}
+
+/// Returns the other spelling of a reading's dominant function at the moment, if it has one.
+fn rootless_of(context: &OfferContext, label: &Label) -> Option<ChordName> {
+    rootless_spelling(label, &context.heard.slices()[context.heard.now()])
 }
 
 /// Returns the best hypothesis, among those offered by layer, whose reading `holds` accepts, if any.
