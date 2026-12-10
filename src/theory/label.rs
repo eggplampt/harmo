@@ -88,7 +88,8 @@ fn numeral(degree: Degree, quality: Quality) -> String {
     format!("{accidental}{body}")
 }
 
-fn inversion_figure(quality: Quality, inversion: u8) -> &'static str {
+/// Returns the figure that marks the inversion of a chord of the given quality, such as `6` or `43`.
+pub(crate) fn inversion_figure(quality: Quality, inversion: u8) -> &'static str {
     let sevenths = ["7", "65", "43", "2"];
     let triads = ["", "6", "64", ""];
     match quality {

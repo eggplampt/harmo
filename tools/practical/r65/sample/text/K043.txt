@@ -1,0 +1,45 @@
+K043: quartets-haydn-franz-joseph-op20-no3-2, measure 78, time 232.0 (quarter notes from the start)
+judging point: time 240.0 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: f: VII
+key to judge: f (F minor)
+
+=== quartets-haydn-franz-joseph-op20-no3-2 around 232
+--- expert (main)
+m76       226.00   f: i [Fm]
+m76       228.00   f: i2 [Fmm7]
+m77       229.00   f: V65/VII [BbMm7]
+m78       232.00   f: VII [EbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m75 224: Db4 Bb4
+  m75 224.5: C4 [Bb4]
+  m75 225: E3 C4 Bb4
+  m75 225.5: C4 [E3 C4 Bb4]
+  m76 226: F3 F4 Ab4
+  m76 226.5: C4 [F3 F4 Ab4]
+  m76 227: Db4 Ab4 F5 [F3]
+  m76 227.5: C4 [F3 Ab4 F5]
+  m76 228: Eb3 Ab4 F5
+  m76 228.5: C4 [Eb3 Ab4 F5]
+  m77 229: D3 Ab4 F5
+  m77 229.5: Bb3 [D3 Ab4 F5]
+  m77 230: C4 [D3 Ab4 F5]
+  m77 230.5: Bb3 [D3 Ab4 F5]
+  m77 231: F4 Ab4 [D3]
+  m77 231.5: Bb3 [D3 F4 Ab4]
+  m78 232: Eb3 Eb4 G4   <== the moment
+  m78 232.5: Bb3 [Eb3 Eb4 G4]
+  m78 233: C4 G4 Eb5 [Eb3]
+  m78 233.5: Bb3 [Eb3 G4 Eb5]
+  m78 234: D3 G4 Eb5
+  m78 234.5: Bb3 [D3 G4 Eb5]
+  m79 235: C3 G4 Eb5
+  m79 235.5: Ab3 [C3 G4 Eb5]
+  m79 236: Bb3 [C3 G4 Eb5]
+  m79 236.5: Ab3 [C3 G4 Eb5]
+  m79 237: Eb4 G4 [C3]
+  m79 237.5: Ab3 [C3 Eb4 G4]
+  m80 238: D3 D4 F4
+  m80 238.5: Ab3 [D3 D4 F4]
+  m80 239: Bb3 F4 D5 [D3]
+  m80 239.5: Ab3 [D3 F4 D5]
+  m80 240: C3 F4 D5   (last onset heard by the judging point)

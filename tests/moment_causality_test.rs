@@ -1,15 +1,23 @@
-//! Moment causality: the rules that shape what is offered for a moment may read the notes only up to the moment.
+//! Moment causality: what is offered for a moment reads only what has been heard by the point it is reported at.
 //!
-//! The readings offered for a moment come from the hypotheses held some time after it: the offer lag at the time,
-//! and two bars on once settled, as `bench` judges them. Those hypotheses may have revised their hearing of the
-//! moment in the light of the music heard since, as a listener does. The rules that add to or leave out of what
-//! they offer may not: a note that has yet to sound at the moment is no evidence for how the moment can be heard.
-//! The prefix-invariance test cannot see this, since the music between the moment and the beam the offers are read
-//! from is present in both of the runs it compares.
+//! The readings offered for a moment are reported some time after it: the offer lag at the time, and the settled
+//! lag once settled, as `bench` judges them. What is offered then is the listener's understanding of the moment
+//! once they have heard up to that point, the report slice: the slices up to it, and the beams and hypotheses
+//! stored by it. The rules that add to or leave out of what is offered may read anything heard by the report
+//! slice, including notes after the moment and the keys an interpretation holds after the moment up to the report
+//! slice, since that looks back from the report point. They may read nothing after it: no note of a later slice,
+//! no later beam or hypothesis, no key an interpretation holds later, and not the ranking settled once the whole
+//! piece has been heard.
 //!
-//! For real pieces from each corpus, the engine runs once. For each slice, the readings offered (whole and by
-//! layer, at the offer lag and once settled) are read twice from the same hypotheses: once from the music as it
-//! is, and once with every note after the slice taken away. The two must be the same.
+//! The prefix-invariance test cannot see a rule that crosses this line. It compares a run on the whole piece with
+//! runs on the piece cut off at a few points, and checks a moment only where it is reported before the cut, so the
+//! music and beams between the report slice and the cut are present in both of its runs.
+//!
+//! For real pieces from each corpus, the engine runs once. For each report slice, the readings offered (whole and
+//! by layer, at the offer lag and once settled) for every moment reported there are read twice: once from the full
+//! analysis and music, and once from what has been heard by the report slice alone, with the notes of every later
+//! slice taken away and the analysis cut to what the search had stored by then (`Analysis::heard_by`). The two must
+//! be the same, and reading from what has been heard must not panic.
 //!
 //! The pieces come from `data/`, which `tools/prepare_corpus.py` writes. Without it the test does nothing.
 
@@ -19,11 +27,12 @@ use harmo::bench::offer_pool::OfferPool;
 use harmo::bench::runner::{EvalConfig, offered_from};
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::{Analysis, analyze};
-use harmo::heard::Heard;
+use harmo::heard::{Heard, lagged_slice};
 use harmo::rules::default_rules;
 use harmo::score::musicxml::read_score;
 use harmo::score::slicing::{Slice, slice_score};
 use rayon::prelude::*;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 
 /// One piece from each corpus of `tune`, as the manifest names it.
@@ -47,17 +56,18 @@ const BARS: usize = 40;
 const LISTED: usize = 3;
 
 #[test]
-fn what_is_offered_for_a_moment_does_not_read_later_notes() {
+fn what_is_offered_for_a_moment_reads_nothing_after_its_report_slice() {
     let Ok(manifest) = Manifest::load(Path::new("data")) else {
         eprintln!("no data/: moment causality not checked");
         return;
     };
     let differences: Vec<String> =
         PIECES.par_iter().flat_map(|id| piece_differences(&manifest, id)).collect();
-    assert!(differences.is_empty(), "offers read notes after the moment:\n{}", differences.join("\n"));
+    assert!(differences.is_empty(), "offers read past their report slice:\n{}", differences.join("\n"));
 }
 
-/// Returns the first slices of the piece whose offers change when the notes after them are taken away.
+/// Returns the first moments of the piece whose offers change when read from what has been heard by their
+/// report slice alone.
 fn piece_differences(manifest: &Manifest, id: &str) -> Vec<String> {
     let entry = manifest.pieces.iter().find(|p| p.id == id).expect("the piece is in the manifest");
     let score = read_score(&manifest.root.join(&entry.score)).expect("the score reads");
@@ -67,17 +77,26 @@ fn piece_differences(manifest: &Manifest, id: &str) -> Vec<String> {
     let config = EvalConfig::default();
     let analysis = analyze(&slices, &rules, &config.engine);
     let configs = [("at the time", config.clone()), ("settled", config.settled())];
+    let reports = configs.each_ref().map(|(_, config)| report_slices(&slices, config.offer_lag));
     let mut found = vec![];
-    for at in 0..slices.len() {
-        let blind = without_notes_after(&slices, at);
-        for (when, config) in &configs {
-            let seen = offers(&analysis, &slices, at, config);
-            let blinded = offers(&analysis, &blind, at, config);
-            for ((what, with), (_, without)) in seen.iter().zip(&blinded).filter(|(a, b)| a != b) {
-                found.push(format!(
-                    "{id}: slice {at} ({:.2}), {what} {when}\n  with later notes:    {with}\n  without later notes: {without}",
-                    slices[at].start
-                ));
+    for last in 0..slices.len() {
+        let heard_slices = without_notes_after(&slices, last);
+        let heard_analysis = analysis.heard_by(last);
+        for ((when, config), reports) in configs.iter().zip(&reports) {
+            for at in (0..=last).filter(|&at| reports[at] == last) {
+                let full = offers(&analysis, &slices, at, config);
+                let heard =
+                    catch_unwind(AssertUnwindSafe(|| offers(&heard_analysis, &heard_slices, at, config)));
+                let place = format!("{id}: slice {at} ({:.2}) reported at slice {last}", slices[at].start);
+                let Ok(heard) = heard else {
+                    found.push(format!("{place}: reading the offers {when} from what was heard panicked"));
+                    continue;
+                };
+                for ((what, with), (_, without)) in full.iter().zip(&heard).filter(|(a, b)| a != b) {
+                    found.push(format!(
+                        "{place}, {what} {when}\n  from everything:   {with}\n  from what is heard: {without}"
+                    ));
+                }
             }
         }
     }
@@ -85,10 +104,15 @@ fn piece_differences(manifest: &Manifest, id: &str) -> Vec<String> {
     found
 }
 
-/// Returns the slices with the notes of every slice after `at` taken away.
-fn without_notes_after(slices: &[Slice], at: usize) -> Vec<Slice> {
+/// Returns the slice at which each slice's offers are reported, `lag` quarter notes after it.
+fn report_slices(slices: &[Slice], lag: f64) -> Vec<usize> {
+    (0..slices.len()).map(|at| lagged_slice(slices, at, lag)).collect()
+}
+
+/// Returns the slices with the notes of every slice after `last` taken away.
+fn without_notes_after(slices: &[Slice], last: usize) -> Vec<Slice> {
     let blind = |(index, slice): (usize, &Slice)| {
-        let notes = if index > at { vec![] } else { slice.notes.clone() };
+        let notes = if index > last { vec![] } else { slice.notes.clone() };
         Slice { notes, ..slice.clone() }
     };
     slices.iter().enumerate().map(blind).collect()

@@ -62,7 +62,7 @@ pub fn layer_alternatives(
 }
 
 /// Returns the reading that stands for each key and each chord offered by layer for the slice heard now.
-fn layer_readings(heard: &Heard, config: &EvalConfig) -> (Vec<Label>, Vec<Label>) {
+pub(super) fn layer_readings(heard: &Heard, config: &EvalConfig) -> (Vec<Label>, Vec<Label>) {
     let (Some(pool), Some((_, candidates))) = (OfferPool::heard(heard), layer_candidates(heard, config))
     else {
         return (vec![], vec![]);

@@ -23,6 +23,13 @@ impl KeyMemories {
     pub fn get(&self, hypothesis: KeyHypothesisId) -> &KeyMemory {
         &self.items[self.of[hypothesis.0 as usize] as usize]
     }
+
+    /// Returns the memories of the first `count` key hypotheses stored, and of no later one.
+    pub fn of_first(&self, count: usize) -> KeyMemories {
+        let of = self.of[..count.min(self.of.len())].to_vec();
+        let items = of.iter().max().map_or(0, |&position| position as usize + 1);
+        KeyMemories { of, items: self.items[..items].to_vec() }
+    }
 }
 
 impl Layers {

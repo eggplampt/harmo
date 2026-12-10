@@ -1,0 +1,56 @@
+K011: quartets-haydn-franz-joseph-op20-no4-2, measure 88, time 175.25 (quarter notes from the start)
+judging point: time 183.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: d: Ger65
+key to judge: D (D major)
+
+=== quartets-haydn-franz-joseph-op20-no4-2 around 175.25
+--- expert (main)
+m84       168.00   d: V6/iv [DM]
+m85       168.50   d: bII6 [EbM]
+m86       170.50   d: viio65/iv [F#dd7]
+m87       172.50   d: iv6 [Gm]
+m88       174.50   d: Ger65 [G#Ger+6]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m84 167.5: C#4 E4 A4 [A3]
+  m84 168: F#3 D4 A4 A5
+  m84 168.167: D5 [F#3 D4 A5]
+  m84 168.333: C5 [F#3 D4 A5]
+  m85 168.5: G3 Bb4 A5 [D4]
+  m85 169: Eb4 G5 [G3 Bb4]
+  m85 169.5: Eb4 [G3 Bb4 G5]
+  m85 170: Bb4 Bb5 [G3 Eb4]
+  m85 170.167: Eb5 [G3 Eb4 Bb5]
+  m85 170.333: D5 [G3 Eb4 Bb5]
+  m86 170.5: A3 C5 Bb5 [Eb4]
+  m86 170.75: A5 [A3 Eb4 C5]
+  m86 171: F#4 A5 [A3 C5]
+  m86 171.5: F#4 [A3 C5 A5]
+  m86 172: Eb5 C6 [A3 F#4]
+  m86 172.25: D5 [A3 F#4 C6]
+  m87 172.5: Bb3 D5 [F#4 C6]
+  m87 173: G4 Bb5 [Bb3 D5]
+  m87 173.5: G4 [Bb3 D5 Bb5]
+  m87 174: Bb5 [Bb3 G4 D5]
+  m87 174.125: C6 [Bb3 G4 D5]
+  m87 174.25: Bb5 [Bb3 G4 D5]
+  m87 174.375: C6 [Bb3 G4 D5]
+  m88 174.5: D6 [Bb3 G4 D5]
+  m88 175: G#4 D5 [Bb3 D6]
+  m88 175.125: E5 [Bb3 G#4 D6]
+  m88 175.25: D5 [Bb3 G#4 D6]   <== the moment
+  m88 175.375: E5 [Bb3 G#4 D6]
+  m88 175.5: G#4 F5 [Bb3 D6]
+  m88 176: G#4 F5 [Bb3 D6]
+  m89 176.5: A3 A4 D6 F6
+  m89 177.5: A2 A3 [D6 F6]
+  m89 178: C#6 E6 [A2 A3]
+  m90 178.5: Bb5 D6
+  m90 179: A5 C#6
+  m90 179.5: G5 Bb5
+  m90 180: F5 A5
+  m91 180.5: E5 G5
+  m91 181: D5 F5
+  m91 181.5: C#5 E5
+  m91 182: G4 Bb4 C#5 E5
+  m92 182.5: C5 E5 [G4 Bb4]
+  m92 183: F4 A4 [C5 E5]   (last onset heard by the judging point)

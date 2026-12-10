@@ -1,0 +1,87 @@
+C013: piano-sonatas-mozart-wolfgang-amadeus-k284-1, measure 59, time 232.0 (quarter notes from the start)
+judging point: time 240.0 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: b: V | b: V7
+chord to judge: F# Mm7 65 (F-sharp dominant seventh, first inversion)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k284-1 around 232
+--- expert (main)
+m57       224.00   e: i6 [Em]
+m57       225.00   b: iio6 [C#d]
+m58       228.00   b: V6 [F#M]
+m58       229.00   b: V [F#M]
+m58       229.50   b: viø7 [G#dm7]
+m58       230.00   b: V6 [F#M]
+m58       230.50   b: i [Bm]
+m58       231.00   b: V6 [F#M]
+m58       231.50   b: viø7 [G#dm7]
+m59       232.00   b: V [F#M]
+--- expert (DT)
+m57       224.00   e: i6 [Em]
+m58       228.00   b: V [F#M]
+m59       232.00   b: V7 [F#Mm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m57 224: G3 E4
+  m57 224.25: E5 [G3]
+  m57 224.5: D#5 [G3]
+  m57 224.75: E5 [G3]
+  m57 225: E4 G5
+  m57 225.25: E5 [G5]
+  m57 225.5: E4 F#5
+  m57 225.75: D5 [F#5]
+  m57 226: E4 E5
+  m57 226.25: C#5 [E5]
+  m57 226.5: E4 F#5
+  m57 226.75: D5 [F#5]
+  m57 227: E4 E5
+  m57 227.25: C#5 [E5]
+  m57 227.5: E4 D5
+  m57 227.75: B4 [D5]
+  m58 228: A#4 C#5
+  m58 228.25: F#5
+  m58 228.5: E#5
+  m58 228.75: F#5
+  m58 229: F#4 A#4
+  m58 229.25: F#5 [F#4]
+  m58 229.5: G#4 B4
+  m58 229.75: F#5 [G#4]
+  m58 230: A#4 C#5
+  m58 230.25: F#5 [A#4]
+  m58 230.5: B4 D5
+  m58 230.75: F#5 [B4]
+  m58 231: A#4 C#5
+  m58 231.25: F#5 [A#4]
+  m58 231.5: G#4 B4
+  m58 231.75: F#5 [G#4]
+  m59 232: F#4 A#4   <== the moment
+  m59 232.25: F#5 [F#4]
+  m59 232.5: E#5 [F#4]
+  m59 232.75: F#5 [F#4]
+  m59 233: F#4 G5
+  m59 233.25: E5 [G5]
+  m59 233.5: F#4 F#5
+  m59 233.75: D5 [F#5]
+  m59 234: F#4 E5
+  m59 234.25: C#5 [E5]
+  m59 234.5: F#4 D5
+  m59 234.75: B4 [D5]
+  m59 235: F#4 C#5
+  m59 235.25: A#4 [C#5]
+  m59 235.5: F#4 E5
+  m59 235.75: C#5 [E5]
+  m60 236: B3 D5
+  m60 236.25: F#4 [D5]
+  m60 236.5: D4 [D5]
+  m60 236.75: F#4 [D5]
+  m60 237: B3 D6
+  m60 237.25: G4 [D6]
+  m60 237.5: D4 [D6]
+  m60 237.75: G4 [D6]
+  m60 238: B3 [D6]
+  m60 238.25: G4 [D6]
+  m60 238.5: D4 B5
+  m60 238.75: G4 [B5]
+  m60 239: B3 G5
+  m60 239.25: G4 [G5]
+  m60 239.5: D4 F#5
+  m60 239.75: G4 [F#5]
+  m61 240: B3   (last onset heard by the judging point)

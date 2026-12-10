@@ -213,6 +213,22 @@ pub struct Analysis {
     pub timing: SearchTiming,
 }
 
+impl Analysis {
+    /// Returns the analysis as it stood once the search had read slice `last`: the beams, hypotheses, memories
+    /// and merged hearings stored by then, and nothing stored after it. The settled ranking is kept only when
+    /// `last` ends the piece, since it is ranked once the whole piece has been heard.
+    pub fn heard_by(&self, last: usize) -> Analysis {
+        let is_end = last + 1 == self.layers.pitch.len();
+        Analysis {
+            layers: self.layers.heard_by(last),
+            settled: if is_end { self.settled.clone() } else { Vec::new() },
+            pruned: self.pruned.iter().take(last + 1).cloned().collect(),
+            candidate_cuts: self.candidate_cuts.iter().take(last + 1).cloned().collect(),
+            timing: self.timing,
+        }
+    }
+}
+
 pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     let stretches = stretch_starts(slices);
     let mut search = Search { rules, config, stopwatch: Stopwatch::start(), stretches: &stretches };

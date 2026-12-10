@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "wrong", "relation": "another inversion", "confidence": "high",
+  "reason": "The Alberti bass at 688 is C4-G4-E4-G4 with C4 the lowest note on each beat; E4 never stands as the bass, so the harmony is C major in root position."},
+ {"name": "C003", "verdict": "wrong", "relation": "seventh added", "confidence": "high",
+  "reason": "On beat 202 only D3, F#3, A3 and D4 sound. The C#4 at 203.667 belongs to the dominant (G4-E4-C#4 with A3) over the D pedal on the next beat, not to the tonic."},
+ {"name": "C005", "verdict": "wrong", "relation": "seventh added", "confidence": "high",
+  "reason": "The moment is Bb3-D4-Bb4-D5-F5, a plain Bb triad. A4 sounds only in the alternating Cb-Eb-A chord on the off-beats, never together with Bb, so it is a neighbouring harmony and not a seventh."},
+ {"name": "C007", "verdict": "wrong", "relation": "another inversion", "confidence": "medium",
+  "reason": "Bb5 is only the top of an upper-voice arpeggio (Bb-G-E-C) with no low part. The bass heard around it is E3 (329-330 and again at 336), so this is a first-inversion V65, not a chord with Bb in the bass."},
+ {"name": "C009", "verdict": "wrong", "relation": "seventh added", "confidence": "medium",
+  "reason": "The beat is G4-Bb4-D5 with an E6 neighbour. F4 enters only at 378.75 after Bb4 has stopped, together with G4, D5 and B5 natural, as a passing G7 to the C chord. G-Bb-D-F never sounds together."},
+ {"name": "C011", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "G3 is the bass at the moment's onset. Eb3 comes only on the weak eighth (217.5), and the lower line then moves on through F3 to G3 in parallel thirds, so root position is a strained hearing."},
+ {"name": "C013", "verdict": "wrong", "relation": "another inversion", "confidence": "high",
+  "reason": "F#4 is the repeated lowest note, a pedal throughout the bar, with A#4 above it. A# is never in the bass, so first inversion cannot be right, although E5 does later supply a seventh."},
+ {"name": "C015", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "The bass is G2 with Bb4 and Eb5, a clear I6. D5 comes only on the off-beat over F2 as a passing tone in the falling line Eb-D-C-Bb, so it is a weak basis for a major seventh."},
+ {"name": "C017", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "F3-F4-A4-C5 is a plain F triad. E3 is a passing bass tone on the second eighth (F-E-D), so the major seventh is a nonchord tone."},
+ {"name": "C019", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "At the moment C3 is still sounding as the bass, under G3, E5 and G5. E4 takes over as the lowest note only at 53.5 and begins a moving cello line (E-F-G-F-E-D), so the first-inversion hearing comes only from a weak-half chord tone."}
+]

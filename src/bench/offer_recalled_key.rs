@@ -18,8 +18,8 @@ use crate::theory::label::Label;
 
 /// Returns the best reading of `first`'s chord in another key among the readings offered `config.recall_lag`
 /// quarter notes after the moment, where readings are offered later than that and `first` is offered alone. A
-/// reading that the change of key placed at another chord offered then is not recalled: it offers a key held just
-/// before the moment beside other readings, and the first now stands alone, as where that rule offers nothing.
+/// reading that the change of key placed at another chord offered then is not recalled: beside a first reading that
+/// stands alone, that rule offers only a key reached since the moment, which it offers itself once settled.
 pub fn recalled_key_reading(
     heard: &Heard,
     config: &EvalConfig,

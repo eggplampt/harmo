@@ -1,0 +1,45 @@
+C007: quartets-haydn-franz-joseph-op20-no5-1, measure 83, time 332.0 (quarter notes from the start)
+judging point: time 340.0 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: f: V7
+chord to judge: C Mm7 2 (C dominant seventh, 2)
+
+=== quartets-haydn-franz-joseph-op20-no5-1 around 332
+--- expert (main)
+m82       324.00   f: V7 [CMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m82 324: C3 G3 Bb3 F5
+  m82 325: E5 [C3 G3 Bb3]
+  m82 325.25: F5 [C3 G3 Bb3]
+  m82 325.5: G5 [C3 G3 Bb3]
+  m82 325.75: Ab5 [C3 G3 Bb3]
+  m82 326: Bb5 [C3 G3 Bb3]
+  m82 326.25: G5 [C3 G3 Bb3]
+  m82 326.5: E5
+  m82 326.75: Db5
+  m82 327: Bb4
+  m82 327.25: G4
+  m82 327.5: E4
+  m82 327.75: G4
+  m83 328: Bb4
+  m83 328.25: Db5
+  m83 328.5: E5
+  m83 328.75: G5
+  m83 329: E3 C5 G5 Bb5
+  m83 329.5: E3 C5 G5 Bb5
+  m83 330: E3 C5 G5 Bb5
+  m84 333.5: Bb5   <== the moment
+  m84 333.667: G5
+  m84 333.833: E5 [G5]
+  m84 334: C5
+  m84 335.5: Bb5
+  m84 335.667: G5
+  m84 335.833: E5 [G5]
+  m85 336: E3 G4 Bb4 C5
+  m85 337.5: Bb5
+  m85 337.667: G5
+  m85 337.833: E5 [G5]
+  m85 338: C5
+  m85 338.5: Bb4
+  m85 339: Ab4
+  m85 339.5: G4
+  m86 340: F4   (last onset heard by the judging point)

@@ -39,15 +39,27 @@ impl RelatedKeyOffers {
 /// unexplained, where those of 8 have it seven times as often.
 pub const PIVOT_WINDOW: f64 = 8.0;
 
+/// Where the first reading's interpretation must hold another key for a reading of the first reading's chord in that
+/// key to be offered.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KeyHeld {
+    /// Within the window before the moment or in the music heard since: the key left before the moment, or a key the
+    /// music has since moved into.
+    Near,
+    /// In the music heard since the moment only: a key the music has since moved into.
+    Since,
+}
+
 /// Reports whether an alternative reads the first reading's chord in another key that the first reading's own
-/// interpretation holds within the window before the moment. The two then hear one change of key placed at
-/// different chords, as a chord common to two keys can be heard in either (Kostka, Payne and Almén 2023,
-/// pp. 302–303). A key that the interpretation reaches only after the moment is left out: it is a key of music
-/// that has yet to sound at the moment.
+/// interpretation holds within the window around the moment, as `held` asks, up to the point at which the offer is
+/// reported. A key the listener has since heard the music move into is heard as reached through this chord, and a
+/// key left just before the moment as still holding it. The two then hear one change of key placed at different
+/// chords, as a chord common to two keys can be heard in either (Kostka, Payne and Almén 2023, pp. 302–303).
 pub fn places_change_elsewhere(
     heard: &Heard,
     (first_holder, first): (KeyHypothesisId, &Label),
     alternative: &Label,
+    held: KeyHeld,
 ) -> bool {
     let (differs_in, _) = label_relation(alternative, first);
     if differs_in != "key" || alternative.key == first.key {
@@ -55,13 +67,14 @@ pub fn places_change_elsewhere(
     }
     let moment = heard.slices()[heard.now()].start;
     let segments = heard.segments_of(first_holder);
-    segments.iter().any(|s| s.label.key == alternative.key && is_held_before(s.start..s.end, moment))
+    segments.iter().any(|s| s.label.key == alternative.key && is_held(s.start..s.end, moment, held))
 }
 
-/// Reports whether a segment spanning `span` ends within `PIVOT_WINDOW` before the moment, or covers it, and so
-/// holds a key of music heard by the moment.
-pub fn is_held_before(span: std::ops::Range<f64>, moment: f64) -> bool {
-    span.end > moment - PIVOT_WINDOW && span.start <= moment + 1e-6
+/// Reports whether a segment spanning `span` holds its key as `held` asks: it lies within `PIVOT_WINDOW` of the
+/// moment, and, for `KeyHeld::Since`, begins after it.
+pub fn is_held(span: std::ops::Range<f64>, moment: f64, held: KeyHeld) -> bool {
+    let is_near = span.end > moment - PIVOT_WINDOW && span.start < moment + PIVOT_WINDOW;
+    is_near && (held == KeyHeld::Near || span.start > moment + 1e-6)
 }
 
 #[cfg(test)]
@@ -80,13 +93,18 @@ mod tests {
     }
 
     #[test]
-    fn a_segment_that_begins_after_the_moment_is_not_held_before_it() {
-        assert!(!is_held_before(10.5..12.0, 10.0));
+    fn a_key_left_just_before_the_moment_is_held_near_it() {
+        assert!(is_held(0.0..3.0, 10.0, KeyHeld::Near));
     }
 
     #[test]
-    fn a_segment_that_ends_within_the_window_before_the_moment_is_held_before_it() {
-        assert!(is_held_before(0.0..3.0, 10.0));
+    fn a_key_left_just_before_the_moment_is_not_held_since() {
+        assert!(!is_held(0.0..3.0, 10.0, KeyHeld::Since));
+    }
+
+    #[test]
+    fn a_key_reached_after_the_moment_is_held_since() {
+        assert!(is_held(12.0..14.0, 10.0, KeyHeld::Since));
     }
 
     #[test]

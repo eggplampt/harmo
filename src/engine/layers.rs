@@ -114,6 +114,20 @@ impl<U, R> Store<U, R> {
         self.slice_starts.get(slice + 1).copied().unwrap_or(self.hypotheses.len() as u32)
     }
 
+    /// Returns the store as it stood once slice `last` had been stored.
+    pub fn stored_by(&self, last: usize) -> Store<U, R>
+    where
+        U: Clone,
+        R: Clone,
+    {
+        let end = self.slice_end(last) as usize;
+        Store {
+            hypotheses: self.hypotheses[..end].to_vec(),
+            slice_starts: self.slice_starts.iter().take(last + 1).copied().collect(),
+            detail_starts: self.detail_starts.iter().take(last + 1).copied().collect(),
+        }
+    }
+
     /// Returns the layer's ranking at every slice, in order.
     pub fn rankings(&self) -> impl DoubleEndedIterator<Item = Ranking<U>> + '_ {
         (0..self.slice_starts.len()).map(|slice| self.ranking(slice).expect("the slice is stored"))
@@ -128,6 +142,19 @@ impl<U, R> Store<U, R> {
 }
 
 impl Layers {
+    /// Returns the layers as they stood once the search had read slice `last`.
+    pub fn heard_by(&self, last: usize) -> Layers {
+        let key = self.key.stored_by(last);
+        Layers {
+            chord: self.chord.stored_by(last),
+            pitch: self.pitch.iter().take(last + 1).cloned().collect(),
+            bass: self.bass.iter().take(last + 1).cloned().collect(),
+            key_memory: self.key_memory.of_first(key.len()),
+            merged: self.merged.of_first(key.len()),
+            key,
+        }
+    }
+
     /// Returns the score of the complete interpretation that ends in a hypothesis:
     /// its chord hypothesis's score plus its own.
     pub fn score(&self, hypothesis: KeyHypothesisId) -> f32 {

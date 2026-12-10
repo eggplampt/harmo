@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "doubtful", "relation": "different chord (ii65 for I6)", "confidence": "medium",
+  "reason": "The moment's half beat is Ab3 with F4 Ab4, a clear ii6 over the Ab bass; the seventh Eb4 appears only at 189.667 over the chromatic passing bass A3, so it belongs to the passing sonority rather than to the F minor chord."},
+ {"name": "C004", "verdict": "plausible", "relation": "another inversion", "confidence": "low",
+  "reason": "The bar arpeggiates Bb-D-F-Ab-Bb-D in the bass from Bb1, so the harmony is Bb7; at the moment the bass is F3 then Ab3, a chord member of the same harmony, though most listeners would hear the broken bass as rooted on Bb."},
+ {"name": "C006", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "The moment is D3 A3 D4 F4, a root-position D minor triad; the seventh C3 enters only on the off-beat as a passing bass note toward Bb2 (iv6), so it is a passing 42 rather than a root-position seventh chord."},
+ {"name": "C008", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "Over the beat the notes are Eb3 G4 then F3 Bb3 Ab4 and D3 F4, i.e. Bb7 after a lingering Eb; the D occurs only with F and Ab as part of the dominant seventh, so no Eb major seventh is formed."},
+ {"name": "C010", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "The beat is F3 with F5, C5, Ab4 (Bb4 suspension resolving to Ab), an F minor triad; Eb5 at 220.75 is a sixteenth-note neighbour between Db5s, not a chord seventh."},
+ {"name": "C012", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The upper notes D3 G3, then B3 A3 G3, form a G major chord over the C2 G2 pedal; there is no E, so the notes do not make a C major seventh."},
+ {"name": "C014", "verdict": "doubtful", "relation": "seventh added", "confidence": "medium",
+  "reason": "The moment is Db4 F4 Ab4, a Db triad; the C4 comes only on the off-beat as a passing bass note toward Bb3, so the seventh is a passing tone, and it would be in the bass rather than in root position."},
+ {"name": "C016", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The Ab major triad (Ab3 Eb4 C5) sounds with Ab3 in the bass on the beat; C4 enters only on the off-beat as the bass moves up to D4, so a first-inversion reading rests on a brief off-beat bass note."},
+ {"name": "C018", "verdict": "wrong", "relation": "different inversion, seventh left out", "confidence": "high",
+  "reason": "The bass arpeggio starts on G#2 and runs G#3 B3 D4 E4, so the bass is G# and the seventh D is a regular member of the figure; root position without the seventh fits neither."},
+ {"name": "C020", "verdict": "doubtful", "relation": "another inversion, seventh added", "confidence": "medium",
+  "reason": "Upper voices hold F4 Ab4 C6 while the bass descends by step Ab3-G3-F3-Eb3-Db3; F3 sits on a weak sixteenth and Eb3 is a passing tone, so the root-position F minor seventh is a passing reading of a i6 beat."}
+]

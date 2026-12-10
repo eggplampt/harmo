@@ -1,0 +1,74 @@
+K002: quartets-haydn-franz-joseph-op20-no2-1, measure 58, time 230 (quarter notes from the start)
+judging point: time 238 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: III/i
+key to judge: C (C major)
+
+=== quartets-haydn-franz-joseph-op20-no2-1 around 230
+--- expert (main)
+m57       224.50   G: v6 [Dm]
+m58       228.50   G: III/i [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m56 222.25: E3 E4 [A3]
+  m56 222.5: A3
+  m56 222.75: E4 [A3]
+  m56 223: A3 C#4 G4
+  m56 223.25: E4 [A3 C#4]
+  m56 223.5: A3 E4 E5
+  m56 223.75: E4 [A3 E4]
+  m56 224: A3 G4
+  m56 224.25: E4 [A3 G4]
+  m57 224.5: A3 F4 D5
+  m57 224.75: D4 [A3 F4 D5]
+  m57 225: A3 F4 [F4 D5]
+  m57 225.25: D4 [A3 F4 D5]
+  m57 225.5: A3 D5 [D5]
+  m57 225.75: D4 [A3 D5]
+  m57 226: A3 F4 F5
+  m57 226.25: D4 A5 [A3]
+  m57 226.5: A3 D6
+  m57 226.75: D4 [A3 D6]
+  m57 227: A3 F4 A5
+  m57 227.25: D4 [A3 A5]
+  m57 227.5: A3 D5 F6
+  m57 227.75: F4 [A3 F6]
+  m57 228: A3 C5 Eb6
+  m57 228.25: F4 [A3 Eb6]
+  m58 228.5: Bb2 Bb3 D6
+  m58 228.75: D4 [Bb2 Bb3 D6]
+  m58 229: Bb3 F4 [Bb2 D6]
+  m58 229.25: D4 [Bb2 Bb3 D6]
+  m58 229.5: Bb3 D5 [Bb2]
+  m58 229.75: D4 [Bb2 Bb3]
+  m58 230: D3 Bb3 F4   <== the moment
+  m58 230.25: F3 D4 [Bb3]
+  m58 230.5: Bb3
+  m58 230.75: D4 [Bb3]
+  m58 231: Bb3 D4 F4
+  m58 231.25: D4 [Bb3 D4]
+  m58 231.5: Bb3 F4 D5
+  m58 231.75: D4 [Bb3 F4]
+  m58 232: A3 Bb3 F4
+  m58 232.25: D4 [A3 Bb3]
+  m59 232.5: G#3 D5
+  m59 232.75: D4 [G#3 D5]
+  m59 233: G#3 F4 [G#3 D5]
+  m59 233.25: D4 [G#3 D5]
+  m59 233.5: G#3 B4 [D5]
+  m59 233.75: D4 [G#3 D5]
+  m59 234: G#3 F4 F5
+  m59 234.25: D4 D5 [G#3]
+  m59 234.5: G#3 B5
+  m59 234.75: D4 [G#3 B5]
+  m59 235: G#3 F4 D6
+  m59 235.25: D4 [G#3 D6]
+  m59 235.5: G#3 B4 F6
+  m59 235.75: D4 [G#3 F6]
+  m59 236: G#3 F4
+  m59 236.25: D4 [G#3]
+  m60 236.5: A2 A3
+  m60 236.75: C#4 [A2 A3]
+  m60 237: A3 E4 [A2 A3]
+  m60 237.25: C#4 [A2 A3]
+  m60 237.5: A3 C#5 [A2 A3]
+  m60 237.75: C#4 [A2 A3]
+  m60 238: C#3 A3 C#4 E4   (last onset heard by the judging point)

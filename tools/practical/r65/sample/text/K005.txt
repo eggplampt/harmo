@@ -1,0 +1,69 @@
+K005: piano-sonatas-beethoven-ludwig-van-op010-no2-1, measure 175, time 349.625 (quarter notes from the start)
+judging point: time 357.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: f: V6
+key to judge: F (F major)
+
+=== piano-sonatas-beethoven-ludwig-van-op010-no2-1 around 349.625
+--- expert (main)
+m172      342.50   F: ii6 [Gm]
+m172      343.50   F: V [CM]
+m173      344.50   F: I [FM]
+m173      345.50   f: i [Fm]
+m174      346.50   f: iio6 [Gd]
+m174      347.50   f: V6 [CM]
+m174      348.00   f: i [Fm]
+m175      348.50   f: iio6 [Gd]
+m175      349.50   f: V6 [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m171 342: F3 C4 A4 Bb4
+  m171 342.062: A4 [F3 C4 A4]
+  m171 342.125: G4 [F3 C4 A4]
+  m171 342.25: A4 [F3 C4 A4]
+  m172 342.5: Bb2 Bb3 D4 G4 Bb4
+  m172 343.5: C3 E3 G3 C4 E4 G4
+  m173 344.5: F2 C3 F3 C4 F4 A4
+  m173 346: Ab4 C5
+  m173 346.125: C6 [Ab4 C5]
+  m173 346.25: Ab5 [Ab4 C5]
+  m173 346.375: C5 [Ab4 C5]
+  m174 346.5: Bb4 Db5
+  m174 346.625: Db6 [Bb4 Db5]
+  m174 346.75: Bb5 [Bb4 Db5]
+  m174 346.875: C5 [Bb4 Db5]
+  m174 347: G4 Bb4
+  m174 347.125: Bb5 [G4 Bb4]
+  m174 347.25: G5 [G4 Bb4]
+  m174 347.375: C5 [G4 Bb4]
+  m174 347.5: E4 G4
+  m174 347.625: G5 [E4 G4]
+  m174 347.75: E5 [E4 G4]
+  m174 347.875: C5 [E4 G4]
+  m174 348: F4 Ab4
+  m174 348.125: Ab5 [F4 Ab4]
+  m174 348.25: F5 [F4 Ab4]
+  m174 348.375: C5 [F4 Ab4]
+  m175 348.5: Bb4 Db5
+  m175 348.625: Db6 [Bb4 Db5]
+  m175 348.75: Bb5 [Bb4 Db5]
+  m175 348.875: C5 [Bb4 Db5]
+  m175 349: G4 Bb4
+  m175 349.125: Bb5 [G4 Bb4]
+  m175 349.25: G5 [G4 Bb4]
+  m175 349.375: C5 [G4 Bb4]
+  m175 349.5: E4 G4
+  m175 349.625: G5 [E4 G4]   <== the moment
+  m175 349.75: E5 [E4 G4]
+  m175 349.875: C5 [E4 G4]
+  m175 350: F4 Ab4
+  m175 350.125: Ab5 [F4 Ab4]
+  m175 350.25: F5 [F4 Ab4]
+  m175 350.375: C5 [F4 Ab4]
+  m176 350.5: Bb3 Db4 G4 Bb4 G5 Bb5
+  m176 351.5: C4 E4 G4 Bb4 E5 G5
+  m177 352.5: Db4 F4 Ab4 Db5 F5
+  m178 354.5: B1 B2 Ab3 D4 F4
+  m179 356.5: Bb2 C3
+  m179 356.75: G3 E4 [Bb2 C3]
+  m179 357: E2 C3
+  m179 357.25: Bb3 G4 [E2 C3]
+  m179 357.5: F2 C3   (last onset heard by the judging point)

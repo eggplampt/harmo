@@ -1,0 +1,83 @@
+C020: quartets-beethoven-ludwig-van-op059-no1-2, measure 133, time 198.5 (quarter notes from the start)
+judging point: time 206.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: f: i6
+chord to judge: F mm7 7 (F minor seventh, root position)
+
+=== quartets-beethoven-ludwig-van-op059-no1-2 around 198.5
+--- expert (main)
+m128      190.50   c: i [Cm]
+m129      192.00   c: i6 [Cm]
+m129      193.00   c: iv [Fm]
+m130      193.50   c: V43/iv [CMm7]
+m130      193.75   c: iv [Fm]
+m130      194.00   c: i6 [Cm]
+m130      194.25   c: iv6 [Fm]
+m130      194.50   c: i64 [Cm]
+m130      194.75   c: V7 [GMm7]
+m131      195.00   c: I [CM]
+m131      195.25   f: V7 [CMm7]
+m132      196.50   f: i [Fm]
+m133      198.00   f: i6 [Fm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m128 190.5: C3 Eb4 C5
+  m128 190.875: D5 [C3 Eb4 C5]
+  m128 191: C4 Eb5 C6
+  m128 191.5: D4 F5 C6
+  m129 192: Eb4 G5 C6
+  m129 193: F4 Ab5 C6
+  m130 193.5: G4 Bb5 [C6]
+  m130 193.75: C4 F4 Ab5 C6
+  m130 194: Eb4 C5 G5 C6
+  m130 194.25: Ab3 C4 F5 C6
+  m130 194.5: G3 G4 Eb5 C6
+  m130 194.75: G2 F4 D5 B5
+  m131 195: C3 E4 C5 C6
+  m131 195.25: C4 Db5 F5 Bb5
+  m131 195.5: C4 C5 Eb5 Ab5
+  m131 195.75: C4 Bb4 Db5 G5
+  m131 196: C4 Ab4 C5 F5
+  m131 196.25: C4 G4 Bb4 E5
+  m132 196.5: F4 Ab4 C5 F5
+  m132 196.875: G4 Bb4 G5 [F4]
+  m132 197: F4 Ab4 Ab5 [F4]
+  m132 197.25: Db4 F4 F5 [Ab5]
+  m132 197.5: C4 F4 F5 Bb5
+  m132 197.75: Bb3 F4 F5 [Bb5]
+  m133 198: Ab3 F4 F5 C6
+  m133 198.25: G3 F4 Ab4 [C6]
+  m133 198.5: F3 F4 Ab4 [C6]   <== the moment
+  m133 198.75: Eb3 F4 Ab4 [C6]
+  m133 199: Db3 F4 Ab4 Db6
+  m133 199.25: C3 F4 Ab4 [Db6]
+  m134 199.5: Bb2 F4 G4 Eb6
+  m134 199.75: F4 G4 Db6 [Bb2]
+  m134 200: C3 E4 G4 C6
+  m134 200.25: E4 G4 C5 Bb5 [C3]
+  m134 200.5: E4 G4 C5 Ab5 [C3]
+  m134 200.75: E4 G4 C5 G5 [C3]
+  m135 201: F2 F4 Ab4 C5 F5
+  m135 201.25: C4 [F2 F4 Ab4 C5]
+  m135 201.5: C4
+  m135 201.75: C4
+  m135 202: Ab3 C4
+  m135 202.25: C4 [Ab3]
+  m136 202.5: G3 Bb3
+  m136 202.75: C4 [G3]
+  m136 202.875: F3 [C4]
+  m136 203: E3 G3
+  m136 203.25: C4 [E3]
+  m136 203.5: G3 Bb3 E4 C5
+  m136 203.75: C5 [G3 Bb3 E4]
+  m137 204: F3 Ab3 F4 C5
+  m137 204.25: C5 [F3 Ab3 F4]
+  m137 204.375: G3 G4 [F3 C5]
+  m137 204.5: F3 Ab4 C5 [F3]
+  m137 204.75: C5 [F3 Ab4]
+  m137 205: C4 Eb4
+  m137 205.25: Eb4 [C4]
+  m138 205.5: Bb3 Db4
+  m138 205.75: Eb4 [Bb3]
+  m138 205.875: Ab3 [Eb4]
+  m138 206: G3 Bb3
+  m138 206.25: Eb4 [G3]
+  m138 206.5: Bb3 Db4 G4 Eb5   (last onset heard by the judging point)
