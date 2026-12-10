@@ -170,7 +170,7 @@ impl Default for Config {
             each_key: true,
             hearings_per_key: 2,
             chord_hypothesis_width: 40,
-            candidate_limit: 56,
+            candidate_limit: 48,
             record_pruning: false,
             chord_parents: 1,
             chord_parent_kind: RivalKind::Detail,
