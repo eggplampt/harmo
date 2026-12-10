@@ -52,8 +52,18 @@ export function noteNameOf(fifths: number): string {
   return letter + (alteration > 0 ? "#" : "b").repeat(Math.abs(alteration));
 }
 
+/**
+ * Says whether a note, named with or without its octave, is the bass that a reading's figure names. A reading
+ * offered as heard at the beat names the bass sounding then, which the bass rule's finding for the whole segment
+ * of its holder need not be.
+ */
+export function isBassOf(reading: Reading, noteName: string): boolean {
+  const bass = bassOf(reading);
+  return bass === undefined || bass === noteName.replace(/-?\d+$/, "");
+}
+
 /** Returns the bass note of a reading's chord, as its root and quality spell it, if they are known. */
-function bassOf(reading: Reading): string | undefined {
+export function bassOf(reading: Reading): string | undefined {
   const members = (QUALITIES[reading.quality ?? ""] ?? AUGMENTED_SIXTHS[reading.quality ?? ""])
     ?.members;
   const interval = members?.[reading.inversion];

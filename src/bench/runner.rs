@@ -17,7 +17,7 @@ use super::layer_judged::{LayerAlternatives, layer_alternatives};
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::Agreement;
-use super::offer_beat_figure::beat_figure_reading;
+use super::offer_beat_figure::{beat_figure_reading, struck_figure_reading};
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
@@ -639,6 +639,13 @@ pub fn offered_holders(
         && !offered.iter().any(|(_, label)| *label == recalled.1)
     {
         offered.push(recalled);
+    }
+    // The first reading as heard at the beat goes after them, beside other readings, where its bass is struck on
+    // the beat: such figures are acceptable more than twice as often as unexplained (round 49).
+    if offered.len() < config.offer_count
+        && let Some(figure) = struck_figure_reading(heard, &offered)
+    {
+        offered.push(figure);
     }
     offered
 }
