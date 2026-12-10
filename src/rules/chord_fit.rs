@@ -545,29 +545,55 @@ fn is_struck_chord(context: &ChordSliceContext, note: &SliceNote) -> bool {
 /// Cost factor for a note outside the chord reached by leap and left by leap in its own part,
 /// which fits none of the figures of nonchord tones (see `is_leapt_figure`).
 const LEAPT_FIGURE: Param =
-    Param { index: 9, name: "leapt_figure", default: 2.0, unit: "ratio", provenance: "trial: r57" };
+    Param { index: 9, name: "leapt_figure", default: 3.0, unit: "ratio", provenance: "trial: r57" };
 
 /// Returns `LEAPT_FIGURE` for a note `is_leapt_figure` accepts, and 1 otherwise.
 fn leapt_figure(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> f32 {
     if is_leapt_figure(context, note) { LEAPT_FIGURE.read(params) as f32 } else { 1.0 }
 }
 
-/// Returns whether a note is attacked after a note of its part a leap away in the slice before,
-/// and its part next attacks a note a leap away in the slice after, with no note a step away there.
+/// How far back, in quarter notes, a figure's earlier turn may lie.
+const FIGURE_TURN: f64 = 4.0;
+
+/// Returns whether a note is attacked a leap away from the note its part attacked in the slice before,
+/// is followed in its part by a leap with no note a step away, and repeats the pitch class of a note
+/// its part reached by leap in the same way earlier in the figure, within `FIGURE_TURN` quarter notes.
 fn is_leapt_figure(context: &ChordSliceContext, note: &SliceNote) -> bool {
-    let (Some(previous), Some(next)) = (context.index.checked_sub(1), context.next_slice) else {
-        return false;
-    };
-    let leap_in = |slice: &Slice| {
-        let in_part =
-            |other: &&SliceNote| other.attacked && other.part == note.part && other.midi != note.midi;
-        let nearest = slice.notes.iter().filter(in_part).map(|o| (o.midi - note.midi).abs()).min();
-        nearest.is_some_and(|gap| gap > 2)
-    };
+    let Some(next) = context.next_slice else { return false };
     note.attacked
-        && leap_in(&context.slices[previous])
-        && leap_in(next)
+        && leaps_from(context.slices, context.index, note)
+        && leaps_in(next, note)
         && !is_followed_by_step(note, Some(next))
+        && has_earlier_turn(context, note)
+}
+
+/// Returns whether the note's part attacks, in `slice`, a note a leap away from `note` and none at its pitch.
+fn leaps_in(slice: &Slice, note: &SliceNote) -> bool {
+    let in_part = |other: &&SliceNote| other.attacked && other.part == note.part && other.midi != note.midi;
+    let nearest = slice.notes.iter().filter(in_part).map(|o| (o.midi - note.midi).abs()).min();
+    nearest.is_some_and(|gap| gap > 2)
+}
+
+/// Returns whether the slice before `index` attacks, in the note's part, a note a leap away from it.
+fn leaps_from(slices: &[Slice], index: usize, note: &SliceNote) -> bool {
+    index.checked_sub(1).is_some_and(|previous| leaps_in(&slices[previous], note))
+}
+
+/// Returns whether the note's part attacked its pitch class, reached by leap, in an earlier slice
+/// within `FIGURE_TURN` quarter notes that is not the slice just before.
+fn has_earlier_turn(context: &ChordSliceContext, note: &SliceNote) -> bool {
+    let (slices, start) = (context.slices, context.slice.start);
+    let pitch_class = note.midi.rem_euclid(12);
+    (0..context.index.saturating_sub(1)).rev().take_while(|&at| start - slices[at].start <= FIGURE_TURN).any(
+        |at| {
+            slices[at].notes.iter().any(|earlier| {
+                earlier.attacked
+                    && earlier.part == note.part
+                    && earlier.midi.rem_euclid(12) == pitch_class
+                    && leaps_from(slices, at, earlier)
+            })
+        },
+    )
 }
 
 /// Returns whether the slice's notes, three pitch classes or more, are all members of one triad
