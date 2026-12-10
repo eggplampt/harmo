@@ -110,6 +110,11 @@ impl<'a> Headline<'a> {
         (!after.is_empty()).then(|| Values { before: None, after: values(&after), changes: None })
     }
 
+    /// Returns how many pieces of the set this run holds.
+    pub fn piece_count(&self, set: &str) -> usize {
+        self.members(set).count()
+    }
+
     fn members(&self, set: &str) -> impl Iterator<Item = &'a PieceResult> {
         let set = set.to_string();
         self.results.iter().filter(move |r| set == "all" || r.sets.contains(&set))

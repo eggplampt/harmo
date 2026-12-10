@@ -45,6 +45,24 @@ pub fn judge_check(headline: &Headline, set: &str, check: &'static Check) -> Vec
     changes.iter().enumerate().map(judged).collect()
 }
 
+/// The fewest pieces a collection needs to be judged on its own. Its interval comes from resampling its pieces,
+/// and with fewer pieces than this the resampled changes take too few distinct values to bound chance: one piece
+/// gives a single point. Smaller collections are judged only as part of their set, and printed for information.
+pub const MIN_PIECES_JUDGED: usize = 10;
+
+/// Returns the collections of a set that hold enough pieces to be judged on their own.
+fn judged_collections<'h>(
+    headline: &'h Headline,
+    collections: &'h [String],
+) -> impl Iterator<Item = &'h String> {
+    collections.iter().filter(|c| headline.piece_count(c) >= MIN_PIECES_JUDGED)
+}
+
+/// Returns the collections of a set too small to be judged on their own.
+fn small_collections<'h>(headline: &'h Headline, collections: &'h [String]) -> Vec<&'h String> {
+    collections.iter().filter(|c| headline.piece_count(c) < MIN_PIECES_JUDGED).collect()
+}
+
 /// Returns the number of decimals of a check's figure: points for shares, more for counts per moment.
 pub fn check_decimals(check: &Check) -> usize {
     match check.figure {
@@ -59,19 +77,39 @@ pub fn print_collection_checks(headline: &Headline) {
     println!(
         "\nCollections: each collection is judged by the same checks, with its own interval and tolerance. \
 Where every collection passes a check, one line says so; otherwise each collection that fails it, or that it \
-allows only by the earned rule, is listed."
+allows only by the earned rule, is listed. A collection of fewer than {MIN_PIECES_JUDGED} pieces is judged only \
+as part of its set, since resampling so few pieces cannot bound chance; it is listed for information."
     );
     for (set, collections) in headline.sets.iter().filter(|(_, collections)| !collections.is_empty()) {
         let columns = ["collection", "change", "tolerance", "verdict"].map(String::from).to_vec();
         let mut table = Table::new(&format!("{set}, by collection"), columns);
         for check in &CHECKS {
-            let judged: Vec<Judged> =
-                collections.iter().flat_map(|collection| judge_check(headline, collection, check)).collect();
+            let judged: Vec<Judged> = judged_collections(headline, collections)
+                .flat_map(|collection| judge_check(headline, collection, check))
+                .collect();
             for column in 0..check.columns.len() {
                 add_column_rows(&mut table, &judged, (check, column));
             }
         }
         print!("\n{}", table.render());
+        print_small_collections(headline, &small_collections(headline, collections));
+    }
+}
+
+/// Prints, for information, the checks that each collection too small to be judged on its own would fail.
+fn print_small_collections(headline: &Headline, small: &[&String]) {
+    for collection in small {
+        let judged: Vec<Judged> =
+            CHECKS.iter().flat_map(|check| judge_check(headline, collection, check)).collect();
+        let failing: Vec<&Judged> = judged.iter().filter(|j| !j.verdict.passes()).collect();
+        let (name, pieces) = (row_name(collection), headline.piece_count(collection));
+        let outcome = if failing.is_empty() {
+            "no check would fail".to_string()
+        } else {
+            format!("would fail {}", listed(&failing))
+        };
+        let pieces = if pieces == 1 { "1 piece".to_string() } else { format!("{pieces} pieces") };
+        println!("  {name}, {pieces}, not judged on its own: {outcome}.");
     }
 }
 
@@ -124,7 +162,7 @@ pub fn print_decision(headline: &Headline) {
     let collections: Vec<Judged> = headline
         .sets
         .iter()
-        .flat_map(|(_, collections)| collections.iter())
+        .flat_map(|(_, collections)| judged_collections(headline, collections))
         .flat_map(|set| CHECKS.iter().flat_map(move |check| judge_check(headline, set, check)))
         .collect();
     if named.is_empty() {
@@ -145,7 +183,7 @@ pub fn print_decision(headline: &Headline) {
         println!("- Better: {}.", listed(&gains));
     }
     if failures.is_empty() {
-        println!("- No check fails in any set or collection.");
+        println!("- No check fails in any set, or in any collection of {MIN_PIECES_JUDGED} pieces or more.");
     } else {
         println!("- Fails: {}.", listed(&failures));
     }
