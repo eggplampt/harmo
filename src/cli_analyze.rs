@@ -126,9 +126,10 @@ fn others(segment: &SegmentOutput, offered: &OffersOutput) -> Vec<String> {
     let others = offered.joint.iter().filter(|offer| offer.reading != segment.reading);
     let describe = |o: &JointOfferOutput| {
         let level = o.detail.as_ref().map_or(String::new(), |d| format!(", {}", d.segmentation));
-        let added = match (o.heard_at_beat, o.recalled) {
-            (true, _) => ", at the beat",
-            (_, true) => ", recalled",
+        let added = match (o.heard_at_beat, o.recalled, o.merged) {
+            (true, _, _) => ", at the beat",
+            (_, true, _) => ", recalled",
+            (_, _, true) => ", merged at a new chord",
             _ => "",
         };
         format!("{}: {} (-{:.1}{level}{added})", o.reading.key, o.reading.figure, o.score_gap)

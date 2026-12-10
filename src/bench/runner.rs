@@ -234,7 +234,7 @@ impl Default for EvalConfig {
             related_key_offers: RelatedKeyOffers::Tonicization,
             recall_lag: None,
             offer_rules: 0x7f,
-            merged_offers: None,
+            merged_offers: Some(1),
         }
     }
 }

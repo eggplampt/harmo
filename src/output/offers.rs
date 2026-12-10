@@ -87,6 +87,11 @@ pub struct JointOfferOutput {
     /// are then those of the beam it was offered from.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub recalled: bool,
+    /// Whether the reading's holder is a hearing merged away where a new chord began since the moment, offered
+    /// at its standing: the score of the hypothesis it was merged into less how much less well it led into the
+    /// new chord; its trace and findings are then those of the hearing as it stood when merged.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub merged: bool,
     /// The rules behind the segment of that hypothesis that covers the slice.
     pub trace: Vec<Contribution>,
     /// Where that segment begins and ends as heard by then, in quarter notes.
@@ -215,13 +220,14 @@ fn labelled_offer(
     let segment = covering(context, hypothesis);
     let differs = *label != segment.label;
     let remembered_bass = differs && is_over_remembered_root(heard, label);
+    let pool = OfferPool::heard(heard);
     JointOfferOutput {
         reading: reading_output(label, segment.reading.function.category),
-        score_gap: best
-            - OfferPool::heard(heard).map_or(heard.score(hypothesis), |p| p.score(heard, hypothesis)),
+        score_gap: best - pool.as_ref().map_or(heard.score(hypothesis), |p| p.score(heard, hypothesis)),
         heard_at_beat: differs && !remembered_bass,
         remembered_bass,
         recalled: false,
+        merged: pool.is_some_and(|p| p.is_merged(hypothesis)),
         trace: heard.trace(context.rules, &segment),
         span: (segment.start, segment.end),
         findings: heard.findings(context.rules, &segment),

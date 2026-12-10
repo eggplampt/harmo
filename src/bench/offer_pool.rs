@@ -16,8 +16,9 @@ pub struct OfferPool {
     /// The hypotheses, best first; ties keep the beam's first.
     pub hypotheses: Vec<KeyHypothesisId>,
     /// The standing of each merged hearing in `hypotheses`: the score of the hypothesis it was merged into,
-    /// less how much less well it led into the new segment, at each merge since the moment.
-    merged: HashMap<KeyHypothesisId, f32>,
+    /// less how much less well it led into the new segment, at each merge since the moment; with the
+    /// hypothesis that opened the new segment it was merged into.
+    merged: HashMap<KeyHypothesisId, (f32, KeyHypothesisId)>,
 }
 
 impl OfferPool {
@@ -44,7 +45,12 @@ impl OfferPool {
 
     /// The score of a hypothesis in the pool: its own, or for a merged hearing, its standing.
     pub fn score(&self, heard: &Heard, hypothesis: KeyHypothesisId) -> f32 {
-        self.merged.get(&hypothesis).copied().unwrap_or_else(|| heard.score(hypothesis))
+        self.merged.get(&hypothesis).map_or_else(|| heard.score(hypothesis), |&(standing, _)| standing)
+    }
+
+    /// For a merged hearing of the pool, the hypothesis that opened the new segment it was merged into.
+    pub fn merged_at(&self, hypothesis: KeyHypothesisId) -> Option<KeyHypothesisId> {
+        self.merged.get(&hypothesis).map(|&(_, opening)| opening)
     }
 
     /// Reports whether a hypothesis of the pool is a merged hearing.
@@ -86,7 +92,7 @@ impl OfferPool {
                     let standing = score - hearing.deficit;
                     let is_new = !self.merged.contains_key(&hearing.hypothesis);
                     if standing >= floor && is_new {
-                        self.merged.insert(hearing.hypothesis, standing);
+                        self.merged.insert(hearing.hypothesis, (standing, opening));
                         self.hypotheses.push(hearing.hypothesis);
                         queue.push(Standing { score: standing, hypothesis: hearing.hypothesis });
                     }

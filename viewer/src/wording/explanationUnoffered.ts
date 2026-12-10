@@ -291,3 +291,32 @@ function ordinal(rank: number): string {
   const suffix = teen ? "th" : (["th", "st", "nd", "rd"][rank % 10] ?? "th");
   return words[rank] ?? `${rank}${suffix}`;
 }
+
+/**
+ * Says how a reading that no interpretation held now hears is still offered: a new chord began since the
+ * moment after another interpretation, and the one that heard the reading, merged away there, is counted
+ * at the score of the interpretation it was merged into less how much less well it led into the new chord.
+ */
+export function mergedOfferSection(
+  input: ExplanationInput,
+  merge: Merge,
+  offer: JointOffer,
+  context: UnofferedContext,
+): ExplanationSection {
+  const { name } = context;
+  const where = context.place(merge.time, merge.measure);
+  const text =
+    `No interpretation held now hears this moment as ${name}. At ${where}, ${newChordWords(merge)}. ${mergeWords(merge, name)} ` +
+    `The search counts the music heard since alike after either, so the interpretation that heard ${name} is counted at the score of the one the new chord followed, less ${gapWords(merge.gap)}: ` +
+    `${gapWords(offer.score_gap)} below the reading ranked first. It is offered at the end of the list, after the readings held.`;
+  const reasons = reasonSentences(
+    input,
+    { rules: merge.rules, to: merge.after, from: offer.reading },
+    context,
+    { source: (rule) => ({ kind: "merge", rule }) },
+  );
+  return {
+    title: "How this reading is still offered",
+    sentences: [{ text, sources: [], notes: [] }, ...reasons],
+  };
+}
