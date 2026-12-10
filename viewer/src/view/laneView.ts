@@ -57,7 +57,19 @@ function updateRow(row: HTMLElement, boxes: LaneBox[], drawing: LaneDrawing): vo
   }
   fitLabels(refit);
   for (const [key, element] of before) if (!after.has(key)) removeBox(element);
+  keepInOrder(row, [...after.values()]);
   drawnBoxes.set(row, after);
+}
+
+/**
+ * Puts a row's boxes in the order of its labels, so that the page reads the same wherever the playhead came from.
+ * A box that is new is drawn last, and one that comes back after it was taken away would otherwise follow the rest.
+ */
+function keepInOrder(row: HTMLElement, elements: HTMLElement[]): void {
+  const wanted = new Set<Element>(elements);
+  const drawn = [...row.children].filter((child) => wanted.has(child));
+  if (drawn.every((child, index) => child === elements[index])) return;
+  for (const element of elements) row.append(element);
 }
 
 /** Names what a box shows. Its end is left out, so a chord that only grows keeps its box. */

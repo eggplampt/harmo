@@ -11,6 +11,7 @@ use crate::cli_overrides::load_overrides;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::{Analysis, Config, analyze};
 use crate::output::analysis::{AnalysisOutput, SegmentOutput, Status, build_output};
+use crate::output::offers::{JointOfferOutput, OffersOutput};
 use crate::rules::default_rules;
 use crate::rules::sources::SOURCES;
 use crate::score::model::Score;
@@ -94,25 +95,45 @@ fn offer_config(args: &Args) -> Result<EvalConfig, String> {
     Ok(EvalConfig { engine: Config { record_pruning: true, ..config.engine }, ..config })
 }
 
-/// Formats a span with a `?` when it is interpretive, then up to three other readings offered for it.
+/// Formats a span with a `?` when it is interpretive, then up to three other readings offered for it at the
+/// time and, where they differ, those offered once settled.
 fn segment_line(segment: &SegmentOutput) -> String {
     let marker = if segment.status == Status::Interpretive { "?" } else { " " };
-    let others = segment.offered.joint.iter().filter(|offer| offer.reading != segment.reading);
-    let rivals: Vec<String> = others
-        .take(3)
-        .map(|o| {
-            let level = o.detail.as_ref().map_or(String::new(), |d| format!(", {}", d.segmentation));
-            format!("{}: {} (-{:.1}{level})", o.reading.key, o.reading.figure, o.score_gap)
-        })
-        .collect();
+    let (now, settled) = (others(segment, &segment.offered), others(segment, &segment.settled));
+    let settled = if same_readings(&segment.settled, &segment.offered) {
+        String::new()
+    } else {
+        let listed = if settled.is_empty() { "none".to_string() } else { settled.join(", ") };
+        format!("{}two bars on: {listed}", if now.is_empty() { "" } else { "; " })
+    };
     format!(
-        "m{:<5} {:>7.2}  {:<4} {:<10}{marker} {}",
+        "m{:<5} {:>7.2}  {:<4} {:<10}{marker} {}{settled}",
         segment.measure,
         segment.start,
         segment.reading.key,
         segment.reading.figure,
-        rivals.join(", ")
+        now.join(", ")
     )
+}
+
+/// Reports whether two lists offer the same readings in the same order.
+fn same_readings(a: &OffersOutput, b: &OffersOutput) -> bool {
+    a.joint.len() == b.joint.len() && a.joint.iter().zip(&b.joint).all(|(x, y)| x.reading == y.reading)
+}
+
+/// Describes up to three readings offered for a span other than its own reading, each with its score gap.
+fn others(segment: &SegmentOutput, offered: &OffersOutput) -> Vec<String> {
+    let others = offered.joint.iter().filter(|offer| offer.reading != segment.reading);
+    let describe = |o: &JointOfferOutput| {
+        let level = o.detail.as_ref().map_or(String::new(), |d| format!(", {}", d.segmentation));
+        let added = match (o.heard_at_beat, o.recalled) {
+            (true, _) => ", at the beat",
+            (_, true) => ", recalled",
+            _ => "",
+        };
+        format!("{}: {} (-{:.1}{level}{added})", o.reading.key, o.reading.figure, o.score_gap)
+    };
+    others.take(3).map(describe).collect()
 }
 
 pub fn print_rules() {

@@ -21,6 +21,9 @@ pub struct OfferedHearing {
     pub hypothesis: KeyHypothesisId,
     /// The reading offered.
     pub label: Label,
+    /// Whether the reading is recalled from those offered at the time (see `offer_recalled_key`), so that its
+    /// hypothesis belongs to the beam that offered it then.
+    pub recalled: bool,
     /// The cadence that arrives at the moment in the hypothesis's reading, if one does.
     pub cadence: Option<Cadence>,
     /// Whether the hypothesis's division into phrases, as held by then, ends a phrase at the moment.
@@ -32,7 +35,9 @@ pub struct OfferedHearing {
 /// Returns, for each moment, what the hypothesis behind each reading offered there hears at it, in the order
 /// the readings are offered. Each moment is heard as given, usually two bars after it begins, and a cadence
 /// counts once it has been judged on `config.offer_lag` quarter notes after its arrival, as one of the
-/// reading ranked first at the end is.
+/// reading ranked first at the end is. The readings are offered as the bench offers them once settled, with the
+/// reading recalled from those offered `config.offer_lag` quarter notes after the moment, unless
+/// `config.recall_lag` names another delay.
 pub fn hear_offered<'a>(
     moments: impl Iterator<Item = Heard<'a>>,
     config: &EvalConfig,
@@ -44,7 +49,8 @@ fn hear_moment(heard: &Heard, config: &EvalConfig) -> Vec<OfferedHearing> {
     let Some(pool) = OfferPool::heard(heard) else {
         return vec![];
     };
-    let holders = offered_holders(heard, &pool, config);
+    let offers = EvalConfig { recall_lag: config.recall_lag.or(Some(config.offer_lag)), ..config.clone() };
+    let holders = offered_holders(heard, &pool, &offers);
     let lag = config.offer_lag;
     let judged =
         |cadence: &Cadence| heard.is_over() || heard.end() > heard.slices()[cadence.slice].start + lag + 1e-6;
@@ -54,7 +60,8 @@ fn hear_moment(heard: &Heard, config: &EvalConfig) -> Vec<OfferedHearing> {
             let cadences: Vec<Cadence> =
                 cadences_heard(heard, hypothesis, lag).into_iter().filter(judged).collect();
             let cadence = cadences.iter().find(|c| c.slice == heard.now()).copied();
-            OfferedHearing { hypothesis, label, cadence, ends_phrase: false, cadences }
+            let recalled = !pool.hypotheses.contains(&hypothesis);
+            OfferedHearing { hypothesis, label, recalled, cadence, ends_phrase: false, cadences }
         })
         .collect();
     let lists: Vec<&[Cadence]> = hearings.iter().map(|h| h.cadences.as_slice()).collect();

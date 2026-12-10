@@ -1,5 +1,5 @@
 import type { AnalysisDocument, HeldSegment, Reading, Segment } from "../analysisDocument";
-import { measureAtTime, offeredBy } from "../listening/listening";
+import { measureAtTime, offeredBy, spanOffers } from "../listening/listening";
 import { isSameReading, readingBeside, readingInKey } from "../wording/readingWords";
 import type { Heard } from "./heard";
 import { type HeldKeys, heldKeysAt, shownKeyOf } from "./heldKeys";
@@ -31,7 +31,7 @@ function finalStack(document: AnalysisDocument, span: Segment, index: number): L
   const place: StackPlace = {
     start: span.start,
     end: span.end,
-    offered: span.offered,
+    offered: spanOffers(document, span).offered,
     select: (offer) => ({ kind: "reading", span: index, offer }),
     selectBeat: (chord) => ({ kind: "beat", span: index, chord }),
   };

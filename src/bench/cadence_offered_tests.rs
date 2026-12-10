@@ -23,7 +23,14 @@ fn hearing(cadence: Option<(usize, CadenceKind)>, ends_phrase: bool) -> OfferedH
     let key = Key::new(0, Mode::Major);
     let label = Label::new(key, None, Chord::new(0, Quality::Major), 0);
     let cadence = cadence.map(|(slice, kind)| Cadence { slice, kind, key });
-    OfferedHearing { hypothesis: KeyHypothesisId::new(0), label, cadence, ends_phrase, cadences: vec![] }
+    OfferedHearing {
+        hypothesis: KeyHypothesisId::new(0),
+        label,
+        recalled: false,
+        cadence,
+        ends_phrase,
+        cadences: vec![],
+    }
 }
 
 fn labels(cadences: &[(f64, CadenceKind)]) -> CadenceLabels {

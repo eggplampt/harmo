@@ -107,7 +107,6 @@ function offeredList(
   { segment, place }: HeldChord,
   selected: OfferedChoice,
 ): HTMLElement {
-  const { lag } = context.document.offer_settings;
   if (!place)
     return section("Roman-numeral readings offered here", [
       el(
@@ -122,7 +121,7 @@ function offeredList(
     top: segment.reading,
     topTag: "heard now",
     selected,
-    lag,
+    lag: place.lag,
     choose: (choice) =>
       context.select(
         "beat" in choice

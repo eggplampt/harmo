@@ -43,6 +43,8 @@ export interface HeldStart {
   start: number;
   measure: string;
   offered: Offered;
+  /** The readings offered for the slice once settled, as the bench judges them. */
+  settled?: Offered;
   key_status: KeyStatus | null;
 }
 /** A stretch over which the committed key and the leading key stay the same. It lasts until the next begins. */
@@ -80,7 +82,10 @@ export interface Moment {
 export interface OfferSettings {
   count: number;
   margin: number;
+  /** How many quarter notes after a chord begins the readings offered at the time are read. */
   lag: number;
+  /** How many quarter notes after a chord begins the readings offered once settled are read. */
+  settled_lag?: number;
   key_margin: number;
   chord_margin: number;
   interpretive_margin: number;
@@ -226,6 +231,10 @@ export interface Revision {
 export interface JointOffer {
   reading: Reading;
   score_gap: number;
+  /** True for its holder's harmony as heard at the beat, with another bass or seventh than the holder's reading. */
+  heard_at_beat?: boolean;
+  /** True for a reading recalled from those offered at the time: the chord in the key it was heard in then, or its harmony as heard then. */
+  recalled?: boolean;
   trace: TraceEntry[];
   /** Where the segment of the offering hypothesis begins and ends as heard by then. */
   span?: [number, number];
@@ -346,7 +355,10 @@ export interface Segment {
   measure: string;
   reading: Reading;
   status: Status;
+  /** The readings offered for the span's first slice at the time. */
   offered: Offered;
+  /** The readings offered for it once settled, as the bench judges them. */
+  settled?: Offered;
   key_status: KeyStatus | null;
   trace: TraceEntry[];
   rank_history: RankStep[];
@@ -505,6 +517,8 @@ export interface OfferedHearer {
   figure: string;
   /** How far its hypothesis falls below the best of the beam. */
   score_gap: number;
+  /** True for a reading recalled from those offered at the time. */
+  recalled?: boolean;
 }
 
 /**

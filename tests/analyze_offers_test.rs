@@ -132,3 +132,21 @@ fn a_chord_offer_names_its_roman_numeral_exactly_when_it_is_a_figure_heard_at_th
     let chords = analyzed.output.segments.iter().flat_map(|span| &span.offered.chords);
     assert!(chords.into_iter().all(|chord| chord.heard_as.is_some() == chord.heard_at_beat));
 }
+
+#[test]
+fn each_span_offers_once_settled_the_joint_readings_the_bench_judges_for_its_first_slice() {
+    let analyzed = analyze_cadence();
+    let settled = analyzed.config.settled();
+    let bench = |at: usize| -> Vec<(String, String)> {
+        let heard = Heard::at(&analyzed.analysis, &analyzed.slices, at, settled.offer_lag);
+        let pool = OfferPool::heard(&heard).unwrap();
+        let offered = offered_from(&heard, &pool, &settled);
+        offered.iter().map(|l| (l.key.name(), l.figure())).collect()
+    };
+    let expected: Vec<_> = span_starts(&analyzed).into_iter().map(bench).collect();
+    let shown = |s: &SegmentOutput| -> Vec<(String, String)> {
+        s.settled.joint.iter().map(|o| (o.reading.key.clone(), o.reading.figure.clone())).collect()
+    };
+    let actual: Vec<_> = analyzed.output.segments.iter().map(shown).collect();
+    assert_eq!(actual, expected);
+}

@@ -1,5 +1,6 @@
 import type { ChordOffer } from "../analysisDocument";
 import { el } from "../dom/element";
+import { spanOffers } from "../listening/listening";
 import { BEAT_FIGURE_MEANING, beatFigureSentence } from "../wording/beatFigureWords";
 import { readingInKey } from "../wording/readingWords";
 import type { InspectorContext } from "./inspectorContext";
@@ -35,14 +36,14 @@ export function beatFigureSections(
 /** Builds the inspector for the figure heard at the beat among the chords offered for a span of the reading ranked first at the end. */
 export function beatInspector(context: InspectorContext, span: number, index: number): Node[] {
   const segment = context.document.segments[span];
-  const figure = segment?.offered.chords?.[index];
-  if (!segment || !figure) return [];
+  const shown = segment && spanOffers(context.document, segment);
+  const figure = shown?.offered.chords?.[index];
+  if (!segment || !shown || !figure) return [];
   const offered = offeredSection({
-    offered: segment.offered,
+    ...shown,
     top: segment.reading,
     topTag: "ranked first",
     selected: { beat: index },
-    lag: context.document.offer_settings.lag,
     choose: (choice) =>
       context.select(
         "beat" in choice

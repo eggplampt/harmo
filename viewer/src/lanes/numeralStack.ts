@@ -52,16 +52,27 @@ export function offersBeside(offered: Offered, top: Reading): IndexedOffer[] {
 /**
  * Reports whether an offered reading keeps a span open to interpretation, as the engine decides it:
  * it is held at the same level of detail and lies within the interpretive margin of the strongest reading.
+ * A reading recalled from those offered at the time is not weighed against the readings held now.
  */
 export function keepsOpen(document: AnalysisDocument, offer: JointOffer): boolean {
-  return !offer.detail && offer.score_gap <= document.offer_settings.interpretive_margin;
+  return (
+    !offer.detail &&
+    !offer.recalled &&
+    offer.score_gap <= document.offer_settings.interpretive_margin
+  );
 }
 
-/** Returns the figures heard at the beat among the chords offered at a place, with their index among those chords. */
+/**
+ * Returns the figures heard at the beat among the chords offered at a place, with their index among those chords,
+ * leaving out those that the Roman-numeral readings offered there already give.
+ */
 export function beatFigures(offered: Offered): { chord: ChordOffer; index: number }[] {
   return (offered.chords ?? [])
     .map((chord, index) => ({ chord, index }))
-    .filter(({ chord }) => chord.heard_at_beat && chord.heard_as !== undefined);
+    .filter(({ chord }) => chord.heard_at_beat && chord.heard_as !== undefined)
+    .filter(
+      ({ chord }) => !offered.joint.some((offer) => isSameReading(offer.reading, chord.heard_as!)),
+    );
 }
 
 /**
@@ -76,7 +87,7 @@ export function boxesUnder(document: AnalysisDocument, place: StackPlace, top: R
   const joined = others.filter(({ offer }) => keepsOpen(document, offer));
   const apart = others.filter((other) => !joined.includes(other));
   const box = (other: IndexedOffer, isJoined: boolean): LaneBox => {
-    const behind = Math.max(0, other.offer.score_gap - topGap);
+    const behind = other.offer.recalled ? Infinity : Math.max(0, other.offer.score_gap - topGap);
     const isClose = isJoined || keepsOpen(document, other.offer);
     return {
       start: place.start,
@@ -123,13 +134,18 @@ function beatBoxes(place: StackPlace, top: Reading): LaneBox[] {
 }
 
 function offerHint(offer: JointOffer, behind: number): string {
+  if (offer.recalled) return `${readingInKey(offer.reading)}, ${RECALLED_WORDS}`;
   const standing =
     behind <= LEVEL_GAP
       ? "level with the reading ranked first"
       : `${behind.toFixed(1)} behind the reading ranked first`;
   const detail = offer.detail ? [detailWords(offer.detail)] : [];
-  return [readingInKey(offer.reading), standing, ...detail].join(", ");
+  const beat = offer.heard_at_beat ? ["as heard at the beat"] : [];
+  return [readingInKey(offer.reading), standing, ...beat, ...detail].join(", ");
 }
+
+/** Says what a reading recalled from those offered at the time is. */
+export const RECALLED_WORDS = "the key in which the chord was first heard";
 
 /** Builds the box of the reading at the top of a stack: open when readings under it keep it open. */
 export function topBox(top: StackTop, isOpen: boolean, isJoined: boolean): LaneBox {

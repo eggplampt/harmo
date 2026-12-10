@@ -102,8 +102,11 @@ pub struct SegmentOutput {
     pub measure: String,
     pub reading: ReadingOutput,
     pub status: Status,
-    /// The readings offered for the span's first slice, as the bench offers them.
+    /// The readings offered for the span's first slice at the time, `offer_lag` quarter notes after it begins.
     pub offered: OffersOutput,
+    /// The readings offered for the span's first slice once settled, `settled_lag` quarter notes after it begins,
+    /// as the bench judges them.
+    pub settled: OffersOutput,
     /// Whether the key of the span's first slice is settled or open, from the beam that offers its readings.
     pub key_status: Option<KeyStatusOutput>,
     pub trace: Vec<Contribution>,
@@ -196,8 +199,17 @@ fn held_start_output(at: usize, context: &Context) -> HeldStartOutput {
         start: slice.start,
         measure: context.score.measures[slice.measure].number.clone(),
         offered: offers_output(&offer_context),
+        settled: settled_offers(&offer_context, context),
         key_status: key_status_output(&offer_context),
     }
+}
+
+/// Returns the readings offered for the slice of `offer_context` as they stand once settled, as the bench judges them.
+fn settled_offers(offer_context: &OfferContext, context: &Context) -> OffersOutput {
+    let config = context.config.settled();
+    let at = offer_context.heard.now();
+    let heard = Heard::at(context.analysis, context.slices, at, config.offer_lag);
+    offers_output(&OfferContext { heard: &heard, config: &config, ..*offer_context })
 }
 
 fn segment_output(segment: &SegmentReading, context: &Context) -> SegmentOutput {
@@ -231,6 +243,7 @@ fn segment_output(segment: &SegmentReading, context: &Context) -> SegmentOutput 
         reading,
         status: if is_open { Status::Interpretive } else { Status::Determined },
         offered,
+        settled: settled_offers(&offer_context, context),
         key_status: key_status_output(&offer_context),
         trace: trace_segment(context.analysis, context.slices, context.rules, segment),
         rank_history: history_for(&histories, &segment.reading, &history_context),
