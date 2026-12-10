@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "doubtful", "relation": "seventh left out", "confidence": "medium",
+  "reason": "Over the F bass the arpeggio gives F, Ab, C, D, with C struck on the beat at 34 and again at 35, so the seventh C belongs to the harmony as much as the single eighth-note D; a D diminished triad without C strains."},
+ {"name": "C003", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "D3, F4, D4 and B4 sound together: B-D-F over the bass D, a first-inversion B diminished triad that resolves to E major."},
+ {"name": "C005", "verdict": "wrong", "relation": "different chord", "confidence": "medium",
+  "reason": "B3-C4 is the recurring neighbour figure heard over F and E in the bars before; over D3 and F4 the B is a lower neighbour to C, and the onset at the moment is C4, so no B-D-F harmony is formed."},
+ {"name": "C007", "verdict": "wrong", "relation": "different chord", "confidence": "medium",
+  "reason": "Over E4 and G4 the C6 is an off-beat upper neighbour between two B5s (B5-C6-B5), so the harmony is E-G-B (E minor), not C major."},
+ {"name": "C009", "verdict": "doubtful", "relation": "different chord", "confidence": "medium",
+  "reason": "For one eighth, C2/C3, Eb4 and A4 do form A-C-Eb over C, but this is a passing sonority over a bass walking Bb-C-D-Eb inside the Bb dominant span, and D-F-Ab follows at once."},
+ {"name": "C011", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The Ab4 is one sixteenth in a chromatic run (F-F#-G-Ab-A-Bb) over C3 and Eb3, so it is a passing tone; the harmony is C minor moving to the chord over Cb."},
+ {"name": "C013", "verdict": "doubtful", "relation": "root left out (G# diminished seventh without G#)", "confidence": "medium",
+  "reason": "G#3, B4, D3 and F4 sound together as a full G#-B-D-F; reading it as B-D-F treats the struck tenor G# (A-G#-A) as a neighbour tone, which can be argued but strains against the leading tone that resolves to A."},
+ {"name": "C015", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "C#3, E3, A#3, A#4, E5 and A#5 form A#-C#-E over the C# bass, which resolves to the B-E-G# six-four."},
+ {"name": "C017", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "D5 is an off-beat eighth passing from C#5 to E5 in the soprano over F#3, F#4 and A4; the harmony of the beat is F# minor."},
+ {"name": "C019", "verdict": "wrong", "relation": "different chord", "confidence": "medium",
+  "reason": "The Ab4 is held over from the B diminished seventh as a suspension above C3 and Eb3 and resolves to G4 on the half beat, so the harmony is C minor with a 6-5 suspension, not Ab major."}
+]

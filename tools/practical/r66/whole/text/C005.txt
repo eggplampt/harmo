@@ -1,0 +1,71 @@
+C005: openscore-liedercorpus-mayer-emilie-3-lieder-op-7-2-o-lass-mich-dein-gedenken, measure 16, time 61.75 (quarter notes from the start)
+judging point: time 69.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: I
+chord to judge: I6 in A (A major), as a Roman numeral
+
+=== openscore-liedercorpus-mayer-emilie-3-lieder-op-7-2-o-lass-mich-dein-gedenken around 61.75
+--- expert (main)
+m14        54.00   A: I64 [AM]
+m14        55.00   A: V [EM]
+m15        56.00   A: V7 [EMm7]
+m16        60.00   A: I [AM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m14 54: A4 C#5 F#5 [E4]
+  m14 54.3333: E5 [E4 A4 C#5]
+  m14 54.6667: E5 [E4 A4 C#5 E5]
+  m14 55: G#4 B4 F#5 [E4]
+  m14 55.3333: E5 [E4 G#4 B4]
+  m14 55.5: E4 [E4 G#4 B4 E5]
+  m14 55.6667: E5 [E4 G#4 B4 E5]
+  m15 56: E2 E3 E4 D5 E5 B5
+  m15 56.3333: D4 [E4 D5 E5 B5]
+  m15 56.6667: E4 [D4 E4 D5 E5 B5]
+  m15 57: G#4 D5 E5 B5 [E4]
+  m15 57.3333: E4 [E4 D5 E5 B5]
+  m15 57.5: E4 [E4 D5 E5 B5]
+  m15 57.6667: D4 [E4 D5 E5 B5]
+  m15 58: E2 E3 E4 D5 E5 B5
+  m15 58.3333: D4 F#4 [D5 E5 B5]
+  m15 58.6667: E4 G#4 [D4 F#4 D5 E5 B5]
+  m15 59: G#4 D5 E5 B5
+  m15 59.3333: E4 A4 [D5 E5 B5]
+  m15 59.6667: D4 B4 [E4 A4 D5 E5 B5]
+  m16 60: A2 A3 C#5 E5 C#6
+  m16 60.3333: C#4 [C#5 E5 C#6]
+  m16 60.6667: E4 [C#4 C#5 E5 C#6]
+  m16 61: A4 E5 [C#5]
+  m16 61.3333: E4 [C#5 E5]
+  m16 61.5: A4 [E4 E5]
+  m16 61.6667: C#4 [E4 A4 E5]
+  m16 62: A2 A3 E4 D#5   <== the moment
+  m16 62.25: E5 [A2 A3 E4]
+  m16 62.3333: C#4 [E4 E5]
+  m16 62.5: D#5 [C#4 E4]
+  m16 62.6667: E4 [C#4 E4 D#5]
+  m16 62.75: E5 [E4]
+  m16 63: A4 F#5
+  m16 63.25: E5 [A4]
+  m16 63.3333: E4 [E5]
+  m16 63.5: E4 C#5 [E4]
+  m16 63.6667: C#4 [E4 C#5]
+  m16 63.75: A4 [C#4 E4]
+  m17 64: E3 E4 D5 D6
+  m17 64.3333: E4 G#4 D5 E5 [D5 D6]
+  m17 64.6667: E4 G#4 D5 E5 [D5 D6]
+  m17 65: E3 E4 D6 [D5]
+  m17 65.3333: E4 G#4 D5 E5 [D5 D6]
+  m17 65.5: B4 [E4 G#4 D5 E5 D6]
+  m17 65.6667: E4 G#4 D5 E5 [B4 D6]
+  m17 66: E3 E4 C#5 C#6
+  m17 66.3333: E4 A4 C#5 E5 [C#5 C#6]
+  m17 66.6667: E4 A4 C#5 E5 [C#5 C#6]
+  m17 67: E3 E4 B4 C#6
+  m17 67.3333: E4 A4 C#5 E5 [B4 C#6]
+  m17 67.5: A4 [E4 A4 C#5 E5 C#6]
+  m17 67.6667: E4 A4 C#5 E5 [A4 C#6]
+  m18 68: E2 E3 B4 B5
+  m18 68.3333: E4 G#4 B4 E5 [B4 B5]
+  m18 68.6667: E4 G#4 B4 E5 [B4 B5]
+  m18 69: E2 E3 A#5
+  m18 69.3333: F##4 A#4 C#5 E5 [A#5]
+  m18 69.6667: F##4 A#4 C#5 E5 [A#5]   (last onset heard by the judging point)

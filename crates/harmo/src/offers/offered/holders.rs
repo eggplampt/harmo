@@ -6,6 +6,7 @@ use crate::engine::ranking::Ranking;
 use crate::engine::search::Analysis;
 use crate::heard::{Heard, lagged_slice};
 use crate::offers::config::{OfferConfig, PIVOT_RULE};
+use crate::offers::moment_bass_offers::moment_bass_reading;
 use crate::offers::offer::beat_figure::{beat_figure_reading, struck_figure_reading};
 use crate::offers::offer::filter::{Candidate, is_left_out};
 use crate::offers::offer::pool::OfferPool;
@@ -77,6 +78,14 @@ pub fn offered_holders(
         && let Some(figure) = struck_figure_reading(heard, &offered)
     {
         offered.push(figure);
+    }
+    // Then the first reading as heard over the bass sounding at the moment: judged blind, such readings were
+    // plausible at 23 of 40 judgements and wrong at 7 (round 66).
+    if offered.len() < config.offer_count
+        && rule(8)
+        && let Some(reading) = moment_bass_reading(heard, &offered)
+    {
+        offered.push(reading);
     }
     // Last, the first reading over the root remembered as the bass below the notes sounding, where it was struck on
     // a strong beat: such readings are acceptable about twice as often as unexplained (round 51).

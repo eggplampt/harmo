@@ -1,0 +1,227 @@
+[
+ {
+  "name": "C001",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 430.167,
+  "measure": "214",
+  "judging_point": 438.167,
+  "experts": [
+   "A: I",
+   "A: I"
+  ],
+  "chord": "A M 64 (A major triad, second inversion)"
+ },
+ {
+  "name": "C002",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-05",
+  "time": 281.5,
+  "measure": "71",
+  "judging_point": 289.5,
+  "experts": [
+   "Bb: iii"
+  ],
+  "chord": "D mm7 43 (D minor seventh, second inversion)"
+ },
+ {
+  "name": "C003",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-20",
+  "time": 29.0,
+  "measure": "7",
+  "judging_point": 37.0,
+  "experts": [
+   "e: viio65"
+  ],
+  "chord": "D# d 64 (D-sharp diminished triad, second inversion)"
+ },
+ {
+  "name": "C004",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k282-2",
+  "time": 196.5,
+  "measure": "66",
+  "judging_point": 204.5,
+  "experts": [
+   "Eb: I6",
+   "Eb: I6"
+  ],
+  "chord": "Eb M 64 (E-flat major triad, second inversion)"
+ },
+ {
+  "name": "C005",
+  "piece": "openscore-liedercorpus-mayer-emilie-3-lieder-op-7-1-du-bist-wie-eine-blume",
+  "time": 36.333,
+  "measure": "10",
+  "judging_point": 44.333,
+  "experts": [
+   "F: V65"
+  ],
+  "chord": "C M 64 (C major triad, second inversion)"
+ },
+ {
+  "name": "C006",
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex19-11",
+  "time": 11.5,
+  "measure": "4",
+  "judging_point": 19.5,
+  "experts": [
+   "Bb: V7"
+  ],
+  "chord": "F Mm7 7 (F dominant seventh, root position)"
+ },
+ {
+  "name": "C007",
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-26-1-wiegenlied",
+  "time": 204.5,
+  "measure": "69",
+  "judging_point": 212.5,
+  "experts": [
+   "Eb: V7"
+  ],
+  "chord": "Bb M 6 (B-flat major triad, first inversion)"
+ },
+ {
+  "name": "C008",
+  "piece": "openscore-liedercorpus-schumann-clara-die-gute-nacht",
+  "time": 49.5,
+  "measure": "17",
+  "judging_point": 57.5,
+  "experts": [
+   "D: I"
+  ],
+  "chord": "D M 64 (D major triad, second inversion)"
+ },
+ {
+  "name": "C009",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k179",
+  "time": 812.5,
+  "measure": "271",
+  "judging_point": 820.5,
+  "experts": [
+   "C: V",
+   "C: V"
+  ],
+  "chord": "G M 64 (G major triad, second inversion)"
+ },
+ {
+  "name": "C010",
+  "piece": "quartets-beethoven-ludwig-van-op059-no3-2",
+  "time": 258.5,
+  "measure": "87",
+  "judging_point": 266.5,
+  "experts": [
+   "c: Ger65"
+  ],
+  "chord": "F# Ger+6 43 (F-sharp German sixth, second inversion)"
+ },
+ {
+  "name": "C011",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-2",
+  "time": 155.25,
+  "measure": "52",
+  "judging_point": 163.25,
+  "experts": [
+   "Eb: I6",
+   "Eb: I6"
+  ],
+  "chord": "Eb M 64 (E-flat major triad, second inversion)"
+ },
+ {
+  "name": "C012",
+  "piece": "quartets-haydn-franz-joseph-op20-no2-4",
+  "time": 62.0,
+  "measure": "21",
+  "judging_point": 70.0,
+  "experts": [
+   "C: V"
+  ],
+  "chord": "G M (G major triad, root position)"
+ },
+ {
+  "name": "C013",
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-12-am-meer",
+  "time": 135.0,
+  "measure": "34",
+  "judging_point": 143.0,
+  "experts": [
+   "C: V6"
+  ],
+  "chord": "G M 64 (G major triad, second inversion)"
+ },
+ {
+  "name": "C014",
+  "piece": "quartets-beethoven-ludwig-van-op132-1",
+  "time": 697.25,
+  "measure": "175",
+  "judging_point": 705.25,
+  "experts": [
+   "C: IV"
+  ],
+  "chord": "F M 6 (F major triad, first inversion)"
+ },
+ {
+  "name": "C015",
+  "piece": "early-choral-bach-johann-sebastian-chorales-055",
+  "time": 26.5,
+  "measure": "8",
+  "judging_point": 34.5,
+  "experts": [
+   "A: V65",
+   "A: V6"
+  ],
+  "chord": "E Mm7 65 (E dominant seventh, first inversion)"
+ },
+ {
+  "name": "C016",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op049-no2-1",
+  "time": 380.5,
+  "measure": "96",
+  "judging_point": 388.5,
+  "experts": [
+   "G: I6"
+  ],
+  "chord": "G M 64 (G major triad, second inversion)"
+ },
+ {
+  "name": "C017",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 170.0,
+  "measure": "43",
+  "judging_point": 178.0,
+  "experts": [
+   "G: V7"
+  ],
+  "chord": "D Mm7 7 (D dominant seventh, root position)"
+ },
+ {
+  "name": "C018",
+  "piece": "quartets-haydn-franz-joseph-op20-no5-1",
+  "time": 633.5,
+  "measure": "159",
+  "judging_point": 641.5,
+  "experts": [
+   "f: i"
+  ],
+  "chord": "F m 64 (F minor triad, second inversion)"
+ },
+ {
+  "name": "C019",
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex19-1",
+  "time": 2.5,
+  "measure": "2",
+  "judging_point": 10.5,
+  "experts": [
+   "G: I6"
+  ],
+  "chord": "E m 6 (E minor triad, first inversion)"
+ },
+ {
+  "name": "C020",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-02",
+  "time": 49.25,
+  "measure": "13",
+  "judging_point": 57.25,
+  "experts": [
+   "Eb: V65"
+  ],
+  "chord": "Bb M 64 (B-flat major triad, second inversion)"
+ }
+]

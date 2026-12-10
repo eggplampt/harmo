@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "doubtful", "relation": "another inversion", "confidence": "low",
+  "reason": "E4 is a sixth-of-a-beat passing note in the descending line F#4-E4-D4-C#4 under B4; the bar's bass begins on A4 and the moment holds no A or C#, so an E bass for A major is weakly supported."},
+ {"name": "C003", "verdict": "doubtful", "relation": "another inversion, seventh left out", "confidence": "medium",
+  "reason": "A3 is the bass on the beat with F#5 above and D#, F#, A, C outline the bar, but the C (C5 held at 27, C4 at 28.5 and 30.5) is a steady chord member, so dropping the seventh from the diminished-seventh harmony strains."},
+ {"name": "C005", "verdict": "wrong", "relation": "another inversion, seventh left out", "confidence": "high",
+  "reason": "The bar's bass is E3 on the downbeat, arpeggiated E3-G3-C4; G3 is only an inner arpeggio note, and Bb4 adds the seventh, so a C major second inversion over G is not the harmony."},
+ {"name": "C007", "verdict": "wrong", "relation": "another inversion, seventh left out", "confidence": "medium",
+  "reason": "The downbeat octave Bb1-Bb2 is the bass and D3, Ab3, Bb3 are its left-hand arpeggiation; Ab3 on the next beat makes the seventh part of the harmony, so a first-inversion Bb triad misreads both bass and quality."},
+ {"name": "C009", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "D2-D3 under held G3-G4 is an off-beat passing note in the octave bass descent G-F-E-D-C to the C downbeat, so a G 64 is only a passing reading; no B sounds at the moment."},
+ {"name": "C011", "verdict": "wrong", "relation": "another inversion", "confidence": "high",
+  "reason": "G3 is struck on the beat under G4 and the figure G3-Bb3-Eb4-G3 arpeggiates from it; Bb3 is just the next arpeggio note, so the bass is G (I6), not Bb."},
+ {"name": "C013", "verdict": "wrong", "relation": "another inversion", "confidence": "medium",
+  "reason": "The left hand alternates B2 on strong beats with D3-G3 on weak beats, and the bass line continues B2-Bb2-A2; D3 is the upper half of the alternation, so the harmony is G with B in the bass."},
+ {"name": "C015", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G#3 E4 B4 under D5 held from the previous beat, which resolves down to C#5 at the A chord; D works as a seventh over G#."},
+ {"name": "C017", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "D3 is struck under held F#5 A5 C6 F#6 and recurs every bar as a dominant pedal, giving D F# A C with D lowest at the moment, though the low A2/G2 beats also bid for the bass."},
+ {"name": "C019", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The Alberti bass B2-D3-G3-D3 gives G major with B in the bass; E5 is an appoggiatura resolving to D5 and G3 is an inner arpeggio note, so neither E minor nor a G bass holds."}
+]

@@ -1,0 +1,36 @@
+C012: quartets-beethoven-ludwig-van-op059-no2-4, measure 322, time 1287 (quarter notes from the start)
+judging point: time 1295 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: e: iii
+chord to judge: Eb M 6 (E-flat major triad, first inversion)
+
+=== quartets-beethoven-ludwig-van-op059-no2-4 around 1287
+--- expert (main)
+m321     1280.00   e: v7 [Bmm7]
+m321     1282.00   e: bIII2 [GbMm7]
+m322     1284.00   e: iii [Gm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m320 1279: F3 [A2 A4 C5]
+  m320 1279.5: E3 [A2 A4 C5]
+  m321 1280: D3 F4 [A2 C5]
+  m321 1281: Bb2 [D3 F4 C5]
+  m321 1281.5: C3 [D3 F4 C5]
+  m321 1282: D3 Bb4 [D3 F4]
+  m321 1283: Bb2 [D3 F4 Bb4]
+  m321 1283.5: A2 [D3 F4 Bb4]
+  m322 1284: G2 G4 [D3 Bb4]
+  m322 1285: Eb3 [G2 G4 Bb4]
+  m322 1285.5: F3 [G2 G4 Bb4]
+  m322 1286: G3 Bb4 [G2 G4]
+  m322 1287: Eb3 [G2 G4 Bb4]   <== the moment
+  m322 1287.5: D3 [G2 G4 Bb4]
+  m323 1288: C#3 E4 [G2 Bb4]
+  m323 1289: E3 [C#3 E4 Bb4]
+  m323 1289.5: F3 [C#3 E4 Bb4]
+  m323 1290: G3 A4 [C#3 E4]
+  m323 1291: E3 C#4 E4 [A4]
+  m323 1291.5: C#3 E4 G4 [A4]
+  m324 1292: D3 D4 F4 [A4]
+  m324 1293: D3 [D4 F4 A4]
+  m324 1293.5: E3 [D4 F4 A4]
+  m324 1294: F3 D4 F4 Ab4
+  m324 1295: D3 [D4 F4 Ab4]   (last onset heard by the judging point)

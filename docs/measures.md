@@ -29,6 +29,10 @@ Where a piece has two experts, the better verdict counts. Shares are of frames. 
 
 <a id="defensible"></a>**What counts as defensible.** Nine relations, each with a cited source. For the key: a change of key placed at another chord within eight quarter notes; a tonicization against a modulation to the same key; the other mode of the same tonic; the relative key, with the expert's chord; the same key spelled another way. For the chord: the expert's chord with the lowest sounding note as its bass; the expert's chord with or without its seventh, where the seventh sounds or is silent accordingly; the dominant against the leading-tone chord; another chord whose root and third sound at the moment and which fits the sounding notes at least as well as the expert's, over the span and at the moment itself. A label whose key and chord both differ is unexplained. The conditions and sources are in `KeyVerdict` (`crates/harmo-bench/src/bench/practical/key.rs`) and `ChordVerdict` (`crates/harmo-bench/src/bench/practical/chord.rs`).
 
+<a id="key-alone"></a>**A key judged alone** is defensible in fewer ways, since it counts whatever the chord. This holds wherever the key is judged without its chord: the figures for the key alone and the keys offered by layer.
+- **The other mode** counts only as the parallel minor of the expert's major key: mixture borrows from the parallel minor into a major key (Kostka, Payne and Almén 2023, p. 357), and a passage stays mainly in its own mode (p. 381). Judged blind, the parallel major offered against a minor key was wrong at 10 of 18 judgements (`tools/practical/r64/`), and where this rule alone made it unexplained, at 8 of 12 (`tools/practical/r65/`).
+- **A change of key placed at another chord, and a tonicization,** count only from the labels up to the moment, the expert's or the reading's, for a key offered with no reading of the moment's chord in it: a key offered by layer that no hypothesis offered holds, judged as the first reading's chord in that key. Judged blind, such keys that only the expert's later labels accounted for were wrong at 7 of 14 judgements and plausible at 3. A key offered with a reading of the moment's chord in it counts from the labels on either side, as a whole reading does: the reading hears the chord as the way into the key, and such keys were plausible at 5 of 12 judgements and wrong at 1 (`tools/practical/r65/`).
+
 <a id="judged-samples"></a>**The judged samples.** Whether the verdicts mean what they say was checked by having samples of places judged blind. The judges were AI models (Fable), asked to judge as an experienced musician and theory teacher would. Each was shown the score, the expert's label, the label to judge and the notes on each beat, but not the automatic verdict, and called each place a difference of practice, defensible, wrong, or a questionable expert label. Each place was judged by two judges who could not see each other's verdicts. The places, the instructions and the verdicts are in `tools/practical/`: `sample.json` (96 places on `tune`, seed 1), `fresh.json` (a second draw, seed 2), `judging.txt` and `verdicts/`.
 
 They found:
@@ -50,6 +54,13 @@ They found:
 ## Keeping a change
 
 Before trying a change, write down what it is meant to improve and roughly how much of the music is involved. Then run `harmo bench --set tune --set agreement-tune --compare FILE`, where FILE is a run of the engine without the change. An **acceptable** reading is one that is right, written differently or defensible.
+
+**Targets.**
+- The experts' shared reading offered almost everywhere they agree (figure 4).
+- Fewer places with nothing acceptable offered (figure 1).
+- Both experts' views offered more often where they disagree (figure 3).
+
+Extra readings (figure 2) are a limit, not a target.
 
 **What a change should improve.** At least one of these, for the whole reading, the key alone or the chord alone:
 1. **A good reading is offered:** the share of the music where at least one reading offered is acceptable, leaving out the moments whose notes state no chord ([above](#thin-textures)), which are judged apart.

@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "The C3 bass of m38 is not held into m39; at the moment the lowest sounding note is F4 under A4 C5 F5, and the whole bar arpeggiates F major with nothing lower, so root-position F is a fair hearing."},
+ {"name": "C003", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "The cello's B2 sounds only on the downbeat; E3 enters at the moment and holds through beats 2-4 under G#4 E5 B5, so the bass moves between members of E major and root position is reasonable."},
+ {"name": "C005", "verdict": "doubtful", "relation": "seventh added, different bass", "confidence": "medium",
+  "reason": "F3 is a passing bass (G3-F3-E3) under D4 A4 D5; G and B are not sounding at the moment and A4 is passing, so the notes make D-F-A rather than G7; hearing it as a V4/2 passing seventh is possible but strained."},
+ {"name": "C007", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The moment sounds C4 Eb4 Ab4 Ab5, an A-flat major sixth chord with no G; all voices move by step to B3 D4 G4, so Ab is a chord tone, not an appoggiatura over C minor."},
+ {"name": "C009", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "F3 at 28.5 is the bass of the broken left-hand figure and A3 at the moment is the repeated inner note of the pattern (as Bb3 after D3 in m11), so an A bass strains."},
+ {"name": "C011", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bass figure C2-B1-A1-G1 returns to G1 on every beat over a held G3; B1 at the moment is a weak sixteenth in a passing figure, so a first-inversion bass is only weakly supported."},
+ {"name": "C013", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "C3 is struck on each half-bar as the pedal bass of the figure; Ab3 at the moment is the inner note of the broken pattern, so an Ab bass strains against the evident C pedal."},
+ {"name": "C015", "verdict": "doubtful", "relation": "different chord", "confidence": "low",
+  "reason": "At the moment only F4 Ab4 sound with Bb4 held, with no D; this can be read as an incomplete Bb7 over F, but it is a weak half-beat between the G4 Bb4 sixth chord and Bb3 E4 G4 Db5, and F Ab Bb reads as readily as passing motion or a ii-type sonority."},
+ {"name": "C017", "verdict": "wrong", "relation": "different chord (same chord as the second expert's g: i, but a different bass)", "confidence": "medium",
+  "reason": "The beat's bass is E3, sounding with G5 and Bb3 to make E-G-Bb; E is not in G minor and there is no D, while Bb3 is the repeated inner note of the figure, not the bass."},
+ {"name": "C019", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "B2 is the bass struck on the beat with D4 D5 F5; G3 at the moment is the top of the triplet arpeggio B2-D3-G3, so a root-position G bass strains against the B2 that the bar keeps returning to."}
+]

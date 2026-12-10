@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 in the bass (on beat 198 and again at the moment) under G3 and held G5, with A5/F5 above, is G7 over its seventh, resolving by step to E3 and on to C."},
+ {"name": "C004", "verdict": "plausible", "relation": "different chord (V for iii6)", "confidence": "medium",
+  "reason": "E3 and G#3 under E4 close a bar of V2 and viio-ish harmony; the C#5 E5 on top is the right hand's figure that recurs at the end of every bar whatever the harmony, so it can be heard as an anticipation of the A chord that follows over E-G#, though no B sounds and iii6 is the literal reading."},
+ {"name": "C006", "verdict": "plausible", "relation": "seventh added, another inversion", "confidence": "high",
+  "reason": "Bb2 under C4 E4 is C-E-Bb with the seventh in the bass, falling by step to Ab2 under F4 C5 (i6): a textbook V2-i6 in the descending bass line."},
+ {"name": "C008", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "Eb3 is the bass on each beat (99, 100, 101, then Eb2), while Db3 is a brief off-beat sixteenth in a broken bass that keeps returning to Eb; Db is the seventh of the harmony but a weak bass."},
+ {"name": "C010", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G3 in the bass with Eb4 and G5, then Bb4 above, is Eb major in first inversion after the root-position Eb of the bar's start."},
+ {"name": "C012", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bar's harmony is A major over E2 struck on the downbeat, leading to the E dominant in m59 (cadential 6/4); A3 at the moment is only the lowest note of an off-beat inner arpeggio, alternating with E3."},
+ {"name": "C014", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The notes B D F Ab do form the diminished seventh, but its bass is F3 struck on the beat at 230, with F4 lowest on the next beat; D4 is an alternating off-sixteenth inner figure, not the bass."},
+ {"name": "C016", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G3 bass with E4, Bb4 and C5 is C-E-G-Bb over G, resolving to F3 F4 A4 C5 (I in F)."},
+ {"name": "C018", "verdict": "doubtful", "relation": "different chord (E7 for G# dim7), same bass", "confidence": "medium",
+  "reason": "Over D3 the half-beat sounds B3 G#3 F4 with no E, forming G#-B-D-F; only if the F4 is heard as an upper neighbour within an E7 prolonged over the falling bass E-D-C-B does V2 hold."},
+ {"name": "C020", "verdict": "doubtful", "relation": "different root (C# dim for A# dim), same bass", "confidence": "medium",
+  "reason": "C#4 E4 G4 over a broken bass G3-E3-C#3-B2 form C#-E-G, an incomplete A# dim7; E3 is only the second sixteenth of the descending arpeggio, with G3 on the beat and C#3 lower."}
+]

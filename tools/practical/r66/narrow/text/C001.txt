@@ -1,0 +1,43 @@
+C001: openscore-liedercorpus-lang-josephine-6-lieder-op-12-3-abermals-am-see, measure 88, time 261.5 (quarter notes from the start)
+judging point: time 269.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: B: V65
+chord to judge: F# M 6 (F-sharp major triad, first inversion)
+
+=== openscore-liedercorpus-lang-josephine-6-lieder-op-12-3-abermals-am-see around 261.5
+--- expert (main)
+m86       255.00   B: V7 [F#Mm7]
+m87       258.00   B: V65 [F#Mm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m85 253.5: F#4 [F#3 A#3 C#5]
+  m85 254: E#3 G##3 E4 [C#5]
+  m85 254.5: F#4 [E#3 G##3 C#5]
+  m86 255: F#3 A#3 E4 F#4
+  m86 255.5: F#4 [F#3 A#3 F#4]
+  m86 256: F#3 A#3 E4
+  m86 256.5: F#4 [F#3 A#3]
+  m86 257: G##3 B#3 E4
+  m86 257.5: F#4 [G##3 B#3]
+  m87 258: A#3 C#4 E4 F#4
+  m87 258.5: F#4 [A#3 C#4 F#4]
+  m87 259: E4 [F#4]
+  m87 259.5: A#3 C#4 F#4
+  m87 260: G##3 B#3 E4 F#4
+  m87 260.5: F#4 [G##3 B#3 F#4]
+  m88 261: A#3 C#4 E4 F#4
+  m88 261.5: F#4 [A#3 C#4 F#4]   <== the moment
+  m88 262: E4 F#4
+  m88 262.5: A#3 C#4 F#4 [F#4]
+  m88 263: G#3 B3 E4 F#4
+  m88 263.5: F#4 [G#3 B3 F#4]
+  m89 264: F#3 A#3 E4 E5
+  m89 264.5: F#4 [F#3 A#3 E5]
+  m89 265: E4 [E5]
+  m89 265.5: F#3 A#3 F#4 [E5]
+  m89 266: E#3 G##3 E4 [E5]
+  m89 266.5: F#4 [E#3 G##3 E5]
+  m90 267: F#3 A#3 E4 [E5]
+  m90 267.5: F#4 [F#3 A#3 E5]
+  m90 268: E4 [E5]
+  m90 268.5: F#3 A#3 F#4 [E5]
+  m90 269: F#2 F#3 E4
+  m90 269.5: F#4 [F#2 F#3]   (last onset heard by the judging point)

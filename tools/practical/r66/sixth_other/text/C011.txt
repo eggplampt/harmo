@@ -1,0 +1,56 @@
+C011: piano-sonatas-beethoven-ludwig-van-op007-1, measure 277, time 830.752 (quarter notes from the start)
+judging point: time 838.752 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Eb: vi
+chord to judge: Ab M 6 (A-flat major triad, first inversion)
+
+=== piano-sonatas-beethoven-ludwig-van-op007-1 around 830.752
+--- expert (main)
+m276      825.00   Eb: I [EbM]
+m277      828.00   Eb: vi [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m275 823.002: Bb3 Bb5
+  m275 823.502: Bb3 Bb5
+  m275 824.002: A3 A5
+  m275 824.502: Bb3 Bb5
+  m276 825.002: Eb3 Eb4 Eb5 Eb6
+  m276 825.502: Eb4 Eb6
+  m276 826.002: Eb4 Eb6
+  m276 826.502: Eb4 Eb6
+  m276 827.002: D4 D6
+  m276 827.502: Eb4 Eb6
+  m277 828.002: C3 Eb3 Eb4
+  m277 828.252: F4 [C3 Eb3]
+  m277 828.502: Eb4 [C3 Eb3]
+  m277 828.752: D4 [C3 Eb3]
+  m277 829.002: Eb4 [C3 Eb3]
+  m277 829.252: D4 [C3 Eb3]
+  m277 829.502: Eb4 [C3 Eb3]
+  m277 829.752: E4 [C3 Eb3]
+  m277 830.002: F4 [C3 Eb3]
+  m277 830.252: F#4 [C3 Eb3]
+  m277 830.502: G4 [C3 Eb3]
+  m277 830.752: Ab4 [C3 Eb3]
+  m278 831.002: A4   <== the moment
+  m278 831.004: Cb3 Eb3 Gb3 A3 [A4]
+  m278 831.217: Bb4 [Cb3 Eb3 Gb3 A3]
+  m278 831.431: B4 [Cb3 Eb3 Gb3 A3]
+  m278 831.646: C5 [Cb3 Eb3 Gb3 A3]
+  m278 831.86: C#5 [Cb3 Eb3 Gb3 A3]
+  m278 832.075: D5 [Cb3 Eb3 Gb3 A3]
+  m278 832.29: Eb5 [Cb3 Eb3 Gb3 A3]
+  m278 832.504: E5 [Cb3 Eb3 Gb3 A3]
+  m278 832.754: F5 [Cb3 Eb3 Gb3 A3]
+  m278 833.004: F#5 [Cb3 Eb3 Gb3 A3]
+  m278 833.254: G5 [Cb3 Eb3 Gb3 A3]
+  m278 833.504: Ab5 [Cb3 Eb3 Gb3 A3]
+  m278 833.754: A5 [Cb3 Eb3 Gb3 A3]
+  m279 834.004: Bb2 Eb3 G3 Bb3 Bb5
+  m279 834.504: Bb3 [Bb5]
+  m279 835.004: Bb3
+  m279 835.504: G4 Eb5 G5
+  m279 836.004: Bb3 [G4 Eb5 G5]
+  m279 836.504: Bb3
+  m280 837.004: Ab4 F5 Ab5
+  m280 837.504: Bb2 [Ab4 F5 Ab5]
+  m280 838.004: Bb2
+  m280 838.504: F4 Ab4 D5   (last onset heard by the judging point)

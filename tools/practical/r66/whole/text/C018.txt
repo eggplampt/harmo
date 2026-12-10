@@ -1,0 +1,62 @@
+C018: quartets-haydn-franz-joseph-op20-no5-1, measure 100, time 396 (quarter notes from the start)
+judging point: time 404 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: f: VI7
+chord to judge: VI7 in f (F minor), as a Roman numeral
+
+=== quartets-haydn-franz-joseph-op20-no5-1 around 396
+--- expert (main)
+m98       388.00   f: V7 [CMm7]
+m99       392.00   f: i [Fm]
+m99       394.00   f: VII [EbM]
+m99       395.00   f: III [AbM]
+m100      396.00   f: VI7 [DbMM7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m98 388: C5
+  m98 388.25: G4 [C5]
+  m98 388.5: Bb3 E4 F#4 [C5]
+  m98 388.75: G4 [Bb3 E4 C5]
+  m98 389: Bb3 E4 Ab4 [C5]
+  m98 389.25: G4 [Bb3 E4 C5]
+  m98 389.5: Bb3 E4 F#4 [C5]
+  m98 389.75: G4 [Bb3 E4 C5]
+  m98 390: Bb3 E4 G4
+  m98 390.25: C5 [Bb3 E4 G4]
+  m98 390.5: E5 [Bb3 E4 G4]
+  m98 390.75: D5 [Bb3 E4 G4]
+  m98 391: F5
+  m98 391.25: E5
+  m98 391.5: E4 G5
+  m98 391.75: F5 [E4]
+  m99 392: F4 Ab5
+  m99 392.5: Ab3 C5 [Ab5]
+  m99 393: Bb3 F4 Db5 [Ab5]
+  m99 393.25: Db5 [Bb3 Db5 Ab5]
+  m99 393.5: Db4 Db5 Bb5 [Db5]
+  m99 393.75: C5 [Db4 Db5 Bb5]
+  m99 394: Eb4 Bb4 G5 [Db5]
+  m99 394.5: G3 Eb5 [Bb4 G5]
+  m99 394.75: G4 [G3 Eb5 G5]
+  m99 395: Ab3 Eb4 C5 [G5]
+  m99 395.25: C5 [Ab3 C5 G5]
+  m99 395.5: C4 C5 Ab5 [C5]
+  m99 395.75: Bb4 [C4 C5 Ab5]
+  m100 396: Db4 Ab4 F5 [C5]   <== the moment
+  m100 396.5: F3 Db5 [Ab4 F5]
+  m100 396.75: F4 [F3 Db5 F5]
+  m100 397: G3 Db4 Bb4 [F5]
+  m100 397.25: Bb4 [G3 Bb4 F5]
+  m100 397.5: Bb3 Bb4 G5 [Bb4]
+  m100 397.75: Ab4 [Bb3 Bb4 G5]
+  m100 398: C4 G4 E5 [Bb4]
+  m100 398.5: E3 C4 Bb4 G5
+  m100 399: F3 Ab4 C5
+  m100 399.5: C4 E4 G4 [C5]
+  m101 400: Db4 F4 [C5]
+  m101 400.5: Ab4 Db5 [Db4 F4]
+  m101 401: Bb4 [Db4 F4]
+  m101 401.5: Eb4 G4 [Bb4]
+  m101 402: C4 Eb4 [Bb4]
+  m101 402.5: G4 C5 [C4 Eb4]
+  m101 403: Ab4 [C4 Eb4]
+  m101 403.5: Db4 F4 [Ab4]
+  m102 404: Bb3 Db4 [Ab4]   (last onset heard by the judging point)

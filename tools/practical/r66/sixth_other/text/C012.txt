@@ -1,0 +1,32 @@
+C012: early-choral-monteverdi-claudio-madrigals-book-5-08, measure 58, time 229 (quarter notes from the start)
+judging point: time 237 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: IV6
+chord to judge: Bb M 6 (B-flat major triad, first inversion)
+
+=== early-choral-monteverdi-claudio-madrigals-book-5-08 around 229
+--- expert (main)
+m56       221.00   g: ii6 [Am]
+m56       222.00   g: v [Dm]
+m56       223.00   g: V6 [DM]
+m57       224.00   g: V/v [AM]
+m57       226.00   g: v [Dm]
+m58       228.00   F: vi [Dm]
+m58       229.00   F: IV6 [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m56 221: C4 E4 E5 A5
+  m56 222: D4 F4 A4 D5 [A5]
+  m56 223: F#3 A4 D5
+  m57 224: A3 E4 A4 C#5 E5
+  m57 226: D4 A4 D5 F5
+  m57 227.5: E5 G5 [D4 A4]
+  m58 228: D4 A4 F5 A5
+  m58 229: D4 F4 Bb4 D5   <== the moment
+  m58 229.5: C4 E4 G4 C5 E5
+  m58 230: Bb3 D4 Bb4 D5 F5
+  m58 231: A3 A4 C5 F5
+  m59 232: C4 G4 C5 E5 G5
+  m59 234: F3 A4 C5 F5
+  m59 235: A3 [A4 C5 F5]
+  m59 235.5: Bb3 [A4 C5 F5]
+  m60 236: C4
+  m60 237: C4 G4 C5 E5   (last onset heard by the judging point)

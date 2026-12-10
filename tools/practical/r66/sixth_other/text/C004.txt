@@ -1,0 +1,66 @@
+C004: openscore-liedercorpus-schubert-franz-winterreise-d-911-01-gute-nacht, measure 84, time 167.5 (quarter notes from the start)
+judging point: time 175.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: V43/V
+chord to judge: G# d 6 (G-sharp diminished triad, first inversion)
+
+=== openscore-liedercorpus-schubert-franz-winterreise-d-911-01-gute-nacht around 167.5
+--- expert (main)
+m80       159.50   G: V43/V [AMm7]
+m81       160.00   G: V [DM]
+m81       161.50   G: I6 [GM]
+m82       162.00   G: V64 [DM]
+m82       162.50   G: I6 [GM]
+m82       163.00   G: V [DM]
+m83       164.00   G: I [GM]
+m83       165.00   D: ii [Em]
+m83       165.50   D: V43 [AMm7]
+m84       166.00   D: I [DM]
+m84       167.00   D: vi [Bm]
+m84       167.50   D: V43/V [EMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m80 159.5: E3 A3 F#4 G4 C#5
+  m80 159.75: G4 [E3 A3 G4 C#5]
+  m81 160: D3 A3 G4 A4 D5
+  m81 160.5: D3 A3 G4 D5 [A4]
+  m81 160.75: B4 [D3 A3 G4 D5]
+  m81 161: D3 A3 F#4 A4 D5
+  m81 161.5: B2 G4 B4 D5
+  m82 162: A2 F#4 D5
+  m82 162.25: C5 [A2 F#4 D5]
+  m82 162.5: B2 G4 B4 D5
+  m82 162.75: C3 [G4 B4 D5]
+  m82 163: D3 G4 A4 D5
+  m82 163.5: D3 F#4 A4 B4 D5
+  m82 163.75: C5 [D3 F#4 A4 D5]
+  m83 164: G2 G4 B4 D5
+  m83 164.5: G3 B3 G4 [B4]
+  m83 164.75: A4 [G3 B3 B4]
+  m83 165: E3 B3 G4 B4
+  m83 165.5: E3 A3 G4 A4 C#5
+  m84 166: D3 A3 F#4 D5
+  m84 166.5: D4 F#4 D5
+  m84 166.75: E5 [D4 F#4 D5]
+  m84 167: B3 F#4 D5 F#5
+  m84 167.5: B3 E4 C#5 D5 G#5   <== the moment
+  m84 167.75: D5 [B3 E4 D5 G#5]
+  m85 168: A3 E4 D5 E5 A5
+  m85 168.5: A3 E4 D5 A5 [E5]
+  m85 168.75: F#5 [A3 E4 D5 A5]
+  m85 169: A3 E4 C#5 E5 A5
+  m85 169.5: F#3 D5 F#5 A5
+  m86 170: E3 C#5 A5
+  m86 170.25: G5 [E3 C#5 A5]
+  m86 170.5: F#3 D5 F#5 A5
+  m86 170.75: G3 [D5 F#5 A5]
+  m86 171: A3 A4 D5 E5 A5
+  m86 171.5: A2 A3 C#5 E5 A5 [A4]
+  m86 171.75: G4 [A2 A3 C#5 E5 A5]
+  m87 172: D3 A3 F#4 D5 F#5 A5
+  m87 172.5: D3 A3 D4 F#4 A4 [F#4]
+  m87 173: D3 A3 D4 F#4 A4 D5
+  m87 173.5: D3 A3 D4 F#4 A4 F#5
+  m88 174: D3 G#3 B3 D4 E4 E5
+  m88 174.5: D3 G#3 B3 D4 [E4 E5]
+  m88 174.75: F#4 F#5 [D3 G#3 B3 D4]
+  m88 175: D3 G#3 B3 D4 E4 E5
+  m88 175.5: D3 E3 G#3 D4   (last onset heard by the judging point)

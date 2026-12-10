@@ -18,10 +18,12 @@ use crate::offers::config::OfferConfig;
 use crate::offers::figure_offers::beat_figure;
 use crate::offers::layer_offers::ChordName;
 use crate::offers::layer_offers::heard::{layer_candidates, layer_offers_heard};
+use crate::offers::moment_bass_offers::moment_bass;
 use crate::offers::offer::pool::OfferPool;
 use crate::offers::offered::holders::offered_holders;
 use crate::offers::parallel_key_offers::parallel_key;
 use crate::offers::rootless_offers::rootless_spelling;
+use crate::offers::sixth_offers::subdominant_sixth;
 use crate::offers::tonicized_key_offers::tonicized_key;
 use crate::offers::triad_offers::triad_without_seventh;
 use crate::pitch::tpc_name;
@@ -90,6 +92,10 @@ pub struct JointOfferOutput {
     /// notes sounding (`memory.bass`); the trace and findings are then those of the holder's reading.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub remembered_bass: bool,
+    /// Whether the reading is its holder's harmony as heard over the bass at the moment itself, the lowest note of
+    /// the beat so far; the trace and findings are then those of the holder's reading.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub bass_at_moment: bool,
     /// Whether the reading is recalled from those offered at the time: the chord in the key in which it was heard
     /// then, or its harmony as heard then at another level of detail; its holder, score gap, trace and findings
     /// are then those of the beam it was offered from.
@@ -152,6 +158,11 @@ pub struct ChordOfferOutput {
     /// the leading-tone triad beside a dominant seventh whose root is silent, or the reverse.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub rootless: bool,
+    /// Whether the chord is the first-inversion triad over its holder's subdominant bass whose root, a sixth above
+    /// that bass, sounds in place of the subdominant's silent fifth, which no hypothesis holds: ii6 beside IV, or
+    /// ii°6 or the Neapolitan sixth beside iv.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub subdominant_sixth: bool,
     /// Whether the chord is its holder's seventh chord without the seventh, which is silent at the moment.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub without_seventh: bool,
@@ -159,9 +170,14 @@ pub struct ChordOfferOutput {
     /// arpeggiates.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub arpeggiated_bass: bool,
-    /// For a figure heard at the beat, another spelling of the dominant or a triad without its seventh, the
-    /// Roman-numeral reading that it makes of its holder's harmony: the holder's reading with the bass and the
-    /// seventh heard at the beat, with the other spelling, or without the seventh.
+    /// Whether the chord is its holder's harmony over the bass at the moment itself, the lowest note of the beat so
+    /// far.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub bass_at_moment: bool,
+    /// For a chord that no hypothesis holds in this form, such as a figure heard at the beat, another spelling of the
+    /// dominant or a triad without its seventh, the Roman-numeral reading that it makes of its holder's harmony: the
+    /// holder's reading in its key with this chord, such as the bass and the seventh heard at the beat, the other
+    /// spelling, or the triad without the seventh.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub heard_as: Option<ReadingOutput>,
     #[serde(flatten)]
@@ -247,12 +263,15 @@ fn labelled_offer(
     let segment = covering(context, hypothesis);
     let differs = *label != segment.label;
     let remembered_bass = differs && is_over_remembered_root(heard, label);
+    let bass_at_moment =
+        differs && !remembered_bass && moment_bass(heard, hypothesis) == Some(ChordName::of(label));
     let pool = OfferPool::heard(heard);
     JointOfferOutput {
         reading: reading_output(label, segment.reading.function.category),
         score_gap: best - pool.as_ref().map_or(heard.score(hypothesis), |p| p.score(heard, hypothesis)),
-        heard_at_beat: differs && !remembered_bass,
+        heard_at_beat: differs && !remembered_bass && !bass_at_moment,
         remembered_bass,
+        bass_at_moment,
         recalled: false,
         merged: pool.is_some_and(|p| p.is_merged(hypothesis)),
         trace: heard.trace(context.rules, &segment),
@@ -312,7 +331,10 @@ fn chord_offers(context: &OfferContext) -> Vec<ChordOfferOutput> {
             |label: &Label| label.root == chord.root && triad_of(label.quality) == triad_of(chord.quality);
         let figured = held.or_else(|| best_holder(context, &in_harmony));
         let rootless = || best_holder(context, &|label| rootless_of(context, label) == Some(chord));
-        let holder = figured.or_else(rootless).expect("an offered chord has a holder");
+        let rootless = figured.is_none().then(rootless).flatten();
+        let sixth = || best_holder(context, &|label| sixth_of(context, label) == Some(chord));
+        let sixth = (figured.is_none() && rootless.is_none()).then(sixth).flatten();
+        let holder = figured.or(rootless).or(sixth).expect("an offered chord has a holder");
         let is_triad = || {
             let reading = context.heard.reading_at(holder, context.heard.now());
             let triad =
@@ -325,13 +347,25 @@ fn chord_offers(context: &OfferContext) -> Vec<ChordOfferOutput> {
                 && beat_figure(context.heard, holder) != Some(chord)
         };
         let arpeggiated_bass = held.is_none() && figured.is_some() && !without_seventh && is_arpeggio();
+        let is_moment_bass = || {
+            moment_bass(context.heard, holder) == Some(chord)
+                && beat_figure(context.heard, holder) != Some(chord)
+        };
+        let bass_at_moment =
+            held.is_none() && figured.is_some() && !without_seventh && !arpeggiated_bass && is_moment_bass();
         ChordOfferOutput {
             chord: format!("{}{}", tpc_name(chord.root), chord.quality.label()),
             inversion: chord.inversion,
-            heard_at_beat: held.is_none() && figured.is_some() && !without_seventh && !arpeggiated_bass,
-            rootless: figured.is_none(),
+            heard_at_beat: held.is_none()
+                && figured.is_some()
+                && !without_seventh
+                && !arpeggiated_bass
+                && !bass_at_moment,
+            rootless: rootless.is_some(),
+            subdominant_sixth: sixth.is_some(),
             without_seventh,
             arpeggiated_bass,
+            bass_at_moment,
             heard_as: held.is_none().then(|| heard_reading(context, holder, chord)),
             holder: holder_output(context, holder),
         }
@@ -339,8 +373,8 @@ fn chord_offers(context: &OfferContext) -> Vec<ChordOfferOutput> {
     chords.into_iter().map(offer).collect()
 }
 
-/// Returns the holder's reading of the slice with the figure of `chord`, which shares its root and triad, or with
-/// `chord` as the other spelling of its dominant function.
+/// Returns the holder's reading of the slice in its key with `chord` as its chord, over the bass that `chord`'s
+/// inversion names.
 fn heard_reading(context: &OfferContext, holder: KeyHypothesisId, chord: ChordName) -> ReadingOutput {
     let segment = covering(context, holder);
     let named = Chord::new(chord.root, chord.quality);
@@ -352,6 +386,11 @@ fn heard_reading(context: &OfferContext, holder: KeyHypothesisId, chord: ChordNa
 /// Returns the other spelling of a reading's dominant function at the moment, if it has one.
 fn rootless_of(context: &OfferContext, label: &Label) -> Option<ChordName> {
     rootless_spelling(label, &context.heard.slices()[context.heard.now()])
+}
+
+/// Returns the sixth chord over a reading's subdominant bass at the moment, if it has one.
+fn sixth_of(context: &OfferContext, label: &Label) -> Option<ChordName> {
+    subdominant_sixth(label, &context.heard.slices()[context.heard.now()])
 }
 
 /// Returns the best hypothesis, among those offered by layer, whose reading `holds` accepts, if any.

@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "doubtful", "relation": "different chord (ii-dim vs vii-dim), bass D not at the moment", "confidence": "medium",
+  "reason": "Over the moment's beat the notes are F3, B4, A4, then B2, D5, C5: B-D-F with bass F then B. D sits in the bass only at 103.5, before the moment, at the start of a scalewise bass D-E-F, so a D bass strains."},
+ {"name": "C004", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "Only an octave Eb2/Eb3 sounds, a passing step in the scale Bb-A-G-F-Eb-D-C# that falls to C#. No G bass and no Eb major triad sounds."},
+ {"name": "C006", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 F4 Ab4 D5 F5 gives D-F-Ab with F in the bass: exactly D diminished in first inversion, before G3 Eb4 G4 C5 (i64)."},
+ {"name": "C008", "verdict": "plausible", "relation": "different chord (VI6 within the experts' iv)", "confidence": "medium",
+  "reason": "For the whole beat, C4 Eb5 Ab5 and then Eb4 Ab4 C6 sound over the held C2/C3: Ab-C-Eb over C. Ab may be heard as an upper neighbour to G in C minor, but it lasts the full beat."},
+ {"name": "C010", "verdict": "plausible", "relation": "seventh left out", "confidence": "medium",
+  "reason": "Over the beat's Gb2/Gb3 bass, the arpeggio gives Bb, Gb and Eb, so Eb minor sounds over Gb. The seventh, Db4, sounds only as one sixteenth in the arpeggio."},
+ {"name": "C012", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "The figure Ab4-C5-Bb4-Ab4 sounds over the held C3 and Eb4: Ab-C-Eb with C in the bass. Bb is passing."},
+ {"name": "C014", "verdict": "wrong", "relation": "different chord (D5 is a neighbour in F major)", "confidence": "high",
+  "reason": "The bass is A3, under F4 and C5. D5 is an upper neighbour between C5s, and F, the bass a D minor first inversion needs, sounds only in an inner voice."},
+ {"name": "C016", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "Only an octave B2/B3 sounds, a passing note in the octave bass descending D-C#-B-A to G#. No D bass and no B minor triad sounds."},
+ {"name": "C018", "verdict": "plausible", "relation": "same chord, another inversion", "confidence": "medium",
+  "reason": "The bar has Bb in the bass, under Db5, Ab4, F4 and G4. G-Bb-Db over Bb gives G diminished first inversion, though G is decorative and Bb minor is also possible."},
+ {"name": "C020", "verdict": "wrong", "relation": "different chord", "confidence": "medium",
+  "reason": "Upper-voice thirds pass by step: C#5/E5, then B4/D5, then A4/C#5, with no bass. G4, the bass the chord needs, is no longer sounding, and the span reads as A major (V)."}
+]

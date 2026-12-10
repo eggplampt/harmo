@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "doubtful", "relation": "another inversion, seventh added", "confidence": "medium",
+  "reason": "Over held D4 F4, the bass A3 and top C5 at 281.5 are passing notes in a scale in parallel tenths (F3 G3 A3 Bb3 under A4 Bb4 C5 D5); the harmony is D minor, and A as bass and C as seventh are only passing."},
+ {"name": "C004", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The Bb3 at 196.5 is the repeated off-beat note of the broken bass; the bass on the beats is G3 and then Eb3, so most musicians hear I6 moving to I, not a 64."},
+ {"name": "C006", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 A3 C5 Eb5 at 11.5 make a complete F dominant seventh over F3; the G3 that follows is a passing note before the resolution to Bb2."},
+ {"name": "C008", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "D2 on the beat is the bass; the A2 at 49.5 is the first off-beat note of a rising bass line (A2 D3 E3 F#3 G#3) over D4 F#4, so D major in root position is heard, not a 64."},
+ {"name": "C010", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "Ab3 on the beat is the bass of the German sixth (Ab C Eb F#); the C4 at 258.5 is an off-beat arpeggiation note before the bass moves on to A3 and F#3."},
+ {"name": "C012", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G3 G4 B4 D5 at 62 form a G major triad over G3; the F3 E3 D3 that follow are passing notes in the bass under the held B4 D5."},
+ {"name": "C014", "verdict": "plausible", "relation": "another inversion", "confidence": "low",
+  "reason": "In this high texture with no bass, A3 C4 under F4 A4 at 697.25 is the lowest note of the beat's F major harmony, so F/A can be heard until F2 enters at 698.5; it is only a sixteenth, though."},
+ {"name": "C016", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "D5 at 380.5 is the repeated off-beat pedal note of the figuration; the lower line on the beats is B4, giving G6, and D5 is not heard as a bass."},
+ {"name": "C018", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "F2 Ab3 on the beat at 633 gives the bass F; C5 at 633.5 is lowest only because the lower parts rest, and it sits in the upper voices, so it is not heard as a bass."},
+ {"name": "C020", "verdict": "doubtful", "relation": "another inversion, seventh left out", "confidence": "medium",
+  "reason": "D3 on the beats at 48 and 50 is the bass, and Ab3/Ab4 keep the seventh present (Bb7 over D); the F3 at 49.25 is a figuration note, and the triad leaves out the Ab seventh, which sounds clearly."}
+]

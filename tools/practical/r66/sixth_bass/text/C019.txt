@@ -1,0 +1,36 @@
+C019: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-07, measure 14, time 55 (quarter notes from the start)
+judging point: time 63 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Eb: ii6
+chord to judge: F m 6 (F minor triad, first inversion)
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-07 around 55
+--- expert (main)
+m12        47.00   Eb: ii65 [Fmm7]
+m13        48.00   Eb: V2 [BbMm7]
+m13        49.00   Eb: I6 [EbM]
+m13        50.00   Eb: vi [Cm]
+m13        51.00   Eb: IV6 [AbM]
+m14        52.00   Eb: V65 [BbMm7]
+m14        53.00   Eb: I [EbM]
+m14        54.00   Eb: IV7 [AbMM7]
+m14        55.00   Eb: ii6 [Fm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m12 47: Ab3 C4 F4 [Eb5]
+  m13 48: Bb3 D5 [Ab3 F4]
+  m13 49: G3 G4 Eb5 [Bb3]
+  m13 50: C4 Eb4 [G4 Eb5]
+  m13 51: C5 Ab5 [C4 Eb4]
+  m14 52: D4 F4 Bb4 [Ab5]
+  m14 53: Eb4 G5 [Bb4]
+  m14 54: Ab3 C5 [Eb4 G5]
+  m14 55: Ab4 F5 [Ab3 C5]   <== the moment
+  m14 55.5: Eb5 [Ab3 Ab4 C5]
+  m15 56: Bb3 Bb4 D5 [Ab4]
+  m15 57: G4 Eb5 [Bb3 Bb4]
+  m15 58: F4 [Bb3 Bb4 Eb5]
+  m15 59: D5 [Bb3 F4 Bb4]
+  m15 59.5: Ab4 [Bb3 F4 D5]
+  m16 60: C4 G4 E5 [Bb3]
+  m16 61: Ab3 C5 F5 [C4]
+  m16 62: G3 D4 B4 [F5]
+  m16 63: C4 Eb4 C5 Eb5   (last onset heard by the judging point)

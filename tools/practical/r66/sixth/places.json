@@ -1,0 +1,226 @@
+[
+ {
+  "name": "C001",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k310-2",
+  "time": 226.75,
+  "measure": "76",
+  "judging_point": 234.75,
+  "experts": [
+   "F: ii6",
+   "F: ii6"
+  ],
+  "chord": "G m 6 (G minor triad, first inversion)"
+ },
+ {
+  "name": "C002",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-20",
+  "time": 104.5,
+  "measure": "24",
+  "judging_point": 112.5,
+  "experts": [
+   "a: viio"
+  ],
+  "chord": "B d 6 (B diminished triad, first inversion)"
+ },
+ {
+  "name": "C003",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k545-3",
+  "time": 53.25,
+  "measure": "27",
+  "judging_point": 61.25,
+  "experts": [
+   "C: ii6",
+   "C: ii6"
+  ],
+  "chord": "D m 6 (D minor triad, first inversion)"
+ },
+ {
+  "name": "C004",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no2-1",
+  "time": 558.0,
+  "measure": "140",
+  "judging_point": 566.0,
+  "experts": [
+   "d: viio7"
+  ],
+  "chord": "Eb M 6 (E-flat major triad, first inversion)"
+ },
+ {
+  "name": "C005",
+  "piece": "early-choral-bach-johann-sebastian-chorales-226",
+  "time": 11.5,
+  "measure": "3",
+  "judging_point": 19.5,
+  "experts": [
+   "g: iio6"
+  ],
+  "chord": "A d 6 (A diminished triad, first inversion)"
+ },
+ {
+  "name": "C006",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-21-das-wirthshaus",
+  "time": 105.5,
+  "measure": "27",
+  "judging_point": 113.5,
+  "experts": [
+   "c: iio6"
+  ],
+  "chord": "D d 6 (D diminished triad, first inversion)"
+ },
+ {
+  "name": "C007",
+  "piece": "openscore-liedercorpus-holmes-augusta-mary-anne-contes-divins-3-le-chemin-du-ciel",
+  "time": 258.0,
+  "measure": "65",
+  "judging_point": 266.0,
+  "experts": [
+   "E: IV"
+  ],
+  "chord": "F# m 6 (F-sharp minor triad, first inversion)"
+ },
+ {
+  "name": "C008",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k501",
+  "time": 165.5,
+  "measure": "83",
+  "judging_point": 173.5,
+  "experts": [
+   "g: iv",
+   "g: iv"
+  ],
+  "chord": "Ab M 6 (A-flat major triad, first inversion)"
+ },
+ {
+  "name": "C009",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 692.0,
+  "measure": "173",
+  "judging_point": 700.0,
+  "experts": [
+   "c: iv"
+  ],
+  "chord": "D d 6 (D diminished triad, first inversion)"
+ },
+ {
+  "name": "C010",
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-10-6-abschied",
+  "time": 31.75,
+  "measure": "16",
+  "judging_point": 39.75,
+  "experts": [
+   "Db: ii65"
+  ],
+  "chord": "Eb m 6 (E-flat minor triad, first inversion)"
+ },
+ {
+  "name": "C011",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-15-die-kraehe",
+  "time": 52.167,
+  "measure": "27",
+  "judging_point": 60.167,
+  "experts": [
+   "c: iiø65"
+  ],
+  "chord": "D d 6 (D diminished triad, first inversion)"
+ },
+ {
+  "name": "C012",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-16",
+  "time": 51.5,
+  "measure": "13",
+  "judging_point": 59.5,
+  "experts": [
+   "g: bII6"
+  ],
+  "chord": "Ab M 6 (A-flat major triad, first inversion)"
+ },
+ {
+  "name": "C013",
+  "piece": "early-choral-bach-johann-sebastian-chorales-205",
+  "time": 61.5,
+  "measure": "20",
+  "judging_point": 69.5,
+  "experts": [
+   "d: i6"
+  ],
+  "chord": "D m 6 (D minor triad, first inversion)"
+ },
+ {
+  "name": "C014",
+  "piece": "quartets-beethoven-ludwig-van-op132-3",
+  "time": 412.25,
+  "measure": "169",
+  "judging_point": 420.25,
+  "experts": [
+   "C: IV6"
+  ],
+  "chord": "D m 6 (D minor triad, first inversion)"
+ },
+ {
+  "name": "C015",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-68",
+  "time": 56.5,
+  "measure": "15",
+  "judging_point": 64.5,
+  "experts": [
+   "C: IV",
+   "C: IV"
+  ],
+  "chord": "D m 6 (D minor triad, first inversion)"
+ },
+ {
+  "name": "C016",
+  "piece": "quartets-beethoven-ludwig-van-op132-5",
+  "time": 989.0,
+  "measure": "330",
+  "judging_point": 997.0,
+  "experts": [
+   "A: IV"
+  ],
+  "chord": "B m 6 (B minor triad, first inversion)"
+ },
+ {
+  "name": "C017",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-20-der-wegweiser",
+  "time": 151.0,
+  "measure": "76",
+  "judging_point": 159.0,
+  "experts": [
+   "g: bII6"
+  ],
+  "chord": "Ab M 6 (A-flat major triad, first inversion)"
+ },
+ {
+  "name": "C018",
+  "piece": "quartets-haydn-franz-joseph-op20-no5-1",
+  "time": 529.75,
+  "measure": "133",
+  "judging_point": 537.75,
+  "experts": [
+   "f: iio"
+  ],
+  "chord": "G d 6 (G diminished triad, first inversion)"
+ },
+ {
+  "name": "C019",
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-1",
+  "time": 752.5,
+  "measure": "251",
+  "judging_point": 760.5,
+  "experts": [
+   "e: bII6"
+  ],
+  "chord": "F M 6 (F major triad, first inversion)"
+ },
+ {
+  "name": "C020",
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 868.333,
+  "measure": "290",
+  "judging_point": 876.333,
+  "experts": [
+   "D: V"
+  ],
+  "chord": "E m 6 (E minor triad, first inversion)"
+ }
+]

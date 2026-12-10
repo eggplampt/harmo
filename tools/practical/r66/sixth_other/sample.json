@@ -1,0 +1,347 @@
+[
+ {
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-9-6-die-mainacht",
+  "place": "6.5.5",
+  "time": 34.5,
+  "first_frame": 276,
+  "frames": 4,
+  "experts": [
+   "Eb: viiø65"
+  ],
+  "first": "Eb: ii",
+  "judged": "D d 6",
+  "verdict": "written differently",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-openscore-liedercorpus",
+  "name": "C001"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k570-3",
+  "place": "13.2.75",
+  "time": 50.25,
+  "first_frame": 402,
+  "frames": 2,
+  "experts": [
+   "Bb: viio6/V",
+   "Bb: viio6/V"
+  ],
+  "first": "Bb: vi",
+  "judged": "E d 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-mps",
+  "name": "C002"
+ },
+ {
+  "piece": "textbooks-reger-max-modulation-03",
+  "place": "1.2.5",
+  "time": 1.5,
+  "first_frame": 12,
+  "frames": 4,
+  "experts": [
+   "A: iio6"
+  ],
+  "first": "C: ii",
+  "judged": "B d 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-textbooks",
+  "name": "C003"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-01-gute-nacht",
+  "place": "84.2.5",
+  "time": 167.5,
+  "first_frame": 1340,
+  "frames": 2,
+  "experts": [
+   "D: V43/V"
+  ],
+  "first": "D: vi",
+  "judged": "G# d 6",
+  "verdict": "unexplained",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wir",
+  "name": "C004"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-64",
+  "place": "13.4.333",
+  "time": 48.33333333333336,
+  "first_frame": 387,
+  "frames": 3,
+  "experts": [
+   "F: vi",
+   "F: vi"
+  ],
+  "first": "F: vi",
+  "judged": "B d 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-tavern",
+  "name": "C005"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no5-4",
+  "place": "62.4",
+  "time": 247.0,
+  "first_frame": 1976,
+  "frames": 8,
+  "experts": [
+   "bb: iv7"
+  ],
+  "first": "Gb: vi",
+  "judged": "C d 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-haydnsun",
+  "name": "C006"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-7",
+  "place": "126.1.5",
+  "time": 504.5,
+  "first_frame": 4036,
+  "frames": 4,
+  "experts": [
+   "D: ii"
+  ],
+  "first": "D: ii",
+  "judged": "C M 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-abc_dcml",
+  "name": "C007"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-17",
+  "place": "42.1.5",
+  "time": 123.5,
+  "first_frame": 988,
+  "frames": 2,
+  "experts": [
+   "Ab: ii"
+  ],
+  "first": "Ab: ii",
+  "judged": "G d 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wirwtc",
+  "name": "C008"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k353",
+  "place": "104.1.833",
+  "time": 311.3333333333344,
+  "first_frame": 2491,
+  "frames": 1,
+  "experts": [
+   "Eb: V7",
+   "Eb: V"
+  ],
+  "first": "Eb: vi",
+  "judged": "A d 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-tavern",
+  "name": "C009"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k570-1",
+  "place": "124.3.5",
+  "time": 371.5,
+  "first_frame": 2972,
+  "frames": 4,
+  "experts": [
+   "Bb: viio6/V",
+   "Bb: viio6/V"
+  ],
+  "first": "Bb: vi",
+  "judged": "E d 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-mps",
+  "name": "C010"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op007-1",
+  "place": "277.3.75",
+  "time": 830.7520833333335,
+  "first_frame": 6647,
+  "frames": 2,
+  "experts": [
+   "Eb: vi"
+  ],
+  "first": "Eb: vi",
+  "judged": "Ab M 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-bps",
+  "name": "C011"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-5-08",
+  "place": "58.2",
+  "time": 229.0,
+  "first_frame": 1832,
+  "frames": 4,
+  "experts": [
+   "F: IV6"
+  ],
+  "first": "F: vi",
+  "judged": "Bb M 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wir",
+  "name": "C012"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-277",
+  "place": "10.4.5",
+  "time": 36.5,
+  "first_frame": 292,
+  "frames": 4,
+  "experts": [
+   "a: viio43"
+  ],
+  "first": "C: ii",
+  "judged": "B d 6",
+  "verdict": "unexplained",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-early_choral",
+  "name": "C013"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no6-2",
+  "place": "14.4.75",
+  "time": 55.75,
+  "first_frame": 446,
+  "frames": 2,
+  "experts": [
+   "E: viio6/V"
+  ],
+  "first": "E: vi",
+  "judged": "A# d 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-haydnsun",
+  "name": "C014"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-die-schone-mullerin-d-795-18-trockne-blumen",
+  "place": "37.1.75",
+  "time": 72.75,
+  "first_frame": 582,
+  "frames": 2,
+  "experts": [
+   "E: viio6/V"
+  ],
+  "first": "E: vi",
+  "judged": "A# d 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-openscore-liedercorpus",
+  "name": "C015"
+ },
+ {
+  "piece": "textbooks-reger-max-modulation-27",
+  "place": "1.2.5",
+  "time": 1.5,
+  "first_frame": 12,
+  "frames": 4,
+  "experts": [
+   "d: i"
+  ],
+  "first": "C: ii",
+  "judged": "B d 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-textbooks",
+  "name": "C016"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-052",
+  "place": "2.4.5",
+  "time": 8.5,
+  "first_frame": 68,
+  "frames": 4,
+  "experts": [
+   "f#: i",
+   "f#: i"
+  ],
+  "first": "A: vi",
+  "judged": "D M 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-early_choral",
+  "name": "C017"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-05",
+  "place": "11.3",
+  "time": 42.0,
+  "first_frame": 336,
+  "frames": 2,
+  "experts": [
+   "D: viio7/ii"
+  ],
+  "first": "D: ii",
+  "judged": "C M 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wirwtc",
+  "name": "C018"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op130-5",
+  "place": "6.3",
+  "time": 17.0,
+  "first_frame": 136,
+  "frames": 4,
+  "experts": [
+   "Eb: vi"
+  ],
+  "first": "Eb: vi",
+  "judged": "Ab M 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-abc_dcml",
+  "name": "C019"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op027-no1-1",
+  "place": "35.4",
+  "time": 139.0,
+  "first_frame": 1112,
+  "frames": 4,
+  "experts": [
+   "Eb: vi"
+  ],
+  "first": "Eb: vi",
+  "judged": "Ab M 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-bps",
+  "name": "C020"
+ }
+]

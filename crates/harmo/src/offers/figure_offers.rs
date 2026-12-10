@@ -11,7 +11,7 @@ use crate::heard::Heard;
 use crate::offers::config::OfferConfig;
 
 /// The metric level from which a slice's onset counts as a beat.
-const BEAT_LEVEL: u8 = 2;
+pub const BEAT_LEVEL: u8 = 2;
 
 /// Adds to the chords offered at the moment the figure heard at the beat inside the harmony of the
 /// best-scoring hypothesis within the chord offer margin, beyond the limit on chords offered.

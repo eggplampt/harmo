@@ -1,0 +1,346 @@
+[
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k310-2",
+  "place": "76.1.75",
+  "time": 226.74999999999923,
+  "first_frame": 1814,
+  "frames": 2,
+  "experts": [
+   "F: ii6",
+   "F: ii6"
+  ],
+  "first": "F: IV",
+  "judged": "G m 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-mps",
+  "name": "C001"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-20",
+  "place": "24.2",
+  "time": 104.5,
+  "first_frame": 836,
+  "frames": 2,
+  "experts": [
+   "a: viio"
+  ],
+  "first": "a: iv",
+  "judged": "B d 6",
+  "verdict": "unexplained",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wirwtc",
+  "name": "C002"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k545-3",
+  "place": "27.1.25",
+  "time": 53.25,
+  "first_frame": 426,
+  "frames": 2,
+  "experts": [
+   "C: ii6",
+   "C: ii6"
+  ],
+  "first": "C: IV",
+  "judged": "D m 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-mps",
+  "name": "C003"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no2-1",
+  "place": "140.3",
+  "time": 557.9999999999961,
+  "first_frame": 4464,
+  "frames": 8,
+  "experts": [
+   "d: viio7"
+  ],
+  "first": "d: iv",
+  "judged": "Eb M 6",
+  "verdict": "unexplained",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-bps",
+  "name": "C004"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-226",
+  "place": "3.3.5",
+  "time": 11.5,
+  "first_frame": 92,
+  "frames": 4,
+  "experts": [
+   "g: iio6"
+  ],
+  "first": "g: iv",
+  "judged": "A d 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-early_choral",
+  "name": "C005"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-21-das-wirthshaus",
+  "place": "27.2.5",
+  "time": 105.5,
+  "first_frame": 844,
+  "frames": 2,
+  "experts": [
+   "c: iio6"
+  ],
+  "first": "c: iv",
+  "judged": "D d 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wir",
+  "name": "C006"
+ },
+ {
+  "piece": "openscore-liedercorpus-holmes-augusta-mary-anne-contes-divins-3-le-chemin-du-ciel",
+  "place": "65.3",
+  "time": 258.0000000000007,
+  "first_frame": 2064,
+  "frames": 4,
+  "experts": [
+   "E: IV"
+  ],
+  "first": "E: IV",
+  "judged": "F# m 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-openscore-liedercorpus",
+  "name": "C007"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k501",
+  "place": "83.2",
+  "time": 165.50000000000102,
+  "first_frame": 1324,
+  "frames": 4,
+  "experts": [
+   "g: iv",
+   "g: iv"
+  ],
+  "first": "g: iv",
+  "judged": "Ab M 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-tavern",
+  "name": "C008"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "place": "173.4.5",
+  "time": 692.0000000000007,
+  "first_frame": 5536,
+  "frames": 4,
+  "experts": [
+   "c: iv"
+  ],
+  "first": "c: iv",
+  "judged": "D d 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-bps",
+  "name": "C009"
+ },
+ {
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-10-6-abschied",
+  "place": "16.2.75",
+  "time": 31.75,
+  "first_frame": 254,
+  "frames": 2,
+  "experts": [
+   "Db: ii65"
+  ],
+  "first": "Db: IV",
+  "judged": "Eb m 6",
+  "verdict": "written differently",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-openscore-liedercorpus",
+  "name": "C010"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-15-die-kraehe",
+  "place": "27.1.167",
+  "time": 52.16666666666678,
+  "first_frame": 418,
+  "frames": 1,
+  "experts": [
+   "c: iiø65"
+  ],
+  "first": "c: iv",
+  "judged": "D d 6",
+  "verdict": "written differently",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wir",
+  "name": "C011"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-16",
+  "place": "13.4.5",
+  "time": 51.5,
+  "first_frame": 412,
+  "frames": 1,
+  "experts": [
+   "g: bII6"
+  ],
+  "first": "g: iv",
+  "judged": "Ab M 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wirwtc",
+  "name": "C012"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-205",
+  "place": "20.1.5",
+  "time": 61.5,
+  "first_frame": 492,
+  "frames": 4,
+  "experts": [
+   "d: i6"
+  ],
+  "first": "C: IV",
+  "judged": "D m 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-early_choral",
+  "name": "C013"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-3",
+  "place": "169.4.25",
+  "time": 412.25,
+  "first_frame": 3298,
+  "frames": 2,
+  "experts": [
+   "C: IV6"
+  ],
+  "first": "C: IV",
+  "judged": "D m 6",
+  "verdict": "unexplained",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-abc_dcml",
+  "name": "C014"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-68",
+  "place": "15.4",
+  "time": 56.5,
+  "first_frame": 452,
+  "frames": 2,
+  "experts": [
+   "C: IV",
+   "C: IV"
+  ],
+  "first": "C: IV",
+  "judged": "D m 6",
+  "verdict": "unexplained",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-tavern",
+  "name": "C015"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-5",
+  "place": "330.3",
+  "time": 989.0,
+  "first_frame": 7912,
+  "frames": 4,
+  "experts": [
+   "A: IV"
+  ],
+  "first": "A: IV",
+  "judged": "B m 6",
+  "verdict": "unexplained",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-abc_dcml",
+  "name": "C016"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-20-der-wegweiser",
+  "place": "76.1.5",
+  "time": 151.0,
+  "first_frame": 1208,
+  "frames": 2,
+  "experts": [
+   "g: bII6"
+  ],
+  "first": "g: iv",
+  "judged": "Ab M 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-wir",
+  "name": "C017"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no5-1",
+  "place": "133.2.75",
+  "time": 529.7500000000002,
+  "first_frame": 4238,
+  "frames": 2,
+  "experts": [
+   "f: iio"
+  ],
+  "first": "f: iv",
+  "judged": "G d 6",
+  "verdict": "defensible",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-haydnsun",
+  "name": "C018"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-1",
+  "place": "251.3.5",
+  "time": 752.5,
+  "first_frame": 6020,
+  "frames": 2,
+  "experts": [
+   "e: bII6"
+  ],
+  "first": "e: iv",
+  "judged": "F M 6",
+  "verdict": "right",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-abc_dcml",
+  "name": "C019"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "place": "290.2.333",
+  "time": 868.3333333333449,
+  "first_frame": 6947,
+  "frames": 3,
+  "experts": [
+   "D: V"
+  ],
+  "first": "D: IV",
+  "judged": "E m 6",
+  "verdict": "unexplained",
+  "layer": "chord",
+  "group": "lowest",
+  "collection": "tune-haydnsun",
+  "name": "C020"
+ }
+]

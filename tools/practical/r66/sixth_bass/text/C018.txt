@@ -1,0 +1,85 @@
+C018: piano-sonatas-mozart-wolfgang-amadeus-k311-3, measure 137, time 410.5 (quarter notes from the start)
+judging point: time 418.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: ii6 | G: ii6
+chord to judge: A m 6 (A minor triad, first inversion)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k311-3 around 410.5
+--- expert (main)
+m134      403.00   b: III [DM]
+m135      403.50   b: VI7 [GMM7]
+m135      404.50   b: iio [C#d]
+m135      405.00   b: V7 [F#Mm7]
+m135      406.00   b: i [Bm]
+m136      406.50   G: V7/ii [EMm7]
+m136      407.50   G: ii [Am]
+m136      408.00   G: V7 [DMm7]
+m136      409.00   G: I [GM]
+m137      409.50   G: ii6 [Am]
+--- expert (DT)
+m134      403.00   e: VII [DM]
+m135      403.50   e: III7 [GMM7]
+m135      404.50   e: vio [C#d]
+m135      405.00   b: V7 [F#Mm7]
+m135      406.00   b: i [Bm]
+m136      406.50   a: V65 [EMm7]
+m136      407.50   a: i [Am]
+m136      408.00   G: V7 [DMm7]
+m136      409.00   G: I [GM]
+m137      409.50   G: ii6 [Am]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m134 402.5: A3 A4
+  m134 402.75: G5 [A3]
+  m134 403: D3 A4
+  m134 403.25: F#5 [D3]
+  m135 403.5: B2 G4
+  m135 403.75: F#5 [B2]
+  m135 404: G2 G4
+  m135 404.25: F#5 [G2]
+  m135 404.5: C#3 G4
+  m135 404.75: E5 [C#3]
+  m135 405: A#2 F#4
+  m135 405.25: E5 [A#2]
+  m135 405.5: F#2 F#4
+  m135 405.75: E5 [F#2]
+  m135 406: B3 F#4
+  m135 406.25: D5 [B3]
+  m136 406.5: G#3 E4
+  m136 406.75: D5 [G#3]
+  m136 407: E3 E4
+  m136 407.25: D5 [E3]
+  m136 407.5: A3 E4
+  m136 407.75: C5 [A3]
+  m136 408: F#3 D4
+  m136 408.25: C5 [F#3]
+  m136 408.5: D3 D4
+  m136 408.75: C5 [D3]
+  m136 409: G3 D4
+  m136 409.25: B4 [G3]
+  m137 409.5: C2 C3 E4
+  m137 409.75: B4 [C2 C3]
+  m137 410: A4 [C2 C3]
+  m137 410.25: G#4 [C2 C3]
+  m137 410.5: A4 [C2 C3]   <== the moment
+  m137 410.75: B4 [C2 C3]
+  m137 411: C5 [C2 C3]
+  m137 411.25: D5 [C2 C3]
+  m137 411.5: E5 [C2 C3]
+  m137 411.75: C5 [C2 C3]
+  m137 412: B4 [C2 C3]
+  m137 412.25: A4 [C2 C3]
+  m138 412.5: B3 G4
+  m138 413: D3 [B3 G4]
+  m138 413.5: D3 [B3 G4]
+  m138 414: D3 A3 F#4
+  m138 414.25: E3 [A3 F#4]
+  m138 414.5: D3
+  m138 414.75: C3
+  m138 415: B2
+  m138 415.25: A2
+  m139 415.5: G2
+  m139 416: D5 [G2]
+  m139 416.5: D5
+  m139 417: D5
+  m139 417.5: D5
+  m139 418: D5
+  m140 418.5: D5   (last onset heard by the judging point)

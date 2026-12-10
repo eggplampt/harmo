@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "Over the held Bb1 the bar's harmony is Bb-D-F-Ab (D6, F5, Ab5 chord tones); the G5 at the moment is a neighbor in the F-G-Ab-G-F turn, so G is not a root here."},
+ {"name": "C003", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G3 Bb3 G4 with E4 struck at the moment form E-G-Bb over bass G, resolving to F3 C4 F4 A4."},
+ {"name": "C005", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "A3 A4 F#5 gives F# and A over bass A, moving from the A chord to B3 G#4 E5; the third C# is missing but F# minor over A is the natural reading of the change."},
+ {"name": "C007", "verdict": "plausible", "relation": "different chord (VI6 over the same bass as iv)", "confidence": "medium",
+  "reason": "Over the C2 C3 bass, C4 Eb5 Ab5 then Eb4 Ab4 C6 are full C-Eb-Ab sonorities for the second half of the bar; Ab only falls to G at the next bar, so Ab major over C can be heard, though as a 6 above the iv bass."},
+ {"name": "C009", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "C3 C4 Eb5 Ab5 is an Ab major triad over bass C, the Neapolitan sixth."},
+ {"name": "C011", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "Over Gb3 and Bb4 the melody falls F6-Eb6-Db6 in the beat; Eb6 is supported as chord tone, giving Gb-Bb-Eb, though Db6 at the moment itself leans toward Gb major."},
+ {"name": "C013", "verdict": "plausible", "relation": "different chord", "confidence": "medium",
+  "reason": "D6 is leapt to over F1 and never resolves to C, making F-Ab-D (iio6 of c) before the G-bass 6-4 and G chord that follow; the C2 in the bass figure strains it somewhat."},
+ {"name": "C015", "verdict": "doubtful", "relation": "different chord", "confidence": "medium",
+  "reason": "F3 Ab4 F4 with D5 on the beat could make F-Ab-D before the G chord, but D5 sits in the descending F5-Eb5-D5-C5 line and passes to C5 within the beat over the iv7 bar."},
+ {"name": "C017", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "E4 replaces D4 over G3 B3 G4, giving G-B-E over bass G before the A chord."},
+ {"name": "C019", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "Ab3 C5 with Ab4 F5 struck form F-Ab-C over bass Ab, moving to Bb3 Bb4 D5."}
+]

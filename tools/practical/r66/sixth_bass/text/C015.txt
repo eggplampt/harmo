@@ -1,0 +1,40 @@
+C015: variations-and-grounds-purcell-henry-chacony-z730, measure 116, time 347 (quarter notes from the start)
+judging point: time 355 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c: iv7
+chord to judge: D d 6 (D diminished triad, first inversion)
+
+=== variations-and-grounds-purcell-henry-chacony-z730 around 347
+--- expert (main)
+m114      339.00   c: iv6 [Fm]
+m115      342.00   c: V [GM]
+m116      345.00   c: iv7 [Fmm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m114 339: Ab3 Eb4 C5 G5
+  m114 339.75: Ab5 [Ab3 Eb4 C5]
+  m114 340: F4 F5 [Ab3 C5]
+  m114 340.5: G4 [Ab3 C5 F5]
+  m114 341: Ab4 C5 [Ab3 F5]
+  m115 342: G3 D4 B4 F5
+  m115 343: G4 B4 D5 [G3]
+  m115 344: G3 Eb5 [G4 B4]
+  m115 344.5: B4 [G3 G4 Eb5]
+  m116 345: F3 Ab4 C5 Eb5
+  m116 346: C4 Ab4 F5 [F3]
+  m116 346.5: Eb5 [F3 C4 Ab4]
+  m116 347: F4 D5 [F3 Ab4]   <== the moment
+  m116 347.5: C5 [F3 F4 Ab4]
+  m117 348: G3 G4 B4 [F4]
+  m117 348.5: Eb4 [G3 G4 B4]
+  m117 348.75: C5 [G3 Eb4 G4]
+  m117 349: G2 D4 G4 C5
+  m117 350.5: Eb4 B4 [G2 G4]
+  m118 351: C3 C4 E4 C5
+  m118 351.5: D3 [C4 E4 C5]
+  m118 352: C3 E4 G4 [C5]
+  m118 352.5: Bb2 D5 [E4 G4]
+  m118 353: C3 A4 C5 [E4]
+  m118 353.5: A2 [E4 A4 C5]
+  m118 353.75: Bb4 [A2 E4 A4]
+  m119 354: D3 F4 A4
+  m119 354.5: Eb3 [F4 A4]
+  m119 355: D3 F4 [F4 A4]   (last onset heard by the judging point)

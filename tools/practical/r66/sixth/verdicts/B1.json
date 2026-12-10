@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "wrong", "relation": "different chord", "confidence": "medium",
+  "reason": "B4, D5 and F3 do sound around the moment, but the bass there is F3 and then B2. D is never in the bass in this beat, so a first-inversion B diminished chord has no support; the bass line reads as passing motion in a vii/V-type area."},
+ {"name": "C004", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "Eb2/Eb3 is one step in a bare octave scale (Bb A G F Eb D C#) that falls through the C# diminished seventh to C#. Nothing sounds G in the bass or forms an Eb major triad."},
+ {"name": "C006", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 F4 Ab4 D5 F5 is exactly D-F-Ab over F in the bass: ii-diminished 6 before the i64 (G3 Eb4 G4 C5)."},
+ {"name": "C008", "verdict": "plausible", "relation": "different chord (VI6 neighbour over the iv bass)", "confidence": "medium",
+  "reason": "Over the held C2/C3, C4 Eb5 Ab5 and then Eb4 Ab4 C6 form a full A-flat triad with C in the bass for the whole half-beat. It can be heard as Ab6, or as iv with Ab as a neighbour to G."},
+ {"name": "C010", "verdict": "plausible", "relation": "seventh left out", "confidence": "medium",
+  "reason": "Over Gb2/Gb3 the beat arpeggiates Bb, Gb, Db and Eb, so Eb-Gb-Bb sounds over a Gb bass. The Db sounds only briefly within the figure, so hearing the triad without its seventh is reasonable."},
+ {"name": "C012", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "Ab4 C5 Bb4 Ab4 sound over the held C3 and Eb4: an A-flat major triad over C, the Neapolitan 6 going to D3 F#4."},
+ {"name": "C014", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The bass is A3 under F4, and D5 is an upper neighbour between two C5s. The harmony is F major over A; no F sounds in the bass and no D minor triad is formed."},
+ {"name": "C016", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "B2/B3 is a passing bass octave in the descent D-C#-B-A-G# that leads to the E chord. There is no D in the bass and no B minor triad."},
+ {"name": "C018", "verdict": "plausible", "relation": "another inversion", "confidence": "high",
+  "reason": "Throughout the beat, Bb3/Bb2 in the bass carries G4 and Db5 (with F4 and Ab4 as passing tones): a G diminished triad over Bb, which is the first inversion."},
+ {"name": "C020", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "B4 D5 are passing thirds in a scale run (C#E, BD, AC#) over the A dominant. There is no bass G and no E minor harmony."}
+]

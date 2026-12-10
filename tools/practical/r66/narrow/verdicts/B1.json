@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "Beat 198 has F3 as its bass (F3-G3-F3 turn) under held G5, in a descending scale in tenths after the G harmony; F is the seventh in the bass, as the expert's V2."},
+ {"name": "C004", "verdict": "doubtful", "relation": "different chord", "confidence": "medium",
+  "reason": "E3 G#3 C#5 E5 follows the F#3 G#3 D5 dominant and moves to A; E as root works only if C# is heard as a sixth standing for B, which never sounds, so the notes read as well or better as C# minor over E."},
+ {"name": "C006", "verdict": "plausible", "relation": "seventh added", "confidence": "high",
+  "reason": "Bb2 under C4 E4 after the C chord, resolving to Ab2 F4 C5, is a clear C7 with the seventh in the bass, resolving to i6."},
+ {"name": "C008", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bar's bass is Eb3 on the beats (99, 100, 101); Db3 at 99.75 and 100.5 is a brief off-beat lower neighbor, so a Db bass strains."},
+ {"name": "C010", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G3 Eb4 G5, with Bb4 following, is Eb major with G in the bass."},
+ {"name": "C012", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bar sits on E2 at the downbeat, with E3 recurring in the arpeggio, as a cadential 6-4 going to E7 at 171.5; A3 at 170.5 is only an off-beat low note of the broken figure, not the harmonic bass."},
+ {"name": "C014", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The diminished seventh B D F Ab is right, but its bass is F3 on the beat, and F4 still sounds from beat 231; D4 at 231.75 is only an off-beat sixteenth in the broken figure."},
+ {"name": "C016", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G3 bass under E4 Bb4 C5 is C7 in second inversion, resolving to F at 5.5."},
+ {"name": "C018", "verdict": "doubtful", "relation": "different chord (root added, F dropped)", "confidence": "medium",
+  "reason": "At 30.5 the notes are D3 G#3 B3 F4, a G# diminished seventh with no E; reading it as E7 over D means taking F4 as a neighbor to E4 (arriving at 31.33) within a passing bass E-D-C-B, which is arguable but strains."},
+ {"name": "C020", "verdict": "doubtful", "relation": "different root (C# vs A#), another inversion", "confidence": "low",
+  "reason": "C# E G are the harmony's notes, but the beat's bass is G3 at 386; E3 at 386.25 is an off-beat sixteenth in the descending G-E-C#-B figure to A#2."}
+]

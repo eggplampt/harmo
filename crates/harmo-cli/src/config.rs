@@ -95,7 +95,7 @@ pub fn eval_config(args: &Args) -> Result<EvalConfig, String> {
             as f32,
         interpretive_margin: number("interpretive-margin", defaults.offers.interpretive_margin as f64)?
             as f32,
-        offer_rules: number("offer-rules", defaults.offers.offer_rules as f64)? as u8,
+        offer_rules: number("offer-rules", defaults.offers.offer_rules as f64)? as u16,
         merged_offers: match number("merged-offers", -1.0)? {
             n if n < -1.5 => None,
             n if n < 0.0 => defaults.offers.merged_offers,

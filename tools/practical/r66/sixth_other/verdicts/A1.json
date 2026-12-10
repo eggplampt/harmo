@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "doubtful", "relation": "seventh left out", "confidence": "medium",
+  "reason": "Over the F bass the figure runs F4 Ab3 C4 D4 C4 Ab3: if D4 is a chord tone, C4 on either side of it is the seventh and belongs to the harmony; if D4 is a neighbor to C, the harmony is F minor. The bare D-F-Ab triad fits neither reading well."},
+ {"name": "C003", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "D3 F4 D4 B4 sound together: B-D-F with D in the bass, resolving to the E-major dominant."},
+ {"name": "C005", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The beat is D3 F4 (D minor), and B3-C4 is the same neighbor figure that repeats on every beat over F, E and F. B is a nonchord tone, and at the moment only D3 B3 C4 sound, which is not a B diminished triad."},
+ {"name": "C007", "verdict": "doubtful", "relation": "different chord", "confidence": "low",
+  "reason": "E4 G4 with C6 forms C major in first inversion only for an off-beat eighth: C6 is an upper neighbor in B5-C6-B5 over the E minor harmony of the beat."},
+ {"name": "C009", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "At the moment the bass is D2/D3 with F4 Ab4 (the B-flat dominant seventh without its root), a passing step in the bass line C-D-Eb. A diminished with C in the bass belongs to the previous half beat (C Eb A), not to this one."},
+ {"name": "C011", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "Ab4 is one step of a chromatic scale run (F F# G Ab A Bb...) over a held C3 Eb3, so it is a passing tone over C minor. The next harmony is the Cb-Eb-Gb-A chord."},
+ {"name": "C013", "verdict": "doubtful", "relation": "root of viio43 left out", "confidence": "medium",
+  "reason": "D3 F4 B4 with G#3 together form the G# diminished seventh over D. Taking B as a chord tone but G#3 (the leading tone, which goes to A) as a nonchord tone is a strained way to hear it."},
+ {"name": "C015", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "C#3 E3 A#3 A#4 E5 A#5 make A#-C#-E with C# in the bass, resolving to the B chord."},
+ {"name": "C017", "verdict": "doubtful", "relation": "different chord", "confidence": "medium",
+  "reason": "F#3 F#4 A4 with D5 make D major in first inversion only on an off-beat eighth: D5 is a passing tone from C#5 to E5 within the F# minor beat."},
+ {"name": "C019", "verdict": "doubtful", "relation": "different chord", "confidence": "medium",
+  "reason": "C3 Eb3 Eb4 under a held Ab4 gives C-Eb-Ab on the beat, but Ab4 is held over from the diminished seventh and resolves to G4 half a beat later, a 6-5 suspension over C minor."}
+]

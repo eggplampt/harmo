@@ -1,0 +1,20 @@
+C019: textbooks-reger-max-modulation-92b, measure 1, time 2.5 (quarter notes from the start)
+judging point: time 10.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c#: bII6
+chord to judge: bII6 in c# (C-sharp minor), as a Roman numeral
+
+=== textbooks-reger-max-modulation-92b around 2.5
+--- expert (main)
+m1          0.00   db: i [Dbm]
+m1          1.00   db: V [AbM]
+m1          1.50   G: bII6 [AbM]
+m1          2.00   G: V [DM]
+m1          2.50   c#: bII6 [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m1 0: Db4 Fb4 Ab4 Db5
+  m1 1: Ab3 Eb4 C5 [Ab4]
+  m1 1.5: C4 [Eb4 Ab4 C5]
+  m1 2: D4 F#4 A4
+  m1 2.5: F#3 [D4 F#4 A4]   <== the moment
+  m1 3: G#3 B#3 D#4 G#4
+  m2 4: C#3 C#4 E4 [G#4]   (last onset heard by the judging point)

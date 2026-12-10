@@ -1,13 +1,14 @@
 //! Judges the keys and chords offered by layer once settled, as the readings offered whole are judged, so that a
 //! change to what is offered by layer alone can fail the checks. Each key is judged as the reading of the best
 //! hypothesis that holds it, or for a key that no hypothesis offered holds, the first reading's chord in that key, by
-//! its key alone; each chord as the reading that holds it, or for a figure heard at the
+//! its key alone, as offered with no reading of the moment's chord in it (`Judged::Bare`); each chord as the reading that holds it, or for a figure heard at the
 //! beat its holder's reading with that figure, or for a chord that no hypothesis offered holds, the first reading's
 //! key and function with that chord, by its chord alone. The first of each layer stands for the reading
 //! ranked first, so the counts are of the others, as for the alternatives offered whole.
 
 use crate::bench::practical::counts::CategoryCounts;
-use crate::bench::practical::tally::PieceExperts;
+use crate::bench::practical::key::Judged;
+use crate::bench::practical::tally::{OfferedVerdict, PieceExperts};
 use crate::bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
 use harmo::engine::search::Analysis;
 use harmo::heard::Heard;
@@ -47,12 +48,13 @@ pub fn layer_alternatives(
     (config, experts): (&EvalConfig, &PieceExperts),
 ) -> LayerAlternatives {
     let slices = &piece.slices;
-    let per_slice: Vec<(Vec<Label>, Vec<Label>)> = (0..slices.len())
+    let per_slice: Vec<(Vec<LayerKey>, Vec<Label>)> = (0..slices.len())
         .map(|at| layer_readings(&Heard::at(analysis, slices, at, config.offers.offer_lag), config))
         .collect();
-    let (keys, chords): (Vec<Vec<Label>>, Vec<Vec<Label>>) =
+    let (keys, chords): (Vec<Vec<LayerKey>>, Vec<Vec<Label>>) =
         slice_values_by_frame(slices, count, &per_slice).into_iter().unzip();
-    let (key_verdicts, chord_verdicts) = (experts.offered_verdicts(&keys), experts.offered_verdicts(&chords));
+    let (key_verdicts, chord_verdicts) =
+        (layer_key_verdicts(experts, &keys), experts.offered_verdicts(&chords));
     let mut counts = LayerAlternatives::default();
     for frame in (0..count).filter(|&frame| experts.is_labelled(frame)) {
         counts.frames += 1;
@@ -62,8 +64,20 @@ pub fn layer_alternatives(
     counts
 }
 
+/// A key offered by layer: the reading that stands for it, and how its key is judged alone.
+pub type LayerKey = (Label, Judged);
+
+/// Returns the verdicts on the keys offered by layer at each frame, each key judged alone as it was offered.
+pub fn layer_key_verdicts(experts: &PieceExperts, keys: &[Vec<LayerKey>]) -> Vec<Vec<OfferedVerdict>> {
+    let labels: Vec<Vec<Label>> =
+        keys.iter().map(|at| at.iter().map(|(label, _)| *label).collect()).collect();
+    let judged =
+        |frame: usize, rank: usize| keys[frame].get(rank).map_or(Judged::Alone, |(_, judged)| *judged);
+    experts.offered_verdicts_as(&labels, &judged)
+}
+
 /// Returns the reading that stands for each key and each chord offered by layer for the slice heard now.
-pub fn layer_readings(heard: &Heard, config: &EvalConfig) -> (Vec<Label>, Vec<Label>) {
+pub fn layer_readings(heard: &Heard, config: &EvalConfig) -> (Vec<LayerKey>, Vec<Label>) {
     let (Some(pool), Some((_, candidates))) =
         (OfferPool::heard(heard), layer_candidates(heard, &config.offers))
     else {
@@ -75,10 +89,13 @@ pub fn layer_readings(heard: &Heard, config: &EvalConfig) -> (Vec<Label>, Vec<La
     let offers = layer_offers_heard(heard, &config.offers);
     let in_key = |key: Key| {
         let first = held.first().or(whole.first())?;
-        Some(Label::new(key, None, first.chord(), first.bass()))
+        Some((Label::new(key, None, first.chord(), first.bass()), Judged::Bare))
     };
-    let keys =
-        offers.keys.iter().filter_map(|&key| find(&|l| l.key == key).or_else(|| in_key(key))).collect();
+    let keys = offers
+        .keys
+        .iter()
+        .filter_map(|&key| find(&|l| l.key == key).map(|l| (l, Judged::Alone)).or_else(|| in_key(key)))
+        .collect();
     let chord = |chord: ChordName| {
         let in_harmony = |l: &Label| l.root == chord.root && triad_of(l.quality) == triad_of(chord.quality);
         find(&|l| ChordName::of(l) == chord)

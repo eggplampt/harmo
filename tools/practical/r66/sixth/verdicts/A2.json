@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "Over the half beat from 226.5 the notes are Bb3 Bb5 D6 then G5 Bb5 over the held Bb3: G-Bb-D with Bb in the bass, G minor in first inversion."},
+ {"name": "C003", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "The left hand holds F3 A3 through the beat while the melody gives D5 (after the C#5 neighbour), E5 and F5: D-F-A over F."},
+ {"name": "C005", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "C3 Eb4 A4 with C5 held: C-Eb-A is A-C-Eb with C in the bass, the diminished supertonic in first inversion before the cadential G2 D4 A4 Bb4."},
+ {"name": "C007", "verdict": "doubtful", "relation": "different chord (vi6 for IV)", "confidence": "medium",
+  "reason": "F#5 sounds over A2 A3 A4 C#5 only on the first half beat and gives way to E4 E5, which then fill the span with A-C#-E; the F# reads as an appoggiatura to E within A major rather than as a root."},
+ {"name": "C009", "verdict": "wrong", "relation": "different chord, other bass", "confidence": "medium",
+  "reason": "The moment is D3 F3 F5 Ab5: its lowest note is D3, so D-F-Ab stands in root position, not over F; it is a passing chord in parallel thirds between C3 Eb3 and Eb3 G3."},
+ {"name": "C011", "verdict": "doubtful", "relation": "seventh left out", "confidence": "medium",
+  "reason": "Over F4 the arpeggio of the beat is D5 Ab5, C6, Ab4, D5 F5, C6: the C6 returns on each half beat as a chord member, so leaving out the seventh of D-F-Ab-C strains."},
+ {"name": "C013", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 in the bass with D4 struck and A4 held: D-F-A over F, D minor in first inversion after the F major on the beat."},
+ {"name": "C015", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "D5 is one note of a descending scale F5 E5 D5 C5 B4 A4 over the F major bar (F2, C4 F4 A4); it is a passing tone, and no A sounds with it to form D minor."},
+ {"name": "C017", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "C3 Eb3 Ab3 C4 C5 then Ab4: Ab-C-Eb with C in the bass, the Neapolitan sixth before D3 G3 Bb3 and the D dominant."},
+ {"name": "C019", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "A2 C4 F4 A4, prepared by A3 C4 F4 over A2: F-A-C with A in the bass, F major in first inversion before the B dominant."}
+]

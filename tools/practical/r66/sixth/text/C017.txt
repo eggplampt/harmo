@@ -1,0 +1,44 @@
+C017: openscore-liedercorpus-schubert-franz-winterreise-d-911-20-der-wegweiser, measure 76, time 151 (quarter notes from the start)
+judging point: time 159 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: bII6
+chord to judge: Ab M 6 (A-flat major triad, first inversion)
+
+=== openscore-liedercorpus-schubert-franz-winterreise-d-911-20-der-wegweiser around 151
+--- expert (main)
+m73       144.50   Ab: V7 [EbMm7]
+m74       146.50   Ab: V65/vi [CMm7]
+m75       148.50   g: V65 [DMm7]
+m75       149.50   g: i [Gm]
+m75       150.00   g: V43 [DMm7]
+m76       150.50   g: i [Gm]
+m76       151.00   g: bII6 [AbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m72 143: G3 [D2 D4 G4]
+  m72 143.5: G3 [D2 D4]
+  m72 144: G3 G4 [D2 D4]
+  m72 144.25: G4 [D2 G3 D4]
+  m73 144.5: Eb2 G3 Db4 Bb4
+  m73 145: G3 Bb4 [Eb2 Db4]
+  m73 145.5: G3 Bb4 [Eb2 Db4]
+  m73 146: G3 Bb4 [Eb2 Db4]
+  m74 146.5: E2 G3 C4 Bb4
+  m74 147: G3 Bb4 [E2 C4]
+  m74 147.5: G3 [E2 C4]
+  m74 148: G3 Bb4 [E2 C4]
+  m74 148.25: Bb4 [E2 G3 C4]
+  m75 148.5: F#2 D3 A3 C4 A4
+  m75 149: F#2 D3 A3 C4 D5
+  m75 149.5: G2 D3 G3 Bb3 [D5]
+  m75 150: A2 D3 F#3 C4 [D5]
+  m76 150.5: G2 D3 G3 Bb3 [D5]
+  m76 151: C3 Eb3 Ab3 C4 C5   <== the moment
+  m76 151.25: Ab4 [C3 Eb3 Ab3 C4]
+  m76 151.5: D3 G3 Bb3 G4
+  m76 152: D2 D3 F#3 Ab3 F#4
+  m77 152.5: G2 G3 G4
+  m77 153.5: F2 B3 G4
+  m78 154.5: E2 C4 G4
+  m78 155.5: Eb2 Bb3 C#4 G4
+  m79 156.5: D2 Bb3 D4 G4 Bb4
+  m79 157.5: Eb2 Bb3 G4
+  m80 158.5: C2 C4 Eb4 A4   (last onset heard by the judging point)

@@ -1,0 +1,53 @@
+C015: variations-and-grounds-beethoven-ludwig-van-woo-68, measure 15, time 56.5 (quarter notes from the start)
+judging point: time 64.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: IV | C: IV
+chord to judge: D m 6 (D minor triad, first inversion)
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-68 around 56.5
+--- expert (main)
+m14        49.50   C: I [CM]
+m15        53.50   C: IV [FM]
+--- expert (B)
+m14        49.50   C: I [CM]
+m15        53.50   C: IV [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m13 48.5: A4
+  m13 49: B4
+  m14 49.5: C3 C5
+  m14 50: E3 [C5]
+  m14 50.5: G3 E4 G4 C5
+  m14 51: C4 [E4 G4 C5]
+  m14 51.5: C3 [E4 G4 C5]
+  m14 52: A5 [C3]
+  m14 52.25: G5 [C3]
+  m14 52.5: F5
+  m14 52.75: E5
+  m14 53: D5
+  m14 53.25: C5
+  m15 53.5: F2 A4
+  m15 54: A2 [A4]
+  m15 54.5: C3 C4 F4 A4
+  m15 55: F3 [C4 F4 A4]
+  m15 55.5: F2 [C4 F4 A4]
+  m15 56: F5 [F2]
+  m15 56.25: E5 [F2]
+  m15 56.5: D5   <== the moment
+  m15 56.75: C5
+  m15 57: B4
+  m15 57.25: A4
+  m16 57.5: G2 G4
+  m16 58: B2 [G4]
+  m16 58.5: D3 B3 G4
+  m16 59: F3 [B3 G4]
+  m16 59.5: G2 [B3 G4]
+  m16 60: B3 G4 [G2]
+  m16 60.5: C4 A4
+  m16 61: D4 B4
+  m17 61.5: E4 C5
+  m17 62: C3 [E4 C5]
+  m17 62.5: E3 E4 G4 C5
+  m17 63: G3 [E4 G4 C5]
+  m17 63.25: E4 G4 C5 [G3]
+  m17 63.5: C3 E4 G4 C5
+  m17 64: G4
+  m17 64.5: A4   (last onset heard by the judging point)

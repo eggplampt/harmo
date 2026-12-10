@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "C4 E4 sound under the held A4 C5 E5: an A minor triad with C in the bass."},
+ {"name": "C004", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "At the moment only C#3 C#4 E4 E5 sound, with A just heard on the beat before; A major with C# in the bass, which then starts a chromatic bass descent (B#, C#, B, A)."},
+ {"name": "C006", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 Ab3 F4 Db5, then Db3 underneath: a Db major triad with F as the struck bass."},
+ {"name": "C008", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 Bb3 D4 Ab4: Bb dominant seventh with F in the bass, resolving to Eb at 104.5."},
+ {"name": "C010", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "After F3 C4 Bb4 (Bb resolving to A4), A3 enters below the held C4 A4 and stays lowest until D3 at 118.5, so the F major harmony now has A in the bass."},
+ {"name": "C012", "verdict": "plausible", "relation": "different chord", "confidence": "medium",
+  "reason": "Only Bb3 D4 under D4 D5 sound, right after the G minor of 500.5-502 and with no F; the Bb-D dyad can be heard as G minor continuing with Bb in the bass, or as Bb major (the experts' III)."},
+ {"name": "C014", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "The held Ab3 D4 are lowest while the arpeggio climbs Bb4 D5 F5 above them, so Ab is the bass until Bb2 enters at 522: Bb7 with the seventh in the bass for the first half of the bar."},
+ {"name": "C016", "verdict": "plausible", "relation": "another inversion", "confidence": "high",
+  "reason": "E2 under G3 C4 E4: C major with E in the bass, within a broken bass C2-E2-G2 over a C major bar."},
+ {"name": "C018", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "Db4 Ab4 F5 with C5 held over: Db F Ab C over a Db bass, a major seventh chord in root position."},
+ {"name": "C020", "verdict": "doubtful", "relation": "different chord (root A implied, b9 not admitted)", "confidence": "medium",
+  "reason": "The beat sounds G3 E5 C#5 Bb5 with no A, which forms C# diminished seventh over G; hearing A7 over G means treating Bb5 as a neighbor to A5 (47.33), which the regular figuration does not support well."}
+]

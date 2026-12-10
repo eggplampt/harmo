@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "E5 sounds over the held G4 Bb4, giving E-G-Bb with G lowest, resolving to F-A-F as viio6/V to V."},
+ {"name": "C004", "verdict": "doubtful", "relation": "root left out (E7 heard as its upper triad)", "confidence": "medium",
+  "reason": "B3 E4 D5 G#5 with E4 struck on the beat make E-G#-B-D, an E dominant seventh over B; naming only G#-B-D drops the sounding root E (C#5 is a nonchord tone moving to D5)."},
+ {"name": "C006", "verdict": "plausible", "relation": "different chord (ii°6 after iv)", "confidence": "medium",
+  "reason": "On beat 247 C4 replaces Bb3 over Eb3 with Gb4 held, so Eb-Gb-C sounds for a full beat before F2 Db4; iv to ii°6 over the same bass is a normal reading, though C can also be heard as passing Bb-C-Db."},
+ {"name": "C008", "verdict": "doubtful", "relation": "different chord (vii°6 for ii)", "confidence": "medium",
+  "reason": "Over Bb2 the G4 is a sixteenth answered by F4 after Db5 on the beat, so Bb-Db-F with G as neighbor (or Bb-Db-F-G) is the likelier hearing; G-Bb-Db without F strains."},
+ {"name": "C010", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "E5 over the held G4 Bb4 gives E-G-Bb with G lowest before F4 F5 (V); E is brief, as a neighbor between F5s, but the standard viio6/V reading holds."},
+ {"name": "C012", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "D4 F4 Bb4 D5 struck together form a B-flat major triad with D in the bass."},
+ {"name": "C014", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "Over C#3 the arpeggio E4 C#4 A#3 gives C#-E-A#, resolving to B/D# harmony; A# diminished in first inversion."},
+ {"name": "C016", "verdict": "doubtful", "relation": "different chord (passing B for A)", "confidence": "medium",
+  "reason": "B4 sounds for half a beat over D3 F3 D4 in the line A4-B4-C#5, so most hear it as a passing tone within D minor, though D-F-B literally forms the chord."},
+ {"name": "C018", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "Over E2 the figure brings C5 with D#5 F#5 A4 and D#3, no G anywhere; the harmony is D#-F#-A-C over an E bass, not C-E-G."},
+ {"name": "C020", "verdict": "plausible", "relation": "different chord (VI6 for vi)", "confidence": "medium",
+  "reason": "C4 Eb5 sound under the held Ab5 and no G sounds over C; Ab moves to G5 only as the bass moves to G3 with B4, so C-Eb-Ab reads as a real VI6 to V, though a suspension reading is also possible."}
+]

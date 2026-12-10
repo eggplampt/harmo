@@ -1,0 +1,51 @@
+C020: quartets-haydn-franz-joseph-op20-no6-1, measure 54, time 160 (quarter notes from the start)
+judging point: time 168 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: E: IV
+chord to judge: F# m 6 (F-sharp minor triad, first inversion)
+
+=== quartets-haydn-franz-joseph-op20-no6-1 around 160
+--- expert (main)
+m52       153.00   E: I [EM]
+m53       156.00   E: V [BM]
+m53       157.50   E: I [EM]
+m53       158.00   E: V43 [BMm7]
+m53       158.50   E: I6 [EM]
+m54       159.00   E: IV [AM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m51 152: B4 D#5
+  m51 152.25: F#5 [B4]
+  m51 152.5: C#5 E5
+  m51 152.75: G#5 [C#5]
+  m52 153: D#5 F#5
+  m52 153.25: A5 [D#5]
+  m52 153.5: E5 G#5
+  m52 153.75: B5 [E5]
+  m52 154: F#5 A5
+  m52 154.25: C#6 [F#5]
+  m52 154.5: G#5 B5
+  m52 155: G#3 E4 B4 [B5]
+  m52 155.5: G#3 E4 B4 [B5]
+  m53 156: F#3 D#4 B4 [B5]
+  m53 156.5: A#5 [F#3 D#4 B4]
+  m53 157: A5 [F#3 D#4 B4]
+  m53 157.5: E3 E4 G#5 [B4]
+  m53 158: F#3 A4 D#5 F#5
+  m53 158.5: G#3 B4 E5
+  m54 159: A3 E4 D#5
+  m54 159.5: C#5 [A3 E4]
+  m54 160: C#5 F#5 A5 [A3]   <== the moment
+  m54 160.5: B3 B4 E5 G#5
+  m54 161.5: B2 A4 D#5 F#5
+  m55 162: E3 G#4 E5
+  m55 163: B4
+  m55 163.5: E4 G#4 B4
+  m55 164: E4 G#4 B4
+  m55 164.5: E4 G#4 B4
+  m56 165: C#4 E4 G#4 E5
+  m56 165.5: C#4 E4 G#4 E5
+  m56 166: C#4 E4 E5
+  m56 166.5: B3 B4 D#5 F#5
+  m56 167: B3 B4 D#5 F#5
+  m56 167.25: C#5 E5 [B3 B4]
+  m56 167.5: B3 B4 D#5 F#5
+  m57 168: E3 B4 E5 G#5   (last onset heard by the judging point)

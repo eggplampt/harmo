@@ -235,6 +235,8 @@ export interface JointOffer {
   heard_at_beat?: boolean;
   /** True for its holder's reading in root position over the root remembered as the bass below the notes sounding. */
   remembered_bass?: boolean;
+  /** True for its holder's harmony as heard over the bass at the moment itself, the lowest note of the beat so far. */
+  bass_at_moment?: boolean;
   /** True for a reading recalled from those offered at the time: the chord in the key it was heard in then, or its harmony as heard then. */
   recalled?: boolean;
   /** True for a reading whose hearing a new chord merged away since the moment, offered at its standing. */
@@ -317,13 +319,20 @@ export interface ChordOffer {
    * silent, or the dominant seventh beside the leading-tone triad, which no reading holds in this form.
    */
   rootless?: boolean;
+  /**
+   * True for the supertonic triad over the subdominant's bass, with its root a sixth above that bass sounding where
+   * the subdominant's fifth is silent: ii6 beside IV, or ii°6 or the Neapolitan sixth beside iv.
+   */
+  subdominant_sixth?: boolean;
   /** True for the seventh chord of the reading that holds it without its seventh, which is silent at the moment. */
   without_seventh?: boolean;
   /** True for the chord of the reading that holds it with the other of its root and third as the bass, which the bass arpeggiates. */
   arpeggiated_bass?: boolean;
+  /** True for the harmony of the reading that holds it over the bass at the moment itself, the lowest note of the beat so far. */
+  bass_at_moment?: boolean;
   /**
-   * For a figure heard at the beat, another spelling of the dominant or a triad without its seventh, the Roman
-   * numeral it makes of the harmony of the reading that holds it.
+   * For a chord that no reading holds in this form, such as a figure heard at the beat, another spelling of the
+   * dominant or a triad without its seventh, the Roman numeral it makes of the harmony of the reading that holds it.
    */
   heard_as?: Reading;
   /** How far the reading that holds the chord, or its harmony, stood behind the strongest. */

@@ -1,0 +1,114 @@
+C006: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-16, measure 17, time 64.5 (quarter notes from the start)
+judging point: time 72.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: It6/iv
+chord to judge: Ab M 6 (A-flat major triad, first inversion)
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-16 around 64.5
+--- expert (main)
+m15        57.00   g: viio6/v [C#d]
+m15        58.00   g: V2 [DMm7]
+m15        59.00   g: i6 [Gm]
+m15        59.50   g: viio/iv [Bd]
+m16        60.00   g: iio6 [Ad]
+m16        60.50   g: i6 [Gm]
+m16        61.00   g: viio6 [F#d]
+m16        61.50   g: VI6 [EbM]
+m16        62.00   g: V7 [DMm7]
+m16        63.00   g: i [Gm]
+m17        64.00   g: iv [Cm]
+m17        64.50   g: It6/iv [F#It+6]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m15 56.5: D3 F#4 [A4]
+  m15 56.625: E4 [D3 A4]
+  m15 56.75: D4 [D3 A4]
+  m15 57: E3 G4
+  m15 57.25: C#4 [E3 G4]
+  m15 57.375: D4 [E3 G4]
+  m15 57.5: D3 E4 [G4]
+  m15 57.625: D4 [D3 G4]
+  m15 57.75: C#4 [D3 G4]
+  m15 58: C3 D4 F#4
+  m15 58.25: A3 [D4 F#4]
+  m15 58.375: G3 [D4 F#4]
+  m15 58.5: F#3 [D4 F#4]
+  m15 58.625: G3 [D4 F#4]
+  m15 58.75: A3 [D4 F#4]
+  m15 59: Bb2
+  m15 59.25: G5 [Bb2]
+  m15 59.5: B2 F5
+  m15 59.625: Eb5 [B2]
+  m15 59.75: D5 [B2]
+  m16 60: C3 Eb5
+  m16 60.25: A3 C6
+  m16 60.5: Bb2 D5
+  m16 60.625: C5 [Bb2]
+  m16 60.75: G3 Bb4
+  m16 61: A2 C5
+  m16 61.25: F#3 A5
+  m16 61.5: G2 Bb4
+  m16 61.625: A4 [G2]
+  m16 61.75: Eb3 G4
+  m16 62: F#2 A4
+  m16 62.25: Eb5 [F#2]
+  m16 62.375: D5 [F#2]
+  m16 62.5: D2 C5
+  m16 62.625: Bb4 [D2]
+  m16 62.75: A4 [D2]
+  m16 63: G2 Bb4
+  m16 63.25: A4 [G2 Bb4]
+  m16 63.375: G4 [G2 Bb4]
+  m16 63.5: G3 F4 [Bb4]
+  m16 63.625: Eb4 [G3 Bb4]
+  m16 63.75: D4 [G3 Bb4]
+  m17 64: C3 Eb4 [Bb4]
+  m17 64.25: C5 [C3 Eb4]
+  m17 64.375: Bb4 [C3 Eb4]
+  m17 64.5: C4 Ab4 [C3 Eb4]   <== the moment
+  m17 64.625: C5 [C3 C4 Eb4]
+  m17 64.75: F#4 [C3 C4 Eb4]
+  m17 65: Bb3 E4 G4
+  m17 65.25: C#3 [Bb3 E4 G4]
+  m17 65.375: D3 [Bb3 E4 G4]
+  m17 65.5: E3 [Bb3 E4 G4]
+  m17 65.625: D3 [Bb3 E4 G4]
+  m17 65.75: C#3 [Bb3 E4 G4]
+  m17 66: D3 [G4]
+  m17 66.25: A3 [D3 G4]
+  m17 66.375: Bb3 [D3 G4]
+  m17 66.5: C4 [D3 G4]
+  m17 66.625: Bb3 [D3 G4]
+  m17 66.75: A3 [D3 G4]
+  m17 67: D2 F#4 [D3]
+  m17 67.25: C4 [D2 D3 F#4]
+  m17 67.375: D4 [D2 D3 F#4]
+  m17 67.5: Eb4 [D2 D3 F#4]
+  m17 67.625: D4 [D2 D3 F#4]
+  m17 67.75: C4 [D2 D3 F#4]
+  m18 68: G2 Bb3
+  m18 68.25: D4 [G2 Bb3]
+  m18 68.375: G4 [G2 Bb3]
+  m18 68.5: B3 F4 [G2]
+  m18 68.625: Eb4 [G2 B3]
+  m18 68.75: D4 [G2 B3]
+  m18 69: C4 Eb4 [G2]
+  m18 69.25: C3 [G2 C4 Eb4]
+  m18 69.375: G3 [G2 C4 Eb4]
+  m18 69.5: F3 B3 D4 [G2]
+  m18 69.625: Eb3 [G2 B3 D4]
+  m18 69.75: D3 [G2 B3 D4]
+  m18 70: Eb3 C4 [G2]
+  m18 70.25: G4 [G2 Eb3 C4]
+  m18 70.375: C5 [G2 Eb3 C4]
+  m18 70.5: Bb4 [G2 Eb3 C4]
+  m18 70.625: A4 [G2 Eb3 C4]
+  m18 70.75: G4 [G2 Eb3 C4]
+  m18 71: A4 [G2 Eb3 C4]
+  m18 71.25: C5 [G2 Eb3 C4]
+  m18 71.375: A4 [G2 Eb3 C4]
+  m18 71.5: G4 [G2 Eb3 C4]
+  m18 71.625: F#4 [G2 Eb3 C4]
+  m18 71.75: E4 [G2 Eb3 C4]
+  m19 72: F#4 [G2 Eb3 C4]
+  m19 72.25: Eb3 [G2 C4 F#4]
+  m19 72.375: D3 [G2 C4 F#4]
+  m19 72.5: C3 [G2 C4 F#4]   (last onset heard by the judging point)

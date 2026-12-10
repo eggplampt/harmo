@@ -1,0 +1,43 @@
+C020: quartets-haydn-franz-joseph-op20-no4-1, measure 290, time 868.333 (quarter notes from the start)
+judging point: time 876.333 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: V
+chord to judge: E m 6 (E minor triad, first inversion)
+
+=== quartets-haydn-franz-joseph-op20-no4-1 around 868.333
+--- expert (main)
+m288      861.00   D: I64 [DM]
+m288      863.00   D: V7 [AMm7]
+m289      864.00   D: I [DM]
+m290      867.00   D: IV [GM]
+m290      868.00   D: V [AM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m287 860.667: E3 G4 G5 B5 [F#3 A4 F#5 A5]
+  m288 861: A3 A4 D5 F#5
+  m288 863: A2 G4 C#5 F#5
+  m288 863.25: E5 [A2 G4 C#5]
+  m288 863.5: D5 [A2 G4 C#5]
+  m288 863.75: E5 [A2 G4 C#5]
+  m289 864: D3 F#4 D5
+  m289 865.333: F#4 A4
+  m289 865.667: E4 G4 [F#4 A4]
+  m289 866: D4 F#4
+  m289 866.333: E4 G4
+  m289 866.667: F#4 A4 [E4 G4]
+  m290 867: G4 B4
+  m290 868.333: C#5 E5
+  m290 868.667: B4 D5 [C#5 E5]   <== the moment
+  m290 869: A4 C#5
+  m290 869.333: B4 D5
+  m290 869.667: C#5 E5 [B4 D5]
+  m291 870: D5 F#5
+  m291 871.333: G3 B4 E5 G5
+  m291 871.667: F#3 A4 F#5 A5 [G3 B4 E5 G5]
+  m291 872: E3 G4 G5 B5
+  m291 872.333: F#3 A4 F#5 A5
+  m291 872.667: G3 B4 E5 G5 [F#3 A4 F#5 A5]
+  m292 873: A3 A4 D5 F#5
+  m292 875: A2 G4 C#5 F#5
+  m292 875.25: E5 [A2 G4 C#5]
+  m292 875.5: D5 [A2 G4 C#5]
+  m292 875.75: E5 [A2 G4 C#5]
+  m293 876: D3 F#4 D5   (last onset heard by the judging point)

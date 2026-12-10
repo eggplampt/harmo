@@ -1,0 +1,226 @@
+[
+ {
+  "name": "C001",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op010-no2-1",
+  "time": 223.167,
+  "measure": "112",
+  "judging_point": 231.167,
+  "experts": [
+   "d: VI7"
+  ],
+  "chord": "G m 6 (G minor triad, first inversion)"
+ },
+ {
+  "name": "C002",
+  "piece": "early-choral-bach-johann-sebastian-chorales-226",
+  "time": 11.5,
+  "measure": "3",
+  "judging_point": 19.5,
+  "experts": [
+   "g: iio6"
+  ],
+  "chord": "A d 6 (A diminished triad, first inversion)"
+ },
+ {
+  "name": "C003",
+  "piece": "early-choral-bach-johann-sebastian-chorales-126",
+  "time": 34.5,
+  "measure": "10",
+  "judging_point": 42.5,
+  "experts": [
+   "F: viio6"
+  ],
+  "chord": "E d 6 (E diminished triad, first inversion)"
+ },
+ {
+  "name": "C004",
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-6-too-late-for-love",
+  "time": 243.5,
+  "measure": "69",
+  "judging_point": 251.5,
+  "experts": [
+   "g: VI"
+  ],
+  "chord": "C m 6 (C minor triad, first inversion)"
+ },
+ {
+  "name": "C005",
+  "piece": "openscore-liedercorpus-reichardt-louise-zwolf-gesange-03-nach-sevilla",
+  "time": 25.5,
+  "measure": "13",
+  "judging_point": 33.5,
+  "experts": [
+   "E: ii6"
+  ],
+  "chord": "F# m 6 (F-sharp minor triad, first inversion)"
+ },
+ {
+  "name": "C006",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-16",
+  "time": 64.5,
+  "measure": "17",
+  "judging_point": 72.5,
+  "experts": [
+   "g: It6/iv"
+  ],
+  "chord": "Ab M 6 (A-flat major triad, first inversion)"
+ },
+ {
+  "name": "C007",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k501",
+  "time": 165.5,
+  "measure": "83",
+  "judging_point": 173.5,
+  "experts": [
+   "g: iv",
+   "g: iv"
+  ],
+  "chord": "Ab M 6 (A-flat major triad, first inversion)"
+ },
+ {
+  "name": "C008",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k331-1",
+  "time": 260.5,
+  "measure": "87",
+  "judging_point": 268.5,
+  "experts": [
+   "A: ii6",
+   "A: ii6"
+  ],
+  "chord": "B m 6 (B minor triad, first inversion)"
+ },
+ {
+  "name": "C009",
+  "piece": "quartets-haydn-franz-joseph-op20-no3-1",
+  "time": 383.0,
+  "measure": "192",
+  "judging_point": 391.0,
+  "experts": [
+   "g: bII6"
+  ],
+  "chord": "Ab M 6 (A-flat major triad, first inversion)"
+ },
+ {
+  "name": "C010",
+  "piece": "quartets-beethoven-ludwig-van-op132-5",
+  "time": 715.5,
+  "measure": "239",
+  "judging_point": 723.5,
+  "experts": [
+   "F: IV"
+  ],
+  "chord": "G m 6 (G minor triad, first inversion)"
+ },
+ {
+  "name": "C011",
+  "piece": "quartets-beethoven-ludwig-van-op095-1",
+  "time": 122.333,
+  "measure": "31",
+  "judging_point": 130.333,
+  "experts": [
+   "Db: ii6"
+  ],
+  "chord": "Eb m 6 (E-flat minor triad, first inversion)"
+ },
+ {
+  "name": "C012",
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+  "time": 1287.0,
+  "measure": "322",
+  "judging_point": 1295.0,
+  "experts": [
+   "e: iii"
+  ],
+  "chord": "Eb M 6 (E-flat major triad, first inversion)"
+ },
+ {
+  "name": "C013",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op013-pathetique-1",
+  "time": 1045.998,
+  "measure": "262",
+  "judging_point": 1053.998,
+  "experts": [
+   "f: i6"
+  ],
+  "chord": "D d 6 (D diminished triad, first inversion)"
+ },
+ {
+  "name": "C014",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-68",
+  "time": 646.0,
+  "measure": "163",
+  "judging_point": 654.0,
+  "experts": [
+   "C: ii65",
+   "C: ii43"
+  ],
+  "chord": "D m 6 (D minor triad, first inversion)"
+ },
+ {
+  "name": "C015",
+  "piece": "variations-and-grounds-purcell-henry-chacony-z730",
+  "time": 347.0,
+  "measure": "116",
+  "judging_point": 355.0,
+  "experts": [
+   "c: iv7"
+  ],
+  "chord": "D d 6 (D diminished triad, first inversion)"
+ },
+ {
+  "name": "C016",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-21-das-wirthshaus",
+  "time": 105.75,
+  "measure": "27",
+  "judging_point": 113.75,
+  "experts": [
+   "c: iio6"
+  ],
+  "chord": "D d 6 (D diminished triad, first inversion)"
+ },
+ {
+  "name": "C017",
+  "piece": "early-choral-bach-johann-sebastian-chorales-135",
+  "time": 59.5,
+  "measure": "15",
+  "judging_point": 67.5,
+  "experts": [
+   "D: ii6"
+  ],
+  "chord": "E m 6 (E minor triad, first inversion)"
+ },
+ {
+  "name": "C018",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k311-3",
+  "time": 410.5,
+  "measure": "137",
+  "judging_point": 418.5,
+  "experts": [
+   "G: ii6",
+   "G: ii6"
+  ],
+  "chord": "A m 6 (A minor triad, first inversion)"
+ },
+ {
+  "name": "C019",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-07",
+  "time": 55.0,
+  "measure": "14",
+  "judging_point": 63.0,
+  "experts": [
+   "Eb: ii6"
+  ],
+  "chord": "F m 6 (F minor triad, first inversion)"
+ },
+ {
+  "name": "C020",
+  "piece": "quartets-haydn-franz-joseph-op20-no6-1",
+  "time": 160.0,
+  "measure": "54",
+  "judging_point": 168.0,
+  "experts": [
+   "E: IV"
+  ],
+  "chord": "F# m 6 (F-sharp minor triad, first inversion)"
+ }
+]

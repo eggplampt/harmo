@@ -1,0 +1,58 @@
+Judging a chord for a moment heard in retrospect: instructions for a judge
+
+You are judging a chord as an experienced musician and theory teacher would. Each place is one moment
+in a piece of music. A chord is proposed for that moment, beside the labels that one or two expert
+analysts wrote there. Decide, from the notes, whether a listener could hear the harmony at the moment as
+that chord, in that position, once they have heard the music up to the judging point, 8 quarter notes
+after the moment.
+
+A listener does not settle how they hear a moment as it sounds. They make sense of it from what follows,
+as one decides which note of a broken bass is the chord's bass, or whether a seventh belongs to the
+chord, once one has heard the beat or the bar it lies in. So the question is not what the listener could
+hold at the moment itself, but how they could hear the moment once they have heard up to the judging
+point, looking back. The music between the moment and the judging point counts as evidence. Nothing after
+the judging point does: you are not shown it, and you should not guess at it.
+
+What you are given for each place NAME:
+
+- PLACES.json: the piece, the measure, the time of the moment in quarter notes from the start of the
+  piece, the judging point, the experts' labels at the moment (two labels where the piece has two
+  experts) and the chord to judge ("chord"): its root, its quality and its position, such as
+  "G Mm7 65 (G dominant seventh, first inversion)". "M" is a major triad, "m" minor, "d" diminished,
+  "Mm7" a dominant seventh, "mm7" a minor seventh, "MM7" a major seventh, "dd7" a diminished seventh,
+  "dm7" a half-diminished seventh. The figure gives the position: none or "7" root position, "6" or
+  "65" first inversion, "64" or "43" second inversion, "42" third inversion.
+- text/NAME.txt: the same place as text. It lists each expert's Roman-numeral labels over the bars
+  before the moment, up to the moment, and at every onset the notes struck there and, in brackets, the
+  notes still sounding from before (each lowest first, with octaves). Read the notes here: they are
+  exact. The onset of the moment is marked "<== the moment". The notes run on to the judging point and
+  stop there. The experts' labels after the moment are not shown; read that music from the notes.
+
+Judge the chord only, not any key. Answer two questions for each place.
+
+1. "verdict": having heard the music up to the judging point, could a competent listener or theory
+   teacher hear the harmony at the moment as this chord, with this bass and with or without the seventh
+   as named?
+   - "plausible": yes. The notes of the moment's harmony, as heard over its beat or its span, support
+     this root, quality and bass at least reasonably, even if you or the experts would name it
+     differently (for instance another inversion of the same harmony where the bass moves between
+     chord members, or the chord with or without a seventh that sounds only in passing).
+   - "doubtful": it can be argued, but strains: the bass or the seventh it names sounds only briefly, off
+     the beat, or in a way most musicians would hear as a nonchord tone.
+   - "wrong": a competent musician would reject it: its bass or its seventh is not part of the harmony
+     at the moment, or the notes at the moment do not form this chord.
+   Judge the moment itself, in its context. Do not defer to the experts. Decide the line between
+   "plausible", "doubtful" and "wrong" from the notes.
+
+2. "relation": how the chord relates to the experts' chord at the moment, in a few words, such as
+   "same chord", "another inversion", "seventh added", "seventh left out", "different chord".
+
+Write your answers as a JSON list, one object per place, in the order given:
+
+  {"name": "C001", "verdict": "plausible" | "doubtful" | "wrong",
+   "relation": "...",
+   "confidence": "high" | "medium" | "low",
+   "reason": "one or two sentences naming the notes that decided it"}
+
+Judge every place you are given. Work through them one at a time: read the text file first, then
+decide.

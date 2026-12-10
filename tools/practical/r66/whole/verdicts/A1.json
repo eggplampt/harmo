@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The F#3 at the moment is lowest only for a sixteenth in a descending broken D-major figure (D4 F#4, A3, F#3 A3, D3); the beat bottoms out on D3 and the next bar has D2, so the bass is heard as D."},
+ {"name": "C003", "verdict": "wrong", "relation": "different chord", "confidence": "medium",
+  "reason": "The half-beat is an arpeggio of D3 F4 D5 F4 (D minor); no G or Bb sounds, so G minor seventh over D is not formed here."},
+ {"name": "C005", "verdict": "wrong", "relation": "another inversion", "confidence": "high",
+  "reason": "A2 A3 is struck in the bass at the moment and held; the C#4 that follows is an inner figuration note, not the bass."},
+ {"name": "C007", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bar is set over F#1 F#2 on the downbeat (a cadential 6/4 leading to F# in m46); D#3 is only the low note of the alternating left-hand figure after the F# octave, so a D# bass strains."},
+ {"name": "C009", "verdict": "wrong", "relation": "another inversion", "confidence": "medium",
+  "reason": "Bb2 is the top of a descending arpeggio Bb2/C3, G2, E2, landing on C2 on the beat; the bass of the C7 harmony is C, with Bb never acting as bass."},
+ {"name": "C011", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "In the second beat of the bar the Alberti bass runs C4, E4, A3, E4, so A3 is the lowest note of that beat over A-C-E; E3 sounds only at the bar's downbeat."},
+ {"name": "C013", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "C#3 is struck at the moment and held as the lowest note through the beat under F#4 and A#3 (E#4 is a neighbor); the root F#2 arrives only on the next beat."},
+ {"name": "C015", "verdict": "doubtful", "relation": "different chord", "confidence": "medium",
+  "reason": "A3, D4, C#5 and F#5 do spell D major seventh over A, but A3 and C#5 are off-beat passing tones (bass B3-A3-G3, alto D5-C#5-B4) within B minor."},
+ {"name": "C017", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The moment is Eb2 G2 Bb2 Eb3, an Eb major triad; there is no Ab, C or Gb, so Ab dominant seventh over Eb is not present."},
+ {"name": "C019", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F#3 is struck under the held D4 F#4 A4, a D major triad in first inversion, which is bII6 in C# minor."}
+]

@@ -1,0 +1,75 @@
+C003: piano-sonatas-mozart-wolfgang-amadeus-k545-3, measure 27, time 53.25 (quarter notes from the start)
+judging point: time 61.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: ii6 | C: ii6
+chord to judge: D m 6 (D minor triad, first inversion)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k545-3 around 53.25
+--- expert (main)
+m23        46.00   C: ii6 [Dm]
+m23        46.50   C: ii [Dm]
+m24        47.00   C: V [GM]
+m24        48.00   C: I6 [CM]
+m25        49.00   C: vi [Am]
+m25        50.00   C: ii [Dm]
+m26        51.00   C: V [GM]
+m26        52.00   C: I [CM]
+m27        53.00   C: ii6 [Dm]
+--- expert (DT)
+m23        46.50   C: ii [Dm]
+m24        47.00   C: V [GM]
+m24        48.00   C: I [CM]
+m25        49.00   C: vi [Am]
+m25        50.00   C: ii [Dm]
+m26        51.00   C: V [GM]
+m26        52.00   C: I [CM]
+m27        53.00   C: ii6 [Dm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m23 45.25: B4 [F3]
+  m23 45.5: C5 [F3]
+  m23 45.75: C#5 [F3]
+  m23 46: D5 [F3]
+  m23 46.25: E5 [F3]
+  m23 46.5: D3 F5
+  m23 46.75: D5 [D3]
+  m24 47: G3 C5
+  m24 47.25: B4 [G3]
+  m24 47.5: A4
+  m24 47.75: G4
+  m24 48: E5 G5
+  m24 48.5: E5 G5
+  m25 49: A3 C4 C5 E5
+  m25 49.5: A3 C4
+  m25 50: D3 F3 F5 A5
+  m25 50.5: F5 A5
+  m26 51: G3 B3 B4 D5
+  m26 51.5: G3 B3
+  m26 52: C3 E3 A5
+  m26 52.25: G5 [C3 E3]
+  m26 52.5: F5
+  m26 52.75: E5
+  m27 53: F3 A3 C#5
+  m27 53.25: D5 [F3 A3]   <== the moment
+  m27 53.5: E5 [F3 A3]
+  m27 53.75: F5 [F3 A3]
+  m27 54: A4 [F3 A3]
+  m27 54.25: C5 [F3 A3]
+  m27 54.5: G3 F4 B4
+  m27 54.75: D5 [G3 F4]
+  m28 55: C4 E4 C5
+  m28 55.5: C3
+  m28 56: C4 E4
+  m28 56.5: C4 E4
+  m29 57: A3 C4 E5
+  m29 57.25: D#5 [A3 C4]
+  m29 57.5: F5
+  m29 57.75: E5
+  m29 58: B3 D4
+  m29 58.5: B3 D4
+  m30 59: G#3 B3 E5
+  m30 59.25: D#5 [G#3 B3]
+  m30 59.5: F5
+  m30 59.75: E5
+  m30 60: E5 C6
+  m30 60.5: E5 C6
+  m31 61: E4 C5 A5
+  m31 61.25: D#4 [C5 A5]   (last onset heard by the judging point)

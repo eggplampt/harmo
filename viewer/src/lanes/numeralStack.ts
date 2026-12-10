@@ -7,7 +7,7 @@ import type {
   Reading,
 } from "../analysisDocument";
 import type { Selection } from "../selection";
-import { beatFigureHint } from "../wording/beatFigureWords";
+import { BASS_AT_MOMENT_WORDS, beatFigureHint } from "../wording/beatFigureWords";
 import { detailWords } from "../wording/detailWords";
 import { withOpenNote } from "../wording/openNote";
 import { isSameReading, readingBeside, readingInKey } from "../wording/readingWords";
@@ -67,14 +67,16 @@ function isAddedFigure(chord: ChordOffer): boolean {
   return (
     chord.heard_at_beat ||
     chord.rootless === true ||
+    chord.subdominant_sixth === true ||
     chord.without_seventh === true ||
-    chord.arpeggiated_bass === true
+    chord.arpeggiated_bass === true ||
+    chord.bass_at_moment === true
   );
 }
 
 /**
- * Returns the figures heard at the beat, the other spellings of the dominant, the triads without their silent
- * seventh and the chords over the other note of an arpeggiated bass among the chords offered at a place, with their index among those chords, leaving out those that the
+ * Returns the figures heard at the beat, the other spellings of the dominant, the supertonic sixths beside the
+ * subdominant, the triads without their silent seventh, the chords over the other note of an arpeggiated bass and those over the bass sounding at the moment among the chords offered at a place, with their index among those chords, leaving out those that the
  * Roman-numeral readings offered there already give.
  */
 export function beatFigures(offered: Offered): { chord: ChordOffer; index: number }[] {
@@ -144,7 +146,8 @@ function beatBoxes(place: StackPlace, top: Reading): LaneBox[] {
   });
 }
 
-function offerHint(offer: JointOffer, behind: number): string {
+/** Says what an offered reading is and how far it stands behind the reading ranked first. */
+export function offerHint(offer: JointOffer, behind: number): string {
   if (offer.recalled) return `${readingInKey(offer.reading)}, ${RECALLED_WORDS}`;
   const standing =
     behind <= LEVEL_GAP
@@ -155,7 +158,10 @@ function offerHint(offer: JointOffer, behind: number): string {
   const remembered = offer.remembered_bass
     ? ["over the bass remembered below the notes sounding"]
     : [];
-  return [readingInKey(offer.reading), standing, ...beat, ...remembered, ...detail].join(", ");
+  const moment = offer.bass_at_moment ? [BASS_AT_MOMENT_WORDS] : [];
+  return [readingInKey(offer.reading), standing, ...beat, ...remembered, ...moment, ...detail].join(
+    ", ",
+  );
 }
 
 /** Says what a reading recalled from those offered at the time is. */

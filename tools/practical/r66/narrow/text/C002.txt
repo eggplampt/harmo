@@ -1,0 +1,52 @@
+C002: piano-sonatas-mozart-wolfgang-amadeus-k533-1, measure 50, time 198.667 (quarter notes from the start)
+judging point: time 206.667 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: V2
+chord to judge: G Mm7 2 (G dominant seventh, 2)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k533-1 around 198.667
+--- expert (main)
+m48       191.00   C: I64 [CM]
+m48       192.00   C: V [GM]
+m49       193.00   C: I [CM]
+m49       195.00   C: V [GM]
+m50       198.00   C: V2 [GMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m48 190.75: C5 [F#3 A3]
+  m48 191: G3 C4 E5
+  m48 192: B3 D5 [G3]
+  m49 193: C4 C5
+  m49 194: C3
+  m49 195: G3
+  m49 196: G4 [G3]
+  m50 197: G5 [G3]
+  m50 197.333: A3 [G5]
+  m50 197.667: G3 [A3 G5]
+  m50 198: F3 [G5]
+  m50 198.333: G3 [G5]
+  m50 198.667: F3 [G3 G5]   <== the moment
+  m50 199: E3 [G5]
+  m50 199.333: F3 A5
+  m50 199.667: E3 G5 [F3 A5]
+  m50 200: D3 F5
+  m50 200.333: E3 G5
+  m50 200.667: D3 F5 [E3 G5]
+  m51 201: C3 E5
+  m51 201.333: F5 [C3]
+  m51 201.667: E5 [C3 F5]
+  m51 202: D3 D5
+  m51 202.333: C5 [D3]
+  m51 202.5: C3 [C5]
+  m51 202.667: B4 [C3 C5]
+  m51 202.75: D3 [B4]
+  m51 203: E3 C5
+  m51 203.333: D5 [E3]
+  m51 203.667: C5 [E3 D5]
+  m51 204: E2 Bb4
+  m51 204.333: A4 [E2]
+  m51 204.667: G#4 [E2 A4]
+  m52 205: F2 A4
+  m52 205.333: D5 [F2]
+  m52 205.667: C#5 [F2 D5]
+  m52 206: D5
+  m52 206.333: F5
+  m52 206.667: E5 [F5]   (last onset heard by the judging point)

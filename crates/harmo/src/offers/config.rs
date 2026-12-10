@@ -37,7 +37,7 @@ pub struct OfferConfig {
     /// are recalled (see `offer::recalled::key` and `offer::recalled::chord`).
     pub recall_lag: Option<f64>,
     /// Which offer rules add readings beyond the offer margin, one bit each, in the order of `OFFER_RULES`.
-    pub offer_rules: u8,
+    pub offer_rules: u16,
     /// Where set, the most hearings merged away at a new chord that are offered, at the end of the list, after
     /// the readings held in the beam or beside it and those the offer rules add; where unset, they are ranked
     /// among the held readings by their standing.
@@ -48,7 +48,7 @@ pub struct OfferConfig {
 pub const PIVOT_RULE: u8 = 2;
 
 /// The offer rules that `OfferConfig::offer_rules` switches, by bit.
-pub const OFFER_RULES: [&str; 8] = [
+pub const OFFER_RULES: [&str; 9] = [
     "related key",
     "figure at the beat",
     "key held near",
@@ -57,6 +57,7 @@ pub const OFFER_RULES: [&str; 8] = [
     "bass struck",
     "root remembered",
     "tonic arrival",
+    "bass at the moment",
 ];
 
 /// The default delay, in quarter notes, at which the readings offered are judged once settled: two bars of 4/4.
@@ -98,7 +99,7 @@ impl Default for OfferConfig {
             offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
             recall_lag: None,
-            offer_rules: 0xff,
+            offer_rules: 0x1ff,
             merged_offers: Some(1),
         }
     }

@@ -1,0 +1,227 @@
+[
+ {
+  "name": "C001",
+  "piece": "openscore-liedercorpus-viardot-pauline-6-melodies-vwv-1133-11371176-4-serenade-a-rosine-vwv-1137",
+  "time": 76.5,
+  "measure": "39",
+  "judging_point": 84.5,
+  "experts": [
+   "F: I64"
+  ],
+  "chord": "F M (F major triad, root position)"
+ },
+ {
+  "name": "C002",
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-1-nach-suden",
+  "time": 190.0,
+  "measure": "37",
+  "judging_point": 198.0,
+  "experts": [
+   "E: Fr43"
+  ],
+  "chord": "F# Fr+6 65 (F-sharp French sixth, first inversion)"
+ },
+ {
+  "name": "C003",
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 629.0,
+  "measure": "157",
+  "judging_point": 637.0,
+  "experts": [
+   "A: V64"
+  ],
+  "chord": "E M (E major triad, root position)"
+ },
+ {
+  "name": "C004",
+  "piece": "early-choral-bach-johann-sebastian-chorales-311",
+  "time": 11.5,
+  "measure": "3",
+  "judging_point": 19.5,
+  "experts": [
+   "F: V"
+  ],
+  "chord": "C Mm7 2 (C dominant seventh, 2)"
+ },
+ {
+  "name": "C005",
+  "piece": "early-choral-bach-johann-sebastian-chorales-033",
+  "time": 24.5,
+  "measure": "7",
+  "judging_point": 32.5,
+  "experts": [
+   "C: V",
+   "C: V"
+  ],
+  "chord": "G Mm7 2 (G dominant seventh, 2)"
+ },
+ {
+  "name": "C006",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 1088.25,
+  "measure": "474",
+  "judging_point": 1096.25,
+  "experts": [
+   "A: V6",
+   "A: V43"
+  ],
+  "chord": "E Mm7 7 (E dominant seventh, root position)"
+ },
+ {
+  "name": "C007",
+  "piece": "quartets-haydn-franz-joseph-op20-no3-1",
+  "time": 232.0,
+  "measure": "116",
+  "judging_point": 240.0,
+  "experts": [
+   "d: IV/VI"
+  ],
+  "chord": "C m (C minor triad, root position)"
+ },
+ {
+  "name": "C008",
+  "piece": "openscore-liedercorpus-holmes-augusta-mary-anne-contes-divins-3-le-chemin-du-ciel",
+  "time": 116.5,
+  "measure": "30",
+  "judging_point": 124.5,
+  "experts": [
+   "E: V7/V"
+  ],
+  "chord": "F# Mm7 43 (F-sharp dominant seventh, second inversion)"
+ },
+ {
+  "name": "C009",
+  "piece": "textbooks-aldwell-edward-harmony-and-voice-leading-7",
+  "time": 29.25,
+  "measure": "10",
+  "judging_point": 37.25,
+  "experts": [
+   "Bb: V7"
+  ],
+  "chord": "F Mm7 65 (F dominant seventh, first inversion)"
+ },
+ {
+  "name": "C010",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op049-no2-1",
+  "time": 338.667,
+  "measure": "85",
+  "judging_point": 346.667,
+  "experts": [
+   "G: I64"
+  ],
+  "chord": "G M 6 (G major triad, first inversion)"
+ },
+ {
+  "name": "C011",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op053-1",
+  "time": 575.5,
+  "measure": "144",
+  "judging_point": 583.5,
+  "experts": [
+   "c: V"
+  ],
+  "chord": "G M 6 (G major triad, first inversion)"
+ },
+ {
+  "name": "C012",
+  "piece": "quartets-beethoven-ludwig-van-op132-1",
+  "time": 179.75,
+  "measure": "45",
+  "judging_point": 187.75,
+  "experts": [
+   "F: V2/IV"
+  ],
+  "chord": "F M (F major triad, root position)"
+ },
+ {
+  "name": "C013",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-02",
+  "time": 6.25,
+  "measure": "2",
+  "judging_point": 14.25,
+  "experts": [
+   "c: iv64"
+  ],
+  "chord": "F m 6 (F minor triad, first inversion)"
+ },
+ {
+  "name": "C014",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-09",
+  "time": 76.0,
+  "measure": "13",
+  "judging_point": 84.0,
+  "experts": [
+   "A: V7/V"
+  ],
+  "chord": "B Mm7 43 (B dominant seventh, second inversion)"
+ },
+ {
+  "name": "C015",
+  "piece": "quartets-haydn-franz-joseph-op20-no1-1",
+  "time": 339.5,
+  "measure": "85",
+  "judging_point": 347.5,
+  "experts": [
+   "Eb: I6"
+  ],
+  "chord": "Bb Mm7 43 (B-flat dominant seventh, second inversion)"
+ },
+ {
+  "name": "C016",
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex19-1",
+  "time": 1.5,
+  "measure": "1",
+  "judging_point": 9.5,
+  "experts": [
+   "G: V43"
+  ],
+  "chord": "D M 6 (D major triad, first inversion)"
+ },
+ {
+  "name": "C017",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k279-1",
+  "time": 183.25,
+  "measure": "46",
+  "judging_point": 191.25,
+  "experts": [
+   "C: viio/IV",
+   "g: i"
+  ],
+  "chord": "G m 6 (G minor triad, first inversion)"
+ },
+ {
+  "name": "C018",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k283-3",
+  "time": 204.25,
+  "measure": "137",
+  "judging_point": 212.25,
+  "experts": [
+   "e: V7",
+   "e: V7"
+  ],
+  "chord": "B Mm7 2 (B dominant seventh, 2)"
+ },
+ {
+  "name": "C019",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-04-erstarrung",
+  "time": 338.667,
+  "measure": "85",
+  "judging_point": 346.667,
+  "experts": [
+   "c: V65"
+  ],
+  "chord": "G Mm7 7 (G dominant seventh, root position)"
+ },
+ {
+  "name": "C020",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k265",
+  "time": 627.75,
+  "measure": "306",
+  "judging_point": 635.75,
+  "experts": [
+   "C: I6",
+   "C: I6"
+  ],
+  "chord": "C M (C major triad, root position)"
+ }
+]

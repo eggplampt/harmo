@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "doubtful", "relation": "seventh left out", "confidence": "medium",
+  "reason": "A#3 C#4 F#4 support an F# triad over A#, but E4 sounds on every beat of the span (261, 262) and is a steady seventh, so leaving it out strains."},
+ {"name": "C003", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "A3 C4 sound against F4 and D5: F natural, not F#, so the notes do not form D7; A3 is a passing bass between Bb and G."},
+ {"name": "C005", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "F#3 sounds on alternate off-sixteenths of a broken figure whose lowest note is D3 (and A2), so most hear D in the bass, root position."},
+ {"name": "C007", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F#4 A4 B4 with D5 just before over the beat form B minor seventh with F# lowest."},
+ {"name": "C009", "verdict": "plausible", "relation": "seventh added", "confidence": "medium",
+  "reason": "Bb3 with Eb5 and D5 continues the Eb harmony begun at 265.5 with Bb lowest; D5 is a passing seventh in the descending scale in tenths."},
+ {"name": "C011", "verdict": "wrong", "relation": "seventh added, another inversion", "confidence": "high",
+  "reason": "E4 is the lower neighbour in the F4-E4 oscillation under A4 C5; F falls on every beat, so E is neither the bass nor a chord seventh."},
+ {"name": "C013", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G3 in the bass under E4 A4 C#5 forms A7 with the seventh in the bass, passing A-G-F#."},
+ {"name": "C015", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "G3 C4 Bb4 D5 belong to C7, but G3 is the lowest note only of the off-beat accompaniment chord; the bass of the harmony is C2/C3 on the downbeat."},
+ {"name": "C017", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "D3 F4 B4 D5: G7 with D in the bass (root omitted), resolving to C3 on the next beat."},
+ {"name": "C019", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "E4 is the lowest note under G4 C5 C6, giving C major with E in the bass as the cello line descends."}
+]

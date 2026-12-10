@@ -1,0 +1,43 @@
+C001: openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-9-6-die-mainacht, measure 6, time 34.5 (quarter notes from the start)
+judging point: time 42.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Eb: viiø65
+chord to judge: D d 6 (D diminished triad, first inversion)
+
+=== openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-9-6-die-mainacht around 34.5
+--- expert (main)
+m6         30.00   Eb: ii7 [Fmm7]
+m6         33.00   Eb: viiø65 [Ddm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m5 26.5: G3 [C2 C3]
+  m5 27: Eb3 Eb4 [C2 C3]
+  m5 27.5: G3 [C2 C3 Eb4]
+  m5 28: C4 [C2 C3 Eb4]
+  m5 28.5: Eb4 F4 [C2 C3]
+  m5 29: C4 G4 [C2 C3]
+  m5 29.5: G3 [C2 C3 G4]
+  m6 30: F1 F2 F3 Bb4
+  m6 30.5: Ab3 [F1 F2 Bb4]
+  m6 31: C4 [F1 F2 Bb4]
+  m6 31.5: Eb4 [F1 F2 Bb4]
+  m6 32: C4 Ab4 [F1 F2]
+  m6 32.5: Ab3 [F1 F2 Ab4]
+  m6 33: F3 F4 [F1 F2]
+  m6 33.5: Ab3 [F1 F2 F4]
+  m6 34: C4 [F1 F2 F4]
+  m6 34.5: D4 [F1 F2 F4]   <== the moment
+  m6 35: C4 [F1 F2]
+  m6 35.5: Ab3 [F1 F2]
+  m7 36: F1 F2 D3 G4
+  m7 36.5: G3 [F1 F2 G4]
+  m7 37: B3 [F1 F2 G4]
+  m7 37.5: D4 [F1 F2 G4]
+  m7 38: B3 G4 [F1 F2]
+  m7 38.5: G3 [F1 F2 G4]
+  m7 39: Eb1 Eb2 C3 G4
+  m7 39.5: G3 [Eb1 Eb2 G4]
+  m7 40: C4 [Eb1 Eb2 G4]
+  m7 40.5: Eb4 F4 [Eb1 Eb2]
+  m7 41: C4 Eb4 [Eb1 Eb2]
+  m7 41.5: G3 [Eb1 Eb2 Eb4]
+  m8 42: Ab1 Ab2 C3 D4
+  m8 42.5: G3 [Ab1 Ab2 D4]   (last onset heard by the judging point)

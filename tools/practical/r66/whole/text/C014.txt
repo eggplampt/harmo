@@ -1,0 +1,39 @@
+C014: quartets-beethoven-ludwig-van-op074-1, measure 131, time 520 (quarter notes from the start)
+judging point: time 528 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Eb: V7
+chord to judge: V2 in Eb (E-flat major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op074-1 around 520
+--- expert (main)
+m129      512.00   Eb: V65 [BbMm7]
+m130      516.00   Eb: V43 [BbMm7]
+m131      520.00   Eb: V7 [BbMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m129 512: D3 Ab3 D4
+  m129 512.667: F3 [Ab3 D4]
+  m129 513.333: Bb3 [Ab3 D4]
+  m129 514: D3 [Ab3 D4]
+  m129 514.667: F3 [Ab3 D4]
+  m129 515.333: Bb3 [Ab3 D4]
+  m130 516: F3 [Ab3 D4]
+  m130 516.667: Bb3 [Ab3 D4]
+  m130 517.333: D4 [Ab3 D4]
+  m130 518: Bb3 [Ab3 D4]
+  m130 518.667: D4 [Ab3 D4]
+  m130 519.333: F4 [Ab3 D4]
+  m131 520: Bb4 [Ab3 D4]   <== the moment
+  m131 520.667: D5 [Ab3 D4]
+  m131 521.333: F5 [Ab3 D4]
+  m131 522: Bb2 [Ab3 D4]
+  m131 522.5: D3 [Ab3 D4]
+  m131 523: F3 [Ab3 D4]
+  m131 523.5: Bb3 [Ab3 D4]
+  m132 524: D3 Ab3 F4
+  m132 524.5: F3 [Ab3 F4]
+  m132 525: Bb3 [Ab3 F4]
+  m132 525.5: D4 [Ab3 F4]
+  m132 526: D3 [Ab3 F4]
+  m132 526.5: F3 [Ab3 F4]
+  m132 527: Bb3 [Ab3 F4]
+  m132 527.5: D4 [Ab3 F4]
+  m133 528: F3 [Ab3 F4]   (last onset heard by the judging point)
