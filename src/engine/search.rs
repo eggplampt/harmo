@@ -92,6 +92,12 @@ pub struct Config {
     pub seventh_parent_margin: f32,
     /// Where a segment opened after such a parent is held, as for `chord_parent_kind`.
     pub seventh_parent_kind: RivalKind,
+    /// Also keeps, as seventh parents, hearings that leave out sevenths that the best parent hears as members,
+    /// where the seventh has not sounded since the segment's first slice: 0 never, 1 held as
+    /// `seventh_parent_kind` gives, 2 held beside the beam, at another level of detail. Round 50 (2): a
+    /// sounded seventh heard as decoration keeps the hearing of the triad open, which the cost of notes
+    /// struck together as a chord (`chord.ornamental_dissonance`) would otherwise close.
+    pub seventh_parent_omits: u8,
     /// A round 35 probe, off by default: near-copies (see `near_copies`) over the last `history_window`
     /// quarter notes take one place in the beam, and one beside it: only the best of them is kept.
     pub near_copies: bool,
@@ -167,6 +173,7 @@ impl Default for Config {
             hearing_parent_margin: 0.25,
             seventh_parent_margin: 0.5,
             seventh_parent_kind: RivalKind::Reading,
+            seventh_parent_omits: 2,
             near_copies: false,
             plausible_key_margin: 0.0,
             plausible_chord_margin: 0.0,

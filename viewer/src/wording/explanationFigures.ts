@@ -18,6 +18,7 @@ const PHRASES: Record<string, string> = {
   arrival_figure: "resolves over the arriving bass",
   accented: "is accented",
   strong_bass: "is struck in the bass on a strong beat",
+  struck_chord: "is struck with the other voices as a whole chord",
 };
 
 /** The words for a condition of a nonchord-tone finding, as an argument gives it. */
