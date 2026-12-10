@@ -97,13 +97,15 @@ function offerRow(
 function beatRow(chord: ChordOffer, isSelected: boolean, onClick: () => void): HTMLElement {
   const tag = chord.rootless
     ? "the dominant named the other way"
-    : chord.without_seventh
-      ? "without its silent seventh"
-      : chord.arpeggiated_bass
-        ? "over the other note of the bass"
-        : chord.bass_at_moment
-          ? BASS_AT_MOMENT_TAG
-          : "heard at the beat";
+    : chord.subdominant_sixth
+      ? "the sixth above the bass in place of the fifth"
+      : chord.without_seventh
+        ? "without its silent seventh"
+        : chord.arpeggiated_bass
+          ? "over the other note of the bass"
+          : chord.bass_at_moment
+            ? BASS_AT_MOMENT_TAG
+            : "heard at the beat";
   return rowButton(chord.heard_as!, tag, "", isSelected, onClick);
 }
 

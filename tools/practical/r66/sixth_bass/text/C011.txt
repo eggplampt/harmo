@@ -1,0 +1,56 @@
+C011: quartets-beethoven-ludwig-van-op095-1, measure 31, time 122.333 (quarter notes from the start)
+judging point: time 130.333 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Db: ii6
+chord to judge: Eb m 6 (E-flat minor triad, first inversion)
+
+=== quartets-beethoven-ludwig-van-op095-1 around 122.333
+--- expert (main)
+m29       115.00   Db: V65 [AbMm7]
+m30       116.00   Db: I [DbM]
+m30       118.00   Db: I6 [DbM]
+m31       120.00   Db: IV [GbM]
+m31       122.00   Db: ii6 [Ebm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m29 115: C3 Ab3 Ab5 [Db5]
+  m29 115.333: C5 [C3 Ab3 Ab5]
+  m29 115.667: Bb4 [C3 Ab3 Ab5]
+  m30 116: Db3 F4 Ab4 Ab5
+  m30 117: Ab3 F4 [Db3 Ab5]
+  m30 117.333: F3 [Ab3 F4 Ab5]
+  m30 117.667: Gb3 [Ab3 F4 Ab5]
+  m30 118: F3 Ab3 F4 [Ab5]
+  m30 118.5: Db6 [F3 Ab3 F4]
+  m30 119: Db4 F6 [F3 Ab3]
+  m30 119.333: Gb3 Bb3 [Db4 F6]
+  m30 119.5: Ab6 [Gb3 Bb3 Db4]
+  m30 119.667: Ab3 B3 [Db4 Ab6]
+  m31 120: Gb3 Bb3 [Ab6]
+  m31 121: Bb3 Bb4 Ab6 [Gb3]
+  m31 121.333: Ab3 B3 Gb6 [Bb4]
+  m31 121.667: Bb3 Db4 F6 [Bb4]
+  m31 122: Gb3 F6 [Bb4]
+  m31 122.333: Eb6 [Gb3 Bb4]
+  m31 122.667: Db6 [Gb3 Bb4]   <== the moment
+  m31 123: Bb3 Db6 [Gb3]
+  m31 123.333: Ab3 C4 C6 [Bb3]
+  m31 123.667: Bb3 Db4 Bb5 [Bb3]
+  m32 124: Ab3 C4 Bb5
+  m32 124.333: Ab5 [Ab3 C4]
+  m32 124.667: G5 [Ab3 C4]
+  m32 125: C4 C5 Bb5 [Ab3]
+  m32 125.333: Bb3 Db4 Ab5 [C5]
+  m32 125.667: C4 Eb4 Gb5 [C5]
+  m32 126: A3 Gb5 [C5]
+  m32 126.333: F5 [A3 C5]
+  m32 126.667: E5 [A3 C5]
+  m32 127: C4 Gb5 [A3]
+  m32 127.333: Bb3 Db4 F5 [C4]
+  m32 127.667: C4 Eb4 Eb5 [C4]
+  m33 128: Bb3 Db4 Eb5
+  m33 128.333: Db5 [Bb3 Db4]
+  m33 128.667: C5 [Bb3 Db4 Db5]
+  m33 129: Db4 Db5 [Bb3]
+  m33 129.333: C4 Eb4 C5
+  m33 129.667: Db4 E4 Bb4 [C4 Eb4 C5]
+  m33 130: Bb3 Db4 C5
+  m33 130.333: Bb4 [Bb3 Db4]   (last onset heard by the judging point)

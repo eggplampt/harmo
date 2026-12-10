@@ -10,6 +10,10 @@ export const BEAT_FIGURE_MEANING =
 export const ROOTLESS_MEANING =
   "The leading-tone triad, such as B–D–F in C major, holds every note of the dominant seventh G–B–D–F except its root, and it is often heard as that seventh chord without its root. Where the root of the dominant does not sound, either name fits the notes, so the one the readings do not give is offered beside them.";
 
+/** Says in plain words why the supertonic is offered over the subdominant's bass, for a reader who has not met the term. */
+export const SUBDOMINANT_SIXTH_MEANING =
+  "Over the same bass, the subdominant and the supertonic with its third in the bass share two notes and differ in one: in C major, IV is F–A–C, and ii6 is D–F–A with F in the bass, the D sounding where IV would have C. Where the note a sixth above the bass sounds and the fifth does not, the chord can be heard as the supertonic over the subdominant's bass, so it is offered beside the subdominant. In minor the same note gives the diminished supertonic, or, lowered, the Neapolitan sixth.";
+
 /** Says in plain words why a seventh chord is also offered as its triad. */
 export const WITHOUT_SEVENTH_MEANING =
   "A seventh that sounds for only part of a chord may be heard as a member of the chord or as a note outside it that passes through. Where the seventh does not sound, the triad alone fits the notes, so it is offered beside the seventh chord.";
@@ -31,6 +35,8 @@ export const BASS_AT_MOMENT_WORDS = "over the bass it has reached at this moment
 /** Returns the heading and the paragraph that say what an offered figure is. */
 export function figureMeaning(chord: ChordOffer): [string, string] {
   if (chord.rootless) return ["Why the dominant has two names here", ROOTLESS_MEANING];
+  if (chord.subdominant_sixth)
+    return ["Why the supertonic is offered over this bass", SUBDOMINANT_SIXTH_MEANING];
   if (chord.without_seventh)
     return ["Why the chord is offered without its seventh", WITHOUT_SEVENTH_MEANING];
   if (chord.arpeggiated_bass)
@@ -45,6 +51,9 @@ export function beatFigureHint(chord: ChordOffer): string {
   const heard = chord.heard_as ?? chord.held_by;
   if (chord.rootless) {
     return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} named the other way, since the root of the dominant does not sound now`;
+  }
+  if (chord.subdominant_sixth) {
+    return `${readingInKey(heard)}: the sixth above the bass of ${readingInKey(chord.held_by)} sounds now in place of its fifth`;
   }
   if (chord.arpeggiated_bass) {
     return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} over the other note of its arpeggiated bass`;
@@ -70,6 +79,9 @@ export function beatFigureSentence(chord: ChordOffer): string {
   }
   if (chord.without_seventh) {
     return `The listener hears the chord here as ${held}. Its seventh does not sound here, and a seventh that sounds for only part of a chord may be heard as a note outside it, so the same harmony is also ${heard.figure} (${chordSymbol(heard)}). None of the readings the listener keeps in mind writes the chord this way, so it is offered beside them.`;
+  }
+  if (chord.subdominant_sixth) {
+    return `The listener hears the chord here as ${held}. Its fifth does not sound here, and the note a sixth above its bass does, so the same bass and third with that note are also ${heard.figure} (${chordSymbol(heard)}). None of the readings the listener keeps in mind writes the chord this way, so it is offered beside them.`;
   }
   if (chord.rootless) {
     return `The listener hears the chord here as ${held}. The root of the dominant does not sound here, and the leading-tone triad holds the notes of the dominant seventh without its root, so the same notes are also ${heard.figure} (${chordSymbol(heard)}). None of the readings the listener keeps in mind writes the chord this way, so it is offered beside them.`;

@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "Over the bass Bb3 the beat sounds Bb5 D6 then G5 Bb5: G, Bb, D with Bb lowest, a G minor triad in first inversion before the move to C4 F5 A5."},
+ {"name": "C003", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 A3 hold under D5 E5 F5 A4 C5 for the half bar; D, F, A with F in the bass, the C#5 and E5 being neighbours and passing notes, before G3 F4 B4."},
+ {"name": "C005", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "C3 Eb4 A4 with C5 held: A, C, Eb over C, an A diminished triad in first inversion, moving on to G2 D4 A4 Bb4."},
+ {"name": "C007", "verdict": "doubtful", "relation": "different chord (sixth over the bass for the fifth)", "confidence": "medium",
+  "reason": "F#5 over A2 A3 A4 C#5 sounds only for the first half beat and gives way to E4 E5, so the span reads as A major (A C# E) with F# as an appoggiatura to E; the F# minor reading rests on that one note."},
+ {"name": "C009", "verdict": "wrong", "relation": "different chord, different bass", "confidence": "medium",
+  "reason": "The moment is D3 F3 F5 Ab5 with D3 lowest, so if it is a D diminished triad it is in root position, not over F; it is a passing sonority in the moving thirds (C3 Eb3, D3 F3, Eb3 G3) within the F minor harmony."},
+ {"name": "C011", "verdict": "doubtful", "relation": "seventh left out", "confidence": "medium",
+  "reason": "The beat over F4 and Ab4 arpeggiates D5 Ab5, C6, D5 F5, C6: the C sounds twice as a steady member of the figure, so the harmony is the half-diminished seventh D F Ab C over F, and the bare triad drops a structural note."},
+ {"name": "C013", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 in the bass with D4 and A4: D, F, A over F, a D minor triad in first inversion, between the F major chord and E3 G3 D4 G4."},
+ {"name": "C015", "verdict": "wrong", "relation": "different chord (passing note within IV)", "confidence": "medium",
+  "reason": "D5 is a single note in the scale run F5 E5 D5 C5 B4 A4 after the bar of F A C (F2 A2 C3 C4 F4 A4); it is a passing note under F major, not a D minor harmony."},
+ {"name": "C017", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "C3 Eb3 Ab3 C4 C5 then Ab4: Ab, C, Eb with C in the bass, an Ab major triad in first inversion, before D3 G3 Bb3 and the D chord."},
+ {"name": "C019", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "A2 C4 F4 A4, with A3 C4 F4 around it and the bass on A through the half bar: F, A, C over A, an F major triad in first inversion, moving to B2 and E minor."}
+]

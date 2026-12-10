@@ -7,6 +7,7 @@ import {
   ARPEGGIATED_BASS_MEANING,
   BASS_AT_MOMENT_MEANING,
   ROOTLESS_MEANING,
+  SUBDOMINANT_SIXTH_MEANING,
   WITHOUT_SEVENTH_MEANING,
   beatFigureHint,
   beatFigureSentence,
@@ -48,6 +49,24 @@ const rootless: ChordOffer = {
 test("the hover text of another spelling of the dominant names it and the reading it renames", () => {
   expect(beatFigureHint(rootless)).toBe(
     "viio6 in C: V43 in C named the other way, since the root of the dominant does not sound now",
+  );
+});
+
+/** A subdominant in C over F whose fifth is silent, with D sounding, offered as the supertonic over F. */
+const sixth: ChordOffer = {
+  chord: "Dm",
+  inversion: 1,
+  heard_at_beat: false,
+  subdominant_sixth: true,
+  heard_as: reading("C", "ii6", { chord: "Dm", root: "D", quality: "m", inversion: 1 }),
+  shortfall: 0,
+  held_by: reading("C", "IV", { chord: "FM", root: "F", quality: "M", inversion: 0 }),
+  trace: [],
+};
+
+test("the hover text of the supertonic over the subdominant's bass names it and the reading it comes from", () => {
+  expect(beatFigureHint(sixth)).toBe(
+    "ii6 in C: the sixth above the bass of IV in C sounds now in place of its fifth",
   );
 });
 
@@ -110,6 +129,11 @@ test.each([
   ["how a figure heard at the beat relates to its harmony", beatFigureSentence(figure)],
   ["why the dominant has two names", ROOTLESS_MEANING],
   ["how another spelling of the dominant relates to its reading", beatFigureSentence(rootless)],
+  ["why the supertonic is offered over the subdominant's bass", SUBDOMINANT_SIXTH_MEANING],
+  [
+    "how the supertonic over the subdominant's bass relates to its reading",
+    beatFigureSentence(sixth),
+  ],
   ["why a chord is offered without its seventh", WITHOUT_SEVENTH_MEANING],
   ["why a chord is offered over another bass", ARPEGGIATED_BASS_MEANING],
   ["how a chord over an arpeggiated bass relates to its reading", beatFigureSentence(arpeggio)],

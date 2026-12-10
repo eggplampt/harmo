@@ -67,6 +67,7 @@ function isAddedFigure(chord: ChordOffer): boolean {
   return (
     chord.heard_at_beat ||
     chord.rootless === true ||
+    chord.subdominant_sixth === true ||
     chord.without_seventh === true ||
     chord.arpeggiated_bass === true ||
     chord.bass_at_moment === true
@@ -74,8 +75,8 @@ function isAddedFigure(chord: ChordOffer): boolean {
 }
 
 /**
- * Returns the figures heard at the beat, the other spellings of the dominant, the triads without their silent
- * seventh, the chords over the other note of an arpeggiated bass and those over the bass sounding at the moment among the chords offered at a place, with their index among those chords, leaving out those that the
+ * Returns the figures heard at the beat, the other spellings of the dominant, the supertonic sixths beside the
+ * subdominant, the triads without their silent seventh, the chords over the other note of an arpeggiated bass and those over the bass sounding at the moment among the chords offered at a place, with their index among those chords, leaving out those that the
  * Roman-numeral readings offered there already give.
  */
 export function beatFigures(offered: Offered): { chord: ChordOffer; index: number }[] {

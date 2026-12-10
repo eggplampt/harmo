@@ -109,6 +109,7 @@ pub mod rootless_offers;
 pub mod run_comparison;
 pub mod runner;
 pub mod shared_reading;
+pub mod sixth_offers;
 pub mod stability;
 pub mod stability_kinds;
 pub mod surface_counts;

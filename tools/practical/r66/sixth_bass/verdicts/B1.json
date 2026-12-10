@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "At 11.5 the notes are C3 Eb4 A4 C5: A-C-Eb over C in the bass, an A diminished triad in first inversion, held for the whole half-beat."},
+ {"name": "C004", "verdict": "doubtful", "relation": "different chord", "confidence": "medium",
+  "reason": "G4 and C5 over the held Eb1/Eb2 spell Eb-G-C. But the beat is Eb major (Eb Bb G struck at 242), and C5 is a weak-eighth passing tone in the line Bb4-C5-D5 into the D chord at 244."},
+ {"name": "C006", "verdict": "doubtful", "relation": "augmented sixth left incomplete (F# left out)", "confidence": "medium",
+  "reason": "C3 Eb4 C4 Ab4 do sound as Ab major over C. But F#4 enters at 64.75 and resolves with Ab to G at 65, so the half-beat is heard as an augmented sixth on Ab, which this reading drops."},
+ {"name": "C008", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "D2 D3 B4 D5, then F#4, give B-D-F# over D in the bass: B minor in first inversion for the eighth before E at 261."},
+ {"name": "C010", "verdict": "doubtful", "relation": "different chord (sixth over IV bass)", "confidence": "medium",
+  "reason": "Bb2 D4 G4 Bb4 spell G minor over Bb, but only on an off-beat eighth in scalar eighth-note motion within a Bb bar (Bb D F at 714-715). G4 reads as a passing sixth between A4 and A4."},
+ {"name": "C012", "verdict": "doubtful", "relation": "different chord (Eb against G minor)", "confidence": "medium",
+  "reason": "The held G2 G4 Bb4 with Eb3 give Eb-G-Bb over the G bass. But Eb3 is one eighth in a moving line (Eb3-D3-C#3) over a G-minor bar, so it reads more as a nonchord tone than a root."},
+ {"name": "C014", "verdict": "doubtful", "relation": "seventh left out", "confidence": "medium",
+  "reason": "The bass F2 with D4 supports D minor over F. But C4 alternates evenly with D4 through the whole span (645.75-649.25), so it is a full member of a D minor seventh, not a passing note."},
+ {"name": "C016", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 F4 Ab4 D5 F5 (D5 restruck at the moment) give D-F-Ab over F in the bass: D diminished in first inversion."},
+ {"name": "C018", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "The C2/C3 bass with E4 and a melody around A4-B4-C5-E5 outline A-C-E over C through the half bar: A minor in first inversion."},
+ {"name": "C020", "verdict": "plausible", "relation": "different chord (ii6 against IV, same bass)", "confidence": "medium",
+  "reason": "The fresh attack C#5 F#5 A5 over the A3 bass, with no E sounding, spells F#-A-C# over A. This is a normal ii6 predominant moving to V at 160.5."}
+]

@@ -1,0 +1,44 @@
+C014: quartets-beethoven-ludwig-van-op132-3, measure 169, time 412.25 (quarter notes from the start)
+judging point: time 420.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: IV6
+chord to judge: D m 6 (D minor triad, first inversion)
+
+=== quartets-beethoven-ludwig-van-op132-3 around 412.25
+--- expert (main)
+m167      404.50   C: IV [FM]
+m169      409.00   C: I [CM]
+m169      410.00   C: vi [Am]
+m169      411.00   C: I [CM]
+m169      412.00   C: IV6 [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m167 404.5: F3 A3 C5 C6
+  m168 406: F3 A3 C5 C6
+  m168 407.5: C4
+  m168 408: A4
+  m169 409.25: G4
+  m169 409.5: C4 C5
+  m169 410: A4 [C5]
+  m169 410.25: D5 [A4]
+  m169 410.5: C5 [A4]
+  m169 411.25: G4 [C5]
+  m169 411.5: C3 E4 C5
+  m169 412: A3 F4 [C5]
+  m169 412.25: D5 [A3 F4]   <== the moment
+  m169 412.5: C5 [A3 F4]
+  m170 413: G4 [A3 C5]
+  m170 413.25: G3 [G4 C5]
+  m170 413.5: C4 E5 [G4]
+  m170 414: A3 F4 F5 [C4]
+  m170 414.25: D4 [A3 F4 F5]
+  m170 414.5: A3 C4 F4 F5
+  m170 415: A3 G4 [C4 F5]
+  m170 415.5: E3 [A3 G4 F5]
+  m170 416: F3 F4 [A3 F5]
+  m171 417: G3 F5
+  m171 417.5: C4 [G3 F5]
+  m171 418: F3 A4 [F5]
+  m171 419: C4 E5 [A4]
+  m171 419.25: G4 [C4 E5]
+  m171 419.5: C5 [C4 E5]
+  m171 420: C3 [C5 E5]
+  m171 420.25: D5 [C3 E5]   (last onset heard by the judging point)

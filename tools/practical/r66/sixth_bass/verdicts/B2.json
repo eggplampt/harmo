@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "At the moment C3 sounds under Eb4, A4 and C5: A-C-Eb over C, an A diminished triad in first inversion, leading to G2 and then the D-major cadence."},
+ {"name": "C004", "verdict": "doubtful", "relation": "different chord (iv6 for VI)", "confidence": "medium",
+  "reason": "Over the held Eb1/Eb2, G4 and C5 give Eb-G-C, literally C minor over Eb, moving to D. But the C5 is a single off-beat eighth in the figure that ends the Eb-major bar, so most would hear it as a melodic note inside VI."},
+ {"name": "C006", "verdict": "plausible", "relation": "different chord (augmented-sixth F# left out)", "confidence": "medium",
+  "reason": "C3 and C4 in the bass, Eb4 held and Ab4 struck form Ab-C-Eb over C. The F#4 arrives only on the last sixteenth before resolving to G4, so the Ab major 6 sonority holds for most of the half-beat."},
+ {"name": "C008", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "D2/D3 in the bass with B4, D5 and then F#4 make B-D-F# over D, B minor in first inversion, before the cadential E chord."},
+ {"name": "C010", "verdict": "plausible", "relation": "different chord (ii6 for IV)", "confidence": "medium",
+  "reason": "Bb2 sounds under D4, G4 and Bb4: G-Bb-D over Bb, a 5-6 change above the Bb bass that works as ii6 before the move through B to C and the C7 at 717-719."},
+ {"name": "C012", "verdict": "doubtful", "relation": "different chord (Eb6 for iii)", "confidence": "medium",
+  "reason": "Under G4 and Bb4, the Eb3 is a moving inner line (G-Eb-F-G-Eb-D-C#) over the held G2, which gives G-Bb-Eb. It sounds for a full beat, but it reads as a chromatic neighbour and passing note in the line down to C#, not as a change of harmony."},
+ {"name": "C014", "verdict": "doubtful", "relation": "seventh left out", "confidence": "medium",
+  "reason": "Over F2 the upper voice alternates D4 and C4 every sixteenth while the bass climbs F-G-A-B-C. The C sounds as often as the D, so leaving out the seventh strains against the ii65 sonority D-F-A-C."},
+ {"name": "C016", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 and F4 sound under Ab4, D5 and F5: D-F-Ab over F, a D diminished triad in first inversion, resolving to the cadential C minor 6/4 at 106."},
+ {"name": "C018", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "The C2/C3 bass holds under a melody that outlines A minor (E4, A4, then A-B-C-D-E-C), so A-C-E over C, before the D chord in the next bar."},
+ {"name": "C020", "verdict": "plausible", "relation": "different chord (ii6 for IV)", "confidence": "high",
+  "reason": "A3 sounds under C#5, F#5 and A5: F#-A-C# over A, with no E. It is a ii6 leading to the cadential 6/4 (B3 B4 E5 G#5) and V7 (B2 A4 D#5 F#5)."}
+]

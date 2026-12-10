@@ -1,0 +1,43 @@
+C016: quartets-beethoven-ludwig-van-op132-5, measure 330, time 989 (quarter notes from the start)
+judging point: time 997 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: IV
+chord to judge: B m 6 (B minor triad, first inversion)
+
+=== quartets-beethoven-ludwig-van-op132-5 around 989
+--- expert (main)
+m328      981.00   A: I [AM]
+m330      987.00   A: IV [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m328 981: E3 A3 C#5 C#6
+  m328 981.5: C#4 [E3 C#5 C#6]
+  m328 982: A3 E4 C#5 C#6
+  m328 982.5: D4 [A3 C#5 C#6]
+  m328 983: C#4
+  m328 983.5: B3
+  m329 984: A3 E4 C#5 C#6
+  m329 984.5: G#3 [A3 E4 C#5 C#6]
+  m329 985: A3 E4 C#5 C#6
+  m329 985.5: G3 [A3 E4 C#5 C#6]
+  m329 986: F#3
+  m329 986.5: E3
+  m330 987: D3 A3 F#4 F#6
+  m330 987.5: C#3 C#4 [F#4 F#6]
+  m330 988: D3 D4 F#5 F#6
+  m330 988.5: C#3 C#4 [F#5 F#6]
+  m330 989: B2 B3   <== the moment
+  m330 989.5: A2 A3
+  m331 990: G#2 G#3 B4 E6
+  m331 990.5: D#3 D#4 [B4 E6]
+  m331 991: E3 E4 G#4 B4 E6
+  m331 991.5: D3 D4 [G#4 B4 E6]
+  m331 992: C#3 C#4
+  m331 992.5: B2 B3
+  m332 993: C#3 E3 A4 A5
+  m332 993.5: C#5 C#6 [C#3 E3]
+  m332 994: C#3 C#4 E5 E6
+  m332 994.5: D5 D6 [C#3 C#4]
+  m332 995: C#5 C#6
+  m332 995.5: B4 B5
+  m333 996: F#3 C#4 A4 A5
+  m333 996.5: G#4 G#5 [F#3 C#4]
+  m333 997: F#3 C#4 A4 A5   (last onset heard by the judging point)

@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "Over the Bb1 bass the harmony is Bb-D-F (with A and Ab in the figuration); the G5 at the moment is an upper neighbour in the F5-G5-Ab5-G5-F5 turn, not a chord member, so no G minor triad sounds."},
+ {"name": "C003", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "At the moment G3, Bb3 and G4 sound with the newly struck E4, forming G-Bb-E over a G bass, which leads into F3-C4-F4-A4; the E is brief but makes a viio6 that resolves to F."},
+ {"name": "C005", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "A3 and A4 sound under F#5, giving the A bass and F# root of a ii6 (the C# is omitted) between IV (A-E-C#) and the B3-G#4-E5 / B3-F#4-D#5 cadential 6/4 to V."},
+ {"name": "C007", "verdict": "plausible", "relation": "different chord (VI6 for iv)", "confidence": "medium",
+  "reason": "Over the C2-C3 bass, C4-Eb5-Ab5 and then Eb4-Ab4-C6 sound for a full beat, making a clear Ab-C-Eb that follows the G chord over C and moves to the D chord; it is a real Ab6 sonority over the C pedal, not just a neighbour to C minor."},
+ {"name": "C009", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "C3-C4-Eb5-Ab5 is a complete Ab major triad over a C bass: the Neapolitan sixth of G minor."},
+ {"name": "C011", "verdict": "doubtful", "relation": "same chord", "confidence": "medium",
+  "reason": "At the moment Gb3, Bb4 and the struck Db6 make Gb-Bb-Db (IV); the Eb6 that would make Eb minor is a passing note in the falling F6-Eb6-Db6 line, and Gb-Bb-Db returns on the next beat."},
+ {"name": "C013", "verdict": "plausible", "relation": "different chord", "confidence": "medium",
+  "reason": "D6 is struck over F1 on the downbeat, then F5 and Ab5 follow without D resolving by step; F-Ab-D works as ii°6 of C minor before the G-pedal C-Eb-G and G-D-F-B that follow, though the C2 also lets the bar be heard as F minor."},
+ {"name": "C015", "verdict": "doubtful", "relation": "different chord (iv7 changed to ii°6)", "confidence": "medium",
+  "reason": "F4-D5 over F3-Ab4 makes F-Ab-D on the beat, but the D5 is an accented passing note in the F5-Eb5-D5-C5 descent and gives way to C5 after half a beat, so the bar reads as F minor (iv7) going to V."},
+ {"name": "C017", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "The alto moves D4 to E4 over G3-B3-G4, giving G-B-E (ii6) before A3-E4-F#4 and the cadence to D."},
+ {"name": "C019", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "Ab4 and F5 are struck over Ab3-C5, giving Ab-C-F on the beat (the Eb5 after it is passing) before the Bb chord: a ii6."}
+]

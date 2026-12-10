@@ -319,6 +319,11 @@ export interface ChordOffer {
    * silent, or the dominant seventh beside the leading-tone triad, which no reading holds in this form.
    */
   rootless?: boolean;
+  /**
+   * True for the supertonic triad over the subdominant's bass, with its root a sixth above that bass sounding where
+   * the subdominant's fifth is silent: ii6 beside IV, or ii°6 or the Neapolitan sixth beside iv.
+   */
+  subdominant_sixth?: boolean;
   /** True for the seventh chord of the reading that holds it without its seventh, which is silent at the moment. */
   without_seventh?: boolean;
   /** True for the chord of the reading that holds it with the other of its root and third as the bass, which the bass arpeggiates. */
@@ -326,8 +331,8 @@ export interface ChordOffer {
   /** True for the harmony of the reading that holds it over the bass at the moment itself, the lowest note of the beat so far. */
   bass_at_moment?: boolean;
   /**
-   * For a figure heard at the beat, another spelling of the dominant or a triad without its seventh, the Roman
-   * numeral it makes of the harmony of the reading that holds it.
+   * For a chord that no reading holds in this form, such as a figure heard at the beat, another spelling of the
+   * dominant or a triad without its seventh, the Roman numeral it makes of the harmony of the reading that holds it.
    */
   heard_as?: Reading;
   /** How far the reading that holds the chord, or its harmony, stood behind the strongest. */

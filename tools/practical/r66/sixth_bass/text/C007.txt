@@ -1,0 +1,58 @@
+C007: variations-and-grounds-mozart-wolfgang-amadeus-k501, measure 83, time 165.5 (quarter notes from the start)
+judging point: time 173.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: iv | g: iv
+chord to judge: Ab M 6 (A-flat major triad, first inversion)
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k501 around 165.5
+--- expert (main)
+m80       158.50   g: i [Gm]
+m80       160.00   g: VI [EbM]
+m81       161.00   g: V7/III [FMm7]
+m81       162.00   g: V7/VI [BbMm7]
+m82       162.50   g: VI [EbM]
+m82       163.00   g: viio43/III [Add7]
+m82       163.50   g: III6 [BbM]
+m82       164.00   g: V/iv [GM]
+m83       164.50   g: iv [Cm]
+--- expert (B)
+m80       158.50   g: i [Gm]
+m80       160.00   g: VI [EbM]
+m81       161.00   g: V7/III [FMm7]
+m81       162.00   g: V7/VI [BbMm7]
+m82       162.50   g: VI [EbM]
+m82       163.00   g: viio43/III [Add7]
+m82       163.50   g: III6 [BbM]
+m82       164.00   g: V7/iv [GMm7]
+m83       164.50   g: iv [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m79 158: D2 C3 F#3
+  m80 158.5: G2 Bb2 G3
+  m80 159.25: A3 [G2 Bb2]
+  m80 159.5: Bb3
+  m80 160: Bb4
+  m81 160.5: Bb5
+  m81 161: Gb2 C5 A5
+  m81 161.5: F2 Db5 Ab5
+  m81 162: Bb2 Bb3 D5 F#5
+  m82 162.5: G4 Eb5 G5
+  m82 163: Eb2 Gb4 A4 [G5]
+  m82 163.5: D2 F4 Bb4
+  m82 164: G2 D4 B4 G5
+  m83 164.5: C2 C3 C4 C5 Eb6
+  m83 165: B3 D5 G5 [C2 C3]
+  m83 165.5: C4 Eb5 Ab5 [C2 C3]   <== the moment
+  m83 166: Eb4 Ab4 C6 [C2 C3]
+  m84 166.5: D2 D3 D4 Bb4 G5
+  m84 167: Bb4 C#5 [D2 D3 G5]
+  m84 167.5: A4 D5 F#5 [D2 D3]
+  m84 168: D4 F#4 A4 D5
+  m85 168.5: C4 G4 C5 Eb5
+  m85 169.5: D4 F#4 A4 D5
+  m85 170: D4 F#4 A4 D5
+  m86 170.5: C4 G4 C5 F5
+  m86 171: Eb5 [C4 G4 C5]
+  m86 171.5: D4 F#4 A4 D5
+  m86 172: D5
+  m87 172.5: Bb5
+  m87 173: C4 Eb4 A5
+  m87 173.5: C5 Eb5 Ab5   (last onset heard by the judging point)

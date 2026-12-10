@@ -1,0 +1,43 @@
+C004: openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-6-too-late-for-love, measure 69, time 243.5 (quarter notes from the start)
+judging point: time 251.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: VI
+chord to judge: C m 6 (C minor triad, first inversion)
+
+=== openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-6-too-late-for-love around 243.5
+--- expert (main)
+m68       236.00   g: iv64 [Cm]
+m68       238.00   g: V+6 [Da]
+m69       240.00   g: III64 [BbM]
+m69       242.00   g: VI [EbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m67 235.5: F4 B4 D5 [G1 G2 G4]
+  m68 236: G2 Eb3 Eb4 G4 C5 Eb5
+  m68 236.5: G2 Eb3 [Eb4 G4 C5 Eb5]
+  m68 237: G1 G2 F4 G4 D5
+  m68 237.5: Eb4 G4 C5 [G1 G2]
+  m68 238: F#2 D3 Bb3 D4 Bb4
+  m68 238.5: F#2 D3 [Bb3 D4 Bb4]
+  m68 239: F#1 F#2 A4 [D4]
+  m68 239.5: G4 [F#1 F#2 D4]
+  m69 240: F2 D3 Bb3 D4 Bb4 [D4]
+  m69 240.5: F2 D3 [Bb3 D4 Bb4]
+  m69 241: F1 F2 G4 A4
+  m69 241.5: G4 [F1 F2 G4]
+  m69 242: Eb2 Bb2 Bb3 Eb4 G4 Bb4
+  m69 242.5: Eb2 Bb2 A4 [Bb3 Eb4 G4 Bb4]
+  m69 243: Eb1 Eb2 A4 Bb4
+  m69 243.5: G4 C5 [Eb1 Eb2]   <== the moment
+  m70 244: D2 D3 Bb3 D4 G4 Bb4 D5
+  m70 244.5: D2 D3 [Bb3 D4 G4 Bb4 D5]
+  m70 245: D1 D2 A4 [D5]
+  m70 245.5: G4 [D1 D2 D5]
+  m70 246: D2 D3 Bb3 D4 F#4 Bb4 [D5]
+  m70 246.5: D2 D3 [Bb3 D4 F#4 Bb4 D5]
+  m70 247: D1 D2 A4 [D5]
+  m70 247.5: G4 [D1 D2 D5]
+  m71 248: G2 D3 G4 Bb4 D5 G5 [D5]
+  m71 248.5: G2 D3 [G4 Bb4 D5 G5]
+  m71 249: G1 G2 A4 D5 A5
+  m71 249.5: Bb4 Bb5 [G1 G2]
+  m71 250: F1 F2 C5 F5 Ab5 C6
+  m71 251: F3 Ab3 C4 F4 [C5 F5 Ab5 C6]   (last onset heard by the judging point)

@@ -1,0 +1,76 @@
+C019: quartets-beethoven-ludwig-van-op059-no2-1, measure 251, time 752.5 (quarter notes from the start)
+judging point: time 760.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: e: bII6
+chord to judge: F M 6 (F major triad, first inversion)
+
+=== quartets-beethoven-ludwig-van-op059-no2-1 around 752.5
+--- expert (main)
+m249      745.50   e: iv [Am]
+m250      747.00   e: VI [CM]
+m251      751.50   e: bII6 [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m249 744.5: E5 [E4 G4 B4]
+  m249 744.75: F#5 [E4 G4 B4]
+  m249 745: G5
+  m249 745.25: B4
+  m249 745.5: A3 E4 A4 C5
+  m249 745.75: D5 [A3 E4 A4 C5]
+  m249 746: E5 [A3 E4 A4 C5]
+  m249 746.25: G#4 [A3 E4 A4 C5]
+  m249 746.5: A4
+  m249 746.75: B4
+  m250 747: C5
+  m250 747.25: E4
+  m250 747.5: F4
+  m250 747.75: G4
+  m250 748: A4
+  m250 748.25: C4
+  m250 748.5: D4
+  m250 748.75: E4
+  m250 749: F4
+  m250 749.25: G4
+  m250 749.5: A4
+  m250 749.75: B4
+  m251 750: C5
+  m251 750.25: B4
+  m251 750.5: D5
+  m251 750.75: C5
+  m251 751: B4
+  m251 751.25: A4
+  m251 751.5: A2 G4
+  m251 751.75: A3 C4 F4 [A2]
+  m251 752: C4 E4 F4
+  m251 752.25: A3 C4 F4
+  m251 752.5: A2 C4 F4 A4   <== the moment
+  m251 752.75: A3 C4 C5 [A2]
+  m252 753: B2 [C5]
+  m252 753.25: G3 B3 E4 [B2]
+  m252 753.5: B3 D#4 E4
+  m252 753.75: G3 B3 E4
+  m252 754: B2 B3 E4 G4
+  m252 754.25: G3 B3 B4 [B2]
+  m252 754.5: A2 [B4]
+  m252 754.75: F#3 B3 B4 [A2]
+  m252 755: B3 D#4 A#4
+  m252 755.25: F#3 B3 B4
+  m252 755.5: A2 B3 D#4 D#5
+  m252 755.75: F#3 B3 F#5 [A2]
+  m253 756: G2 [F#5]
+  m253 756.25: G3 B3 E5 [G2]
+  m253 756.5: B3 E4 D#5
+  m253 756.75: G3 B3 E5
+  m253 757: G2 B3 E4 G5
+  m253 757.25: G3 B3 B5 [G2]
+  m253 757.5: A2 C6
+  m253 757.75: A3 F4 F5 [A2]
+  m253 758: C4 A4 E5
+  m253 758.25: A3 F4 F5
+  m253 758.5: A2 C4 A4 A5
+  m253 758.75: A3 F4 C6 [A2]
+  m254 759: B2 [C6]
+  m254 759.25: G3 E4 E5 [B2]
+  m254 759.5: B3 G4 D#5
+  m254 759.75: G3 E4 E5
+  m254 760: B2 B3 G4 G5
+  m254 760.25: G3 E4 B5 [B2]
+  m254 760.5: A2 [B5]   (last onset heard by the judging point)
