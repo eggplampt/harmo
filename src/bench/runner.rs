@@ -660,7 +660,7 @@ pub fn offered_holders(
 
 /// Returns, where no reading but the first is offered within the offer margin, the best-scoring reading of the
 /// first reading's chord in a related key that `related_key_offers` admits, whatever its score gap; or, with
-/// `pivot`, in a key a fifth away that the first reading's interpretation holds near the moment
+/// `pivot`, in another key that the first reading's interpretation holds near the moment
 /// (`places_change_elsewhere`).
 fn related_key_reading(
     heard: &Heard,
