@@ -22,6 +22,12 @@ const SWITCHES: &[&str] = &[
     "code",
     "contrast",
     "facts",
+    "path",
+    "causes",
+    "calibration",
+    "lone",
+    "regions",
+    "ranked-first",
 ];
 
 pub struct Args {
@@ -93,5 +99,34 @@ mod tests {
     #[test]
     fn offer_delays_does_not_take_the_next_option_as_its_value() {
         assert_eq!(parse("bench --offer-delays --compare a.json").value("compare"), Some("a.json"));
+    }
+
+    #[test]
+    fn path_does_not_take_the_next_option_as_its_value() {
+        assert_eq!(parse("explain s.mxl 6.1 --path --reading iv").value("reading"), Some("iv"));
+    }
+
+    #[test]
+    fn every_option_read_as_a_switch_is_listed_as_one() {
+        let unlisted =
+            switches_read_in_source().into_iter().filter(|name| !SWITCHES.contains(&name.as_str()));
+        assert_eq!(unlisted.collect::<Vec<_>>(), Vec::<String>::new());
+    }
+
+    /// Returns the names that the command-line files (`main.rs` and `cli_*.rs`) read with `has("...")`.
+    fn switches_read_in_source() -> Vec<String> {
+        let source_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let is_command_line = |name: &str| name == "main.rs" || name.starts_with("cli_");
+        let paths = std::fs::read_dir(source_dir).unwrap().filter_map(|entry| Some(entry.ok()?.path()));
+        let command_line =
+            paths.filter(|path| path.file_name().and_then(|n| n.to_str()).is_some_and(is_command_line));
+        let files = command_line.filter_map(|path| std::fs::read_to_string(path).ok());
+        let names = files.flat_map(|text| {
+            text.split(".has(\"")
+                .skip(1)
+                .map(|rest| rest.split('"').next().unwrap().to_string())
+                .collect::<Vec<_>>()
+        });
+        names.collect()
     }
 }

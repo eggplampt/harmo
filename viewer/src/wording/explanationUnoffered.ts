@@ -3,7 +3,8 @@ import { capitalized, listWords } from "./grammar";
 import { readingName } from "./explanationNotes";
 import { keyWords } from "./keyWords";
 import { type Reason, reasonClause } from "./explanationHindsight";
-import type { ExplanationInput, ExplanationSection, Sentence } from "./explanationTypes";
+import type { ExplanationInput, ExplanationSection, Sentence, Source } from "./explanationTypes";
+import { type Merge, mergeWords, newChordWords } from "./explanationMerge";
 
 /**
  * Why a reading is not offered at a moment: the search held it below the readings offered (`held`), held it
@@ -26,6 +27,11 @@ export interface Unoffered {
   gap?: number;
   dropped?: { time: number; measure: string; cause: string; score_gap: number };
   rules: RevisionRule[];
+  /**
+   * Where it was dropped, when a new chord began there after another interpretation than the one holding
+   * it; its rules then take the place of `rules` among the reasons.
+   */
+  merge?: Merge;
   /** For a reading that no interpretation holds when the readings are offered, what the search did with it. */
   never_held?: NeverHeld;
 }
@@ -82,10 +88,19 @@ export function unofferedSection(
   unoffered: Unoffered,
   context: UnofferedContext,
 ): ExplanationSection {
-  const sentences = [
-    standingSentence(unoffered, context),
-    ...reasonSentences(input, unoffered, context),
-  ];
+  const merge = unoffered.merge;
+  const reasons =
+    merge && unoffered.offer
+      ? reasonSentences(
+          input,
+          { rules: merge.rules, to: merge.after, from: unoffered.offer.reading },
+          context,
+          {
+            source: (rule) => ({ kind: "merge", rule }),
+          },
+        )
+      : reasonSentences(input, unoffered, context);
+  const sentences = [standingSentence(unoffered, context), ...reasons];
   return { title: "Why this reading is not offered", sentences };
 }
 
@@ -98,6 +113,12 @@ function standingSentence(unoffered: Unoffered, context: UnofferedContext): Sent
   if (unoffered.status === "never_held") return said(neverHeldWords(unoffered, context, standing));
   if (unoffered.status === "dropped") {
     const dropped = unoffered.dropped!;
+    const merge = unoffered.merge;
+    const cause = CAUSE_WORDS[dropped.cause] ?? dropped.cause;
+    if (merge)
+      return said(
+        `The listener held ${name} for this moment until ${context.place(dropped.time, dropped.measure)}, where ${newChordWords(merge)}. Just before, it stood ${standing}. There it fell ${gapWords(dropped.score_gap)} below the best interpretation and was dropped: ${cause}. ${mergeWords(merge, name)}`,
+      );
     return said(
       `The listener held ${name} for this moment until ${context.place(dropped.time, dropped.measure)}, where it fell ${gapWords(dropped.score_gap)} below the best interpretation and was dropped: ${CAUSE_WORDS[dropped.cause] ?? dropped.cause}. Just before, it stood ${standing}.`,
     );
@@ -125,6 +146,14 @@ function neverHeldWords(unoffered: Unoffered, context: UnofferedContext, standin
     const dropped = unoffered.dropped;
     const cause = dropped && (CAUSE_WORDS[dropped.cause] ?? dropped.cause);
     const heardAs = never.then_heard_as && readingName(never.then_heard_as);
+    const merge = unoffered.merge;
+    if (merge) {
+      const where = context.place(merge.time, merge.measure);
+      const went = dropped
+        ? `; there it fell ${gapWords(dropped.score_gap)} below the best interpretation and was dropped: ${cause}`
+        : "";
+      return `${held} At ${where}, ${newChordWords(merge)}${went}. ${mergeWords(merge, name)}`;
+    }
     const then =
       dropped && heardAs
         ? ` Then the interpretations that held it heard the chord as ${heardAs} instead, fell ${gapWords(dropped.score_gap)} below the best interpretation and were dropped: ${cause}.`
@@ -169,14 +198,14 @@ const CAUSE_WORDS: Record<string, string> = {
  */
 function reasonSentences(
   input: ExplanationInput,
-  unoffered: Unoffered,
+  compared: Pick<Unoffered, "rules" | "offer" | "first"> | Contest,
   context: UnofferedContext,
+  told: Told = { source: (rule) => ({ kind: "unoffered", rule }) },
 ): Sentence[] {
-  const offer = unoffered.offer;
-  if (!offer || !unoffered.first) return [];
-  const contest = { rules: unoffered.rules, to: unoffered.first, from: offer.reading };
-  const reasons: Reason[] = unoffered.rules.map((share, index) => {
-    const source = { kind: "unoffered" as const, rule: index };
+  const contest = "to" in compared ? compared : contestOf(compared);
+  if (!contest) return [];
+  const reasons: Reason[] = contest.rules.map((share, index) => {
+    const source = told.source(index);
     const [found] = reasonClause(input, contest, index, source, share.amount > 0);
     const side = share.amount > 0 ? readingName(contest.to) : readingName(contest.from);
     const clause = found?.clause ?? summaryClause(share.rule, side, context);
@@ -211,6 +240,23 @@ function reasonSentences(
       : [];
   const further = [...toward.slice(SHOWN_REASONS), ...against.slice(SHOWN_REASONS)];
   return [...shown, ...concession, ...further.map((reason) => sentence(reason, true))];
+}
+
+/** The readings a rule's share is told between: the reading ranked first (`to`) and this one (`from`). */
+interface Contest {
+  rules: RevisionRule[];
+  to: Reading;
+  from: Reading;
+}
+
+/** How a list of reasons is told: the source of each rule's share. */
+interface Told {
+  source: (rule: number) => Source;
+}
+
+function contestOf(unoffered: Pick<Unoffered, "rules" | "offer" | "first">): Contest | undefined {
+  const { offer, first, rules } = unoffered;
+  return offer && first ? { rules, to: first, from: offer.reading } : undefined;
 }
 
 /** A rule's part as a clause from its summary's first sentence, for rules whose findings are not worded. */

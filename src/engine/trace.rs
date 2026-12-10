@@ -47,10 +47,40 @@ pub fn trace_hooks(
 ) -> Vec<Contribution> {
     let chord = ChordTrace::of(layers, slices, layers.key.get(last).reads, span);
     let key = KeyTrace::of(layers, slices, last, span);
+    let kept = |kind: &str| with_slice_hooks || !kind.ends_with("_slice");
+    contributions_of((&chord, &key), rules, &kept)
+}
+
+/// Returns each rule's contribution to opening the segment that the key hypothesis `last` ends in after the
+/// hypothesis `after`, in place of its own parent: the transition and departure hooks alone, in rule order.
+/// `span` is the segment's span of slices.
+pub fn trace_opening(
+    layers: &Layers,
+    (slices, span): (&[Slice], (usize, usize)),
+    rules: &RuleSet,
+    (after, last): (KeyHypothesisId, KeyHypothesisId),
+) -> Vec<Contribution> {
+    let chords = (layers.key.get(after).reads, layers.key.get(last).reads);
+    let chord = ChordTrace::after(layers, slices, chords, span);
+    let key = KeyTrace::after(layers, slices, (after, last), span);
+    contributions_of((&chord, &key), rules, &is_opening_hook)
+}
+
+/// Reports whether a hook of the given kind scores the move into a segment rather than the segment itself.
+pub fn is_opening_hook(kind: &str) -> bool {
+    kind.ends_with("_transition") || kind.ends_with("_departure")
+}
+
+/// Returns each scoring rule's contribution through the hooks whose kinds `kept` accepts, in rule order.
+fn contributions_of(
+    (chord, key): (&ChordTrace, &KeyTrace),
+    rules: &RuleSet,
+    kept: &dyn Fn(&str) -> bool,
+) -> Vec<Contribution> {
     let mut contributions = Vec::new();
     let rules_with_params = rules.rules.iter().zip(&rules.weights).zip(&rules.params);
     for ((rule, &weight), params) in rules_with_params.filter(|((_, w), _)| **w != 0.0) {
-        for hook in rule.hooks.iter().filter(|hook| with_slice_hooks || !hook.kind().ends_with("_slice")) {
+        for hook in rule.hooks.iter().filter(|hook| kept(hook.kind())) {
             let raw = match *hook {
                 Hook::Chord(hook) => chord.raw(hook, params),
                 Hook::Key(hook) => key.raw(hook, params),
@@ -80,11 +110,35 @@ pub fn trace_findings(
 ) -> Vec<Finding> {
     let chord = ChordTrace::of(layers, slices, layers.key.get(last).reads, span);
     let key = KeyTrace::of(layers, slices, last, span);
+    findings_of((&chord, &key), (slices, span), rules, &|_| true)
+}
+
+/// Returns what each rule that reports findings found in opening the segment that the key hypothesis `last`
+/// ends in after the hypothesis `after`, as `trace_opening` scores it: in its transition and departure alone.
+pub fn trace_opening_findings(
+    layers: &Layers,
+    (slices, span): (&[Slice], (usize, usize)),
+    rules: &RuleSet,
+    (after, last): (KeyHypothesisId, KeyHypothesisId),
+) -> Vec<Finding> {
+    let chords = (layers.key.get(after).reads, layers.key.get(last).reads);
+    let chord = ChordTrace::after(layers, slices, chords, span);
+    let key = KeyTrace::after(layers, slices, (after, last), span);
+    findings_of((&chord, &key), (slices, span), rules, &is_opening_hook)
+}
+
+/// Returns what each rule found through the explainers whose hook kinds `kept` accepts, in rule order.
+fn findings_of(
+    (chord, key): (&ChordTrace, &KeyTrace),
+    (slices, span): (&[Slice], (usize, usize)),
+    rules: &RuleSet,
+    kept: &dyn Fn(&str) -> bool,
+) -> Vec<Finding> {
     let mut all = Vec::new();
     let rules_with_params = rules.rules.iter().zip(&rules.weights).zip(&rules.params);
     for ((rule, &weight), params) in rules_with_params.filter(|((_, w), _)| **w != 0.0) {
         let mut found = Vec::new();
-        for &explainer in rule.explainers {
+        for &explainer in rule.explainers.iter().filter(|explainer| kept(explainer.kind())) {
             let _ = chord
                 .explain(explainer, params, &mut found)
                 .or_else(|| key.explain(explainer, params, &mut found));

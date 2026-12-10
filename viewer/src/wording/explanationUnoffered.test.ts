@@ -123,3 +123,28 @@ test("reasons beyond the first two are folded", () => {
   const section = unofferedSection(inputOf(), held(rules), CONTEXT);
   expect(section.sentences.filter((s) => s.more).length).toBe(1);
 });
+
+function merged(rules: RevisionRule[]): Unoffered {
+  const dropped = { time: 8, measure: "3", cause: "beam_margin", score_gap: 7.9 };
+  const opened = reading("C", "ii", { root: "D" });
+  const merge = { time: 8, measure: "3", opened, after: FIRST, gap: 2.05, rules };
+  return held([share("chord.strong_beat", 0.05)], { status: "dropped", dropped, merge });
+}
+
+test("a reading dropped where a new chord followed another interpretation says so", () => {
+  expect(texts(merged([]))[0]).toContain(
+    "where a new chord begins, heard as ii in C. Just before, it stood third among the readings held",
+  );
+});
+
+test("a reading dropped where a new chord followed another interpretation gives the lead-in gap", () => {
+  expect(texts(merged([]))[0]).toContain(
+    "Here the new chord follows the interpretation that hears this moment as I in C, which leads into it 2.05 better than the one that hears it as III in a.",
+  );
+});
+
+test("a reading dropped where a new chord followed another interpretation gives the lead-in's rules", () => {
+  expect(texts(merged([share("chord.strong_beat", 1)]))[1]).toBe(
+    "The rule “Prefer chord changes on strong beats” favours I in C (by 1.00).",
+  );
+});
