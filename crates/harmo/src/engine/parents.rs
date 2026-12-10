@@ -1,6 +1,6 @@
 //! Which hypotheses a new reading opens after, and at which level of detail the new segment is held.
 
-use super::chord_hooks::{Rival, RivalKind};
+use super::chord::hooks::{Rival, RivalKind};
 use super::exits::{Exits, Predecessor, best_of};
 use super::hearing_parents::HearingParents;
 use super::merged::Merged;

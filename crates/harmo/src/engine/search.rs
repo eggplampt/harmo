@@ -14,11 +14,14 @@
 //! Hypotheses that open the same reading at the same slice after the same chord hypothesis are one,
 //! keeping the best history.
 
+pub(crate) mod step;
+pub mod timing;
+
 use super::candidate_cut::CandidateCut;
-use super::chord_hooks::{ChordHistory, RivalKind};
+use super::chord::hooks::{ChordHistory, RivalKind};
 use super::deferred_charge::{DeferredCharge, deferred_charges};
 use super::exits::{chord_close, key_close};
-use super::key_contexts::KeyHistory;
+use super::key::contexts::KeyHistory;
 use super::layers::Layers;
 use super::model::KeyHypothesisId;
 use super::moment::Moment;
@@ -27,11 +30,11 @@ use super::pending::commit;
 use super::pruning::{Pruned, prune_deferring, prune_detail};
 use super::rule::Layer;
 use super::ruleset::RuleSet;
-use super::search_step::Search;
-use super::search_timing::{SearchPart, SearchTiming, Stopwatch};
 use crate::memory::bass::{BASS_HELD, BassMemory};
 use crate::memory::pitch::{PITCH, PitchMemory};
 use crate::score::slicing::Slice;
+use step::Search;
+use timing::{SearchPart, SearchTiming, Stopwatch};
 
 #[derive(Clone, Debug)]
 pub struct Config {
@@ -133,7 +136,7 @@ pub struct KeptReading {
 
 /// The hypotheses held beside the beam at another level of detail:
 /// those descending from a new segment opened after a rival of the `Detail` kind
-/// (see `chord_hooks::RivalKind`), such as a brief chord that the beam hears as part of a longer one.
+/// (see `hooks::RivalKind`), such as a brief chord that the beam hears as part of a longer one.
 /// They never enter the beam, never lead a hypothesis of the beam, and take no part in the reading
 /// at the moment, so the beam is the same with or without them.
 /// Readings are offered from them beside the beam's. They take no part in the ranking at the end.

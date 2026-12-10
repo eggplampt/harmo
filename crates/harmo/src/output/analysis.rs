@@ -1,14 +1,14 @@
 //! The analysis document: the favored reading of each chord span, the readings offered for it,
 //! the rules behind each reading and how its ranking changed over time.
 
+use super::cadences::held::cadences_held_by_slice;
 use super::cadences::{CadenceContext, CadencesOutput, cadences_output};
-use super::cadences_held::cadences_held_by_slice;
 use super::committed_keys::{CommittedKeyContext, CommittedKeyOutput, committed_keys_output};
 use super::held_starts::{HeldStartOutput, held_start_slices};
-use super::key_changes::{KeyChangesOutput, key_changes_output};
-use super::key_status::{KeyStatusOutput, key_status_output};
+use super::key::changes::{KeyChangesOutput, key_changes_output};
+use super::key::status::{KeyStatusOutput, key_status_output};
 use super::moments::{MomentContext, MomentOutput, moments_output};
-use super::offered_moments::offered_moments;
+use super::offered::moments::offered_moments;
 use super::offers::{OfferContext, OfferSettings, OffersOutput, offers_output};
 use super::phrases::{PhrasesOutput, phrases_output};
 use super::rank_history::{

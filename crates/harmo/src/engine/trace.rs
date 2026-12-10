@@ -2,10 +2,13 @@
 //!
 //! Rules are pure, so the search stores only scores and the trace is rebuilt on demand.
 
-use super::chord_trace::ChordTrace;
+pub mod difference;
+pub mod lead_in;
+
+use super::chord::trace::ChordTrace;
 use super::finding::{Finding, FoundNote};
-use super::key_hooks::KeyHook;
-use super::key_trace::KeyTrace;
+use super::key::hooks::KeyHook;
+use super::key::trace::KeyTrace;
 use super::layers::Layers;
 use super::model::KeyHypothesisId;
 use super::path::SegmentReading;
@@ -157,7 +160,7 @@ fn findings_of(
                 .or_else(|| key.explain(explainer, params, &mut found));
         }
         let is_bass_rule =
-            rule.hooks.iter().any(|h| matches!(h, Hook::Chord(super::chord_hooks::ChordHook::Bass(_))));
+            rule.hooks.iter().any(|h| matches!(h, Hook::Chord(super::chord::hooks::ChordHook::Bass(_))));
         let bass =
             chord.bass_note().filter(|_| is_bass_rule && !all.iter().any(|f: &Finding| f.kind == "bass"));
         if let Some((slice, index, member)) = bass {
@@ -224,9 +227,9 @@ fn found_note(slices: &[Slice], (slice, index, role): (usize, usize, &'static st
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::engine::chord_hooks::ChordHistory;
+    use crate::engine::chord::hooks::ChordHistory;
     use crate::engine::exits::{chord_close, key_close};
-    use crate::engine::key_contexts::KeyHistory;
+    use crate::engine::key::contexts::KeyHistory;
     use crate::engine::model::KeyHypothesisId;
     use crate::engine::path::segments_of;
     use crate::engine::rule::Layer;

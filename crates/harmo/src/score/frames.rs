@@ -3,7 +3,7 @@
 use crate::score::model::Offset;
 use crate::score::slicing::Slice;
 use crate::theory::label::Label;
-use crate::theory::label_match::is_exact_match;
+use crate::theory::label::matching::is_exact_match;
 
 /// AugmentedNet evaluates on a grid of thirty-second notes.
 pub const FRAME: Offset = 0.125;

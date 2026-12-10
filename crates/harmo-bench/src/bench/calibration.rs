@@ -8,12 +8,12 @@
 //! at the frame, so that on a piece with two analyses the second analyst's reading counts too.
 //! No count limits the readings, and no rule or offer uses these figures.
 
-use super::layer_frames::held_readings;
-use super::offer_layer::{LayerReading, OFFER_LAYERS, OfferLayer};
+use super::layer::frames::held_readings;
+use super::offer::layer::{LayerReading, OFFER_LAYERS, OfferLayer};
 use super::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
 use harmo::engine::search::Analysis;
 use harmo::offers::layer_offers::by_shortfall;
-use harmo::offers::offered_holders::lagged_beam;
+use harmo::offers::offered::holders::lagged_beam;
 use harmo::theory::label::Label;
 use serde::{Deserialize, Serialize};
 

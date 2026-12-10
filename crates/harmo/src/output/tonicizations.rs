@@ -5,9 +5,9 @@
 //! The list is read from each reading as it stands and changes nothing in it.
 
 use super::cadences::CadenceContext;
-use super::cadences_held::extend_runs;
-use super::offered_events::{OfferedEvent, offered_events};
-use super::offered_moments::{HeardThere, OfferedMoment};
+use super::cadences::held::extend_runs;
+use super::offered::events::{OfferedEvent, offered_events};
+use super::offered::moments::{HeardThere, OfferedMoment};
 use super::phrases::PlaceOutput;
 use crate::cadence::trace::Finding;
 use crate::engine::path::{SegmentReading, settled_segments};

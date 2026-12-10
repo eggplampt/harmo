@@ -1,7 +1,7 @@
 //! The kinds of error a wrong frame can show, and how a wrong label is assigned to one.
 
 use super::chord_relation::{QualityChange, RootInterval, quality_change, root_interval};
-use super::key_relation::{KeyRelation, relate_keys};
+use super::key::relation::{KeyRelation, relate_keys};
 use super::producibility::Gap;
 use harmo::theory::label::Label;
 

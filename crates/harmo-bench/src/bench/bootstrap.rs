@@ -1,5 +1,12 @@
 //! Paired piece-level bootstrap intervals for the change in a figure from a previous run.
 
+pub mod coverage;
+pub mod delay;
+pub mod offered;
+pub mod practical;
+pub mod ratio;
+pub mod stability;
+
 pub const RESAMPLES: usize = 1000;
 /// The seed of the intervals that share one.
 pub const SEED: u64 = 1;

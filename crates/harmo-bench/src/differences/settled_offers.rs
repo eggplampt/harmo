@@ -1,8 +1,8 @@
 //! The readings offered at each frame as the bench judges them: as the beam stood `EvalConfig::settled_lag`
 //! quarter notes later, each with its practical verdict.
 
-use super::piece_context::PieceContext;
-use crate::bench::practical_tally::{OfferedVerdict, PieceExperts};
+use super::piece::context::PieceContext;
+use crate::bench::practical::tally::{OfferedVerdict, PieceExperts};
 use crate::bench::runner::{EvalConfig, offered_frames};
 use harmo::theory::label::Label;
 

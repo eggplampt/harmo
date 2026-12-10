@@ -1,9 +1,9 @@
 //! The new readings that the search proposes for a segment opening on a slice.
 
 use super::candidate_cut::CandidateCut;
-use super::chord_hooks::ChordSliceContext;
+use super::chord::hooks::ChordSliceContext;
 use super::hypothesis::Admission;
-use super::key_contexts::KeySliceContext;
+use super::key::contexts::KeySliceContext;
 use super::model::{ChordSegment, Reading};
 use super::moment::Moment;
 use super::ruleset::RuleSet;
@@ -149,7 +149,7 @@ fn kept_beyond_limit(
 fn rival_candidates(openings: &[Opening], slice: &Slice, rules: &RuleSet) -> Vec<Named> {
     let rivals_of = |opening: &Opening| {
         let rules = rules.key.rival_candidate.iter();
-        let named = |scorer: &super::key_rules::RivalScorer| {
+        let named = |scorer: &super::key::rules::RivalScorer| {
             let rival = (scorer.rival_of)(&opening.reading, slice, &scorer.params)?;
             Some((rival.reading, Admission { rule: scorer.rule, raw: -rival.cost }, scorer.weight))
         };

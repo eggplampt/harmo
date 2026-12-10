@@ -5,6 +5,8 @@
 //! of a hypothesis holding that reading. Ranking keys and chords apart lets a key be offered
 //! for the music however many chords compete within it, and the reverse.
 
+pub mod heard;
+
 use crate::pitch::{Tpc, tpc_name};
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::key::Key;

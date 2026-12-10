@@ -3,15 +3,15 @@
 //!
 //! Only frames that the main expert labels count, as in `stability`.
 
+use super::equivalence::detail::JudgedReading;
 use super::equivalence::{ExpertView, Judging};
-use super::equivalence_detail::JudgedReading;
+use super::practical::key::key_category;
 use super::practical::{Category, Refinements};
-use super::practical_key::key_category;
 use super::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
-use super::stability_kinds::{is_change, undone_changes};
+use super::stability::kinds::{is_change, undone_changes};
 use harmo::engine::search::Analysis;
 use harmo::offers::committed_key::{KEY_BELIEFS, committed_keys};
-use harmo::offers::offered_holders::reading_at;
+use harmo::offers::offered::holders::reading_at;
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
 use serde::{Deserialize, Serialize};
@@ -23,12 +23,12 @@ pub struct KeyAtTime {
     pub frames: u64,
     /// Those whose key is the expert's.
     pub right: u64,
-    /// Those whose key alone is right, written differently or defensible (see `practical_key::key_category`).
+    /// Those whose key alone is right, written differently or defensible (see `practical::key::key_category`).
     /// Older runs lack them.
     #[serde(default)]
     pub acceptable: u64,
     pub changes: u64,
-    /// The changes undone within `UNDONE_WITHIN` (see `stability_kinds`).
+    /// The changes undone within `UNDONE_WITHIN` (see `stability::kinds`).
     pub undone: u64,
 }
 

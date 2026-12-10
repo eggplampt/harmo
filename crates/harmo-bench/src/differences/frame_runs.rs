@@ -1,7 +1,7 @@
 //! Frame-sequence tests: shifted chord changes, runs of identical labels and runs of wrong keys.
 
 use harmo::theory::label::Label;
-use harmo::theory::label_match::is_exact_match;
+use harmo::theory::label::matching::is_exact_match;
 
 /// Reports whether the engine's label at `frame` is wrong only because a chord change is shifted
 /// by at most `reach` frames: the expert's label changes within `reach` frames on one side,

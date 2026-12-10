@@ -15,14 +15,16 @@
 //! Each probe scores the difference between the conditional form and the rule it modifies,
 //! so that with the probe at the modified rule's weight, the two together score as the conditional form.
 
-use crate::expert_context_facts::{PieceContext, piece_context};
-use harmo::engine::chord_hooks::{ChordCloseContext, ChordHook, ChordSliceContext, ChordTransitionContext};
-use harmo::engine::key_contexts::KeySliceContext;
-use harmo::engine::key_hooks::KeyHook;
+pub(crate) mod facts;
+
+use facts::{PieceContext, piece_context};
+use harmo::engine::chord::hooks::{ChordCloseContext, ChordHook, ChordSliceContext, ChordTransitionContext};
+use harmo::engine::key::contexts::KeySliceContext;
+use harmo::engine::key::hooks::KeyHook;
 use harmo::engine::rule::{Hook, Param, Rule, Topic};
 use harmo::memory::pitch::PitchMemory;
-use harmo::rules::chord_fit::assess_dissonance;
-use harmo::rules::key_context::assess_context_fit;
+use harmo::rules::chord::fit::assess_dissonance;
+use harmo::rules::key::context::assess_context_fit;
 use harmo::score::slicing::Slice;
 use harmo_bench::bench::runner::BenchPiece;
 use std::cell::RefCell;
@@ -162,7 +164,7 @@ pub fn install(piece: &BenchPiece) {
             (0..piece.slices.len()).filter(|&i| at(i)).map(|i| piece.slices[i].duration).sum();
         (duration * 1000.0) as u64
     };
-    let label = |i: usize| crate::expert_context_facts::label_at(piece, piece.slices[i].start);
+    let label = |i: usize| facts::label_at(piece, piece.slices[i].start);
     let is_tonic_there = |i: usize| {
         context.phrase_tonic[i].is_some_and(|key| {
             label(i).is_some_and(|l| l.key == key && l.tonicized.is_none() && l.root == key.tonic)
@@ -259,7 +261,7 @@ fn phrase_tonic(context: &KeySliceContext, _: &[f64]) -> f32 {
     if function.key != key || function.tonicized.is_some() || chord.root != key.tonic {
         return 0.0;
     }
-    let params = harmo::rules::chord_fit::RULES[1].default_params();
+    let params = harmo::rules::chord::fit::RULES[1].default_params();
     let chord_context = ChordSliceContext::at(context.slices, context.index, chord, context.is_opening);
     let refund = -assess_dissonance(&chord_context, &params, &mut harmo::engine::finding::Silent);
     tally(0, refund);
@@ -285,11 +287,11 @@ fn pace_bass(context: &ChordCloseContext, params: &[f64]) -> f32 {
     let Some(first) = context.slices.first() else { return 0.0 };
     let source = PACE_SOURCE_FIRST.read(params);
     let Some(Some(level)) = with_context(first, |c, i| c.pace(source, i)) else { return 0.0 };
-    let bass_params = harmo::rules::chord_bass::RULES[0].default_params();
+    let bass_params = harmo::rules::chord::bass::RULES[0].default_params();
     let level = level.max(BASS_FLOOR.read(params) as u8).min(4);
     let paced = [f64::from(level), bass_params[1]];
-    let change = harmo::rules::chord_bass::bass_change(context, &paced)
-        - harmo::rules::chord_bass::bass_change(context, &bass_params);
+    let change = harmo::rules::chord::bass::bass_change(context, &paced)
+        - harmo::rules::chord::bass::bass_change(context, &bass_params);
     tally(3, change);
     change
 }
@@ -331,7 +333,7 @@ fn explained(context: &KeySliceContext, params: &[f64]) -> f32 {
     explained_change(context, params)
 }
 
-fn explained_at_close(context: &harmo::engine::key_contexts::KeyCloseContext, params: &[f64]) -> f32 {
+fn explained_at_close(context: &harmo::engine::key::contexts::KeyCloseContext, params: &[f64]) -> f32 {
     if EXPLAINED_AT_CLOSE.read(params) == 0.0 {
         return 0.0;
     }
@@ -364,7 +366,7 @@ fn explained_change(context: &KeySliceContext, params: &[f64]) -> f32 {
     for (weight, taken) in pitch.weights.iter_mut().zip(explained) {
         *weight = (*weight - share * taken).max(0.0);
     }
-    let fit_params = harmo::rules::key_context::RULES[0].default_params();
+    let fit_params = harmo::rules::key::context::RULES[0].default_params();
     let silent = &mut harmo::engine::finding::Silent;
     let without = KeySliceContext { pitch: &pitch, ..*context };
     let change =

@@ -3,13 +3,13 @@
 use harmo::engine::path::settled_segments;
 use harmo::engine::search::KeptReading;
 use harmo::heard::Heard;
-use harmo::offers::offer_pool::OfferPool;
+use harmo::offers::offer::pool::OfferPool;
 use harmo::score::model::Score;
 use harmo::score::musicxml::read_score;
 use harmo::theory::label::Label;
-use harmo_cli::cli_analyze::{ScoreSearch, search_score, search_score_with};
-use harmo_cli::cli_args::Args;
-use harmo_cli::cli_explain_moment::Moment;
+use harmo_cli::analyze::{ScoreSearch, search_score, search_score_with};
+use harmo_cli::args::Args;
+use harmo_cli::explain::moment::Moment;
 use std::path::Path;
 
 fn searched() -> (Score, ScoreSearch) {

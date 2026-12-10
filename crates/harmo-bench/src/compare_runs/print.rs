@@ -5,7 +5,7 @@ use super::frame_effect::{GROUPS, Group};
 use super::places::Place;
 use super::position::{number_text, place_of};
 use super::summary::{Summary, Tally};
-use crate::bench::offered_lists::{Offer, label_text, letter};
+use crate::bench::offered::lists::{Offer, label_text, letter};
 use harmo::score::frames::FRAME;
 use harmo::score::model::Measure;
 use serde_json::json;

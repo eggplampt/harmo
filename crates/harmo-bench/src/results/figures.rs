@@ -3,9 +3,9 @@
 
 use super::record::ResultsRecord;
 use super::set_names::{family, row_name};
-use crate::bench::practical_counts::{KindCounts, by_category};
+use crate::bench::practical::counts::{KindCounts, by_category};
+use crate::bench::report::practical::mean_offered;
 use crate::bench::report::{AUGMENTEDNET_REFERENCE, SetRecord, exact_share};
-use crate::bench::report_practical::mean_offered;
 
 /// The position, among AugmentedNet's published figures, of exact match with the expert's whole label.
 const WHOLE_LABEL: usize = 5;

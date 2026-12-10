@@ -2,12 +2,13 @@
 //! their traces and the cadence readings that other hypotheses of the beam imply for the same arrival,
 //! and the cadences that later music revised.
 
+pub mod alternatives;
+pub mod held;
+pub mod offers;
+
 use super::analysis::Status;
-use super::cadence_alternatives::{CadenceReading, Ranked};
-use super::cadence_offers::rank_cadence;
-use super::cadences_held::{HeldCadenceOutput, held_cadences};
-use super::offered_events::{OfferedEvent, offered_events};
-use super::offered_moments::{HeardThere, OfferedMoment};
+use super::offered::events::{OfferedEvent, offered_events};
+use super::offered::moments::{HeardThere, OfferedMoment};
 use crate::cadence::Cadence;
 use crate::cadence::judgment::{Judgment, Role};
 use crate::cadence::reader::{cadences_now, judgments_top};
@@ -18,6 +19,9 @@ use crate::offers::config::OfferConfig;
 use crate::pitch::tpc_name;
 use crate::score::model::Score;
 use crate::score::slicing::{Slice, measure_at};
+use alternatives::{CadenceReading, Ranked};
+use held::{HeldCadenceOutput, held_cadences};
+use offers::rank_cadence;
 use serde::Serialize;
 
 #[derive(Serialize)]

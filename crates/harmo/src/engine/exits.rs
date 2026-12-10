@@ -1,8 +1,10 @@
 //! What leaving each hypothesis in the beam scores, and which of them a new segment opens after.
 
-use super::chord_hooks::{ChordCloseContext, ChordHistory, ChordRivalContext, ChordTransitionContext, Rival};
+use super::chord::hooks::{
+    ChordCloseContext, ChordHistory, ChordRivalContext, ChordTransitionContext, Rival,
+};
 use super::hearing_parents::Hearing;
-use super::key_contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
+use super::key::contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
 use super::model::{ChordHypothesisId, ChordSegment, KeyHypothesisId, KeySegment};
 use super::moment::Moment;
 use super::parents::Level;

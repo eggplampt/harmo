@@ -1,7 +1,7 @@
 //! The summaries of a run that RESULTS.md is written from.
 
 use super::judged::JudgedEstimate;
-use crate::bench::closure_intervals::ClosureTable;
+use crate::bench::closure::intervals::ClosureTable;
 use crate::bench::report::SetRecord;
 use crate::differences::summary::SetDifferences;
 

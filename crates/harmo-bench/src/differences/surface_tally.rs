@@ -3,11 +3,11 @@
 //! but the analysts agree on its root.
 
 use super::error_kind::ErrorKind;
-use super::piece_context::PieceContext;
-use super::piece_errors::describe;
-use crate::bench::surface_counts::{SurfaceCounts, count_surface};
-use crate::bench::surface_fit::SurfaceClass;
-use crate::bench::surface_split::{frame_times, sounding_notes};
+use super::piece::context::PieceContext;
+use super::piece::errors::describe;
+use crate::bench::surface::counts::{SurfaceCounts, count_surface};
+use crate::bench::surface::fit::SurfaceClass;
+use crate::bench::surface::split::{frame_times, sounding_notes};
 use harmo::pitch::tpc_name;
 use harmo::theory::label::Label;
 use serde::Serialize;

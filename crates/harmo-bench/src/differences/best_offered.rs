@@ -2,13 +2,13 @@
 //! where no reading offered is acceptable.
 
 use super::frame_runs::key_run_lengths;
-use super::piece_context::PieceContext;
-use super::piece_errors::{WrongFrame, add_span, classify_reading};
+use super::piece::context::PieceContext;
+use super::piece::errors::{WrongFrame, add_span, classify_reading};
 use super::settled_offers::SettledOffers;
 use super::spans::group_spans;
 use super::tally::{ErrorTally, KindTally, merge_kinds};
 use crate::bench::practical::Category;
-use crate::bench::practical_counts::CategoryCounts;
+use crate::bench::practical::counts::CategoryCounts;
 use harmo::theory::label::Label;
 use serde::Serialize;
 use std::collections::BTreeMap;

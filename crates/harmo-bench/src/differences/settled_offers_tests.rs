@@ -1,5 +1,5 @@
 use crate::bench::equivalence::{ExpertEquivalents, FrameSounds};
-use crate::bench::offered_counts::OfferedCounts;
+use crate::bench::offered::counts::OfferedCounts;
 use crate::bench::practical::Category;
 use crate::bench::runner::{BenchPiece, EvalConfig, evaluate_piece, now_frames};
 use crate::differences::summary::{PieceDifferences, find_differences};

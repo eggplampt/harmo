@@ -1,7 +1,7 @@
 //! Parents kept apart because they hear a seventh that has sounded as a member of its chord
 //! (see `Config::seventh_parent_margin`).
 
-use super::chord_hooks::RivalKind;
+use super::chord::hooks::RivalKind;
 use super::exits::{Exits, Predecessor, best_of};
 use super::model::KeyHypothesisId;
 use super::moment::Moment;

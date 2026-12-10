@@ -1,7 +1,7 @@
 //! Tests of the tonicization equivalence: how a tonicization and a short modulation credit each other.
 
 use super::*;
-use crate::bench::equivalence_detail::JudgedReading;
+use crate::bench::equivalence::detail::JudgedReading;
 use harmo::pitch::{pitch_class, tpc_from_name};
 use harmo::theory::chord::{Chord, Quality};
 use harmo::theory::key::Key;

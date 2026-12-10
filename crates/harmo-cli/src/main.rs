@@ -5,29 +5,26 @@ use harmo::engine::ruleset::RuleSet;
 use harmo::rules::default_rules;
 use harmo_bench::bench::equivalence::{Credit, EQUIVALENCES};
 use harmo_bench::bench::manifest::Manifest;
+use harmo_bench::bench::report::checks::check_changes;
+use harmo_bench::bench::report::headline::{DETAIL, Headline, print_headline, print_order_share};
+use harmo_bench::bench::report::summary::print_summary;
 use harmo_bench::bench::report::{self, RunRecord};
-use harmo_bench::bench::report_checks::check_changes;
-use harmo_bench::bench::report_headline::{DETAIL, Headline, print_headline, print_order_share};
-use harmo_bench::bench::report_summary::print_summary;
 use harmo_bench::bench::run_comparison::{RunComparison, ThisRun, print_comparison};
 use harmo_bench::bench::runner::PieceResult;
 use harmo_bench::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo_bench::bench::sweep::{SweepSpec, run_sweep};
-use harmo_bench::bench::{
-    bootstrap_coverage, bootstrap_delay, bootstrap_stability, cadence_summary, closure_intervals,
-    closure_offered, phrase_summary,
-};
-use harmo_bench::bench::{report_committed_key, report_key_status, report_offer_delay};
+use harmo_bench::bench::{bootstrap, cadence, closure, phrase};
+use harmo_bench::bench::{report::committed_key, report::key_status, report::offer_delay};
 use harmo_bench::differences::alternatives_run;
 use harmo_bench::differences::offered_summary::OfferedSetDifferences;
+use harmo_bench::differences::report_text::offered::print_offered_report;
 use harmo_bench::differences::report_text::print_report;
-use harmo_bench::differences::report_text_offered::print_offered_report;
 use harmo_bench::differences::summary as differences_summary;
 use harmo_bench::results::markdown::render;
 use harmo_bench::results::record::ResultsRecord;
-use harmo_cli::cli_args::Args;
-use harmo_cli::cli_config::{eval_config, is_detail};
-use harmo_cli::cli_overrides::load_overrides;
+use harmo_cli::args::Args;
+use harmo_cli::config::{eval_config, is_detail};
+use harmo_cli::overrides::load_overrides;
 use std::path::{Path, PathBuf};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
@@ -90,11 +87,11 @@ fn main() {
         return;
     }
     let result = match args.command() {
-        Some("analyze") => harmo_cli::cli_analyze::run(&args),
-        Some("view") => harmo_cli::cli_view::run(&args),
-        Some("explain") => harmo_cli::cli_explain::run(&args),
+        Some("analyze") => harmo_cli::analyze::run(&args),
+        Some("view") => harmo_cli::view::run(&args),
+        Some("explain") => harmo_cli::explain::run(&args),
         Some("bench") => bench(&args),
-        Some("compare-runs") => harmo_cli::cli_compare_runs::run(&args),
+        Some("compare-runs") => harmo_cli::compare_runs::run(&args),
         Some("differences") => differences(&args),
         Some("practical-sample") => practical_sample(&args),
         Some("probe-fit") => probe_fit(&args),
@@ -109,12 +106,12 @@ fn main() {
         Some("results") => results(&args),
         Some("sweep") => sweep(&args),
         Some("inspect") => {
-            load_overrides(&args).and_then(|w| harmo_cli::cli_inspect::run(&args, &w, &eval_config(&args)?))
+            load_overrides(&args).and_then(|w| harmo_cli::inspect::run(&args, &w, &eval_config(&args)?))
         }
-        Some("notes") => harmo_cli::cli_notes::run(&args),
-        Some("labelfit") => harmo_cli::cli_labelfit::run(&args, &expand_sets(&args.values("set"), &[])),
+        Some("notes") => harmo_cli::notes::run(&args),
+        Some("labelfit") => harmo_cli::labelfit::run(&args, &expand_sets(&args.values("set"), &[])),
         Some("rules") => {
-            harmo_cli::cli_analyze::print_rules();
+            harmo_cli::analyze::print_rules();
             Ok(())
         }
         _ => Err(USAGE.to_string()),
@@ -197,19 +194,19 @@ fn bench(args: &Args) -> Result<(), String> {
 /// Prints the cadence and phrase figures: those of the readings offered, which decide, then those of the readings
 /// ranked first, for information, each with its changes from the previous run.
 fn print_cadences(results: &[PieceResult], previous: Option<&RunRecord>) {
-    closure_offered::print_offered(&closure_offered::offered_tables(results));
+    closure::offered::print_offered(&closure::offered::offered_tables(results));
     if let Some(previous) = previous {
-        closure_offered::print_offered_changes(results, previous);
+        closure::offered::print_offered_changes(results, previous);
     }
     println!(
         "
 the readings ranked first, for information:"
     );
-    cadence_summary::print_cadences(&cadence_summary::summarize_cadences(results));
-    phrase_summary::print_phrases(&phrase_summary::summarize_phrases(results));
-    closure_intervals::print_closure(&closure_intervals::closure_tables(results));
+    cadence::summary::print_cadences(&cadence::summary::summarize_cadences(results));
+    phrase::summary::print_phrases(&phrase::summary::summarize_phrases(results));
+    closure::intervals::print_closure(&closure::intervals::closure_tables(results));
     if let Some(previous) = previous {
-        closure_intervals::print_closure_changes(results, previous);
+        closure::intervals::print_closure_changes(results, previous);
     }
 }
 
@@ -221,17 +218,17 @@ fn print_detail(sets_summary: &[report::SetRecord], results: &[PieceResult], pre
     report::print_equivalence_credits(sets_summary);
     report::print_agreement(sets_summary);
     report::print_listener(sets_summary);
-    report_offer_delay::print_offer_delays(sets_summary);
-    report_key_status::print_key_status(sets_summary);
-    report_committed_key::print_committed_keys(sets_summary, results);
-    harmo_bench::bench::report_practical::print_practical(sets_summary);
+    offer_delay::print_offer_delays(sets_summary);
+    key_status::print_key_status(sets_summary);
+    committed_key::print_committed_keys(sets_summary, results);
+    harmo_bench::bench::report::practical::print_practical(sets_summary);
     if let Some(previous) = previous {
         println!();
-        bootstrap_coverage::print_layer_coverage_intervals(sets_summary, results, previous);
-        harmo_bench::bench::bootstrap_practical::print_practical_intervals(sets_summary, results, previous);
-        harmo_bench::bench::bootstrap_offered::print_offered_intervals(sets_summary, results, previous);
-        bootstrap_stability::print_stability_intervals(sets_summary, results, previous);
-        bootstrap_delay::print_delay_intervals(sets_summary, results, previous);
+        bootstrap::coverage::print_layer_coverage_intervals(sets_summary, results, previous);
+        bootstrap::practical::print_practical_intervals(sets_summary, results, previous);
+        bootstrap::offered::print_offered_intervals(sets_summary, results, previous);
+        bootstrap::stability::print_stability_intervals(sets_summary, results, previous);
+        bootstrap::delay::print_delay_intervals(sets_summary, results, previous);
     }
 }
 
@@ -271,7 +268,7 @@ fn catalog_with_oracle(args: &Args) -> Vec<harmo::engine::rule::Rule> {
 /// Draws moments for a judge from each group of practical verdicts and prints them as JSON,
 /// or with `--at` prints the verdicts at the moments that a file lists as {name, piece, time}.
 fn practical_sample(args: &Args) -> Result<(), String> {
-    use harmo_bench::bench::practical_sample::{Draw, Moment, places_at, sample};
+    use harmo_bench::bench::practical::sample::{Draw, Moment, places_at, sample};
     let sets = expand_sets(&args.values("set"), &["tune"]);
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let (pieces, config) = (load(args, &sets)?, eval_config(args)?);
@@ -301,14 +298,14 @@ fn probe_both_chords(args: &Args) -> Result<(), String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
-    let missed = harmo_probes::probe_both_chords::probe(&pieces, &rules, &config);
+    let missed = harmo_probes::both::chords::probe(&pieces, &rules, &config);
     if args.has("json") {
         for found in &missed {
             println!("{}", serde_json::to_string(found).map_err(|e| e.to_string())?);
         }
         return Ok(());
     }
-    harmo_probes::probe_both_chords::print_summary(&missed);
+    harmo_probes::both::chords::print_summary(&missed);
     Ok(())
 }
 
@@ -317,7 +314,7 @@ fn probe_added_keys(args: &Args) -> Result<(), String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
-    for found in harmo_probes::probe_added_keys::probe(&pieces, &rules, &config) {
+    for found in harmo_probes::added_keys::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&found).map_err(|e| e.to_string())?);
     }
     Ok(())
@@ -328,7 +325,7 @@ fn probe_layer_offers(args: &Args) -> Result<(), String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
-    for found in harmo_probes::probe_layer_offers::probe(&pieces, &rules, &config) {
+    for found in harmo_probes::layer_offers::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&found).map_err(|e| e.to_string())?);
     }
     Ok(())
@@ -339,14 +336,14 @@ fn probe_both_keys(args: &Args) -> Result<(), String> {
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
-    let missed = harmo_probes::probe_both_keys::probe(&pieces, &rules, &config);
+    let missed = harmo_probes::both::keys::probe(&pieces, &rules, &config);
     if args.has("json") {
         for found in &missed {
             println!("{}", serde_json::to_string(found).map_err(|e| e.to_string())?);
         }
         return Ok(());
     }
-    harmo_probes::probe_both_keys::print_summary(&missed);
+    harmo_probes::both::keys::print_summary(&missed);
     Ok(())
 }
 
@@ -356,13 +353,13 @@ fn probe_lost(args: &Args) -> Result<(), String> {
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
     if args.has("facts") {
-        for pair in harmo_probes::probe_lost_facts::probe(&pieces, &rules, &config) {
+        for pair in harmo_probes::lost::facts::probe(&pieces, &rules, &config) {
             println!("{}", serde_json::to_string(&pair).map_err(|e| e.to_string())?);
         }
         return Ok(());
     }
     if args.has("causes") {
-        let found = harmo_probes::probe_lost_causes::probe(&pieces, &rules, &config);
+        let found = harmo_probes::lost::causes::probe(&pieces, &rules, &config);
         let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
         let scores = manifest
             .pieces
@@ -370,10 +367,10 @@ fn probe_lost(args: &Args) -> Result<(), String> {
             .map(|entry| (entry.id.clone(), manifest.root.join(&entry.score).display().to_string()))
             .collect();
         let limit = args.number("limit")?.map_or(5, |limit| limit as usize);
-        harmo_probes::probe_lost_causes::print(&found, limit, &scores);
+        harmo_probes::lost::causes::print(&found, limit, &scores);
         return Ok(());
     }
-    let counts = harmo_probes::probe_lost::probe(&pieces, &rules, &config);
+    let counts = harmo_probes::lost::probe(&pieces, &rules, &config);
     let share = |part: u64, whole: u64| 100.0 * part as f64 / whole.max(1) as f64;
     println!("frames labelled: {}", counts.frames);
     println!(
@@ -391,7 +388,7 @@ fn probe_lost(args: &Args) -> Result<(), String> {
 }
 
 fn probe_recovery(args: &Args) -> Result<(), String> {
-    use harmo_probes::probe_recovery::{BAND, probe};
+    use harmo_probes::recovery::{BAND, probe};
     let sets = expand_sets(&args.values("set"), &["tune"]);
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let config = eval_config(args)?;
@@ -424,13 +421,12 @@ fn probe_ranked_low(args: &Args) -> Result<(), String> {
             }
             None => None,
         };
-        for record in harmo_probes::probe_ranked_low_contrast::probe(&pieces, &rules, form.as_ref(), &config)
-        {
+        for record in harmo_probes::ranked_low::contrast::probe(&pieces, &rules, form.as_ref(), &config) {
             println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
         }
         return Ok(());
     }
-    for record in harmo_probes::probe_ranked_low::probe(&pieces, &rules, &config) {
+    for record in harmo_probes::ranked_low::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&record).map_err(|e| e.to_string())?);
     }
     Ok(())
@@ -449,12 +445,12 @@ fn probe_cadences(args: &Args) -> Result<(), String> {
     let config = eval_config(args)?;
     let pieces = load(args, &sets)?;
     if args.has("lone") {
-        for site in harmo_probes::probe_lone::probe(&pieces, &rules, &config) {
+        for site in harmo_probes::lone::probe(&pieces, &rules, &config) {
             println!("{}", serde_json::to_string(&site).map_err(|e| e.to_string())?);
         }
         return Ok(());
     }
-    for site in harmo_probes::probe_cadences::probe(&pieces, &rules, &config) {
+    for site in harmo_probes::cadences::probe(&pieces, &rules, &config) {
         println!("{}", serde_json::to_string(&site).map_err(|e| e.to_string())?);
     }
     Ok(())
@@ -531,7 +527,7 @@ fn results(args: &Args) -> Result<(), String> {
     }
     let results = evaluate(&pieces, &rules, &config);
     let sets = report::summarize(&results, &bench_sets).into_iter().filter(|s| s.name != "all").collect();
-    let closure = closure_intervals::closure_tables(&results);
+    let closure = closure::intervals::closure_tables(&results);
     let compared: Vec<_> =
         pieces.into_iter().filter(|p| p.sets.iter().any(|s| compared_sets.contains(s))).collect();
     let differences = differences_summary::summarize(

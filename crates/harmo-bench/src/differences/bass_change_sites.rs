@@ -2,9 +2,9 @@
 //! changes root there, and whether the reading ranked first at the end does, so that a rule reading a moving bass
 //! as a new harmony can be weighed by the changes it would find against those it would invent.
 
+use super::missed_chord::onset::last_bass_class;
 use super::missed_chord::{ONSET_REACH, has_root_change_near};
-use super::missed_chord_onset::last_bass_class;
-use super::piece_context::PieceContext;
+use super::piece::context::PieceContext;
 use harmo::pitch::pitch_class;
 use harmo::score::frames::FRAME;
 use harmo::theory::chord::Chord;

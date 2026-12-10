@@ -1,6 +1,6 @@
 //! What a change did to the readings offered at one frame, judged by the notions of the keep checks.
 
-use crate::bench::offered_lists::Offer;
+use crate::bench::offered::lists::Offer;
 use crate::bench::practical::Category;
 use serde::Serialize;
 

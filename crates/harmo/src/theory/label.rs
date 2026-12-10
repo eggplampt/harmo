@@ -1,5 +1,8 @@
 //! Roman numeral labels in the feature layout used by AugmentedNet.
 
+pub mod equivalence;
+pub mod matching;
+
 use super::chord::{Chord, Quality};
 use super::key::{Degree, Key, Mode};
 use crate::pitch::Tpc;

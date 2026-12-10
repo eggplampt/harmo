@@ -6,12 +6,12 @@
 
 use super::flow_shape::{NeighbourKeys, shape_of};
 use super::frame_runs::key_run_lengths;
-use super::piece_context::PieceContext;
-use super::piece_errors::classify_reading;
-use crate::bench::equivalence_detail::JudgedReading;
+use super::piece::context::PieceContext;
+use super::piece::errors::classify_reading;
+use crate::bench::equivalence::detail::JudgedReading;
 use crate::bench::runner::{EvalConfig, now_frames};
 use harmo::theory::label::Label;
-use harmo::theory::label_match::is_exact_match;
+use harmo::theory::label::matching::is_exact_match;
 use serde::Serialize;
 use std::collections::BTreeMap;
 

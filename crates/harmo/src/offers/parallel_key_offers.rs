@@ -6,7 +6,7 @@
 //! minor" (p. 362).
 
 use super::layer_offers::LayerOffers;
-use super::offer_pool::OfferPool;
+use super::offer::pool::OfferPool;
 use crate::heard::Heard;
 use crate::pitch::Tpc;
 use crate::score::slicing::Slice;

@@ -6,7 +6,7 @@ use harmo::score::slicing::Slice;
 use harmo::theory::chord::{Chord, Quality};
 use harmo::theory::key::{Key, Mode, all_keys};
 use harmo::theory::label::Label;
-use harmo::theory::label_equivalence::{is_applied_in_other_key, is_leading_tone_chord_of_either_mode};
+use harmo::theory::label::equivalence::{is_applied_in_other_key, is_leading_tone_chord_of_either_mode};
 use serde::Serialize;
 
 /// Why the engine cannot produce a label.

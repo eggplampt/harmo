@@ -5,8 +5,8 @@
 //! The search calls it with `Silent`, which records nothing and compiles away,
 //! and a trace calls it with a list, so the findings and the score come from the same code.
 
-use super::chord_hooks::{ChordCloseContext, ChordSliceContext};
-use super::key_contexts::{KeyCloseContext, KeyDepartureContext, KeySliceContext, KeyTransitionContext};
+use super::chord::hooks::{ChordCloseContext, ChordSliceContext};
+use super::key::contexts::{KeyCloseContext, KeyDepartureContext, KeySliceContext, KeyTransitionContext};
 use serde::Serialize;
 use std::collections::BTreeMap;
 

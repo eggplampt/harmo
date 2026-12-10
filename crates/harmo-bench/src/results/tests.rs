@@ -1,7 +1,7 @@
 //! Tests the text of RESULTS.md and the checks on the sentences whose wording depends on the figures.
 
 use super::figures::Figures;
-use super::markdown_text::document;
+use super::markdown::text::document;
 
 fn figures() -> Figures {
     Figures {

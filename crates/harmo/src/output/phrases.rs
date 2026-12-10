@@ -2,12 +2,13 @@
 //! other placements that score nearly as well, the endings that later music revised,
 //! and the endings held after each slice.
 
+pub mod held;
+
 use super::analysis::Status;
-use super::cadence_alternatives::CadenceReading;
 use super::cadences::CadenceContext;
-use super::offered_events::{OfferedEvent, offered_events};
-use super::offered_moments::{HeardThere, OfferedMoment};
-use super::phrases_held::{HeldEndingOutput, held_endings};
+use super::cadences::alternatives::CadenceReading;
+use super::offered::events::{OfferedEvent, offered_events};
+use super::offered::moments::{HeardThere, OfferedMoment};
 use crate::cadence::Cadence;
 use crate::cadence::reader::cadences_top;
 use crate::heard::Heard;
@@ -17,6 +18,7 @@ use crate::phrase::reader::{Music, phrases_top};
 use crate::phrase::{Evidence, Finding, PhraseEnding};
 use crate::score::model::Score;
 use crate::score::slicing::{Slice, measure_at};
+use held::{HeldEndingOutput, held_endings};
 use serde::Serialize;
 
 #[derive(Serialize)]

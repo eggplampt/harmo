@@ -7,13 +7,13 @@
 //! rescored without the oracle, so that both paths are scored by the same rules.
 
 use crate::oracle;
+use harmo::engine::path::score::{path_layers, path_of, rule_scores, segment_rule_scores};
 use harmo::engine::path::{SegmentReading, segments_of};
-use harmo::engine::path_score::{path_layers, path_of, rule_scores, segment_rule_scores};
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::{Analysis, analyze};
 use harmo::score::frames::FRAME;
-use harmo::theory::label_match::is_exact_match;
-use harmo_bench::bench::offered_lists::label_text;
+use harmo::theory::label::matching::is_exact_match;
+use harmo_bench::bench::offered::lists::label_text;
 use harmo_bench::bench::runner::{BenchPiece, EvalConfig, hypothesis_frames};
 use harmo_bench::compare_runs::position::place_of;
 use rayon::prelude::*;

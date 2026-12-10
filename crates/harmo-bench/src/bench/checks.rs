@@ -2,7 +2,7 @@
 //! which way each is better, the tolerance of each, and the verdict on a change in one of them.
 
 use super::bootstrap::Interval;
-use super::headline_figures::Figure;
+use super::headline::figures::Figure;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 

@@ -1,44 +1,44 @@
 //! Loads benchmark pieces once and evaluates rule sets on them in parallel.
 
-use super::cadence_labels::{CadenceLabels, load_cadence_labels};
-use super::cadence_match::{PieceCadences, count_cadences};
-use super::cadence_offered::count_offered;
+use super::cadence::labels::{CadenceLabels, load_cadence_labels};
+use super::cadence::matching::{PieceCadences, count_cadences};
+use super::cadence::offered::count_offered;
 use super::calibration::{Calibration, calibration};
-use super::closure_counts::PieceClosure;
+use super::closure::counts::PieceClosure;
 use super::committed_key_counts::{CommittedKeyCounts, committed_key_counts};
+use super::equivalence::detail::JudgedReading;
 use super::equivalence::{Equivalences, ExpertEquivalents, ExpertView, FrameSounds, Judging};
-use super::equivalence_detail::JudgedReading;
 use super::groundtruth::load_labels;
-use super::key_status_counts::{KeyStatusCounts, key_status_frames, piece_key_status};
-use super::layer_frames::layer_frames;
-use super::layer_judged::{LayerAlternatives, layer_alternatives};
+use super::key_status::counts::{KeyStatusCounts, key_status_frames, piece_key_status};
+use super::layer::frames::layer_frames;
+use super::layer::judged::{LayerAlternatives, layer_alternatives};
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::Agreement;
-use super::offer_delay::{OfferDelays, offer_delays};
-use super::offered_counts::{OfferedCounts, offered_counts};
-use super::offered_lists::OfferedLists;
-use super::phrase_labels::{load_phrase_ends, load_second_phrase_ends};
-use super::phrase_match::{HeardCadences, PiecePhrases, piece_phrases, second_analyst};
-use super::practical_counts::PracticalCounts;
-use super::practical_tally::{OfferedVerdict, PieceExperts, practical_counts};
+use super::offer::delay::{OfferDelays, offer_delays};
+use super::offered::counts::{OfferedCounts, offered_counts};
+use super::offered::lists::OfferedLists;
+use super::phrase::labels::{load_phrase_ends, load_second_phrase_ends};
+use super::phrase::matching::{HeardCadences, PiecePhrases, piece_phrases, second_analyst};
+use super::practical::counts::PracticalCounts;
+use super::practical::tally::{OfferedVerdict, PieceExperts, practical_counts};
 use super::revision_window::revision_window;
 use super::stability::{Stability, StabilitySources, stability};
-use super::surface_counts::AnalysisFrames;
-use super::surface_fit::SurfaceClass;
-use super::surface_split::surface_classes;
+use super::surface::counts::AnalysisFrames;
+use super::surface::fit::SurfaceClass;
+use super::surface::split::surface_classes;
 use super::thin_texture::thin_frames;
 use harmo::cadence::reader::cadences_top;
 use harmo::engine::model::KeyHypothesisId;
 use harmo::engine::path::segments_of;
 use harmo::engine::ruleset::RuleSet;
+use harmo::engine::search::timing::SearchTiming;
 use harmo::engine::search::{Analysis, analyze};
-use harmo::engine::search_timing::SearchTiming;
 use harmo::heard::Heard;
 use harmo::offers::config::OfferConfig;
 use harmo::offers::interpretive_spans::{InterpretiveSpans, interpretive_spans};
 use harmo::offers::layer_offers::LayerOffers;
-use harmo::offers::offered_closure::hear_offered;
-use harmo::offers::offered_holders::offered_at;
+use harmo::offers::offered::closure::hear_offered;
+use harmo::offers::offered::holders::offered_at;
 use harmo::phrase::Evidence;
 use harmo::phrase::listener::{HeardNow, hear_now};
 use harmo::phrase::melody::{MelodyNote, melody_of};
@@ -109,14 +109,14 @@ pub struct EvalConfig {
     pub pivot_limit: f64,
     /// The equivalences that the equivalents measure applies.
     pub equivalences: Equivalences,
-    /// Whether to measure how soon each expert reading is offered (see `offer_delay`).
+    /// Whether to measure how soon each expert reading is offered (see `offer::delay`).
     pub measure_offer_delays: bool,
     /// Whether to measure how often readings at each score gap match an analyst
     /// (see `calibration`), and how many spans would be marked open at several margins
     /// (see `interpretive_spans`).
     pub measure_calibration: bool,
     /// Whether to detect cadences in the key layer's readings and compare them with the labels
-    /// (see `cadence_match`), and likewise phrase endings (see `phrase_match`).
+    /// (see `cadence::matching`), and likewise phrase endings (see `phrase::matching`).
     pub measure_cadences: bool,
     /// What to do to each piece before it is analyzed, such as giving a probe rule its expert labels.
     pub before_piece: Option<fn(&BenchPiece)>,
@@ -466,7 +466,7 @@ fn agreement(piece: &BenchPiece, offers: &AgreementOffers, judging: Judging) -> 
                 if let Some(verdicts) = offers.settled.get(frame).filter(|_| is_main_labelled(frame)) {
                     agreement.shared.add_frame(verdicts, (a, b));
                     if std::env::var_os("HARMO_SHARED_MISSES").is_some() {
-                        super::offered_lists::dump_shared_miss(
+                        super::offered::lists::dump_shared_miss(
                             &piece.id,
                             &piece.measures,
                             (frame, piece.thin.get(frame).copied().unwrap_or(false)),

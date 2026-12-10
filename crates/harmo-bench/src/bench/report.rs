@@ -1,26 +1,34 @@
 //! Summarizes evaluation results by benchmark set, prints them, and saves them as run records.
 
-use super::bootstrap_delay::PieceDelays;
-use super::bootstrap_practical::share_intervals;
-use super::bootstrap_stability::PieceStability;
+pub mod checks;
+pub mod committed_key;
+pub mod headline;
+pub mod key_status;
+pub mod offer_delay;
+pub mod practical;
+pub mod summary;
+
+use super::bootstrap::delay::PieceDelays;
+use super::bootstrap::practical::share_intervals;
+use super::bootstrap::stability::PieceStability;
 use super::calibration::Calibration;
-use super::closure_counts::PieceClosure;
+use super::closure::counts::PieceClosure;
 use super::equivalence::EQUIVALENCES;
-use super::key_status_counts::KeyStatusCounts;
-use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
-use super::layer_judged::LayerAlternatives;
+use super::key_status::counts::KeyStatusCounts;
+use super::layer::coverage::{LAYERS, LayerCoverage, LayerSummary};
+use super::layer::judged::LayerAlternatives;
 use super::metrics::{Agreement, AgreementSummary};
-use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
-use super::offered_counts::OfferedCounts;
-use super::offered_lists::OfferedLists;
+use super::offer::delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
+use super::offered::counts::OfferedCounts;
+use super::offered::lists::OfferedLists;
 use super::practical::Kind;
-use super::practical_counts::PracticalCounts;
+use super::practical::counts::PracticalCounts;
 use super::practice_explained::PracticeSummary;
 use super::quantiles::{Quantiles, quantiles};
 use super::runner::PieceResult;
 use super::shared_reading::SharedReading;
 use super::stability::Stability;
-use harmo::engine::search_timing::SearchTiming;
+use harmo::engine::search::timing::SearchTiming;
 use harmo::offers::interpretive_spans::InterpretiveSpans;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

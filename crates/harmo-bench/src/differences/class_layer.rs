@@ -1,9 +1,9 @@
 //! The layer on which each class of disagreement is judged:
 //! the readings that are compared are keys, chords or whole readings,
-//! as the search offers them (see `bench::offer_layer`).
+//! as the search offers them (see `bench::offer::layer`).
 
 use super::disagreement_class::DisagreementClass;
-use crate::bench::offer_layer::OfferLayer;
+use crate::bench::offer::layer::OfferLayer;
 use harmo::engine::model::Reading;
 use harmo::theory::label::Label;
 

@@ -1,6 +1,6 @@
 //! The counts over the frames that two experts both label.
 
-use super::layer_coverage::{LayerCoverage, LayerSummary};
+use super::layer::coverage::{LayerCoverage, LayerSummary};
 use super::practice_explained::{PracticeExplained, PracticeSummary};
 use super::shared_reading::SharedReading;
 use serde::{Deserialize, Serialize};

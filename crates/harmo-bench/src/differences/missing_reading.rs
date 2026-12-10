@@ -1,15 +1,15 @@
 //! Explains why the engine does not offer an analyst's reading of one layer:
 //! the key, the chord or the whole reading.
 
-use super::beam_absence::{Absence, find_pruning};
-use super::layer_rank::{LayerRank, rank_in_beam};
-use super::piece_context::PieceContext;
-use crate::bench::offer_layer::OfferLayer;
+use super::beam::absence::{Absence, find_pruning};
+use super::layer::rank::{LayerRank, rank_in_beam};
+use super::piece::context::PieceContext;
+use crate::bench::offer::layer::OfferLayer;
 use crate::bench::runner::EvalConfig;
 use harmo::engine::candidate_cut::CandidateCut;
 use harmo::engine::ranking::Ranking;
 use harmo::heard::lagged_slice;
-use harmo::offers::offered_holders::lagged_beam;
+use harmo::offers::offered::holders::lagged_beam;
 use harmo::theory::label::Label;
 
 /// Why an analyst's reading is not among the offered readings.

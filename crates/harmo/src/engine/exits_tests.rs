@@ -1,5 +1,5 @@
 use super::*;
-use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
+use crate::engine::chord::hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
 use crate::engine::hearing_parents::{Hearing, hearings};
 use crate::engine::layers::Layers;
 use crate::engine::model::{Function, KeyHypothesisId, Reading};
@@ -38,7 +38,7 @@ fn rules(rival_hook: bool) -> RuleSet {
     rules_with_hook(rival_hook.then_some(same_group))
 }
 
-fn rules_with_hook(hook: Option<crate::engine::chord_hooks::ChordRivalFn>) -> RuleSet {
+fn rules_with_hook(hook: Option<crate::engine::chord::hooks::ChordRivalFn>) -> RuleSet {
     let rule = |hook| Rule {
         id: "test.rival",
         location: concat!(file!(), ":", line!()),

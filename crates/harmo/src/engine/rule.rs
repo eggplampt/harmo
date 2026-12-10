@@ -1,8 +1,8 @@
 //! The interface between the engine and the rules it hooks into.
 
-use super::chord_hooks::ChordHook;
+use super::chord::hooks::ChordHook;
 use super::finding::Explainer;
-use super::key_hooks::KeyHook;
+use super::key::hooks::KeyHook;
 use serde::Serialize;
 
 /// What a rule judges: chords, keys, or the functions of chords in keys.

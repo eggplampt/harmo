@@ -3,7 +3,7 @@
 //! with one that has not changed yet as if neither had paid. Only pruning sees the difference:
 //! stored scores, the ranking at the end and every reported score keep the charges.
 
-use super::key_contexts::KeyDepartureContext;
+use super::key::contexts::KeyDepartureContext;
 use super::model::KeyHypothesisId;
 use super::moment::Moment;
 use super::pending::{Pending, PendingKeyHypothesis};

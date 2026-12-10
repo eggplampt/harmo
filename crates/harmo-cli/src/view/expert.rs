@@ -1,14 +1,17 @@
 //! The expert analyses of a corpus piece, compared with the readings the engine offers as the bench compares them.
 
-use super::expert_cadences::{ExpertCadences, expert_cadences};
-use super::expert_differences::{Difference, differences};
+pub mod cadences;
+pub mod differences;
+
+use cadences::{ExpertCadences, expert_cadences};
+use differences::{Difference, differences};
 use harmo::engine::search::Analysis;
 use harmo::pitch::tpc_name;
 use harmo::score::frames::{FRAME, label_runs_by};
 use harmo::theory::label::Label;
 use harmo::tonicization::{Notation, tonicizations};
 use harmo_bench::bench::manifest::{Manifest, ManifestPiece};
-use harmo_bench::bench::practical_tally::PieceExperts;
+use harmo_bench::bench::practical::tally::PieceExperts;
 use harmo_bench::bench::runner::{BenchPiece, EvalConfig, load_pieces, offered_frames};
 use serde::Serialize;
 use std::path::Path;
@@ -160,7 +163,7 @@ fn expert_tonicizations(frames: &[Option<Label>]) -> Vec<ExpertTonicization> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::view::expert_differences::tests::label;
+    use differences::tests::label;
 
     #[test]
     fn a_label_spans_the_frames_that_carry_it() {

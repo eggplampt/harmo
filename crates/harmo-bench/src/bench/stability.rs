@@ -5,16 +5,18 @@
 //! between two consecutive such frames that both have a value and differ.
 //! A chord is its root, quality and inversion, whatever the key.
 
+pub mod kinds;
+
 use super::committed_key_counts::KeyAtTime;
-use super::key_status_counts::settled_key_changes;
+use super::key_status::counts::settled_key_changes;
 use super::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
-use super::stability_kinds::{NowKeyChanges, now_key_changes};
 use harmo::engine::history::chord_reading_at;
 use harmo::engine::search::Analysis;
 use harmo::heard::lagged_slice;
 use harmo::offers::key_status::KeyStatus;
 use harmo::offers::layer_offers::ChordName;
 use harmo::theory::label::Label;
+use kinds::{NowKeyChanges, now_key_changes};
 use serde::{Deserialize, Serialize};
 
 /// Key and chord changes of one source.

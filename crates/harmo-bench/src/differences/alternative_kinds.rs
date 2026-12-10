@@ -3,8 +3,8 @@
 
 use super::settled_offers::OfferedFrame;
 use crate::bench::practical::Category;
-use crate::bench::practical_counts::CategoryCounts;
-use crate::bench::practical_tally::OfferedVerdict;
+use crate::bench::practical::counts::CategoryCounts;
+use crate::bench::practical::tally::OfferedVerdict;
 use harmo::offers::label_relation::label_relation;
 use harmo::theory::label::Label;
 use serde::{Deserialize, Serialize};

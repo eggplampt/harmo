@@ -1,7 +1,7 @@
 //! The kind of difference between two runs' readings at a place, named by how each reading that changed differs
 //! from the first reading of its list.
 
-use crate::bench::offered_lists::Offer;
+use crate::bench::offered::lists::Offer;
 use harmo::offers::label_relation::label_relation;
 use harmo::theory::label::Label;
 

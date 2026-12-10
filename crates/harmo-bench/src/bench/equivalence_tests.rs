@@ -1,5 +1,5 @@
 use super::*;
-use crate::bench::equivalence_bass::SILENT;
+use crate::bench::equivalence::bass::SILENT;
 use harmo::pitch::{Tpc, tpc_from_name};
 use harmo::theory::chord::{Chord, Quality};
 use harmo::theory::key::Key;

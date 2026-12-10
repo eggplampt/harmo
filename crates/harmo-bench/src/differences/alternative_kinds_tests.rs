@@ -1,5 +1,5 @@
 use super::*;
-use crate::bench::offered_counts::OfferedCounts;
+use crate::bench::offered::counts::OfferedCounts;
 use crate::bench::practical::Kind;
 use harmo::pitch::tpc_from_name;
 use harmo::theory::chord::{Chord, Quality};

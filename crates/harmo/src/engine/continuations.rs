@@ -1,8 +1,8 @@
 //! Extends the hypotheses in the beam, and the chord hypotheses they read, by one more slice.
 
-use super::chord_hooks::ChordSliceContext;
+use super::chord::hooks::ChordSliceContext;
 use super::hypothesis::Hypothesis;
-use super::key_contexts::KeySliceContext;
+use super::key::contexts::KeySliceContext;
 use super::model::{ChordHypothesisId, ChordSegment, HeldBass, KeyHypothesisId, Reading};
 use super::moment::Moment;
 use super::parents::Level;

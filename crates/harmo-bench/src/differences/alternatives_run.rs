@@ -2,8 +2,8 @@
 //! with 95% intervals from resampling the pieces.
 
 use super::alternative_kinds::{AlternativeTally, KindCounts};
+use super::report_text::alternatives::table_rows;
 use super::report_text::is_subset;
-use super::report_text_alternatives::table_rows;
 use super::summary::{PieceDifferences, SetDifferences};
 use crate::bench::bootstrap::{Interval, RESAMPLES, SEED, bootstrap_statistic};
 use serde::{Deserialize, Serialize};

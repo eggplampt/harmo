@@ -7,18 +7,18 @@ use std::path::Path;
 /// (see docs/design/listener-memory.md).
 /// A file leaves the list when its rules move to the memory.
 const STILL_COMPUTING: &[&str] = &[
-    "chord_implied_harmony.rs",
-    "chord_rhythm.rs",
-    "function_progression.rs",
-    "key_cadence.rs",
-    "key_held_dominant.rs",
-    "key_modulation.rs",
-    "key_nested_return.rs",
-    "key_opening_tonic.rs",
-    "key_pivot.rs",
-    "key_raised_fourth.rs",
-    "key_signature.rs",
-    "key_six_four_tonicization.rs",
+    "chord/implied_harmony.rs",
+    "chord/rhythm.rs",
+    "function/progression.rs",
+    "key/cadence.rs",
+    "key/held/dominant.rs",
+    "key/modulation.rs",
+    "key/nested_return.rs",
+    "key/opening_tonic.rs",
+    "key/pivot.rs",
+    "key/raised_fourth.rs",
+    "key/signature.rs",
+    "key/six_four_tonicization.rs",
 ];
 
 /// Code that reads earlier music:
@@ -43,18 +43,29 @@ fn the_rules_still_computing_from_earlier_music_are_listed() {
     );
 }
 
-/// Returns the names of the rule files whose code, outside their tests, reads earlier music.
+/// Returns the paths, relative to the rules folder, of the rule files whose code, outside their tests, reads
+/// earlier music.
 fn files_reading_earlier_music() -> BTreeSet<String> {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/rules");
     let mut names = BTreeSet::new();
-    for entry in std::fs::read_dir(folder).unwrap() {
-        let path = entry.unwrap().path();
-        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+    for path in rust_files_in(&folder) {
+        let name = path.strip_prefix(&folder).unwrap().to_string_lossy().replace('\\', "/");
         if !name.ends_with("_tests.rs") && reads_earlier_music(&std::fs::read_to_string(&path).unwrap()) {
             names.insert(name);
         }
     }
     names
+}
+
+/// Returns the Rust files in a folder and its subfolders.
+fn rust_files_in(folder: &Path) -> Vec<std::path::PathBuf> {
+    let entries = std::fs::read_dir(folder).unwrap().map(|entry| entry.unwrap().path());
+    entries
+        .flat_map(|path| match path.is_dir() {
+            true => rust_files_in(&path),
+            false => path.extension().is_some_and(|ext| ext == "rs").then_some(path).into_iter().collect(),
+        })
+        .collect()
 }
 
 fn reads_earlier_music(source: &str) -> bool {

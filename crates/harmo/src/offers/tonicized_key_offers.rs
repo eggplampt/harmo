@@ -3,7 +3,7 @@
 //! Payne and Almén 2023, p. 298), so the key that one analyst tonicizes another may write as the key of the moment.
 
 use super::layer_offers::LayerOffers;
-use super::offer_pool::OfferPool;
+use super::offer::pool::OfferPool;
 use crate::heard::Heard;
 use crate::theory::key::Key;
 

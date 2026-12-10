@@ -6,7 +6,7 @@
 //! engine opens each rival as a separate hearing of the chords once it differs from the bass,
 //! scored below the hearing that follows the bass by the weight of the rule that hears the rival.
 
-use super::chord_hooks::RivalKind;
+use super::chord::hooks::RivalKind;
 use crate::pitch::Tpc;
 
 /// The most rival bass notes the rules may hear for one segment.

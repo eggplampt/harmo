@@ -1,8 +1,8 @@
 //! The settings of the search and of what it offers at each moment.
 
 use super::layer_offers::LayerLimits;
-use super::offer_filter::OfferFilter;
-use super::offer_related_keys::RelatedKeyOffers;
+use super::offer::filter::OfferFilter;
+use super::offer::related_keys::RelatedKeyOffers;
 use crate::engine::search::Config;
 
 #[derive(Clone, Debug)]
@@ -28,13 +28,13 @@ pub struct OfferConfig {
     /// A span is marked open to interpretation when the joint list offered for its first slice,
     /// taken within this margin instead of the offer margin, holds another reading.
     pub interpretive_margin: f32,
-    /// Which alternatives are left out of the joint list (see `offer_filter`).
+    /// Which alternatives are left out of the joint list (see `offer::filter`).
     pub offer_filter: OfferFilter,
-    /// Which readings in a closely related key are offered beyond the offer margin (see `offer_related_keys`).
+    /// Which readings in a closely related key are offered beyond the offer margin (see `offer::related_keys`).
     pub related_key_offers: RelatedKeyOffers,
     /// Where readings are offered once settled, the delay after the moment at which they were first offered,
     /// whose readings of the first reading's chord in another key, or of its harmony at another level of detail,
-    /// are recalled (see `offer_recalled_key` and `offer_recalled_chord`).
+    /// are recalled (see `offer::recalled::key` and `offer::recalled::chord`).
     pub recall_lag: Option<f64>,
     /// Which offer rules add readings beyond the offer margin, one bit each, in the order of `OFFER_RULES`.
     pub offer_rules: u8,

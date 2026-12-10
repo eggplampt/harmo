@@ -1,5 +1,7 @@
 //! Reconstructs the segments of a hypothesis, with their readings, by following its links.
 
+pub mod score;
+
 use super::layers::Layers;
 use super::model::{KeyHypothesisId, Reading};
 use super::search::Analysis;

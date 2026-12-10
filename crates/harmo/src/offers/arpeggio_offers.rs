@@ -4,7 +4,7 @@
 //! Almén 2023, pp. 115, 134).
 
 use super::layer_offers::{ChordName, LayerOffers};
-use super::offer_pool::OfferPool;
+use super::offer::pool::OfferPool;
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
 use crate::offers::config::OfferConfig;

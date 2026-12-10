@@ -4,7 +4,7 @@
 //! triad fits the notes sounding.
 
 use super::layer_offers::{ChordName, LayerOffers};
-use super::offer_pool::OfferPool;
+use super::offer::pool::OfferPool;
 use crate::heard::Heard;
 use crate::offers::config::OfferConfig;
 use crate::pitch::pitch_class;

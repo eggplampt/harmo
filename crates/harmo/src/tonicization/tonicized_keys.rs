@@ -11,7 +11,7 @@ use crate::score::frames::LabelRuns;
 use crate::theory::chord::Quality;
 use crate::theory::key::{Key, Mode};
 use crate::theory::label::Label;
-use crate::theory::label_equivalence::is_secondary_function;
+use crate::theory::label::equivalence::is_secondary_function;
 use crate::tonicization::key_areas::{KeyArea, key_areas};
 
 /// Returns, for each run of labels, the key the run is written relative to

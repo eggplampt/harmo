@@ -1,8 +1,8 @@
 //! A set of rules with weights,
 //! split by layer and by hook so the engine can call each group directly.
 
-use super::chord_rules::ChordRules;
-use super::key_rules::KeyRules;
+use super::chord::rules::ChordRules;
+use super::key::rules::KeyRules;
 use super::rule::{Hook, Rule};
 use crate::memory::MemoryParams;
 use std::collections::HashMap;
@@ -93,8 +93,8 @@ fn find_param(rules: &[Rule], key: &str) -> Option<(usize, usize)> {
 mod tests {
     use super::*;
 
-    use crate::engine::key_contexts::{KeyDepartureContext, KeyHistory, KeyTransitionContext};
-    use crate::engine::key_hooks::KeyHook;
+    use crate::engine::key::contexts::{KeyDepartureContext, KeyHistory, KeyTransitionContext};
+    use crate::engine::key::hooks::KeyHook;
     use crate::engine::model::{Function, Reading};
     use crate::engine::rule::{Param, Topic};
     use crate::engine::test_layers::key_segment;

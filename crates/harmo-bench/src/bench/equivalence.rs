@@ -13,26 +13,32 @@
 //! a tonicized area read as a modulation beyond the chords `Tonicization` allows,
 //! a change of key written at a chord that belongs to only one of the keys, or roots a third apart.
 
-use super::equivalence_bass::{SILENT, TwoBasses};
-use super::equivalence_detail::{Embellishment, JudgedReading, embellishments, is_supported};
-use super::equivalence_pedal::{Pedal, find_pedals};
-use super::equivalence_pivot::{KeyChanges, shared_change};
-use super::equivalence_six_four::{cadential_resolutions, is_dominant_of, is_over_dominant};
-use crate::differences::key_split::is_identical_chord;
+pub(crate) mod bass;
+pub mod detail;
+pub(crate) mod pedal;
+pub mod pivot;
+pub(crate) mod six_four;
+
+use crate::differences::key::split::is_identical_chord;
+use bass::{SILENT, TwoBasses};
+use detail::{Embellishment, JudgedReading, embellishments, is_supported};
 use harmo::pitch::pitch_class;
 use harmo::score::frames::LabelRuns;
 use harmo::score::slicing::Slice;
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
-use harmo::theory::label_equivalence::{
+use harmo::theory::label::equivalence::{
     is_applied_in_other_key, is_dominant_and_leading_tone_chord, is_leading_tone_chord_of_either_mode,
     is_rootless_dominant, is_same_but_inversion, is_tonicized_chord_in_its_key, is_triad_and_its_seventh,
 };
-use harmo::theory::label_match::is_exact_match;
+use harmo::theory::label::matching::is_exact_match;
 use harmo::tonicization::tonicized_keys::{
     brief_area_homes, entered_areas, is_same_chord_in, tonicized_keys,
 };
+use pedal::{Pedal, find_pedals};
+use pivot::{KeyChanges, shared_change};
 use serde::Serialize;
+use six_four::{cadential_resolutions, is_dominant_of, is_over_dominant};
 
 /// How a frame's label came to match, the equivalences in the order they are tried.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize)]

@@ -1,22 +1,22 @@
 //! Finds each piece's differences from the experts in parallel and merges the results by benchmark set, ranked by frames lost.
 
 use super::alternative_kinds::AlternativeTally;
-use super::beam_diversity::{BeamTally, tally_beam};
+use super::beam::diversity::{BeamTally, tally_beam};
 use super::best_offered::{BestOfferedTally, tally_best_offered};
 use super::flows::{FlowTally, tally_flows};
-use super::key_dependence::{KeyDependence, tally_key_dependence};
-use super::key_onset::{OnsetTally, tally_key_onsets};
-use super::key_split_tally::{KeySplitTally, tally_key_split};
-use super::key_survival::{SurvivalTally, tally_key_survival};
-use super::line_tally::{LineTally, tally_lines};
-use super::missed_chord_tally::{MissedTally, tally_missed_chords};
-use super::piece_context::PieceContext;
-use super::piece_disagreements::tally_disagreements;
-use super::piece_errors::{frame_kinds, tally_errors};
+use super::key::dependence::{KeyDependence, tally_key_dependence};
+use super::key::onset::{OnsetTally, tally_key_onsets};
+use super::key::split::tally::{KeySplitTally, tally_key_split};
+use super::key::survival::{SurvivalTally, tally_key_survival};
+use super::line::tally::{LineTally, tally_lines};
+use super::missed_chord::tally::{MissedTally, tally_missed_chords};
+use super::piece::context::PieceContext;
+use super::piece::disagreements::tally_disagreements;
+use super::piece::errors::{frame_kinds, tally_errors};
 use super::settled_offers::SettledOffers;
 use super::surface_tally::{SurfaceTally, tally_surface};
+use super::tally::class::ClassTally;
 use super::tally::{ErrorTally, KindTally};
-use super::tally_class::ClassTally;
 use crate::bench::runner::{BenchPiece, EvalConfig};
 use harmo::engine::ruleset::RuleSet;
 use rayon::prelude::*;

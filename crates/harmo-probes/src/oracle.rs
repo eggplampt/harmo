@@ -3,16 +3,19 @@
 //! if a rule scored it when it is heard. It reads the ground truth, so it is only switched on by
 //! `bench --oracle MODE` and is never part of the rule catalog.
 
-use crate::oracle_role::{chord_role, label_role};
-use harmo::engine::key_contexts::{KeyCloseContext, KeySliceContext};
-use harmo::engine::key_hooks::KeyHook;
+pub mod boundary;
+pub mod role;
+
+use harmo::engine::key::contexts::{KeyCloseContext, KeySliceContext};
+use harmo::engine::key::hooks::KeyHook;
 use harmo::engine::model::Reading;
 use harmo::engine::rule::{Hook, Rule, Topic};
-use harmo::rules::chord_cadential_dominant::six_four_bass;
+use harmo::rules::chord::cadential::dominant::six_four_bass;
 use harmo::score::frames::FRAME;
 use harmo::score::slicing::Slice;
 use harmo::theory::label::Label;
 use harmo_bench::bench::runner::BenchPiece;
+use role::{chord_role, label_role};
 use std::cell::RefCell;
 use std::sync::OnceLock;
 
@@ -50,7 +53,7 @@ pub static MODE: OnceLock<String> = OnceLock::new();
 /// Sets the oracle's mode and returns the probe's rules for it.
 pub fn rules_for(mode: &str) -> &'static [Rule] {
     let _ = MODE.set(mode.to_string());
-    if crate::oracle_boundary::is_boundary_mode(mode) { crate::oracle_boundary::RULES } else { RULES }
+    if boundary::is_boundary_mode(mode) { boundary::RULES } else { RULES }
 }
 
 /// How far before and after a labeled cadence `cadence-full` rewards, in quarter notes.
@@ -82,8 +85,8 @@ pub fn install(piece: &BenchPiece) {
     if MODE.get().is_none() {
         return;
     }
-    if crate::oracle_boundary::is_boundary_mode(mode()) {
-        return crate::oracle_boundary::install(piece);
+    if boundary::is_boundary_mode(mode()) {
+        return boundary::install(piece);
     }
     let marks = match mode() {
         "role" | "full" => every_slice(piece),

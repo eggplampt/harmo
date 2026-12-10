@@ -5,11 +5,18 @@
 //! Every verdict is decided by the experts' labels, the notes of the score and cited rules of labelling.
 //! The engine's scores and margins take no part. The verdict is for reports only: no rule uses it.
 
+pub mod chord;
+pub mod counts;
+pub mod key;
+pub mod layers;
+pub mod sample;
+pub mod tally;
+
+use super::equivalence::detail::JudgedReading;
 use super::equivalence::{Credit, ExpertView};
-use super::equivalence_detail::JudgedReading;
-use super::practical_chord::{ChordPlace, ChordVerdict, chord_verdict};
-use super::practical_key::{KeyVerdict, key_verdict};
+use chord::{ChordPlace, ChordVerdict, chord_verdict};
 use harmo::score::frames::LabelRuns;
+use key::{KeyVerdict, key_verdict};
 use serde::Serialize;
 
 /// The four categories of the headline, best first.

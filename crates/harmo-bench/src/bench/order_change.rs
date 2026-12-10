@@ -3,7 +3,7 @@
 //! not place behind it, unless the acceptable reading is new and the unexplained one was already offered, since an
 //! acceptable reading added behind a poor one leaves the earlier list as it was, with one good reading more.
 
-use super::offered_lists::{ListRun, Offer, OfferedLists};
+use super::offered::lists::{ListRun, Offer, OfferedLists};
 use super::practical::Category;
 use std::collections::HashMap;
 

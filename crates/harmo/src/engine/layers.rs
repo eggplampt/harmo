@@ -1,7 +1,7 @@
 //! The stores of the search's layers.
 
 use super::hypothesis::{Hypothesis, HypothesisId};
-use super::key_memories::KeyMemories;
+use super::key::memories::KeyMemories;
 use super::merged::MergedHearings;
 use super::model::{ChordHypothesis, ChordHypothesisId, ChordSegment, Function, KeyHypothesisId, KeySegment};
 use super::ranking::Ranking;

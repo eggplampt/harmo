@@ -9,7 +9,7 @@ use harmo::heard::Heard;
 use harmo::offers::config::OfferConfig;
 use harmo::offers::key_status::{KeyRivalry, KeyStatus, key_status_at};
 use harmo::output::analysis::SegmentOutput;
-use harmo::output::key_status::RivalKeyOutput;
+use harmo::output::key::status::RivalKeyOutput;
 
 /// The bench's key status of the first slice of each span of the hypothesis ranked first at the end.
 fn bench_statuses(analyzed: &Analyzed) -> Vec<KeyStatus> {

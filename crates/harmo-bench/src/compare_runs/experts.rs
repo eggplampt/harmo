@@ -3,9 +3,9 @@
 
 use super::frame_effect::Effect;
 use super::places::Place;
-use crate::bench::offered_lists::Offer;
+use crate::bench::offered::lists::Offer;
 use harmo::theory::label::Label;
-use harmo::theory::label_match::is_exact_match;
+use harmo::theory::label::matching::is_exact_match;
 use std::collections::HashMap;
 
 /// The labels of a piece's main and second expert at each frame.

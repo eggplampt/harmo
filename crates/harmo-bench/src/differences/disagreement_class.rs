@@ -1,7 +1,7 @@
 //! Sorts the frames where two analysts disagree by what their labels differ on.
 
 use super::chord_relation::{RootInterval, adds_seventh, root_interval};
-use super::key_relation::is_tonicization_of;
+use super::key::relation::is_tonicization_of;
 use harmo::theory::label::Label;
 use serde::Serialize;
 

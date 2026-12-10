@@ -1,5 +1,7 @@
 //! Frame counts collected per piece and merged per benchmark set.
 
+pub mod class;
+
 use serde::Serialize;
 use std::collections::BTreeMap;
 

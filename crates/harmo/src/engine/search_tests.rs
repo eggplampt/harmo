@@ -1,6 +1,6 @@
 use super::*;
-use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
-use crate::engine::key_hooks::KeyHook;
+use crate::engine::chord::hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
+use crate::engine::key::hooks::KeyHook;
 use crate::engine::model::ChordHypothesisId;
 use crate::engine::model::{
     ChordHypothesis, ChordSegment, Function, KeyHypothesis, KeyHypothesisId, Reading,

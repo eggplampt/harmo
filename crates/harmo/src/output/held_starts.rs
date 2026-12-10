@@ -5,7 +5,7 @@
 //! A listener at a moment may hold a chord that begins elsewhere, and what was offered for it
 //! is read here, so that the listener's view needs nothing of the reading ranked first at the end.
 
-use super::key_status::KeyStatusOutput;
+use super::key::status::KeyStatusOutput;
 use super::offers::OffersOutput;
 use crate::engine::path::SegmentReading;
 use crate::engine::search::Analysis;

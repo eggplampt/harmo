@@ -2,10 +2,10 @@
 //! differently: whether the readings offered keep what the experts share.
 
 use super::practical::Category;
-use super::practical_tally::OfferedVerdict;
+use super::practical::tally::OfferedVerdict;
 use harmo::offers::layer_offers::ChordName;
 use harmo::theory::label::Label;
-use harmo::theory::label_match::is_exact_match;
+use harmo::theory::label::matching::is_exact_match;
 use serde::{Deserialize, Serialize};
 
 /// The layers, in the order of every array below: the whole reading, the key alone and the chord alone.

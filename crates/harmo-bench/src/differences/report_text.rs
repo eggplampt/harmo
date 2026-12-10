@@ -1,14 +1,24 @@
 //! Prints a compact text report of set differences.
 
-use super::key_dependence::ChordLayerCounts;
-use super::report_text_detail::print_detail;
-use super::report_text_flows::{print_flow_kinds, print_flows_overview};
-use super::report_text_key_split::{print_key_split, print_key_split_overview};
-use super::report_text_lines::{print_lines, print_lines_overview};
-use super::report_text_missed::print_missed_overview;
-use super::report_text_surface::{print_hard_runs, print_surface_kinds, print_surface_overview};
+pub mod alternatives;
+pub mod detail;
+pub mod disagreements;
+pub mod flows;
+pub mod key_split;
+pub mod lines;
+pub mod missed;
+pub mod offered;
+pub mod surface;
+
+use super::key::dependence::ChordLayerCounts;
 use super::summary::SetDifferences;
 use crate::bench::equivalence::EQUIVALENCES;
+use detail::print_detail;
+use flows::{print_flow_kinds, print_flows_overview};
+use key_split::{print_key_split, print_key_split_overview};
+use lines::{print_lines, print_lines_overview};
+use missed::print_missed_overview;
+use surface::{print_hard_runs, print_surface_kinds, print_surface_overview};
 
 /// Error groups in the order of the overview table, with their column names.
 pub const GROUPS: [(&str, &str); 9] = [

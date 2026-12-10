@@ -225,7 +225,7 @@ fn store_once<U: Copy, R: Copy, S>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::engine::chord_hooks::RivalKind;
+    use crate::engine::chord::hooks::RivalKind;
     use crate::engine::model::{ChordHypothesis, Function};
     use crate::engine::test_layers::chord_segment;
     use crate::pitch::tpc_from_name;

@@ -5,13 +5,13 @@
 //! taken within the interpretive margin, holds a reading other than its own.
 //! A reading here is the label with the category of the chord in its key.
 
-use super::offer_pool::OfferPool;
+use super::offer::pool::OfferPool;
 use crate::engine::model::{Category, KeyHypothesisId};
 use crate::engine::path::{SegmentReading, settled_segments};
 use crate::engine::search::Analysis;
 use crate::heard::Heard;
 use crate::offers::config::OfferConfig;
-use crate::offers::offered_holders::offered_holders;
+use crate::offers::offered::holders::offered_holders;
 use crate::score::slicing::Slice;
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
@@ -64,7 +64,7 @@ pub fn is_interpretive(
     let reading = |(holder, label): (KeyHypothesisId, Label)| (label, category(holder));
     let config = OfferConfig {
         offer_margin: config.interpretive_margin,
-        related_key_offers: super::offer_related_keys::RelatedKeyOffers::Off,
+        related_key_offers: super::offer::related_keys::RelatedKeyOffers::Off,
         ..config.clone()
     };
     offered_holders(&heard, &pool, &config).into_iter().map(reading).any(|offer| offer != own)

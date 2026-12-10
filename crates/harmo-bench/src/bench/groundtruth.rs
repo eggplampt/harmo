@@ -1,11 +1,14 @@
 //! Loads ground-truth harmonies and places them on the score's timeline.
 
-use super::groundtruth_measures::{AnalysisMeasure, locate_measures};
+pub(crate) mod fragments;
+pub mod measures;
+
 use harmo::pitch::{Tpc, pitch_class, tpc_from_name};
 use harmo::score::model::{Measure, Note, Offset, Score};
 use harmo::theory::chord::{Chord, classify};
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
+use measures::{AnalysisMeasure, locate_measures};
 use serde::Deserialize;
 use std::path::Path;
 

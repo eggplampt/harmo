@@ -2,7 +2,7 @@
 //! readings offered stay the same, the experts' labels, the best verdict offered and the readings offered, so
 //! that frames can be tallied by the expert's label without reading the scores again.
 
-use super::offered_lists::{Offer, label_text, letter};
+use super::offered::lists::{Offer, label_text, letter};
 use super::report::RunRecord;
 use super::runner::BenchPiece;
 use crate::compare_runs::position::{number_text, place_of};
