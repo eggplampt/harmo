@@ -619,17 +619,7 @@ pub fn offered_holders(
     let related = related_key_reading(heard, pool, config, &offered, false);
     let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2);
     let pivot = || related_key_reading(heard, pool, config, &offered, true);
-    let early_chord = || match (std::env::var("R46_SLOT").as_deref(), offered.as_slice()) {
-        (Ok("chord"), [(_, first)]) if config.offer_count >= 2 => {
-            recalled_chord_reading(heard, config, first)
-        }
-        _ => None,
-    };
-    let early_key = || match (std::env::var("R46_SLOT").as_deref(), offered.as_slice()) {
-        (Ok("key"), [(_, first)]) if config.offer_count >= 2 => recalled_key_reading(heard, config, first),
-        _ => None,
-    };
-    let added = related.or_else(early_key).or_else(early_chord).or_else(figure).or_else(pivot);
+    let added = related.or_else(figure).or_else(pivot);
     offered.extend(added);
     if offered.len() == 1 && config.offer_count >= 2 {
         let recalled = recalled_key_reading(heard, config, &offered[0].1);
