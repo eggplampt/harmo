@@ -180,7 +180,7 @@ impl Default for Config {
             history_parent_kind: RivalKind::Detail,
             history_parent_margin: 0.0,
             hearing_parent_margin: 0.25,
-            merged_margin: 0.0,
+            merged_margin: 1.75,
             merged_kin: None,
             seventh_parent_margin: 0.5,
             seventh_parent_kind: RivalKind::Reading,

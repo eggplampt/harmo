@@ -233,7 +233,7 @@ impl Default for EvalConfig {
             offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
             recall_lag: None,
-            offer_rules: 0x7f,
+            offer_rules: 0,
             merged_offers: None,
         }
     }
