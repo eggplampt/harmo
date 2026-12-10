@@ -631,9 +631,14 @@ pub fn offered_holders(
         let recalled = recalled_key_reading(heard, config, &offered[0].1);
         offered.extend(recalled);
     }
-    if offered.len() == 1 && config.offer_count >= 2 {
-        let recalled = recalled_chord_reading(heard, config, &offered[0].1);
-        offered.extend(recalled);
+    // The chord heard at the time goes at the end of any list with room: it adds an acceptable reading behind
+    // those offered more often than an unexplained one (unlike the key, which is recalled only beside a lone reading).
+    if offered.len() < config.offer_count
+        && let Some(&(_, first)) = offered.first()
+        && let Some(recalled) = recalled_chord_reading(heard, config, &first)
+        && !offered.iter().any(|(_, label)| *label == recalled.1)
+    {
+        offered.push(recalled);
     }
     offered
 }

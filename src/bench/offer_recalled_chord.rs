@@ -1,4 +1,4 @@
-//! Offers, beside a first reading still offered alone once the moment has settled, the chord heard there at the
+//! Offers, at the end of any list offered once the moment has settled that has room, the chord heard there at the
 //! time: the best reading among those offered two quarter notes after the moment, in the first reading's key, that
 //! hears the same harmony at another level of detail. Three such pairs are recalled:
 //! - the triad, where the first reading is its seventh chord over the same bass: a seventh that sounds for only
