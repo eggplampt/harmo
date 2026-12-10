@@ -48,7 +48,7 @@ pub fn readings_in_beam(
         return vec![];
     };
     let reading = |hypothesis| {
-        let gap = pool.best - heard.score(hypothesis);
+        let gap = pool.best - pool.score(&heard, hypothesis);
         match hearing_at(&heard, hypothesis, config.offer_lag) {
             Ok(judgment) => Ranked::implied(
                 Some(CadenceReading::of(&judgment.cadence())),

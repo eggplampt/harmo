@@ -48,6 +48,12 @@ pub fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 "hearing-parent-margin",
                 defaults.engine.hearing_parent_margin as f64,
             )? as f32,
+            merged_margin: number("merged-margin", defaults.engine.merged_margin as f64)? as f32,
+            merged_kin: match number("merged-kin", -1.0)? {
+                k if k < -1.5 => None,
+                k if k < 0.0 => defaults.engine.merged_kin,
+                k => Some(k as u8),
+            },
             seventh_parent_margin: number(
                 "seventh-parent-margin",
                 defaults.engine.seventh_parent_margin as f64,
@@ -87,6 +93,12 @@ pub fn eval_config(args: &Args) -> Result<EvalConfig, String> {
         interpretive_margin: number("interpretive-margin", defaults.interpretive_margin as f64)? as f32,
         measure_calibration: args.has("calibration"),
         measure_cadences: args.has("cadences"),
+        offer_rules: number("offer-rules", defaults.offer_rules as f64)? as u8,
+        merged_offers: match number("merged-offers", -1.0)? {
+            n if n < -1.5 => None,
+            n if n < 0.0 => defaults.merged_offers,
+            n => Some(n as usize),
+        },
         ..defaults
     })
 }

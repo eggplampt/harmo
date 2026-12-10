@@ -3,6 +3,7 @@
 use super::chord_hooks::{Rival, RivalKind};
 use super::exits::{Exits, Predecessor, best_of};
 use super::hearing_parents::HearingParents;
+use super::merged::Merged;
 use super::moment::Moment;
 use super::proposals::{LayerScores, Opening};
 use super::ruleset::RuleSet;
@@ -47,21 +48,81 @@ impl Exits {
         rules: &RuleSet,
         config: &Config,
     ) -> Vec<Predecessor> {
+        self.predecessors_merging(opening, moment, rules, config).into_iter().map(|(p, _)| p).collect()
+    }
+
+    /// Finds the parents as `predecessors` does, each with the hearings merged into the new segment opened
+    /// after it: for the best parent at each level, with `Config::merged_margin`, the best hypothesis at that
+    /// level for each other hearing of the recent music that no parent holds, whose lead-in falls within the
+    /// margin of the best parent's (see `merged`); none for the other parents.
+    pub fn predecessors_merging(
+        &self,
+        opening: &Opening,
+        moment: &Moment,
+        rules: &RuleSet,
+        config: &Config,
+    ) -> Vec<(Predecessor, Vec<Merged>)> {
         let lead_in = |position: usize| self.lead_in(position, opening, moment, rules);
         let scored: Vec<Predecessor> = (0..self.keys.len()).map(lead_in).collect();
         let hearing = HearingParents::of(self, opening, config);
         let (beam, detail) = (0..self.detail_start, self.detail_start..self.keys.len());
         let mut found = self.parents_among(&scored, beam.clone(), Level::Beam, config);
-        hearing.add(&scored, beam, &mut found);
+        hearing.add(&scored, beam.clone(), &mut found);
         let mut beside = self.parents_among(&scored, detail.clone(), Level::Detail, config);
-        hearing.add(&scored, detail, &mut beside);
+        hearing.add(&scored, detail.clone(), &mut beside);
+        let merged_beam = self.merged_into(&scored, beam, &found, config.merged_margin);
+        let merged_detail = self.merged_into(&scored, detail, &beside, config.merged_margin);
+        let mut merged: Vec<Vec<Merged>> = vec![Vec::new(); found.len() + beside.len()];
+        if !found.is_empty() {
+            merged[0] = merged_beam;
+        }
+        if !beside.is_empty() {
+            merged[found.len()] = merged_detail;
+        }
         found.extend(beside);
         let charged = |parent: Parent| {
             let score = scored[parent.position].score;
             let score = LayerScores { chord: score.chord - parent.cost, ..score };
             Predecessor { score, level: parent.level, ..scored[parent.position] }
         };
-        found.into_iter().map(charged).collect()
+        found.into_iter().map(charged).zip(merged).collect()
+    }
+
+    /// Returns the hearings merged into the new segment opened after the first of `parents`, among the exits
+    /// at `positions`: the best exit of each other fingerprint of the recent music (`Exits::histories`) than the
+    /// parents', whose lead-in falls no more than `margin` below the first parent's, best first.
+    fn merged_into(
+        &self,
+        scored: &[Predecessor],
+        positions: Range<usize>,
+        parents: &[Parent],
+        margin: f32,
+    ) -> Vec<Merged> {
+        let Some(first) = parents.first() else { return vec![] };
+        if margin <= 0.0 || self.histories.is_empty() {
+            return vec![];
+        }
+        let best = scored[first.position].score.total();
+        let mut prints: Vec<u64> = parents.iter().map(|p| self.histories[scored[p.position].exit]).collect();
+        let spans = self.spans.get(scored[first.position].exit).copied();
+        let same_spans = |i: usize| spans.is_none_or(|s| self.spans[scored[i].exit] == s);
+        let mut order: Vec<usize> = positions.filter(|&i| best - scored[i].score.total() <= margin).collect();
+        order.sort_by(|&a, &b| scored[b].score.total().total_cmp(&scored[a].score.total()));
+        let mut merged = Vec::new();
+        for position in order {
+            let exit = &self.keys[scored[position].exit];
+            let print = self.histories[scored[position].exit];
+            if exit.hypothesis == super::model::KeyHypothesisId::NONE
+                || prints.contains(&print)
+                || !same_spans(position)
+            {
+                continue;
+            }
+            prints.push(print);
+            let deficit = (best - scored[position].score.total()).max(0.0);
+            merged.push(Merged { hypothesis: exit.hypothesis, deficit });
+        }
+        merged
     }
 
     /// Finds the parents among the exits at `positions`, which are held at `level`.

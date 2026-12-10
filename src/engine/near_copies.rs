@@ -62,6 +62,38 @@ impl Recent<'_> {
         hasher.finish()
     }
 
+    /// Returns a fingerprint of where the segments of a stored hypothesis begin within the window, and of the
+    /// slice at which the window is left.
+    /// With `kin` 1, also of each segment's root; 2, its root and bass; 3, its triad and bass; 4, its chord and
+    /// bass.
+    pub fn spans_of(&self, hypothesis: KeyHypothesisId, kin: u8) -> u64 {
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        let since = self.slices[self.at].start - self.window;
+        let mut last = hypothesis;
+        while last != KeyHypothesisId::NONE {
+            let heard = self.layers.segment(last).heard;
+            let start = heard.start as usize;
+            if kin >= 1 {
+                heard.chord.root.hash(&mut hasher);
+            }
+            if kin >= 2 {
+                heard.bass_tpc().hash(&mut hasher);
+            }
+            if kin == 3 {
+                heard.chord.quality.triad().hash(&mut hasher);
+            }
+            if kin >= 4 {
+                heard.chord.quality.hash(&mut hasher);
+            }
+            if self.slices[start].start <= since {
+                break;
+            }
+            start.hash(&mut hasher);
+            last = self.layers.key.get(last).previous;
+        }
+        hasher.finish()
+    }
+
     /// Returns the fingerprint of a stored hypothesis's reading.
     pub fn print_of(&self, hypothesis: KeyHypothesisId) -> u64 {
         if hypothesis == KeyHypothesisId::NONE {

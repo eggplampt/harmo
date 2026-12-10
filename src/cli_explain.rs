@@ -5,6 +5,7 @@ use crate::bench::offer_filter::FILTER_CODE;
 use crate::bench::runner::{EvalConfig, OFFER_CODE};
 use crate::cli_analyze::{ScoreSearch, search_score, search_score_with};
 use crate::cli_args::Args;
+use crate::cli_explain_merge::MergeOutput;
 use crate::cli_explain_moment::{Moment, MomentOutput, UnofferedOutput};
 use crate::engine::near_copies::NEAR_COPIES_CODE;
 use crate::engine::parents::PARENTS_CODE;
@@ -33,6 +34,9 @@ struct Request<'a> {
     moment: MomentOutput,
     reading: Option<&'a str>,
     unoffered: Option<UnofferedOutput>,
+    /// For a reading offered from a hearing merged away where a new chord began since the moment, how that
+    /// new chord followed another interpretation.
+    merged: Option<MergeOutput>,
     /// How many quarter notes after the moment the readings offered are read, and how many the bench waits.
     lags: Lags,
     /// The readings offered at the listener's own delay, where the readings explained are read later.
@@ -109,6 +113,7 @@ pub fn run(args: &Args) -> Result<(), String> {
         moment: moment_output,
         reading,
         unoffered: (!is_offered).then(|| moment.unoffered(&wanted, &forced)),
+        merged: is_offered.then(|| moment.merged_offer(&wanted)).flatten(),
         lags: Lags { offer: search.config.offer_lag, settled: search.config.settled_lag, early: early_lag },
         early: (early_lag != search.config.offer_lag).then(|| moment.offered_after(early_lag)),
         sources: args.has("sources"),

@@ -11,6 +11,7 @@
 use crate::engine::finding::Finding;
 use crate::engine::history::segment_at;
 use crate::engine::key_contexts::KeyHistory;
+use crate::engine::merged::MergedHearings;
 use crate::engine::model::{Function, KeyHypothesisId, KeySegment};
 use crate::engine::path::{SegmentReading, segment_covering, segments_of};
 use crate::engine::ranking::Ranking;
@@ -176,6 +177,14 @@ impl<'a> Heard<'a> {
         self.held_after(self.now).map_or(vec![], |hypothesis| self.segments_of(hypothesis))
     }
 
+    /// The hearings that the search recorded as merged where new segments began (see `merged`).
+    pub fn merged(&self) -> &'a MergedHearings {
+        &self.analysis.layers.merged
+    }
+    /// The hypothesis that a hypothesis heard extends or opens after, or `KeyHypothesisId::NONE`.
+    pub fn parent_of(&self, hypothesis: KeyHypothesisId) -> KeyHypothesisId {
+        self.analysis.layers.key.get(self.stored(hypothesis)).parent
+    }
     /// The score of the interpretation that ends in a hypothesis heard.
     pub fn score(&self, hypothesis: KeyHypothesisId) -> f32 {
         self.analysis.layers.score(self.stored(hypothesis))

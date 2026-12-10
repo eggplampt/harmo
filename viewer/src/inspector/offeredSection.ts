@@ -62,6 +62,7 @@ export function offeredSection(view: OfferedView): HTMLElement {
 /** Tags an offered reading that the list adds beyond those its score places there. */
 function offerTag(offer: JointOffer): string {
   if (offer.recalled) return "as first heard";
+  if (offer.merged) return "merged at a new chord";
   if (offer.remembered_bass) return "over the bass remembered";
   return offer.heard_at_beat ? "heard at the beat" : "";
 }

@@ -149,7 +149,24 @@ pub struct EvalConfig {
     /// whose readings of the first reading's chord in another key, or of its harmony at another level of detail,
     /// are recalled (see `offer_recalled_key` and `offer_recalled_chord`).
     pub recall_lag: Option<f64>,
+    /// Which offer rules add readings beyond the offer margin, one bit each, in the order of `OFFER_RULES`.
+    pub offer_rules: u8,
+    /// Where set, the most hearings merged away at a new chord that are offered, at the end of the list, after
+    /// the readings held in the beam or beside it and those the offer rules add; where unset, they are ranked
+    /// among the held readings by their standing.
+    pub merged_offers: Option<usize>,
 }
+
+/// The offer rules that `EvalConfig::offer_rules` switches, by bit.
+pub const OFFER_RULES: [&str; 7] = [
+    "related key",
+    "figure at the beat",
+    "key held near",
+    "key at the time",
+    "chord at the time",
+    "bass struck",
+    "root remembered",
+];
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
 /// No source gives a value; it was chosen on `tune`, where the timing credit grows from 1.5% of frames
@@ -216,6 +233,8 @@ impl Default for EvalConfig {
             offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
             recall_lag: None,
+            offer_rules: 0x7f,
+            merged_offers: Some(1),
         }
     }
 }
@@ -605,8 +624,64 @@ pub fn offered_holders(
     let mut offered: Vec<(KeyHypothesisId, Label)> = Vec::new();
     // Readings that the offer filter leaves out, which still take up a place in the list.
     let mut held_places: Vec<Label> = Vec::new();
-    for hypothesis in pool.within(heard, config.offer_margin) {
-        if offered.len() + held_places.len() == config.offer_count {
+    let (merged_last, held): (Vec<_>, Vec<_>) = pool
+        .within(heard, config.offer_margin)
+        .partition(|&h| config.merged_offers.is_some() && pool.is_merged(h));
+    take_within(heard, config, &held, (&mut offered, &mut held_places), config.offer_count);
+    let rule = |bit: u8| config.offer_rules & (1 << bit) != 0;
+    let related = related_key_reading(heard, pool, config, &offered, false).filter(|_| rule(0));
+    let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2 && rule(1));
+    let pivot = || related_key_reading(heard, pool, config, &offered, true).filter(|_| rule(2));
+    let added = related.or_else(figure).or_else(pivot);
+    offered.extend(added);
+    if offered.len() == 1 && config.offer_count >= 2 && rule(3) {
+        let recalled = recalled_key_reading(heard, config, &offered[0].1);
+        offered.extend(recalled);
+    }
+    // The chord heard at the time goes at the end of any list with room: it adds an acceptable reading behind
+    // those offered more often than an unexplained one (unlike the key, which is recalled only beside a lone reading).
+    if offered.len() < config.offer_count
+        && rule(4)
+        && let Some(&(_, first)) = offered.first()
+        && let Some(recalled) = recalled_chord_reading(heard, config, &first)
+        && !offered.iter().any(|(_, label)| *label == recalled.1)
+    {
+        offered.push(recalled);
+    }
+    // The first reading as heard at the beat goes after them, beside other readings, where its bass is struck on
+    // the beat: such figures are acceptable more than twice as often as unexplained (round 49).
+    if offered.len() < config.offer_count
+        && rule(5)
+        && let Some(figure) = struck_figure_reading(heard, &offered)
+    {
+        offered.push(figure);
+    }
+    // Last, the first reading over the root remembered as the bass below the notes sounding, where it was struck on
+    // a strong beat: such readings are acceptable about twice as often as unexplained (round 51).
+    if offered.len() < config.offer_count
+        && rule(6)
+        && let Some(remembered) = remembered_bass_reading(heard, &offered)
+    {
+        offered.push(remembered);
+    }
+    if let Some(count) = config.merged_offers {
+        let limit = config.offer_count.min(offered.len() + held_places.len() + count);
+        take_within(heard, config, &merged_last, (&mut offered, &mut held_places), limit);
+    }
+    offered
+}
+
+/// Adds to `offered` the distinct readings of `hypotheses`, in order, past the offer filter, until the list,
+/// with the places of readings the filter leaves out, holds `limit`.
+fn take_within(
+    heard: &Heard,
+    config: &EvalConfig,
+    hypotheses: &[KeyHypothesisId],
+    (offered, held_places): (&mut Vec<(KeyHypothesisId, Label)>, &mut Vec<Label>),
+    limit: usize,
+) {
+    for &hypothesis in hypotheses {
+        if offered.len() + held_places.len() >= limit {
             break;
         }
         let Some(label) = heard.reading_at(hypothesis, heard.now()) else {
@@ -617,45 +692,12 @@ pub fn offered_holders(
         if !is_new {
             continue;
         }
-        if is_left_out(heard, config.offer_filter, &candidate, &offered) {
+        if is_left_out(heard, config.offer_filter, &candidate, offered) {
             held_places.push(label);
         } else {
             offered.push((hypothesis, label));
         }
     }
-    let related = related_key_reading(heard, pool, config, &offered, false);
-    let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2);
-    let pivot = || related_key_reading(heard, pool, config, &offered, true);
-    let added = related.or_else(figure).or_else(pivot);
-    offered.extend(added);
-    if offered.len() == 1 && config.offer_count >= 2 {
-        let recalled = recalled_key_reading(heard, config, &offered[0].1);
-        offered.extend(recalled);
-    }
-    // The chord heard at the time goes at the end of any list with room: it adds an acceptable reading behind
-    // those offered more often than an unexplained one (unlike the key, which is recalled only beside a lone reading).
-    if offered.len() < config.offer_count
-        && let Some(&(_, first)) = offered.first()
-        && let Some(recalled) = recalled_chord_reading(heard, config, &first)
-        && !offered.iter().any(|(_, label)| *label == recalled.1)
-    {
-        offered.push(recalled);
-    }
-    // The first reading as heard at the beat goes after them, beside other readings, where its bass is struck on
-    // the beat: such figures are acceptable more than twice as often as unexplained (round 49).
-    if offered.len() < config.offer_count
-        && let Some(figure) = struck_figure_reading(heard, &offered)
-    {
-        offered.push(figure);
-    }
-    // Last, the first reading over the root remembered as the bass below the notes sounding, where it was struck on
-    // a strong beat: such readings are acceptable about twice as often as unexplained (round 51).
-    if offered.len() < config.offer_count
-        && let Some(remembered) = remembered_bass_reading(heard, &offered)
-    {
-        offered.push(remembered);
-    }
-    offered
 }
 
 /// Returns, where no reading but the first is offered within the offer margin, the best-scoring reading of the
@@ -675,7 +717,8 @@ fn related_key_reading(
     }
     let reading =
         |hypothesis: KeyHypothesisId| Some((hypothesis, heard.reading_at(hypothesis, heard.now())?));
-    let beyond = pool.hypotheses.iter().filter(|&&n| pool.best - heard.score(n) > config.offer_margin);
+    let is_beyond = |n: KeyHypothesisId| pool.best - pool.score(heard, n) > config.offer_margin;
+    let beyond = pool.hypotheses.iter().filter(|&&n| is_beyond(n) && !pool.is_merged(n));
     let admits = |(_, label): &(KeyHypothesisId, Label)| {
         if pivot {
             places_change_elsewhere(heard, (*first_holder, first), label)

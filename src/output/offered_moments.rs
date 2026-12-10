@@ -89,7 +89,9 @@ fn heard_there(
             rank,
             key: hearing.label.key.name(),
             figure: hearing.label.figure(),
-            score_gap: best - heard.score(hearing.hypothesis),
+            score_gap: best
+                - OfferPool::heard(heard)
+                    .map_or(heard.score(hearing.hypothesis), |pool| pool.score(heard, hearing.hypothesis)),
             recalled: hearing.recalled,
         },
         cadence: hearing.cadence.as_ref().map(|cadence| place(context, cadence)),

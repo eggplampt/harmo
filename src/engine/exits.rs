@@ -53,6 +53,9 @@ pub struct Exits {
     /// For each exit in `keys`, a fingerprint of how its hypothesis reads the recent music
     /// (see `Config::history_parents`), or empty when no parents are found by history.
     pub histories: Vec<u64>,
+    /// For each exit in `keys`, a fingerprint of where its hypothesis's segments begin over the recent music
+    /// (see `Config::merged_spans`), or empty when merged hearings are not limited by it.
+    pub spans: Vec<u64>,
     /// For each exit in `keys`, what its hypothesis has heard once its last segment closes
     /// (see `Config::hearing_parent_margin`), or empty when no parents are kept apart by it.
     pub hearings: Vec<Hearing>,
@@ -122,6 +125,7 @@ impl ChordExits {
             keys,
             detail_start,
             histories: Vec::new(),
+            spans: Vec::new(),
             hearings: Vec::new(),
             seventh_hearings: Vec::new(),
         }

@@ -237,6 +237,8 @@ export interface JointOffer {
   remembered_bass?: boolean;
   /** True for a reading recalled from those offered at the time: the chord in the key it was heard in then, or its harmony as heard then. */
   recalled?: boolean;
+  /** True for a reading whose hearing a new chord merged away since the moment, offered at its standing. */
+  merged?: boolean;
   trace: TraceEntry[];
   /** Where the segment of the offering hypothesis begins and ends as heard by then. */
   span?: [number, number];

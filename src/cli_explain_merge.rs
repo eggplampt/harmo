@@ -2,6 +2,8 @@
 //! the search opens a new chord only after the interpretation that leads into it best, so the interpretation
 //! that held the reading could only hear its own chord go on over the new music.
 
+use crate::bench::offer_pool::OfferPool;
+use crate::bench::runner::offered_holders;
 use crate::cli_explain_moment::Moment;
 use crate::cli_explain_unheld::PlaceOutput;
 use crate::engine::finding::Finding;
@@ -11,8 +13,10 @@ use crate::engine::path::segments_of;
 use crate::engine::pruning::Pruned;
 use crate::engine::trace::{trace_findings, trace_opening_findings};
 use crate::engine::trace_lead_in::trace_lead_in_difference;
+use crate::heard::Heard;
 use crate::output::analysis::{ReadingOutput, reading_output};
 use crate::output::revision::{RevisionRule, with_findings};
+use crate::theory::label::Label;
 use serde::Serialize;
 
 /// Where a new chord began after another interpretation than the one that held the reading.
@@ -37,9 +41,15 @@ impl Moment<'_> {
     /// Describes how a new chord began at `slice` after another interpretation than `holder`, held on the
     /// slice before, as `opened_without` finds it.
     pub fn merge(&self, slice: usize, holder: KeyHypothesisId) -> Option<MergeOutput> {
+        self.merged_into(self.opened_without(slice, holder)?, holder)
+    }
+
+    /// Describes how the new segment that `opened` begins followed another interpretation than `holder`,
+    /// held on the slice before it.
+    pub fn merged_into(&self, opened: KeyHypothesisId, holder: KeyHypothesisId) -> Option<MergeOutput> {
         let (analysis, slices, rules) = (&self.search.analysis, &self.search.slices, &self.search.rules);
         let layers = &analysis.layers;
-        let opened = self.opened_without(slice, holder)?;
+        let slice = layers.segment(opened).heard.start as usize;
         let parent = layers.key.get(opened).previous;
         let differences = trace_lead_in_difference(analysis, slices, rules, (opened, holder));
         let findings = (
@@ -55,6 +65,17 @@ impl Moment<'_> {
             gap: differences.iter().map(|d| d.amount).sum(),
             rules: with_findings(differences, findings),
         })
+    }
+
+    /// For a reading wanted that is offered from a hearing merged away where a new chord began since the
+    /// moment, how that new chord followed another interpretation.
+    pub fn merged_offer(&self, wanted: &dyn Fn(&Label) -> bool) -> Option<MergeOutput> {
+        let search = self.search;
+        let heard = Heard::at(&search.analysis, &search.slices, self.at, search.config.offer_lag);
+        let pool = OfferPool::heard(&heard)?;
+        let offered = offered_holders(&heard, &pool, &search.config);
+        let (holder, _) = offered.into_iter().find(|(h, label)| pool.is_merged(*h) && wanted(label))?;
+        self.merged_into(pool.merged_at(holder)?, holder)
     }
 
     /// Returns the interpretation ranked first after `slice` when it begins a new segment there after

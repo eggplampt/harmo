@@ -87,6 +87,11 @@ pub struct JointOfferOutput {
     /// are then those of the beam it was offered from.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub recalled: bool,
+    /// Whether the reading's holder is a hearing merged away where a new chord began since the moment, offered
+    /// at its standing: the score of the hypothesis it was merged into less how much less well it led into the
+    /// new chord; its trace and findings are then those of the hearing as it stood when merged.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub merged: bool,
     /// The rules behind the segment of that hypothesis that covers the slice.
     pub trace: Vec<Contribution>,
     /// Where that segment begins and ends as heard by then, in quarter notes.
@@ -215,12 +220,14 @@ fn labelled_offer(
     let segment = covering(context, hypothesis);
     let differs = *label != segment.label;
     let remembered_bass = differs && is_over_remembered_root(heard, label);
+    let pool = OfferPool::heard(heard);
     JointOfferOutput {
         reading: reading_output(label, segment.reading.function.category),
-        score_gap: best - heard.score(hypothesis),
+        score_gap: best - pool.as_ref().map_or(heard.score(hypothesis), |p| p.score(heard, hypothesis)),
         heard_at_beat: differs && !remembered_bass,
         remembered_bass,
         recalled: false,
+        merged: pool.is_some_and(|p| p.is_merged(hypothesis)),
         trace: heard.trace(context.rules, &segment),
         span: (segment.start, segment.end),
         findings: heard.findings(context.rules, &segment),
@@ -296,7 +303,8 @@ fn heard_reading(context: &OfferContext, holder: KeyHypothesisId, chord: ChordNa
 fn best_holder(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Option<KeyHypothesisId> {
     let heard = context.heard;
     let (_, candidates) = layer_candidates(heard, context.config).expect("an offered reading has a beam");
-    let score = |hypothesis: KeyHypothesisId| heard.score(hypothesis);
+    let pool = OfferPool::heard(heard).expect("an offered reading has a beam");
+    let score = |hypothesis: KeyHypothesisId| pool.score(heard, hypothesis);
     let is_holder = |&n: &KeyHypothesisId| heard.reading_at(n, heard.now()).is_some_and(|l| holds(&l));
     let best = candidates
         .into_iter()
@@ -317,9 +325,10 @@ fn whole_holder(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Optio
 fn holder_output(context: &OfferContext, holder: KeyHypothesisId) -> HolderOutput {
     let heard = context.heard;
     let (best, _) = layer_candidates(heard, context.config).expect("an offered reading has a beam");
+    let pool = OfferPool::heard(heard).expect("an offered reading has a beam");
     let segment = covering(context, holder);
     HolderOutput {
-        shortfall: best - heard.score(holder),
+        shortfall: best - pool.score(heard, holder),
         held_by: reading_output(&segment.label, segment.reading.function.category),
         trace: heard.trace(context.rules, &segment),
         detail: detail_output(heard, holder),

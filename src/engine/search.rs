@@ -85,6 +85,14 @@ pub struct Config {
     /// quarter notes as the same chords as the best parent, while its lead-in falls no more than this margin
     /// below the best parent's. Its new segment is held at the best parent's level.
     pub hearing_parent_margin: f32,
+    /// Off at zero: records, for each new segment, the hearings of the recent music merged into it there, each
+    /// the best of its kind among those whose lead-in falls no more than this margin below the best parent's,
+    /// so that readings offered later count them at their standing (see `merged`).
+    pub merged_margin: f32,
+    /// Where set, a merged hearing is recorded only where it hears the chords of the recent music change where
+    /// the best parent does, and hears them alike to this degree: 1 the same roots, 2 also the same basses,
+    /// 3 also the same triads, 4 the same chords in full, so that the two differ only in key or function.
+    pub merged_kin: Option<u8>,
     /// Off at zero: a new reading also opens after the best hypothesis for each other way of hearing sevenths
     /// over the last `history_window` quarter notes, among those that hear the same triads, basses and keys
     /// as the best parent and differ from it only by hearing, as chord members, sevenths that have sounded,
@@ -172,6 +180,8 @@ impl Default for Config {
             history_parent_kind: RivalKind::Detail,
             history_parent_margin: 0.0,
             hearing_parent_margin: 0.25,
+            merged_margin: 1.75,
+            merged_kin: Some(4),
             seventh_parent_margin: 0.5,
             seventh_parent_kind: RivalKind::Reading,
             seventh_parent_omits: 2,
@@ -234,6 +244,10 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
         let (kept, dropped) = prune_deferring(&pending, config, &deferred, Some(&recent));
         let kept_detail = prune_detail(&pending, config, Some(&recent), &kept);
         (beam, detail) = commit(&mut layers, &pending.chord, kept, kept_detail);
+        if config.merged_margin > 0.0 {
+            let Layers { key, chord, merged, .. } = &mut layers;
+            merged.record((key, chord), &pending.merged, (&beam, &detail), config.merged_margin);
+        }
         layers.remember(slices);
         if config.record_pruning {
             pruned.push(dropped);
