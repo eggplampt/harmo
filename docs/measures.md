@@ -57,7 +57,7 @@ Before trying a change, write down what it is meant to improve and roughly how m
 3. **Both experts' views are offered** where two experts disagree.
 4. **The experts' shared reading is offered** where two experts agree ([below](#experts-agree)).
 
-The readings offered by layer, from which the third is measured, are judged too, so that a change to them alone can fail: the keys and the chords offered one layer at a time after the first of each, each judged as the reading of the best hypothesis that holds it (a chord heard at the beat as its holder's reading with that figure), by the key alone or the chord alone. The unexplained ones per moment must not rise, unless that layer's offers are earned two to one, by the same rule as the readings offered whole (below).
+The readings offered by layer, from which the third is measured, are judged too, so that a change to them alone can fail: the keys and the chords offered one layer at a time after the first of each, each judged as the reading of the best hypothesis that holds it (a chord heard at the beat as its holder's reading with that figure, and a key that no hypothesis offered holds as the first reading's chord in that key), by the key alone or the chord alone. The unexplained ones per moment must not rise, unless that layer's offers are earned two to one, by the same rule as the readings offered whole (below).
 
 **What it must not harm.**
 - **A good reading where the notes state no chord:** figure 1 over the moments it leaves out.
