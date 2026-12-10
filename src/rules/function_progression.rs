@@ -7,6 +7,7 @@ use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::{Category, KeySegment, Reading};
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::Tpc;
+use crate::theory::chord::Quality;
 use crate::theory::diatonic::is_diatonic;
 
 pub const RULES: &[Rule] = &[Rule {
@@ -15,7 +16,9 @@ pub const RULES: &[Rule] = &[Rule {
     topic: Topic::Function,
     summary: "Prefer diatonic readings. Altered chords (applied chords, mixture, the Neapolitan and \
                   augmented sixths) are read only when the notes call for them. Mixture chords whose only \
-                  borrowed tone is the lowered sixth degree, the most common kind, cost half as much. \
+                  borrowed tone is the lowered sixth degree, the most common kind, cost half as much, \
+                  and so does a Neapolitan or augmented sixth chord whose altered tone sounds as it begins, \
+                  since that tone, sounding as a member of the chord, is what calls for it. \
                   An applied chord that continues a tonicization costs three quarters as much: one \
                   that follows a chord applied to the same degree, or follows that degree's own chord \
                   right after a chord applied to it, as in V/V–V–V/V. A longer tonicization is heard \
@@ -34,11 +37,22 @@ pub const RULES: &[Rule] = &[Rule {
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 361 (ii°, iiø7, iv and vii°7 are the most frequent borrowed chords in major)",
         },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 365 (the Neapolitan is a major triad on the lowered second degree); p. 382 (an augmented \
+                      sixth chord is marked by the lowered sixth degree in the bass and the raised fourth above it)",
+        },
     ],
     principles: &[
         Principle {
             about: "category.altered",
             text: "A chord borrowed from another key, such as a secondary dominant, is heard only when its notes call for it.",
+            citation: 0,
+            pages: "p. 255",
+        },
+        Principle {
+            about: "category.altered_tone_sounds",
+            text: "An altered chord is one whose chord tones lie outside the key; where that tone sounds as the chord begins, the notes call for the chord.",
             citation: 0,
             pages: "p. 255",
         },
@@ -51,7 +65,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     explainers: &[Explainer::KeyTransition(assess_diatonic)],
     default_weight: 1.0,
-    params: &[LOWERED_SIXTH_MIXTURE, CONTINUED_TONICIZATION],
+    params: &[LOWERED_SIXTH_MIXTURE, CONTINUED_TONICIZATION, SOUNDED_PREDOMINANT],
     hooks: &[Hook::Key(KeyHook::Transition(diatonic_preference))],
 }];
 
@@ -72,12 +86,49 @@ const CONTINUED_TONICIZATION: Param = Param {
     unit: "ratio",
     provenance: "measured: de9d21b, round 5 (0 / 0.25 / 0.5 / 0.625 / 0.75 / 0.875: tune full -0.26 / -0.09 / +0.03 / +0.04 / +0.06 / +0.04); measured: sweeps/round7-constants.json, round 7 (0.5 / 0.625 / 0.875 / 1: tune full -0.02 / -0.00 / +0.01 / -0.04; kept)",
 };
+/// The cost of a Neapolitan or augmented sixth chord whose altered tone sounds as it opens,
+/// against 1 for other altered chords.
+const SOUNDED_PREDOMINANT: Param = Param {
+    index: 2,
+    name: "sounded_predominant",
+    default: 0.5,
+    unit: "ratio",
+    provenance: "measured: round 45 (0 / 0.5 against 1: shared reading, whole, tune +0.07 / +0.09, agreement-tune +0.11 / +0.09; acceptable offered, whole, tune +0.09 / +0.05; at 0 the order in Variations and grounds fails its tolerance; 0.5 kept)",
+};
+
 fn diatonic_preference(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     assess_diatonic(context, params, &mut Silent)
 }
 
+/// Reports whether a reading is a Neapolitan (a major triad on the lowered second degree)
+/// or an augmented sixth chord.
+fn is_chromatic_predominant(reading: &Reading) -> bool {
+    let (chord, key) = (reading.chord, reading.function.key);
+    let is_neapolitan = chord.quality == Quality::Major && chord.root - key.tonic == NEAPOLITAN_ROOT;
+    let is_augmented_sixth =
+        matches!(chord.quality, Quality::ItalianSixth | Quality::FrenchSixth | Quality::GermanSixth);
+    reading.function.category == Category::Chromatic && (is_neapolitan || is_augmented_sixth)
+}
+
+/// The Neapolitan's root, in fifths above the tonic.
+const NEAPOLITAN_ROOT: i32 = -5;
+
+/// Reports whether the new reading is a Neapolitan or augmented sixth chord
+/// and a member of it that is foreign to its key sounds in the slice that opens it.
+fn sounds_predominant(context: &KeyTransitionContext) -> bool {
+    let reading = context.next;
+    if !is_chromatic_predominant(reading) {
+        return false;
+    }
+    let is_altered = |&tpc: &Tpc| reading.function.key.degree_of(tpc).alteration != 0;
+    let altered: Vec<u8> =
+        reading.chord.members().filter(is_altered).map(crate::pitch::pitch_class).collect();
+    context.slice.notes.iter().any(|n| altered.contains(&crate::pitch::pitch_class(n.tpc)))
+}
+
 /// Scores a transition as `diatonic_preference` does, and records the new reading's category,
-/// whether it continues a tonicization or borrows only the lowered sixth degree,
+/// whether it continues a tonicization, borrows only the lowered sixth degree,
+/// or is a Neapolitan or augmented sixth whose altered tone sounds as it opens,
 /// and whether an applied chord's notes all lie in the key.
 pub fn assess_diatonic<R: Recorder>(context: &KeyTransitionContext, params: &[f64], recorder: &mut R) -> f32 {
     let next = context.next;
@@ -88,6 +139,9 @@ pub fn assess_diatonic<R: Recorder>(context: &KeyTransitionContext, params: &[f6
         }
         Category::Applied if continues_tonicization(context) => {
             (("continues_tonicization", Bears::Against), -CONTINUED_TONICIZATION.read(params) as f32)
+        }
+        Category::Chromatic if sounds_predominant(context) => {
+            (("altered_tone_sounds", Bears::Against), -SOUNDED_PREDOMINANT.read(params) as f32)
         }
         _ => (("altered", Bears::Against), -1.0),
     };
