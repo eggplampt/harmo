@@ -82,6 +82,7 @@ pub mod probe_cadences;
 
 pub mod arpeggio_offers;
 pub mod moment_bass_offers;
+pub mod offer_dyad_triad;
 pub mod probe_added_keys;
 pub mod probe_both_chords;
 pub mod probe_both_chords_bass;

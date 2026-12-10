@@ -151,7 +151,8 @@ const MINOR_TARGETS: &[(i32, Mode)] =
 const APPLIED: &[(i32, Quality)] =
     &[(1, Major), (1, DominantSeventh), (5, Diminished), (5, DiminishedSeventh), (5, HalfDiminishedSeventh)];
 
-fn interpret(key: Key, chord: Chord) -> Vec<Function> {
+/// Returns the ways the vocabulary reads a chord in a key; none where it cannot be read there.
+pub fn interpret(key: Key, chord: Chord) -> Vec<Function> {
     let (entries, targets) = match key.mode {
         Mode::Major => (MAJOR, MAJOR_TARGETS),
         Mode::Minor => (MINOR, MINOR_TARGETS),
