@@ -5,7 +5,7 @@
 //! The search calls it with `Silent`, which records nothing and compiles away,
 //! and a trace calls it with a list, so the findings and the score come from the same code.
 
-use super::chord_hooks::{ChordCloseContext, ChordSliceContext};
+use super::chord_hooks::{ChordCloseContext, ChordSliceContext, ChordTransitionContext};
 use super::key_contexts::{KeyCloseContext, KeyDepartureContext, KeySliceContext, KeyTransitionContext};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -141,6 +141,7 @@ impl Recorder for Vec<Finding> {
 #[derive(Clone, Copy)]
 pub enum Explainer {
     ChordSlice(fn(&ChordSliceContext, &[f64], &mut Vec<Finding>) -> f32),
+    ChordTransition(fn(&ChordTransitionContext, &[f64], &mut Vec<Finding>) -> f32),
     ChordClose(fn(&ChordCloseContext, &[f64], &mut Vec<Finding>) -> f32),
     KeySlice(fn(&KeySliceContext, &[f64], &mut Vec<Finding>) -> f32),
     KeyTransition(fn(&KeyTransitionContext, &[f64], &mut Vec<Finding>) -> f32),
@@ -153,6 +154,7 @@ impl Explainer {
     pub fn kind(&self) -> &'static str {
         match self {
             Explainer::ChordSlice(_) => "chord_slice",
+            Explainer::ChordTransition(_) => "chord_transition",
             Explainer::ChordClose(_) => "chord_close",
             Explainer::KeySlice(_) => "key_slice",
             Explainer::KeyTransition(_) => "key_transition",
