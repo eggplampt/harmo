@@ -10,7 +10,6 @@ use crate::bench::beat_figure::triad_of;
 use crate::bench::figure_offers::beat_figure;
 use crate::bench::layer_frames::{layer_candidates, layer_offers_heard};
 use crate::bench::layer_offers::ChordName;
-use crate::bench::near_key_offers::keys_held_near;
 use crate::bench::offer_pool::OfferPool;
 use crate::bench::parallel_key_offers::parallel_key;
 use crate::bench::rootless_offers::rootless_spelling;
@@ -131,13 +130,9 @@ pub struct FollowingOutput {
 pub struct KeyOfferOutput {
     pub key: String,
     /// Whether the key is the parallel key of its holder's, which no hypothesis offered holds, offered where the
-    /// notes near the moment sound a degree of the parallel mode.
+    /// notes up to the moment sound a degree of the parallel mode.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub parallel_mode: bool,
-    /// Whether the key is one that its holder's interpretation holds near the moment, before it or since, though
-    /// no hypothesis offered holds it at the moment.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub held_near: bool,
     /// Whether the key is the one that its holder's applied chord tonicizes, though no hypothesis offered holds it.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub tonicized: bool,
@@ -295,17 +290,15 @@ fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
     let keys = layer_offers_heard(context.heard, context.config).keys;
     let pool = OfferPool::heard(context.heard).expect("an offered key has a beam");
     let parallel = parallel_key(context.heard, &pool);
-    let near = keys_held_near(context.heard, &pool);
     let applied = tonicized_key(context.heard, &pool);
     let offer = |key: Key| {
         let held = best_holder(context, &|label| label.key == key);
         let parallel_mode = held.is_none() && parallel == Some(key);
-        let held_near = held.is_none() && !parallel_mode && near.contains(&key);
-        let tonicized = held.is_none() && !parallel_mode && !held_near && applied == Some(key);
-        let first = (parallel_mode || held_near || tonicized).then(|| pool.hypotheses[0]);
+        let tonicized = held.is_none() && !parallel_mode && applied == Some(key);
+        let first = (parallel_mode || tonicized).then(|| pool.hypotheses[0]);
         let holder = held.or(first).expect("an offered key has a holder");
         let holder = holder_output(context, holder);
-        KeyOfferOutput { key: key.name(), parallel_mode, held_near, tonicized, holder }
+        KeyOfferOutput { key: key.name(), parallel_mode, tonicized, holder }
     };
     keys.into_iter().map(offer).collect()
 }

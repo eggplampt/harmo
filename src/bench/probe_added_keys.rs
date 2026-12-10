@@ -1,9 +1,11 @@
-//! A probe of the keys that round 63 added to the keys offered by layer: at each labelled frame, each key offered
-//! two bars on that neither the keys offered before those rules nor the readings offered whole hold, with the rule
-//! that added it and the bench's verdict on it, judged as `layer_judged` judges it.
+//! A probe of the keys that the rules offering a key beside the leading one add to the keys offered by layer: at each
+//! labelled frame, each key offered two bars on that neither the keys offered before those rules nor the readings
+//! offered whole without them hold, with the rule that added it and the bench's verdict on it, judged as
+//! `layer_judged` judges it. The rules are round 63's parallel key and key an applied chord tonicizes, and the
+//! change of key placed at another chord (rounds 43 and 55 where the first reading stands alone, round 61 beside
+//! other readings), which adds the key with a reading offered whole.
 
 use super::layer_frames::{layer_candidates, layer_offers_from, layer_offers_heard};
-use super::near_key_offers::keys_held_near;
 use super::offer_pool::OfferPool;
 use super::parallel_key_offers::parallel_key;
 use super::practical_tally::PieceExperts;
@@ -26,7 +28,7 @@ pub struct AddedKey {
     pub first_frame: usize,
     pub frames: usize,
     pub key: String,
-    /// `parallel`, `held_near` or `tonicized`.
+    /// `parallel`, `tonicized`, `pivot_alone` or `pivot_beside`.
     pub rule: &'static str,
     /// The bench's verdict on the key alone.
     pub verdict: &'static str,
@@ -96,19 +98,21 @@ fn slice_keys(heard: &Heard, config: &EvalConfig) -> SliceKeys {
     };
     let held: Vec<Label> = candidates.into_iter().filter_map(|n| heard.reading_at(n, heard.now())).collect();
     let whole = offered_from(heard, &pool, config);
+    let without_pivot = EvalConfig { offer_rules: config.offer_rules & !(1 << PIVOT_BIT), ..config.clone() };
+    let before = offered_from(heard, &pool, &without_pivot);
+    let pivot = if before.len() == 1 { "pivot_alone" } else { "pivot_beside" };
     let base: Vec<Key> = layer_offers_from(heard, &pool, config).keys;
-    let (parallel, near, applied) =
-        (parallel_key(heard, &pool), keys_held_near(heard, &pool), tonicized_key(heard, &pool));
+    let (parallel, applied) = (parallel_key(heard, &pool), tonicized_key(heard, &pool));
     let rule = |key: Key| -> Option<&'static str> {
-        if base.contains(&key) || whole.iter().any(|l| l.key == key) {
+        if base.contains(&key) || before.iter().any(|l| l.key == key) {
             return None;
         }
         if parallel == Some(key) {
             Some("parallel")
-        } else if near.contains(&key) {
-            Some("held_near")
         } else if applied == Some(key) {
             Some("tonicized")
+        } else if whole.iter().any(|l| l.key == key) {
+            Some(pivot)
         } else {
             None
         }
@@ -121,6 +125,9 @@ fn slice_keys(heard: &Heard, config: &EvalConfig) -> SliceKeys {
     let offers = layer_offers_heard(heard, config);
     offers.keys.iter().filter_map(|&key| Some((find(key).or_else(|| in_key(key))?, rule(key)))).collect()
 }
+
+/// The bit of `EvalConfig::offer_rules` that switches the change of key placed at another chord.
+const PIVOT_BIT: u8 = 2;
 
 fn text(label: &Label) -> String {
     format!("{}: {}", label.key.name(), label.figure())
