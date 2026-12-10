@@ -16,7 +16,6 @@ use super::layer_frames::layer_frames;
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::Agreement;
-use super::offer_beat_figure::beat_figure_reading;
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
@@ -602,10 +601,7 @@ pub fn offered_holders(
             offered.push((hypothesis, label));
         }
     }
-    let related = related_key_reading(heard, pool, config, &offered);
-    let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2);
-    let added = related.or_else(figure);
-    offered.extend(added);
+    offered.extend(related_key_reading(heard, pool, config, &offered));
     offered
 }
 
