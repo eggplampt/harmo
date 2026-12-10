@@ -189,7 +189,6 @@ pub const RULES: &[Rule] = &[
             DISSONANCE_PEDAL_FROM_CHORD_TONE,
             DISSONANCE_PEDAL_ROOT_TEST,
             STRUCK_TOGETHER,
-            LEAPT_FIGURE,
         ],
         hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
@@ -403,7 +402,6 @@ pub fn assess_dissonance<R: Recorder>(context: &ChordSliceContext, params: &[f64
     let note_cost = |n: &SliceNote| {
         dissonance_cost(n, context.slice, resolves(context, n, params), params)
             * struck_together(context, n, params)
-            * leapt_figure(context, n, params)
             * pedal.weight(context, n)
     };
     let cost: f32 = notes.iter().filter(is_ornamental).map(note_cost).sum();
@@ -439,8 +437,7 @@ fn nonchord_finding(
         )
         .condition_if(is_accented(note, context.slice), "accented", Bears::Against)
         .condition_if(is_strong_bass(note, context.slice, params), "strong_bass", Bears::Against)
-        .condition_if(is_struck_chord(context, note), "struck_chord", Bears::Against)
-        .condition_if(is_leapt_figure(context, note), "leapt_figure", Bears::Against);
+        .condition_if(is_struck_chord(context, note), "struck_chord", Bears::Against);
     if let Some(step) = step_to {
         finding = finding.note(context.index + 1, step, "step_to");
     } else if let Some(next) = context.next_slice {
@@ -540,46 +537,6 @@ fn is_struck_chord(context: &ChordSliceContext, note: &SliceNote) -> bool {
         && slice.is_struck_together(3)
         && is_followed_by_step(note, context.next_slice)
         && forms_stable_chord(slice)
-}
-
-/// Cost factor for a note outside the chord reached by leap and left by leap in its own part,
-/// which fits none of the figures of nonchord tones (see `is_leapt_figure`).
-const LEAPT_FIGURE: Param =
-    Param { index: 9, name: "leapt_figure", default: 4.0, unit: "ratio", provenance: "trial: r57" };
-
-/// Returns `LEAPT_FIGURE` for a note `is_leapt_figure` accepts, and 1 otherwise.
-fn leapt_figure(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> f32 {
-    if is_leapt_figure(context, note) { LEAPT_FIGURE.read(params) as f32 } else { 1.0 }
-}
-
-/// Returns whether a note is attacked a leap away from the note its part attacked in the slice before,
-/// and is followed in its part by a leap with no note a step away,
-/// while every other note of the slice, one or more, is held below it, so that the figure alone moves over them.
-fn is_leapt_figure(context: &ChordSliceContext, note: &SliceNote) -> bool {
-    let Some(next) = context.next_slice else { return false };
-    note.attacked
-        && leaps_from(context.slices, context.index, note)
-        && leaps_in(next, note)
-        && !is_followed_by_step(note, Some(next))
-        && is_over_held_notes(context.slice, note)
-}
-
-/// Returns whether every other note of the slice, one or more, is held from before and lies below the note.
-fn is_over_held_notes(slice: &Slice, note: &SliceNote) -> bool {
-    let others = || slice.notes.iter().filter(|other| !std::ptr::eq(*other, note));
-    others().next().is_some() && others().all(|other| !other.attacked && other.midi < note.midi)
-}
-
-/// Returns whether the note's part attacks, in `slice`, a note a leap away from `note` and none at its pitch.
-fn leaps_in(slice: &Slice, note: &SliceNote) -> bool {
-    let in_part = |other: &&SliceNote| other.attacked && other.part == note.part && other.midi != note.midi;
-    let nearest = slice.notes.iter().filter(in_part).map(|o| (o.midi - note.midi).abs()).min();
-    nearest.is_some_and(|gap| gap > 2)
-}
-
-/// Returns whether the slice before `index` attacks, in the note's part, a note a leap away from it.
-fn leaps_from(slices: &[Slice], index: usize, note: &SliceNote) -> bool {
-    index.checked_sub(1).is_some_and(|previous| leaps_in(&slices[previous], note))
 }
 
 /// Returns whether the slice's notes, three pitch classes or more, are all members of one triad
