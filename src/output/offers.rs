@@ -131,7 +131,7 @@ pub struct FollowingOutput {
 pub struct KeyOfferOutput {
     pub key: String,
     /// Whether the key is the parallel key of its holder's, which no hypothesis offered holds, offered where the
-    /// notes around the moment, heard by the time it is offered, sound a degree of the parallel mode.
+    /// notes up to the moment sound a degree of the parallel mode.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub parallel_mode: bool,
     /// Whether the key is one that its holder's interpretation holds near the moment, the key it left before the
