@@ -1,0 +1,35 @@
+R035: early-choral-bach-johann-sebastian-chorales-360, measure 9, time 33.5 (quarter notes from the start)
+expert label(s) at this moment: f#: i
+reading to judge: f#: VI6
+
+=== early-choral-bach-johann-sebastian-chorales-360 around 33.5
+--- expert (main)
+m7         25.50   f#: V7 [C#Mm7]
+m7         26.00   f#: viio7/V [B#dd7]
+m7         27.00   f#: V [C#M]
+m7         28.00   f#: i6 [F#m]
+m8         29.00   f#: IV [BM]
+m8         30.00   E: V65 [BMm7]
+m8         30.50   E: V7 [BMm7]
+m8         31.00   E: I [EM]
+m8         32.00   f#: V6 [C#M]
+m8         32.50   f#: V [C#M]
+m9         33.00   f#: i [F#m]
+m9         34.00   f#: VI6 [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m7 25.5: C#3 C#4 E#4 [B4]
+  m7 26: B#2 D#4 F#4 A4
+  m7 26.5: G#4 [B#2 D#4 F#4]
+  m7 27: C#3 C#4 E#4 G#4
+  m7 28: A2 C#4 F#4 C#5
+  m7 28.5: E4 [A2 C#4 C#5]
+  m8 29: B2 F#3 D#4 B4
+  m8 29.5: C#3 E4 [F#3 B4]
+  m8 30: D#3 B3 F#4 A4
+  m8 30.5: B2 D#4 [B3 A4]
+  m8 31: E3 B3 E4 G#4
+  m8 32: E#3 C#4 G#4
+  m8 32.5: C#3 E#4 [C#4 G#4]
+  m9 33: F#3 C#4 F#4 A4
+  m9 33.5: A3 [F#3 F#4 A4]
+  m9 34: F#3 D4 A4

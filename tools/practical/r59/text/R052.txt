@@ -1,0 +1,28 @@
+R052: quartets-haydn-franz-joseph-op20-no3-1, measure 82, time 163.5 (quarter notes from the start)
+expert label(s) at this moment: Bb: ii6
+reading to judge: Bb: IV
+
+=== quartets-haydn-franz-joseph-op20-no3-1 around 163.5
+--- expert (main)
+m79       156.50   Bb: V6/IV [BbM]
+m79       157.50   Bb: V65/IV [BbMm7]
+m80       158.50   Bb: IV [EbM]
+m81       160.50   Bb: viio/ii [Bd]
+m82       162.50   Bb: ii6 [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m78 155.5: Eb3 Eb4
+  m78 156.25: D3 D4
+  m78 156.375: Eb3 Eb4
+  m79 156.5: D3 D4
+  m79 157: Bb4 Bb5 [D3 D4]
+  m79 157.5: D2 Bb3
+  m79 158: Ab4 Ab5 [D2 Bb3]
+  m80 158.5: Eb2 Bb3 F#4 F#5
+  m80 159: G4 G5 [Eb2 Bb3]
+  m80 159.5: D4 D5
+  m80 160: Eb4 Eb5
+  m81 160.5: B3 B4
+  m82 162.5: Eb3 G3 [B3 B4]
+  m82 163: C4 C5 [Eb3 G3]
+  m82 163.5: D4 D5 [Eb3 G3]
+  m82 164: Eb4 Eb5 [Eb3 G3]

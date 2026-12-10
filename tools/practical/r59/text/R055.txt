@@ -1,0 +1,42 @@
+R055: early-choral-bach-johann-sebastian-chorales-364, measure 12, time 43.5 (quarter notes from the start)
+expert label(s) at this moment: b: iio6
+reading to judge: D: I6
+
+=== early-choral-bach-johann-sebastian-chorales-364 around 43.5
+--- expert (main)
+m10        35.50   e: V [BM]
+m10        36.00   e: i [Em]
+m11        37.00   f#: V6 [C#M]
+m11        37.50   f#: V43 [C#Mm7]
+m11        38.00   f#: V7 [C#Mm7]
+m11        39.00   f#: i [F#m]
+m11        40.00   D: IV65 [GMM7]
+m11        40.50   D: V65 [AMm7]
+m12        41.00   D: I [DM]
+m12        42.00   D: vi6 [Bm]
+m12        42.50   b: iiø65 [C#dm7]
+m12        43.00   b: i64 [Bm]
+m12        43.50   b: iio6 [C#d]
+m12        44.00   b: V7 [F#Mm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m10 35.5: A3 D#4 F#4 [B4]
+  m10 35.75: B3 [D#4 F#4 B4]
+  m10 36: E3 E4 G4 B4
+  m10 36.5: B3 C#5 [E3 G4]
+  m10 36.75: D5 [E3 B3 G4]
+  m11 37: E#3 G#3 G#4 C#5
+  m11 37.5: F#3 A3 F#4 [C#5]
+  m11 37.75: G#3 B3 [F#4 C#5]
+  m11 38: C#3 C#4 E#4 [C#5]
+  m11 38.5: B4 [C#3 C#4 E#4]
+  m11 39: F#3 C#4 F#4 A4
+  m11 40: B2 D4 F#4 G4
+  m11 40.5: C#3 A3 E4 [G4]
+  m12 41: D3 A3 D4 F#4
+  m12 41.5: C#3 E4 [A3 F#4]
+  m12 42: D3 D4 F#4 B4
+  m12 42.5: E3 C#4 G4 [B4]
+  m12 43: F#3 D4 F#4 B4
+  m12 43.5: E3 E4 G4 C#5
+  m12 43.75: D4 F#4 [E3 C#5]
+  m12 44: F#3 C#4 E4 A#4

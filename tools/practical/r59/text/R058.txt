@@ -1,0 +1,70 @@
+R058: piano-sonatas-mozart-wolfgang-amadeus-k281-1, measure 48, time 95.5 (quarter notes from the start)
+expert label(s) at this moment: F: V7/IV | g: viio7
+reading to judge: F: ii
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k281-1 around 95.5
+--- expert (main)
+m45        88.00   F: I6 [FM]
+m45        89.00   F: V2 [CMm7]
+m46        90.00   F: I6 [FM]
+m47        92.00   F: ii6 [Gm]
+m47        93.00   F: I64 [FM]
+m47        93.50   F: V7 [CMm7]
+m48        94.00   F: I [FM]
+m48        95.00   F: V7/IV [FMm7]
+m49        96.00   F: viio7/ii [F#dd7]
+--- expert (DT)
+m45        88.00   F: I6 [FM]
+m45        89.00   F: V2 [CMm7]
+m46        90.00   F: I6 [FM]
+m47        92.00   F: ii6 [Gm]
+m47        93.00   F: I64 [FM]
+m47        93.50   F: V7 [CMm7]
+m48        94.00   F: I [FM]
+m48        95.00   g: viio7 [F#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m44 87.5: A3
+  m44 87.625: C4
+  m44 87.75: Bb3
+  m44 87.875: C4
+  m45 88: A3 C4 F4
+  m45 88.75: G4 [A3 C4]
+  m45 88.875: A4 [A3 C4]
+  m45 89: Bb3 F4 [C4]
+  m45 89.1667: E4 [Bb3 C4]
+  m45 89.3333: G4 [Bb3 C4 E4]
+  m45 89.5: F4 [Bb3 C4]
+  m45 89.6667: E4 [Bb3 C4]
+  m45 89.8333: Bb4 [Bb3 C4 E4]
+  m46 90: A3 C4 G4
+  m46 90.1667: F4 [A3 C4]
+  m46 90.3333: A4 [A3 C4 F4]
+  m46 90.5: G4 [A3 C4]
+  m46 90.6667: F4 [A3 C4]
+  m46 90.8333: C5 [A3 C4 F4]
+  m46 91: A4
+  m47 92: Bb2 D3 G3 G4
+  m47 92.1667: Bb4 [Bb2 D3 G3]
+  m47 92.3333: D5 [Bb2 D3 G3 Bb4]
+  m47 92.5: G5 [Bb2 D3 G3]
+  m47 92.6667: Bb5 [Bb2 D3 G3]
+  m47 92.8333: D6 [Bb2 D3 G3 Bb5]
+  m47 93: C3 A3 C6
+  m47 93.25: Bb5 [C3 A3]
+  m47 93.375: A5 [C3 A3]
+  m47 93.5: Bb3 G5 [C3]
+  m47 93.75: F5 [C3 Bb3]
+  m47 93.875: E5 [C3 Bb3]
+  m48 94: F3 F5
+  m48 94.1667: G3 [F5]
+  m48 94.3333: A3 [G3 F5]
+  m48 94.5: Bb3 [F5]
+  m48 94.6667: C4 [F5]
+  m48 94.8333: D4 [C4 F5]
+  m48 95: Eb4
+  m48 95.1667: D4
+  m48 95.3333: C4 [D4]
+  m48 95.5: Bb3
+  m48 95.6667: A3
+  m48 95.8333: G3 [A3]
+  m49 96: F#3

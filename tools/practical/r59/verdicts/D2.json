@@ -1,0 +1,162 @@
+[
+ {
+  "name": "R061",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root on the same bass",
+  "confidence": "high",
+  "reason": "Only G3, G4, G5 and D5 sound at the moment: an open G chord with its fifth. The E has stopped and there is no B, so E minor over G is not there."
+ },
+ {
+  "name": "R062",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord named in its own key, root position instead of third inversion",
+  "confidence": "medium",
+  "reason": "D F# A over a newly struck C3 is the dominant seventh of G with the seventh in the bass; the reading has the right chord but ignores the struck bass C, and G minor has not been prepared after C, b and D."
+ },
+ {
+  "name": "R063",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root (B minor against D major)",
+  "confidence": "high",
+  "reason": "F#3 and D4 with G#5 resolving to A5 then D6 is D major in first inversion; no B sounds, so vi64 has nothing to rest on."
+ },
+ {
+  "name": "R064",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "relative major chord instead of the tonic",
+  "confidence": "medium",
+  "reason": "G#3 and E4 under the held C#5 make C# minor; E major over G# needs a B that is absent and must treat the long-held C#5 as a non-chord tone in a chain of parallel sixths."
+ },
+ {
+  "name": "R065",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord read in the relative major",
+  "confidence": "medium",
+  "reason": "G3 D4 Bb4 G4 is a G minor triad in root position, so the chord is right, but D minor has been firmly cadenced and nothing heard so far points to F major."
+ },
+ {
+  "name": "R066",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root (tonic against subdominant)",
+  "confidence": "high",
+  "reason": "Gb3 Db4 Bb4 Db5 is a Gb major triad on its root; the I6 on F3 lies half a beat earlier and later, not here."
+ },
+ {
+  "name": "R067",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root and function",
+  "confidence": "high",
+  "reason": "E4 and G4 are struck below the D6-B5-C6 figure: tonic in first inversion with a decorated top line. There is no F in the bass, which has just left F for E."
+ },
+ {
+  "name": "R068",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord, other inversion",
+  "confidence": "high",
+  "reason": "Db2 and Db3 are struck in octaves under G3 and Bb3, so the seventh is in the bass; the Bb bass of V43 belonged to the three beats before."
+ },
+ {
+  "name": "R069",
+  "verdict": "wrong",
+  "distinct": "same",
+  "relation": "seventh added to the expert's dominant",
+  "confidence": "medium",
+  "reason": "The notes are Bb3 then C4 Eb4 Gb4 Ab4: Gb and Ab with C make Ab7 heading to Db, not Eb7, which needs G natural and Db."
+ },
+ {
+  "name": "R070",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "same root and function, half-diminished instead of minor seventh",
+  "confidence": "high",
+  "reason": "G4 natural is sounding over C3 with Bb4 and C5; a half-diminished ii would need Gb, and nothing has suggested the minor mode."
+ },
+ {
+  "name": "R071",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "the coming dominant of F without its root, placed a step early",
+  "confidence": "medium",
+  "reason": "G3 Bb3 C4 with D5 on top: the E that would make the chord arrives only at 113.75 while D5 still sounds, and the G minor chord has just been held for a beat."
+ },
+ {
+  "name": "R072",
+  "verdict": "plausible",
+  "distinct": "distinct",
+  "relation": "other root (C major against A minor / F major over C)",
+  "confidence": "medium",
+  "reason": "C2 is held under a scale descending from A to C4, and the moment itself is an octave C; a C major chord on the bass note is easy to hear until the F4 arrives a quarter beat later."
+ },
+ {
+  "name": "R073",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "the expert's next chord, placed early",
+  "confidence": "medium",
+  "reason": "Ab2 C4 Ab4 with Gb4 still held is Ab7; the F that makes F minor over Ab is struck only at 3.5, replacing the Gb."
+ },
+ {
+  "name": "R074",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root on the same bass",
+  "confidence": "medium",
+  "reason": "The bar gives G3 and E4 under E5, C5 and now C5 again: a cadential six-four over G. The C contradicts E minor and no B is heard until 920.75."
+ },
+ {
+  "name": "R075",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord and inversion, read in the home minor instead of the tonicized Cb",
+  "confidence": "medium",
+  "reason": "Bb1 Gb2 Db3 Gb3 is Gb major over Bb, so chord and bass are right, but it sits between two Cb chords as their dominant; hearing it as III of Eb minor ignores the Cb the passage is plainly circling."
+ },
+ {
+  "name": "R076",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same root without the seventh, pointed to another goal",
+  "confidence": "medium",
+  "reason": "C6, E5 and A5 after F#5 make F# A C E; the reading drops the repeatedly struck E, and its bass A is not the lowest note at the moment (E5 is). The goal G has not been suggested in a passage in A."
+ },
+ {
+  "name": "R077",
+  "verdict": "doubtful",
+  "distinct": "same",
+  "relation": "applied dominant named in its own key, seventh left out",
+  "confidence": "low",
+  "reason": "C4 G4 E5 with Bb4 added is the dominant seventh of F, so the chord is right; but after two beats of plain C major the key of F minor is not prepared."
+ },
+ {
+  "name": "R078",
+  "verdict": "plausible",
+  "distinct": "near",
+  "relation": "same chord in its own key, other inversion",
+  "confidence": "medium",
+  "reason": "F4 and Eb5 are held while the bass arpeggiates F1 F2 A2 C3; A2 is the lowest note sounding at the moment, and F7 after the half-diminished chord on C fits Bb well, though the bass is really the F below."
+ },
+ {
+  "name": "R079",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "dominant function without its root, other bass",
+  "confidence": "medium",
+  "reason": "B4 B5 D6 sound over a low F#2-E2 oscillation and G# comes only at 764; B and D could belong to the leading-tone triad, but its third is missing and the bass is F#/E, not B."
+ },
+ {
+  "name": "R080",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord, other inversion",
+  "confidence": "medium",
+  "reason": "The left hand climbs the G major arpeggio and strikes D5 with D6 at the moment; B4 was the previous step, so a bass on B is not what sounds now."
+ }
+]

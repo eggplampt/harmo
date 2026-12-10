@@ -1,0 +1,51 @@
+R054: openscore-liedercorpus-hensel-fanny-mendelssohn-3-lieder-3-die-nonne, measure 16, time 23.75 (quarter notes from the start)
+expert label(s) at this moment: e: i64
+reading to judge: e: III6
+
+=== openscore-liedercorpus-hensel-fanny-mendelssohn-3-lieder-3-die-nonne around 23.75
+--- expert (main)
+m11        16.00   C: #iio2 [D#dd7]
+m12        16.50   C: I [CM]
+m12        17.50   C: #iio2 [D#dd7]
+m13        18.00   e: VI [CM]
+m13        19.00   e: viio2 [D#dd7]
+m14        19.50   e: VI [CM]
+m14        20.50   e: viio2 [D#dd7]
+m15        21.00   e: i64 [Em]
+m17        24.00   e: V? [Bother]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m11 15.75: G4 [C3 C5]
+  m11 16: D#4 [C3]
+  m11 16.25: F#4 [C3]
+  m12 16.5: C4 E4
+  m12 16.75: G4 [C4]
+  m12 17: C5 [C4]
+  m12 17.25: G4 [C4]
+  m12 17.5: D#4 C5 [C4]
+  m12 17.75: F#4 [C4 C5]
+  m13 18: C3 G4 E5
+  m13 18.25: C5 [C3 E5]
+  m13 18.5: E5 [C3 E5]
+  m13 18.75: C5 [C3 E5]
+  m13 19: F#4 D#5 [C3]
+  m13 19.25: C5 [C3 D#5]
+  m14 19.5: C4 G4 E5
+  m14 19.75: C5 [C4 E5]
+  m14 20: E5 [C4 E5]
+  m14 20.25: C5 [C4 E5]
+  m14 20.5: F#4 D#5 [C4]
+  m14 20.75: C5 [C4 D#5]
+  m15 21: B3 G4 E5
+  m15 21.25: E5 [B3 E5]
+  m15 21.5: B4 [B3 E5]
+  m15 21.75: G4 [B3 E5]
+  m15 22: E4 [B3 E5]
+  m15 22.25: B3 [B3 E5]
+  m16 22.5: B2 G3 B4
+  m16 22.75: B3 [B2 B4]
+  m16 23: E4 [B2]
+  m16 23.25: B3 [B2]
+  m16 23.5: G3 B4 [B2]
+  m16 23.75: B3 [B2 B4]
+  m17 24: B1 A3 C5
+  m17 24.25: B3 [B1 C5]

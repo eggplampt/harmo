@@ -1,0 +1,28 @@
+R079: quartets-beethoven-ludwig-van-op131-4, measure 211, time 763.5 (quarter notes from the start)
+expert label(s) at this moment: A: V7
+reading to judge: A: viio6
+
+=== quartets-beethoven-ludwig-van-op131-4 around 763.5
+--- expert (main)
+m210      758.00   A: V/ii [F#M]
+m211      762.00   A: V+/ii [F#a]
+m211      763.00   A: V7 [EMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m210 756: D3 D4
+  m210 757: D3 D4 F#5
+  m210 757.25: E5 [D3 D4]
+  m210 757.5: F#5 [D3 D4]
+  m210 757.75: E5 [D3 D4]
+  m210 758: D3 D4 B5
+  m210 759: A#3 A#4 A#5
+  m210 760: F#2 A#3 A#4 A#5
+  m210 760.25: E2 [A#3 A#4 A#5]
+  m210 760.5: F#2 [A#3 A#4 A#5]
+  m210 760.75: E2 [A#3 A#4 A#5]
+  m211 761: A#3 A#4 A#5
+  m211 762: D4 D5 D6
+  m211 763: F#2 B4 B5 D6
+  m211 763.25: E2 [B4 B5 D6]
+  m211 763.5: F#2 [B4 B5 D6]
+  m211 763.75: E2 [B4 B5 D6]
+  m211 764: B4 G#5 D6

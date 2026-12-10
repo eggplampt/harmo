@@ -1,0 +1,52 @@
+R048: quartets-beethoven-ludwig-van-op127-4, measure 294, time 1136.5 (quarter notes from the start)
+expert label(s) at this moment: Eb: V2
+reading to judge: Eb: iii6
+
+=== quartets-beethoven-ludwig-van-op127-4 around 1136.5
+--- expert (main)
+m292     1128.50   Eb: I [EbM]
+m292     1130.00   Eb: V [BbM]
+m293     1131.00   Eb: I6 [EbM]
+m294     1134.00   Eb: I [EbM]
+m294     1135.50   Eb: V2 [BbMm7]
+m295     1137.00   Eb: I6 [EbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m292 1128.5: Eb3 Eb4 Bb4 G5
+  m292 1130: Bb2 Bb3 D4 Bb4 F5 Bb5
+  m293 1131: G4 Bb4 Eb5
+  m293 1131.17: Ab4 C5 F5
+  m293 1131.33: G4 Bb4 Eb5 [Ab4 C5 F5]
+  m293 1131.5: Ab4 Cb5 D5
+  m293 1131.67: Ab4 C5 Eb5
+  m293 1131.83: Ab4 Cb5 D5 [Ab4 C5 Eb5]
+  m293 1132: G4 Bb4 Eb5
+  m293 1132.17: Ab4 C5 F5
+  m293 1132.33: G4 Bb4 Eb5 [Ab4 C5 F5]
+  m293 1132.5: G4 Bb4 Eb5
+  m293 1132.67: Ab4 Cb5 F5
+  m293 1132.83: G4 Bb4 Eb5 [Ab4 Cb5 F5]
+  m293 1133: Ab4 Cb5 D5
+  m293 1133.17: Ab4 C5 Eb5
+  m293 1133.33: Ab4 Cb5 D5 [Ab4 C5 Eb5]
+  m293 1133.5: G4 Bb4 Eb5
+  m294 1134: Eb2 Bb3 G4 Bb4 Eb5
+  m294 1134.17: Bb3 G4 Bb4 C5 [Eb2]
+  m294 1134.33: Bb3 G4 Bb4 D5 [Eb2 Bb3 G4 Bb4 C5]
+  m294 1134.5: Bb2 Bb3 G4 Bb4 Eb5
+  m294 1134.67: Bb3 G4 Bb4 F5 [Bb2]
+  m294 1134.83: Bb3 G4 Bb4 G5 [Bb2 Bb3 G4 Bb4 F5]
+  m294 1135: G2 Bb3 G4 Bb4 Ab5
+  m294 1135.17: Bb3 G4 Bb4 Bb5 [G2]
+  m294 1135.25: Eb2 [Bb3 G4 Bb4 Bb5]
+  m294 1135.33: Bb3 G4 Bb4 C6 [Eb2 Bb3 G4 Bb4 Bb5]
+  m294 1135.5: Ab2 Bb3 F5 D6
+  m294 1135.67: Eb5 [Ab2 Bb3 D6]
+  m294 1135.83: D5 [Ab2 Bb3 Eb5 D6]
+  m294 1136: F4 C5 [Ab2 D6]
+  m294 1136.17: Bb4 [Ab2 F4 D6]
+  m294 1136.33: Ab4 [Ab2 F4 Bb4 D6]
+  m294 1136.5: D4 G4 [Ab2 D6]
+  m294 1136.67: Ab4 [Ab2 D4 D6]
+  m294 1136.75: Bb3 [Ab2 Ab4 D6]
+  m294 1136.83: F4 [Ab2 Bb3 Ab4 D6]
+  m295 1137: G4 Bb4 Eb5

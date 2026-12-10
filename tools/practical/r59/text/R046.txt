@@ -1,0 +1,27 @@
+R046: early-choral-bach-johann-sebastian-chorales-216, measure 13, time 49.0 (quarter notes from the start)
+expert label(s) at this moment: A: V6
+reading to judge: E: I
+
+=== early-choral-bach-johann-sebastian-chorales-216 around 49
+--- expert (main)
+m11        41.00   e: V7 [BMm7]
+m11        42.00   e: I [EM]
+m12        45.00   A: V [EM]
+m12        46.00   A: V6 [EM]
+m12        47.50   A: V [EM]
+m13        48.00   A: I [AM]
+m13        49.00   A: V6 [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m11 41: B2 B3 A4 D#5
+  m11 41.5: F#4 [B2 B3 D#5]
+  m11 42: E3 B3 G#4 E5
+  m12 45: E3 E4 G#4 B4
+  m12 45.5: F#3 A4 [E4 B4]
+  m12 46: G#3 E4 B4
+  m12 46.5: F#3 A4 [E4 B4]
+  m12 47: G#3 E4 B4
+  m12 47.5: E3 G#4 [E4 B4]
+  m13 48: A3 E4 A4 C#5
+  m13 48.5: B3 [E4 A4 C#5]
+  m13 49: A3 E4 B4
+  m13 49.5: G#3 [E4 B4]

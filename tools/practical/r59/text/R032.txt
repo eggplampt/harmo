@@ -1,0 +1,42 @@
+R032: variations-and-grounds-mozart-wolfgang-amadeus-k455, measure 338, time 1083.125 (quarter notes from the start)
+expert label(s) at this moment: G: V7 | G: V7
+reading to judge: G: iii6
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k455 around 1083.12
+--- expert (main)
+m336     1077.00   G: I [GM]
+m337     1079.00   G: V7 [DMm7]
+m337     1081.00   G: I [GM]
+m338     1083.00   G: V7 [DMm7]
+--- expert (B)
+m336     1077.00   G: I [GM]
+m337     1079.00   G: V7 [DMm7]
+m337     1081.00   G: I [GM]
+m338     1083.00   G: V7 [DMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m336 1075.25: G3 [C4 A4]
+  m336 1075.5: F#3 G4 [C4]
+  m336 1075.75: G3 [C4 G4]
+  m336 1076: G2 A4 [C4]
+  m336 1076.25: G3 [C4 A4]
+  m336 1076.5: F#3 B4 [C4]
+  m336 1076.75: G3 [C4 B4]
+  m336 1077: G2 G4
+  m336 1077.5: G4 [G2]
+  m336 1078: G4
+  m336 1078.25: A4
+  m336 1078.5: B4
+  m336 1078.75: C5
+  m337 1079: D4 A4 C5 D5
+  m337 1079.5: D5 [D4 A4 C5]
+  m337 1080: D5
+  m337 1080.5: E5
+  m337 1080.75: F#5
+  m337 1081: G4 B4 G5
+  m337 1081.5: G5 [G4 B4]
+  m337 1082: G5
+  m337 1082.5: F#5
+  m337 1082.75: E5
+  m338 1083: D4 A4 C5 D5
+  m338 1083.25: E5 [D4 A4 C5]
+  m338 1083.5: C5 [D4 A4 C5]

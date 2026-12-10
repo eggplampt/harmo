@@ -1,0 +1,24 @@
+R004: piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1, measure 277, time 1108.0 (quarter notes from the start)
+expert label(s) at this moment: Bb: iio64
+reading to judge: Bb: V6
+
+=== piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1 around 1108
+--- expert (main)
+m276     1100.50   Bb: V7 [FMm7]
+m277     1106.50   Bb: iio64 [Cd]
+m278     1108.50   Bb: V7 [FMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m275 1100: F2 [A5 C6 Eb6 A6]
+  m276 1100.5: A1
+  m276 1101.5: C6 Eb6 A6 C7 [A1]
+  m276 1102: F2 [C6 Eb6 A6 C7]
+  m276 1102.5: Gb1
+  m276 1103.5: Eb6 A6 C7 Eb7 [Gb1]
+  m276 1104: F2 [Eb6 A6 C7 Eb7]
+  m277 1104.5: F1 F2 Eb6 A6 C7 Eb7
+  m277 1105.5: Gb5 C6 Eb6
+  m277 1106: F5 B5 D6
+  m277 1106.5: Gb5 C6 Eb6
+  m277 1107.5: A4 C5 F5
+  m277 1108: Bb4 Db5 E5
+  m278 1108.5: A4 C5 F5

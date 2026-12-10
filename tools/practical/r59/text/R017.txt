@@ -1,0 +1,44 @@
+R017: piano-sonatas-beethoven-ludwig-van-op022-1, measure 4, time 16.5 (quarter notes from the start)
+expert label(s) at this moment: Bb: I
+reading to judge: Bb: I6
+
+=== piano-sonatas-beethoven-ludwig-van-op022-1 around 16.5
+--- expert (main)
+m3          9.00   Bb: I [BbM]
+m5         17.00   Bb: IV [EbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m2 8.5: Bb3 [D4]
+  m2 8.75: F3 [D4]
+  m3 9: D4 F4
+  m3 9.25: C#4 [F4]
+  m3 9.5: D4 [F4]
+  m3 9.75: Bb3 [F4]
+  m3 10: F4 Bb4
+  m3 10.25: E4 [Bb4]
+  m3 10.5: F4 [Bb4]
+  m3 10.75: D4 [Bb4]
+  m3 11: Bb4 D5
+  m3 11.25: A4 [D5]
+  m3 11.5: Bb4 [D5]
+  m3 11.75: F4 [D5]
+  m3 12: D5 F5
+  m3 12.25: C#5 [F5]
+  m3 12.5: D5 [F5]
+  m3 12.75: Bb4 [F5]
+  m4 13: Bb2 Bb5
+  m4 13.25: D3 [Bb5]
+  m4 13.5: F3 [Bb5]
+  m4 13.75: Bb3 [Bb5]
+  m4 14: Bb2 [Bb5]
+  m4 14.25: D3 [Bb5]
+  m4 14.5: F3 [Bb5]
+  m4 14.75: Bb3 [Bb5]
+  m4 15: Bb2 [Bb5]
+  m4 15.25: D3 [Bb5]
+  m4 15.5: F3 [Bb5]
+  m4 15.75: Bb3 [Bb5]
+  m4 16: Bb2 A5
+  m4 16.25: D3 Bb5
+  m4 16.5: F3 C6
+  m4 16.75: Bb3 Bb5
+  m5 17: Bb2 A5

@@ -1,0 +1,41 @@
+R067: variations-and-grounds-beethoven-ludwig-van-woo-72, measure 186, time 558.0 (quarter notes from the start)
+expert label(s) at this moment: C: I6 | C: I6
+reading to judge: C: V2
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-72 around 558
+--- expert (main)
+m184      550.00   C: V [GM]
+m185      553.00   C: I6 [CM]
+m185      555.00   C: I [CM]
+m186      556.00   C: IV [FM]
+m186      558.00   C: I6 [CM]
+--- expert (B)
+m184      550.00   C: V [GM]
+m185      553.00   C: I6 [CM]
+m185      555.00   C: I [CM]
+m186      556.00   C: IV [FM]
+m186      558.00   C: I6 [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m184 550: G3 B3 D4 D5
+  m184 550.5: E5 [G3 B3 D4]
+  m184 551: F5
+  m184 551.5: G5
+  m184 552: A5
+  m184 552.5: B5
+  m185 553: E4 G4
+  m185 553.333: B5 [E4 G4]
+  m185 553.667: C6 [E4 G4 B5]
+  m185 554: D6 [E4 G4]
+  m185 554.333: B5 [E4 G4]
+  m185 554.667: C6 [E4 G4 B5]
+  m185 555: C4 E4 D6
+  m185 555.333: B5 [C4 E4]
+  m185 555.667: C6 [C4 E4 B5]
+  m186 556: F4 A4
+  m186 556.333: B5 [F4 A4]
+  m186 556.667: C6 [F4 A4 B5]
+  m186 557: D6 [F4 A4]
+  m186 557.333: B5 [F4 A4]
+  m186 557.667: C6 [F4 A4 B5]
+  m186 558: E4 G4 D6
+  m186 558.333: B5 [E4 G4]
