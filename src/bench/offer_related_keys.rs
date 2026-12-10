@@ -55,7 +55,22 @@ pub fn places_change_elsewhere(
     let moment = heard.slices()[heard.now()].start;
     let is_near = |start: f64, end: f64| end > moment - PIVOT_WINDOW && start < moment + PIVOT_WINDOW;
     let segments = heard.segments_of(first_holder);
-    segments.iter().any(|segment| segment.label.key == alternative.key && is_near(segment.start, segment.end))
+    let near = segments.iter().any(|segment| segment.label.key == alternative.key && is_near(segment.start, segment.end));
+    near || is_key_before_unconfirmed_area(heard, first_holder, alternative)
+}
+
+/// Reports whether the alternative's key is the key held before the first reading's key area, where no cadence
+/// has confirmed that area by the moment.
+fn is_key_before_unconfirmed_area(heard: &Heard, first_holder: KeyHypothesisId, alternative: &Label) -> bool {
+    let Some(segment) = heard.segment_covering(first_holder, heard.now()) else { return false };
+    let Some(memory) = heard.remembered(&segment) else { return false };
+    let key = segment.reading.function.key;
+    if memory.held.key != key {
+        return memory.held.key == alternative.key;
+    }
+    let slice = &heard.slices()[heard.now()];
+    let confirmed = memory.held.confirmation(heard.slices(), slice, 3).is_some();
+    !confirmed && memory.held.before == Some(alternative.key)
 }
 
 #[cfg(test)]
