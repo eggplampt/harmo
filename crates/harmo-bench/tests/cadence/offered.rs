@@ -1,7 +1,7 @@
-use harmo::cadence::Cadence;
-use harmo::cadence::CadenceKind;
 use harmo::engine::model::KeyHypothesisId;
 use harmo::offers::offered::closure::OfferedHearing;
+use harmo::readers::cadence::Cadence;
+use harmo::readers::cadence::CadenceKind;
 use harmo::score::slicing::Slice;
 use harmo::theory::chord::{Chord, Quality};
 use harmo::theory::key::{Key, Mode};

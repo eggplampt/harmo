@@ -5,15 +5,15 @@
 //! hypothesis's reading has its own cadences, found by the cadence detector on its segments as heard by then,
 //! and its own phrase endings, found by the phrase reader from those cadences and the score.
 
-use crate::cadence::Cadence;
-use crate::cadence::reader::cadences_heard;
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
 use crate::offers::config::OfferConfig;
 use crate::offers::offer::pool::OfferPool;
 use crate::offers::offered::holders::offered_holders;
-use crate::phrase::Evidence;
-use crate::phrase::listener::PhraseListener;
+use crate::readers::cadence::Cadence;
+use crate::readers::cadence::reader::cadences_heard;
+use crate::readers::phrase::Evidence;
+use crate::readers::phrase::listener::PhraseListener;
 use crate::theory::label::Label;
 
 /// What the hypothesis behind one reading offered at a moment hears at that moment.

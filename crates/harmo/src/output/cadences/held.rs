@@ -1,9 +1,9 @@
 //! The cadences of the readings held after each slice, each with the moments at which it is held.
 
-use crate::cadence::Cadence;
-use crate::cadence::reader::cadences_heard;
 use crate::heard::Heard;
 use crate::output::cadences::{CadenceContext, CadencePlaceOutput, place};
+use crate::readers::cadence::Cadence;
+use crate::readers::cadence::reader::cadences_heard;
 use serde::Serialize;
 
 /// A cadence that the reading held after some slice has.

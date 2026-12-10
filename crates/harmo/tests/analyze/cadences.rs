@@ -1,7 +1,7 @@
 //! End-to-end tests of the cadences in the analysis document.
 
 use crate::common::analyze_fixture;
-use harmo::cadence::reader::cadences_top;
+use harmo::readers::cadence::reader::cadences_top;
 use serde_json::Value;
 
 /// The cadence fixture's analysis document as JSON, and the slices of the cadences the bench detects.

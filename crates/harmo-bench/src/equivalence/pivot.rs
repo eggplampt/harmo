@@ -6,10 +6,10 @@
 //! (Kostka, Payne and Almén 2023, pp. 302–304; Burstein and Straus 2016, pp. 371–372).
 //! A label names one key per frame, so two analysts may write the change at different common chords.
 
+use harmo::readers::tonicization::key_areas::{KeyArea, key_areas};
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
 use harmo::theory::pivot::can_pivot;
-use harmo::tonicization::key_areas::{KeyArea, key_areas};
 
 /// A reading's key areas, with the area that each frame lies in.
 pub struct KeyChanges {

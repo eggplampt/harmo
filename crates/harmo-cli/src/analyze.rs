@@ -168,36 +168,15 @@ pub fn print_rules() {
             println!("        {}", param.provenance);
         }
     }
-    println!("\ncadence detector (reads the key layer's readings after the search and scores nothing):");
-    for rule in harmo::cadence::rules::CADENCE_RULES {
-        println!("{}", rule.id);
-        println!("    {}", rule.summary);
-        for citation in rule.citations {
-            println!("    - {} {}", citation.source, citation.locator);
-        }
-    }
-    println!("\nphrase reader (reads the score and the cadences after the search and scores nothing):");
-    for rule in harmo::phrase::rules::PHRASE_RULES {
-        println!("{}", rule.id);
-        println!("    {}", rule.summary);
-        for citation in rule.citations {
-            println!("    - {} {}", citation.source, citation.locator);
-        }
-    }
-    println!("\nkey changes (read from the readings after the search; these score nothing):");
-    for rule in harmo::modulation::rules::MODULATION_RULES {
-        println!("{}", rule.id);
-        println!("    {}", rule.summary);
-        for citation in rule.citations {
-            println!("    - {} {}", citation.source, citation.locator);
-        }
-    }
-    println!("\ntonicizations (read from the readings after the search; these score nothing):");
-    for rule in harmo::tonicization::rules::TONICIZATION_RULES {
-        println!("{}", rule.id);
-        println!("    {}", rule.summary);
-        for citation in rule.citations {
-            println!("    - {} {}", citation.source, citation.locator);
+    for reader in harmo::readers::READERS {
+        let topic = reader.topic.to_lowercase();
+        println!("\n{topic} reader (reads {}; scores nothing):", reader.reads);
+        for rule in reader.rules {
+            println!("{}", rule.id);
+            println!("    {}", rule.summary);
+            for citation in rule.citations {
+                println!("    - {} {}", citation.source, citation.locator);
+            }
         }
     }
     println!("\nsources:");

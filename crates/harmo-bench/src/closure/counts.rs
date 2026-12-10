@@ -4,7 +4,7 @@
 use crate::cadence::matching::{CadenceCounts, PieceCadences};
 use crate::cadence::offered::OfferedClosure;
 use crate::phrase::matching::{PHRASE_ROWS, PhraseCounts, PiecePhrases};
-use harmo::cadence::CadenceKind;
+use harmo::readers::cadence::CadenceKind;
 use serde::{Deserialize, Serialize};
 
 const KINDS: usize = CadenceKind::ALL.len();

@@ -3,7 +3,7 @@
 
 use crate::cadence::labels::{CadenceLabel, CadenceLabels, CadenceSource};
 use crate::cadence::offered::OfferedClosure;
-use harmo::cadence::{Cadence, CadenceKind};
+use harmo::readers::cadence::{Cadence, CadenceKind};
 use harmo::score::slicing::Slice;
 
 /// How far, in quarter notes, a detected cadence may arrive from a labeled one and still match it.

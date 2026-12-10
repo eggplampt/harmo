@@ -3,7 +3,7 @@
 
 use harmo::output::analysis::Status;
 use harmo::output::phrases::{AlternativeOutput, PhraseEndingOutput, PhrasesOutput, PlaceOutput};
-use harmo::phrase::rules::{CADENCE, FERMATA, GAP, PIECE_END};
+use harmo::readers::phrase::rules::{CADENCE, FERMATA, GAP, PIECE_END};
 
 /// Returns the phrase section: a line per ending of the reading ranked first at the end, then a line per revised ending.
 pub fn phrase_lines(phrases: &PhrasesOutput) -> Vec<String> {
@@ -51,7 +51,7 @@ fn place(place: &PlaceOutput) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use harmo::phrase::Finding;
+    use harmo::readers::phrase::Finding;
 
     #[test]
     fn an_interpretive_ending_lists_its_evidence_and_alternatives() {

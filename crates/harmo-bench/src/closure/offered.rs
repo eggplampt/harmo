@@ -10,7 +10,7 @@ use crate::cadence::summary::CADENCE_GROUPS;
 use crate::closure::intervals::{SPLITS, format_change, format_rate};
 use crate::report::RunRecord;
 use crate::runner::PieceResult;
-use harmo::cadence::CadenceKind;
+use harmo::readers::cadence::CadenceKind;
 use std::collections::HashMap;
 
 const SEED: u64 = 11;

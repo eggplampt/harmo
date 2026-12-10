@@ -18,7 +18,6 @@ use super::rank_history::{
 use super::revision::{RevisionContext, RevisionOutput, revisions_output};
 use super::slices::{SliceOutput, slices_output};
 use super::tonicizations::{TonicizationsOutput, tonicizations_output};
-use crate::cadence::rules::{CADENCE_RULES, CadenceRule};
 use crate::engine::history::{ReadingHistory, rank_histories};
 use crate::engine::model::{Category, Reading};
 use crate::engine::path::{SegmentReading, settled_segments};
@@ -28,16 +27,14 @@ use crate::engine::search::Analysis;
 use crate::engine::trace::{Contribution, trace_segment};
 use crate::heard::Heard;
 use crate::memory::{KINDS, MemoryKind};
-use crate::modulation::rules::{MODULATION_RULES, ModulationRule};
 use crate::offers::config::OfferConfig;
 use crate::offers::interpretive_spans::is_interpretive;
-use crate::phrase::rules::{PHRASE_RULES, PhraseRule};
 use crate::pitch::tpc_name;
+use crate::readers::{READERS, Reader, ReaderRule};
 use crate::rules::sources::{SOURCES, Source};
 use crate::score::model::Score;
 use crate::score::slicing::{Slice, measure_at};
 use crate::theory::label::Label;
-use crate::tonicization::rules::{TONICIZATION_RULES, TonicizationRule};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -287,45 +284,18 @@ fn rule_infos(rules: &RuleSet) -> Vec<RuleInfo> {
         principles: rule.principles,
         weight: Some(*weight),
     };
-    let cadence_info = |rule: &CadenceRule| RuleInfo {
-        id: rule.id,
-        location: None,
-        topic: "Cadence",
-        hooks: vec![],
-        summary: rule.summary,
-        citations: rule.citations,
-        principles: &[],
-        weight: None,
-    };
-    let phrase_info = |rule: &PhraseRule| RuleInfo {
-        id: rule.id,
-        location: None,
-        topic: "Phrase",
-        hooks: vec![],
-        summary: rule.summary,
-        citations: rule.citations,
-        principles: &[],
-        weight: None,
-    };
-    let modulation_info = |rule: &&ModulationRule| RuleInfo {
-        id: rule.id,
-        location: None,
-        topic: "Modulation",
-        hooks: vec![],
-        summary: rule.summary,
-        citations: rule.citations,
-        principles: &[],
-        weight: None,
-    };
-    let tonicization_info = |rule: &&TonicizationRule| RuleInfo {
-        id: rule.id,
-        location: None,
-        topic: "Tonicization",
-        hooks: vec![],
-        summary: rule.summary,
-        citations: rule.citations,
-        principles: &[],
-        weight: None,
+    let reader_infos = |reader: &Reader| {
+        let info = |rule: &ReaderRule| RuleInfo {
+            id: rule.id,
+            location: None,
+            topic: reader.topic,
+            hooks: vec![],
+            summary: rule.summary,
+            citations: rule.citations,
+            principles: &[],
+            weight: None,
+        };
+        reader.rules.iter().map(info).collect::<Vec<_>>()
     };
     let memory_info = |kind: &MemoryKind| RuleInfo {
         id: kind.id,
@@ -338,10 +308,8 @@ fn rule_infos(rules: &RuleSet) -> Vec<RuleInfo> {
         weight: None,
     };
     let search = rules.rules.iter().zip(&rules.weights).map(info);
-    let readers = CADENCE_RULES.iter().map(cadence_info).chain(PHRASE_RULES.iter().map(phrase_info));
-    let key_readers =
-        MODULATION_RULES.iter().map(modulation_info).chain(TONICIZATION_RULES.iter().map(tonicization_info));
-    search.chain(readers).chain(key_readers).chain(KINDS.iter().map(memory_info)).collect()
+    let readers = READERS.iter().flat_map(reader_infos);
+    search.chain(readers).chain(KINDS.iter().map(memory_info)).collect()
 }
 
 fn topic_name(topic: Topic) -> &'static str {

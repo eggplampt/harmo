@@ -23,6 +23,9 @@ use crate::differences::key::split::is_identical_chord;
 use bass::{SILENT, TwoBasses};
 use detail::{Embellishment, JudgedReading, embellishments, is_supported};
 use harmo::pitch::pitch_class;
+use harmo::readers::tonicization::tonicized_keys::{
+    brief_area_homes, entered_areas, is_same_chord_in, tonicized_keys,
+};
 use harmo::score::frames::LabelRuns;
 use harmo::score::slicing::Slice;
 use harmo::theory::key::Key;
@@ -32,9 +35,6 @@ use harmo::theory::label::equivalence::{
     is_rootless_dominant, is_same_but_inversion, is_tonicized_chord_in_its_key, is_triad_and_its_seventh,
 };
 use harmo::theory::label::matching::is_exact_match;
-use harmo::tonicization::tonicized_keys::{
-    brief_area_homes, entered_areas, is_same_chord_in, tonicized_keys,
-};
 use pedal::{Pedal, find_pedals};
 use pivot::{KeyChanges, shared_change};
 use serde::Serialize;

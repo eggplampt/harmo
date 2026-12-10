@@ -111,7 +111,7 @@ fn at_cadences(piece: &BenchPiece) -> Vec<Option<Mark>> {
     let mut marks = vec![None; piece.slices.len()];
     let Some(labels) = &piece.cadence_labels else { return marks };
     for label in labels.labels.iter().filter(|l| mode() != "typed" || l.kind.is_some()) {
-        let may_be_half = label.kind.is_none_or(|k| k == harmo::cadence::CadenceKind::Half);
+        let may_be_half = label.kind.is_none_or(|k| k == harmo::readers::cadence::CadenceKind::Half);
         if mode() == "cadence-full" {
             let (before, after) = (label.time - CADENCE_WINDOW.0, label.time + CADENCE_WINDOW.1);
             for (at, slice) in piece.slices.iter().enumerate() {

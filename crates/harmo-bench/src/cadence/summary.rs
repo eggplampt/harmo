@@ -65,7 +65,7 @@ fn describe(counts: &CadenceCounts, bars: u64) -> String {
     let percent = |a: u64, b: u64| if b == 0 { f64::NAN } else { 100.0 * a as f64 / b as f64 };
     let per_100_bars = |n: u64| percent(n, bars);
     let mut text = String::new();
-    for kind in harmo::cadence::CadenceKind::ALL {
+    for kind in harmo::readers::cadence::CadenceKind::ALL {
         let k = kind as usize;
         let (labels, detections, hits) = (counts.labels[k], counts.detections[k], counts.confusion[k][k]);
         if labels + detections > 0 {

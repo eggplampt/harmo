@@ -1,8 +1,8 @@
 //! What the expert-context probe takes from the main expert's analysis at each slice,
 //! using only the expert's labels and cadences up to the slice.
 
-use harmo::cadence::CadenceKind;
 use harmo::pitch::pitch_class;
+use harmo::readers::cadence::CadenceKind;
 use harmo::score::frames::FRAME;
 use harmo::score::slicing::Slice;
 use harmo::theory::chord::Chord;

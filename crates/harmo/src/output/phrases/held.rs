@@ -1,11 +1,11 @@
 //! The phrase endings of the divisions held after each slice, each with the moments at which it is held.
 
-use crate::cadence::Cadence;
 use crate::heard::Heard;
 use crate::output::cadences::held::extend_runs;
 use crate::output::phrases::PlaceOutput;
-use crate::phrase::Evidence;
-use crate::phrase::held::ending_slices_held;
+use crate::readers::cadence::Cadence;
+use crate::readers::phrase::Evidence;
+use crate::readers::phrase::held::ending_slices_held;
 use serde::Serialize;
 use std::collections::BTreeMap;
 

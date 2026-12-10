@@ -2,7 +2,7 @@
 
 use crate::phrase::matching::{PHRASE_ROWS, PhraseCounts};
 use crate::runner::PieceResult;
-use harmo::phrase::Evidence;
+use harmo::readers::phrase::Evidence;
 
 /// The corpora summarized, by name, and how a piece is recognized as one of them.
 pub const PHRASE_GROUPS: &[(&str, &str)] =

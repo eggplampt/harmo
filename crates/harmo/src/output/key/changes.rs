@@ -3,14 +3,14 @@
 
 pub mod held;
 
-use crate::cadence::trace::Finding;
 use crate::engine::path::{SegmentReading, settled_segments};
-use crate::modulation::trace::{chord_name, figure_in, trace_key_change};
-use crate::modulation::{KeyChange, Passage, key_changes};
 use crate::output::cadences::CadenceContext;
 use crate::output::offered::events::{OfferedEvent, offered_events};
 use crate::output::offered::moments::{HeardThere, OfferedMoment};
 use crate::output::phrases::PlaceOutput;
+use crate::readers::Finding;
+use crate::readers::modulation::trace::{chord_name, figure_in, trace_key_change};
+use crate::readers::modulation::{KeyChange, Passage, key_changes};
 use crate::score::model::Measure;
 use crate::score::slicing::measure_at;
 use crate::theory::label::Label;

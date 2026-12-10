@@ -9,11 +9,11 @@
 
 use crate::equivalence::pivot::KeyChanges;
 use crate::equivalence::six_four::cadential_resolutions;
+use harmo::readers::tonicization::tonicized_keys::tonicized_keys;
 use harmo::score::frames::LabelRuns;
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
 use harmo::theory::label::equivalence::{is_same_but_inversion, is_tonic_six_four};
-use harmo::tonicization::tonicized_keys::tonicized_keys;
 
 /// A brief run of labels between two statements of another chord.
 #[derive(Clone, Copy, Debug)]

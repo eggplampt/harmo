@@ -27,7 +27,6 @@ use super::surface::counts::AnalysisFrames;
 use super::surface::fit::SurfaceClass;
 use super::surface::split::surface_classes;
 use super::thin_texture::thin_frames;
-use harmo::cadence::reader::cadences_top;
 use harmo::engine::model::KeyHypothesisId;
 use harmo::engine::path::segments_of;
 use harmo::engine::ruleset::RuleSet;
@@ -39,10 +38,11 @@ use harmo::offers::interpretive_spans::{InterpretiveSpans, interpretive_spans};
 use harmo::offers::layer::LayerOffers;
 use harmo::offers::offered::closure::hear_offered;
 use harmo::offers::offered::holders::offered_at;
-use harmo::phrase::Evidence;
-use harmo::phrase::listener::{HeardNow, hear_now};
-use harmo::phrase::melody::{MelodyNote, melody_of};
-use harmo::phrase::reader::Music;
+use harmo::readers::cadence::reader::cadences_top;
+use harmo::readers::phrase::Evidence;
+use harmo::readers::phrase::listener::{HeardNow, hear_now};
+use harmo::readers::phrase::melody::{MelodyNote, melody_of};
+use harmo::readers::phrase::reader::Music;
 use harmo::score::frames::{FRAME, frame_labels, frame_slices};
 use harmo::score::model::Measure;
 use harmo::score::musicxml::read_score;
@@ -390,7 +390,8 @@ fn piece_cadences(
     config: &EvalConfig,
 ) -> (Option<PieceCadences>, Option<PiecePhrases>, Option<PieceClosure>) {
     let labels = piece.cadence_labels.as_ref();
-    let count = |cadences: &[harmo::cadence::Cadence]| count_cadences(labels, cadences, &piece.slices);
+    let count =
+        |cadences: &[harmo::readers::cadence::Cadence]| count_cadences(labels, cadences, &piece.slices);
     let moments = Heard::moments(analysis, &piece.slices, config.offers.offer_lag);
     let moments = moments.map(|heard| heard.with_score(&piece.melody, &piece.measures));
     let evidences: Vec<Evidence> = Evidence::ADDED.iter().map(|&(_, evidence)| evidence).collect();

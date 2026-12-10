@@ -9,14 +9,14 @@ use super::cadences::held::extend_runs;
 use super::offered::events::{OfferedEvent, offered_events};
 use super::offered::moments::{HeardThere, OfferedMoment};
 use super::phrases::PlaceOutput;
-use crate::cadence::trace::Finding;
 use crate::engine::path::{SegmentReading, settled_segments};
 use crate::heard::Heard;
+use crate::readers::Finding;
+use crate::readers::tonicization::trace::trace_tonicization;
+use crate::readers::tonicization::{Notation, Tonicization, tonicizations};
 use crate::score::model::Measure;
 use crate::score::slicing::measure_at;
 use crate::theory::label::Label;
-use crate::tonicization::trace::trace_tonicization;
-use crate::tonicization::{Notation, Tonicization, tonicizations};
 use serde::Serialize;
 
 #[derive(Serialize)]

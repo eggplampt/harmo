@@ -7,9 +7,9 @@ use cadences::{ExpertCadences, expert_cadences};
 use differences::{Difference, differences};
 use harmo::engine::search::Analysis;
 use harmo::pitch::tpc_name;
+use harmo::readers::tonicization::{Notation, tonicizations};
 use harmo::score::frames::{FRAME, label_runs_by};
 use harmo::theory::label::Label;
-use harmo::tonicization::{Notation, tonicizations};
 use harmo_bench::manifest::{Manifest, ManifestPiece};
 use harmo_bench::practical::tally::PieceExperts;
 use harmo_bench::runner::{BenchPiece, EvalConfig, load_pieces, offered_frames};
@@ -149,7 +149,7 @@ fn expert_tonicizations(frames: &[Option<Label>]) -> Vec<ExpertTonicization> {
     let runs: Vec<(Label, usize, usize)> =
         label_runs_by(frames, |a, b| a == b).iter().filter_map(labeled).collect();
     let chords: Vec<Label> = runs.iter().map(|&(label, _, _)| label).collect();
-    let described = |tonicization: &harmo::tonicization::Tonicization| ExpertTonicization {
+    let described = |tonicization: &harmo::readers::tonicization::Tonicization| ExpertTonicization {
         start: runs[tonicization.first].1 as f64 * FRAME,
         end: runs[tonicization.last].2 as f64 * FRAME,
         home: tonicization.home.name(),

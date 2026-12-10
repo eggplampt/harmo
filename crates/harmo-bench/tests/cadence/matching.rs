@@ -1,4 +1,4 @@
-use harmo::cadence::CadenceKind;
+use harmo::readers::cadence::CadenceKind;
 use harmo_bench::cadence::labels::CadenceLabel;
 use harmo_bench::cadence::matching::*;
 

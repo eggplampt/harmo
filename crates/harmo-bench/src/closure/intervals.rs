@@ -8,7 +8,7 @@ use crate::cadence::summary::CADENCE_GROUPS;
 use crate::closure::counts::{Matches, PieceClosure, rates};
 use crate::report::RunRecord;
 use crate::runner::PieceResult;
-use harmo::cadence::CadenceKind;
+use harmo::readers::cadence::CadenceKind;
 use std::collections::HashMap;
 
 const SEED: u64 = 9;

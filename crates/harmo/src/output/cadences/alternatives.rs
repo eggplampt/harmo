@@ -1,8 +1,8 @@
 //! Ranks the cadence readings of one arrival: those the same key reading may be heard to make, and those
 //! that the other hypotheses of a beam imply.
 
-use crate::cadence::Cadence;
-use crate::cadence::trace::Finding;
+use crate::readers::Finding;
+use crate::readers::cadence::Cadence;
 use serde::Serialize;
 
 /// A cadence's type and key, without its place.

@@ -4,8 +4,8 @@
 
 use crate::cadence::labels::CadenceLabels;
 use crate::cadence::matching::CADENCE_TOLERANCE;
-use harmo::cadence::{Cadence, CadenceKind};
 use harmo::offers::offered::closure::OfferedHearing;
+use harmo::readers::cadence::{Cadence, CadenceKind};
 use harmo::score::slicing::Slice;
 use serde::{Deserialize, Serialize};
 

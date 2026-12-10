@@ -39,7 +39,7 @@ pub fn is_applied_in_other_key(a: &Label, b: &Label) -> bool {
 /// V7/vi then vi (Kostka, Payne and Almén 2023, p. 256), and Kostka, Payne and Almén write
 /// V65/IV then IV as "equally correct" with V65 then I under a bracket for the key of IV (pp. 288–289).
 /// The caller must check that a chord leading into that key comes first
-/// ([`crate::tonicization::tonicized_keys::entered_areas`]): without one
+/// ([`crate::readers::tonicization::tonicized_keys::entered_areas`]): without one
 /// the expert hears the chord as already in the new key before anything in the music turns there.
 /// Only the tonic is credited. Another chord written relative to the key says what it does there,
 /// such as IV/V, the subdominant of the key of V, which the plain numeral, I, names as the main tonic;

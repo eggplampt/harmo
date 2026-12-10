@@ -3,15 +3,16 @@
 //! type, what the detector found on the reading offered first; and for each cadence offered that matches no label,
 //! the chords it read and the analyst's labels around it.
 
-use harmo::cadence::hearing::hearing_at;
-use harmo::cadence::judgment::Judgment;
-use harmo::cadence::trace::{Finding, describe};
-use harmo::cadence::{Cadence, CadenceKind};
 use harmo::engine::model::KeySegment;
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::{Analysis, analyze};
 use harmo::heard::Heard;
 use harmo::offers::offered::closure::{OfferedHearing, hear_offered};
+use harmo::readers::Finding;
+use harmo::readers::cadence::hearing::hearing_at;
+use harmo::readers::cadence::judgment::Judgment;
+use harmo::readers::cadence::trace::describe;
+use harmo::readers::cadence::{Cadence, CadenceKind};
 use harmo::score::frames::FRAME;
 use harmo_bench::cadence::matching::CADENCE_TOLERANCE;
 use harmo_bench::cadence::offered::distinct_cadences;

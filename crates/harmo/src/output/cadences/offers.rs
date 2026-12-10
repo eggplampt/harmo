@@ -1,9 +1,6 @@
 //! Gathers the alternatives of a cadence of the reading ranked first at the end: the cadences its own key reading may be heard
 //! to make instead, and the cadence readings that the other hypotheses of the beam imply for its arrival.
 
-use crate::cadence::hearing::hearing_at;
-use crate::cadence::judgment::Judgment;
-use crate::cadence::trace::{trace, trace_alternative};
 use crate::engine::search::Analysis;
 use crate::heard::Heard;
 use crate::offers::config::OfferConfig;
@@ -11,6 +8,9 @@ use crate::offers::offer::pool::OfferPool;
 use crate::output::cadences::alternatives::{
     CadenceReading, Ranked, Ranking, rank_alternatives, with_readings_within,
 };
+use crate::readers::cadence::hearing::hearing_at;
+use crate::readers::cadence::judgment::Judgment;
+use crate::readers::cadence::trace::{trace, trace_alternative};
 use crate::score::slicing::Slice;
 
 /// Ranks the alternatives of a cadence of the reading ranked first at the end. Those of its own key reading come first, at

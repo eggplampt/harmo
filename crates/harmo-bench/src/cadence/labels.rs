@@ -2,7 +2,7 @@
 
 use crate::groundtruth::load_harmonies;
 use crate::manifest::ManifestPiece;
-use harmo::cadence::CadenceKind;
+use harmo::readers::cadence::CadenceKind;
 use harmo::score::model::{Offset, Score};
 use harmo::theory::key::Key;
 use std::path::Path;

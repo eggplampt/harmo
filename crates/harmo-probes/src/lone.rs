@@ -2,18 +2,18 @@
 //! detected and each phrase ending placed, in the reading ranked first at the end and the readings held at each moment, how
 //! many members of its chords sound, whether it lies in a single line, and whether it matches a label.
 
-use harmo::cadence::judgment::{Judgment, Role};
-use harmo::cadence::reader::judgments_top;
-use harmo::cadence::trace::describe;
-use harmo::cadence::{Cadence, CadenceKind};
 use harmo::engine::model::KeySegment;
 use harmo::engine::path::settled_segments;
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::analyze;
 use harmo::heard::Heard;
-use harmo::phrase::listener::hear_now;
-use harmo::phrase::reader::{Music, ending_slices_top};
-use harmo::phrase::{Evidence, LOOK_AHEAD};
+use harmo::readers::cadence::judgment::{Judgment, Role};
+use harmo::readers::cadence::reader::judgments_top;
+use harmo::readers::cadence::trace::describe;
+use harmo::readers::cadence::{Cadence, CadenceKind};
+use harmo::readers::phrase::listener::hear_now;
+use harmo::readers::phrase::reader::{Music, ending_slices_top};
+use harmo::readers::phrase::{Evidence, LOOK_AHEAD};
 use harmo::score::slicing::Slice;
 use harmo_bench::cadence::labels::CadenceLabel;
 use harmo_bench::cadence::matching::match_pairs;
@@ -148,8 +148,8 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
 
 /// Returns the slices on which the melody's last note before each fermata ends begins, as the phrase
 /// reader marks them.
-fn fermata_slices(slices: &[Slice], melody: &[harmo::phrase::melody::MelodyNote]) -> Vec<usize> {
-    let found = harmo::phrase::candidates::candidates(slices, melody, &[]);
+fn fermata_slices(slices: &[Slice], melody: &[harmo::readers::phrase::melody::MelodyNote]) -> Vec<usize> {
+    let found = harmo::readers::phrase::candidates::candidates(slices, melody, &[]);
     found.iter().filter(|c| c.fermata_end.is_some()).map(|c| c.slice).collect()
 }
 
@@ -189,7 +189,11 @@ fn members_sounding(slices: &[Slice], segment: &KeySegment, within: f64) -> usiz
 
 /// Returns whether, after the melody note at `at`, a note of another part begins before the melody's next
 /// note and within two quarter notes, with nothing but one pitch class at a time sounding until it.
-fn line_continues(slices: &[Slice], melody: &[harmo::phrase::melody::MelodyNote], at: usize) -> bool {
+fn line_continues(
+    slices: &[Slice],
+    melody: &[harmo::readers::phrase::melody::MelodyNote],
+    at: usize,
+) -> bool {
     let start = slices[at].start;
     let next_melody = melody.iter().map(|n| n.onset).find(|&t| t > start + 1e-6).unwrap_or(f64::INFINITY);
     let end = next_melody.min(start + LOOK_AHEAD);

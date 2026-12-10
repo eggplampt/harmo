@@ -5,7 +5,6 @@
 //! reading, heard from the start, decides what it hears there.
 
 use crate::heard::Heard;
-use crate::modulation::{KeyChange, key_changes};
 use crate::offers::offer::pool::OfferPool;
 use crate::offers::offered::closure::{OfferedHearing, hear_offered};
 use crate::output::cadences::{CadenceContext, CadencePlaceOutput, place};
@@ -13,9 +12,10 @@ use crate::output::key::changes::{KeyChangeReading, key_change_reading};
 use crate::output::offered::events::OfferedHearer;
 use crate::output::phrases::PlaceOutput;
 use crate::output::tonicizations::{TonicizationReading, tonicization_reading};
-use crate::phrase::melody::melody_of;
+use crate::readers::modulation::{KeyChange, key_changes};
+use crate::readers::phrase::melody::melody_of;
+use crate::readers::tonicization::{Notation, Tonicization, tonicizations};
 use crate::theory::label::Label;
-use crate::tonicization::{Notation, Tonicization, tonicizations};
 
 /// The readings offered at one moment, each with what it hears there.
 #[derive(Debug)]

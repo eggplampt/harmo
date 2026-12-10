@@ -1,4 +1,3 @@
-use harmo::cadence::judgment::Role;
 use harmo::output::analysis::Status;
 use harmo::output::cadences::CadenceChordOutput;
 use harmo::output::cadences::CadenceOutput;
@@ -6,6 +5,7 @@ use harmo::output::cadences::CadencePlaceOutput;
 use harmo::output::cadences::CadencesOutput;
 use harmo::output::cadences::alternatives::CadenceReading;
 use harmo::output::cadences::alternatives::Ranked;
+use harmo::readers::cadence::judgment::Role;
 use harmo_cli::analyze::cadences::*;
 
 fn place_of(kind: &'static str, key: &str, measure: &str) -> CadencePlaceOutput {

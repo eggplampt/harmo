@@ -113,7 +113,7 @@ fn offered_cadence(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use harmo::cadence::CadenceKind;
+    use harmo::readers::cadence::CadenceKind;
 
     fn label(kind: Option<CadenceKind>) -> CadenceLabel {
         CadenceLabel { time: 4.0, kind, key: None }

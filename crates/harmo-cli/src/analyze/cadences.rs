@@ -1,9 +1,9 @@
 //! The lines that `analyze` prints after the spans: the first-ranked reading's cadences and those later music revised.
 
-use harmo::cadence::judgment::Role;
 use harmo::output::analysis::Status;
 use harmo::output::cadences::alternatives::Ranked;
 use harmo::output::cadences::{CadenceOutput, CadencePlaceOutput, CadencesOutput};
+use harmo::readers::cadence::judgment::Role;
 
 /// Returns the cadence section: a line per cadence of the reading ranked first at the end, then a line per revised cadence.
 pub fn cadence_lines(cadences: &CadencesOutput) -> Vec<String> {

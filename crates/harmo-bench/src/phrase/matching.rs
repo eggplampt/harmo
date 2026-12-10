@@ -4,9 +4,9 @@
 use crate::cadence::labels::CadenceLabel;
 use crate::cadence::matching::match_pairs;
 use crate::closure::counts::{Matches, SecondAnalyst};
-use harmo::cadence::Cadence;
-use harmo::phrase::Evidence;
-use harmo::phrase::reader::{Music, ending_slices_top};
+use harmo::readers::cadence::Cadence;
+use harmo::readers::phrase::Evidence;
+use harmo::readers::phrase::reader::{Music, ending_slices_top};
 
 /// The rows of the measure: the cadence arrivals, then the reader with each added kind of evidence.
 pub const PHRASE_ROWS: usize = 1 + Evidence::ADDED.len();
