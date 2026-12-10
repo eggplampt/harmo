@@ -46,9 +46,6 @@ pub fn layer_offers_heard(heard: &Heard, config: &EvalConfig) -> LayerOffers {
     add_rootless(&mut offers, (heard, &pool), config);
     add_triad(&mut offers, (heard, &pool), config);
     add_arpeggio(&mut offers, (heard, &pool), config);
-    if std::env::var("R62_THIRD").is_ok() {
-        super::third_offers::add_third(&mut offers, (heard, &pool), config);
-    }
     add_whole_readings(&mut offers, &offered_from(heard, &pool, config));
     offers
 }
