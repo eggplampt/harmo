@@ -794,6 +794,19 @@ for _analyst in ("main", "B"):
             ("m331 V7\n\nm333 V", "m331 V7\nm332 i b2.33 V7/V\nm333 V"),
         ]
     )
+# Round 58 labelfit check of Les Adieux/i. In mm. 77-78, 81-82 and 85-86 a single line steps down between the
+# held chords, D-flat5-C5, C5-C-flat4 and C-flat4-B-flat4, and the second note of each pair is the lowest note
+# of the chord that follows (V42/iii over C, the German sixth over C-flat, V7 over B-flat). The analysis
+# changes chord a bar later, so C5 sounds alone under i6 (D-flat-F-B-flat), C-flat4 under V42/iii and
+# B-flat4 under the German sixth (mm. 78, 82 and 86 0.00 -> 1.00; mm. 78-90 0.747 -> 0.976). The DCML
+# analysis also changes chord in these bars.
+KEY_CORRECTIONS.setdefault(("piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1", "main"), []).extend(
+    [
+        ("m79 Eb: V42/iii", "m78 Eb: V42/iii"),
+        ("m83 Ger65", "m82 Ger65"),
+        ("m87 V7", "m86 V7"),
+    ]
+)
 # Inversions that every part contradicts, found with the inversion check of `harmo labelfit`.
 INVERSION_CORRECTIONS = {
     # The cello holds G2 under E-G-B-flat-D-flat (B-flat is in the second violin): viio65, not viio43.
