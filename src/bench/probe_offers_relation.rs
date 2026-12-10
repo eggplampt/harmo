@@ -40,7 +40,7 @@ fn key_relation(alternative: &Label, first: &Label) -> &'static str {
 }
 
 /// Names how two keys relate.
-fn keys_relation(a: Key, b: Key) -> &'static str {
+pub fn keys_relation(a: Key, b: Key) -> &'static str {
     let (major, minor) = if a.mode == Mode::Major { (a, b) } else { (b, a) };
     if a == b {
         "same reference key"

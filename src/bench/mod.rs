@@ -81,6 +81,7 @@ pub mod probe_cadences;
 
 pub mod arpeggio_offers;
 pub mod probe_both_chords;
+pub mod probe_both_keys;
 pub mod probe_lone;
 pub mod probe_lost;
 pub mod probe_lost_causes;
