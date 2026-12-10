@@ -34,7 +34,7 @@ pub fn judge_check(headline: &Headline, set: &str, check: &'static Check) -> Vec
     };
     let earned = check
         .is_earnable
-        .then(|| headline.values(set, Figure::Earned).and_then(|values| values.changes))
+        .then(|| headline.values(set, earned_figure(check)).and_then(|values| values.changes))
         .flatten();
     let judged = |(column, change): (usize, &Interval)| {
         let tolerance = tolerance(set, check, column);
@@ -48,7 +48,7 @@ pub fn judge_check(headline: &Headline, set: &str, check: &'static Check) -> Vec
 /// Returns the number of decimals of a check's figure: points for shares, more for counts per moment.
 pub fn check_decimals(check: &Check) -> usize {
     match check.figure {
-        Figure::UnexplainedPerMoment => 4,
+        Figure::UnexplainedPerMoment | Figure::LayerUnexplained => 4,
         _ => 2,
     }
 }
@@ -178,4 +178,13 @@ pub fn check_changes(headline: &Headline) -> BTreeMap<String, BTreeMap<&'static 
         }
     }
     changes
+}
+
+/// The earned figure that excuses a rise in the check's figure: that of the offers by layer for the keys and
+/// chords offered by layer, that of the readings offered whole otherwise.
+fn earned_figure(check: &Check) -> Figure {
+    match check.figure {
+        Figure::LayerUnexplained => Figure::LayerEarned,
+        _ => Figure::Earned,
+    }
 }

@@ -34,7 +34,7 @@ pub struct Check {
 
 const LAYERS: &[&str] = &["whole", "key", "chord"];
 
-pub const CHECKS: [Check; 5] = [
+pub const CHECKS: [Check; 6] = [
     Check {
         id: "acceptable offered",
         figure: Figure::Acceptable,
@@ -74,6 +74,14 @@ pub const CHECKS: [Check; 5] = [
         better: Better::Lower,
         role: Role::MustNotHarm,
         is_earnable: false,
+    },
+    Check {
+        id: "unexplained layer offers per moment",
+        figure: Figure::LayerUnexplained,
+        columns: &["key", "chord"],
+        better: Better::Lower,
+        role: Role::Improves,
+        is_earnable: true,
     },
 ];
 

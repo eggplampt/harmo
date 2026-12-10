@@ -31,6 +31,11 @@ earned (below).";
 const EARNED: &str = "Are extra readings earned? Per moment, the alternatives that are right, written differently \
 or defensible, less twice the unexplained ones. Where the interval of its change is not wholly below zero, a rise in \
 that layer's unexplained alternatives does not count against the change, in the set or collection concerned.";
+const LAYER_UNEXPLAINED: &str = "2b. Fewer poor keys and chords offered by layer: the keys and chords offered one layer \
+at a time after the first of each, judged by the key alone and the chord alone, that are unexplained, per moment. A \
+rise is allowed where that layer's offers are earned (below).";
+const LAYER_EARNED: &str = "Are the offers by layer earned? Per moment, the keys and chords offered by layer after the \
+first of each that are right, written differently or defensible, less twice the unexplained ones.";
 const BOTH: &str = "3. When experts disagree, are both views offered? Where two experts give different readings, \
 the share of the music where the engine offers both two bars after the moment, each layer offered on its own.";
 const SHARED: &str = "Where experts agree, is their reading kept? Where two experts give the same reading, the share \
@@ -149,6 +154,8 @@ pub fn print_headline(headline: &Headline) {
     check_section(headline, ACCEPTABLE, &CHECKS[0]);
     check_section(headline, UNEXPLAINED, &CHECKS[1]);
     section(headline, EARNED, &[(Figure::Earned, &["whole", "key", "chord"])]);
+    check_section(headline, LAYER_UNEXPLAINED, &CHECKS[5]);
+    section(headline, LAYER_EARNED, &[(Figure::LayerEarned, &["key", "chord"])]);
     check_section(headline, BOTH, &CHECKS[2]);
     heading("What it must not harm");
     check_section(headline, SHARED, &CHECKS[3]);
@@ -275,7 +282,11 @@ fn joined(figures: &[(Figure, &[&str])], parts: &[Values]) -> (Values, Vec<usize
 /// Returns the number of decimals of each column of a figure.
 fn decimals(figure: Figure) -> Vec<usize> {
     let decimals = match figure {
-        Figure::AlternativesPerMoment(_) | Figure::Earned | Figure::UnexplainedPerMoment => 4,
+        Figure::AlternativesPerMoment(_)
+        | Figure::Earned
+        | Figure::UnexplainedPerMoment
+        | Figure::LayerUnexplained
+        | Figure::LayerEarned => 4,
         Figure::MeanOffered => 2,
         _ => 1,
     };

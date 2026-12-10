@@ -9,6 +9,7 @@ use super::equivalence::EQUIVALENCES;
 use super::interpretive_spans::InterpretiveSpans;
 use super::key_status_counts::KeyStatusCounts;
 use super::layer_coverage::{LAYERS, LayerCoverage, LayerSummary};
+use super::layer_judged::LayerAlternatives;
 use super::metrics::{Agreement, AgreementSummary};
 use super::offer_delay::{DELAY_LAYERS, DelaySummary, OfferDelays};
 use super::offered_counts::OfferedCounts;
@@ -108,6 +109,9 @@ pub struct PieceRecord {
     /// The readings offered once settled at each labelled frame, with their verdicts. Older runs lack them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offered_lists: Option<OfferedLists>,
+    /// The keys and chords offered by layer once settled, after the first of each, by verdict. Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layer_alternatives: Option<LayerAlternatives>,
 }
 
 /// Counts behind how often both experts' readings are offered where they differ, in one piece.
@@ -207,6 +211,7 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
         practical: Some(r.practical.clone()),
         offered: Some(r.offered.clone()),
         offered_lists: Some(r.offered_lists.clone()),
+        layer_alternatives: Some(r.layer_alternatives.clone()),
     };
     results.iter().map(record).collect()
 }

@@ -99,6 +99,7 @@ pub(crate) mod tests {
             practical: Default::default(),
             offered: Default::default(),
             offered_lists: Default::default(),
+            layer_alternatives: Default::default(),
             timing: Default::default(),
         }
     }

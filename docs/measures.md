@@ -50,6 +50,8 @@ Before trying a change, write down what it is meant to improve and roughly how m
 2. **Fewer poor extra readings:** the unexplained readings offered after the first, per moment.
 3. **Both experts' views are offered** where two experts disagree.
 
+The readings offered by layer, from which the third is measured, are judged too, so that a change to them alone can fail: the keys and the chords offered one layer at a time after the first of each, each judged as the reading of the best hypothesis that holds it (a chord heard at the beat as its holder's reading with that figure), by the key alone or the chord alone. The unexplained ones per moment must not rise, unless that layer's offers are earned two to one, by the same rule as the readings offered whole (below).
+
 **What it must not harm.**
 - **The experts' shared reading:** where two experts give the same reading, how often it is offered, right or written differently ([below](#experts-agree)). Where experts agree, losing their reading is a clear harm.
 - **Order:** how often the change places an unexplained reading ahead of an acceptable one where the run without it did not: an acceptable reading that both runs offer moved behind an unexplained one, or an unexplained reading newly placed ahead of an acceptable one. An acceptable reading added behind an unexplained one already offered does not count, since the list before the change is kept whole and in its order, with one good reading more; nor does a moment where the run without the change offered nothing acceptable, since gaining a good reading behind a poor one is a gain. Against a run that does not record the readings offered at each moment, the order is judged by the share of moments with an unexplained reading ahead of an acceptable one.

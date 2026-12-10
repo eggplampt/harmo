@@ -44,6 +44,7 @@ pub mod key_status_analysts;
 pub mod key_status_counts;
 pub mod layer_coverage;
 pub mod layer_frames;
+pub mod layer_judged;
 pub mod layer_offers;
 pub mod manifest;
 pub mod memory_facts;

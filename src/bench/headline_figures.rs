@@ -2,6 +2,7 @@
 //! read alike from a piece evaluated now and from a piece of a saved run.
 
 use super::layer_coverage::LayerCoverage;
+use super::layer_judged::LayerAlternatives;
 use super::offered_counts::{LayerCounts, OfferedCounts};
 use super::practical_counts::{CategoryCounts, PracticalCounts, by_category};
 use super::report::PieceRecord;
@@ -16,6 +17,7 @@ pub struct PieceCounts<'a> {
     pub offered: Option<&'a OfferedCounts>,
     pub layers: Option<&'a LayerCoverage>,
     pub shared: Option<&'a SharedReading>,
+    pub layer_alternatives: Option<&'a LayerAlternatives>,
 }
 
 impl<'a> PieceCounts<'a> {
@@ -25,6 +27,7 @@ impl<'a> PieceCounts<'a> {
             offered: Some(&result.offered),
             layers: result.agreement.as_ref().map(|agreement| &agreement.layers),
             shared: result.agreement.as_ref().map(|agreement| &agreement.shared),
+            layer_alternatives: Some(&result.layer_alternatives),
         }
     }
 
@@ -34,6 +37,7 @@ impl<'a> PieceCounts<'a> {
             offered: record.offered.as_ref(),
             layers: record.coverage.as_ref().and_then(|coverage| coverage.layers.as_ref()),
             shared: record.coverage.as_ref().and_then(|coverage| coverage.shared.as_ref()),
+            layer_alternatives: record.layer_alternatives.as_ref(),
         }
     }
 }
@@ -67,6 +71,11 @@ pub enum Figure {
     Earned,
     /// The mean number of readings offered at each moment.
     MeanOffered,
+    /// The unexplained keys and chords offered by layer after the first of each, per moment: key, chord.
+    LayerUnexplained,
+    /// Per moment, the keys and chords offered by layer after the first of each that are right, written
+    /// differently or defensible, less twice the unexplained ones: key, chord.
+    LayerEarned,
     /// Where two experts differ, how often both their readings are offered two bars on, each layer offered on its
     /// own: key, chord, key and chord.
     BothOffered,
@@ -131,6 +140,14 @@ impl Figure {
                 let offered = piece.offered?;
                 LAYERS.map(|layer| earned(of_layer(&offered.alternatives, layer), offered.frames)).to_vec()
             }
+            Figure::LayerUnexplained => {
+                let layers = piece.layer_alternatives?;
+                [&layers.key, &layers.chord].map(|counts| Ratio::per(counts[3], layers.frames)).to_vec()
+            }
+            Figure::LayerEarned => {
+                let layers = piece.layer_alternatives?;
+                [&layers.key, &layers.chord].map(|counts| earned(counts, layers.frames)).to_vec()
+            }
             Figure::MeanOffered => {
                 let offered = piece.offered?;
                 vec![Ratio::per(offered.readings, offered.frames)]
@@ -186,7 +203,13 @@ mod tests {
 
     #[test]
     fn a_saved_piece_without_settled_offers_has_no_best_offered_figure() {
-        let piece = PieceCounts { practical: None, offered: None, layers: None, shared: None };
+        let piece = PieceCounts {
+            practical: None,
+            offered: None,
+            layers: None,
+            shared: None,
+            layer_alternatives: None,
+        };
         assert_eq!(Figure::Best(Layer::Whole).ratios(&piece), None);
     }
 
@@ -197,7 +220,13 @@ mod tests {
             alternatives: LayerCounts { whole: [1, 0, 0, 1], ..LayerCounts::default() },
             ..OfferedCounts::default()
         };
-        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None, shared: None };
+        let piece = PieceCounts {
+            practical: None,
+            offered: Some(&offered),
+            layers: None,
+            shared: None,
+            layer_alternatives: None,
+        };
         let ratios = Figure::Alternatives(Layer::Whole).ratios(&piece).unwrap();
         assert_eq!(ratios[0].whole, 2.0);
     }
@@ -209,7 +238,13 @@ mod tests {
             alternatives: LayerCounts { key: [1, 0, 0, 2], ..LayerCounts::default() },
             ..OfferedCounts::default()
         };
-        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None, shared: None };
+        let piece = PieceCounts {
+            practical: None,
+            offered: Some(&offered),
+            layers: None,
+            shared: None,
+            layer_alternatives: None,
+        };
         let ratios = Figure::AlternativesPerMoment(Layer::Key).ratios(&piece).unwrap();
         assert_eq!((ratios[3].part, ratios[3].whole, ratios[3].scale), (2.0, 4.0, 1.0));
     }
@@ -221,7 +256,13 @@ mod tests {
             best: LayerCounts { whole: [1, 1, 0, 2], ..LayerCounts::default() },
             ..OfferedCounts::default()
         };
-        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None, shared: None };
+        let piece = PieceCounts {
+            practical: None,
+            offered: Some(&offered),
+            layers: None,
+            shared: None,
+            layer_alternatives: None,
+        };
         assert_eq!(Figure::Acceptable.ratios(&piece).unwrap()[0].part, 2.0);
     }
 
@@ -232,7 +273,13 @@ mod tests {
             alternatives: LayerCounts { whole: [1, 1, 1, 1], key: [0, 0, 0, 1], chord: [2, 0, 0, 0] },
             ..OfferedCounts::default()
         };
-        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None, shared: None };
+        let piece = PieceCounts {
+            practical: None,
+            offered: Some(&offered),
+            layers: None,
+            shared: None,
+            layer_alternatives: None,
+        };
         let parts: Vec<f64> = Figure::Earned.ratios(&piece).unwrap().iter().map(|r| r.part).collect();
         assert_eq!(parts, vec![1.0, -2.0, 2.0]);
     }

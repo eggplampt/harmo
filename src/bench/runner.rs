@@ -13,6 +13,7 @@ use super::groundtruth::load_labels;
 use super::interpretive_spans::{InterpretiveSpans, interpretive_spans};
 use super::key_status_counts::{KeyStatusCounts, key_status_frames, piece_key_status};
 use super::layer_frames::layer_frames;
+use super::layer_judged::{LayerAlternatives, layer_alternatives};
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::Agreement;
@@ -260,6 +261,8 @@ pub struct PieceResult {
     /// The readings offered once settled at each labelled frame, with their verdicts.
     #[serde(skip)]
     pub offered_lists: OfferedLists,
+    /// The keys and chords offered by layer once settled, after the first of each, by verdict.
+    pub layer_alternatives: LayerAlternatives,
     pub timing: Timing,
 }
 
@@ -352,6 +355,8 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let settled_started = Instant::now();
     let (offered_settled, offered_lists, settled_verdicts) =
         settled_counts(&analysis, piece, top.len(), config);
+    let experts = PieceExperts::new(piece, config);
+    let layer_alternatives = layer_alternatives(&analysis, piece, top.len(), (&settled, &experts));
     let timing = Timing {
         search,
         layers: layers_seconds,
@@ -396,6 +401,7 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         practical: practical_counts(&analysis, piece, (&top, &offered), config),
         offered: offered_settled,
         offered_lists,
+        layer_alternatives,
         timing,
     }
 }
