@@ -16,6 +16,7 @@ use super::ruleset::RuleSet;
 use super::search::Config;
 use super::search_timing::{SearchPart, Stopwatch};
 use super::segment_extension::held_bass_after;
+use super::seventh_parents::seventh_hearings;
 use std::collections::HashMap;
 use std::ops::Range;
 
@@ -66,6 +67,9 @@ impl Search<'_> {
         }
         if self.config.hearing_parent_margin > 0.0 {
             exits.hearings = hearings(&exits, moment, self.config.history_window);
+        }
+        if self.config.seventh_parent_margin > 0.0 {
+            exits.seventh_hearings = seventh_hearings(&exits, moment, self.config.history_window);
         }
         let at = |level: Level| move |&hypothesis: &KeyHypothesisId| (hypothesis, level);
         let levels: Vec<(KeyHypothesisId, Level)> =

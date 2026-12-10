@@ -27,8 +27,18 @@ impl<'a> KeyTrace<'a> {
     /// Returns what the hooks received for the segment that a key hypothesis ends in,
     /// given the segment's span of slices.
     pub fn of(layers: &'a Layers, slices: &'a [Slice], last: KeyHypothesisId, span: (usize, usize)) -> Self {
+        Self::after(layers, slices, (layers.key.get(last).previous, last), span)
+    }
+
+    /// Returns what the hooks would receive for the segment that `last` ends in had it opened after
+    /// `previous_hypothesis` rather than after its own parent.
+    pub fn after(
+        layers: &'a Layers,
+        slices: &'a [Slice],
+        (previous_hypothesis, last): (KeyHypothesisId, KeyHypothesisId),
+        span: (usize, usize),
+    ) -> Self {
         let segment = layers.segment(last);
-        let previous_hypothesis = layers.key.get(last).previous;
         let previous =
             (previous_hypothesis != KeyHypothesisId::NONE).then(|| layers.segment(previous_hypothesis));
         let reading = segment.reading();

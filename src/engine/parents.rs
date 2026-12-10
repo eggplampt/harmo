@@ -100,7 +100,8 @@ impl Exits {
         }
         self.add_key_parents(scored, positions.clone(), &mut found, config);
         self.add_chord_parents(scored, positions.clone(), &mut found, config);
-        self.add_history_parents(scored, positions, &mut found, config);
+        self.add_history_parents(scored, positions.clone(), &mut found, config);
+        self.add_seventh_parents(scored, positions, &mut found, config);
         found
     }
 

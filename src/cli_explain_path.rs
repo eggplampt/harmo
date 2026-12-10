@@ -9,8 +9,8 @@ use crate::cli_explain_moment::{Moment, best_holder};
 use crate::compare_runs::position::place_of;
 use crate::engine::history::segment_at;
 use crate::engine::model::KeyHypothesisId;
-use crate::engine::path::{SegmentReading, segments_of};
-use crate::engine::trace::trace_segment;
+use crate::engine::path::segments_of;
+use crate::engine::trace::{trace_opening, trace_segment};
 use crate::heard::{Heard, lagged_slice};
 use crate::theory::label::Label;
 use std::collections::BTreeMap;
@@ -22,6 +22,16 @@ const SHOWN_CHANGE: f32 = 0.05;
 
 /// Each rule's share of a gap, positive where it favours the interpretation ranked first.
 type Shares = BTreeMap<&'static str, f32>;
+
+/// How the two interpretations of the segment table end.
+#[derive(Clone, Copy, PartialEq)]
+enum Ending {
+    /// Both last segments are still open, so their close rules have not scored yet.
+    Open,
+    /// The first's path moved on to the new segment that this hypothesis begins, which the holder did not
+    /// begin, so both last segments are closed.
+    Opens(KeyHypothesisId),
+}
 
 impl Moment<'_> {
     /// Writes the path report for the reading that `holds` accepts, from the last slice up to the one the
@@ -61,11 +71,28 @@ impl Moment<'_> {
         }
         let (first, holder, _, gap) = holder_at(last)?;
         lines.push(String::new());
-        lines.push(format!(
-            "After {}, segment by segment from where they part ({gap:.2} apart in all):",
-            self.beat_place(slices[last].start)
-        ));
-        lines.extend(self.segment_lines(first, holder));
+        let opened = (last < until).then(|| self.opened_without(last + 1, holder)).flatten();
+        let place = |slice: usize| self.beat_place(slices[slice].start);
+        let (first, ending) = match opened {
+            Some(opened) => (self.search.analysis.layers.key.get(opened).previous, Ending::Opens(opened)),
+            None => (first, Ending::Open),
+        };
+        let (table, total) = self.segment_lines((first, holder), ending);
+        lines.push(match ending {
+            Ending::Open => {
+                format!(
+                    "After {}, segment by segment from where they part ({gap:.2} apart in all):",
+                    place(last)
+                )
+            }
+            Ending::Opens(_) => format!(
+                "At {}, a new chord opens after the first's interpretation alone. The two lead-ins into it, \
+                 segment by segment from where they part, with the close rules of each one's last chord \
+                 ({total:.2} apart in all):",
+                place(last + 1)
+            ),
+        });
+        lines.extend(table);
         Some(lines)
     }
 
@@ -81,46 +108,58 @@ impl Moment<'_> {
     }
 
     /// One line per segment start from where the two hypotheses part: the readings that begin there, each
-    /// segment's share of the gap by rule, and the gap so far.
-    fn segment_lines(&self, first: KeyHypothesisId, holder: KeyHypothesisId) -> Vec<String> {
-        let (analysis, slices) = (&self.search.analysis, &self.search.slices);
+    /// segment's share of the gap by rule, and the gap so far, which it also returns. With `Ending::Opens`,
+    /// the last segments of both are closed and a last line gives the move from each into the new segment.
+    fn segment_lines(
+        &self,
+        (first, holder): (KeyHypothesisId, KeyHypothesisId),
+        ending: Ending,
+    ) -> (Vec<String>, f32) {
+        let (analysis, slices, rules) = (&self.search.analysis, &self.search.slices, &self.search.rules);
         let paths = [segments_of(analysis, slices, first), segments_of(analysis, slices, holder)];
         let shared = paths[0].iter().zip(&paths[1]).take_while(|(a, b)| a.hypothesis == b.hypothesis).count();
-        let mut rows: BTreeMap<u64, [Option<&SegmentReading>; 2]> = BTreeMap::new();
-        for (side, path) in paths.iter().enumerate() {
+        let mut rows: BTreeMap<u64, ([String; 2], Shares)> = BTreeMap::new();
+        for ((side, path), sign) in paths.iter().enumerate().zip([1.0, -1.0]) {
             for segment in path.iter().skip(shared) {
-                rows.entry(segment.start.to_bits()).or_default()[side] = Some(segment);
+                let is_open =
+                    ending == Ending::Open && path.last().is_some_and(|l| l.hypothesis == segment.hypothesis);
+                let row = rows.entry(segment.start.to_bits()).or_default();
+                row.0[side] = format!("{}: {}", segment.label.key.name(), segment.label.figure());
+                for c in trace_segment(analysis, slices, rules, segment) {
+                    if !(is_open && c.hook.ends_with("_close")) {
+                        *row.1.entry(c.rule).or_default() += sign * c.weighted;
+                    }
+                }
+            }
+        }
+        if let Ending::Opens(opened) = ending {
+            let segment = segments_of(analysis, slices, opened).pop().expect("a hypothesis has a segment");
+            let row = rows.entry(segment.start.to_bits()).or_default();
+            row.0 = [
+                format!("{}: {}", segment.label.key.name(), segment.label.figure()),
+                "(chord goes on)".into(),
+            ];
+            for (after, sign) in [(first, 1.0), (holder, -1.0)] {
+                for c in trace_opening(&analysis.layers, (slices, segment.slices), rules, (after, opened)) {
+                    *row.1.entry(c.rule).or_default() += sign * c.weighted;
+                }
             }
         }
         let mut total = 0.0;
         let mut lines =
             vec![format!("  {:<10} {:<22} {:<22} {:>8}  rules", "start", "first", "holder", "gap so far")];
-        for (start, [in_first, in_holder]) in rows {
-            let mut shares = Shares::new();
-            for (segment, sign) in [(in_first, 1.0), (in_holder, -1.0)] {
-                let Some(segment) = segment else { continue };
-                let is_last =
-                    paths.iter().any(|path| path.last().is_some_and(|l| l.hypothesis == segment.hypothesis));
-                for c in trace_segment(analysis, slices, &self.search.rules, segment) {
-                    if !(is_last && c.hook.ends_with("_close")) {
-                        *shares.entry(c.rule).or_default() += sign * c.weighted;
-                    }
-                }
-            }
+        for (start, ([in_first, in_holder], shares)) in rows {
             total += shares.values().sum::<f32>();
-            let named = |s: Option<&SegmentReading>| {
-                s.map_or("".to_string(), |s| format!("{}: {}", s.label.key.name(), s.label.figure()))
-            };
             lines.push(format!(
                 "  {:<10} {:<22} {:<22} {:>8.2}  {}",
                 self.beat_place(f64::from_bits(start)),
-                named(in_first),
-                named(in_holder),
+                in_first,
+                in_holder,
                 total,
                 strongest(&shares)
             ));
         }
-        lines
+        (lines, total)
     }
 
     fn beat_place(&self, time: f64) -> String {

@@ -48,6 +48,10 @@ pub fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 "hearing-parent-margin",
                 defaults.engine.hearing_parent_margin as f64,
             )? as f32,
+            seventh_parent_margin: number(
+                "seventh-parent-margin",
+                defaults.engine.seventh_parent_margin as f64,
+            )? as f32,
             near_copies: number("near-copies", 0.0)? != 0.0,
             plausible_key_margin: number("plausible-key-margin", 0.0)? as f32,
             plausible_chord_margin: number("plausible-chord-margin", 0.0)? as f32,

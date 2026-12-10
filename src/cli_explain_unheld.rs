@@ -91,6 +91,7 @@ impl Moment<'_> {
             never.beside_beam = holders.iter().all(|holder| !beam.iter().any(|kept| kept == *holder));
             if let Some(pruned) = self.pruned_holder(last + 1, named) {
                 output.dropped = Some(self.dropped_output(last + 1, &pruned));
+                output.merge = self.merge(last + 1, holder);
             } else if let Some(reading) = self.continued(last + 1, &holders) {
                 never.then_heard_as = Some(reading);
             } else if let Some(pruned) = self.pruned_child(last + 1, &holders) {
@@ -98,6 +99,7 @@ impl Moment<'_> {
                 never.then_heard_as =
                     label.map(|label| reading_output(&label, pruned.segment.function.category));
                 output.dropped = Some(self.dropped_output(last + 1, &pruned));
+                output.merge = self.merge(last + 1, holder);
             }
         } else if let Some((slice, pruned)) =
             (self.at..=until).find_map(|s| Some((s, self.pruned_holder(s, named)?)))
@@ -195,7 +197,7 @@ impl Moment<'_> {
         layers.key.ranking(slice).and_then(|beam| beam.first()).map_or(0.0, |best| layers.score(best))
     }
 
-    fn place(&self, slice: usize) -> PlaceOutput {
+    pub(crate) fn place(&self, slice: usize) -> PlaceOutput {
         let time = self.search.slices[slice].start;
         PlaceOutput { time, measure: self.measure_name(time) }
     }

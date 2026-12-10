@@ -6,6 +6,7 @@ use crate::bench::offer_filter::{Candidate, Unheard, left_out_for};
 use crate::bench::offer_pool::OfferPool;
 use crate::bench::runner::{EvalConfig, offered_holders};
 use crate::cli_analyze::ScoreSearch;
+use crate::cli_explain_merge::MergeOutput;
 use crate::cli_explain_unheld::NeverHeldOutput;
 use crate::engine::history::{ReadingHistory, rank_histories, reading_at, segment_at};
 use crate::engine::model::KeyHypothesisId;
@@ -60,6 +61,9 @@ pub struct UnofferedOutput {
     /// Each rule's share of the gap, positive where it favours the reading ranked first (`to`), with what it
     /// found in each (`to` for the first, `from` for this reading), as a revision gives them.
     pub rules: Vec<RevisionRule>,
+    /// Where it was dropped, when a new chord began there after another interpretation than its holder's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub merge: Option<MergeOutput>,
     /// For a reading no interpretation holds when the readings are offered, what the search did with it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub never_held: Option<NeverHeldOutput>,
@@ -78,6 +82,7 @@ impl UnofferedOutput {
             gap: None,
             dropped: None,
             rules: vec![],
+            merge: None,
             never_held: None,
         }
     }
@@ -195,6 +200,7 @@ impl Moment<'_> {
         Some(UnofferedOutput {
             status: "dropped",
             dropped: Some(dropped),
+            merge: self.merge(change.slice, holder),
             ..self.compared(&heard, (beam[0], holder), rank)
         })
     }

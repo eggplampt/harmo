@@ -118,6 +118,7 @@ function main(request: Request): string[] {
     if (source.kind === "revision")
       return segment.revisions?.[source.revision]?.rules[source.rule]?.rule;
     if (source.kind === "unoffered") return unoffered?.rules[source.rule]?.rule;
+    if (source.kind === "merge") return unoffered?.merge?.rules[source.rule]?.rule;
     if (source.kind === "memory") return source.memory;
     return undefined;
   };

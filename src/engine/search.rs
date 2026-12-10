@@ -84,6 +84,12 @@ pub struct Config {
     /// quarter notes as the same chords as the best parent, while its lead-in falls no more than this margin
     /// below the best parent's. Its new segment is held at the best parent's level.
     pub hearing_parent_margin: f32,
+    /// Off at zero: a new reading also opens after the best hypothesis for each other way of hearing sevenths
+    /// over the last `history_window` quarter notes, among those that hear the same triads, basses and keys
+    /// as the best parent and differ from it only by hearing, as chord members, sevenths that have sounded,
+    /// while its lead-in falls no more than this margin below the best parent's.
+    /// Its new segment is held beside the beam, at another level of detail.
+    pub seventh_parent_margin: f32,
     /// A round 35 probe, off by default: near-copies (see `near_copies`) over the last `history_window`
     /// quarter notes take one place in the beam, and one beside it: only the best of them is kept.
     pub near_copies: bool,
@@ -157,6 +163,7 @@ impl Default for Config {
             history_parent_kind: RivalKind::Detail,
             history_parent_margin: 0.0,
             hearing_parent_margin: 0.25,
+            seventh_parent_margin: 1.75,
             near_copies: false,
             plausible_key_margin: 0.0,
             plausible_chord_margin: 0.0,
