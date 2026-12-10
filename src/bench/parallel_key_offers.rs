@@ -12,14 +12,11 @@ use crate::pitch::Tpc;
 use crate::score::slicing::Slice;
 use crate::theory::key::{Key, Mode};
 
-/// How far before the moment, in quarter notes, a degree of the minor mode counts as heard near it. Round 63 set 8,
-/// the window within which the verdicts count a change of key placed at another chord as the same change. Judged
-/// blind, the parallel minor was mostly wrong where the borrowed degree had last sounded more than 4 quarter notes
-/// before the moment, as a lone neighbour note or a single chord after which the major had returned (plausible 2,
-/// doubtful 5, wrong 9 judgements at 8 places), and plausible or doubtful where it had sounded within 4 (plausible
-/// 25, doubtful 20, wrong 1 at 23 places; `tools/practical/r64/causal/`, `final/`): mixture is heard where a
-/// borrowed chord sounds, while the passage stays in its key (Kostka, Payne and Almén 2023, p. 381).
-const MIXTURE_WINDOW: f64 = 4.0;
+/// How far before the moment, in quarter notes, a degree of the minor mode counts as heard near it: the window
+/// within which the verdicts count a change of key placed at another chord as the same change. Round 63 measured
+/// 4, 16 and 32 (both experts' keys offered on agreement-tune +7.26, +10.27 and +13.15 points against +8.21 at 8):
+/// the gain per key added falls as the window grows, and so does the share of the keys added that are an expert's.
+const MIXTURE_WINDOW: f64 = 8.0;
 
 /// Adds to the keys offered at the moment, beyond the limit on keys offered, the parallel minor of the key of the
 /// best-scoring hypothesis, where it is major and the minor mode has been heard by the moment.
