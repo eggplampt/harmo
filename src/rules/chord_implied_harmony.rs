@@ -35,7 +35,7 @@ pub const RULES: &[Rule] = &[Rule {
     ],
     principles: &[],
     explainers: &[],
-    default_weight: 0.5,
+    default_weight: 0.25,
     params: &[SPAN, PROVISIONAL_SHARE],
     hooks: &[
         Hook::Chord(ChordHook::Transition(implied_harmony)),
