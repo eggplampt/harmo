@@ -40,23 +40,7 @@ impl Pedal {
         let is_unmarked_over_bass = truth.inversion == 0 && pitch_class(label.bass()) == self.bass;
         let is_over_pedal = self.is_pedal_point || is_unmarked_over_bass;
         let is_pedal_chord = self.chords.iter().flatten().any(|c| is_exact_match(label, c));
-        // Trial: the reverse, where the expert names the chord in the inversion the pedal makes and the label
-        // names it in root position. PEDAL_BOTH=8 credits it over any pedal point; bit 1 needs the pedal to
-        // begin as the bass of a chord, bit 2 to end as one, bit 4 needs the expert's chord to be a six-four.
-        let mode: u32 = std::env::var("PEDAL_BOTH").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
-        let begins = mode & 1 == 0 || self.chords[0].is_some();
-        let ends = mode & 2 == 0 || self.chords[1].is_some();
-        let six_four = mode & 4 == 0 || truth.inversion == 2;
-        let is_unmarked_above = self.is_pedal_point
-            && mode != 0
-            && begins
-            && ends
-            && six_four
-            && !is_above_pedal
-            && truth.inversion != 0
-            && label.inversion == 0;
-        is_pedal_chord
-            || (is_above_pedal && is_over_pedal || is_unmarked_above) && is_same_but_inversion(label, truth)
+        is_pedal_chord || is_above_pedal && is_over_pedal && is_same_but_inversion(label, truth)
     }
 }
 
