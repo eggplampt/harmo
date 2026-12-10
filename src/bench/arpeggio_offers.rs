@@ -13,7 +13,7 @@ use crate::pitch::{Tpc, pitch_class};
 /// How long each of the two notes must have been the lowest, under another pitch class, in the segment heard:
 /// an eighth note, as the bench asks of an arpeggiated bass, so that a bass that only touches a note does not count.
 const LEAST_TIME: f64 = 0.5;
-/// How near the moment the note named as the bass must sound as the lowest, in quarter notes.
+/// How shortly before the moment, in quarter notes, the note named as the bass must have sounded as the lowest.
 const REACH: f64 = 1.0;
 /// The largest interval in semitones that counts as a step.
 const STEP: i32 = 2;
@@ -28,16 +28,16 @@ pub fn add_arpeggio(offers: &mut LayerOffers, (heard, pool): (&Heard, &OfferPool
     }
 }
 
-/// Returns the slices heard of the run of the hypothesis's segments, around the moment, that hold the moment's
-/// harmony (its root and triad) in any inversion or with or without a seventh.
+/// Returns the slices of the run of the hypothesis's segments that hold the moment's harmony (its root and triad)
+/// in any inversion or with or without a seventh, from its start up to the moment: the notes after the moment have
+/// yet to sound.
 fn harmony_span(heard: &Heard, hypothesis: KeyHypothesisId) -> std::ops::RangeInclusive<usize> {
     let now = heard.now();
     let harmony = |h: KeyHypothesisId| {
         let chord = heard.segment(h).heard.chord;
         (pitch_class(chord.root), chord.quality.triad().unwrap_or(chord.quality))
     };
-    let mut end = heard.last() + 1;
-    let (mut first, mut last) = (now, now);
+    let mut first = now;
     let mut moment_harmony = None;
     for h in heard.path_back(hypothesis) {
         let start = heard.segment(h).heard.start as usize;
@@ -45,40 +45,19 @@ fn harmony_span(heard: &Heard, hypothesis: KeyHypothesisId) -> std::ops::RangeIn
             None if start <= now => {
                 moment_harmony = Some(harmony(h));
                 first = start;
-                last = end - 1;
             }
             None => {}
             Some(held) if harmony(h) == held => first = start,
             Some(_) => break,
         }
-        if moment_harmony.is_none() {
-            end = start;
-        }
     }
-    // Segments after the moment's that hold its harmony extend the span forward.
-    let mut later: Vec<(usize, (u8, crate::theory::chord::Quality))> = heard
-        .path_back(hypothesis)
-        .map(|h| (heard.segment(h).heard.start as usize, harmony(h)))
-        .take_while(|(start, _)| *start > now)
-        .collect();
-    later.reverse();
-    if let Some(held) = moment_harmony {
-        let mut stop = heard.last() + 1;
-        for (start, h) in &later {
-            if *h != held {
-                stop = *start;
-                break;
-            }
-        }
-        last = last.max(stop - 1);
-    }
-    first..=last
+    first..=now
 }
 
 /// Returns the hypothesis's chord at the moment, in root position or first inversion, with the other of its root
 /// and third as the bass, where in the run of its segments holding that harmony each of the two has been the lowest note under another
-/// pitch class for a quarter note or more, the other was reached by a leap from a chord member, and it sounds as
-/// the lowest within a quarter note of the moment.
+/// pitch class for an eighth note or more by the moment, the other was reached by a leap from a chord member, and it
+/// has sounded as the lowest within a quarter note before the moment.
 pub fn arpeggiated_bass(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<ChordName> {
     let segment = heard.segment_at(hypothesis, heard.now())?;
     let chord = ChordName::of(&segment.label());
@@ -107,8 +86,7 @@ pub fn arpeggiated_bass(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<Ch
         is_member(i - 1) && before.zip(now).is_some_and(|(b, n)| (b - n).abs() > STEP)
     };
     let moment = slices[heard.now()].start;
-    let is_near =
-        |i: usize| slices[i].start + slices[i].duration > moment - REACH && slices[i].start < moment + REACH;
+    let is_near = |i: usize| slices[i].start + slices[i].duration > moment - REACH;
     let lowest: Vec<usize> = span.clone().filter(|&i| is_lowest(i, bass)).collect();
     let is_arpeggiated = time(own) >= LEAST_TIME
         && time(bass) >= LEAST_TIME
