@@ -79,7 +79,7 @@ impl Exits {
     /// Adds to the parents among the exits at `positions`, for each other way of hearing sevenths over the
     /// recent music, the best hypothesis that hears the same triads, basses and keys as the best parent and
     /// differs from it only by hearing, as chord members, sevenths that have sounded, while its lead-in falls
-    /// within `Config::seventh_parent_margin` of the best parent's. Its new segment is held beside the beam.
+    /// within `Config::seventh_parent_margin` of the best parent's. Its new segment is held as `Config::seventh_parent_kind` gives.
     pub(super) fn add_seventh_parents(
         &self,
         scored: &[Predecessor],
@@ -88,11 +88,7 @@ impl Exits {
         config: &Config,
     ) {
         let margin = config.seventh_parent_margin;
-        let level = super::parents::rival_level(
-            super::chord_hooks::RivalKind::Detail,
-            found[0].level,
-            &config.detail,
-        );
+        let level = super::parents::rival_level(config.seventh_parent_kind, found[0].level, &config.detail);
         let (Some(level), true) = (level, margin > 0.0) else { return };
         let hearing_of = |i: usize| self.seventh_hearings.get(scored[i].exit);
         let Some(best) = hearing_of(found[0].position).copied() else { return };
