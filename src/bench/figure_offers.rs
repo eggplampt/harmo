@@ -34,12 +34,14 @@ pub fn beat_figure(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<ChordNa
 }
 
 /// Returns the span in which the beat's figure is read: from the beat's onset, or the segment's start
-/// if later, to the end of the slice at the moment, cut at two quarter notes after the onset.
-/// The rest of the beat has yet to sound at the moment.
+/// if later, to the next beat, cut at two quarter notes after the onset and at the end of the music heard when the
+/// offer is reported. The figure is the one heard over the beat, looking back from that point.
 fn beat_window(heard: &Heard, segment_start: usize) -> (f64, f64) {
-    let (slices, now) = (heard.slices(), heard.now());
+    let (slices, now, last) = (heard.slices(), heard.now(), heard.last());
     let onset =
         (segment_start..=now).rev().find(|&i| slices[i].metric_level >= BEAT_LEVEL).unwrap_or(segment_start);
-    let end = slices[now].start + slices[now].duration;
+    let next_beat = (now + 1..slices.len()).find(|&i| slices[i].metric_level >= BEAT_LEVEL);
+    let heard_end = slices[last].start + slices[last].duration;
+    let end = next_beat.map_or(heard_end, |i| slices[i].start).min(heard_end);
     (slices[onset].start, end.min(slices[onset].start + 2.0))
 }
