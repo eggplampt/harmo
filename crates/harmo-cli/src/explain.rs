@@ -8,11 +8,11 @@ pub mod unheld;
 
 use crate::analyze::{ScoreSearch, search_score, search_score_with};
 use crate::args::Args;
-use harmo::engine::near_copies::NEAR_COPIES_CODE;
 use harmo::engine::parents::PARENTS_CODE;
 use harmo::engine::path::settled_segments;
-use harmo::engine::pruning::PRUNING_CODE;
 use harmo::engine::search::KeptReading;
+use harmo::engine::search::near_copies::NEAR_COPIES_CODE;
+use harmo::engine::search::pruning::PRUNING_CODE;
 use harmo::offers::offer::filter::FILTER_CODE;
 use harmo::offers::offered::holders::OFFER_CODE;
 use harmo::output::analysis::{AnalysisOutput, SegmentOutput};

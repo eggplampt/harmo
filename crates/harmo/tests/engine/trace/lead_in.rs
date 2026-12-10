@@ -1,8 +1,8 @@
-use harmo::engine::exits::Exits;
 use harmo::engine::model::Reading;
 use harmo::engine::moment::Moment;
-use harmo::engine::proposals::{LayerScores, Opening, ProposedChord};
 use harmo::engine::ruleset::RuleSet;
+use harmo::engine::search::exits::Exits;
+use harmo::engine::search::proposals::{LayerScores, Opening, ProposedChord};
 use harmo::engine::search::{Config, analyze};
 use harmo::engine::test_layers::i_v_i;
 use harmo::engine::trace::lead_in::*;

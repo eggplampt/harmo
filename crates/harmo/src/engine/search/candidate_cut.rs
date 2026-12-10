@@ -1,8 +1,8 @@
 //! A record of the new readings that the limit on candidates drops at one slice
 //! (see `Config::candidate_limit`), for explaining why a reading never entered the beam.
 
-use super::model::Reading;
-use super::proposals::Opening;
+use crate::engine::model::Reading;
+use crate::engine::search::proposals::Opening;
 
 /// The new readings proposed at one slice, split by whether the limit on candidates kept them.
 #[derive(Clone, Debug, Default, PartialEq)]

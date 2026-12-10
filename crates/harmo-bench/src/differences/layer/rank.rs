@@ -2,8 +2,8 @@
 //! one layer at a time.
 
 use crate::offer::layer::OfferLayer;
+use harmo::engine::layers::ranking::Ranking;
 use harmo::engine::model::Function;
-use harmo::engine::ranking::Ranking;
 use harmo::engine::search::Analysis;
 use harmo::offers::offered::holders::reading_at;
 use harmo::theory::label::Label;

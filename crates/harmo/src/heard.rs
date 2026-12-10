@@ -11,10 +11,10 @@
 use crate::engine::finding::Finding;
 use crate::engine::history::segment_at;
 use crate::engine::key::contexts::KeyHistory;
+use crate::engine::layers::ranking::Ranking;
 use crate::engine::merged::MergedHearings;
 use crate::engine::model::{Function, KeyHypothesisId, KeySegment};
 use crate::engine::path::{SegmentReading, segment_covering, segments_of};
-use crate::engine::ranking::Ranking;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::difference::{RuleDifference, trace_difference};

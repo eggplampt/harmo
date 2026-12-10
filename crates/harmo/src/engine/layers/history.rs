@@ -1,7 +1,7 @@
 //! What a layer's transition hooks read of the layer's own earlier segments.
 
-use super::hypothesis::HypothesisId;
-use super::layers::{Layers, NO_LAYERS};
+use crate::engine::hypothesis::HypothesisId;
+use crate::engine::layers::{Layers, NO_LAYERS};
 use crate::score::slicing::Slice;
 
 /// Read-only access to the segments of the layer whose unit is `U` that precede a transition,

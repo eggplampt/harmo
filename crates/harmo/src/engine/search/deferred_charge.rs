@@ -3,11 +3,11 @@
 //! with one that has not changed yet as if neither had paid. Only pruning sees the difference:
 //! stored scores, the ranking at the end and every reported score keep the charges.
 
-use super::key::contexts::KeyDepartureContext;
-use super::model::KeyHypothesisId;
-use super::moment::Moment;
-use super::pending::{Pending, PendingKeyHypothesis};
-use super::ruleset::RuleSet;
+use crate::engine::key::contexts::KeyDepartureContext;
+use crate::engine::model::KeyHypothesisId;
+use crate::engine::moment::Moment;
+use crate::engine::ruleset::RuleSet;
+use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
 
 /// Which charges for a change of key pruning defers, and for how long.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]

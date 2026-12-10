@@ -1,12 +1,12 @@
 //! Parents kept apart because they hear a seventh that has sounded as a member of its chord
 //! (see `Config::seventh_parent_margin`).
 
-use super::chord::hooks::RivalKind;
-use super::exits::{Exits, Predecessor, best_of};
-use super::model::KeyHypothesisId;
-use super::moment::Moment;
-use super::parents::Parent;
-use super::search::Config;
+use crate::engine::chord::hooks::RivalKind;
+use crate::engine::model::KeyHypothesisId;
+use crate::engine::moment::Moment;
+use crate::engine::parents::Parent;
+use crate::engine::search::Config;
+use crate::engine::search::exits::{Exits, Predecessor, best_of};
 use crate::theory::chord::Quality;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
@@ -48,7 +48,7 @@ impl SeventhHearing {
 /// Returns how each exit's hypothesis hears the chords of the last `window` quarter notes.
 /// The exit from the start of the piece has heard nothing: it is the only exit there, and none is returned.
 pub fn seventh_hearings(exits: &Exits, moment: &Moment, window: f64) -> Vec<SeventhHearing> {
-    let hearing = |exit: &super::exits::KeyExit| {
+    let hearing = |exit: &crate::engine::search::exits::KeyExit| {
         exit.segment.as_ref()?;
         Some(seventh_hearing(moment, exit.hypothesis, window))
     };
@@ -113,7 +113,8 @@ impl Exits {
         config: &Config,
     ) {
         let margin = config.seventh_parent_margin;
-        let level = super::parents::rival_level(config.seventh_parent_kind, found[0].level, &config.detail);
+        let level =
+            crate::engine::parents::rival_level(config.seventh_parent_kind, found[0].level, &config.detail);
         let (Some(level), true) = (level, margin > 0.0) else { return };
         let hearing_of = |i: usize| self.seventh_hearings.get(scored[i].exit);
         let Some(best) = hearing_of(found[0].position).copied() else { return };
@@ -141,7 +142,9 @@ impl Exits {
             heard.extend(hearing_of(parent).map(|h| h.sevenths));
             let omits = hearing_of(parent).is_some_and(|h| best.sevenths & !h.sevenths != 0);
             let level = match (omits, config.seventh_parent_omits) {
-                (true, 2) => super::parents::rival_level(RivalKind::Detail, found[0].level, &config.detail),
+                (true, 2) => {
+                    crate::engine::parents::rival_level(RivalKind::Detail, found[0].level, &config.detail)
+                }
                 _ => Some(level),
             };
             let Some(level) = level else { continue };

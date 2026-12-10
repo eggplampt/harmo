@@ -3,8 +3,8 @@
 //! and, when none reached the end, how the best of the last ones was pruned.
 
 use harmo::engine::model::KeyHypothesisId;
-use harmo::engine::pruning::Pruned;
 use harmo::engine::search::Analysis;
+use harmo::engine::search::pruning::Pruned;
 
 /// How the last descendants of a hypothesis left the beam: the best of the hypotheses
 /// pruned at the slice after the last one at which a descendant was kept.

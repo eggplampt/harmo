@@ -3,9 +3,9 @@
 
 use harmo::engine::history::segment_at;
 use harmo::engine::model::KeySegment;
-use harmo::engine::pruning::{PruneCause, Pruned};
 use harmo::engine::rule::Layer;
 use harmo::engine::search::Analysis;
+use harmo::engine::search::pruning::{PruneCause, Pruned};
 use harmo::score::slicing::Slice;
 use harmo::theory::label::Label;
 

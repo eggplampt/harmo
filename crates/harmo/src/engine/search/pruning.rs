@@ -6,12 +6,12 @@
 //! A reading that the beam holds for some slice therefore leaves it exactly
 //! when pruning drops the last hypotheses that hold it.
 
-use super::layers::Layers;
-use super::model::{KeyHypothesisId, KeySegment};
-use super::near_copies::Recent;
-use super::pending::{Pending, PendingChordHypothesisId, PendingKeyHypothesis};
-use super::rule::Layer;
-use super::search::{Config, KeptReading};
+use crate::engine::layers::Layers;
+use crate::engine::model::{KeyHypothesisId, KeySegment};
+use crate::engine::rule::Layer;
+use crate::engine::search::near_copies::Recent;
+use crate::engine::search::pending::{Pending, PendingChordHypothesisId, PendingKeyHypothesis};
+use crate::engine::search::{Config, KeptReading};
 use crate::pitch::Tpc;
 use crate::theory::chord::Chord;
 use crate::theory::key::Key;

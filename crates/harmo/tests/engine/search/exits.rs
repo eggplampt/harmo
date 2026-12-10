@@ -1,16 +1,16 @@
 use harmo::engine::chord::hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
-use harmo::engine::exits::*;
-use harmo::engine::hearing_parents::{Hearing, hearings};
 use harmo::engine::layers::Layers;
 use harmo::engine::model::ChordHypothesisId;
 use harmo::engine::model::{Function, KeyHypothesisId, Reading};
 use harmo::engine::moment::Moment;
 use harmo::engine::parents::Level;
-use harmo::engine::proposals::LayerScores;
-use harmo::engine::proposals::Opening;
-use harmo::engine::proposals::ProposedChord;
+use harmo::engine::parents::hearing::{Hearing, hearings};
 use harmo::engine::rule::{Hook, Rule, Topic};
 use harmo::engine::ruleset::RuleSet;
+use harmo::engine::search::exits::*;
+use harmo::engine::search::proposals::LayerScores;
+use harmo::engine::search::proposals::Opening;
+use harmo::engine::search::proposals::ProposedChord;
 use harmo::engine::search::{Config, DetailConfig};
 use harmo::engine::test_layers::{
     chord_layer_of, chord_segment, key_layer_of, key_segment, layers_of, slice_of,

@@ -1,10 +1,10 @@
 //! How a chord segment grows slice by slice: its duration, the chord members it has heard,
 //! and the bass that the bass rules decide.
 
-use super::bass::{Bass, BassNote};
-use super::model::{ChordSegment, HeldBass};
-use super::moment::Moment;
-use super::ruleset::RuleSet;
+use crate::engine::bass::{Bass, BassNote};
+use crate::engine::model::{ChordSegment, HeldBass};
+use crate::engine::moment::Moment;
+use crate::engine::ruleset::RuleSet;
 use crate::score::slicing::Slice;
 use crate::theory::chord::Chord;
 

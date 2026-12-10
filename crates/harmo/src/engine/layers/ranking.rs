@@ -1,6 +1,6 @@
 //! A layer's ranking at one slice: the hypotheses it stored at that slice, best first.
 
-use super::hypothesis::HypothesisId;
+use crate::engine::hypothesis::HypothesisId;
 use std::marker::PhantomData;
 
 /// The hypotheses of the layer whose unit is `U` that were stored at one slice, best first.

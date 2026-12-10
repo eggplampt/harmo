@@ -2,12 +2,12 @@ use harmo::engine::hypothesis::Hypothesis;
 use harmo::engine::model::{
     ChordHypothesis, ChordHypothesisId, ChordSegment, Function, KeyHypothesisId, Reading,
 };
-use harmo::engine::pending::Pending;
-use harmo::engine::pending::PendingKeyHypothesis;
-use harmo::engine::pending::{PendingChordHypothesisId, Proposed};
-use harmo::engine::pruning::*;
 use harmo::engine::rule::Layer;
 use harmo::engine::search::Config;
+use harmo::engine::search::pending::Pending;
+use harmo::engine::search::pending::PendingKeyHypothesis;
+use harmo::engine::search::pending::{PendingChordHypothesisId, Proposed};
+use harmo::engine::search::pruning::*;
 use harmo::engine::test_layers::key_segment;
 use harmo::pitch::tpc_from_name;
 use harmo::theory::chord::{Chord, Quality};

@@ -1,8 +1,8 @@
 //! The readings offered for a moment: those the beam holds within the offer margin, and those the offer rules add.
 
 use crate::engine::history::segment_at;
+use crate::engine::layers::ranking::Ranking;
 use crate::engine::model::{Function, KeyHypothesisId};
-use crate::engine::ranking::Ranking;
 use crate::engine::search::Analysis;
 use crate::heard::{Heard, lagged_slice};
 use crate::offers::added::moment_bass::moment_bass_reading;

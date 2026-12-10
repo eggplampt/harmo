@@ -1,9 +1,11 @@
 //! Tracks how readings' standing in the layers' rankings changes as the music unfolds.
 
+pub mod rank;
+
 use super::model::{ChordHypothesisId, ChordSegment, Function, KeyHypothesisId, KeySegment, Reading};
-use super::pruning::Departure;
-use super::rank_history::{Holders, RankHistory, follow, follow_each};
 use super::search::Analysis;
+use crate::engine::history::rank::{Holders, RankHistory, follow, follow_each};
+use crate::engine::search::pruning::Departure;
 use crate::pitch::Tpc;
 use crate::theory::chord::Chord;
 

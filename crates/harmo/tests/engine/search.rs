@@ -1,3 +1,6 @@
+mod exits;
+mod pruning;
+
 use harmo::engine::chord::hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
 use harmo::engine::key::hooks::KeyHook;
 use harmo::engine::layers::Layers;
@@ -6,9 +9,9 @@ use harmo::engine::model::{
     ChordHypothesis, ChordSegment, Function, KeyHypothesis, KeyHypothesisId, Reading,
 };
 use harmo::engine::moment::Moment;
-use harmo::engine::pending::{Pending, PendingChordHypothesisId, PendingKeyHypothesis};
 use harmo::engine::rule::{Hook, Rule, Topic};
 use harmo::engine::ruleset::RuleSet;
+use harmo::engine::search::pending::{Pending, PendingChordHypothesisId, PendingKeyHypothesis};
 use harmo::engine::search::step::Search;
 use harmo::engine::search::*;
 use harmo::engine::test_layers::{i_v_i, key_segment, layers_of, slice_of};
@@ -135,7 +138,7 @@ fn step_after(readings: &[Reading], rules: &RuleSet) -> Pending {
     layers.pitch = harmo::engine::test_layers::pitch_of(&slices);
     let beam: Vec<KeyHypothesisId> = (0..readings.len() as u32).map(KeyHypothesisId::new).collect();
     let config = Config::default();
-    let stretches = harmo::engine::near_copies::stretch_starts(&slices);
+    let stretches = harmo::engine::search::near_copies::stretch_starts(&slices);
     let mut search = Search { rules, config: &config, stopwatch: Stopwatch::start(), stretches: &stretches };
     search.step(&Moment { slices: &slices, index: 1, layers: &layers }, &beam, &[]).0
 }

@@ -1,7 +1,7 @@
 //! What the hooks of the key layer receive. They may read the chord layer's state,
 //! as a later layer interprets an earlier one.
 
-use crate::engine::layer_history::History;
+use crate::engine::layers::history::History;
 use crate::engine::model::{Function, KeyHypothesisId, KeySegment, Reading};
 use crate::memory::key::KeyMemory;
 use crate::memory::pitch::PitchMemory;

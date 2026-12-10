@@ -1,8 +1,6 @@
 //! End-to-end tests: MusicXML in, analysis out.
 
-mod exits;
-mod pruning;
-mod rank_history;
+mod history;
 mod search;
 mod trace;
 

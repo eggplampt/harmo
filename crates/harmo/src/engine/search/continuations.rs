@@ -1,15 +1,15 @@
 //! Extends the hypotheses in the beam, and the chord hypotheses they read, by one more slice.
 
-use super::chord::hooks::ChordSliceContext;
-use super::hypothesis::Hypothesis;
-use super::key::contexts::KeySliceContext;
-use super::model::{ChordHypothesisId, ChordSegment, HeldBass, KeyHypothesisId, Reading};
-use super::moment::Moment;
-use super::parents::Level;
-use super::pending::{Pending, PendingChordHypothesisId, Proposed};
-use super::ruleset::RuleSet;
-use super::search::DetailConfig;
-use super::segment_extension::extend_segment;
+use crate::engine::chord::hooks::ChordSliceContext;
+use crate::engine::hypothesis::Hypothesis;
+use crate::engine::key::contexts::KeySliceContext;
+use crate::engine::model::{ChordHypothesisId, ChordSegment, HeldBass, KeyHypothesisId, Reading};
+use crate::engine::moment::Moment;
+use crate::engine::parents::Level;
+use crate::engine::ruleset::RuleSet;
+use crate::engine::search::DetailConfig;
+use crate::engine::search::pending::{Pending, PendingChordHypothesisId, Proposed};
+use crate::engine::search::segment_extension::extend_segment;
 use crate::theory::chord::Chord;
 use std::collections::HashMap;
 use std::ops::Range;

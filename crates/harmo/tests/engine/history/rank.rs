@@ -1,8 +1,8 @@
+use harmo::engine::history::rank::*;
 use harmo::engine::hypothesis::Hypothesis;
 use harmo::engine::hypothesis::HypothesisId;
 use harmo::engine::layers::Store;
-use harmo::engine::pruning::Departure;
-use harmo::engine::rank_history::*;
+use harmo::engine::search::pruning::Departure;
 use std::cell::Cell;
 
 /// A layer whose unit is a letter, over three slices:

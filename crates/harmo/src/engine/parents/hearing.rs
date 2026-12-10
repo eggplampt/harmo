@@ -1,11 +1,11 @@
 //! Parents kept apart because they hear the key they hold as having begun at different places
 //! (see `Config::hearing_parent_margin`).
 
-use super::exits::{Exits, KeyExit, Predecessor, best_of};
-use super::moment::Moment;
-use super::parents::Parent;
-use super::proposals::Opening;
-use super::search::Config;
+use crate::engine::moment::Moment;
+use crate::engine::parents::Parent;
+use crate::engine::search::Config;
+use crate::engine::search::exits::{Exits, KeyExit, Predecessor, best_of};
+use crate::engine::search::proposals::Opening;
 use crate::theory::key::Key;
 use std::ops::Range;
 
@@ -84,7 +84,7 @@ pub fn hearings(exits: &Exits, moment: &Moment, window: f64) -> Vec<Hearing> {
     let hearing = |exit: &KeyExit| {
         let segment = exit.segment.as_ref()?;
         let memory = moment.layers.key_memory.get(exit.hypothesis).after(segment, moment.slices);
-        let chords = super::exits::history_print(moment, exit.hypothesis, window, false);
+        let chords = crate::engine::search::exits::history_print(moment, exit.hypothesis, window, false);
         Some(Hearing { key: memory.held.key, area_start: memory.held.start, chords })
     };
     exits.keys.iter().map_while(hearing).collect()

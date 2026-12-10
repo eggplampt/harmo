@@ -1,7 +1,7 @@
 //! The hypotheses from which readings are offered for a moment.
 
+use crate::engine::layers::ranking::Ranking;
 use crate::engine::model::{Function, KeyHypothesisId};
-use crate::engine::ranking::Ranking;
 use crate::heard::Heard;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 

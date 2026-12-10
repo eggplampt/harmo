@@ -1,12 +1,12 @@
 //! What the search proposes at one slice before pruning,
 //! and how the hypotheses that pruning keeps are stored.
 
-use super::bass::Bass;
-use super::hypothesis::{Hypothesis, HypothesisId};
-use super::layers::{Layers, Store};
-use super::model::{ChordSegment, Function, KeyHypothesisId, KeySegment};
-use super::parents::{Level, rival_level};
-use super::search::DetailConfig;
+use crate::engine::bass::Bass;
+use crate::engine::hypothesis::{Hypothesis, HypothesisId};
+use crate::engine::layers::{Layers, Store};
+use crate::engine::model::{ChordSegment, Function, KeyHypothesisId, KeySegment};
+use crate::engine::parents::{Level, rival_level};
+use crate::engine::search::DetailConfig;
 use std::marker::PhantomData;
 
 /// The index of a hypothesis of the layer whose unit is `U`
@@ -126,7 +126,7 @@ pub struct Pending {
     /// or empty where pruning does not need it (see `Config::hearings_per_key`).
     pub area_starts: Vec<u32>,
     /// The hearings merged into each new segment proposed, by its key (see `merged`).
-    pub merged: super::merged::PendingMerged,
+    pub merged: crate::engine::merged::PendingMerged,
 }
 
 impl Pending {

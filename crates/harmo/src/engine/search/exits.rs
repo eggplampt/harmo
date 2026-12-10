@@ -1,15 +1,15 @@
 //! What leaving each hypothesis in the beam scores, and which of them a new segment opens after.
 
-use super::chord::hooks::{
+use crate::engine::chord::hooks::{
     ChordCloseContext, ChordHistory, ChordRivalContext, ChordTransitionContext, Rival,
 };
-use super::hearing_parents::Hearing;
-use super::key::contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
-use super::model::{ChordHypothesisId, ChordSegment, KeyHypothesisId, KeySegment};
-use super::moment::Moment;
-use super::parents::Level;
-use super::proposals::{LayerScores, Opening, ProposedChord};
-use super::ruleset::RuleSet;
+use crate::engine::key::contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
+use crate::engine::model::{ChordHypothesisId, ChordSegment, KeyHypothesisId, KeySegment};
+use crate::engine::moment::Moment;
+use crate::engine::parents::Level;
+use crate::engine::parents::hearing::Hearing;
+use crate::engine::ruleset::RuleSet;
+use crate::engine::search::proposals::{LayerScores, Opening, ProposedChord};
 use std::collections::HashMap;
 
 /// What leaving a chord hypothesis on the moment's slice scores in the chord layer.
@@ -63,7 +63,7 @@ pub struct Exits {
     pub hearings: Vec<Hearing>,
     /// For each exit in `keys`, how its hypothesis hears the sevenths of the recent music
     /// (see `Config::seventh_parent_margin`), or empty when no parents are kept apart by it.
-    pub seventh_hearings: Vec<super::seventh_parents::SeventhHearing>,
+    pub seventh_hearings: Vec<crate::engine::parents::seventh::SeventhHearing>,
 }
 
 /// A hypothesis that a new reading opens after.
@@ -184,7 +184,7 @@ impl Exits {
     }
 
     /// Returns the rival groups of the last segment of the chord hypothesis that a hypothesis reads.
-    pub(super) fn rivals_of(&self, position: usize) -> &[Option<Rival>] {
+    pub(in crate::engine) fn rivals_of(&self, position: usize) -> &[Option<Rival>] {
         &self.chords[self.keys[position].chord_exit].rivals
     }
 
@@ -211,7 +211,7 @@ impl Exits {
 /// Returns the best of the predecessors at the given positions, the last of any that tie.
 /// Of equally good predecessors, one that follows its segment's bass is kept over one that
 /// follows a rival bass, so that a rival leads only where some rule prefers it.
-pub(super) fn best_of(
+pub(in crate::engine) fn best_of(
     scored: &[Predecessor],
     positions: &mut dyn Iterator<Item = usize>,
     follows_bass: &dyn Fn(&Predecessor) -> bool,

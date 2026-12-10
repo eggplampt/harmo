@@ -79,7 +79,7 @@ pub fn eval_config(args: &Args) -> Result<EvalConfig, String> {
             near_copies: number("near-copies", 0.0)? != 0.0,
             plausible_key_margin: number("plausible-key-margin", 0.0)? as f32,
             plausible_chord_margin: number("plausible-chord-margin", 0.0)? as f32,
-            deferred_charge: harmo::engine::deferred_charge::DeferredCharge {
+            deferred_charge: harmo::engine::search::deferred_charge::DeferredCharge {
                 horizon: number("defer-change", 0.0)?,
                 departures: args.has("defer-departures"),
             },

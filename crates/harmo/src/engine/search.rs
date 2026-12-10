@@ -14,22 +14,31 @@
 //! Hypotheses that open the same reading at the same slice after the same chord hypothesis are one,
 //! keeping the best history.
 
+pub mod candidate_cut;
+pub mod continuations;
+pub mod deferred_charge;
+pub mod exits;
+pub mod near_copies;
+pub mod pending;
+pub mod proposals;
+pub mod pruning;
+pub mod segment_extension;
 pub mod step;
 pub mod timing;
 
-use super::candidate_cut::CandidateCut;
 use super::chord::hooks::{ChordHistory, RivalKind};
-use super::deferred_charge::{DeferredCharge, deferred_charges};
-use super::exits::{chord_close, key_close};
 use super::key::contexts::KeyHistory;
 use super::layers::Layers;
 use super::model::KeyHypothesisId;
 use super::moment::Moment;
-use super::near_copies::{Recent, stretch_starts};
-use super::pending::commit;
-use super::pruning::{Pruned, prune_deferring, prune_detail};
 use super::rule::Layer;
 use super::ruleset::RuleSet;
+use crate::engine::search::candidate_cut::CandidateCut;
+use crate::engine::search::deferred_charge::{DeferredCharge, deferred_charges};
+use crate::engine::search::exits::{chord_close, key_close};
+use crate::engine::search::near_copies::{Recent, stretch_starts};
+use crate::engine::search::pending::commit;
+use crate::engine::search::pruning::{Pruned, prune_deferring, prune_detail};
 use crate::memory::bass::{BASS_HELD, BassMemory};
 use crate::memory::pitch::{PITCH, PitchMemory};
 use crate::score::slicing::Slice;

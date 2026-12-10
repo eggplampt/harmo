@@ -1,23 +1,23 @@
 //! One slice of the search: the hypotheses it proposes before pruning, timed layer by layer.
 
 use crate::engine::bass::Bass;
-use crate::engine::candidate_cut::CandidateCut;
-use crate::engine::continuations::{continuations, extend_chord_hypotheses};
-use crate::engine::exits::{ChordExits, Exits, Predecessor};
-use crate::engine::hearing_parents::hearings;
 use crate::engine::hypothesis::Hypothesis;
 use crate::engine::merged::merge_key;
 use crate::engine::model::{ChordHypothesisId, KeyHypothesisId};
 use crate::engine::moment::Moment;
-use crate::engine::near_copies::Recent;
 use crate::engine::parents::Level;
-use crate::engine::pending::Pending;
-use crate::engine::proposals::{Opening, Proposals, propose, propose_chords};
+use crate::engine::parents::hearing::hearings;
+use crate::engine::parents::seventh::seventh_hearings;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Config;
+use crate::engine::search::candidate_cut::CandidateCut;
+use crate::engine::search::continuations::{continuations, extend_chord_hypotheses};
+use crate::engine::search::exits::{ChordExits, Exits, Predecessor};
+use crate::engine::search::near_copies::Recent;
+use crate::engine::search::pending::Pending;
+use crate::engine::search::proposals::{Opening, Proposals, propose, propose_chords};
+use crate::engine::search::segment_extension::held_bass_after;
 use crate::engine::search::timing::{SearchPart, Stopwatch};
-use crate::engine::segment_extension::held_bass_after;
-use crate::engine::seventh_parents::seventh_hearings;
 use std::collections::HashMap;
 use std::ops::Range;
 
@@ -59,12 +59,12 @@ impl Search<'_> {
             }
         } else if self.config.history_parents > 1 {
             let (window, function) = (self.config.history_window, self.config.history_function);
-            let print = |exit: &crate::engine::exits::KeyExit| {
+            let print = |exit: &crate::engine::search::exits::KeyExit| {
                 let hypothesis = exit.hypothesis;
                 if hypothesis == KeyHypothesisId::NONE {
                     0
                 } else {
-                    crate::engine::exits::history_print(moment, hypothesis, window, function)
+                    crate::engine::search::exits::history_print(moment, hypothesis, window, function)
                 }
             };
             exits.histories = exits.keys.iter().map(print).collect();

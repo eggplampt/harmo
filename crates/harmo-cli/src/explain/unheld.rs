@@ -5,7 +5,7 @@
 use crate::explain::moment::{DroppedOutput, Moment, UnofferedOutput, best_holder};
 use harmo::engine::history::segment_at;
 use harmo::engine::model::{KeyHypothesisId, KeySegment};
-use harmo::engine::pruning::Pruned;
+use harmo::engine::search::pruning::Pruned;
 use harmo::engine::search::{Analysis, KeptReading};
 use harmo::heard::{Heard, lagged_slice};
 use harmo::offers::offer::pool::OfferPool;

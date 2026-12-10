@@ -1,10 +1,13 @@
 //! The stores of the search's layers.
 
+pub mod history;
+pub mod ranking;
+
 use super::hypothesis::{Hypothesis, HypothesisId};
 use super::key::memories::KeyMemories;
 use super::merged::MergedHearings;
 use super::model::{ChordHypothesis, ChordHypothesisId, ChordSegment, Function, KeyHypothesisId, KeySegment};
-use super::ranking::Ranking;
+use crate::engine::layers::ranking::Ranking;
 use crate::memory::bass::BassMemory;
 use crate::memory::pitch::PitchMemory;
 

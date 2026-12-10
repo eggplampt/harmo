@@ -1,8 +1,8 @@
 //! The point that the search has reached in the score.
 
 use super::hypothesis::HypothesisId;
-use super::layer_history::History;
 use super::layers::Layers;
+use crate::engine::layers::history::History;
 use crate::memory::pitch::PitchMemory;
 use crate::score::slicing::Slice;
 

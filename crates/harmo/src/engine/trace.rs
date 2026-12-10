@@ -228,11 +228,11 @@ fn found_note(slices: &[Slice], (slice, index, role): (usize, usize, &'static st
 mod tests {
     use super::*;
     use crate::engine::chord::hooks::ChordHistory;
-    use crate::engine::exits::{chord_close, key_close};
     use crate::engine::key::contexts::KeyHistory;
     use crate::engine::model::KeyHypothesisId;
     use crate::engine::path::segments_of;
     use crate::engine::rule::Layer;
+    use crate::engine::search::exits::{chord_close, key_close};
     use crate::engine::search::{Config, analyze};
     use crate::engine::test_layers::i_v_i;
 

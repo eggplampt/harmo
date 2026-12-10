@@ -8,7 +8,7 @@ use harmo::engine::finding::Finding;
 use harmo::engine::history::segment_at;
 use harmo::engine::model::{KeyHypothesisId, KeySegment};
 use harmo::engine::path::segments_of;
-use harmo::engine::pruning::Pruned;
+use harmo::engine::search::pruning::Pruned;
 use harmo::engine::trace::lead_in::trace_lead_in_difference;
 use harmo::engine::trace::{trace_findings, trace_opening_findings};
 use harmo::heard::Heard;

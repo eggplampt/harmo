@@ -1,13 +1,16 @@
 //! Which hypotheses a new reading opens after, and at which level of detail the new segment is held.
 
+pub mod hearing;
+pub mod seventh;
+
 use super::chord::hooks::{Rival, RivalKind};
-use super::exits::{Exits, Predecessor, best_of};
-use super::hearing_parents::HearingParents;
 use super::merged::Merged;
 use super::moment::Moment;
-use super::proposals::{LayerScores, Opening};
 use super::ruleset::RuleSet;
 use super::search::{Config, DetailConfig};
+use crate::engine::parents::hearing::HearingParents;
+use crate::engine::search::exits::{Exits, Predecessor, best_of};
+use crate::engine::search::proposals::{LayerScores, Opening};
 use std::ops::Range;
 
 /// Where a hypothesis is held: in the beam, or beside it at another level of detail

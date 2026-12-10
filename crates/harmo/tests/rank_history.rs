@@ -1,13 +1,13 @@
 //! End-to-end tests of rank histories and of the record of why readings leave the beam.
 
 use crate::common::fixture_path;
+use harmo::engine::history::rank::RankChange;
 use harmo::engine::history::{
     ChordReading, chord_reading_at, layer_rank_histories, rank_histories, reading_at, segment_at,
 };
+use harmo::engine::layers::ranking::Ranking;
 use harmo::engine::model::{ChordSegment, Function};
 use harmo::engine::path::{SegmentReading, settled_segments};
-use harmo::engine::rank_history::RankChange;
-use harmo::engine::ranking::Ranking;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::{Analysis, Config, analyze};
 use harmo::offers::config::OfferConfig;

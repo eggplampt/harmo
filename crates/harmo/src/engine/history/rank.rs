@@ -1,9 +1,9 @@
 //! Rank histories: how one layer's reading of a slice rises and falls in that layer's later rankings.
 
-use super::hypothesis::HypothesisId;
-use super::layers::Store;
-use super::pruning::Departure;
-use super::ranking::Ranking;
+use crate::engine::hypothesis::HypothesisId;
+use crate::engine::layers::Store;
+use crate::engine::layers::ranking::Ranking;
+use crate::engine::search::pruning::Departure;
 use serde::Serialize;
 
 /// The rank (1 = best) at which a reading was held after a given slice,

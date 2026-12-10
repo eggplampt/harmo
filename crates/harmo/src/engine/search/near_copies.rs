@@ -5,8 +5,8 @@
 //! within one stretch of sounding notes: a run of slices over which the set of sounding pitch classes
 //! stays the same. Different chords over the same span are never near-copies.
 
-use super::layers::Layers;
-use super::model::{KeyHypothesisId, KeySegment};
+use crate::engine::layers::Layers;
+use crate::engine::model::{KeyHypothesisId, KeySegment};
 use crate::score::slicing::Slice;
 use std::hash::{Hash, Hasher};
 

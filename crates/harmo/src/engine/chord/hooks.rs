@@ -2,7 +2,7 @@
 //! never a key.
 
 use crate::engine::bass::{Bass, BassNote};
-use crate::engine::layer_history::History;
+use crate::engine::layers::history::History;
 use crate::engine::model::{ChordSegment, HeldBass};
 use crate::score::slicing::Slice;
 use crate::theory::chord::Chord;

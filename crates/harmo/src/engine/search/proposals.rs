@@ -1,14 +1,14 @@
 //! The new readings that the search proposes for a segment opening on a slice.
 
-use super::candidate_cut::CandidateCut;
-use super::chord::hooks::ChordSliceContext;
-use super::hypothesis::Admission;
-use super::key::contexts::KeySliceContext;
-use super::model::{ChordSegment, Reading};
-use super::moment::Moment;
-use super::ruleset::RuleSet;
-use super::search::Config;
-use super::segment_extension::open_segment;
+use crate::engine::chord::hooks::ChordSliceContext;
+use crate::engine::hypothesis::Admission;
+use crate::engine::key::contexts::KeySliceContext;
+use crate::engine::model::{ChordSegment, Reading};
+use crate::engine::moment::Moment;
+use crate::engine::ruleset::RuleSet;
+use crate::engine::search::Config;
+use crate::engine::search::candidate_cut::CandidateCut;
+use crate::engine::search::segment_extension::open_segment;
 use crate::score::slicing::Slice;
 use crate::theory::chord::Chord;
 
@@ -149,7 +149,7 @@ fn kept_beyond_limit(
 fn rival_candidates(openings: &[Opening], slice: &Slice, rules: &RuleSet) -> Vec<Named> {
     let rivals_of = |opening: &Opening| {
         let rules = rules.key.rival_candidate.iter();
-        let named = |scorer: &super::key::rules::RivalScorer| {
+        let named = |scorer: &crate::engine::key::rules::RivalScorer| {
             let rival = (scorer.rival_of)(&opening.reading, slice, &scorer.params)?;
             Some((rival.reading, Admission { rule: scorer.rule, raw: -rival.cost }, scorer.weight))
         };
