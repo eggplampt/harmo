@@ -15,11 +15,11 @@ import sys
 
 HERE = pathlib.Path(__file__).parent
 DEFAULT_OUT = HERE.parent.parent / "src" / "bench" / "tolerances.json"
-PER_MOMENT = "unexplained alternatives per moment"
+PER_MOMENT = {"unexplained alternatives per moment", "unexplained layer offers per moment"}
 
 
 def rounded_up(value, check):
-    scale = 10 ** (4 if check == PER_MOMENT else 2)
+    scale = 10 ** (4 if check in PER_MOMENT else 2)
     return math.ceil(value * scale - 1e-9) / scale
 
 

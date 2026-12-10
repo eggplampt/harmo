@@ -16,12 +16,16 @@
       0.03
     ],
     "order": [
-      0.11
+      0.1
     ],
     "unexplained alternatives per moment": [
       0.0026,
       0.0006,
       0.0024
+    ],
+    "unexplained layer offers per moment": [
+      0.0011,
+      0.0028
     ]
   },
   "tune": {
@@ -41,12 +45,16 @@
       0.09
     ],
     "order": [
-      0.09
+      0.12
     ],
     "unexplained alternatives per moment": [
       0.0023,
       0.0004,
       0.0023
+    ],
+    "unexplained layer offers per moment": [
+      0.001,
+      0.0025
     ]
   },
   "tune-abc_dcml": {
@@ -56,12 +64,16 @@
       0.05
     ],
     "order": [
-      0.19
+      0.17
     ],
     "unexplained alternatives per moment": [
       0.0027,
       0.001,
       0.0028
+    ],
+    "unexplained layer offers per moment": [
+      0.0013,
+      0.0036
     ]
   },
   "tune-bps": {
@@ -71,12 +83,16 @@
       0.08
     ],
     "order": [
-      0.06
+      0.18
     ],
     "unexplained alternatives per moment": [
       0.0043,
       0.0006,
       0.0043
+    ],
+    "unexplained layer offers per moment": [
+      0.001,
+      0.0049
     ]
   },
   "tune-early_choral": {
@@ -96,12 +112,16 @@
       0.14
     ],
     "order": [
-      0.07
+      0.06
     ],
     "unexplained alternatives per moment": [
       0.0015,
       0.0017,
       0.0013
+    ],
+    "unexplained layer offers per moment": [
+      0.0016,
+      0.0022
     ]
   },
   "tune-haydnsun": {
@@ -111,12 +131,16 @@
       0.07
     ],
     "order": [
-      0.14
+      0.24
     ],
     "unexplained alternatives per moment": [
       0.0053,
       0.0016,
       0.005
+    ],
+    "unexplained layer offers per moment": [
+      0.0032,
+      0.0036
     ]
   },
   "tune-keyboard_other": {
@@ -126,12 +150,16 @@
       0.18
     ],
     "order": [
-      0.25
+      0.93
     ],
     "unexplained alternatives per moment": [
       0.026,
       0.0025,
       0.0253
+    ],
+    "unexplained layer offers per moment": [
+      0.0036,
+      0.0267
     ]
   },
   "tune-mps": {
@@ -151,12 +179,16 @@
       0.04
     ],
     "order": [
-      0.12
+      0.11
     ],
     "unexplained alternatives per moment": [
       0.003,
       0.0007,
       0.0026
+    ],
+    "unexplained layer offers per moment": [
+      0.0017,
+      0.0023
     ]
   },
   "tune-openscore-liedercorpus": {
@@ -166,12 +198,16 @@
       0.05
     ],
     "order": [
-      0.13
+      0.1
     ],
     "unexplained alternatives per moment": [
       0.0024,
       0.0036,
       0.001
+    ],
+    "unexplained layer offers per moment": [
+      0.0058,
+      0.0038
     ]
   },
   "tune-tavern": {
@@ -191,12 +227,16 @@
       0.15
     ],
     "order": [
-      0.13
+      0.15
     ],
     "unexplained alternatives per moment": [
       0.0017,
       0.0009,
       0.0015
+    ],
+    "unexplained layer offers per moment": [
+      0.0008,
+      0.0029
     ]
   },
   "tune-textbooks": {
@@ -206,12 +246,16 @@
       0.05
     ],
     "order": [
-      0.07
+      0.05
     ],
     "unexplained alternatives per moment": [
       0.0048,
       0.0035,
       0.0023
+    ],
+    "unexplained layer offers per moment": [
+      0.0084,
+      0.005
     ]
   },
   "tune-variations_and_grounds": {
@@ -221,12 +265,16 @@
       0.17
     ],
     "order": [
-      0.17
+      0.18
     ],
     "unexplained alternatives per moment": [
       0.0108,
       0.002,
       0.0106
+    ],
+    "unexplained layer offers per moment": [
+      0.0033,
+      0.0064
     ]
   },
   "tune-wir": {
@@ -246,12 +294,16 @@
       0.25
     ],
     "order": [
-      0.11
+      0.15
     ],
     "unexplained alternatives per moment": [
       0.0038,
       0.0008,
       0.0039
+    ],
+    "unexplained layer offers per moment": [
+      0.0019,
+      0.0026
     ]
   },
   "tune-wirwtc": {
@@ -261,12 +313,16 @@
       0.29
     ],
     "order": [
-      0.25
+      0.31
     ],
     "unexplained alternatives per moment": [
       0.0053,
       0.0018,
       0.0038
+    ],
+    "unexplained layer offers per moment": [
+      0.0021,
+      0.0048
     ]
   }
 }
