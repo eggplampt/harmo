@@ -56,7 +56,6 @@ cargo build --release
 
 Design records:
 - [listener-memory.md](docs/design/listener-memory.md): a plan for keeping what the listener remembers of the music heard so far in one place (not built yet).
-- [what-the-misses-are-made-of.md](docs/design/what-the-misses-are-made-of.md): the misses on `tune` sorted by cause in round 58, with what fixing each could return and where the method steers rounds badly.
 
 ## Not yet checked by people
 
