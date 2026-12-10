@@ -30,68 +30,6 @@ pub fn recalled_key_reading(
     offered.into_iter().find(|(_, label)| is_same_chord_in_another_key(label, first))
 }
 
-/// Trial (round 46): returns the best reading among those offered at the time that `R46_CHORD_RECALL` admits,
-/// a comma-separated list of kinds.
-pub fn recalled_chord_reading(
-    heard: &Heard,
-    config: &EvalConfig,
-    offered_now: &[(KeyHypothesisId, Label)],
-) -> Option<(KeyHypothesisId, Label)> {
-    use crate::theory::chord::Quality;
-    let kind = std::env::var("R46_CHORD_RECALL").ok()?;
-    let first = &offered_now.first()?.1;
-    let then = heard.earlier(config.recall_lag?);
-    let pool = OfferPool::heard(&then)?;
-    let at_the_time = EvalConfig { recall_lag: None, ..config.clone() };
-    let offered = offered_holders(&then, &pool, &at_the_time);
-    let admits = |label: &Label| {
-        if offered_now.iter().any(|(_, l)| l == label) {
-            return false;
-        }
-        let (layer, relation) = label_relation(label, first);
-        let seventh = layer == "chord" && relation == "with or without the seventh";
-        kind.split(',').any(|kind| match kind {
-            "seventh" => seventh,
-            "seventh-bass" => {
-                seventh
-                    && label.bass() == first.bass()
-                    && !matches!(label.quality, Quality::MajorSeventh | Quality::MinorSeventh)
-            }
-            "triad-bass" => seventh && label.bass() == first.bass() && label.quality.triad().is_none(),
-            "triad-no64" => {
-                seventh
-                    && label.bass() == first.bass()
-                    && label.quality.triad().is_none()
-                    && label.inversion != 2
-            }
-            "dom-bass" => {
-                seventh
-                    && label.bass() == first.bass()
-                    && matches!(label.quality, Quality::DominantSeventh | Quality::DiminishedSeventh)
-            }
-            "bass64" => {
-                layer == "chord"
-                    && first.inversion == 2
-                    && first.quality.triad().is_none()
-                    && label.inversion == 0
-                    && crate::pitch::pitch_class(label.root) == crate::pitch::pitch_class(first.bass())
-            }
-            "domlt" => {
-                layer == "chord"
-                    && label.bass() == first.bass()
-                    && super::equivalence_rules::is_dominant_and_leading_tone_chord(label, first)
-            }
-            "inversion" => layer == "chord" && relation == "another inversion",
-            "figure" => layer == "chord" && relation != "another root",
-            "root" => layer == "chord" && relation == "another root",
-            "chord" => layer == "chord",
-            "any" => true,
-            _ => false,
-        })
-    };
-    offered.into_iter().find(|(_, label)| admits(label))
-}
-
 /// Reports whether a reading names the same chord, with the same bass, as `first` in another key or
 /// tonicization.
 fn is_same_chord_in_another_key(label: &Label, first: &Label) -> bool {

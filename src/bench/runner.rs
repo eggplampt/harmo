@@ -614,39 +614,14 @@ pub fn offered_holders(
             offered.push((hypothesis, label));
         }
     }
-    let early = match std::env::var("R46_POS").is_ok_and(|p| p == "before") && offered.len() == 1 {
-        true => super::offer_recalled_key::recalled_chord_reading(heard, config, &offered),
-        false => None,
-    };
     let related = related_key_reading(heard, pool, config, &offered, false);
     let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2);
     let pivot = || related_key_reading(heard, pool, config, &offered, true);
     let added = related.or_else(figure).or_else(pivot);
-    let had_early = early.is_some();
-    offered.extend(early);
     offered.extend(added);
-    if had_early {
-        return offered;
-    }
     if offered.len() == 1 && config.offer_count >= 2 {
         let recalled = recalled_key_reading(heard, config, &offered[0].1);
         offered.extend(recalled);
-    }
-    let when = std::env::var("R46_WHEN").unwrap_or_default();
-    let is_due = match when.as_str() {
-        "always" => true,
-        "two" => offered.len() <= 2,
-        _ => offered.len() == 1,
-    };
-    if is_due && config.offer_count >= 2 {
-        let recalled = super::offer_recalled_key::recalled_chord_reading(heard, config, &offered);
-        if std::env::var("R46_POS").is_ok_and(|p| p == "second") {
-            if let Some(r) = recalled {
-                offered.insert(1, r);
-            }
-        } else {
-            offered.extend(recalled);
-        }
     }
     offered
 }
