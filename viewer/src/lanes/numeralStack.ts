@@ -141,7 +141,10 @@ function offerHint(offer: JointOffer, behind: number): string {
       : `${behind.toFixed(1)} behind the reading ranked first`;
   const detail = offer.detail ? [detailWords(offer.detail)] : [];
   const beat = offer.heard_at_beat ? ["as heard at the beat"] : [];
-  return [readingInKey(offer.reading), standing, ...beat, ...detail].join(", ");
+  const remembered = offer.remembered_bass
+    ? ["over the bass remembered below the notes sounding"]
+    : [];
+  return [readingInKey(offer.reading), standing, ...beat, ...remembered, ...detail].join(", ");
 }
 
 /** Says what a reading recalled from those offered at the time is. */

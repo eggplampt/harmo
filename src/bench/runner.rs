@@ -24,6 +24,7 @@ use super::offer_pool::OfferPool;
 use super::offer_recalled_chord::recalled_chord_reading;
 use super::offer_recalled_key::recalled_key_reading;
 use super::offer_related_keys::{RelatedKeyOffers, places_change_elsewhere};
+use super::offer_remembered_bass::remembered_bass_reading;
 use super::offered_closure::hear_offered;
 use super::offered_counts::{OfferedCounts, offered_counts};
 use super::offered_lists::OfferedLists;
@@ -646,6 +647,13 @@ pub fn offered_holders(
         && let Some(figure) = struck_figure_reading(heard, &offered)
     {
         offered.push(figure);
+    }
+    // Last, the first reading over the root remembered as the bass below the notes sounding, where it was struck on
+    // a strong beat: such readings are acceptable about twice as often as unexplained (round 51).
+    if offered.len() < config.offer_count
+        && let Some(remembered) = remembered_bass_reading(heard, &offered)
+    {
+        offered.push(remembered);
     }
     offered
 }

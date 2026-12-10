@@ -78,6 +78,10 @@ pub struct JointOfferOutput {
     /// holder's own reading; the trace and findings are then those of the holder's reading.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub heard_at_beat: bool,
+    /// Whether the reading is its holder's reading in root position over the root remembered as the bass below the
+    /// notes sounding (`memory.bass`); the trace and findings are then those of the holder's reading.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub remembered_bass: bool,
     /// Whether the reading is recalled from those offered at the time: the chord in the key in which it was heard
     /// then, or its harmony as heard then at another level of detail; its holder, score gap, trace and findings
     /// are then those of the beam it was offered from.
@@ -209,10 +213,13 @@ fn labelled_offer(
 ) -> JointOfferOutput {
     let heard = context.heard;
     let segment = covering(context, hypothesis);
+    let differs = *label != segment.label;
+    let remembered_bass = differs && is_over_remembered_root(heard, label);
     JointOfferOutput {
         reading: reading_output(label, segment.reading.function.category),
         score_gap: best - heard.score(hypothesis),
-        heard_at_beat: *label != segment.label,
+        heard_at_beat: differs && !remembered_bass,
+        remembered_bass,
         recalled: false,
         trace: heard.trace(context.rules, &segment),
         span: (segment.start, segment.end),
@@ -222,6 +229,12 @@ fn labelled_offer(
         detail: detail_output(heard, hypothesis),
         remembered: remembered_output(heard, context.rules, &segment),
     }
+}
+
+/// Reports whether a reading is in root position over the root remembered as the bass at the moment.
+fn is_over_remembered_root(heard: &Heard, label: &Label) -> bool {
+    let remembered = heard.bass_memory(heard.now()).and_then(|memory| memory.remembered);
+    label.inversion == 0 && remembered.is_some_and(|bass| bass.tpc == label.root)
 }
 
 /// Describes the segments of a hypothesis heard after `segment`.
