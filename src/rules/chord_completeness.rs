@@ -1,6 +1,6 @@
 //! Rules about which chord members a segment must contain.
 
-use super::sources::{KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018, TEMPERLEY_2001};
+use super::sources::{KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018};
 use crate::engine::chord_hooks::{ChordCloseContext, ChordHook};
 use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
@@ -38,9 +38,7 @@ pub const RULES: &[Rule] = &[
                   (half or more costs nothing; a passing seventh is better read as a nonchord tone), \
                   or when it is struck together with the root, as part of the sonority rather than \
                   a melodic figure. A brief seventh approached or left by leap, as in an arpeggiated \
-                  chord, costs half as much, since it fits neither the suspension nor the passing figure. \
-                  A seventh reached by leap after the root has sounded in the segment, as in a broken chord \
-                  whose notes sound in turn, costs nothing: an arpeggiation moves between tones of one chord.",
+                  chord, costs half as much, since it fits neither the suspension nor the passing figure.",
         citations: &[
             Citation {
                 source: KOSTKA_PAYNE_ALMEN_2023,
@@ -53,14 +51,6 @@ pub const RULES: &[Rule] = &[
             Citation {
                 source: SCHULTZ_ET_AL_2018,
                 locator: "pp. 68–69 (a nonchord tone must fit a passing, neighbor, suspension or similar figure; only the escape tone is left by leap)",
-            },
-            Citation {
-                source: KOSTKA_PAYNE_ALMEN_2023,
-                locator: "p. 189 (an arpeggiation moves between two tones of the same chord)",
-            },
-            Citation {
-                source: TEMPERLEY_2001,
-                locator: "pp. 153–154 (HPR 4: an ornamental dissonance is preferably followed by a note a step away)",
             },
         ],
         principles: &[
@@ -88,16 +78,10 @@ pub const RULES: &[Rule] = &[
                 citation: 2,
                 pages: "pp. 68–69",
             },
-            Principle {
-                about: "seventh.broken_chord",
-                text: "In a broken chord the chord's notes sound one after another, so a seventh reached by leap after the root has sounded belongs to the chord as much as a seventh struck with it.",
-                citation: 3,
-                pages: "p. 189",
-            },
         ],
         explainers: &[Explainer::ChordClose(assess_seventh)],
         default_weight: 1.0,
-        params: &[SEVENTH_SHARE_TARGET, LEAPING_SEVENTH_FACTOR, BROKEN_CHORD_FACTOR],
+        params: &[SEVENTH_SHARE_TARGET, LEAPING_SEVENTH_FACTOR],
         hooks: &[Hook::Chord(ChordHook::Close(seventh_evidence))],
     },
 ];
@@ -127,16 +111,6 @@ const LEAPING_SEVENTH_FACTOR: Param = Param {
     default: 0.5,
     unit: "ratio",
     provenance: "measured: a3b7bff, round 3 (0: tune full +0.10 but both offered -0.14; 0.5: +0.06, both offered +0.01); measured: sweeps/round7-constants.json, round 7 (0 / 0.25 / 0.375 / 0.75 / 1: tune full -0.03 / +0.01 / +0.01 / -0.03 / -0.07; kept); measured: round 9, once sevenths approached by leap also counted, without the change to chord.seventh_rival (0.25 / 0.5 / 0.75: tune full -0.00 / +0.04 / -0.03 against the round 9 base; kept)",
-};
-
-/// The share of the cost charged for a seventh reached by leap after the root has sounded in the segment,
-/// as in a broken chord whose notes sound in turn.
-const BROKEN_CHORD_FACTOR: Param = Param {
-    index: 2,
-    name: "broken_chord_factor",
-    default: 0.0,
-    unit: "ratio",
-    provenance: "measured: round 56",
 };
 
 fn seventh_evidence(context: &ChordCloseContext, params: &[f64]) -> f32 {
@@ -172,13 +146,8 @@ pub fn assess_seventh<R: Recorder>(context: &ChordCloseContext, params: &[f64], 
         }
         return 0.0;
     }
-    let broken = is_broken_chord(context, seventh);
     let leaps = is_left_by_leap(context, seventh) || is_approached_by_leap(context, seventh);
-    let factor = match (broken, leaps) {
-        (true, _) => BROKEN_CHORD_FACTOR.read(params) as f32,
-        (false, true) => LEAPING_SEVENTH_FACTOR.read(params) as f32,
-        (false, false) => 1.0,
-    };
+    let factor = if leaps { LEAPING_SEVENTH_FACTOR.read(params) as f32 } else { 1.0 };
     let sounds_seventh = |slice: &&Slice| slice.notes.iter().any(|n| n.tpc == seventh);
     let heard: f64 = context.slices.iter().filter(sounds_seventh).map(|s| s.duration).sum();
     let share = heard / context.segment.duration.max(1e-9);
@@ -191,28 +160,11 @@ pub fn assess_seventh<R: Recorder>(context: &ChordCloseContext, params: &[f64], 
             .value("share_target", target)
             .condition("never_struck_with_root", Bears::Against)
             .condition_if(leaps, "leap", Bears::For)
-            .condition_if(broken, "broken_chord", Bears::For)
             .condition_if(share >= target, "long_enough", Bears::For)
             .condition_if(share < target, "short", Bears::Against);
         recorder.record(sevenths(finding));
     }
     score
-}
-
-/// Reports whether the seventh is attacked by leap in a slice after one that attacked the root,
-/// within the segment: the chord's notes sound in turn, as in a broken chord.
-/// A seventh is reached by leap where the slice before sounds no note at or a step from it.
-fn is_broken_chord(context: &ChordCloseContext, seventh: Tpc) -> bool {
-    let root = context.segment.chord.root;
-    let slices = context.slices;
-    let Some(first_root) = slices.iter().position(|s| attacks(s, root)) else {
-        return false;
-    };
-    (first_root + 1..slices.len()).any(|i| {
-        let before = &slices[i - 1];
-        let leaps_to = |n: &SliceNote| before.notes.iter().all(|o| (o.midi - n.midi).abs() > 2);
-        slices[i].notes.iter().any(|n| n.attacked && n.tpc == seventh && leaps_to(n))
-    })
 }
 
 /// Reports whether a note of the given spelling is attacked and then left by leap:
@@ -360,8 +312,8 @@ mod tests {
     }
 
     #[test]
-    fn a_brief_seventh_approached_by_leap_after_the_root_costs_nothing() {
-        assert_eq!(g7_with_seventh_between(("B", 71), 76), 0.0);
+    fn a_brief_seventh_approached_by_leap_costs_half() {
+        assert_eq!(g7_with_seventh_between(("B", 71), 76), -0.25);
     }
 
     #[test]
