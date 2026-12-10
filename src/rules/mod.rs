@@ -52,6 +52,7 @@ pub mod key_raised_fourth;
 pub mod key_segment_profile;
 pub mod key_signature;
 pub mod key_six_four_tonicization;
+pub mod key_tonic_rival;
 pub mod sources;
 
 use crate::engine::rule::Rule;
@@ -62,6 +63,7 @@ pub fn default_rules() -> Vec<Rule> {
         chord_proposal::RULES,
         chord_cadential_dominant::RULES,
         function_cadential_rival::RULES,
+        key_tonic_rival::RULES,
         chord_fit::RULES,
         chord_implied_harmony::RULES,
         chord_rhythm::RULES,
