@@ -62,6 +62,7 @@ pub mod offered_lists;
 pub mod oracle;
 pub mod oracle_boundary;
 pub mod oracle_role;
+pub mod order_change;
 pub mod phrase_labels;
 pub mod phrase_match;
 pub mod phrase_summary;

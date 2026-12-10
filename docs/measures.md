@@ -52,7 +52,7 @@ Before trying a change, write down what it is meant to improve and roughly how m
 
 **What it must not harm.**
 - **The experts' shared reading:** where two experts give the same reading, how often it is offered, right or written differently ([below](#experts-agree)). Where experts agree, losing their reading is a clear harm.
-- **Order:** how often an unexplained reading is listed ahead of an acceptable one, counting only moments where the run without the change already offered an acceptable reading, since gaining a good reading behind a poor one is a gain.
+- **Order:** how often the change places an unexplained reading ahead of an acceptable one where the run without it did not: an acceptable reading that both runs offer moved behind an unexplained one, or an unexplained reading newly placed ahead of an acceptable one. An acceptable reading added behind an unexplained one already offered does not count, since the list before the change is kept whole and in its order, with one good reading more; nor does a moment where the run without the change offered nothing acceptable, since gaining a good reading behind a poor one is a gain. Against a run that does not record the readings offered at each moment, the order is judged by the share of moments with an unexplained reading ahead of an acceptable one.
 - Nothing in the list above may get worse either.
 
 **How every figure is judged.**

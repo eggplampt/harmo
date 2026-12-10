@@ -7,10 +7,13 @@ use super::checks::{CHECKS, Check, tolerance};
 use super::headline_figures::{Figure, Layer, PieceCounts, Ratio};
 use super::headline_table::{Table, interval_cell, value_cells};
 use super::offered_counts::misordered_where_other_acceptable;
+use super::offered_lists::OfferedLists;
+use super::order_change::order_broken;
 use super::practical::CATEGORIES;
 use super::report::RunRecord;
 use super::report_checks::{check_decimals, judge_check, print_collection_checks, print_decision};
 use super::runner::PieceResult;
+use rayon::prelude::*;
 use std::collections::HashMap;
 
 pub const NOTE: &str = "Brackets give the 95% interval of a change, from resampling the pieces: \
@@ -35,9 +38,11 @@ of the music where a reading offered is right or written differently, for the wh
 chord alone.";
 const ORDER: &str = "Order: the share of the music where the engine lists an unexplained reading ahead of one \
 that is right, written differently or defensible.";
-const ORDER_PAIRED: &str = "Order, moment by moment: the share of the music where a run lists an unexplained reading \
-ahead of one that is right, written differently or defensible, counting only the moments where the other run offers \
-such a reading. A moment where only one run offers an acceptable reading does not count against the change.";
+const ORDER_PAIRED: &str = "Order, moment by moment: the share of the music where a run places an unexplained reading \
+ahead of one that is right, written differently or defensible where the other run did not: an acceptable reading that \
+both offer moved behind an unexplained one, or an unexplained reading newly placed ahead of an acceptable one. An \
+acceptable reading added behind an unexplained one already offered does not count, nor does a moment where the other \
+run offers nothing acceptable.";
 const ORDER_UNPAIRED: &str = "The run compared with does not record the order at each moment, so the order \
 of every moment is compared, including those where only this run offers an acceptable reading.";
 const ORDER_SHARE: &str = "Order, not paired by moment: the share of the music where the engine lists an unexplained \
@@ -54,6 +59,9 @@ const AT_TIME: &str =
 pub struct Headline<'a> {
     pub results: &'a [PieceResult],
     pub previous: HashMap<&'a str, PieceCounts<'a>>,
+    /// For each piece whose readings offered both runs record at each frame, the frames where this run breaks the
+    /// order against the previous one and where the previous one breaks it against this one (see `order_change`).
+    pub order_broken: HashMap<&'a str, (u64, u64)>,
     /// The sets named on the command line, `tune` first, each with its collections.
     pub sets: Vec<(String, Vec<String>)>,
 }
@@ -66,7 +74,13 @@ impl<'a> Headline<'a> {
     ) -> Self {
         let records = previous.map_or(&[][..], |run| run.pieces.as_slice());
         let previous = records.iter().map(|p| (p.id.as_str(), PieceCounts::of_record(p))).collect();
-        Headline { results, previous, sets }
+        let lists: HashMap<&str, &OfferedLists> =
+            records.iter().filter_map(|p| Some((p.id.as_str(), p.offered_lists.as_ref()?))).collect();
+        let order_broken = results
+            .par_iter()
+            .filter_map(|r| Some((r.id.as_str(), order_broken(&r.offered_lists, lists.get(r.id.as_str())?)?)))
+            .collect();
+        Headline { results, previous, order_broken, sets }
     }
 
     /// Returns the figure's values over the set's pieces: before and after over the pieces of both runs
@@ -106,7 +120,10 @@ impl<'a> Headline<'a> {
             let Some(before) = before.offered else {
                 return Some(None);
             };
-            let paired = misordered_where_other_acceptable(&r.offered, before);
+            let paired = match self.order_broken.get(r.id.as_str()) {
+                Some(&broken) => Some(broken),
+                None => misordered_where_other_acceptable(&r.offered, before),
+            };
             let frames = r.offered.frames;
             Some(paired.map(|(after, before)| {
                 (vec![Ratio::percent(after, frames)], vec![Ratio::percent(before, frames)])
