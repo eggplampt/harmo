@@ -49,6 +49,7 @@ pub mod layer_offers;
 pub mod manifest;
 pub mod memory_facts;
 pub mod metrics;
+pub mod offer_beat_chord;
 pub mod offer_beat_figure;
 pub mod offer_delay;
 pub mod offer_filter;

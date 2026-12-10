@@ -16,6 +16,7 @@ use super::layer_frames::layer_frames;
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::Agreement;
+use super::offer_beat_chord::beat_chord_reading;
 use super::offer_beat_figure::beat_figure_reading;
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
@@ -604,8 +605,12 @@ pub fn offered_holders(
     }
     let related = related_key_reading(heard, pool, config, &offered);
     let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2);
+    let chord = beat_chord_reading(heard, &offered).filter(|_| config.offer_count >= 2);
     let added = related.or_else(figure);
     offered.extend(added);
+    let is_new = |label: &Label| !offered.iter().any(|(_, seen)| seen == label);
+    let chord = chord.filter(|(_, label)| is_new(label) && offered.len() < config.offer_count);
+    offered.extend(chord);
     offered
 }
 
