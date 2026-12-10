@@ -9,6 +9,9 @@ use crate::theory::chord::Chord;
 
 /// Proposers receive every slice of the score and the index of the slice where a segment would open.
 pub type ProposeChordsFn = fn(&[Slice], usize) -> Vec<Chord>;
+/// Names chords proposed on a slice, each with how many of its best-fitting readings to keep as candidates
+/// whatever the limit on candidates.
+pub type KeepChordsFn = fn(&[Slice], usize, &[f64]) -> Vec<(Chord, usize)>;
 /// Scoring hooks receive the context and the values of their rule's parameters.
 pub type ChordSliceFn = fn(&ChordSliceContext, &[f64]) -> f32;
 pub type ChordTransitionFn = fn(&ChordTransitionContext, &[f64]) -> f32;
@@ -22,6 +25,9 @@ pub type ChordRivalFn = fn(&ChordRivalContext, &[f64]) -> Option<Rival>;
 pub enum ChordHook {
     /// Proposes chords that a new segment opening on this slice might have.
     Propose(ProposeChordsFn),
+    /// Names chords proposed on this slice whose best readings stay candidates beyond the limit on candidates,
+    /// as a chord that the notes at the onset do not yet spell fits the onset poorly.
+    Keep(KeepChordsFn),
     /// Scores how well one slice fits a chord.
     Slice(ChordSliceFn),
     /// Scores opening a new chord segment after the previous one.
@@ -47,6 +53,7 @@ impl ChordHook {
     pub fn kind(&self) -> &'static str {
         match self {
             ChordHook::Propose(_) => "chord_propose",
+            ChordHook::Keep(_) => "chord_keep",
             ChordHook::Slice(_) => "chord_slice",
             ChordHook::Transition(_) => "chord_transition",
             ChordHook::Close(_) => "chord_close",
