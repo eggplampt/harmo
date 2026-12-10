@@ -15,7 +15,7 @@ We sort each reading into four groups:
 
 | | Right | Written differently | Defensible | Unexplained |
 |---|---:|---:|---:|---:|
-| The best of the readings it offers as it hears each moment, about three | 77% | 10% | 9% | 5% |
+| The best of the readings it offers as it hears each moment, about three | 76% | 10% | 9% | 5% |
 | The best of the readings it still offers two bars later, 1.8 on average | 72% | 10% | 10% | 8% |
 | Every reading it still offers two bars later | 40% | 18% | 20% | 21% |
 
@@ -28,7 +28,7 @@ These are the 975 pieces we develop on. On 60 pieces held back for testing, the 
 - **Where nothing it offers is acceptable, the chord is usually the problem, not the key.** Two bars after a moment, none of its readings has an acceptable chord for 6.2% of the music, and none has an acceptable key for 0.7%.
 - **Some of the readings it offers are poor.** Of every reading it still offers two bars later, 21% are unexplained, which matters if a student is shown them as plausible.
 - **It drops most of its readings within two bars.** Two quarter notes after a moment, it offers about three readings of it; two bars later, 1.8 on average.
-- **Where two experts disagree, it often offers only one of their readings.** On the 150 pieces with two analyses, where the experts differ, it offers both their keys for 52% of the music, both their chords for 22%, and both whole labels for 22%.
+- **Where two experts disagree, it often offers only one of their readings.** On the 150 pieces with two analyses, where the experts differ, it offers both their keys for 52% of the music, both their chords for 22%, and both whole labels for 23%.
 
 ## Compared with other systems
 
