@@ -23,6 +23,8 @@ pub struct HeldStartOutput {
     pub measure: String,
     /// The readings offered for the slice, as a span's `offered` gives them for its first slice.
     pub offered: OffersOutput,
+    /// The readings offered for the slice once settled, as a span's `settled` gives them.
+    pub settled: OffersOutput,
     /// Whether the key of the slice is settled or open, as a span's `key_status` gives it.
     pub key_status: Option<KeyStatusOutput>,
 }

@@ -1,7 +1,7 @@
 use super::*;
 
 fn hearer(rank: usize) -> OfferedHearer {
-    OfferedHearer { rank, key: "C".into(), figure: "I".into(), score_gap: rank as f32 }
+    OfferedHearer { rank, key: "C".into(), figure: "I".into(), score_gap: rank as f32, recalled: false }
 }
 
 fn place(slice: usize) -> PlaceOutput {

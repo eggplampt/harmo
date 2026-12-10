@@ -29,8 +29,11 @@ pub struct OfferSettings {
     pub count: usize,
     /// How far below the best score a reading in the joint list may fall.
     pub margin: f32,
-    /// How many quarter notes after a slice begins its beam is read.
+    /// How many quarter notes after a slice begins its beam is read for the readings offered at the time.
     pub lag: f64,
+    /// How many quarter notes after a slice begins its beam is read for the readings offered once settled,
+    /// as the bench judges them.
+    pub settled_lag: f64,
     /// The largest shortfall of an offered key.
     pub key_margin: f32,
     /// The largest shortfall of an offered chord.
@@ -45,6 +48,7 @@ impl OfferSettings {
             count: config.offer_count,
             margin: config.offer_margin,
             lag: config.offer_lag,
+            settled_lag: config.settled_lag,
             key_margin: config.key_offer_margin,
             chord_margin: config.chord_offer_margin,
             interpretive_margin: config.interpretive_margin,
@@ -70,6 +74,14 @@ pub struct JointOfferOutput {
     pub reading: ReadingOutput,
     /// How far the best hypothesis holding the reading falls below the best of the beam.
     pub score_gap: f32,
+    /// Whether the reading is its holder's harmony as heard at the beat, with another bass or seventh than the
+    /// holder's own reading; the trace and findings are then those of the holder's reading.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub heard_at_beat: bool,
+    /// Whether the reading is recalled from those offered at the time, in the key in which the chord was heard
+    /// then; its holder, score gap, trace and findings are then those of the beam it was offered from.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub recalled: bool,
     /// The rules behind the segment of that hypothesis that covers the slice.
     pub trace: Vec<Contribution>,
     /// Where that segment begins and ends as heard by then, in quarter notes.
@@ -158,18 +170,49 @@ fn joint_offers(context: &OfferContext) -> Vec<JointOfferOutput> {
     let Some(pool) = OfferPool::heard(context.heard) else {
         return vec![];
     };
-    let offer = |(hypothesis, _): (KeyHypothesisId, Label)| joint_offer(context, hypothesis, pool.best);
+    // A recalled reading's holder belongs to the beam that offered it at the time, not to the pool.
+    let then = context.config.recall_lag.map(|lag| context.heard.earlier(lag));
+    let offer = |(hypothesis, label): (KeyHypothesisId, Label)| match &then {
+        Some(then) if !pool.hypotheses.contains(&hypothesis) => {
+            recalled_offer(context, then, hypothesis, &label)
+        }
+        _ => labelled_offer(context, (hypothesis, &label), pool.best),
+    };
     offered_holders(context.heard, &pool, context.config).into_iter().map(offer).collect()
+}
+
+/// Describes a reading recalled from the readings offered at the time, as it was offered then.
+fn recalled_offer(
+    context: &OfferContext,
+    then: &Heard,
+    hypothesis: KeyHypothesisId,
+    label: &Label,
+) -> JointOfferOutput {
+    let best = OfferPool::heard(then).map_or(0.0, |pool| pool.best);
+    let context = OfferContext { heard: then, ..*context };
+    JointOfferOutput { recalled: true, ..labelled_offer(&context, (hypothesis, label), best) }
 }
 
 /// Describes the reading of the context's slice by `hypothesis` as an offer, whether or not it is offered,
 /// with its score gap below `best`.
 pub fn joint_offer(context: &OfferContext, hypothesis: KeyHypothesisId, best: f32) -> JointOfferOutput {
+    let label = covering(context, hypothesis).label;
+    labelled_offer(context, (hypothesis, &label), best)
+}
+
+/// Describes `label`, offered from `hypothesis`, with its score gap below `best`.
+fn labelled_offer(
+    context: &OfferContext,
+    (hypothesis, label): (KeyHypothesisId, &Label),
+    best: f32,
+) -> JointOfferOutput {
     let heard = context.heard;
     let segment = covering(context, hypothesis);
     JointOfferOutput {
-        reading: reading_output(&segment.label, segment.reading.function.category),
+        reading: reading_output(label, segment.reading.function.category),
         score_gap: best - heard.score(hypothesis),
+        heard_at_beat: *label != segment.label,
+        recalled: false,
         trace: heard.trace(context.rules, &segment),
         span: (segment.start, segment.end),
         findings: heard.findings(context.rules, &segment),

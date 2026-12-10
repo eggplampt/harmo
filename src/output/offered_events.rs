@@ -12,8 +12,12 @@ pub struct OfferedHearer {
     pub rank: usize,
     pub key: String,
     pub figure: String,
-    /// How far its hypothesis falls below the best of the beam.
+    /// How far its hypothesis falls below the best of the beam, or for a reading recalled from those offered at
+    /// the time, below the best of the beam that offered it then.
     pub score_gap: f32,
+    /// Whether the reading is recalled from those offered at the time, in the key in which the chord was heard then.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub recalled: bool,
 }
 
 /// An event that readings offered at a moment hear there.
