@@ -5,10 +5,10 @@
 //! of a hypothesis holding that reading. Ranking keys and chords apart lets a key be offered
 //! for the music however many chords compete within it, and the reverse.
 
-use crate::pitch::Tpc;
+use crate::pitch::{Tpc, tpc_name};
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::key::Key;
-use crate::theory::label::Label;
+use crate::theory::label::{Label, inversion_figure};
 
 /// A chord whatever its key, as the "chord" column compares it: root, quality and inversion.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -21,6 +21,13 @@ pub struct ChordName {
 impl ChordName {
     pub fn of(label: &Label) -> ChordName {
         ChordName { root: label.root, quality: label.quality, inversion: label.inversion }
+    }
+
+    /// Writes the chord as its root, its quality and the figure of its inversion, such as `G Mm7 65` or `D m`.
+    pub fn name(self) -> String {
+        let figure = inversion_figure(self.quality, self.inversion);
+        let name = format!("{} {}", tpc_name(self.root), self.quality.label());
+        if figure.is_empty() { name } else { format!("{name} {figure}") }
     }
 }
 
