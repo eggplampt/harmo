@@ -201,3 +201,31 @@ fn parse_offer(text: &str, readings: &[Label]) -> Option<Offer> {
 #[cfg(test)]
 #[path = "offered_lists_tests.rs"]
 mod tests;
+
+/// Probe (round 61): prints, for a frame where two experts agree on the whole reading and no reading offered is
+/// right or written differently, the piece, frame, place and the shared label, with which layers are kept.
+pub fn dump_shared_miss(
+    piece: &str,
+    measures: &[crate::score::model::Measure],
+    (frame, thin): (usize, bool),
+    verdicts: &[OfferedVerdict],
+    (first, second): (&Label, &Label),
+) {
+    if !super::metrics::is_exact_match(first, second) {
+        return;
+    }
+    let kept = |c: Category| c <= Category::Rewritten;
+    if verdicts.iter().any(|v| kept(v.kind.category())) {
+        return;
+    }
+    let key = verdicts.iter().any(|v| kept(v.key));
+    let chord = verdicts.iter().any(|v| kept(v.chord));
+    let place = crate::compare_runs::position::place_of(measures, frame).unwrap_or_default();
+    eprintln!(
+        "SHAREDMISS\t{piece}\t{frame}\t{place}\t{}\t{}\t{}\t{}",
+        reading_text(first),
+        key as u8,
+        chord as u8,
+        thin as u8
+    );
+}

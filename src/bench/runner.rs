@@ -533,6 +533,15 @@ fn agreement(piece: &BenchPiece, offers: &AgreementOffers, judging: Judging) -> 
                 agreement.layers.add_frame(&layers[frame], (a, b));
                 if let Some(verdicts) = offers.settled.get(frame).filter(|_| is_main_labelled(frame)) {
                     agreement.shared.add_frame(verdicts, (a, b));
+                    if std::env::var_os("HARMO_SHARED_MISSES").is_some() {
+                        super::offered_lists::dump_shared_miss(
+                            &piece.id,
+                            &piece.measures,
+                            (frame, piece.thin.get(frame).copied().unwrap_or(false)),
+                            verdicts,
+                            (a, b),
+                        );
+                    }
                 }
                 agreement
                     .practice
