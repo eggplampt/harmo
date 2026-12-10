@@ -253,7 +253,7 @@ pub fn print_agreement(sets: &[SetRecord]) {
 where two experts differ: {}",
             set.name
         );
-        print_layers("at the time", summary.layers.as_ref());
+        print_layers("two bars on", summary.layers.as_ref());
         print_practice(summary.practice.as_ref());
     }
 }

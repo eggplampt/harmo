@@ -1,14 +1,15 @@
-//! Prints `bench`'s default output: the figures that decide whether a change is kept, those that must not
-//! get worse, and those given for information, each set's before and after with the change between them.
+//! Prints `bench`'s default output: the figures that a change should improve, those it must not harm, the
+//! verdict of the checks on them, and the figures given for information, each set's before and after with the
+//! change between them.
 
 use super::bootstrap_ratio::{Values, paired_values, values};
-use super::headline_collection_earned::print_collection_earned;
-use super::headline_collections::print_collections;
+use super::checks::{CHECKS, Check, tolerance};
 use super::headline_figures::{Figure, Layer, PieceCounts, Ratio};
 use super::headline_table::{Table, interval_cell, value_cells};
 use super::offered_counts::misordered_where_other_acceptable;
 use super::practical::CATEGORIES;
 use super::report::RunRecord;
+use super::report_checks::{check_decimals, judge_check, print_collection_checks, print_decision};
 use super::runner::PieceResult;
 use std::collections::HashMap;
 
@@ -16,16 +17,22 @@ pub const NOTE: &str = "Brackets give the 95% interval of a change, from resampl
 if it stays on one side of zero, the change is unlikely to be chance.";
 pub const DETAIL: &str = "Full detail: harmo bench --detail";
 
-const BEST: &str =
-    "Is a good reading offered? For each moment, the best group that any reading offered there falls in.";
-const ALTERNATIVES: &str = "Are the offered readings good ones? Every reading offered beside the one ranked first, \
-judged on its own, by group; and the mean number of readings offered at each moment.";
-const BOTH: &str = "When experts disagree, are both views offered? Where two experts give different readings, \
-the share of the music where the engine offers both.";
-const LAYERS: &str = "Key alone and chord alone: measures 1 and 2, judging only the key, then only the chord. \
-For the alternatives, the last lines count them per moment, since leaving out a reading changes the shares of the rest.";
+const JUDGED: &str = "Each figure below is judged in each set and in each of its collections: better where the interval \
+of its change lies wholly on the better side of zero, failing where it lies wholly on the worse side and the change is \
+larger than the figure's tolerance, the most that harmless changes move it.";
+const ACCEPTABLE: &str = "1. Is a good reading offered? The share of the music where at least one reading offered is \
+right, written differently or defensible, judging the whole reading, the key alone and the chord alone.";
+const UNEXPLAINED: &str = "2. Fewer poor extra readings: the unexplained readings offered after the first, per moment, \
+judging the whole reading, the key alone and the chord alone. A rise is allowed where that layer's extra readings are \
+earned (below).";
 const EARNED: &str = "Are extra readings earned? Per moment, the alternatives that are right, written differently \
-or defensible, less twice the unexplained ones; a change that offers more readings must not lower it.";
+or defensible, less twice the unexplained ones. Where the interval of its change is not wholly below zero, a rise in \
+that layer's unexplained alternatives does not count against the change, in the set or collection concerned.";
+const BOTH: &str = "3. When experts disagree, are both views offered? Where two experts give different readings, \
+the share of the music where the engine offers both two bars after the moment, each layer offered on its own.";
+const SHARED: &str = "Where experts agree, is their reading kept? Where two experts give the same reading, the share \
+of the music where a reading offered is right or written differently, for the whole reading, the key alone and the \
+chord alone.";
 const ORDER: &str = "Order: the share of the music where the engine lists an unexplained reading ahead of one \
 that is right, written differently or defensible.";
 const ORDER_PAIRED: &str = "Order, moment by moment: the share of the music where a run lists an unexplained reading \
@@ -35,9 +42,11 @@ const ORDER_UNPAIRED: &str = "The run compared with does not record the order at
 of every moment is compared, including those where only this run offers an acceptable reading.";
 const ORDER_SHARE: &str = "Order, not paired by moment: the share of the music where the engine lists an unexplained \
 reading ahead of one that is right, written differently or defensible.";
-const SHARED: &str = "Where experts agree, is their reading kept? Where two experts give the same reading, the share \
-of the music where a reading offered is right or written differently, for the whole reading, the key alone and the \
-chord alone. It counts against a change only if it falls by more than 0.5 points with its interval below zero.";
+const BEST: &str = "The best group that any reading offered at each moment falls in.";
+const ALTERNATIVES: &str = "Every reading offered beside the one ranked first, judged on its own, by group; and the \
+mean number of readings offered at each moment.";
+const LAYERS: &str = "The same two, judging only the key, then only the chord, with the alternatives also counted \
+per moment.";
 const AT_TIME: &str =
     "Ranked first at the time: the reading ranked first two quarter notes after each moment, by group.";
 
@@ -118,7 +127,20 @@ pub fn print_headline(headline: &Headline) {
     if headline.has_previous() {
         println!("\n{NOTE}");
     }
-    heading("Decides whether a change is kept");
+    println!("\n{JUDGED}");
+    heading("What a change should improve");
+    check_section(headline, ACCEPTABLE, &CHECKS[0]);
+    check_section(headline, UNEXPLAINED, &CHECKS[1]);
+    section(headline, EARNED, &[(Figure::Earned, &["whole", "key", "chord"])]);
+    check_section(headline, BOTH, &CHECKS[2]);
+    heading("What it must not harm");
+    check_section(headline, SHARED, &CHECKS[3]);
+    print_order(headline);
+    if headline.has_previous() {
+        print_collection_checks(headline);
+        print_decision(headline);
+    }
+    heading("For information only");
     let groups: Vec<&str> = CATEGORIES.iter().map(|c| c.name()).collect();
     section(headline, BEST, &[(Figure::Best(Layer::Whole), &groups)]);
     let mean: &[&str] = &["readings offered"];
@@ -127,17 +149,7 @@ pub fn print_headline(headline: &Headline) {
         ALTERNATIVES,
         &[(Figure::Alternatives(Layer::Whole), &groups), (Figure::MeanOffered, mean)],
     );
-    section(headline, BOTH, &[(Figure::BothOffered, &["key", "chord", "key and chord"])]);
     print_layers(headline, &groups);
-    section(headline, EARNED, &[(Figure::Earned, &["whole", "key", "chord"])]);
-    heading("Must not get worse");
-    print_order(headline);
-    section(headline, SHARED, &[(Figure::SharedKept, &["whole", "key", "chord"])]);
-    if headline.has_previous() {
-        print_collections(headline);
-        print_collection_earned(headline);
-    }
-    heading("For information only");
     section(headline, AT_TIME, &[(Figure::AtTime, &groups)]);
 }
 
@@ -150,9 +162,31 @@ fn print_order(headline: &Headline) {
         .filter(|set| headline.order_by_moment(set).is_none())
         .collect();
     let is_paired = headline.has_previous() && unpaired.len() < headline.sets.len();
-    section(headline, if is_paired { ORDER_PAIRED } else { ORDER }, &[(Figure::Order, &["share"])]);
+    check_section(headline, if is_paired { ORDER_PAIRED } else { ORDER }, &CHECKS[4]);
     if headline.has_previous() && !unpaired.is_empty() {
         println!("\n{ORDER_UNPAIRED} ({})", unpaired.join(", "));
+    }
+}
+
+/// Prints a check's figure for each set, with the figure's tolerance in the set and the verdict on each change.
+fn check_section(headline: &Headline, sentence: &str, check: &'static Check) {
+    println!("\n{sentence}");
+    let decimals = vec![check_decimals(check); check.columns.len()];
+    for (set, _) in &headline.sets {
+        let Some(values) = headline.values(set, check.figure) else {
+            continue;
+        };
+        let mut table = Table::new(set, check.columns.iter().map(|c| c.to_string()).collect());
+        add_rows(&mut table, &(values, decimals.clone()));
+        let tolerances = (0..check.columns.len()).map(|column| tolerance(set, check, column));
+        let cells =
+            tolerances.zip(&decimals).map(|(t, &d)| t.map_or("-".to_string(), |t| format!("{t:.d$}")));
+        table.row("  tolerance", cells.collect());
+        let judged = judge_check(headline, set, check);
+        if !judged.is_empty() {
+            table.row("  verdict", judged.iter().map(|j| j.verdict.word().to_string()).collect());
+        }
+        print!("\n{}", table.render());
     }
 }
 
@@ -180,7 +214,7 @@ fn section(headline: &Headline, sentence: &str, figures: &[(Figure, &[&str])]) {
     }
 }
 
-/// Prints measures 1 and 2 with each layer judged alone.
+/// Prints the best offered and the alternatives by group with each layer judged alone.
 fn print_layers(headline: &Headline, groups: &[&str]) {
     println!("\n{LAYERS}");
     let figures = [
@@ -224,7 +258,7 @@ fn joined(figures: &[(Figure, &[&str])], parts: &[Values]) -> (Values, Vec<usize
 /// Returns the number of decimals of each column of a figure.
 fn decimals(figure: Figure) -> Vec<usize> {
     let decimals = match figure {
-        Figure::AlternativesPerMoment(_) | Figure::Earned => 4,
+        Figure::AlternativesPerMoment(_) | Figure::Earned | Figure::UnexplainedPerMoment => 4,
         Figure::MeanOffered => 2,
         _ => 1,
     };

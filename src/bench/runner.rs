@@ -333,7 +333,8 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let offered = offered_frames(&analysis, piece, top.len(), config);
     let now = now_frames(&analysis, piece, top.len(), config);
     let layers_started = Instant::now();
-    let layers = layer_frames(&analysis, piece, top.len(), config);
+    let settled = EvalConfig { offer_lag: config.settled_lag, ..config.clone() };
+    let layers = layer_frames(&analysis, piece, top.len(), &settled);
     let layers_seconds = layers_started.elapsed().as_secs_f64();
     let settled_started = Instant::now();
     let (offered_settled, offered_lists, settled_verdicts) =
@@ -464,7 +465,7 @@ pub fn hypothesis_frames(
 }
 
 /// A label, or none, for each frame of a piece.
-/// What is offered at each frame: the readings by layer, and the verdicts on the readings offered once settled.
+/// What is offered at each frame once settled: the readings by layer, and the verdicts on the readings offered.
 struct AgreementOffers<'a> {
     layers: &'a [LayerOffers],
     settled: &'a [Vec<OfferedVerdict>],
