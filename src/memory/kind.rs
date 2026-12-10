@@ -17,6 +17,7 @@ pub struct MemoryKind {
 /// Every kind of memory.
 pub const KINDS: &[MemoryKind] = &[
     super::pitch::PITCH,
+    super::bass::BASS_HELD,
     super::key_memory::KEY_HELD,
     super::key_memory::OPEN_ITEMS,
     super::key_memory::CADENCES_HEARD,
