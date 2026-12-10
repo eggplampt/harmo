@@ -3,7 +3,6 @@
 use super::candidate_cut::CandidateCut;
 use super::chord_hooks::ChordSliceContext;
 use super::key_contexts::KeySliceContext;
-use super::key_hooks::RivalCandidate;
 use super::model::{ChordSegment, Reading};
 use super::moment::Moment;
 use super::ruleset::RuleSet;
@@ -67,11 +66,8 @@ pub fn propose(chords: Vec<ProposedChord>, moment: &Moment, rules: &RuleSet, con
     openings.sort_by(|a, b| b.fit.total().total_cmp(&a.fit.total()));
     let rest = openings.split_off(config.candidate_limit.min(openings.len()));
     let rivals = rival_candidates(&openings, moment.slice(), rules);
-    let (mut named, dropped): (Vec<Opening>, Vec<Opening>) =
-        rest.into_iter().partition(|opening| least_cost(&rivals, &opening.reading).is_some());
-    for opening in &mut named {
-        opening.fit.key -= least_cost(&rivals, &opening.reading).unwrap_or(0.0);
-    }
+    let (named, dropped): (Vec<Opening>, Vec<Opening>) =
+        rest.into_iter().partition(|opening| is_named(&rivals, &opening.reading));
     openings.extend(named);
     let cut = config.record_pruning.then(|| CandidateCut::of(&openings, &dropped));
     Proposals { chords, openings, cut }
@@ -110,7 +106,7 @@ fn fit_opening(reading: Reading, chords: &[ProposedChord], moment: &Moment, rule
 }
 
 /// Returns the rival readings that the rival-candidate rules name for the openings.
-fn rival_candidates(openings: &[Opening], slice: &Slice, rules: &RuleSet) -> Vec<RivalCandidate> {
+fn rival_candidates(openings: &[Opening], slice: &Slice, rules: &RuleSet) -> Vec<Reading> {
     let rivals_of = |opening: &Opening| {
         let rules = rules.key.rival_candidate.iter();
         rules.filter_map(|(rival_of, params)| rival_of(&opening.reading, slice, params)).collect::<Vec<_>>()
@@ -118,14 +114,11 @@ fn rival_candidates(openings: &[Opening], slice: &Slice, rules: &RuleSet) -> Vec
     openings.iter().flat_map(rivals_of).collect()
 }
 
-/// Returns the least cost at which a reading is named as a rival, whatever its category,
-/// or `None` if it is not named.
-fn least_cost(named: &[RivalCandidate], reading: &Reading) -> Option<f32> {
-    let is_it = |r: &Reading| {
+/// Reports whether a reading is one of the named readings, whatever its category.
+fn is_named(named: &[Reading], reading: &Reading) -> bool {
+    named.iter().any(|r| {
         r.function.key == reading.function.key
             && r.chord == reading.chord
             && r.function.tonicized == reading.function.tonicized
-    };
-    let costs = named.iter().filter(|rival| is_it(&rival.reading)).map(|rival| rival.cost);
-    costs.min_by(f32::total_cmp)
+    })
 }

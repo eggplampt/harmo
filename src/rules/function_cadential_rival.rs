@@ -3,7 +3,7 @@
 //! among the candidates for a chord opening there.
 
 use super::chord_cadential_dominant::{CADENTIAL_SIX_FOUR, six_four_bass};
-use crate::engine::key_hooks::{KeyHook, RivalCandidate};
+use crate::engine::key_hooks::KeyHook;
 use crate::engine::model::Reading;
 use crate::engine::rule::{Hook, Rule, Topic};
 use crate::score::slicing::Slice;
@@ -28,7 +28,7 @@ pub const RULES: &[Rule] = &[Rule {
 
 /// Returns the dominant on the bass for a tonic triad over a six-four in its key,
 /// and the tonic triad for that dominant. The tonic triad's quality follows the key's mode.
-fn cadential_rival(reading: &Reading, slice: &Slice, _: &[f64]) -> Option<RivalCandidate> {
+fn cadential_rival(reading: &Reading, slice: &Slice, _: &[f64]) -> Option<Reading> {
     let bass = six_four_bass(slice)?;
     let key = reading.function.key;
     if reading.function.tonicized.is_some() || bass != key.tonic + 1 {
@@ -47,7 +47,7 @@ fn cadential_rival(reading: &Reading, slice: &Slice, _: &[f64]) -> Option<RivalC
         }
         _ => return None,
     };
-    Some(RivalCandidate { reading: Reading { chord: rival, ..*reading }, cost: 0.0 })
+    Some(Reading { chord: rival, ..*reading })
 }
 
 #[cfg(test)]
@@ -90,17 +90,17 @@ mod tests {
     #[test]
     fn the_tonic_six_four_has_the_dominant_as_its_rival() {
         let rival = cadential_rival(&in_c("C", Quality::Major), &slice(&["G", "C", "E"]), &[]);
-        assert_eq!(rival.map(|r| r.reading.chord), Some(in_c("G", Quality::Major).chord));
+        assert_eq!(rival.map(|r| r.chord), Some(in_c("G", Quality::Major).chord));
     }
 
     #[test]
     fn the_dominant_over_a_six_four_has_the_tonic_six_four_as_its_rival() {
         let rival = cadential_rival(&in_c("G", Quality::Major), &slice(&["G", "C", "E"]), &[]);
-        assert_eq!(rival.map(|r| r.reading.chord), Some(in_c("C", Quality::Major).chord));
+        assert_eq!(rival.map(|r| r.chord), Some(in_c("C", Quality::Major).chord));
     }
 
     #[test]
     fn a_six_four_over_another_degree_has_no_rival() {
-        assert!(cadential_rival(&in_c("F", Quality::Major), &slice(&["C", "F", "A"]), &[]).is_none());
+        assert_eq!(cadential_rival(&in_c("F", Quality::Major), &slice(&["C", "F", "A"]), &[]), None);
     }
 }
