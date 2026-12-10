@@ -189,6 +189,7 @@ pub const RULES: &[Rule] = &[
             DISSONANCE_PEDAL_FROM_CHORD_TONE,
             DISSONANCE_PEDAL_ROOT_TEST,
             STRUCK_TOGETHER,
+            LINE_COST,
         ],
         hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
@@ -407,10 +408,24 @@ pub fn assess_dissonance<R: Recorder>(context: &ChordSliceContext, params: &[f64
     let cost: f32 = notes.iter().filter(is_ornamental).map(note_cost).sum();
     if R::ON {
         for (index, note) in notes.iter().enumerate().filter(|(_, n)| is_ornamental(n)) {
-            recorder.record(nonchord_finding(context, (index, note), params, -note_cost(note) * scale));
+            recorder.record(nonchord_finding(
+                context,
+                (index, note),
+                params,
+                -note_cost(note) * scale * line_cost(context.slice, params),
+            ));
         }
     }
-    -cost / count as f32 * context.slice.duration as f32
+    -cost * line_cost(context.slice, params) / count as f32 * context.slice.duration as f32
+}
+
+/// The share of the cost of nonchord tones that counts where one pitch class sounds.
+const LINE_COST: Param =
+    Param { index: 9, name: "line_cost", default: 0.5, unit: "ratio", provenance: "trial: r60, rejected" };
+
+/// Returns `LINE_COST` where one pitch class sounds, and 1 otherwise.
+fn line_cost(slice: &Slice, params: &[f64]) -> f32 {
+    if slice.is_single_line() { LINE_COST.read(params) as f32 } else { 1.0 }
 }
 
 /// Describes a nonchord tone as `assess_dissonance` judged it.
