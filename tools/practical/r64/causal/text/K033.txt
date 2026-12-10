@@ -1,0 +1,17 @@
+K033: quartets-haydn-franz-joseph-op20-no4-1, measure 96, time 290.25 (quarter notes from the start)
+expert label(s) at this moment: A: IV
+key to judge: d (D minor)
+
+=== quartets-haydn-franz-joseph-op20-no4-1 around 290.25
+--- expert (main)
+m96       285.00   A: IV [DM]
+m97       289.00   A: viio6/V [D#d]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m95 283: A5 [C#3 A3 A4]
+  m95 284: G#5 [C#3 A3 A4]
+  m96 285: G5 [C#3 A3 A4]
+  m96 286: D3 F#5 [A3 A4]
+  m96 287: F5 [D3 A3 A4]
+  m97 288: E3 E5 [A3 A4]
+  m97 289: F#3 D#5 [A3 A4]
+  m97 290: F3 D5 [A3 A4]

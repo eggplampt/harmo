@@ -1,0 +1,38 @@
+K053: variations-and-grounds-beethoven-ludwig-van-woo-71, measure 261, time 547.875 (quarter notes from the start)
+expert label(s) at this moment: A: i/vi | A: i/vi
+key to judge: A (A major)
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-71 around 547.875
+--- expert (main)
+m259      539.99   A: ii7/vi [G#mm7]
+m259      541.49   A: V7/vi [C#Mm7]
+m260      542.99   A: i/vi [F#m]
+m261      545.99   A: V65/vi [C#Mm7]
+m261      547.49   A: i/vi [F#m]
+--- expert (B)
+m259      539.99   A: ii7/vi [G#mm7]
+m259      541.49   A: V7/vi [C#Mm7]
+m260      542.99   A: i/vi [F#m]
+m261      545.99   A: V65/vi [C#Mm7]
+m261      547.49   A: i/vi [F#m]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m259 539.987: G#4
+  m259 540.487: B5 [G#4]
+  m259 540.987: D5 F#5
+  m259 541.487: C#4
+  m259 541.987: B5 [C#4]
+  m259 542.487: C#5 E#5
+  m260 542.987: A4
+  m260 543.237: B4
+  m260 543.487: A4 F#5
+  m260 543.737: G#4 [F#5]
+  m260 543.987: F#4 G#5
+  m260 544.487: A5
+  m260 544.987: F#5 [A5]
+  m260 545.487: F#5 C#6
+  m261 545.987: F#5 B5
+  m261 546.487: E#5 [B5]
+  m261 546.737: D#5 [B5]
+  m261 546.987: E#5 C#6
+  m261 547.487: A5
+  m261 547.987: F#5 [A5]

@@ -1,0 +1,41 @@
+K047: variations-and-grounds-beethoven-ludwig-van-woo-65, measure 172, time 345.375 (quarter notes from the start)
+expert label(s) at this moment: D: iv | D: iv
+key to judge: d (D minor)
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-65 around 345.375
+--- expert (main)
+m170      338.00   D: vi [Bm]
+m170      339.00   D: V [AM]
+m171      340.00   D: V7/IV [DMm7]
+m171      341.00   D: IV [GM]
+m172      342.00   D: iv [Gm]
+m172      343.00   D: I [DM]
+m173      344.00   D: I64 [DM]
+m173      345.00   D: IV [GM]
+--- expert (B)
+m170      338.00   D: vi [Bm]
+m170      339.00   D: V [AM]
+m171      340.00   D: V7/IV [DMm7]
+m171      341.00   D: IV [GM]
+m172      342.00   D: iv [Gm]
+m172      343.00   D: I [DM]
+m173      344.00   D: I64 [DM]
+m173      345.00   D: IV [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m169 337.5: D6 [D3 C#4]
+  m170 338: B3 D4 D5 [D3]
+  m170 338.5: D6 [D3 B3 D4]
+  m170 339: A3 C#4 C#5 [D3]
+  m170 339.5: D6 [D3 A3 C#4]
+  m171 340: C4 C5 [D3 A3]
+  m171 340.5: D6 [D3 A3 C4]
+  m171 341: G3 B3 B4 [D3]
+  m171 341.5: D6 [D3 G3 B3]
+  m172 342: G3 Bb3 Bb4 [D3]
+  m172 342.5: D6 [D3 G3 Bb3]
+  m172 343: F#3 A3 A4 [D3]
+  m172 343.5: D6 [D3 F#3 A3]
+  m173 344: A2 F#3 A3 A4
+  m173 344.5: A5 [A2 F#3 A3]
+  m173 345: G3 B3 B4 [A2]
+  m173 345.5: A5 [A2 G3 B3]

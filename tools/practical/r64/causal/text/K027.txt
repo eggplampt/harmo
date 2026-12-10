@@ -1,0 +1,40 @@
+K027: piano-sonatas-beethoven-ludwig-van-op078-1, measure 39, time 146.25 (quarter notes from the start)
+expert label(s) at this moment: f#: i
+key to judge: C# (C-sharp major)
+
+=== piano-sonatas-beethoven-ludwig-van-op078-1 around 146.25
+--- expert (main)
+m37       139.00   C#: V7 [G#Mm7]
+m38       140.00   C#: I [C#M]
+m38       141.00   f#: V43 [C#Mm7]
+m39       144.00   f#: i [F#m]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m37 138.25: B#2
+  m37 138.5: A#2
+  m37 138.75: G#2
+  m37 139: A#2 B#3 D#4 F#4 G#4
+  m37 139.25: G#2 [B#3 D#4 F#4 G#4]
+  m37 139.5: A#2 [B#3 D#4 F#4 G#4]
+  m37 139.75: B#2 [B#3 D#4 F#4 G#4]
+  m38 140: C#3
+  m38 140.25: D#3
+  m38 140.5: E#3
+  m38 140.75: F#3
+  m38 141: G#3 B3 C#4 E#4 G#4
+  m38 141.25: A3 [B3 C#4 E#4 G#4]
+  m38 141.5: B3 [B3 C#4 E#4 G#4]
+  m38 141.75: C#4 [B3 C#4 E#4 G#4]
+  m38 142: D4
+  m38 142.25: C#4
+  m38 142.5: B3
+  m38 142.75: A3
+  m38 143: C#4 A4
+  m38 143.25: B3 [A4]
+  m38 143.5: A3 [A4]
+  m38 143.75: G#3 B4
+  m39 144: F#2 F#3 C#5
+  m39 144.5: F#3 [C#5]
+  m39 145: A3 C#4 F#4
+  m39 145.5: F#3 [C#4 F#4]
+  m39 146: B3 C#4 E#4
+  m39 146.5: F#3 [C#4 E#4]

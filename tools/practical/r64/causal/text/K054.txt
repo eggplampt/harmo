@@ -1,0 +1,44 @@
+K054: variations-and-grounds-mozart-wolfgang-amadeus-k613, measure 406, time 1185.25 (quarter notes from the start)
+expert label(s) at this moment: F: V7 | F: V7
+key to judge: C (C major)
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k613 around 1185.25
+--- expert (main)
+m403     1177.50   F: V [CM]
+m405     1181.50   F: V7 [CMm7]
+--- expert (B)
+m403     1177.50   F: V [CM]
+m405     1181.50   F: V7 [CMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m402 1177.25: B2 [E5 C6]
+  m403 1177.5: C3 [E5 C6]
+  m403 1177.75: D3 [E5 C6]
+  m403 1178: E3 [E5 C6]
+  m403 1178.25: F3 [E5 C6]
+  m403 1178.5: G3 E5 C6
+  m403 1178.75: A3 [E5 C6]
+  m403 1179: Bb3 [E5 C6]
+  m403 1179.25: B3 [E5 C6]
+  m404 1179.5: C4 [E5 C6]
+  m404 1179.75: D4 [E5 C6]
+  m404 1180: E4 [E5 C6]
+  m404 1180.25: F4 [E5 C6]
+  m404 1180.5: F#4 E5 C6
+  m404 1180.75: G4 [E5 C6]
+  m404 1181: G#4 [E5 C6]
+  m404 1181.25: A4 [E5 C6]
+  m405 1181.5: Bb4 [E5 C6]
+  m405 1181.75: C5 [E5 C6]
+  m405 1182: A4 E5 C6
+  m405 1182.25: C5 [E5 C6]
+  m405 1182.5: Bb4 E5 C6
+  m405 1182.75: C5 [E5 C6]
+  m405 1183: A4 E5 C6
+  m405 1183.25: C5 [E5 C6]
+  m406 1183.5: Bb4 E5 C6
+  m406 1184.5: C6
+  m406 1184.75: D6
+  m406 1185: C6
+  m406 1185.25: B5
+  m407 1185.5: C6
+  m407 1185.75: C#6

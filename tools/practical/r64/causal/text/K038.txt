@@ -1,0 +1,46 @@
+K038: quartets-haydn-franz-joseph-op20-no6-2, measure 70, time 277.5 (quarter notes from the start)
+expert label(s) at this moment: E: V
+key to judge: E (E major)
+
+=== quartets-haydn-franz-joseph-op20-no6-2 around 277.5
+--- expert (main)
+m68       270.00   E: viio6/V [A#d]
+m69       272.00   E: V [BM]
+m69       274.00   E: viio7/V [A#dd7]
+m70       276.00   E: V [BM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m68 269.5: E5 [C#3 E3 E5]
+  m68 269.75: A4 [C#3 E3 E5]
+  m68 270: C#3 E4 [E5]
+  m68 270.25: A#4 [C#3 E4 E5]
+  m68 270.5: E5 [C#3 E4 E5]
+  m68 270.75: A#4 [C#3 E4 E5]
+  m68 271: C#3 E4 [E5]
+  m68 271.25: A#4 [C#3 E4 E5]
+  m68 271.5: E5 [C#3 E4 E5]
+  m68 271.75: A#4 [C#3 E4 E5]
+  m69 272: B2 F#4 D#5
+  m69 272.25: B4 [B2 F#4 D#5]
+  m69 272.5: D#5 [B2 F#4 D#5]
+  m69 272.75: F#4 [B2 F#4 D#5]
+  m69 273: B2 D#5 B5
+  m69 273.25: F#4 [B2 D#5 B5]
+  m69 273.5: D#5 [B2 D#5 B5]
+  m69 273.75: B4 [B2 D#5 B5]
+  m69 274: B2 E5 A#5
+  m69 274.25: G4 [B2 E5 A#5]
+  m69 274.5: E5 [B2 E5 A#5]
+  m69 274.75: C#5 [B2 E5 A#5]
+  m69 275: B2 G4 E5
+  m69 275.25: G4 [B2 G4 E5]
+  m69 275.5: E5 [B2 G4 E5]
+  m69 275.75: C#5 [B2 G4 E5]
+  m70 276: B2 F#4 D#5
+  m70 276.25: F#4 [B2 F#4 D#5]
+  m70 276.5: D#5 [B2 F#4 D#5]
+  m70 276.75: B4 [B2 F#4 D#5]
+  m70 277: B2 D#5 B5
+  m70 277.25: F#4 [B2 D#5 B5]
+  m70 277.5: D#5 [B2 D#5 B5]
+  m70 277.75: B4 [B2 D#5 B5]
+  m70 278: B2 E5 A#5

@@ -1,0 +1,43 @@
+K051: quartets-haydn-franz-joseph-op20-no4-2, measure 73, time 145.375 (quarter notes from the start)
+expert label(s) at this moment: d: i
+key to judge: g (G minor)
+
+=== quartets-haydn-franz-joseph-op20-no4-2 around 145.375
+--- expert (main)
+m70       138.50   d: Ger65 [G#Ger+6]
+m71       140.50   d: i64 [Dm]
+m71       141.50   d: V [AM]
+m72       142.50   d: i [Dm]
+m73       145.00   d: i6 [Dm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m69 137.5: G4 [Bb3 D5]
+  m69 137.667: D6 [Bb3 G4 D5]
+  m69 137.833: D6 [Bb3 G4 D5]
+  m69 138: D6 [Bb3 G4 D5]
+  m69 138.167: D6 [Bb3 G4 D5]
+  m69 138.333: D6 [Bb3 G4 D5]
+  m70 138.5: Bb3 G#4 D6 [D5]
+  m70 138.667: D5 [Bb3 G#4 D5]
+  m70 138.833: E5 [Bb3 G#4 D5]
+  m70 139: F5 [Bb3 G#4 D5]
+  m70 139.167: E5 [Bb3 G#4 D5]
+  m70 139.333: D5 [Bb3 G#4 D5]
+  m70 139.5: Bb4 [Bb3 G#4 D5]
+  m70 139.667: D5 [Bb3 G#4 D5]
+  m70 139.833: F5 [Bb3 G#4 D5]
+  m70 140: G#4 [Bb3 G#4 D5]
+  m70 140.167: D5 [Bb3 G#4 D5]
+  m70 140.333: F5 [Bb3 G#4 D5]
+  m71 140.5: A3 A4 [D5]
+  m71 141: A3 D4 A4 [A4]
+  m71 141.5: A2 A3 E5 [D4]
+  m71 142: A2 A3 C#4 [E5]
+  m71 142.25: D5 [A2 A3 C#4]
+  m71 142.375: E5 [A2 A3 C#4]
+  m72 142.5: D3 D4 D5
+  m72 143: A2 [D4 D5]
+  m72 143.5: D2
+  m0 144: A4
+  m73 144.5: D5
+  m73 145: F3 A3 D4 [D5]
+  m73 145.5: E3 G3 C#4 E5

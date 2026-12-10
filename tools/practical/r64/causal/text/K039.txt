@@ -1,0 +1,25 @@
+K039: piano-sonatas-mozart-wolfgang-amadeus-k533-1, measure 39, time 156.375 (quarter notes from the start)
+expert label(s) at this moment: C: i64
+key to judge: Bb (B-flat major)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k533-1 around 156.375
+--- expert (main)
+m38       149.00   C: bVI [AbM]
+m38       151.00   C: i64 [Cm]
+m39       153.00   C: viio7/V [F#dd7]
+m39       155.00   C: i64 [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m37 148.5: C5 [Bb3 C4 Eb4]
+  m38 149: Ab3 F5
+  m38 149.5: Eb5 [Ab3]
+  m38 150: C4 Eb4 D5 [Ab3]
+  m38 150.5: C5 [Ab3 C4 Eb4]
+  m38 151: G3 F5
+  m38 151.5: Eb5 [G3]
+  m38 152: C4 Eb4 D5 [G3]
+  m38 152.5: C5 [G3 C4 Eb4]
+  m39 153: F#3 C4 Eb4 C6
+  m39 155: F5
+  m39 155.5: Eb5
+  m39 156: G3 C4 Eb4 D5
+  m39 156.5: C5 [G3 C4 Eb4]

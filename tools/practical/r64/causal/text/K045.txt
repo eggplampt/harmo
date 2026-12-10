@@ -1,0 +1,49 @@
+K045: quartets-beethoven-ludwig-van-op059-no1-2, measure 159, time 237.125 (quarter notes from the start)
+expert label(s) at this moment: Db: I
+key to judge: f (F minor)
+
+=== quartets-beethoven-ludwig-van-op059-no1-2 around 237.125
+--- expert (main)
+m154      229.50   Db: IV [GbM]
+m154      230.00   Db: ii7 [Ebmm7]
+m154      230.50   Db: V7 [AbMm7]
+m155      231.00   Db: I [DbM]
+m156      232.50   Db: V43 [AbMm7]
+m157      234.00   Db: I [DbM]
+m158      235.50   Db: V43 [AbMm7]
+m159      237.00   Db: I [DbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m153 229.25: Bb2 F4 Db5 Bb5
+  m154 229.5: Gb2 Eb4 Db5 Bb5
+  m154 229.75: Gb2 Eb4 Db5 Bb5
+  m154 230: Eb2 Gb4 Db5 Bb5
+  m154 230.25: Eb2 Gb4 Db5 Bb5
+  m154 230.5: Ab2 Gb4 C5 Ab5
+  m154 230.75: Ab2 Gb4 C5 Ab5
+  m155 231: Db2 F4 Db5 Ab5
+  m155 231.25: Db4 F4 [Db5 Ab5]
+  m155 231.5: Db4 F4 [Db5 Ab5]
+  m155 231.75: Db4 F4 Ab4 [Ab5]
+  m155 232: Db4 F4 Db5 [Ab5]
+  m155 232.25: Db4 F4 F5 [Ab5]
+  m156 232.5: Eb4 Gb4 Eb5 [Ab5]
+  m156 232.75: Eb4 Gb4 Db5 [Ab5]
+  m156 233: Eb4 Gb4 C5 [Ab5]
+  m156 233.25: Eb4 Gb4 Bb4 Ab5
+  m156 233.5: Eb4 Gb4 C5 Eb6
+  m156 233.75: Eb4 Gb4 Ab4 Gb6
+  m157 234: Db4 Ab4 Db5 Ab5
+  m157 234.25: Ab3 F5 Db6 [Db4]
+  m157 234.5: Db4 Ab5 F6
+  m157 234.75: Ab2 F4 Ab4 Ab6
+  m157 235: Db3 F4 [Ab6]
+  m157 235.25: F3 Db4 Ab6
+  m158 235.5: Eb3 C4 [Ab6]
+  m158 235.75: Db3 Ab3 Eb4 Gb6
+  m158 236: C3 Ab3 Eb4 [Gb6]
+  m158 236.25: Bb2 Gb4 Eb5 Gb6
+  m158 236.5: C3 Eb4 [Gb6]
+  m158 236.75: Ab2 C4 Ab4 Gb6
+  m159 237: Db2 Db4 [Ab4 Gb6]
+  m159 237.25: F2 Db4 Ab4 F6
+  m159 237.5: Ab2 [Db4 Ab4 F6]

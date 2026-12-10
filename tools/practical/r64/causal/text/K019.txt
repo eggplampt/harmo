@@ -1,0 +1,47 @@
+K019: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-13, measure 20, time 57.875 (quarter notes from the start)
+expert label(s) at this moment: F#: V7
+key to judge: g# (G-sharp minor)
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-13 around 57.875
+--- expert (main)
+m17        50.25   g#: i6 [G#m]
+m18        51.00   g#: iv [C#m]
+m18        51.75   g#: V [D#M]
+m18        52.50   g#: i [G#m]
+m19        54.00   F#: V7 [C#Mm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m17 50: G#4 [E3]
+  m17 50.25: B2 G#4
+  m17 50.5: B4 [B2]
+  m17 50.625: A#4 [B2]
+  m17 50.75: G#4 [B2]
+  m18 51: C#3 [G#4]
+  m18 51.25: E5 [C#3]
+  m18 51.5: G#4 [C#3]
+  m18 51.75: D#3 [G#4]
+  m18 52: A#4 [D#3]
+  m18 52.25: F##4 [D#3]
+  m18 52.5: G#2 G#4
+  m18 52.75: B4 [G#2]
+  m18 53: D#5 [G#2]
+  m18 53.25: B4
+  m18 53.5: G#4
+  m18 53.75: E#5
+  m19 54: C#3 E#5
+  m19 54.25: E#3 [E#5]
+  m19 54.5: G#3 [E#5]
+  m19 54.75: E#3 [E#5]
+  m19 55: C#3 [E#5]
+  m19 55.25: B3 [E#5]
+  m19 55.5: B3 [E#5]
+  m19 55.75: C#5 [B3]
+  m19 56: E#5 [B3]
+  m19 56.25: G#5 [B3]
+  m19 56.5: G#3 E#5
+  m19 56.75: B3 G#5
+  m20 57: E#4 B5
+  m20 57.25: G#4 [B5]
+  m20 57.5: E#4 [B5]
+  m20 57.75: C#4 [B5]
+  m20 58: E#4 [B5]
+  m20 58.25: C#4 [B5]

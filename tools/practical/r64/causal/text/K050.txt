@@ -1,0 +1,46 @@
+K050: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-10, measure 30, time 118.25 (quarter notes from the start)
+expert label(s) at this moment: a: i
+key to judge: E (E major)
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-10 around 118.25
+--- expert (main)
+m29       112.00   a: viø43 [F#dm7]
+m29       114.00   a: viio6 [G#d]
+m30       116.00   a: i [Am]
+m30       118.00   a: i2 [Amm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m28 110.25: E3 G#4
+  m28 110.5: F3 A4
+  m28 110.75: G3 B4
+  m28 111: F3 A4
+  m28 111.25: G3 B4
+  m28 111.5: F3 A4
+  m28 111.75: E3 G#4
+  m29 112: C3 E5
+  m29 112.25: F#3 A4
+  m29 112.5: G#3 B4
+  m29 112.75: A3 C5
+  m29 113: G#3 B4
+  m29 113.25: A3 C5
+  m29 113.5: G#3 B4
+  m29 113.75: F#3 A4
+  m29 114: B2 D5
+  m29 114.25: G#3 B4
+  m29 114.5: A3 C5
+  m29 114.75: B3 D5
+  m29 115: A3 C5
+  m29 115.25: B3 D5
+  m29 115.5: A3 C5
+  m29 115.75: G#3 B4
+  m30 116: A3 C5
+  m30 116.25: A2 A4
+  m30 116.5: B2 G#4
+  m30 116.75: C3 A4
+  m30 117: B2 E4
+  m30 117.25: C3 A4
+  m30 117.5: B2 G#4
+  m30 117.75: A2 A4
+  m30 118: G2 C5
+  m30 118.25: A2 [C5]
+  m30 118.5: B2 [C5]
+  m30 118.75: C3 [C5]

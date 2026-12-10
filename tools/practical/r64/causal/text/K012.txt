@@ -1,0 +1,29 @@
+K012: quartets-beethoven-ludwig-van-op018-no2-4, measure 107, time 217.375 (quarter notes from the start)
+expert label(s) at this moment: D: V7/V
+key to judge: E (E major)
+
+=== quartets-beethoven-ludwig-van-op018-no2-4 around 217.375
+--- expert (main)
+m106      210.00   D: I64/V [AM]
+m107      212.00   D: V7/V [EMm7]
+m108      214.00   D: V7 [AMm7]
+m109      216.00   D: viio7/vi [A#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m105 209.5: F#3 A3 C4 [D#5]
+  m106 210: E3 A3 C#4 E5
+  m106 210.5: E3 A3 C#4 [E5]
+  m106 211: E3 A3 C#4 [E5]
+  m106 211.5: E3 A3 C#4 C#5
+  m106 211.75: A4 [E3 A3 C#4]
+  m107 212: E3 G#3 D4 B4
+  m107 212.5: E3 G#3 D4 [B4]
+  m107 213: E3 G#3 D4 [B4]
+  m107 213.5: E3 G#3 D4 [B4]
+  m108 214: A2 G3 E4 C#5
+  m108 214.5: A3 E4 G4 [C#5]
+  m108 215: A3 E4 G4 [C#5]
+  m108 215.5: A3 E4 G4 [C#5]
+  m109 216: A#3 E4 G4 [C#5]
+  m109 216.5: A#3 E4 G4 [C#5]
+  m109 217: A#3 E4 G4 [C#5]
+  m109 217.5: A#3 E4 G4 [C#5]

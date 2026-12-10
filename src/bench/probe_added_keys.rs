@@ -8,6 +8,7 @@
 use super::layer_frames::{layer_candidates, layer_offers_from, layer_offers_heard};
 use super::offer_pool::OfferPool;
 use super::parallel_key_offers::parallel_key;
+use super::practical_key::KeyVerdict;
 use super::practical_tally::PieceExperts;
 use super::runner::{BenchPiece, EvalConfig, offered_from, slice_values_by_frame, top_frames};
 use super::tonicized_key_offers::tonicized_key;
@@ -32,6 +33,8 @@ pub struct AddedKey {
     pub rule: &'static str,
     /// The bench's verdict on the key alone.
     pub verdict: &'static str,
+    /// The relation to an expert's key that the verdict rests on, as `KeyVerdict` names it.
+    pub relation: String,
     /// The reading that stands for the key, and the first reading held.
     pub reading: String,
     pub first: String,
@@ -56,6 +59,12 @@ fn piece_added(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
     let labels: Vec<Vec<Label>> = frames.iter().map(|f| f.iter().map(|(l, _)| *l).collect()).collect();
     let experts = PieceExperts::new(piece, &settled);
     let verdicts = experts.offered_verdicts(&labels);
+    let ranks = labels.iter().map(Vec::len).max().unwrap_or(0);
+    let relations: Vec<Vec<Option<KeyVerdict>>> = (0..ranks)
+        .map(|rank| {
+            experts.key_relations_of(&labels.iter().map(|at| at.get(rank).copied()).collect::<Vec<_>>())
+        })
+        .collect();
     let mut found: Vec<AddedKey> = Vec::new();
     for frame in (0..count).filter(|&f| experts.is_labelled(f)) {
         for (rank, (label, rule)) in frames[frame].iter().enumerate() {
@@ -68,6 +77,8 @@ fn piece_added(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
                 key: label.key.name(),
                 rule,
                 verdict: verdict.key.name(),
+                relation: relations[rank][frame]
+                    .map_or_else(String::new, |r| format!("{r:?}").to_lowercase()),
                 reading: text(label),
                 first: labels[frame].first().map(text).unwrap_or_default(),
                 experts: piece
@@ -78,7 +89,10 @@ fn piece_added(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
                     .collect(),
             };
             let continues = found.iter_mut().rev().find(|last| {
-                last.key == next.key && last.rule == next.rule && last.first_frame + last.frames == frame
+                last.key == next.key
+                    && last.rule == next.rule
+                    && last.relation == next.relation
+                    && last.first_frame + last.frames == frame
             });
             match continues {
                 Some(last) if last.verdict == next.verdict => last.frames += 1,

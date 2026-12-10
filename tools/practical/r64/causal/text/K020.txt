@@ -1,0 +1,11 @@
+K020: textbooks-kostka-stefan-tonal-harmony-ex19-12, measure 10, time 36.125 (quarter notes from the start)
+expert label(s) at this moment: B: iii6
+key to judge: Eb (E-flat major)
+
+=== textbooks-kostka-stefan-tonal-harmony-ex19-12 around 36.125
+--- expert (main)
+m9         32.00   c: V7 [GMm7]
+m10        36.00   B: iii6 [D#m]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m9 32: G2 B3 D4 F4
+  m10 36: Gb2 Gb3 Bb3 Eb4

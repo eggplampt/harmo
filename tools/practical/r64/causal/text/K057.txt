@@ -1,0 +1,17 @@
+K057: early-choral-monteverdi-claudio-madrigals-book-3-07, measure 47, time 196.375 (quarter notes from the start)
+expert label(s) at this moment: d: I
+key to judge: D (D major)
+
+=== early-choral-monteverdi-claudio-madrigals-book-3-07 around 196.375
+--- expert (main)
+m48       190.00   d: iv [Gm]
+m49       193.00   d: III [FM]
+m49       194.00   d: VI [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m48 189: D4 F#4 A4
+  m48 190: G3 G4 Bb4
+  m48 191: Bb4 [G3 G4]
+  m49 192: Bb4 [G3 G4]
+  m49 193: F3 A4 C5
+  m49 194: Bb3 F4 D5
+  m50 196: F4 D5 [Bb3]

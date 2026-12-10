@@ -1,0 +1,14 @@
+K041: openscore-liedercorpus-schubert-franz-schwanengesang-d-957-03-fruhlingssehnsucht, measure 54, time 110.0 (quarter notes from the start)
+expert label(s) at this moment: bb: viio7/V
+key to judge: bb (B-flat minor)
+
+=== openscore-liedercorpus-schubert-franz-schwanengesang-d-957-03-fruhlingssehnsucht around 110
+--- expert (main)
+m52       102.00   Ab: V [EbM]
+m54       106.00   bb: viio7/V [Edd7]
+m56       110.00   bb: I64 [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m52 102: Eb3 Bb3 G4 Eb5 Fb5
+  m52 103: Eb5 [Eb3 Bb3 G4 Eb5]
+  m54 106: E3 Bb3 G4 Db5
+  m56 110: F3 Bb3 F4 D5

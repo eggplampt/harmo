@@ -6,7 +6,7 @@ use super::frames::LabelRuns;
 use super::practical::{Category, ExpertRuns, Kind, ReadingRuns, Refinements, kind_against};
 use super::practical_chord::ChordPlace;
 use super::practical_counts::{DELAYS, FrameKinds, PracticalCounts};
-use super::practical_key::key_category;
+use super::practical_key::{KeyVerdict, key_category, key_verdict};
 use super::runner::{BenchPiece, EvalConfig, now_frames};
 use crate::engine::search::Analysis;
 use crate::theory::label::Label;
@@ -140,6 +140,25 @@ impl<'a> PieceExperts<'a> {
         let at = |frame: usize| {
             key_category(&self.views[0], &reading, frame, related)?;
             self.views.iter().filter_map(|view| key_category(view, &reading, frame, related)).min()
+        };
+        (0..labels.len()).map(at).collect()
+    }
+
+    /// Returns how the key of the reading at each frame stands against the experts' keys: the relation that its
+    /// verdict on the key alone rests on, the best against any expert, or `None` where the main expert or the
+    /// reading gives no label.
+    pub fn key_relations_of(&self, labels: &[Option<Label>]) -> Vec<Option<KeyVerdict>> {
+        let reading = JudgedReading::new(labels);
+        let related = self.refinements.related_keys;
+        let at = |frame: usize| {
+            self.views[0].labels.get(frame).copied().flatten()?;
+            let label = labels[frame]?;
+            let against = |view: &ExpertView| {
+                let truth = view.labels.get(frame).copied().flatten()?;
+                let is_same = truth.key == label.key;
+                Some(if is_same { KeyVerdict::Same } else { key_verdict(view, &reading, frame, related) })
+            };
+            self.views.iter().filter_map(against).min_by_key(|relation| *relation as u8)
         };
         (0..labels.len()).map(at).collect()
     }

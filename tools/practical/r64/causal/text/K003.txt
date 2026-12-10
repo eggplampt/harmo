@@ -1,0 +1,23 @@
+K003: openscore-liedercorpus-bonis-mel-allons-prier, measure 28, time 109.0 (quarter notes from the start)
+expert label(s) at this moment: B: I
+key to judge: g# (G-sharp minor)
+
+=== openscore-liedercorpus-bonis-mel-allons-prier around 109
+--- expert (main)
+m26       102.00   g#: V2 [D#Mm7]
+m27       104.00   B: I [BM]
+m27       106.00   B: bVI [GM]
+m28       108.00   B: I [BM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m26 101: B3 G#4 [D#2 D#3 D#4]
+  m26 102: C#2 C#3 [B3 D#4 G#4]
+  m26 103: A#3 F##4 [C#2 C#3 D#4]
+  m27 104: B1 B2 B3 D#4 F#4
+  m27 104.5: B4 [B1 B2 B3 D#4 F#4]
+  m27 105: B4 [B1 B2 B3 D#4 F#4]
+  m27 105.5: B4 [B1 B2 B3 D#4 F#4]
+  m27 106: G1 G2 B3 D4 G4 B4
+  m28 108: B1 B2 B3 D#4 F#4
+  m28 108.5: B4 [B1 B2 B3 D#4 F#4]
+  m28 109: B4 [B1 B2 B3 D#4 F#4]
+  m28 109.5: B4 [B1 B2 B3 D#4 F#4]

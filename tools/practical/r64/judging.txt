@@ -1,0 +1,46 @@
+Judging a key heard so far: instructions for a judge
+
+You are judging a key as an experienced musician and theory teacher would. Each place is one moment in
+a piece of music. A key is proposed for that moment, beside the labels that one or two expert analysts
+wrote there. Decide, from the notes, whether a listener could hold that key at that moment.
+
+What you are given for each place NAME:
+
+- PLACES.json: the piece, the measure, the time of the moment in quarter notes from the start of the
+  piece, the experts' labels at the moment (two labels where the piece has two experts) and the key
+  to judge ("key"). Lower-case key names are minor, upper-case major: "c" is C minor, "Eb" E-flat major.
+- text/NAME.txt: the same place as text. It lists each expert's Roman-numeral labels over the bars
+  before the moment, which show the key around it, and at every onset the notes struck there and, in
+  brackets, the notes still sounding from before (each lowest first, with octaves). Read the notes
+  here: they are exact. The text stops half a beat after the moment, so that you judge the moment as
+  a listener hears it, from the music heard so far.
+
+Judge the key only, not any chord. Answer two questions for each place.
+
+1. "verdict": could a competent listener or theory teacher hold this key at this moment, given only
+   the music heard so far?
+   - "plausible": yes. The notes heard so far support this key as the key of the moment at least
+     reasonably: its tonic and scale fit the passage, or the music has moved towards it, borrows from
+     it or is on its way to it, even if you or the experts would name another key.
+   - "doubtful": it can be argued, but strains: the key rests on one note or one chord, on music
+     some way back, or on a change the music has barely begun.
+   - "wrong": a competent musician would reject it. The music heard so far does not support it as the
+     key of the moment: its scale clashes with what sounds, or it names a key the passage has left
+     long ago or has not yet reached.
+   Judge the moment itself, in its context. Do not defer to the experts: they may be right, and still
+   another key may be plausible. Decide the line between "plausible", "doubtful" and "wrong" from the
+   notes, not from which key is more usual.
+
+2. "relation": how the key relates to the experts' key at the moment, in a few words, such as "same
+   key", "parallel key", "relative key", "dominant key", "key tonicized by the chord", "key just left",
+   "key about to be reached", "unrelated".
+
+Write your answers as a JSON list, one object per place, in the order given:
+
+  {"name": "K001", "verdict": "plausible" | "doubtful" | "wrong",
+   "relation": "...",
+   "confidence": "high" | "medium" | "low",
+   "reason": "one or two sentences naming the notes or the passage that decided it"}
+
+Judge every place you are given. Work through them one at a time: read the text file first, then
+decide.

@@ -1,0 +1,45 @@
+K031: piano-sonatas-beethoven-ludwig-van-op053-1, measure 23, time 91.0 (quarter notes from the start)
+expert label(s) at this moment: e: i64
+key to judge: C (C major)
+
+=== piano-sonatas-beethoven-ludwig-van-op053-1 around 91
+--- expert (main)
+m22        84.00   e: It6 [A#It+6]
+m23        88.00   e: V7 [BMm7]
+m23        90.00   e: i64 [Em]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m21 83: C3 E3
+  m21 83.25: A3
+  m21 83.5: C3 E3
+  m21 83.75: A3
+  m22 84: C3 E3 E6
+  m22 84.25: A#3 [E6]
+  m22 84.5: C3 E3 [E6]
+  m22 84.75: A#3 [E6]
+  m22 85: C3 E3 [E6]
+  m22 85.25: A#3 D6
+  m22 85.5: C3 E3 C6
+  m22 85.75: A#3 B5
+  m22 86: C3 E3 A#5
+  m22 86.25: A#3 [A#5]
+  m22 86.5: C3 E3 [A#5]
+  m22 86.75: A#3 [A#5]
+  m22 87: C3 E3
+  m22 87.25: A#3
+  m22 87.5: C3 E3
+  m22 87.75: A#3
+  m23 88: B2 B5
+  m23 88.25: D#3 [B5]
+  m23 88.5: F#3 [B5]
+  m23 88.75: B3 [B5]
+  m23 89: B2 [B5]
+  m23 89.25: D#3 A5
+  m23 89.5: F#3 G5
+  m23 89.75: B3 F#5
+  m23 90: B2 G5
+  m23 90.25: E3 F#5
+  m23 90.5: G3 E5
+  m23 90.75: B3 D#5
+  m23 91: B2 E5
+  m23 91.25: E3 G5
+  m23 91.5: G3 F#5

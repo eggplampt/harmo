@@ -1,0 +1,23 @@
+K046: piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1, measure 93, time 337.125 (quarter notes from the start)
+expert label(s) at this moment: Gb: I6
+key to judge: eb (E-flat minor)
+
+=== piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1 around 337.125
+--- expert (main)
+m91       331.00   Gb: V2 [DbMm7]
+m92       332.00   Gb: I6 [GbM]
+m92       333.00   Gb: V43 [DbMm7]
+m92       334.00   Gb: V65 [DbMm7]
+m92       335.00   Gb: I [GbM]
+m93       336.00   Gb: ii6 [Abm]
+m93       337.00   Gb: I6 [GbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m91 331: Cb4 F4 Ab4 F5 Ab5
+  m91 331.5: Db6 [Cb4 F4 Ab4 F5]
+  m92 332: Bb3 Db4 Gb4 Gb5 Db6
+  m92 333: Ab3 Db4 Cb5 F5
+  m92 333.5: Cb6 [Ab3 Db4 Cb5]
+  m92 334: F3 Db4 Cb5 Ab5 Cb6
+  m92 335: Gb3 Db4 Bb4 Gb5 Bb5
+  m93 336: Cb4 Eb4 Ab4 Ab5
+  m93 337: Bb3 Db4 Gb4 Gb5

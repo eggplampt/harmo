@@ -1,0 +1,47 @@
+K037: piano-sonatas-mozart-wolfgang-amadeus-k280-1, measure 100, time 300.625 (quarter notes from the start)
+expert label(s) at this moment: F: viio43/V | C: viio43
+key to judge: f (F minor)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k280-1 around 300.625
+--- expert (main)
+m98       293.00   F: V7 [CMm7]
+m99       294.00   F: I [FM]
+m99       295.00   F: vi6 [Dm]
+m99       296.00   F: I [FM]
+m100      297.00   F: viio43/V [Bdd7]
+m100      298.00   F: V6 [CM]
+m101      300.00   F: viio43/vi [C#dd7]
+--- expert (DT)
+m98       293.00   F: V7 [CMm7]
+m99       294.00   F: I [FM]
+m99       295.00   C: ii65 [Dmm7]
+m100      297.00   C: viio43 [Bdd7]
+m100      298.00   C: I [CM]
+m101      300.00   D: viio43 [C#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m98 292.667: F4
+  m98 293: Bb4
+  m98 293.333: C4
+  m98 293.667: G4
+  m99 294: F2 F3 A4
+  m99 294.333: C5 [F2 F3]
+  m99 294.667: F5 [F2 F3]
+  m99 295: A5
+  m99 295.333: F5
+  m99 295.667: D5
+  m99 296: C5
+  m99 296.333: F5
+  m99 296.667: A5
+  m100 297: F3 F4 Ab5
+  m100 297.333: D5 [F3 F4]
+  m100 297.667: B4 [F3 F4]
+  m100 298: E3 E4 C5
+  m100 298.333: E5 [E3 E4]
+  m100 298.667: G5 [E3 E4]
+  m100 299: E5
+  m100 299.333: C5
+  m100 299.667: G4
+  m101 300: Bb4 C#6
+  m101 300.333: A4 [C#6]
+  m101 300.667: G4 [C#6]
+  m101 301: F#4 D6

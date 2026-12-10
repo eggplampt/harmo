@@ -1,0 +1,13 @@
+K032: early-choral-monteverdi-claudio-madrigals-book-5-06, measure 2, time 9.75 (quarter notes from the start)
+expert label(s) at this moment: Bb: I
+key to judge: c (C minor)
+
+=== early-choral-monteverdi-claudio-madrigals-book-5-06 around 9.75
+--- expert (main)
+m1          2.00   Bb: ii [Cm]
+m2          4.00   Bb: I [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m1 2: C3 C4 G4 C5 Eb5
+  m2 4: Bb2 F4 Bb4 D5 F5
+  m3 9: Bb3 D4 Bb4 D5 F5
+  m3 10: Eb3 G4 Bb4 Eb5 G5

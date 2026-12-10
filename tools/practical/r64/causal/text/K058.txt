@@ -1,0 +1,43 @@
+K058: piano-sonatas-beethoven-ludwig-van-op022-1, measure 177, time 708.375 (quarter notes from the start)
+expert label(s) at this moment: Bb: viio7/V
+key to judge: bb (B-flat minor)
+
+=== piano-sonatas-beethoven-ludwig-van-op022-1 around 708.375
+--- expert (main)
+m176      701.00   Bb: vi [Gm]
+m177      705.00   Bb: viio7/V [Edd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m175 700.5: F#5 [F#3 A3 C4]
+  m175 700.75: D5 [F#3 A3 C4]
+  m176 701: G3 Bb3
+  m176 701.25: D4 [G3 Bb3]
+  m176 701.5: G4 [G3 Bb3]
+  m176 701.75: Bb4 [G3 Bb3]
+  m176 702: D5 [G3 Bb3]
+  m176 702.25: G5 [G3 Bb3]
+  m176 702.5: Bb5 [G3 Bb3]
+  m176 702.75: C#6 [G3 Bb3]
+  m176 703: D6 [G3 Bb3]
+  m176 703.25: C#6 [G3 Bb3]
+  m176 703.5: D6 [G3 Bb3]
+  m176 703.75: C#6 [G3 Bb3]
+  m176 704: D6 [G3 Bb3]
+  m176 704.25: Bb5 [G3 Bb3]
+  m176 704.5: G5 [G3 Bb3]
+  m176 704.75: D5 [G3 Bb3]
+  m177 705: E3 G3
+  m177 705.25: Db4 [E3 G3]
+  m177 705.5: E4 [E3 G3]
+  m177 705.75: G4 [E3 G3]
+  m177 706: Bb4 [E3 G3]
+  m177 706.25: Db5 [E3 G3]
+  m177 706.5: E5 [E3 G3]
+  m177 706.75: G5 [E3 G3]
+  m177 707: Bb5 [E3 G3]
+  m177 707.25: G5 [E3 G3]
+  m177 707.5: Db6 [E3 G3]
+  m177 707.75: Bb5 [E3 G3]
+  m177 708: G5 [E3 G3]
+  m177 708.25: E5 [E3 G3]
+  m177 708.5: Db5 [E3 G3]
+  m177 708.75: Bb4 [E3 G3]
