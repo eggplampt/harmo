@@ -646,7 +646,8 @@ pub fn offered_holders(
     let rule = |bit: u8| config.offer_rules & (1 << bit) != 0;
     let related = related_key_reading(heard, pool, config, &offered, false).filter(|_| rule(0));
     let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2 && rule(1));
-    let pivot = || related_key_reading(heard, pool, config, &offered, true).filter(|_| rule(2));
+    let is_alone = offered.len() == 1;
+    let pivot = || related_key_reading(heard, pool, config, &offered, true).filter(|_| is_alone && rule(2));
     let added = related.or_else(figure).or_else(pivot);
     offered.extend(added);
     if offered.len() == 1 && config.offer_count >= 2 && rule(3) {
@@ -687,6 +688,12 @@ pub fn offered_holders(
     {
         offered.push(arrival);
     }
+    // Then, beside other readings, the first reading's chord in another key that its interpretation holds near the
+    // moment, as where it stands alone (round 61).
+    if offered.len() > 1 && offered.len() < config.offer_count && rule(2) {
+        let found = related_key_reading(heard, pool, config, &offered, true);
+        offered.extend(found.filter(|(_, label)| !offered.iter().any(|(_, seen)| seen == label)));
+    }
     if let Some(count) = config.merged_offers {
         let limit = config.offer_count.min(offered.len() + held_places.len() + count);
         take_within(heard, config, &merged_last, (&mut offered, &mut held_places), limit);
@@ -725,8 +732,8 @@ fn take_within(
 
 /// Returns, where no reading but the first is offered within the offer margin, the best-scoring reading of the
 /// first reading's chord in a related key that `related_key_offers` admits, whatever its score gap; or, with
-/// `pivot`, in another key that the first reading's interpretation holds near the moment
-/// (`places_change_elsewhere`).
+/// `pivot`, beside any readings offered, in another key that the first reading's interpretation holds near the
+/// moment (`places_change_elsewhere`).
 fn related_key_reading(
     heard: &Heard,
     pool: &OfferPool,
@@ -734,7 +741,11 @@ fn related_key_reading(
     offered: &[(KeyHypothesisId, Label)],
     pivot: bool,
 ) -> Option<(KeyHypothesisId, Label)> {
-    let [(first_holder, first)] = offered else { return None };
+    let (first_holder, first) = match offered {
+        [only] => only,
+        [first, ..] if pivot => first,
+        _ => return None,
+    };
     if config.offer_count < 2 || config.related_key_offers == RelatedKeyOffers::Off {
         return None;
     }
