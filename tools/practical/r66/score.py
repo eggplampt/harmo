@@ -48,7 +48,7 @@ def main():
         if any(v["verdict"] == "wrong" for v in judged[n]):
             verdicts = "/".join(v["verdict"][0] for v in judged[n])
             print(f"  {n} bench {p['verdict']:12} {verdicts}  {p['piece']} m{p['place'].split('.')[0]}"
-                  f"  {p['judged']} against {' | '.join(p['experts'])}")
+                  f"  {p['judged']} against {' | '.join(p.get('experts', [p.get('first', '')]))}")
             for v in judged[n]:
                 print(f"      - {v['reason']}")
 

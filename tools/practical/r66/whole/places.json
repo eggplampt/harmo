@@ -1,0 +1,227 @@
+[
+ {
+  "name": "C001",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-op76",
+  "time": 86.5,
+  "measure": "44",
+  "judging_point": 94.5,
+  "experts": [
+   "D: I",
+   "D: I"
+  ],
+  "chord": "I6 in D (D major), as a Roman numeral"
+ },
+ {
+  "name": "C002",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-08",
+  "time": 293.0,
+  "measure": "74",
+  "judging_point": 301.0,
+  "experts": [
+   "C: vi6"
+  ],
+  "chord": "vi6 in C (C major), as a Roman numeral"
+ },
+ {
+  "name": "C003",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-21",
+  "time": 3.875,
+  "measure": "1",
+  "judging_point": 11.875,
+  "experts": [
+   "Bb: iii"
+  ],
+  "chord": "vi43 in Bb (B-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C004",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k284-2",
+  "time": 93.5,
+  "measure": "32",
+  "judging_point": 101.5,
+  "experts": [
+   "A: I",
+   "A: I"
+  ],
+  "chord": "I6 in A (A major), as a Roman numeral"
+ },
+ {
+  "name": "C005",
+  "piece": "openscore-liedercorpus-mayer-emilie-3-lieder-op-7-2-o-lass-mich-dein-gedenken",
+  "time": 61.75,
+  "measure": "16",
+  "judging_point": 69.75,
+  "experts": [
+   "A: I"
+  ],
+  "chord": "I6 in A (A major), as a Roman numeral"
+ },
+ {
+  "name": "C006",
+  "piece": "textbooks-reger-max-modulation-16",
+  "time": 1.0,
+  "measure": "1",
+  "judging_point": 9.0,
+  "experts": [
+   "Ab: IV6"
+  ],
+  "chord": "IV6 in Ab (A-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C007",
+  "piece": "openscore-liedercorpus-jaell-marie-4-melodies-2-eternel-amour",
+  "time": 163.25,
+  "measure": "44",
+  "judging_point": 171.25,
+  "experts": [
+   "B: I64"
+  ],
+  "chord": "I6 in B (B major), as a Roman numeral"
+ },
+ {
+  "name": "C008",
+  "piece": "openscore-liedercorpus-schumann-clara-6-lieder-op-13-3-liebeszauber",
+  "time": 103.875,
+  "measure": "26",
+  "judging_point": 111.875,
+  "experts": [
+   "Eb: V43"
+  ],
+  "chord": "V43 in Eb (E-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C009",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-76",
+  "time": 172.25,
+  "measure": "115",
+  "judging_point": 180.25,
+  "experts": [
+   "F: V7",
+   "F: V7"
+  ],
+  "chord": "V2 in F (F major), as a Roman numeral"
+ },
+ {
+  "name": "C010",
+  "piece": "quartets-beethoven-ludwig-van-op018-no6-4",
+  "time": 117.25,
+  "measure": "20",
+  "judging_point": 125.25,
+  "experts": [
+   "F: I"
+  ],
+  "chord": "I6 in F (F major), as a Roman numeral"
+ },
+ {
+  "name": "C011",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k545-3",
+  "time": 78.5,
+  "measure": "39",
+  "judging_point": 86.5,
+  "experts": [
+   "a: i64",
+   "a: i64"
+  ],
+  "chord": "i in a (A minor), as a Roman numeral"
+ },
+ {
+  "name": "C012",
+  "piece": "quartets-haydn-franz-joseph-op20-no3-1",
+  "time": 503.0,
+  "measure": "252",
+  "judging_point": 511.0,
+  "experts": [
+   "g: III"
+  ],
+  "chord": "i6 in g (G minor), as a Roman numeral"
+ },
+ {
+  "name": "C013",
+  "piece": "openscore-liedercorpus-wolf-hugo-eichendorff-lieder-08-nachtzauber",
+  "time": 103.0,
+  "measure": "35",
+  "judging_point": 111.0,
+  "experts": [
+   "F#: I"
+  ],
+  "chord": "I43 in F# (F-sharp major), as a Roman numeral"
+ },
+ {
+  "name": "C014",
+  "piece": "quartets-beethoven-ludwig-van-op074-1",
+  "time": 520.0,
+  "measure": "131",
+  "judging_point": 528.0,
+  "experts": [
+   "Eb: V7"
+  ],
+  "chord": "V2 in Eb (E-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C015",
+  "piece": "early-choral-bach-johann-sebastian-chorales-078",
+  "time": 20.5,
+  "measure": "5",
+  "judging_point": 28.5,
+  "experts": [
+   "D: vi",
+   "D: vi"
+  ],
+  "chord": "I43 in D (D major), as a Roman numeral"
+ },
+ {
+  "name": "C016",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no2-1",
+  "time": 450.0,
+  "measure": "113",
+  "judging_point": 458.0,
+  "experts": [
+   "C: I"
+  ],
+  "chord": "IV6 in G (G major), as a Roman numeral"
+ },
+ {
+  "name": "C017",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op026-1",
+  "time": 175.5,
+  "measure": "117",
+  "judging_point": 183.5,
+  "experts": [
+   "ab: V"
+  ],
+  "chord": "V43 in db (D-flat minor), as a Roman numeral"
+ },
+ {
+  "name": "C018",
+  "piece": "quartets-haydn-franz-joseph-op20-no5-1",
+  "time": 396.0,
+  "measure": "100",
+  "judging_point": 404.0,
+  "experts": [
+   "f: VI7"
+  ],
+  "chord": "VI7 in f (F minor), as a Roman numeral"
+ },
+ {
+  "name": "C019",
+  "piece": "textbooks-reger-max-modulation-92b",
+  "time": 2.5,
+  "measure": "1",
+  "judging_point": 10.5,
+  "experts": [
+   "c#: bII6"
+  ],
+  "chord": "bII6 in c# (C-sharp minor), as a Roman numeral"
+ },
+ {
+  "name": "C020",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-06",
+  "time": 46.5,
+  "measure": "12",
+  "judging_point": 54.5,
+  "experts": [
+   "d: viio43"
+  ],
+  "chord": "V2 in d (D minor), as a Roman numeral"
+ }
+]

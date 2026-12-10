@@ -11,7 +11,7 @@ use super::runner::EvalConfig;
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
 use crate::pitch::pitch_class;
-use crate::theory::chord::Quality;
+use crate::theory::chord::{Chord, Quality};
 
 /// Adds to the chords offered at the moment, beyond the limit on chords offered, the chord of the best-scoring
 /// hypothesis within the chord offer margin as heard over the bass at the moment.
@@ -26,7 +26,9 @@ pub fn add_moment_bass(offers: &mut LayerOffers, (heard, pool): (&Heard, &OfferP
 /// Returns the hypothesis's harmony as heard at the moment, where the lowest note sounding then, under another pitch
 /// class, is a member of its chord other than its bass, and no lower note has sounded since the onset of the beat:
 /// that note as the bass, with the seventh only if it sounds at the moment. A triad's second inversion is left out,
-/// since a six-four reached within the beat is mostly the inner note of a broken chord, heard blind as no bass.
+/// since a six-four reached within the beat is mostly the inner note of a broken chord, heard blind as no bass; so is
+/// a chord whose root and third are both silent at the moment, mostly where the hypothesis has not yet heard a new
+/// harmony that the moment sounds.
 pub fn moment_bass(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<ChordName> {
     let segment = heard.segment_at(hypothesis, heard.now())?;
     let (slices, now) = (heard.slices(), heard.now());
@@ -47,7 +49,10 @@ pub fn moment_bass(heard: &Heard, hypothesis: KeyHypothesisId) -> Option<ChordNa
     let figure =
         ChordName::of(&figure_between(slices, segment.label(), (slice.start, slice.start + slice.duration)));
     let is_triad_six_four = figure.inversion == 2 && is_triad(figure.quality);
-    (figure != chord && !is_triad_six_four).then_some(figure)
+    let named = Chord::new(figure.root, figure.quality);
+    let defining = named.members().take(2).map(pitch_class).collect::<Vec<_>>();
+    let is_named = classes.iter().any(|class| defining.contains(class));
+    (figure != chord && !is_triad_six_four && is_named).then_some(figure)
 }
 
 fn is_triad(quality: Quality) -> bool {

@@ -1,0 +1,22 @@
+[
+ {"name": "C002", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "At the moment C4 E4 sound under the held A4 C5 E5: an A minor triad with C in the bass."},
+ {"name": "C004", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "The moment's octave-doubled C#3 C#4 with E4 E5 follows the A of beat 1, so the A major harmony stands with C# in the bass; the bass then moves on in a descending line (B#, C#, B, A)."},
+ {"name": "C006", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 Ab3 F4 Db5, then Db3 below: a D-flat major triad with F as its bass on the beat."},
+ {"name": "C008", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "F3 Bb3 D4 Ab4: a B-flat dominant seventh with F in the bass, resolving to Eb."},
+ {"name": "C010", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bass moves from F3 on the beat to A3 at the moment under C4 A4, so this is the F major harmony with its bass on A. A3 falls on a sixteenth offbeat, though."},
+ {"name": "C012", "verdict": "plausible", "relation": "different chord (shares Bb and D)", "confidence": "medium",
+  "reason": "The moment has only Bb3 and D4 with D5, right after the G minor of G3 G4 and with no F to confirm B-flat major, so it can be heard as G minor over Bb; A3 C4 and G3 Bb3 Eb4 follow as a descent."},
+ {"name": "C014", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "In the first half of the bar the arpeggio Bb4 D5 F5 lies above the held Ab3 D4, so Ab3 is the lowest note until Bb2 enters on beat 3."},
+ {"name": "C016", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "E2 is the bass at the moment under G3 C4 E4, so the C major harmony stands over E; it lies within a broken bass of C2 E2 G2."},
+ {"name": "C018", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "Db4 Ab4 F5 with the C5 held over make a D-flat major seventh on the beat. The C is prepared and goes down to Bb4, and F3 below is a move within the chord."},
+ {"name": "C020", "verdict": "doubtful", "relation": "different chord (dominant over the same notes vs diminished seventh)", "confidence": "medium",
+  "reason": "Over the G3 bass the moment sounds E5 C#5 Bb5, with no A. The A dominant seventh is implied only by the A3 just before and by Bb5 going to A5 as a neighbor, while the notes literally form C# E G Bb."}
+]
