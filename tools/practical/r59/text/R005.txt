@@ -1,0 +1,61 @@
+R005: quartets-beethoven-ludwig-van-op018-no2-1, measure 226, time 451.5 (quarter notes from the start)
+expert label(s) at this moment: G: vi
+reading to judge: G: I
+
+=== quartets-beethoven-ludwig-van-op018-no2-1 around 451.5
+--- expert (main)
+m222      443.67   G: V65 [DMm7]
+m223      444.00   G: I [GM]
+m223      444.50   G: V2/IV [GMm7]
+m223      445.00   G: IV6 [CM]
+m223      445.50   G: V65/IV [GMm7]
+m224      446.00   G: IV [CM]
+m224      446.50   G: V43 [DMm7]
+m224      447.00   G: I6 [GM]
+m224      447.50   G: V6 [DM]
+m225      448.00   G: I [GM]
+m225      448.75   G: V6/vi [BM]
+m225      449.25   G: vi [Em]
+m225      449.75   G: viiø7/V [C#dm7]
+m226      450.00   G: I64 [GM]
+m226      450.25   G: V6 [DM]
+m226      451.25   G: vi [Em]
+m226      451.75   G: viiø7/V [C#dm7]
+m227      452.00   G: I64 [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m222 443.5: F#3 A3 C5
+  m222 443.667: D5 [F#3 A3]
+  m222 443.833: C5 [F#3 A3 D5]
+  m223 444: G3 B3 B4
+  m223 444.25: B5 [G3 B3]
+  m223 444.5: F3 G3 G4 B4
+  m223 444.75: B5 [F3 G3 G4]
+  m223 445: E3 C5 [G3 G4]
+  m223 445.25: C6 [E3 G3 G4]
+  m223 445.5: B2 F4 G4 D5
+  m223 445.75: D6 [B2 F4 G4]
+  m224 446: C3 E4 E5 [G4]
+  m224 446.25: E6 [C3 E4 G4]
+  m224 446.5: A2 C4 D5 F#5
+  m224 446.75: F#6 [A2 C4 D5]
+  m224 447: B2 D4 G5 [D5]
+  m224 447.25: G6 [B2 D4 D5]
+  m224 447.5: F#2 D4 D5 A5
+  m224 447.75: A6 [F#2 D4 D5]
+  m225 448: G2 B5 [D4 D5]
+  m225 448.25: B6 [G2 D4 D5]
+  m225 448.5: D#2 G3 B4 [B6]
+  m225 448.75: B6 [D#2 G3 B4]
+  m225 449: E2 [G3 B4 B6]
+  m225 449.25: B6 [E2 G3 B4]
+  m225 449.5: C#2 G3 B4 [B6]
+  m225 449.75: B6 [C#2 G3 B4]
+  m226 450: D2 [G3 B4 B6]
+  m226 450.25: B6 [D2 G3 B4]
+  m226 450.5: D#2 G3 B4 [B6]
+  m226 450.75: B6 [D#2 G3 B4]
+  m226 451: E2 [G3 B4 B6]
+  m226 451.25: B6 [E2 G3 B4]
+  m226 451.5: C#2 G3 B4 [B6]
+  m226 451.75: B6 [C#2 G3 B4]
+  m227 452: D2 [G3 B4 B6]

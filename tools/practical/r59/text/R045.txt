@@ -1,0 +1,49 @@
+R045: variations-and-grounds-mozart-wolfgang-amadeus-k613, measure 197, time 589.75 (quarter notes from the start)
+expert label(s) at this moment: F: I | F: I
+reading to judge: F: vi
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k613 around 589.75
+--- expert (main)
+m194      582.00   F: V [CM]
+m195      583.00   F: I [FM]
+m196      586.00   F: V [CM]
+m197      589.00   F: I [FM]
+m197      590.00   F: vi [Dm]
+--- expert (B)
+m194      582.00   F: V [CM]
+m195      583.00   F: I [FM]
+m196      586.00   F: V [CM]
+m197      589.00   F: I [FM]
+m197      590.00   F: vi [Dm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m194 582: C4
+  m195 583: F4
+  m195 583.25: F2 [F4]
+  m195 583.5: A2 [F4]
+  m195 583.75: C3 [F4]
+  m195 584: F3 C4
+  m195 584.25: A3 [C4]
+  m195 584.5: C4 [C4]
+  m195 584.75: A3 [C4]
+  m195 585: F3 F4
+  m195 585.25: C3 [F4]
+  m195 585.5: A2 [F4]
+  m195 585.75: F2 [F4]
+  m196 586: G4
+  m196 586.25: C2 [G4]
+  m196 586.5: E2 [G4]
+  m196 586.75: G2 [G4]
+  m196 587: C3 C4
+  m196 587.25: E3 [C4]
+  m196 587.5: G3 [C4]
+  m196 587.75: E3 [C4]
+  m196 588: C3 G4
+  m196 588.25: G2 [G4]
+  m196 588.5: E2 [G4]
+  m196 588.75: C2 [G4]
+  m197 589: F2 A4
+  m197 589.25: A2 [A4]
+  m197 589.5: C3 [A4]
+  m197 589.75: F3 [A4]
+  m197 590: D2 F4
+  m197 590.25: F2 [F4]

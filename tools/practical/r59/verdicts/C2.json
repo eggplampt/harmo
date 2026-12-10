@@ -1,0 +1,162 @@
+[
+ {
+  "name": "R041",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "same chord, other inversion",
+  "confidence": "high",
+  "reason": "Sounding notes are G3 B3 G4 D5: a root-position G triad. No F sounds at all (the F3 of the previous beat has left), so a seventh in the bass is unsupported."
+ },
+ {
+  "name": "R042",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root (G major against E minor 6/4)",
+  "confidence": "medium",
+  "reason": "B2 G3 B4 with E4 held gives E-G-B over B; III6 needs D, which is absent, and must treat the held E as a suspension, in a key heard for only one chord."
+ },
+ {
+  "name": "R043",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same diminished seventh, other inversion, parallel minor",
+  "confidence": "medium",
+  "reason": "The C#-E-G-Bb sonority is right and Bb/F natural allow d minor, but the lowest note is E2 with Bb on top, so Bb is not the bass."
+ },
+ {
+  "name": "R044",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord, other inversion",
+  "confidence": "high",
+  "reason": "Bb7 is clearly sounding, but the bass is the Bb2 of the Alberti pattern (Bb2-Ab3-F3-Ab3); D occurs only in the melody, never as bass."
+ },
+ {
+  "name": "R045",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "the next chord placed a sixteenth early",
+  "confidence": "medium",
+  "reason": "At 589.75 the arpeggio F2 A2 C3 F3 under A4 is pure F major; D first arrives at 590, so vi names music not yet begun."
+ },
+ {
+  "name": "R046",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same E chord heard as tonic of E, root position against first inversion",
+  "confidence": "medium",
+  "reason": "E4 and B4 over A3 falling to G#3 is an E chord in first inversion with an accented passing bass; E as key is thinly prepared after the A major chord at 48 and the bass is not E."
+ },
+ {
+  "name": "R047",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root (D minor over F against Bb major seventh)",
+  "confidence": "high",
+  "reason": "Lowest note is Bb2 with F3 D4 A4: Bb is the struck bass and root, so D-F-A over F ignores the bass."
+ },
+ {
+  "name": "R048",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root, other function",
+  "confidence": "high",
+  "reason": "Ab2 is held in the bass under D6 and passing F, Bb, Ab, D, G: a dominant seventh over its seventh. G-Bb-D over Bb has no basis with Ab in the bass."
+ },
+ {
+  "name": "R049",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root (D minor against F major)",
+  "confidence": "medium",
+  "reason": "At 178 the sounding notes are C4 F4 A5, F major; the D4 of the previous half beat was a passing note in a descending line D-C-B and is gone."
+ },
+ {
+  "name": "R050",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "dominant against subdominant",
+  "confidence": "medium",
+  "reason": "Db4 Eb4 F4 F5 contain Eb and Db of the dominant seventh and Db does fall to C like a seventh, but G and Bb are missing and Db, not Eb, is the lowest note."
+ },
+ {
+  "name": "R051",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "same root and bass, diminished triad instead of minor seventh",
+  "confidence": "high",
+  "reason": "The chord is Bb2 F3 G3 G4 with A4 passing: G minor seventh in F major. A diminished ii needs Db, which is neither sounded nor in the key."
+ },
+ {
+  "name": "R052",
+  "verdict": "plausible",
+  "distinct": "distinct",
+  "relation": "other root (Eb against C minor), same subdominant function",
+  "confidence": "medium",
+  "reason": "Eb3 and G3 are held under a melody C-D-Eb; Eb major with C as passing is supportable although Bb is absent and the preceding B natural points to C minor."
+ },
+ {
+  "name": "R053",
+  "verdict": "plausible",
+  "distinct": "distinct",
+  "relation": "cadential six-four against ii half-diminished",
+  "confidence": "medium",
+  "reason": "The bass has moved to B2/B3 with B5 and E5 above, the frame of a six-four over the dominant; G is missing and F#5 is a held dissonance, but the hearing is tenable."
+ },
+ {
+  "name": "R054",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root (G major against E minor 6/4)",
+  "confidence": "medium",
+  "reason": "Over the B2 pedal the bar arpeggiates B-G-E-B; E4 is in the figure and no D occurs anywhere, so it is E minor 6/4, not G major."
+ },
+ {
+  "name": "R055",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root, other key",
+  "confidence": "high",
+  "reason": "E3 E4 G4 C#5 is C# diminished over E; D4 and F#4 at 43.75 are passing over the held E, and F# is not the bass."
+ },
+ {
+  "name": "R056",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "dominant function against tonic",
+  "confidence": "medium",
+  "reason": "An unaccompanied C major scale runs up over the C3 E3 C4 struck at the bar; nothing but passing scale notes suggests B-D-F before the bass B arrives at 308."
+ },
+ {
+  "name": "R057",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same root, triad with wrong quality and other inversion",
+  "confidence": "medium",
+  "reason": "E3 A4 C5 F#5 is F#-A-C-E over an E bass that returns every half bar; A3 is only figuration, C natural makes the chord diminished, and E is left out."
+ },
+ {
+  "name": "R058",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root (G minor against F7 or F# diminished seventh)",
+  "confidence": "low",
+  "reason": "The run Eb4 D4 C4 Bb3 A3 G3 outlines D-Bb-G and heads for G minor, but Eb is foreign to a diatonic ii in F and no chord is struck."
+ },
+ {
+  "name": "R059",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root (C# minor seventh against B major)",
+  "confidence": "high",
+  "reason": "D#3 F#4 B4 is B major in first inversion; the C#3 E4 of the previous sixteenth was passing, and B is not the bass."
+ },
+ {
+  "name": "R060",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord, other inversion",
+  "confidence": "high",
+  "reason": "F3 stays in the bass under A4 C5 while Eb4 enters as a passing seventh in an inner voice, so the seventh is not the bass."
+ }
+]

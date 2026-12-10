@@ -1,0 +1,46 @@
+R027: piano-sonatas-beethoven-ludwig-van-op111-1, measure 102, time 404.625 (quarter notes from the start)
+expert label(s) at this moment: f: viio7/iv
+reading to judge: f: iv43
+
+=== piano-sonatas-beethoven-ludwig-van-op111-1 around 404.625
+--- expert (main)
+m100      398.13   f: viio7 [Edd7]
+m101      400.13   f: V7 [CMm7]
+m101      403.13   f: i [Fm]
+m102      404.13   f: viio7/iv [Add7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m100 396.625: Bb4 [F1 F2]
+  m100 396.875: Ab4 [F1 F2]
+  m100 397.125: Ab1 Ab2 G4
+  m100 397.375: F4 [Ab1 Ab2]
+  m100 397.625: E4 [Ab1 Ab2]
+  m100 397.875: F4 [Ab1 Ab2]
+  m100 398.125: E1 E2 G4
+  m100 398.375: Ab4 [E1 E2]
+  m100 398.625: Bb4 [E1 E2]
+  m100 398.875: G4 [E1 E2]
+  m100 399.125: Db4 [E1 E2]
+  m100 399.375: G2 D4
+  m100 399.625: Bb2 G4
+  m100 399.875: Db3 Bb4
+  m101 400.125: C3 [Bb4]
+  m101 400.375: Db3 [Bb4]
+  m101 400.625: C3 E3 E4
+  m101 400.875: Bb2 [E3 E4]
+  m101 401.125: Ab2 F3 F4
+  m101 401.375: Bb2 [F3 F4]
+  m101 401.625: Ab2 E3 E4
+  m101 401.875: G2 [E3 E4]
+  m101 402.125: Ab2 F3 F4
+  m101 402.375: Bb2 [F3 F4]
+  m101 402.625: Ab2 Bb3 Bb4
+  m101 402.875: G2 [Bb3 Bb4]
+  m101 403.125: F2 Ab3 Ab4
+  m101 403.375: Ab2 [Ab3 Ab4]
+  m101 403.625: Bb2 F3 F4
+  m101 403.875: C3 [F3 F4]
+  m102 404.125: Db3
+  m102 404.375: Eb3
+  m102 404.625: Db3 F3 F4
+  m102 404.875: C3 [F3 F4]
+  m102 405.125: Bb2 G3 G4

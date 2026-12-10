@@ -1,0 +1,53 @@
+R037: variations-and-grounds-beethoven-ludwig-van-woo-66, measure 109, time 215.0 (quarter notes from the start)
+expert label(s) at this moment: A: V | A: IV
+reading to judge: A: IV64
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-66 around 215
+--- expert (main)
+m106      208.50   A: V65 [EMm7]
+m107      210.50   A: I [AM]
+m107      211.50   A: V [EM]
+m108      212.50   A: I [AM]
+m108      213.00   A: IV [DM]
+m108      213.50   A: I6 [AM]
+m108      214.00   A: IV [DM]
+m109      214.50   A: V [EM]
+--- expert (B)
+m106      208.50   A: V [EM]
+m107      210.50   A: I [AM]
+m107      211.50   A: ii6 [Bm]
+m107      212.00   A: V [EM]
+m108      212.50   A: I [AM]
+m108      213.00   A: IV6 [DM]
+m108      213.50   A: I [AM]
+m108      214.00   A: IV [DM]
+m109      214.50   A: I6 [AM]
+m109      215.00   A: IV [DM]
+m109      215.50   A: V7 [EMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m105 207: E3 A4
+  m105 207.5: A2 A3
+  m105 207.75: B3 [A2]
+  m105 208: C#4
+  m105 208.25: D4
+  m106 208.5: G#2 E4
+  m106 209: B2 [E4]
+  m106 209.25: F#4 [B2]
+  m106 209.5: E2 E4
+  m106 210: D4
+  m107 210.5: A2 C#4
+  m107 211: C#3 [C#4]
+  m107 211.5: D3 B3
+  m107 211.75: D4 [D3]
+  m107 212: E3 B3
+  m107 212.25: G#3 [E3]
+  m108 212.5: A2 A3
+  m108 213: A3 [A3]
+  m108 213.25: F#3 [A3]
+  m108 213.5: E3
+  m108 214: F#3 A4
+  m108 214.25: D3 F#4
+  m109 214.5: C#3 E4
+  m109 215: D3 F#4
+  m109 215.25: D4 [D3]
+  m109 215.5: E3 C#4

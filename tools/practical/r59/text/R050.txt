@@ -1,0 +1,37 @@
+R050: openscore-liedercorpus-schumann-clara-6-lieder-op-13-6-die-stille-lotosblume, measure 24, time 71.0 (quarter notes from the start)
+expert label(s) at this moment: Ab: IV
+reading to judge: Ab: V7
+
+=== openscore-liedercorpus-schumann-clara-6-lieder-op-13-6-die-stille-lotosblume around 71
+--- expert (main)
+m22        63.00   Ab: I [AbM]
+m22        65.00   Ab: V6 [EbM]
+m22        65.50   Ab: I [AbM]
+m23        66.00   Ab: viio6/vii [F#d]
+m23        68.00   Ab: V43 [EbMm7]
+m24        69.00   Ab: #iio2 [Bdd7]
+m24        70.50   Ab: I6 [AbM]
+m24        71.00   Ab: IV [DbM]
+m24        71.50   Ab: I6 [AbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m22 63: Ab2 C5
+  m22 63.3333: Ab3 C4 Eb4 C5 [C5]
+  m22 63.6667: Ab3 C4 Eb4 C5 [Ab3 C4 Eb4 C5]
+  m22 64: Ab3 C4 Eb4 C5 [C5]
+  m22 64.5: Ab3 C4 Eb4 C5
+  m22 65: G3 Bb3 Eb4 Bb4
+  m22 65.5: Ab3 C4 Eb4 C5
+  m23 66: Ab2 C5
+  m23 66.3333: Ab3 Bbb3 Eb4 F#4 C5 [C5]
+  m23 66.6667: Ab3 Bbb3 Eb4 F#4 C5 [C5]
+  m23 67: Ab3 Bbb3 Eb4 F#4 C5 [C5]
+  m23 67.5: Ab3 Bbb3 Eb4 F#4 C5 [C5]
+  m23 68: Ab3 Bb3 Eb4 G4 Db5
+  m23 68.5: Ab3 Bb3 Eb4 G4 Db5 [Db5]
+  m24 69: Ab2 D5
+  m24 69.3333: Ab3 B3 F4 Ab4 D5 [D5]
+  m24 69.6667: Ab3 B3 F4 Ab4 D5 [D5]
+  m24 70: Ab3 B3 F4 Ab4 D5
+  m24 70.5: C4 Eb4 Ab4 Eb5
+  m24 71: Db4 Eb4 F4 F5
+  m24 71.5: C4 Eb4 Eb5

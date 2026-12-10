@@ -1,0 +1,41 @@
+R026: openscore-liedercorpus-lang-josephine-3-lieder-op-8-1-schmetterling, measure 50, time 99.5 (quarter notes from the start)
+expert label(s) at this moment: F: V7
+reading to judge: F: IV6
+
+=== openscore-liedercorpus-lang-josephine-3-lieder-op-8-1-schmetterling around 99.5
+--- expert (main)
+m47        92.00   F: V [CM]
+m48        94.00   F: V65 [CMm7]
+m48        95.00   F: V7 [CMm7]
+m49        96.00   F: I64 [FM]
+m50        98.00   F: V7 [CMm7]
+m51       100.00   F: I64 [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m46 91.6667: G4 [B1 B2 D5]
+  m47 92: C2 C3 D5
+  m47 92.3333: Bb3 [C2 C3 D5]
+  m47 92.6667: E4 [C2 C3 D5]
+  m47 93: D3 G4 [D5]
+  m47 93.3333: E4 [D3 D5]
+  m47 93.5: C5 [D3 E4]
+  m47 93.6667: Bb3 [D3 C5]
+  m48 94: E3 G4
+  m48 94.3333: Bb3 [E3 G4]
+  m48 94.6667: C4 [E3 G4]
+  m48 95: C3 C4 G4
+  m48 95.3333: C4 [C3 C4]
+  m48 95.6667: Bb3 [C3 C4]
+  m49 96: C3 F3 A4
+  m49 96.3333: C4 A4 [C3 F3 A4]
+  m49 96.6667: A3 [C3 F3 A4]
+  m49 97: F#3 C5 [C3]
+  m49 97.3333: Eb4 C5 [C3 F#3 C5]
+  m49 97.6667: C4 [C3 F#3 C5]
+  m50 98: G3 Bb4 [C3]
+  m50 98.3333: E4 Bb4 [C3 G3 Bb4]
+  m50 98.6667: C4 [C3 G3 Bb4]
+  m50 99: G#3 [C3 Bb4]
+  m50 99.3333: F4 D5 [C3 G#3 Bb4]
+  m50 99.5: D5 [C3 G#3 F4 D5]
+  m50 99.6667: D4 [C3 G#3 D5]
+  m51 100: C3 A3 C5

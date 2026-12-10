@@ -1,0 +1,42 @@
+R049: quartets-haydn-franz-joseph-op20-no2-4, measure 60, time 178.0 (quarter notes from the start)
+expert label(s) at this moment: C: IV
+reading to judge: C: ii
+
+=== quartets-haydn-franz-joseph-op20-no2-4 around 178
+--- expert (main)
+m57       170.00   d: viio64 [C#d]
+m57       170.50   d: V43/IV [DMm7]
+m58       171.00   d: IV [GM]
+m58       173.00   d: viio6/IV [F#d]
+m58       173.50   d: V65/VII [GMm7]
+m59       174.00   C: I [CM]
+m59       176.50   C: V7/IV [CMm7]
+m60       177.00   C: IV [FM]
+m60       178.50   C: V6 [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m57 170: E3 G3 C#6
+  m57 170.25: D3 [E3 C#6]
+  m57 170.5: F#3 A3 C6
+  m57 170.75: D3 [F#3 C6]
+  m58 171: G3 B3 B5
+  m58 171.5: G4 [G3 B3 B5]
+  m58 172: G4
+  m58 172.5: G3 B4 G5
+  m58 172.75: G4 [G3 G5]
+  m58 173: A3 C5 F#5
+  m58 173.25: G4 [A3 F#5]
+  m58 173.5: B3 D5 F5
+  m58 173.75: G4 [B3 F5]
+  m59 174: C4 E5
+  m59 174.5: D4 C5 [C4 E5]
+  m59 175: E4 C5
+  m59 175.5: F4 E5 C6
+  m59 175.75: C5 [F4 C6]
+  m59 176: F5 B5 [F4]
+  m59 176.25: C5 [F4 B5]
+  m59 176.5: G5 Bb5 [F4]
+  m59 176.75: C5 [F4 Bb5]
+  m60 177: A5 [F4]
+  m60 177.5: D4 [F4 A5]
+  m60 178: C4 [F4 A5]
+  m60 178.5: B3 G5 [F4]

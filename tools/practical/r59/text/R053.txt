@@ -1,0 +1,19 @@
+R053: orchestral-haydn-franz-joseph-symphony-104-1, measure 132, time 526.0 (quarter notes from the start)
+expert label(s) at this moment: e: iiø43
+reading to judge: e: i64
+
+=== orchestral-haydn-franz-joseph-symphony-104-1 around 526
+--- expert (main)
+m130      518.00   e: i [Em]
+m131      520.00   e: iiø65 [F#dm7]
+m132      524.00   e: iiø43 [F#dm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m130 518: E4 G5 [D#5]
+  m130 519: E5 [E4 G5]
+  m131 520: A2 A3 E5 F#5
+  m131 521: A2 A3 [E5 F#5]
+  m131 522: B2 B3 [E5 F#5]
+  m131 523: B2 B3 [E5 F#5]
+  m132 524: C3 C4 E5 F#5 A5
+  m132 525: A5 [C3 C4 E5 F#5]
+  m132 526: B2 B3 B5 [E5 F#5]

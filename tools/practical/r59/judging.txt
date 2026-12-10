@@ -1,0 +1,53 @@
+Judging a reading heard so far: instructions for a judge
+
+You are judging a harmonic reading as an experienced musician and theory teacher would. Each place is
+one moment in a piece of music. A Roman-numeral reading is offered for that moment, beside the labels
+that one or two expert analysts wrote there. Decide, from the notes, how the reading stands.
+
+What you are given for each place NAME:
+
+- PLACES.json: the piece, the measure, the time of the moment in quarter notes from the start of the
+  piece, the expert's label at the moment (two labels where the piece has two experts) and the
+  reading to judge ("reading").
+- text/NAME.txt: the same place as text. It lists each expert's labels over the bars before the
+  moment, and at every onset the notes struck there and, in brackets, the notes still sounding from
+  before (each lowest first, with octaves). Read the notes here: they are exact. The text stops half
+  a beat after the moment, so that you judge the moment as a listener hears it, from the music heard
+  so far.
+
+Answer two questions for each place.
+
+1. "verdict": is this a reading that a competent listener or theory teacher could hold at this
+   moment, given only the music heard so far?
+   - "plausible": yes. The notes at the moment support the chord, its bass and its key at least
+     reasonably, and the key fits what has been heard, even if you or the experts would choose
+     otherwise.
+   - "doubtful": it can be argued, but strains: it needs notes that are only partly there, a bass
+     that is not the lowest sounding note or is not struck, or a key the music has not prepared.
+   - "wrong": a competent musician would reject it. It names a chord, a bass or a key that the music
+     heard so far does not support, or misses what the passage plainly is.
+   Judge the moment itself, in its context. A chord named for music that has not yet begun, or has
+   long ended, is wrong. Do not defer to the experts: they may be right, and still another reading
+   may be plausible. Decide the line between "plausible", "doubtful" and "wrong" from the notes, not
+   from which label is more usual.
+
+2. "distinct": is the reading musically distinct from the experts' readings, or a near-copy of one?
+   - "same": it says what an expert's label says, written another way (another spelling of the key,
+     a seventh added or left out where it hardly matters, an applied chord against the same chord in
+     its own key, a tonicization against a short modulation).
+   - "near": it is close to an expert's reading and adds little: the same chord in another inversion,
+     the same root heard with or without a passing note, the same change of key placed a chord
+     earlier or later.
+   - "distinct": a different hearing: another root, another function, or another key.
+
+Write your answers as a JSON list, one object per place, in the order given:
+
+  {"name": "R001", "verdict": "plausible" | "doubtful" | "wrong",
+   "distinct": "same" | "near" | "distinct",
+   "relation": "a few words on how it differs from the nearest expert label, such as 'same chord,
+                other inversion', 'other root', 'same chord in the relative key'",
+   "confidence": "high" | "medium" | "low",
+   "reason": "one or two sentences naming the notes or the relation that decided it"}
+
+Judge every place you are given. Work through them one at a time: read the text file first, then
+decide.

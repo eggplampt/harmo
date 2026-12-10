@@ -1,0 +1,44 @@
+R030: quartets-haydn-franz-joseph-op20-no3-3, measure 72, time 215.25 (quarter notes from the start)
+expert label(s) at this moment: C: V7/ii
+reading to judge: d: III6
+
+=== quartets-haydn-franz-joseph-op20-no3-3 around 215.25
+--- expert (main)
+m71       210.00   C: iv6/ii [Gm]
+m72       213.00   C: V7/ii [AMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m70 207.25: E4 [C4]
+  m70 207.5: G4 [C4]
+  m70 207.75: E4 [C4]
+  m70 208: E4 G4 [C4]
+  m70 208.25: E4 [C4 E4]
+  m70 208.5: G4 [C4 E4]
+  m70 208.75: E4 [C4 E4]
+  m70 209: G4 [C4]
+  m70 209.25: E4 [C4 G4]
+  m70 209.5: G4 [C4 G4]
+  m70 209.75: E4 [C4 G4]
+  m71 210: Bb3 G4
+  m71 210.25: D4 [Bb3 G4]
+  m71 210.5: Bb3 G4 [G4]
+  m71 210.75: D4 [Bb3 G4]
+  m71 211: Bb3 G4 [G4]
+  m71 211.25: D4 [Bb3 G4]
+  m71 211.5: Bb3 F4 G4
+  m71 211.75: D4 [Bb3 F4]
+  m71 212: Bb3 E4 G4
+  m71 212.25: D4 [Bb3 E4]
+  m71 212.5: Bb3 D4 G4
+  m71 212.75: D4 [Bb3 D4]
+  m72 213: A3 C#4
+  m72 213.25: E4 C#5 [A3 C#4]
+  m72 213.5: A3 G4 E5 [C#4]
+  m72 213.75: E4 D5 [A3 C#4]
+  m72 214: A3 G4 C#5 [C#4]
+  m72 214.25: E4 Bb4 [A3 C#4]
+  m72 214.5: A3 E4 G4 A4
+  m72 214.75: E4 G4 [A3 E4]
+  m72 215: A3 F4 G4
+  m72 215.25: E4 [A3 F4]
+  m72 215.5: A3 D4 G4
+  m72 215.75: C#4 E4 [A3 G4]

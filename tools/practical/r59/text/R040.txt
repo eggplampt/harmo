@@ -1,0 +1,50 @@
+R040: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-05, measure 5, time 17.75 (quarter notes from the start)
+expert label(s) at this moment: A: ii7
+reading to judge: D: V7/V
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-05 around 17.75
+--- expert (main)
+m3         10.00   D: vi6 [Bm]
+m3         11.00   D: vi65 [Bmm7]
+m4         12.00   A: V2 [EMm7]
+m4         14.00   A: I6 [AM]
+m4         15.00   A: vi43 [F#mm7]
+m5         16.00   A: ii [Bm]
+m5         17.00   A: ii7 [Bmm7]
+m5         18.00   A: V [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m3 9.75: A4
+  m3 10: D3 B4
+  m3 10.25: D5 [D3]
+  m3 10.5: E5
+  m3 10.75: F#5
+  m3 11: D4 B4
+  m3 11.25: A5 [D4]
+  m3 11.5: G#5
+  m3 11.75: F#5
+  m4 12: D3 G#5
+  m4 12.25: E5 [D3]
+  m4 12.5: F#5
+  m4 12.75: G#5
+  m4 13: G#3 B4
+  m4 13.25: D5 [G#3]
+  m4 13.5: C#5
+  m4 13.75: B4
+  m4 14: C#3 A4
+  m4 14.25: C#5 [C#3]
+  m4 14.5: D5
+  m4 14.75: E5
+  m4 15: A3 F#4
+  m4 15.25: E5 [A3]
+  m4 15.5: D5
+  m4 15.75: C#5
+  m5 16: B2 D5
+  m5 16.25: B4 [B2]
+  m5 16.5: C#5
+  m5 16.75: D5
+  m5 17: A3 F#4
+  m5 17.25: A4 [A3]
+  m5 17.5: G#4
+  m5 17.75: F#4
+  m5 18: E3 G#4
+  m5 18.25: B4 [E3]

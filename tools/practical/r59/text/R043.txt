@@ -1,0 +1,46 @@
+R043: variations-and-grounds-mozart-wolfgang-amadeus-k573, measure 262, time 739.5 (quarter notes from the start)
+expert label(s) at this moment: D: viio7 | D: viio7
+reading to judge: d: viio2
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k573 around 739.5
+--- expert (main)
+m259      732.00   D: viio65/V [G#dd7]
+m260      734.00   D: viio7 [C#dd7]
+--- expert (B)
+m259      732.00   D: viio65/V [G#dd7]
+m260      734.00   D: viio7 [C#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m258 731.746: G#4 [F5]
+  m259 731.996: D4 F5
+  m259 732.246: G#4 [F5]
+  m259 732.496: E4 E5
+  m259 732.746: G#4 [E5]
+  m259 732.996: E4 E5
+  m259 733.246: G#4 [E5]
+  m259 733.496: F4 D5
+  m259 733.746: G#4 [D5]
+  m260 733.996: C#4
+  m260 734.246: E4
+  m260 734.496: E2 G4
+  m260 734.746: Bb4 [E2]
+  m260 734.996: D2 F4
+  m260 735.246: Bb4 [D2]
+  m260 735.496: C#2 E4
+  m260 735.746: Bb4 [C#2]
+  m261 735.996: C#4
+  m261 736.246: E4
+  m261 736.496: E2 G4
+  m261 736.746: Bb4 [E2]
+  m261 736.996: D2 F4
+  m261 737.246: Bb4 [D2]
+  m261 737.496: C#2 E4
+  m261 737.746: Bb4 [C#2]
+  m262 737.996: C#2 E4
+  m262 738.246: Bb4 [C#2]
+  m262 738.496: D2 D4
+  m262 738.746: Bb4 [D2]
+  m262 738.996: D2 D4
+  m262 739.246: Bb4 [D2]
+  m262 739.496: E2 C#4
+  m262 739.746: Bb4 [E2]
+  m263 739.996: E2 C#4

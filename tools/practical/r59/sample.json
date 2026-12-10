@@ -1,0 +1,2370 @@
+[
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-06",
+  "time": 11.0,
+  "place": "3.4",
+  "reading": "F: vi",
+  "letters": "drd",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-wirwtc",
+  "before": [
+   "F: I6 uru",
+   "F: I uru"
+  ],
+  "after": [
+   "F: I6 uru",
+   "F: IV6 rrr",
+   "F: vi drd",
+   "d: VI6 ddr"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root",
+   "key and chord: relative"
+  ],
+  "frames": 2,
+  "name": "R001",
+  "experts": [
+   "F: IV6"
+  ],
+  "measure": "3"
+ },
+ {
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-6-too-late-for-love",
+  "time": 37.5,
+  "place": "11.2.5",
+  "reading": "d: Ger65",
+  "letters": "uru",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-openscore-liedercorpus",
+  "before": [
+   "d: V7 uru",
+   "d: III6 uru"
+  ],
+  "after": [
+   "d: V7 uru",
+   "d: III6 uru",
+   "d: i64 rrr",
+   "d: Ger65 uru"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R002",
+  "experts": [
+   "d: i64"
+  ],
+  "measure": "11"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no4-2",
+  "time": 325.25,
+  "place": "217.2.25",
+  "reading": "C: IV",
+  "letters": "drd",
+  "rank": 3,
+  "group": "control",
+  "collection": "tune-abc_dcml",
+  "before": [
+   "C: I rrr",
+   "C: I6 drd"
+  ],
+  "after": [
+   "C: I rrr",
+   "C: V43 uru",
+   "C: I6 drd",
+   "C: IV drd"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R003",
+  "experts": [
+   "C: I"
+  ],
+  "measure": "217"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 1108.0,
+  "place": "277.4.5",
+  "reading": "Bb: V6",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-bps",
+  "before": [
+   "Bb: V7 wrw",
+   "Bb: i drd",
+   "Bb: V wrw"
+  ],
+  "after": [
+   "Bb: V7 wrw",
+   "Bb: i drd",
+   "Bb: V6 uru",
+   "Bb: iio wrw"
+  ],
+  "kinds": [
+   "chord: another root",
+   "chord: with or without the seventh"
+  ],
+  "frames": 4,
+  "name": "R004",
+  "experts": [
+   "Bb: iio64"
+  ],
+  "measure": "277"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-1",
+  "time": 451.5,
+  "place": "226.2.5",
+  "reading": "G: I",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-abc_dcml",
+  "before": [
+   "G: vi rrr"
+  ],
+  "after": [
+   "G: vi rrr",
+   "G: I64 wrw",
+   "G: I uru"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R005",
+  "experts": [
+   "G: vi"
+  ],
+  "measure": "226"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-80",
+  "time": 690.5,
+  "place": "231.1.525",
+  "reading": "c: iio",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-tavern",
+  "before": [
+   "c: viio2 wrw",
+   "c: viio7 rrr"
+  ],
+  "after": [
+   "c: viio2 wrw",
+   "c: viio7 rrr",
+   "c: iio uru",
+   "c: iio64 uru"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R006",
+  "experts": [
+   "c: viio7",
+   "c: viio7"
+  ],
+  "measure": "231"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-214",
+  "time": 67.5,
+  "place": "17.4.5",
+  "reading": "a: V2",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-early_choral",
+  "before": [
+   "a: v wrw",
+   "C: iii udu"
+  ],
+  "after": [
+   "a: v wrw",
+   "a: v2 rrr",
+   "a: V2 uru",
+   "a: V64 uru"
+  ],
+  "kinds": [
+   "chord: another quality",
+   "chord: with or without the seventh",
+   "key: relative"
+  ],
+  "frames": 4,
+  "name": "R007",
+  "experts": [
+   "a: v2"
+  ],
+  "measure": "17"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-01-liebesbotschaft",
+  "time": 103.5,
+  "place": "53.2.5",
+  "reading": "G: iii6",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-openscore-liedercorpus",
+  "before": [
+   "G: I rrr",
+   "G: I6 drd"
+  ],
+  "after": [
+   "G: I rrr",
+   "G: I64 uru",
+   "G: iii6 uru",
+   "G: I6 uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root"
+  ],
+  "frames": 1,
+  "name": "R008",
+  "experts": [
+   "G: I"
+  ],
+  "measure": "53"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-19",
+  "time": 89.75,
+  "place": "23.2.75",
+  "reading": "A: I6",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-wirwtc",
+  "before": [
+   "A: V uru",
+   "A: V7 uru"
+  ],
+  "after": [
+   "A: V uru",
+   "A: V7 uru",
+   "A: I6 uru",
+   "A: viio wrw"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R009",
+  "experts": [
+   "A: V65"
+  ],
+  "measure": "23"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no1-1",
+  "time": 33.75,
+  "place": "9.2.75",
+  "reading": "Eb: vi",
+  "letters": "uru",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-haydnsun",
+  "before": [
+   "Eb: V7/V drd",
+   "Bb: V7 dwd",
+   "Eb: V/V uru"
+  ],
+  "after": [
+   "Eb: V7/V drd",
+   "Eb: V/V uru",
+   "Bb: V7 dwd",
+   "Eb: vi uru"
+  ],
+  "kinds": [
+   "key and chord: applied against not"
+  ],
+  "frames": 2,
+  "name": "R010",
+  "experts": [
+   "Eb: V65/V"
+  ],
+  "measure": "9"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 501.375,
+  "place": "168.1.375",
+  "reading": "b: V",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-haydnsun",
+  "before": [
+   "b: V2 rrr",
+   "B: V2 ddr"
+  ],
+  "after": [
+   "b: V2 rrr",
+   "b: V6 uru",
+   "b: V uru",
+   "B: V2 ddr"
+  ],
+  "kinds": [
+   "chord: with or without the seventh"
+  ],
+  "frames": 3,
+  "name": "R011",
+  "experts": [
+   "b: V2"
+  ],
+  "measure": "168"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-132",
+  "time": 142.0,
+  "place": "36.3",
+  "reading": "G: viio64",
+  "letters": "udu",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-early_choral",
+  "before": [
+   "G: viio udu",
+   "D: viio/IV udu",
+   "G: viiø2 ddr"
+  ],
+  "after": [
+   "G: viio udu",
+   "G: viiø2 ddr",
+   "G: viio64 udu"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "key: tonicization against modulation"
+  ],
+  "frames": 4,
+  "name": "R012",
+  "experts": [
+   "e: iiø2"
+  ],
+  "measure": "36"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-3",
+  "time": 448.5,
+  "place": "113.1.5",
+  "reading": "f: VI",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-mps",
+  "before": [
+   "f: Ger65 rrr"
+  ],
+  "after": [
+   "f: Ger65 rrr",
+   "f: VI uru",
+   "f: It6 drd"
+  ],
+  "kinds": [
+   "chord: another quality",
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R013",
+  "experts": [
+   "f: Ger65"
+  ],
+  "measure": "113"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-1",
+  "time": 168.0,
+  "place": "43.1",
+  "reading": "F: viiø7",
+  "letters": "udd",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-abc_dcml",
+  "before": [
+   "F: vi uwu",
+   "d: i uru"
+  ],
+  "after": [
+   "F: vi uwu",
+   "F: V7/vi uwu",
+   "F: V43/vi wwr",
+   "F: viiø7 udd"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key and chord: applied against not",
+   "key: relative"
+  ],
+  "frames": 4,
+  "name": "R014",
+  "experts": [
+   "d: V43"
+  ],
+  "measure": "43"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-11",
+  "time": 266.0,
+  "place": "67.3",
+  "reading": "E: V2",
+  "letters": "udu",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-wir",
+  "before": [
+   "e: V rrr",
+   "E: V ddr"
+  ],
+  "after": [
+   "e: V rrr",
+   "E: V ddr",
+   "e: V2 uru",
+   "E: V2 udu"
+  ],
+  "kinds": [
+   "chord: with or without the seventh",
+   "key and chord: parallel"
+  ],
+  "frames": 8,
+  "name": "R015",
+  "experts": [
+   "e: V"
+  ],
+  "measure": "67"
+ },
+ {
+  "piece": "openscore-liedercorpus-brahms-johannes-7-lieder-op-48-3-liebesklage-des-madchens",
+  "time": 70.5,
+  "place": "12.5.5",
+  "reading": "B: viio",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-wir",
+  "before": [
+   "B: V rrr"
+  ],
+  "after": [
+   "B: V rrr",
+   "B: viio uru"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R016",
+  "experts": [
+   "B: V"
+  ],
+  "measure": "12"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op022-1",
+  "time": 16.5,
+  "place": "4.4.5",
+  "reading": "Bb: I6",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-bps",
+  "before": [
+   "Bb: I rrr",
+   "Bb: IV43 uru"
+  ],
+  "after": [
+   "Bb: I rrr",
+   "Bb: I6 uru",
+   "Bb: IV43 uru"
+  ],
+  "kinds": [
+   "chord: another inversion"
+  ],
+  "frames": 4,
+  "name": "R017",
+  "experts": [
+   "Bb: I"
+  ],
+  "measure": "4"
+ },
+ {
+  "piece": "textbooks-reger-max-modulation-63",
+  "time": 3.5,
+  "place": "1.4.5",
+  "reading": "Ab: V7/IV",
+  "letters": "wwr",
+  "rank": 1,
+  "group": "control",
+  "collection": "tune-textbooks",
+  "before": [
+   "Ab: I udu",
+   "db: V7 ddr",
+   "Db: V7 rrr",
+   "db: V udu"
+  ],
+  "after": [
+   "Ab: I udu",
+   "Ab: V7/IV wwr",
+   "gb: V7/V wwr",
+   "Eb: IV udu"
+  ],
+  "kinds": [
+   "key and chord: a fifth apart",
+   "key and chord: applied against not",
+   "key: a fifth apart"
+  ],
+  "frames": 4,
+  "name": "R018",
+  "experts": [
+   "Db: V7"
+  ],
+  "measure": "1"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k283-3",
+  "time": 326.5,
+  "place": "218.2",
+  "reading": "G: V",
+  "letters": "uru",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-mps",
+  "before": [
+   "G: I rrr"
+  ],
+  "after": [
+   "G: I rrr",
+   "G: I64 rrr",
+   "G: iii6 uru",
+   "G: V uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R019",
+  "experts": [
+   "G: I",
+   "G: I64"
+  ],
+  "measure": "218"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k279-1",
+  "time": 306.0,
+  "place": "77.3",
+  "reading": "C: vi",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-mps",
+  "before": [
+   "C: I rrr"
+  ],
+  "after": [
+   "C: I rrr",
+   "C: vi uru",
+   "C: I+ drd"
+  ],
+  "kinds": [
+   "chord: another quality",
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R020",
+  "experts": [
+   "C: I",
+   "C: I"
+  ],
+  "measure": "77"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op049-no2-1",
+  "time": 364.5,
+  "place": "92.1.5",
+  "reading": "G: IV7",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-bps",
+  "before": [
+   "G: ii6 rrr"
+  ],
+  "after": [
+   "G: ii6 rrr",
+   "G: IV7 uru"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R021",
+  "experts": [
+   "G: ii6"
+  ],
+  "measure": "92"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k331-2",
+  "time": 275.5,
+  "place": "92.3.5",
+  "reading": "D: I+",
+  "letters": "drd",
+  "rank": 1,
+  "group": "control",
+  "collection": "tune-mps",
+  "before": [
+   "D: I rrr"
+  ],
+  "after": [
+   "D: I rrr",
+   "D: I+ drd"
+  ],
+  "kinds": [
+   "chord: another quality"
+  ],
+  "frames": 4,
+  "name": "R022",
+  "experts": [
+   "D: I",
+   "D: V7"
+  ],
+  "measure": "92"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no6-1",
+  "time": 276.0,
+  "place": "93.1",
+  "reading": "f#: V/iv",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-haydnsun",
+  "before": [
+   "f#: i drd"
+  ],
+  "after": [
+   "f#: i drd",
+   "f#: V7/iv uru",
+   "f#: V/iv uru"
+  ],
+  "kinds": [
+   "key and chord: applied against not"
+  ],
+  "frames": 2,
+  "name": "R023",
+  "experts": [
+   "f#: ii"
+  ],
+  "measure": "93"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no1-2",
+  "time": 84.5,
+  "place": "19.4.5",
+  "reading": "Bb: V65/ii",
+  "letters": "udd",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-abc_dcml",
+  "before": [
+   "Bb: viio7/ii ddr",
+   "Bb: V7/IV udu",
+   "bb: V7/iv udu"
+  ],
+  "after": [
+   "Bb: viio7/ii ddr",
+   "Bb: V7/IV udu",
+   "Bb: V65/ii udd",
+   "Bb: viio/ii udu"
+  ],
+  "kinds": [
+   "chord: another root",
+   "chord: with or without the seventh",
+   "key and chord: other"
+  ],
+  "frames": 8,
+  "name": "R024",
+  "experts": [
+   "F: viio7/V"
+  ],
+  "measure": "19"
+ },
+ {
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-1-4-mayenlied",
+  "time": 22.75,
+  "place": "8.2.75",
+  "reading": "G: V6/vi",
+  "letters": "udu",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-wir",
+  "before": [
+   "G: V64/vi udd",
+   "G: V/vi ddr",
+   "e: V64 uud",
+   "G: V43/vi udd"
+  ],
+  "after": [
+   "G: V64/vi udd",
+   "G: V/vi ddr",
+   "e: V64 udd",
+   "G: V6/vi udu"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: with or without the seventh"
+  ],
+  "frames": 2,
+  "name": "R025",
+  "experts": [
+   "B: I"
+  ],
+  "measure": "8"
+ },
+ {
+  "piece": "openscore-liedercorpus-lang-josephine-3-lieder-op-8-1-schmetterling",
+  "time": 99.5,
+  "place": "50.2.5",
+  "reading": "F: IV6",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-openscore-liedercorpus",
+  "before": [
+   "F: V7 rrr"
+  ],
+  "after": [
+   "F: V7 rrr",
+   "F: IV6 uru",
+   "F: I64 wrw"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R026",
+  "experts": [
+   "F: V7"
+  ],
+  "measure": "50"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op111-1",
+  "time": 404.625,
+  "place": "102.1.5",
+  "reading": "f: iv43",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-bps",
+  "before": [
+   "f: i uru"
+  ],
+  "after": [
+   "f: i uru",
+   "f: VI drd",
+   "f: iv43 uru",
+   "Ab: IV udd"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key and chord: relative"
+  ],
+  "frames": 2,
+  "name": "R027",
+  "experts": [
+   "f: viio7/iv"
+  ],
+  "measure": "102"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k280-1",
+  "time": 73.0,
+  "place": "25.2",
+  "reading": "F: ii64",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-mps",
+  "before": [
+   "F: ii6 rrr",
+   "F: ii drd"
+  ],
+  "after": [
+   "F: ii6 rrr",
+   "F: ii drd",
+   "F: ii64 uru"
+  ],
+  "kinds": [
+   "chord: another inversion"
+  ],
+  "frames": 3,
+  "name": "R028",
+  "experts": [
+   "F: ii6",
+   "F: ii6"
+  ],
+  "measure": "25"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-2",
+  "time": 125.5,
+  "place": "32.2.5",
+  "reading": "B: ii",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-abc_dcml",
+  "before": [
+   "B: IV uru",
+   "E: I udu"
+  ],
+  "after": [
+   "B: IV uru",
+   "B: vi6 uru",
+   "B: ii uru",
+   "B: viiø7/V drd"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key and chord: applied against not",
+   "key: a fifth apart"
+  ],
+  "frames": 4,
+  "name": "R029",
+  "experts": [
+   "B: viio7/V"
+  ],
+  "measure": "32"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no3-3",
+  "time": 215.25,
+  "place": "72.3.25",
+  "reading": "d: III6",
+  "letters": "dwd",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-haydnsun",
+  "before": [
+   "d: V7 wwr",
+   "C: V7/ii rrr",
+   "d: V dwd"
+  ],
+  "after": [
+   "d: V7 wwr",
+   "d: V dwd",
+   "d: III6 dwd"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key: tonicization against modulation"
+  ],
+  "frames": 2,
+  "name": "R030",
+  "experts": [
+   "C: V7/ii"
+  ],
+  "measure": "72"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-10",
+  "time": 103.5,
+  "place": "26.4.5",
+  "reading": "a: III",
+  "letters": "drd",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-wirwtc",
+  "before": [
+   "a: i rrr",
+   "a: i6 drd"
+  ],
+  "after": [
+   "a: i rrr",
+   "a: VI6 uru",
+   "a: III drd",
+   "a: iio uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R031",
+  "experts": [
+   "a: i"
+  ],
+  "measure": "26"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k455",
+  "time": 1083.125,
+  "place": "338.1.123",
+  "reading": "G: iii6",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-tavern",
+  "before": [
+   "G: V7 rrr",
+   "G: I64 wrw",
+   "G: V wrw"
+  ],
+  "after": [
+   "G: V7 rrr",
+   "G: I wrw",
+   "G: iii6 uru",
+   "G: I64 uru"
+  ],
+  "kinds": [
+   "chord: another root",
+   "chord: with or without the seventh"
+  ],
+  "frames": 4,
+  "name": "R032",
+  "experts": [
+   "G: V7",
+   "G: V7"
+  ],
+  "measure": "338"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-01-gute-nacht",
+  "time": 5.5,
+  "place": "3.2.5",
+  "reading": "d: i",
+  "letters": "wrw",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-wir",
+  "before": [
+   "d: viio43 rrr"
+  ],
+  "after": [
+   "d: viio43 rrr",
+   "d: viio64 uru",
+   "d: i wrw",
+   "d: iiø2 drd"
+  ],
+  "kinds": [
+   "chord: another root",
+   "chord: with or without the seventh"
+  ],
+  "frames": 4,
+  "name": "R033",
+  "experts": [
+   "d: viio43"
+  ],
+  "measure": "3"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k332-3",
+  "time": 327.5,
+  "place": "110.1.5",
+  "reading": "Bb: V43",
+  "letters": "drd",
+  "rank": 3,
+  "group": "control",
+  "collection": "tune-mps",
+  "before": [
+   "Bb: V65 rrr",
+   "F: V65/IV wwr",
+   "Bb: V7 wrr"
+  ],
+  "after": [
+   "Bb: V65 rrr",
+   "Bb: V7 wrr",
+   "Bb: V6 wrw",
+   "Bb: V43 drd"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: with or without the seventh",
+   "key: tonicization against modulation"
+  ],
+  "frames": 4,
+  "name": "R034",
+  "experts": [
+   "Bb: V65",
+   "bb: V7"
+  ],
+  "measure": "110"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-360",
+  "time": 33.5,
+  "place": "9.1.5",
+  "reading": "f#: VI6",
+  "letters": "wrw",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-early_choral",
+  "before": [
+   "f#: i rrr",
+   "A: vi ddr"
+  ],
+  "after": [
+   "f#: i rrr",
+   "f#: VI uru",
+   "f#: VI6 wrw"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key: relative"
+  ],
+  "frames": 4,
+  "name": "R035",
+  "experts": [
+   "f#: i"
+  ],
+  "measure": "9"
+ },
+ {
+  "piece": "openscore-liedercorpus-jaell-marie-4-melodies-2-eternel-amour",
+  "time": 168.5,
+  "place": "46.1.5",
+  "reading": "B: V43",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-openscore-liedercorpus",
+  "before": [
+   "B: V7 rrr"
+  ],
+  "after": [
+   "B: V7 rrr",
+   "B: V43 uru",
+   "B: V uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: with or without the seventh"
+  ],
+  "frames": 2,
+  "name": "R036",
+  "experts": [
+   "B: V7"
+  ],
+  "measure": "46"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 215.0,
+  "place": "109.1.5",
+  "reading": "A: IV64",
+  "letters": "drd",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-tavern",
+  "before": [
+   "A: IV rrr",
+   "A: I uru"
+  ],
+  "after": [
+   "A: IV rrr",
+   "A: I uru",
+   "A: IV64 drd",
+   "A: vi6 uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R037",
+  "experts": [
+   "A: V",
+   "A: IV"
+  ],
+  "measure": "109"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-10",
+  "time": 128.0,
+  "place": "33.1",
+  "reading": "D: iiø2",
+  "letters": "udd",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-wir",
+  "before": [
+   "D: ii2 ddr",
+   "b: iv2 uur",
+   "a: v2 rrr"
+  ],
+  "after": [
+   "D: ii2 ddr",
+   "a: v2 rrr",
+   "D: iiø2 udd",
+   "b: iv2 uur"
+  ],
+  "kinds": [
+   "chord: another quality"
+  ],
+  "frames": 8,
+  "name": "R038",
+  "experts": [
+   "a: v2"
+  ],
+  "measure": "33"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-132",
+  "time": 111.5,
+  "place": "28.4.5",
+  "reading": "G: IV6",
+  "letters": "wrw",
+  "rank": 3,
+  "group": "control",
+  "collection": "tune-early_choral",
+  "before": [
+   "G: IV rrr",
+   "C: I ddr",
+   "a: III ddr"
+  ],
+  "after": [
+   "G: IV rrr",
+   "a: III ddr",
+   "C: I uur",
+   "G: IV6 wrw"
+  ],
+  "kinds": [
+   "chord: another inversion"
+  ],
+  "frames": 4,
+  "name": "R039",
+  "experts": [
+   "G: IV"
+  ],
+  "measure": "28"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-05",
+  "time": 17.75,
+  "place": "5.2.75",
+  "reading": "D: V7/V",
+  "letters": "udu",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-wirwtc",
+  "before": [
+   "D: iii6 udu",
+   "A: vi6 uru"
+  ],
+  "after": [
+   "D: iii6 udu",
+   "A: vi6 uru",
+   "D: V7/V udu",
+   "A: V7 wrw"
+  ],
+  "kinds": [
+   "key and chord: a fifth apart",
+   "key and chord: applied against not"
+  ],
+  "frames": 2,
+  "name": "R040",
+  "experts": [
+   "A: ii7"
+  ],
+  "measure": "5"
+ },
+ {
+  "piece": "textbooks-tchaikovsky-piotr-ilyich-guide-to-the-practical-study-of-harmony-185b",
+  "time": 3.0,
+  "place": "1.4",
+  "reading": "C: V2",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-textbooks",
+  "before": [
+   "C: V rrr"
+  ],
+  "after": [
+   "C: V rrr",
+   "C: V2 uru"
+  ],
+  "kinds": [
+   "chord: with or without the seventh"
+  ],
+  "frames": 8,
+  "name": "R041",
+  "experts": [
+   "C: V"
+  ],
+  "measure": "1"
+ },
+ {
+  "piece": "textbooks-reger-max-modulation-23",
+  "time": 2.0,
+  "place": "1.3",
+  "reading": "e: III6",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-textbooks",
+  "before": [
+   "e: i64 rrr",
+   "e: V wrw",
+   "C: V/iii udu",
+   "C: iii64 ddr"
+  ],
+  "after": [
+   "e: i64 rrr",
+   "e: III6 uru",
+   "e: V wrw",
+   "C: V/iii udu"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key: other"
+  ],
+  "frames": 4,
+  "name": "R042",
+  "experts": [
+   "e: i64"
+  ],
+  "measure": "1"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k573",
+  "time": 739.5,
+  "place": "262.2.504",
+  "reading": "d: viio2",
+  "letters": "udu",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-tavern",
+  "before": [
+   "d: viio65 udd",
+   "d: V7 udu",
+   "d: viio6 udd"
+  ],
+  "after": [
+   "d: viio65 udd",
+   "d: viio6 udd",
+   "d: viio2 udu",
+   "d: VI6 udu"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R043",
+  "experts": [
+   "D: viio7",
+   "D: viio7"
+  ],
+  "measure": "262"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "time": 562.75,
+  "place": "188.2.75",
+  "reading": "Eb: V65",
+  "letters": "uru",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-bps",
+  "before": [
+   "Eb: V7 rrr"
+  ],
+  "after": [
+   "Eb: V7 rrr",
+   "Eb: ii uru",
+   "Eb: viio uru",
+   "Eb: V65 uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R044",
+  "experts": [
+   "Eb: V7"
+  ],
+  "measure": "188"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k613",
+  "time": 589.75,
+  "place": "197.1.75",
+  "reading": "F: vi",
+  "letters": "wrw",
+  "rank": 1,
+  "group": "control",
+  "collection": "tune-tavern",
+  "before": [
+   "F: I rrr"
+  ],
+  "after": [
+   "F: I rrr",
+   "F: vi wrw",
+   "F: I64 uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R045",
+  "experts": [
+   "F: I",
+   "F: I"
+  ],
+  "measure": "197"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-216",
+  "time": 49.0,
+  "place": "13.2",
+  "reading": "E: I",
+  "letters": "udu",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-early_choral",
+  "before": [
+   "E: I6 ddr",
+   "A: V6 rrr"
+  ],
+  "after": [
+   "E: I6 ddr",
+   "A: V6 rrr",
+   "E: I udu"
+  ],
+  "kinds": [
+   "chord: another inversion"
+  ],
+  "frames": 8,
+  "name": "R046",
+  "experts": [
+   "A: V6"
+  ],
+  "measure": "13"
+ },
+ {
+  "piece": "openscore-liedercorpus-white-maude-valerie-3-little-songs-1-when-the-swallows-homeward-fly",
+  "time": 10.0,
+  "place": "3.3.5",
+  "reading": "Bb: iii6",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-openscore-liedercorpus",
+  "before": [
+   "Bb: I uru",
+   "Bb: I6 wrw"
+  ],
+  "after": [
+   "Bb: I uru",
+   "Bb: iii6 uru",
+   "Bb: I6 wrw"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R047",
+  "experts": [
+   "Bb: I7"
+  ],
+  "measure": "3"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op127-4",
+  "time": 1136.5,
+  "place": "294.3.5",
+  "reading": "Eb: iii6",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-abc_dcml",
+  "before": [
+   "Eb: V2 rrr"
+  ],
+  "after": [
+   "Eb: V2 rrr",
+   "Eb: viio64 wrw",
+   "Eb: iii6 uru"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R048",
+  "experts": [
+   "Eb: V2"
+  ],
+  "measure": "294"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no2-4",
+  "time": 178.0,
+  "place": "60.2",
+  "reading": "C: ii",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-haydnsun",
+  "before": [
+   "C: IV rrr",
+   "C: IV64 wrw"
+  ],
+  "after": [
+   "C: IV rrr",
+   "C: IV64 wrw",
+   "C: ii uru",
+   "C: IV7 uru"
+  ],
+  "kinds": [
+   "chord: another root",
+   "chord: with or without the seventh"
+  ],
+  "frames": 4,
+  "name": "R049",
+  "experts": [
+   "C: IV"
+  ],
+  "measure": "60"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-clara-6-lieder-op-13-6-die-stille-lotosblume",
+  "time": 71.0,
+  "place": "24.3",
+  "reading": "Ab: V7",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-wir",
+  "before": [
+   "Ab: I6 wrw"
+  ],
+  "after": [
+   "Ab: I6 wrw",
+   "Ab: V7 uru",
+   "Ab: I uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R050",
+  "experts": [
+   "Ab: IV"
+  ],
+  "measure": "24"
+ },
+ {
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex18-6",
+  "time": 19.5,
+  "place": "7.2.5",
+  "reading": "F: iio6",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-textbooks",
+  "before": [
+   "F: ii6 wrw",
+   "F: ii65 rrr",
+   "F: V wrw",
+   "d: iv6 udd"
+  ],
+  "after": [
+   "F: ii6 wrw",
+   "F: ii65 rrr",
+   "F: iio6 uru",
+   "F: iiø65 uru"
+  ],
+  "kinds": [
+   "chord: another quality",
+   "chord: another root",
+   "key: relative"
+  ],
+  "frames": 4,
+  "name": "R051",
+  "experts": [
+   "F: ii65"
+  ],
+  "measure": "7"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no3-1",
+  "time": 163.5,
+  "place": "82.2",
+  "reading": "Bb: IV",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-haydnsun",
+  "before": [
+   "Bb: ii6 rrr",
+   "c: i6 ddr"
+  ],
+  "after": [
+   "Bb: ii6 rrr",
+   "Bb: IV7 drd",
+   "Bb: IV uru",
+   "Bb: IV+ drd"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key: other"
+  ],
+  "frames": 4,
+  "name": "R052",
+  "experts": [
+   "Bb: ii6"
+  ],
+  "measure": "82"
+ },
+ {
+  "piece": "orchestral-haydn-franz-joseph-symphony-104-1",
+  "time": 526.0,
+  "place": "132.3",
+  "reading": "e: i64",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-wir",
+  "before": [
+   "e: v uru"
+  ],
+  "after": [
+   "e: v uru",
+   "e: V uru",
+   "e: i64 uru",
+   "e: V7 uru"
+  ],
+  "kinds": [
+   "chord: another quality",
+   "chord: another root"
+  ],
+  "frames": 16,
+  "name": "R053",
+  "experts": [
+   "e: iiø43"
+  ],
+  "measure": "132"
+ },
+ {
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-3-lieder-3-die-nonne",
+  "time": 23.75,
+  "place": "16.2.25",
+  "reading": "e: III6",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-openscore-liedercorpus",
+  "before": [
+   "e: i64 rrr",
+   "C: iii64 ddr"
+  ],
+  "after": [
+   "e: i64 rrr",
+   "e: III6 uru",
+   "a: v64 ddr"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key: a fifth apart",
+   "key: other"
+  ],
+  "frames": 2,
+  "name": "R054",
+  "experts": [
+   "e: i64"
+  ],
+  "measure": "16"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-364",
+  "time": 43.5,
+  "place": "12.3.5",
+  "reading": "D: I6",
+  "letters": "udu",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-early_choral",
+  "before": [
+   "D: viio6 ddr",
+   "b: iio6 rrr"
+  ],
+  "after": [
+   "D: viio6 ddr",
+   "D: I6 udu",
+   "D: V2/vi udu",
+   "D: vi6 udu"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key and chord: applied against not",
+   "key: relative"
+  ],
+  "frames": 4,
+  "name": "R055",
+  "experts": [
+   "b: iio6"
+  ],
+  "measure": "12"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op049-no2-1",
+  "time": 307.5,
+  "place": "77.4.5",
+  "reading": "C: viio",
+  "letters": "wrw",
+  "rank": 3,
+  "group": "control",
+  "collection": "tune-bps",
+  "before": [
+   "C: I rrr"
+  ],
+  "after": [
+   "C: I rrr",
+   "C: V65 wrw",
+   "C: V6 uru",
+   "C: viio wrw"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R056",
+  "experts": [
+   "C: I"
+  ],
+  "measure": "77"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-10",
+  "time": 5.75,
+  "place": "2.2.75",
+  "reading": "e: ii6",
+  "letters": "uru",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-wirwtc",
+  "before": [
+   "e: iio6 drd",
+   "e: iio wrw"
+  ],
+  "after": [
+   "e: iio6 drd",
+   "e: iiø2 rrr",
+   "e: viio7 uru",
+   "e: ii6 uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another quality",
+   "chord: another root",
+   "chord: with or without the seventh"
+  ],
+  "frames": 2,
+  "name": "R057",
+  "experts": [
+   "e: iiø2"
+  ],
+  "measure": "2"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k281-1",
+  "time": 95.5,
+  "place": "48.2.5",
+  "reading": "F: ii",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-mps",
+  "before": [
+   "F: I drd",
+   "F: I2 drd"
+  ],
+  "after": [
+   "F: I drd",
+   "F: IV uru",
+   "F: ii uru",
+   "F: vi uru"
+  ],
+  "kinds": [
+   "chord: another root",
+   "chord: with or without the seventh"
+  ],
+  "frames": 4,
+  "name": "R058",
+  "experts": [
+   "F: V7/IV",
+   "g: viio7"
+  ],
+  "measure": "48"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-18",
+  "time": 15.5,
+  "place": "6.1.5",
+  "reading": "B: ii2",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-wirwtc",
+  "before": [
+   "B: I rrr"
+  ],
+  "after": [
+   "B: I rrr",
+   "B: ii2 uru"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R059",
+  "experts": [
+   "B: I"
+  ],
+  "measure": "6"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-225",
+  "time": 30.75,
+  "place": "9.2.75",
+  "reading": "Bb: V2",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-early_choral",
+  "before": [
+   "Bb: V7 rrr",
+   "Bb: V wrw"
+  ],
+  "after": [
+   "Bb: V7 rrr",
+   "Bb: V wrw",
+   "Bb: V2 uru"
+  ],
+  "kinds": [
+   "chord: another inversion"
+  ],
+  "frames": 2,
+  "name": "R060",
+  "experts": [
+   "Bb: V7"
+  ],
+  "measure": "9"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-02",
+  "time": 107.0,
+  "place": "27.4",
+  "reading": "C: iii6",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-early_choral",
+  "before": [
+   "C: V rrr",
+   "f: V/V wwr"
+  ],
+  "after": [
+   "C: V rrr",
+   "C: I wrw",
+   "C: iii6 uru"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key: tonicization against modulation"
+  ],
+  "frames": 8,
+  "name": "R061",
+  "experts": [
+   "C: V"
+  ],
+  "measure": "27"
+ },
+ {
+  "piece": "textbooks-tchaikovsky-piotr-ilyich-guide-to-the-practical-study-of-harmony-183e",
+  "time": 8.5,
+  "place": "3.1.5",
+  "reading": "g: V",
+  "letters": "uwu",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-textbooks",
+  "before": [
+   "g: V2 wwr",
+   "g: V7 dwd",
+   "b: V2/VI ddr"
+  ],
+  "after": [
+   "g: V2 wwr",
+   "g: V uwu",
+   "g: V7 uwu"
+  ],
+  "kinds": [
+   "chord: with or without the seventh",
+   "key: parallel"
+  ],
+  "frames": 4,
+  "name": "R062",
+  "experts": [
+   "D: V2/iv"
+  ],
+  "measure": "3"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-op34",
+  "time": 77.75,
+  "place": "40.2.25",
+  "reading": "D: vi64",
+  "letters": "uru",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-tavern",
+  "before": [
+   "D: I6 rrr",
+   "D: I wrw"
+  ],
+  "after": [
+   "D: I6 rrr",
+   "D: I wrw",
+   "D: IV wrw",
+   "D: vi64 uru"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R063",
+  "experts": [
+   "D: I6",
+   "D: I6"
+  ],
+  "measure": "40"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04",
+  "time": 225.0,
+  "place": "38.4",
+  "reading": "c#: III6",
+  "letters": "uru",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-wirwtc",
+  "before": [
+   "c#: i64 drd",
+   "E: vi64 udd"
+  ],
+  "after": [
+   "c#: i64 drd",
+   "c#: i6 uru",
+   "c#: i rrr",
+   "c#: III6 uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root",
+   "key: relative"
+  ],
+  "frames": 4,
+  "name": "R064",
+  "experts": [
+   "c#: i"
+  ],
+  "measure": "38"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no4-2",
+  "time": 11.0,
+  "place": "6.1.5",
+  "reading": "F: ii",
+  "letters": "udd",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-haydnsun",
+  "before": [
+   "d: iv7 rrr",
+   "F: ii7 ddr"
+  ],
+  "after": [
+   "d: iv7 rrr",
+   "F: ii7 ddr",
+   "d: iv wrw",
+   "F: ii udd"
+  ],
+  "kinds": [
+   "chord: with or without the seventh",
+   "key and chord: relative"
+  ],
+  "frames": 4,
+  "name": "R065",
+  "experts": [
+   "d: iv7"
+  ],
+  "measure": "6"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no1-3",
+  "time": 78.0,
+  "place": "53.1",
+  "reading": "Db: I6",
+  "letters": "wrw",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-haydnsun",
+  "before": [
+   "Db: IV rrr",
+   "Gb: I ddr",
+   "Ab: bVII ddr"
+  ],
+  "after": [
+   "Db: IV rrr",
+   "bb: VI ddr",
+   "Db: I6 wrw",
+   "Ab: IV6 udu"
+  ],
+  "kinds": [
+   "chord: another root",
+   "key and chord: a fifth apart",
+   "key: a fifth apart",
+   "key: relative"
+  ],
+  "frames": 4,
+  "name": "R066",
+  "experts": [
+   "Db: IV"
+  ],
+  "measure": "53"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-72",
+  "time": 558.0,
+  "place": "186.3",
+  "reading": "C: V2",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-tavern",
+  "before": [
+   "C: I6 rrr"
+  ],
+  "after": [
+   "C: I6 rrr",
+   "C: V uru",
+   "C: V2 uru",
+   "C: viiø43 uru"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 3,
+  "name": "R067",
+  "experts": [
+   "C: I6",
+   "C: I6"
+  ],
+  "measure": "186"
+ },
+ {
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-9-6-die-mainacht",
+  "time": 60.0,
+  "place": "11.4",
+  "reading": "Ab: V43",
+  "letters": "wrw",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-openscore-liedercorpus",
+  "before": [
+   "Ab: V2 rrr",
+   "Ab: viio64 wrw"
+  ],
+  "after": [
+   "Ab: V2 rrr",
+   "Ab: viio64 wrw",
+   "Ab: V43 wrw"
+  ],
+  "kinds": [
+   "chord: another inversion"
+  ],
+  "frames": 4,
+  "name": "R068",
+  "experts": [
+   "Ab: V2"
+  ],
+  "measure": "11"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op026-1",
+  "time": 108.375,
+  "place": "72.2.375",
+  "reading": "Ab: V7",
+  "letters": "uru",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-bps",
+  "before": [
+   "Ab: I6 drd",
+   "Ab: I43 drd"
+  ],
+  "after": [
+   "Ab: I6 drd",
+   "Ab: V65/IV drd",
+   "Ab: V rrr",
+   "Ab: V7 uru"
+  ],
+  "kinds": [
+   "chord: another root",
+   "chord: with or without the seventh",
+   "key and chord: applied against not"
+  ],
+  "frames": 1,
+  "name": "R069",
+  "experts": [
+   "Ab: V"
+  ],
+  "measure": "72"
+ },
+ {
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex19-11",
+  "time": 13.5,
+  "place": "5.1.5",
+  "reading": "Bb: iiø7",
+  "letters": "uru",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-textbooks",
+  "before": [
+   "Bb: ii7 rrr",
+   "g: iv7 ddr"
+  ],
+  "after": [
+   "Bb: ii7 rrr",
+   "Bb: ii uru",
+   "g: iv7 ddr",
+   "Bb: iiø7 uru"
+  ],
+  "kinds": [
+   "chord: another quality",
+   "chord: with or without the seventh"
+  ],
+  "frames": 4,
+  "name": "R070",
+  "experts": [
+   "Bb: ii7"
+  ],
+  "measure": "5"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op130-6",
+  "time": 113.5,
+  "place": "57.2.5",
+  "reading": "F: viio6",
+  "letters": "udu",
+  "rank": 3,
+  "group": "unexplained",
+  "collection": "tune-abc_dcml",
+  "before": [
+   "F: V43 www"
+  ],
+  "after": [
+   "F: V43 www",
+   "F: ii ddr",
+   "F: V64 udu",
+   "F: viio6 udu"
+  ],
+  "kinds": [
+   "chord: another root",
+   "chord: with or without the seventh"
+  ],
+  "frames": 2,
+  "name": "R071",
+  "experts": [
+   "Bb: vi"
+  ],
+  "measure": "57"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-20",
+  "time": 109.5,
+  "place": "25.2.5",
+  "reading": "a: III",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-wirwtc",
+  "before": [
+   "a: i6 wrw"
+  ],
+  "after": [
+   "a: i6 wrw",
+   "a: III uru",
+   "a: iv2 uru"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 4,
+  "name": "R072",
+  "experts": [
+   "a: VI64"
+  ],
+  "measure": "25"
+ },
+ {
+  "piece": "textbooks-reger-max-modulation-82",
+  "time": 3.25,
+  "place": "1.4.25",
+  "reading": "Db: iii6",
+  "letters": "wrw",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-textbooks",
+  "before": [
+   "Db: V7 rrr",
+   "Db: V wrw"
+  ],
+  "after": [
+   "Db: V7 rrr",
+   "Db: V wrw",
+   "Db: iii6 wrw"
+  ],
+  "kinds": [
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R073",
+  "experts": [
+   "Db: V7"
+  ],
+  "measure": "1"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k179",
+  "time": 920.5,
+  "place": "307.3.5",
+  "reading": "C: iii6",
+  "letters": "uru",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-tavern",
+  "before": [
+   "C: I wrw",
+   "C: I6 uru"
+  ],
+  "after": [
+   "C: I wrw",
+   "C: I64 uru",
+   "C: iii6 uru",
+   "C: V rrr"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R074",
+  "experts": [
+   "C: V7",
+   "C: V"
+  ],
+  "measure": "307"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-robert-dichterliebe-op-48-13-ich-hab-im-traum-geweinet",
+  "time": 51.0,
+  "place": "17.3.5",
+  "reading": "eb: III6",
+  "letters": "ddr",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-wir",
+  "before": [
+   "eb: V65/VI uwu",
+   "Cb: V65 uru",
+   "eb: V43/VI www"
+  ],
+  "after": [
+   "eb: V65/VI uwu",
+   "Cb: V65 uru",
+   "eb: III6 ddr",
+   "Cb: V6 rrr"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "key and chord: applied against not",
+   "key and chord: tonicization against modulation"
+  ],
+  "frames": 2,
+  "name": "R075",
+  "experts": [
+   "Cb: V6"
+  ],
+  "measure": "17"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k284-3",
+  "time": 441.75,
+  "place": "X13.2.75",
+  "reading": "D: viio6/IV",
+  "letters": "uru",
+  "rank": 1,
+  "group": "unexplained",
+  "collection": "tune-mps",
+  "before": [
+   "D: V6 uru",
+   "D: V uru"
+  ],
+  "after": [
+   "D: V6 uru",
+   "D: viio6/IV uru",
+   "D: V uru"
+  ],
+  "kinds": [
+   "key and chord: applied against not"
+  ],
+  "frames": 2,
+  "name": "R076",
+  "experts": [
+   "D: iiø65/II",
+   "A: iiø2/V"
+  ],
+  "measure": "X13"
+ },
+ {
+  "piece": "textbooks-rimsky-korsakov-nicolai-practical-manual-of-harmony-5b",
+  "time": 2.5,
+  "place": "1.3.5",
+  "reading": "f: V",
+  "letters": "uwu",
+  "rank": 2,
+  "group": "unexplained",
+  "collection": "tune-textbooks",
+  "before": [
+   "f: V7 wwr",
+   "F: V7 ddr",
+   "C: V7/IV rrr"
+  ],
+  "after": [
+   "f: V7 wwr",
+   "C: I uru",
+   "f: V uwu",
+   "C: V7/IV rrr"
+  ],
+  "kinds": [
+   "chord: with or without the seventh",
+   "key and chord: a fifth apart",
+   "key: parallel"
+  ],
+  "frames": 12,
+  "name": "R077",
+  "experts": [
+   "C: V7/iv"
+  ],
+  "measure": "1"
+ },
+ {
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-26-1-wiegenlied",
+  "time": 307.0,
+  "place": "103.2",
+  "reading": "Bb: V65",
+  "letters": "dwd",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-openscore-liedercorpus",
+  "before": [
+   "Bb: V7 wwr",
+   "bb: V7 ddr"
+  ],
+  "after": [
+   "Bb: V7 wwr",
+   "bb: V7 ddr",
+   "Bb: V65 dwd"
+  ],
+  "kinds": [
+   "chord: another inversion"
+  ],
+  "frames": 4,
+  "name": "R078",
+  "experts": [
+   "Eb: V7/V"
+  ],
+  "measure": "103"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-4",
+  "time": 763.5,
+  "place": "211.3.5",
+  "reading": "A: viio6",
+  "letters": "wrw",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-abc_dcml",
+  "before": [
+   "A: ii64 drd"
+  ],
+  "after": [
+   "A: ii64 drd",
+   "A: V7 rrr",
+   "A: viio6 wrw",
+   "A: iio6 uru"
+  ],
+  "kinds": [
+   "chord: another quality",
+   "chord: another root"
+  ],
+  "frames": 2,
+  "name": "R079",
+  "experts": [
+   "A: V7"
+  ],
+  "measure": "211"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 208.0,
+  "place": "52.4.5",
+  "reading": "G: I6",
+  "letters": "drd",
+  "rank": 2,
+  "group": "control",
+  "collection": "tune-bps",
+  "before": [
+   "G: I64 rrr",
+   "G: I drd",
+   "G: V uru",
+   "G: I43 wrw"
+  ],
+  "after": [
+   "G: I64 rrr",
+   "G: I uru",
+   "G: I6 drd",
+   "G: V uru"
+  ],
+  "kinds": [
+   "chord: another inversion",
+   "chord: with or without the seventh"
+  ],
+  "frames": 4,
+  "name": "R080",
+  "experts": [
+   "G: I64"
+  ],
+  "measure": "52"
+ }
+]

@@ -1,0 +1,38 @@
+R022: piano-sonatas-mozart-wolfgang-amadeus-k331-2, measure 92, time 275.5 (quarter notes from the start)
+expert label(s) at this moment: D: I | D: V7
+reading to judge: D: I+
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k331-2 around 275.5
+--- expert (main)
+m91       270.00   D: V [AM]
+m91       271.00   D: I6 [DM]
+m91       272.00   D: I [DM]
+m92       273.00   D: V [AM]
+m92       274.00   D: I [DM]
+m93       276.00   D: V [AM]
+--- expert (DT)
+m91       270.00   D: V [AM]
+m91       271.00   D: I6 [DM]
+m91       272.00   D: I [DM]
+m92       273.00   D: V [AM]
+m92       274.00   D: V7 [AMm7]
+m93       276.00   D: V [AM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m90 267.5: D4 [A5]
+  m90 268: G4 B4
+  m90 268.5: F#4 A4
+  m90 269: E4 G4
+  m90 269.5: D4 F#4
+  m91 270: A2 C#4 E4
+  m91 270.5: A3 [A2]
+  m91 271: F#2 D4 A4
+  m91 271.5: A3 [F#2]
+  m91 272: D2 D4 F#4
+  m91 272.5: A3 [D2]
+  m92 273: A2 C#4 E4
+  m92 273.5: A3 [A2]
+  m92 274: G4 B4 B5
+  m92 274.5: F#4 A4 A5
+  m92 275: E4 G4 G5
+  m92 275.5: D4 F#4 F#5
+  m93 276: C#4 E4 A5

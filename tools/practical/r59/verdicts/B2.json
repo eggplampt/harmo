@@ -1,0 +1,162 @@
+[
+ {
+  "name": "R021",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root (IV7 against ii6), same bass and function",
+  "confidence": "medium",
+  "reason": "C4 E4 B4 on the beat does sound like IV7 without its fifth, but at the moment B4 has fallen to A4, leaving C-E-A, so the B was an appoggiatura and no G is ever heard."
+ },
+ {
+  "name": "R022",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "same root as expert I, augmented quality",
+  "confidence": "medium",
+  "reason": "Only D4 F#4 F#5 sound, the end of a run of parallel thirds; no A# is heard anywhere, so an augmented tonic is unsupported."
+ },
+ {
+  "name": "R023",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root than expert's ii; F# chord taken as major applied dominant",
+  "confidence": "high",
+  "reason": "F#3 F#4 C#5 A5 is the plain F# minor tonic; V/iv needs A#, and A natural is struck in the top voice."
+ },
+ {
+  "name": "R024",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "dominant of the same C chord, heard as V65 in Bb instead of viio7 in F",
+  "confidence": "medium",
+  "reason": "B2 Ab3 D4 F4 is a diminished seventh on B; V65/ii needs G, which appears only as a passing G5, and Bb as key rests on a Bb chord that just carried Ab as a dominant seventh."
+ },
+ {
+  "name": "R025",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "same B major chord, heard as dominant of E minor within G, first inversion",
+  "confidence": "medium",
+  "reason": "B major after the augmented sixth on C can well be heard as V of vi in G, but the bass of the bar is B2 and D#3 is only an arpeggio note, not sounding at the moment (F#3 D#4)."
+ },
+ {
+  "name": "R026",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root (IV against V7)",
+  "confidence": "medium",
+  "reason": "Bb4 F4 D5 do spell the Bb triad, but the lowest notes are the pedal C3 and chromatic G#3, not D, so IV6 names a bass that is not there."
+ },
+ {
+  "name": "R027",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root: the subdominant itself instead of its leading-tone seventh",
+  "confidence": "medium",
+  "reason": "Db3 F3 F4 can belong to Bb minor, but the lowest note is Db, not F, and neither Bb nor Ab sounds at the moment."
+ },
+ {
+  "name": "R028",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord, other inversion",
+  "confidence": "medium",
+  "reason": "The line arpeggiates G minor (G5, D5) with nothing below it; the only bass heard was Bb2 in m23, and no D is in the bass to make a six-four."
+ },
+ {
+  "name": "R029",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "keeps the expert's previous chord (ii) half a beat too long",
+  "confidence": "high",
+  "reason": "E#2 B3 D#4 G#4 is a seventh chord on E# leading to I64; there is no C# or E natural left, so ii has ended."
+ },
+ {
+  "name": "R030",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root (F major over A) and key d instead of applied dominant in C",
+  "confidence": "medium",
+  "reason": "A3 with F4 is there and d is a fair key, but no C sounds, E4 and G4 lie against it, and the bar is plainly an A dominant seventh with passing notes over A."
+ },
+ {
+  "name": "R031",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root: relative major instead of tonic",
+  "confidence": "low",
+  "reason": "C4 under E5 with G natural just heard could suggest C major, but the bar circles A minor with A3 on the beats and C4 is a weak passing bass note; i6 is the nearer hearing."
+ },
+ {
+  "name": "R032",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root (B minor over D instead of D seventh)",
+  "confidence": "high",
+  "reason": "D4 A4 C5 D5 sound; B and F# are absent and C natural contradicts iii."
+ },
+ {
+  "name": "R033",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root: tonic over the pedal instead of the diminished seventh above it",
+  "confidence": "medium",
+  "reason": "D3 is struck in the bass as a tonic pedal, but G3 Bb3 C#4 E4 above it form the diminished seventh, not the D minor triad."
+ },
+ {
+  "name": "R034",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord, other inversion",
+  "confidence": "medium",
+  "reason": "The broken F seventh chord (F4 A3 C4 Eb4) has C4 as the note at the moment, but the lowest note of the figure is A3, so C as bass is weak."
+ },
+ {
+  "name": "R035",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "expert's next chord (VI6) placed half a beat early",
+  "confidence": "medium",
+  "reason": "F#3 F#4 A4 with A3 fit VI6 and its bass, but no D has sounded yet and C#4 has only just left, so the ear still holds F# minor."
+ },
+ {
+  "name": "R036",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord, other inversion",
+  "confidence": "medium",
+  "reason": "The F# seventh chord is clear, but its bass is the F#1 F#2 of the downbeat and F#3 is lowest at the moment; C#3 is only an inner arpeggio note."
+ },
+ {
+  "name": "R037",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "same chord as second expert's IV, other inversion",
+  "confidence": "medium",
+  "reason": "Only D3 and F#4 sound, with D struck as the lowest note; a six-four would need A in the bass."
+ },
+ {
+  "name": "R038",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same root and bass as expert's v2, placed in D with half-diminished quality",
+  "confidence": "medium",
+  "reason": "D4 E4 G4 gives a seventh on E over D, but no Bb is heard to make it half-diminished and nothing has prepared D as key."
+ },
+ {
+  "name": "R039",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord, other inversion (holds the earlier IV6)",
+  "confidence": "medium",
+  "reason": "E4 G4 C5 is C major, but the bass has walked E3 D3 down to a struck C3, so root position is what sounds at the moment."
+ },
+ {
+  "name": "R040",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "expert's next chord (E major, V of A) placed a sixteenth early, with a seventh and in key D",
+  "confidence": "medium",
+  "reason": "Over the bass A3 the upper voice plays F#4 A4 G#4 F#4; E, B and D of an E seventh are absent, A cannot be its bass, and the chord arrives only at the next beat."
+ }
+]

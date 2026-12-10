@@ -1,0 +1,43 @@
+R003: quartets-beethoven-ludwig-van-op018-no4-2, measure 217, time 325.25 (quarter notes from the start)
+expert label(s) at this moment: C: I
+reading to judge: C: IV
+
+=== quartets-beethoven-ludwig-van-op018-no4-2 around 325.25
+--- expert (main)
+m213      318.00   C: IV6 [FM]
+m213      318.50   C: V? [Gother]
+m214      319.50   C: IV [FM]
+m214      319.88   C: ii6 [Dm]
+m214      320.00   C: I64 [CM]
+m214      320.50   C: V7 [GMm7]
+m215      321.00   C: I [CM]
+m216      322.50   C: V [GM]
+m217      324.00   C: I [CM]
+m218      325.50   C: V [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m213 318: A2 C4 A4 F5
+  m213 318.5: E3 C4 Bb4 G#5
+  m214 319.5: F3 C4 A4 A5
+  m214 319.875: D3 A4 D5 F5
+  m214 320: G3 G4 C5 E5
+  m214 320.5: G2 F4 B4 D5
+  m215 321: C3 E4 C5
+  m215 321.25: G5 [C3 E4 C5]
+  m215 321.5: F5
+  m215 321.75: E5
+  m215 322: D5
+  m215 322.25: C5
+  m216 322.5: B4 G5
+  m216 322.75: A4 [G5]
+  m216 323: G4 G5
+  m216 323.25: F4 [G5]
+  m216 323.5: E4 G5
+  m216 323.75: D4 [G5]
+  m217 324: C4 G5
+  m217 324.25: D4 [G5]
+  m217 324.5: C3 E4 [G5]
+  m217 324.75: D3 F4 [G5]
+  m217 325: E3 G4 [G5]
+  m217 325.25: F3 A4 [G5]
+  m218 325.5: G3 B4 G5
+  m218 325.75: A3 C5 [G5]

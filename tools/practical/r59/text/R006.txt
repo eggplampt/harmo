@@ -1,0 +1,51 @@
+R006: variations-and-grounds-beethoven-ludwig-van-woo-80, measure 231, time 690.5 (quarter notes from the start)
+expert label(s) at this moment: c: viio7 | c: viio7
+reading to judge: c: iio
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-80 around 690.5
+--- expert (main)
+m229      683.98   c: V7/V [DMm7]
+m230      686.98   c: V7 [GMm7]
+m230      687.98   c: viio65 [Bdd7]
+m231      689.98   c: viio7 [Bdd7]
+m231      690.98   c: viio2 [Bdd7]
+--- expert (B)
+m229      683.98   c: V7/V [DMm7]
+m230      686.98   c: V7 [GMm7]
+m231      689.98   c: viio7 [Bdd7]
+m231      690.98   c: viio2 [Bdd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m228 682.725: F4 [C6]
+  m228 682.975: A3 F5
+  m228 683.225: F4 [F5]
+  m228 683.475: C4 [F5]
+  m228 683.725: F4 [F5]
+  m229 683.975: D3 F#5
+  m229 684.225: C4 [F#5]
+  m229 684.475: A3 [F#5]
+  m229 684.725: C4 [F#5]
+  m229 684.975: F#3 Eb5
+  m229 685.225: C4 [Eb5]
+  m229 685.475: A3 [Eb5]
+  m229 685.725: C4 [Eb5]
+  m229 685.975: F#3 C5
+  m229 686.225: C4 [C5]
+  m229 686.475: A3 [C5]
+  m229 686.725: C4 [C5]
+  m230 686.975: G2 B4
+  m230 687.225: Ab3 [B4]
+  m230 687.475: F3 [B4]
+  m230 687.725: Ab3 [B4]
+  m230 687.975: D3 Ab4
+  m230 688.225: Ab3 [Ab4]
+  m230 688.475: F3 [Ab4]
+  m230 688.725: Ab3 [Ab4]
+  m230 688.975: D3 F4
+  m230 689.225: Ab3 [F4]
+  m230 689.475: F3 [F4]
+  m230 689.725: Ab3 [F4]
+  m231 689.975: B2 D4
+  m231 690.225: Ab3 [D4]
+  m231 690.475: F3 [D4]
+  m231 690.725: Ab3 [D4]
+  m231 690.975: Ab2 F3

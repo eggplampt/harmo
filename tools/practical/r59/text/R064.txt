@@ -1,0 +1,30 @@
+R064: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04, measure 38, time 225.0 (quarter notes from the start)
+expert label(s) at this moment: c#: i
+reading to judge: c#: III6
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04 around 225
+--- expert (main)
+m37       219.00   g#: viio7 [F##dd7]
+m37       221.00   c#: V43 [G#Mm7]
+m38       222.00   c#: VI [AM]
+m38       224.00   c#: iv [F#m]
+m38       225.00   c#: i [C#m]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m37 217: E5 [D#2 F##5]
+  m37 217.5: D#5 [D#2 F##5]
+  m37 218: C#5 [F##5]
+  m37 218.5: B4 [F##5]
+  m37 219: A#4 [F##5]
+  m37 219.5: G#4 [F##5]
+  m37 220: F##4 [F##5]
+  m37 220.5: E#4 [F##5]
+  m37 221: F#4 B#4 G#5
+  m37 221.5: D#4 [B#4 G#5]
+  m38 222: E4 C#5
+  m38 222.5: D#4 B4 [C#5]
+  m38 223: C#4 A4 [C#5]
+  m38 223.5: B3 G#4 [C#5]
+  m38 224: A3 F#4 [C#5]
+  m38 224.5: F#3 A4 [C#5]
+  m38 225: G#3 E4 [C#5]
+  m38 225.5: D#3 [E4 C#5]

@@ -1,0 +1,18 @@
+R038: early-choral-monteverdi-claudio-madrigals-book-4-10, measure 33, time 128.0 (quarter notes from the start)
+expert label(s) at this moment: a: v2
+reading to judge: D: iiø2
+
+=== early-choral-monteverdi-claudio-madrigals-book-4-10 around 128
+--- expert (main)
+m31       120.00   a: v [Em]
+m32       127.00   a: v2 [Emm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m31 120: E4 G4
+  m31 123: E4 G4
+  m31 123.5: E4 G4
+  m32 124: E4 G4
+  m32 125.5: E4 G4
+  m32 126: E4 G4
+  m32 126.5: E4 G4
+  m32 127: D4 E4 G4
+  m33 128: D4 E4 G4

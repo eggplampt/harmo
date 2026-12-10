@@ -1,0 +1,81 @@
+R008: openscore-liedercorpus-schubert-franz-schwanengesang-d-957-01-liebesbotschaft, measure 53, time 103.5 (quarter notes from the start)
+expert label(s) at this moment: G: I
+reading to judge: G: iii6
+
+=== openscore-liedercorpus-schubert-franz-schwanengesang-d-957-01-liebesbotschaft around 103.5
+--- expert (main)
+m50        96.00   B: I [BM]
+m51        98.00   G: V43 [DMm7]
+m52       100.00   G: V7 [DMm7]
+m53       102.00   G: I [GM]
+m54       104.00   G: IV [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m49 95.5: D#4 F#4 [B2]
+  m49 95.625: B4 [B2]
+  m49 95.75: D#4 F#4 [B2]
+  m49 95.875: B3 [B2]
+  m50 96: D#4 F#4 [B2]
+  m50 96.125: B4 [B2]
+  m50 96.25: D#4 F#4 [B2]
+  m50 96.375: B3 [B2]
+  m50 96.5: B1 B2 D#4 F#4
+  m50 96.625: B4 [B1 B2]
+  m50 96.75: D#4 F#4 [B1 B2]
+  m50 96.875: B3 [B1 B2]
+  m50 97: B1 B2 D#4 F#4
+  m50 97.125: B4 [B1 B2]
+  m50 97.25: D#4 F#4 [B1 B2]
+  m50 97.375: B3 [B1 B2]
+  m50 97.5: B1 B2 D#4 F#4
+  m50 97.625: B4 [B1 B2]
+  m50 97.75: D#4 F#4 [B1 B2]
+  m50 97.875: B3 [B1 B2]
+  m51 98: A1 A2 D4 F#4
+  m51 98.125: C5 [A1 A2]
+  m51 98.25: D4 F#4 [A1 A2]
+  m51 98.375: C4 [A1 A2]
+  m51 98.5: D4 F#4 [A1 A2]
+  m51 98.625: C5 [A1 A2]
+  m51 98.75: D4 F#4 [A1 A2]
+  m51 98.875: C4 [A1 A2]
+  m51 99: G1 G2 D4 G4
+  m51 99.125: B4 [G1 G2]
+  m51 99.25: A1 A2 D4 G4
+  m51 99.375: B3 [A1 A2]
+  m51 99.5: B1 B2 D4 G4
+  m51 99.625: B4 [B1 B2]
+  m51 99.75: C2 C3 D4 G4
+  m51 99.875: B3 [C2 C3]
+  m52 100: D2 D3 D4 G4
+  m52 100.125: A4 [D2 D3]
+  m52 100.25: D4 G4 [D2 D3]
+  m52 100.375: A3 [D2 D3]
+  m52 100.5: D4 G4 [D2 D3]
+  m52 100.625: A4 [D2 D3]
+  m52 100.75: D4 G4 [D2 D3]
+  m52 100.875: A3 [D2 D3]
+  m52 101: D4 F#4 [D2 D3]
+  m52 101.125: A4 [D2 D3]
+  m52 101.25: D4 F#4 [D2 D3]
+  m52 101.375: A3 [D2 D3]
+  m52 101.5: D4 F#4 [D2 D3]
+  m52 101.625: B4 [D2 D3]
+  m52 101.75: D4 F#4 [D2 D3]
+  m52 101.875: B3 [D2 D3]
+  m53 102: G2 D3 G4 B4
+  m53 102.125: D5 [G2 D3 B4]
+  m53 102.25: G4 [G2 D3 B4]
+  m53 102.375: D4 [G2 D3 B4]
+  m53 102.5: A4 C5 [G2 D3]
+  m53 102.625: D5 [G2 D3 C5]
+  m53 102.75: A4 C5 [G2 D3]
+  m53 102.875: D4 [G2 D3 C5]
+  m53 103: B4 D5
+  m53 103.125: D5 [D5]
+  m53 103.25: B4 [D5]
+  m53 103.375: D4 [D5]
+  m53 103.5: G4 B4
+  m53 103.625: D5 [B4]
+  m53 103.75: G2 G4 B4
+  m53 103.875: D4 [G2 B4]
+  m54 104: C3 G4 E5

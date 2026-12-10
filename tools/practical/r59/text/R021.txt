@@ -1,0 +1,31 @@
+R021: piano-sonatas-beethoven-ludwig-van-op049-no2-1, measure 92, time 364.5 (quarter notes from the start)
+expert label(s) at this moment: G: ii6
+reading to judge: G: IV7
+
+=== piano-sonatas-beethoven-ludwig-van-op049-no2-1 around 364.5
+--- expert (main)
+m90       357.00   G: I6 [GM]
+m90       358.00   G: V64 [DM]
+m90       359.00   G: I [GM]
+m91       360.00   G: V65 [DMm7]
+m91       361.00   G: I [GM]
+m92       364.00   G: ii6 [Am]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m90 356.5: D4 [A4]
+  m90 357: B3 G4
+  m90 357.5: D4 [G4]
+  m90 358: A3 F#4 A4
+  m90 358.5: D4 [F#4 A4]
+  m90 359: G3 G4 B4
+  m90 359.5: D4 [G4 B4]
+  m91 360: F#3 A4 D5
+  m91 360.5: D4 C5
+  m91 361: G3 G4 B4
+  m91 361.5: D4 [G4 B4]
+  m91 362: G3
+  m91 362.5: D5 [G3]
+  m91 363: C5
+  m91 363.5: B4
+  m92 364: C4 E4 B4
+  m92 364.5: A4 [C4 E4]
+  m92 365: A4 [C4 E4]

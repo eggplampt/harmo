@@ -1,0 +1,31 @@
+R014: quartets-beethoven-ludwig-van-op132-1, measure 43, time 168.0 (quarter notes from the start)
+expert label(s) at this moment: d: V43
+reading to judge: F: viiø7
+
+=== quartets-beethoven-ludwig-van-op132-1 around 168
+--- expert (main)
+m41       160.00   d: V [AM]
+m41       161.75   d: i64 [Dm]
+m41       162.00   d: VI6 [BbM]
+m42       165.00   d: V65 [AMm7]
+m42       166.00   d: V43 [AMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m41 160: A4 [A3]
+  m41 161.5: G4 [A3]
+  m41 161.75: A3 F4
+  m41 162: A3 D4 F4 Bb4
+  m41 162.5: F4 [A3 D4 Bb4]
+  m41 163: D4 F4 Bb4 [A3]
+  m41 163.25: G4 [A3 D4 Bb4]
+  m41 163.5: F4 [A3 D4 Bb4]
+  m42 164: D4 F4 Bb4 [A3]
+  m42 165: C#4 E4 [A3 Bb4]
+  m42 165.5: A4 [A3 C#4]
+  m42 165.75: E4 G4 E5 [C#4]
+  m42 166: E4 G4 C#5 A5
+  m42 166.5: E4 G4 [C#5 A5]
+  m42 167: E4 G4 C#5 A5
+  m42 167.25: F4 A4 [C#5 A5]
+  m42 167.5: E4 G4 [A5]
+  m42 167.75: A4 [E4 G4 A5]
+  m43 168: E4 G4 D5 A5

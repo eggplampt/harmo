@@ -1,0 +1,162 @@
+[
+ {
+  "name": "R001",
+  "verdict": "plausible",
+  "distinct": "distinct",
+  "relation": "other root a third below, same bass D",
+  "confidence": "medium",
+  "reason": "Only D and F have sounded at the moment (D4, F5, D5) with D in the bass; no Bb has been heard, so D minor (vi) fits the notes heard so far as well as Bb over D."
+ },
+ {
+  "name": "R002",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "previous chord (augmented sixth) held over the six-four",
+  "confidence": "high",
+  "reason": "Bass has moved to A2 with F3 A3 A4 D5 sounding: a D minor six-four. Neither Bb nor G# sounds any longer."
+ },
+ {
+  "name": "R003",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root; passing tenth named as its own chord",
+  "confidence": "medium",
+  "reason": "F3 and A4 are struck, but they are one step of a rising scale in parallel tenths under a held G5 within a tonic bar; IV is arguable only as a passing sonority."
+ },
+ {
+  "name": "R004",
+  "verdict": "plausible",
+  "distinct": "distinct",
+  "relation": "dominant prolonged instead of expert's neighbour chord",
+  "confidence": "medium",
+  "reason": "Bb4 Db5 E5 are chromatic lower-upper neighbours between two A-C-F chords (V6, A lowest) inside a long dominant; hearing V6 through the neighbours is reasonable, though no chord tone sounds at the moment itself."
+ },
+ {
+  "name": "R005",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root; tonic instead of vi / vii\u00f87 of V",
+  "confidence": "high",
+  "reason": "Bass is C#2 under G3 B4 B6; G major cannot carry a C# bass. The sonority is the C# half-diminished chord heading to D."
+ },
+ {
+  "name": "R006",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "upper three notes of the same diminished seventh, bass B left out",
+  "confidence": "medium",
+  "reason": "D F Ab are sounding in the figuration, but B2 struck on the beat is the bass of the bar and makes it viio7; iio ignores the bass."
+ },
+ {
+  "name": "R007",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "same root and inversion, major instead of minor quality",
+  "confidence": "medium",
+  "reason": "G natural (G4) is sounding with E and B over the bass D; V2 in A minor needs G#, which contradicts the note held."
+ },
+ {
+  "name": "R008",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root; iii instead of I",
+  "confidence": "high",
+  "reason": "G4 B4 are struck and D5 follows, over a bar of G in the bass; there is no F# and the G rules out B minor."
+ },
+ {
+  "name": "R009",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "tonic instead of dominant",
+  "confidence": "medium",
+  "reason": "The moment is B3 and B4 in octaves, a passing step between C#4/A4 and A3/C#5; the A major outline surrounds it, but C# is no longer the sounding bass and B is not in the chord."
+ },
+ {
+  "name": "R010",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root; vi instead of V of V over the same bass C",
+  "confidence": "medium",
+  "reason": "C3 Eb4 G4 was struck a sixteenth before, but at the moment A4 has replaced G, giving C-Eb-A of the F seventh chord; vi was only a fleeting sound."
+ },
+ {
+  "name": "R011",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord, root position without the seventh instead of third inversion",
+  "confidence": "high",
+  "reason": "E3 was struck in the bass on the downbeat and still sounds under A#3 F#4 A#4 F#5; the chord is F# major-minor seventh on E, not plain V."
+ },
+ {
+  "name": "R012",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "same notes minus the bass, read in the relative major",
+  "confidence": "medium",
+  "reason": "F#4 A4 C4 are present, but the bass is E3, which makes a half-diminished seventh on E, not a diminished triad on C; G major is only weakly prepared after D major."
+ },
+ {
+  "name": "R013",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same bass and root, without the augmented sixth",
+  "confidence": "medium",
+  "reason": "Db3 with Ab5 at the bar could be VI, but the note struck at the moment is B natural against Db, the augmented sixth, which VI does not account for."
+ },
+ {
+  "name": "R014",
+  "verdict": "doubtful",
+  "distinct": "distinct",
+  "relation": "other root and key: leading-note seventh of the relative major",
+  "confidence": "medium",
+  "reason": "E4 G4 D5 fit E half-diminished, but A5 sounds instead of Bb and C# has just been heard repeatedly in an A7 chord; F major is unprepared."
+ },
+ {
+  "name": "R015",
+  "verdict": "wrong",
+  "distinct": "near",
+  "relation": "same dominant chord, but in third inversion with a seventh and in the parallel major",
+  "confidence": "medium",
+  "reason": "B3 is the bass with F#4 and D#4 resolving the suspended E; no A is present in any voice, so a third-inversion seventh has no support, and G natural was just heard."
+ },
+ {
+  "name": "R016",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root; leading-note triad instead of dominant triad",
+  "confidence": "high",
+  "reason": "F#3 A#3 C#4 F#4 C#5 is a plain F# major triad with F# in the bass and no E."
+ },
+ {
+  "name": "R017",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "same chord, first inversion instead of root position",
+  "confidence": "high",
+  "reason": "The left hand arpeggiates Bb2 D3 F3 Bb3 with Bb2 on each beat; the bass of the chord is Bb, and D is only a passing member of the arpeggio."
+ },
+ {
+  "name": "R018",
+  "verdict": "plausible",
+  "distinct": "same",
+  "relation": "same Ab seventh chord, applied to IV in Ab instead of V7 in Db",
+  "confidence": "high",
+  "reason": "Ab3 C4 Ab4 with Gb4 added is Ab major-minor seventh; Ab was just reached as tonic through its own dominant, so V7/IV says the same thing."
+ },
+ {
+  "name": "R019",
+  "verdict": "doubtful",
+  "distinct": "near",
+  "relation": "cadential six-four of expert B heard as its dominant",
+  "confidence": "medium",
+  "reason": "Only G, B and D sound in the bar (B4 G5, D4, G4 D5), with no F# or A; V holds only as a cadential six-four over the D struck a beat earlier, and G4 is the lowest note at the moment."
+ },
+ {
+  "name": "R020",
+  "verdict": "wrong",
+  "distinct": "distinct",
+  "relation": "other root; vi instead of I",
+  "confidence": "medium",
+  "reason": "C5 and E5 arrive from V65 with B resolving up to C and C in the bass; there is no A anywhere, so this is plainly the tonic."
+ }
+]

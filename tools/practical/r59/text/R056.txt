@@ -1,0 +1,36 @@
+R056: piano-sonatas-beethoven-ludwig-van-op049-no2-1, measure 77, time 307.5 (quarter notes from the start)
+expert label(s) at this moment: C: I
+reading to judge: C: viio
+
+=== piano-sonatas-beethoven-ludwig-van-op049-no2-1 around 307.5
+--- expert (main)
+m76       300.00   C: V43 [GMm7]
+m77       304.00   C: I [CM]
+m78       308.00   C: V65 [GMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m75 299.667: C4
+  m76 300: D3 B3
+  m76 300.333: F3 [B3]
+  m76 300.667: G3 [B3]
+  m76 301: D3 B3
+  m76 301.333: F3 [B3]
+  m76 301.667: G3 [B3]
+  m76 302: D3 B3
+  m76 302.333: F3 [B3]
+  m76 302.667: G3 [B3]
+  m76 303: D3 B3
+  m76 303.333: F3 [B3]
+  m76 303.667: G3 [B3]
+  m77 304: C3 E3 C4
+  m77 304.333: D4 [C3 E3]
+  m77 304.667: E4 [C3 E3]
+  m77 305: F4
+  m77 305.333: G4
+  m77 305.667: A4
+  m77 306: B4
+  m77 306.333: C5
+  m77 306.667: D5
+  m77 307: E5
+  m77 307.333: F5
+  m77 307.667: G5
+  m78 308: B2 F5

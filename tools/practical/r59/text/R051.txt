@@ -1,0 +1,25 @@
+R051: textbooks-kostka-stefan-tonal-harmony-ex18-6, measure 7, time 19.5 (quarter notes from the start)
+expert label(s) at this moment: F: ii65
+reading to judge: F: iio6
+
+=== textbooks-kostka-stefan-tonal-harmony-ex18-6 around 19.5
+--- expert (main)
+m5         12.00   d: VI [BbM]
+m5         14.00   F: V2 [CMm7]
+m6         15.00   F: I6 [FM]
+m7         18.00   F: ii65 [Gmm7]
+m7         20.00   F: V [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m5 12: Bb2 D5
+  m5 13: D5
+  m5 13.5: E5
+  m5 14: E3 G3 C4 D5
+  m5 14.5: E5 [E3 G3 C4]
+  m6 15: A2 C5
+  m6 15.75: F5 [A2]
+  m6 16: F4
+  m6 17: F3 A3 C4 [F4]
+  m7 18: Bb2 F3 G3 G4
+  m7 19: G4
+  m7 19.5: A4
+  m7 20: C3 E3 G3 C4 G4

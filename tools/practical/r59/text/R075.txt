@@ -1,0 +1,27 @@
+R075: openscore-liedercorpus-schumann-robert-dichterliebe-op-48-13-ich-hab-im-traum-geweinet, measure 17, time 51.0 (quarter notes from the start)
+expert label(s) at this moment: Cb: V6
+reading to judge: eb: III6
+
+=== openscore-liedercorpus-schumann-robert-dichterliebe-op-48-13-ich-hab-im-traum-geweinet around 51
+--- expert (main)
+m15        45.00   Cb: V43 [GbMm7]
+m17        48.50   Cb: I6 [CbM]
+m17        49.50   Cb: I [CbM]
+m17        50.00   Cb: V43 [GbMm7]
+m17        50.75   Cb: I [CbM]
+m17        51.00   Cb: V6 [GbM]
+m18        51.50   Cb: I [CbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m15 45: Gb4
+  m16 45.5: Gb4
+  m16 46.25: Gb4
+  m16 46.5: Gb4
+  m16 47: Fb4
+  m16 47.5: Eb4
+  m16 48: Db4
+  m17 48.5: Eb4
+  m17 49.5: Cb2 Gb2 Eb3 Gb3 [Eb4]
+  m17 50: Db2 Gb2 Fb3 Gb3
+  m17 50.75: Cb2 Gb2 Eb3 Gb3
+  m17 51: Bb1 Gb2 Db3 Gb3
+  m18 51.5: Cb2 Gb2 Eb3 Gb3
