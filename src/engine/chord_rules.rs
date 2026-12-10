@@ -3,7 +3,7 @@
 use super::bass::{Bass, BassNote};
 use super::chord_hooks::{
     BassFn, ChordCloseContext, ChordCloseFn, ChordHook, ChordRivalContext, ChordRivalFn, ChordSliceContext,
-    ChordSliceFn, ChordTransitionContext, ChordTransitionFn, ProposeChordsFn, Rival,
+    ChordSliceFn, ChordTransitionContext, ChordTransitionFn, KeepChordsFn, ProposeChordsFn, Rival,
 };
 use super::ruleset::Scorer;
 use crate::score::slicing::Slice;
@@ -13,6 +13,7 @@ use crate::theory::chord::Chord;
 #[derive(Default)]
 pub struct ChordRules {
     pub proposers: Vec<ProposeChordsFn>,
+    pub keepers: Vec<(KeepChordsFn, Box<[f64]>)>,
     pub slice: Vec<Scorer<ChordSliceFn>>,
     pub transition: Vec<Scorer<ChordTransitionFn>>,
     pub close: Vec<Scorer<ChordCloseFn>>,
@@ -25,6 +26,7 @@ impl ChordRules {
     pub fn add(&mut self, hook: ChordHook, weight: f32, params: Box<[f64]>) {
         match hook {
             ChordHook::Propose(f) => self.proposers.push(f),
+            ChordHook::Keep(f) => self.keepers.push((f, params)),
             ChordHook::Slice(f) => self.slice.push((f, weight, params)),
             ChordHook::Transition(f) => self.transition.push((f, weight, params)),
             ChordHook::Close(f) => self.close.push((f, weight, params)),
@@ -42,6 +44,12 @@ impl ChordRules {
         chords.sort();
         chords.dedup();
         chords
+    }
+
+    /// Returns the chords that keep-hooks name for a segment opening on slice `index`,
+    /// each with how many of its best-fitting readings stay candidates.
+    pub fn kept(&self, slices: &[Slice], index: usize) -> Vec<(Chord, usize)> {
+        self.keepers.iter().flat_map(|(keep, params)| keep(slices, index, params)).collect()
     }
 
     pub fn score_slice(&self, context: &ChordSliceContext) -> f32 {
