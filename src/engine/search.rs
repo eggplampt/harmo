@@ -29,7 +29,6 @@ use super::rule::Layer;
 use super::ruleset::RuleSet;
 use super::search_step::Search;
 use super::search_timing::{SearchPart, SearchTiming, Stopwatch};
-use crate::memory::bass::{BASS_HELD, BassMemory};
 use crate::memory::pitch::{PITCH, PitchMemory};
 use crate::score::slicing::Slice;
 
@@ -203,10 +202,8 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     let (mut beam, mut detail): (Vec<KeyHypothesisId>, Vec<KeyHypothesisId>) = (Vec::new(), Vec::new());
     let (mut pruned, mut candidate_cuts) = (Vec::new(), Vec::new());
     let pitch_params = rules.memory.of(&PITCH);
-    let bass_params = rules.memory.of(&BASS_HELD);
     for index in 0..slices.len() {
         layers.pitch.push(PitchMemory::after(layers.pitch.last(), slices, index, pitch_params));
-        layers.bass.push(BassMemory::after(layers.bass.last(), slices, index, bass_params));
         let (mut pending, cut) = search.step(&Moment { slices, index, layers: &layers }, &beam, &detail);
         if config.each_key && config.hearings_per_key > 1 {
             pending.remember_area_starts(&layers);

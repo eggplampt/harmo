@@ -17,7 +17,7 @@ use super::layer_judged::{LayerAlternatives, layer_alternatives};
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::Agreement;
-use super::offer_beat_figure::{beat_figure_reading, remembered_bass_reading, struck_figure_reading};
+use super::offer_beat_figure::{beat_figure_reading, struck_figure_reading};
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
@@ -646,17 +646,6 @@ pub fn offered_holders(
         && let Some(figure) = struck_figure_reading(heard, &offered)
     {
         offered.push(figure);
-    }
-    let trial = std::env::var("HARMO_TRIAL").unwrap_or_default();
-    if trial.starts_with("remembered")
-        && offered.len() < config.offer_count
-        && let Some(remembered) = remembered_bass_reading(heard, &offered)
-        && (trial != "remembered_root" || remembered.1.inversion == 0)
-        && heard.bass_memory(heard.now()).and_then(|m| m.remembered).is_some_and(|b| {
-            b.onset_level >= std::env::var("HARMO_LEVEL").ok().and_then(|l| l.parse().ok()).unwrap_or(0)
-        })
-    {
-        offered.push(remembered);
     }
     offered
 }

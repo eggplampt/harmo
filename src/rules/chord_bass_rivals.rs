@@ -33,7 +33,7 @@ pub const RULES: &[Rule] = &[Rule {
     principles: &[],
     explainers: &[],
     default_weight: 1.0,
-    params: &[OPENING_RIVAL, LOWEST_RIVAL, KIND, PART_RIVAL, REMEMBERED_RIVAL],
+    params: &[OPENING_RIVAL, LOWEST_RIVAL, KIND, PART_RIVAL],
     hooks: &[Hook::Chord(ChordHook::BassRival(hear_rivals))],
 }];
 
@@ -80,24 +80,14 @@ const PART_RIVAL: Param = Param {
                  full +0.01 [+0.00,+0.02] from key errors, inversion -8 frames; agreement-tune unchanged); off",
 };
 
-/// Whether the bass remembered below the opening slice (`memory.bass`) is heard as a rival where it is a chord
-/// tone: 1 to hear it, 0 not to.
-const REMEMBERED_RIVAL: Param =
-    Param { index: 4, name: "remembered_rival", default: 0.0, unit: "switch", provenance: "round 51 trial" };
-
 /// The index of each rival in the bass evidence.
 const OPENING: usize = 0;
 const LOWEST: usize = 1;
 const PART: usize = 2;
-const REMEMBERED: usize = 3;
 
 /// Records the opening bass and offers the rivals, and gives a segment that follows a rival
 /// that rival's note as its bass.
 fn hear_rivals(mut bass: Bass, note: &BassNote, params: &[f64]) -> Bass {
-    if note.remembered {
-        bass.remembered = Some((note.midi, note.tpc));
-        return bass;
-    }
     let is_lower = bass.opening.is_none_or(|(midi, _)| note.midi < midi);
     if note.opens_segment && is_lower {
         bass.opening = Some((note.midi, note.tpc));
@@ -109,7 +99,6 @@ fn hear_rivals(mut bass: Bass, note: &BassNote, params: &[f64]) -> Bass {
     bass.rivals[OPENING] = bass.opening.filter(|_| OPENING_RIVAL.read(params) != 0.0);
     bass.rivals[LOWEST] = bass.lowest.filter(|_| LOWEST_RIVAL.read(params) != 0.0);
     bass.rivals[PART] = bass.part_lowest.filter(is_undercut).filter(|_| PART_RIVAL.read(params) != 0.0);
-    bass.rivals[REMEMBERED] = bass.remembered.filter(|_| REMEMBERED_RIVAL.read(params) != 0.0);
     bass.rival_kind = RivalKind::from_param(KIND.read(params));
     if bass.follows > 0 {
         bass.note = bass.rivals[bass.follows as usize - 1];
@@ -136,7 +125,6 @@ mod tests {
             is_bass_part: true,
             metric_level: 1,
             opens_segment,
-            remembered: false,
         }
     }
 

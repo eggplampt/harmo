@@ -77,20 +77,3 @@ fn is_struck_at_beat(heard: &Heard, label: &Label) -> bool {
 fn is_dominant_seventh(quality: Quality) -> bool {
     matches!(quality, Quality::DominantSeventh | Quality::DiminishedSeventh | Quality::HalfDiminishedSeventh)
 }
-
-/// Returns the first reading over the bass the listener remembers below the notes sounding at the moment
-/// (`memory.bass`), where that bass is a member of its chord and the reading is not offered yet. The left hand's
-/// notes that move up above the bass are inner voices and create no inversion (Kostka, Payne and Almén 2023,
-/// p. 115).
-pub fn remembered_bass_reading(
-    heard: &Heard,
-    offered: &[(KeyHypothesisId, Label)],
-) -> Option<(KeyHypothesisId, Label)> {
-    let &(holder, first) = offered.first()?;
-    let remembered = heard.bass_memory(heard.now())?.remembered?;
-    let chord = first.chord();
-    chord.members().any(|member| member == remembered.tpc).then_some(())?;
-    let label = Label::new(first.key, first.tonicized, chord, remembered.tpc);
-    let is_new = !offered.iter().any(|(_, seen)| *seen == label);
-    is_new.then_some((holder, label))
-}

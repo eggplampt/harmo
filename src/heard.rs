@@ -18,7 +18,6 @@ use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::{Contribution, trace_findings, trace_segment};
 use crate::engine::trace_difference::{RuleDifference, trace_difference};
-use crate::memory::bass::BassMemory;
 use crate::memory::key_memory::KeyMemory;
 use crate::phrase::melody::MelodyNote;
 use crate::score::model::Measure;
@@ -151,11 +150,6 @@ impl<'a> Heard<'a> {
     /// Returns the hypotheses held beside the beam after slice `after` at another level of detail.
     pub fn detail(&self, after: usize) -> Option<Ranking<Function>> {
         self.analysis.layers.key.detail(self.checked(after))
-    }
-
-    /// Returns what the listener holds as the bass at slice `at`, which must have been heard.
-    pub fn bass_memory(&self, at: usize) -> Option<BassMemory> {
-        self.analysis.layers.bass.get(self.checked(at)).copied()
     }
 
     /// Returns the beam after the last slice heard.
