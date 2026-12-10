@@ -1,0 +1,181 @@
+//! Judges a change by the checks, for each set named and each of its collections, and prints the verdicts:
+//! beside each figure for the sets, in one table per set for its collections, and the decision at the end.
+
+use super::bootstrap::Interval;
+use super::checks::{CHECKS, Check, Role, Verdict, judge, tolerance};
+use super::headline_figures::Figure;
+use super::headline_table::{Table, interval_cell};
+use super::report_headline::Headline;
+use crate::results::set_names::row_name;
+use std::collections::BTreeMap;
+
+/// The verdict on one column of a check, in one set or collection.
+pub struct Judged {
+    pub set: String,
+    pub check: &'static Check,
+    pub column: usize,
+    pub change: Interval,
+    pub tolerance: Option<f64>,
+    pub verdict: Verdict,
+    /// The change in the earned figure of the column's layer, where it excuses a rise.
+    pub earned: Option<Interval>,
+}
+
+impl Judged {
+    fn name(&self) -> String {
+        format!("{}, {}", self.check.id, self.check.columns[self.column])
+    }
+}
+
+/// Judges each column of a check in a set or collection, or returns nothing where there is no previous run.
+pub fn judge_check(headline: &Headline, set: &str, check: &'static Check) -> Vec<Judged> {
+    let Some(changes) = headline.values(set, check.figure).and_then(|values| values.changes) else {
+        return vec![];
+    };
+    let earned = check
+        .is_earnable
+        .then(|| headline.values(set, Figure::Earned).and_then(|values| values.changes))
+        .flatten();
+    let judged = |(column, change): (usize, &Interval)| {
+        let tolerance = tolerance(set, check, column);
+        let earned = earned.as_ref().map(|earned| earned[column]);
+        let verdict = judge(change, tolerance.unwrap_or(0.0), check.better, earned.as_ref());
+        Judged { set: set.to_string(), check, column, change: *change, tolerance, verdict, earned }
+    };
+    changes.iter().enumerate().map(judged).collect()
+}
+
+/// Returns the number of decimals of a check's figure: points for shares, more for counts per moment.
+pub fn check_decimals(check: &Check) -> usize {
+    match check.figure {
+        Figure::UnexplainedPerMoment => 4,
+        _ => 2,
+    }
+}
+
+/// Prints, for each set with collections, the checks judged in each collection: those that pass in every
+/// collection on one line, and each collection where a check fails or is allowed by the earned rule.
+pub fn print_collection_checks(headline: &Headline) {
+    println!(
+        "\nCollections: each collection is judged by the same checks, with its own interval and tolerance. \
+Where every collection passes a check, one line says so; otherwise each collection that fails it, or that it \
+allows only by the earned rule, is listed."
+    );
+    for (set, collections) in headline.sets.iter().filter(|(_, collections)| !collections.is_empty()) {
+        let columns = ["collection", "change", "tolerance", "verdict"].map(String::from).to_vec();
+        let mut table = Table::new(&format!("{set}, by collection"), columns);
+        for check in &CHECKS {
+            let judged: Vec<Judged> =
+                collections.iter().flat_map(|collection| judge_check(headline, collection, check)).collect();
+            for column in 0..check.columns.len() {
+                add_column_rows(&mut table, &judged, (check, column));
+            }
+        }
+        print!("\n{}", table.render());
+    }
+}
+
+/// Adds the rows of one column of a check over the collections.
+fn add_column_rows(table: &mut Table, judged: &[Judged], (check, column): (&Check, usize)) {
+    let of_column: Vec<&Judged> = judged.iter().filter(|j| j.column == column).collect();
+    let Some(first) = of_column.first() else {
+        return;
+    };
+    let name = first.name();
+    let notable: Vec<&&Judged> =
+        of_column.iter().filter(|j| matches!(j.verdict, Verdict::Fails | Verdict::Earned)).collect();
+    if notable.is_empty() {
+        let cells =
+            vec![format!("all {} pass", of_column.len()), String::new(), String::new(), String::new()];
+        table.row(&name, cells);
+        return;
+    }
+    for (index, judged) in notable.iter().enumerate() {
+        let label = if index == 0 { name.as_str() } else { "" };
+        table.row(label, judged_cells(judged, check_decimals(check)));
+    }
+}
+
+fn judged_cells(judged: &Judged, decimals: usize) -> Vec<String> {
+    let tolerance = judged.tolerance.map_or("none measured".to_string(), |t| format!("{t:.decimals$}"));
+    vec![row_name(&judged.set), interval_cell(&judged.change, decimals), tolerance, verdict_text(judged)]
+}
+
+/// The verdict with its reason: the earned figure that allows a rise, or what makes a change fail.
+fn verdict_text(judged: &Judged) -> String {
+    match (judged.verdict, &judged.earned) {
+        (Verdict::Earned, Some(earned)) => format!("allowed: earned {}", interval_cell(earned, 4)),
+        (Verdict::Fails, Some(earned)) => {
+            format!("FAILS: worse beyond tolerance, not earned ({})", interval_cell(earned, 4))
+        }
+        (Verdict::Fails, None) => "FAILS: worse beyond tolerance".to_string(),
+        (verdict, _) => verdict.word().to_string(),
+    }
+}
+
+/// Prints whether the change is kept: it must make some figure that can improve better in a set named, and fail
+/// no check in any set or collection.
+pub fn print_decision(headline: &Headline) {
+    let named: Vec<Judged> = headline
+        .sets
+        .iter()
+        .flat_map(|(set, _)| CHECKS.iter().flat_map(move |check| judge_check(headline, set, check)))
+        .collect();
+    let collections: Vec<Judged> = headline
+        .sets
+        .iter()
+        .flat_map(|(_, collections)| collections.iter())
+        .flat_map(|set| CHECKS.iter().flat_map(move |check| judge_check(headline, set, check)))
+        .collect();
+    if named.is_empty() {
+        return;
+    }
+    let gains: Vec<&Judged> =
+        named.iter().filter(|j| j.verdict == Verdict::Better && j.check.role == Role::Improves).collect();
+    let all = || named.iter().chain(&collections);
+    let failures: Vec<&Judged> = all().filter(|j| !j.verdict.passes()).collect();
+    let allowed: Vec<&Judged> = all().filter(|j| j.verdict == Verdict::Earned).collect();
+    let heading = "Verdict";
+    println!("\n{heading}\n{}", "-".repeat(heading.len()));
+    let kept = !gains.is_empty() && failures.is_empty();
+    println!("\n{}", if kept { "KEPT by the checks." } else { "REJECTED by the checks." });
+    if gains.is_empty() {
+        println!("- Nothing that a change should improve is better in any set named.");
+    } else {
+        println!("- Better: {}.", listed(&gains));
+    }
+    if failures.is_empty() {
+        println!("- No check fails in any set or collection.");
+    } else {
+        println!("- Fails: {}.", listed(&failures));
+    }
+    if !allowed.is_empty() {
+        println!("- Allowed by the earned rule: {}.", listed(&allowed));
+    }
+    println!("- Not judged here: the cause of the gain (differences --compare) and the explanations.");
+}
+
+fn listed(judged: &[&Judged]) -> String {
+    let item = |j: &&Judged| {
+        let decimals = check_decimals(j.check);
+        format!("{} in {} ({})", j.name(), row_name(&j.set), interval_cell(&j.change, decimals))
+    };
+    judged.iter().map(item).collect::<Vec<_>>().join("; ")
+}
+
+/// Returns each check's change in each set named and each collection, as `[change, low, high]` per column, for
+/// measuring tolerances.
+pub fn check_changes(headline: &Headline) -> BTreeMap<String, BTreeMap<&'static str, Vec<[f64; 3]>>> {
+    let sets = headline.sets.iter().flat_map(|(set, collections)| [set].into_iter().chain(collections));
+    let mut changes: BTreeMap<String, BTreeMap<&'static str, Vec<[f64; 3]>>> = BTreeMap::new();
+    for set in sets {
+        for check in &CHECKS {
+            let judged = judge_check(headline, set, check);
+            if !judged.is_empty() {
+                let columns = judged.iter().map(|j| [j.change.change, j.change.low, j.change.high]).collect();
+                changes.entry(set.clone()).or_default().insert(check.id, columns);
+            }
+        }
+    }
+    changes
+}

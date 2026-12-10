@@ -1,4 +1,4 @@
-//! Rules that keep a triad and the seventh chords built on it as rival chords of one span.
+//! Rules that keep a major triad and the dominant seventh chord on its root as rival chords of one span.
 
 use super::sources::KOSTKA_PAYNE_ALMEN_2023;
 use crate::engine::chord_hooks::{ChordHook, ChordRivalContext, Rival, RivalKind};
@@ -11,10 +11,9 @@ pub const RULES: &[Rule] = &[Rule {
     id: "chord.seventh_rival",
     location: concat!(file!(), ":", line!()),
     topic: Topic::Chord,
-    summary: "Keep a triad and the seventh chords built on it (such as ii and ii7, or viio and viio7) as rival \
-              chords of a span in which the seventh sounds for only part of the span, however it is approached. \
-              Either chord is then correct, so when the next chord opens, it opens after the best hypothesis \
-              with each chord.",
+    summary: "Keep a major triad and the dominant seventh chord on its root as rival chords of a span in which \
+              the seventh sounds for only part of the span, however it is approached. Either chord is then \
+              correct, so when the next chord opens, it opens after the best hypothesis with each chord.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -46,54 +45,27 @@ const KIND: Param = Param {
                  at an equal number offered; in the beam",
 };
 
-/// Groups a segment heard as a triad or as a seventh chord built on it, by its root and triad,
-/// when a seventh of the group sounds for part of the segment.
+/// Groups a segment heard as a major triad or dominant seventh chord, by its root,
+/// when its seventh sounds for part of the segment.
 fn seventh_rival(context: &ChordRivalContext, params: &[f64]) -> Option<Rival> {
     let chord = context.segment.chord;
-    let triad = triad_of(chord.quality)?;
-    let sevenths =
-        if chord.quality == triad { sevenths_on(triad) } else { std::slice::from_ref(&chord.quality) };
+    if !matches!(chord.quality, Quality::Major | Quality::DominantSeventh) {
+        return None;
+    }
+    let seventh = Chord::new(chord.root, Quality::DominantSeventh).members().nth(3)?;
+    let sounds_seventh = |slice: &Slice| slice.notes.iter().any(|note| note.tpc == seventh);
     let slices = context.slices;
-    let sounds_for_part = |quality: &Quality| {
-        let Some(seventh) = Chord::new(chord.root, *quality).members().nth(3) else {
-            return false;
-        };
-        let sounds = |slice: &Slice| slice.notes.iter().any(|note| note.tpc == seventh);
-        slices.iter().any(sounds) && !slices.iter().all(sounds)
-    };
-    if !sevenths.iter().any(sounds_for_part) {
+    if !slices.iter().any(sounds_seventh) || slices.iter().all(sounds_seventh) {
         return None;
     }
     let mut hasher = DefaultHasher::new();
-    (chord.root, triad).hash(&mut hasher);
+    chord.root.hash(&mut hasher);
     Some(Rival {
         group: hasher.finish(),
         member: chord.quality as u64,
         cost: 0.0,
         kind: RivalKind::from_param(KIND.read(params)),
     })
-}
-
-/// Returns the triad that a quality is, or that a seventh chord of that quality is built on.
-fn triad_of(quality: Quality) -> Option<Quality> {
-    match quality {
-        Quality::Major | Quality::DominantSeventh | Quality::MajorSeventh => Some(Quality::Major),
-        Quality::Minor | Quality::MinorSeventh | Quality::MinorMajorSeventh => Some(Quality::Minor),
-        Quality::Diminished | Quality::HalfDiminishedSeventh | Quality::DiminishedSeventh => {
-            Some(Quality::Diminished)
-        }
-        _ => None,
-    }
-}
-
-/// Returns the seventh chords built on a triad.
-fn sevenths_on(triad: Quality) -> &'static [Quality] {
-    match triad {
-        Quality::Major => &[Quality::DominantSeventh, Quality::MajorSeventh],
-        Quality::Minor => &[Quality::MinorSeventh, Quality::MinorMajorSeventh],
-        Quality::Diminished => &[Quality::HalfDiminishedSeventh, Quality::DiminishedSeventh],
-        _ => &[],
-    }
 }
 
 #[cfg(test)]
@@ -192,28 +164,9 @@ mod tests {
         assert_eq!(seventh_rival(&context, &[1.0]).map(|r| r.kind), Some(RivalKind::Detail));
     }
 
-    /// G minor, then G minor with a passing F.
-    fn passing_minor_seventh() -> Vec<Slice> {
-        vec![slice(&[("G", 43), ("Bb", 58), ("G", 67)]), slice(&[("G", 43), ("Bb", 58), ("F", 65)])]
-    }
-
     #[test]
-    fn a_minor_triad_and_its_minor_seventh_chord_share_a_group() {
-        let triad = group("G", Quality::Minor, &opening(), &passing_minor_seventh());
-        let seventh = group("G", Quality::MinorSeventh, &opening(), &passing_minor_seventh());
-        assert!(triad.is_some() && triad == seventh);
-    }
-
-    #[test]
-    fn a_major_and_a_minor_triad_on_one_root_are_not_rivals() {
-        let minor = group("G", Quality::Minor, &opening(), &passing_minor_seventh());
-        let major = group("G", Quality::Major, &opening(), &passing_seventh());
-        assert_ne!(minor, major);
-    }
-
-    #[test]
-    fn a_triad_with_no_seventh_sounding_has_no_rival() {
-        let slices = [slice(&[("G", 43), ("Bb", 58), ("D", 62)])];
+    fn a_minor_triad_has_no_rival() {
+        let slices = [slice(&[("G", 43), ("Bb", 58), ("G", 67)]), slice(&[("G", 43), ("Bb", 58), ("F", 65)])];
         assert_eq!(group("G", Quality::Minor, &opening(), &slices), None);
     }
 }

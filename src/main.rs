@@ -4,6 +4,7 @@
 use harmo::bench::equivalence::{Credit, EQUIVALENCES};
 use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
+use harmo::bench::report_checks::check_changes;
 use harmo::bench::report_headline::{DETAIL, Headline, print_headline, print_order_share};
 use harmo::bench::runner::PieceResult;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
@@ -32,7 +33,7 @@ const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
   harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT] [--expert] [--bars N]
   harmo explain <score.mxl|musicxml> MEASURE.BEAT [--reading TEXT] [--sources] [--code] [--path]
-  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail] [--frames FILE.tsv]
+  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail] [--frames FILE.tsv] [--checks-json FILE]
   harmo compare-runs BEFORE.json [AFTER.json] [--piece TEXT] [--effect NAME] [--limit N] [--json]
     (AFTER is runs/latest.json by default)
   harmo differences [--set NAME]... [--ranked-first] [--compare FILE] [--json] [--limit N]
@@ -128,6 +129,10 @@ fn bench(args: &Args) -> Result<(), String> {
     let previous = report::load(&previous_path).ok();
     let headline = Headline::new(&results, previous.as_ref(), headline_sets(&args.values("set"), &sets));
     print_headline(&headline);
+    if let Some(path) = args.value("checks-json") {
+        let changes = serde_json::to_string_pretty(&check_changes(&headline)).map_err(|e| e.to_string())?;
+        std::fs::write(path, changes).map_err(|e| format!("cannot write {path}: {e}"))?;
+    }
     harmo::bench::expert_context::print_tallies();
     if config.measure_cadences {
         print_cadences(&results, previous.as_ref());

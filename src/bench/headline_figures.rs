@@ -51,6 +51,11 @@ pub enum Layer {
 pub enum Figure {
     /// The best of the readings offered at each moment, by group.
     Best(Layer),
+    /// The share of the music where some reading offered is right, written differently or defensible: whole
+    /// reading, key alone, chord alone.
+    Acceptable,
+    /// The unexplained alternatives per moment: whole readings, key alone, chord alone.
+    UnexplainedPerMoment,
     /// Each alternative beside the first reading offered, by group.
     Alternatives(Layer),
     /// The alternatives of each group per moment. Leaving out a whole reading changes the shares of the
@@ -62,7 +67,8 @@ pub enum Figure {
     Earned,
     /// The mean number of readings offered at each moment.
     MeanOffered,
-    /// Where two experts differ, how often both their readings are offered: key, chord, key and chord.
+    /// Where two experts differ, how often both their readings are offered two bars on, each layer offered on its
+    /// own: key, chord, key and chord.
     BothOffered,
     /// Where two experts give the same reading, how often a reading offered is right or written differently:
     /// whole reading, key alone, chord alone.
@@ -102,6 +108,16 @@ impl Figure {
                 let offered = piece.offered?;
                 shares(of_layer(&offered.best, layer), offered.frames)
             }
+            Figure::Acceptable => {
+                let offered = piece.offered?;
+                let acceptable = |layer| of_layer(&offered.best, layer)[..3].iter().sum();
+                LAYERS.map(|layer| Ratio::percent(acceptable(layer), offered.frames)).to_vec()
+            }
+            Figure::UnexplainedPerMoment => {
+                let offered = piece.offered?;
+                let unexplained = |layer| of_layer(&offered.alternatives, layer)[3];
+                LAYERS.map(|layer| Ratio::per(unexplained(layer), offered.frames)).to_vec()
+            }
             Figure::Alternatives(layer) => {
                 let counts = of_layer(&piece.offered?.alternatives, layer);
                 shares(counts, counts.iter().sum())
@@ -113,8 +129,7 @@ impl Figure {
             }
             Figure::Earned => {
                 let offered = piece.offered?;
-                let layers = [Layer::Whole, Layer::Key, Layer::Chord];
-                layers.map(|layer| earned(of_layer(&offered.alternatives, layer), offered.frames)).to_vec()
+                LAYERS.map(|layer| earned(of_layer(&offered.alternatives, layer), offered.frames)).to_vec()
             }
             Figure::MeanOffered => {
                 let offered = piece.offered?;
@@ -141,6 +156,9 @@ impl Figure {
         })
     }
 }
+
+/// The layers of the figures given for each: whole reading, key alone, chord alone.
+pub const LAYERS: [Layer; 3] = [Layer::Whole, Layer::Key, Layer::Chord];
 
 fn of_layer(counts: &LayerCounts, layer: Layer) -> &CategoryCounts {
     match layer {
@@ -194,6 +212,17 @@ mod tests {
         let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None, shared: None };
         let ratios = Figure::AlternativesPerMoment(Layer::Key).ratios(&piece).unwrap();
         assert_eq!((ratios[3].part, ratios[3].whole, ratios[3].scale), (2.0, 4.0, 1.0));
+    }
+
+    #[test]
+    fn the_acceptable_share_counts_the_moments_whose_best_offered_is_not_unexplained() {
+        let offered = OfferedCounts {
+            frames: 4,
+            best: LayerCounts { whole: [1, 1, 0, 2], ..LayerCounts::default() },
+            ..OfferedCounts::default()
+        };
+        let piece = PieceCounts { practical: None, offered: Some(&offered), layers: None, shared: None };
+        assert_eq!(Figure::Acceptable.ratios(&piece).unwrap()[0].part, 2.0);
     }
 
     #[test]
