@@ -161,7 +161,7 @@ pub struct EvalConfig {
 }
 
 /// The offer rules that `EvalConfig::offer_rules` switches, by bit.
-pub const OFFER_RULES: [&str; 7] = [
+pub const OFFER_RULES: [&str; 8] = [
     "related key",
     "figure at the beat",
     "key held near",
@@ -169,6 +169,7 @@ pub const OFFER_RULES: [&str; 7] = [
     "chord at the time",
     "bass struck",
     "root remembered",
+    "tonic arrival",
 ];
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -236,7 +237,7 @@ impl Default for EvalConfig {
             offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
             recall_lag: None,
-            offer_rules: 0x7f,
+            offer_rules: 0xff,
             merged_offers: Some(1),
         }
     }
@@ -677,6 +678,14 @@ pub fn offered_holders(
         && let Some(remembered) = remembered_bass_reading(heard, &offered)
     {
         offered.push(remembered);
+    }
+    // Then the first reading's chord as the tonic of its own key, where the first reading heard the chord before
+    // it as applied to this one: the same arrival heard as a change of key (round 61).
+    if offered.len() < config.offer_count
+        && rule(7)
+        && let Some(arrival) = super::offer_tonic_arrival::tonic_arrival_reading(heard, pool, &offered)
+    {
+        offered.push(arrival);
     }
     if let Some(count) = config.merged_offers {
         let limit = config.offer_count.min(offered.len() + held_places.len() + count);
