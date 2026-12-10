@@ -35,7 +35,7 @@ fn a_key_held_more_than_eight_quarter_notes_before_the_moment_is_not_near() {
 }
 
 #[test]
-fn a_key_heard_since_the_moment_is_near() {
+fn a_key_reached_after_the_moment_is_not_near() {
     let segments = [segment((0.0, 14.0), "C", "C"), segment((14.0, 16.0), "F", "F")];
-    assert_eq!(near_keys(&segments, 10.0), vec![key("C"), key("F")]);
+    assert_eq!(near_keys(&segments, 10.0), vec![key("C")]);
 }
