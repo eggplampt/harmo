@@ -33,20 +33,23 @@ pub fn is_applied_in_other_key(a: &Label, b: &Label) -> bool {
     is_applied && same_chord && a.reference_key() == b.reference_key()
 }
 
-/// Reports whether one label writes a chord relative to a key it tonicizes, such as I/V or ii/V in C,
-/// and the other names the same chord as a diatonic chord of the same key, V or vi in C.
-/// Textbook usage writes the chord that a secondary function leads to by its own numeral in the key,
-/// V7/V then V (Kostka, Payne and Almén 2023, ch. 16), while some analysts write the chords that follow it
-/// relative to the key it tonicizes; the two say the same thing.
+/// Reports whether one label writes the tonic triad of a key it tonicizes relative to that key,
+/// such as I/V or i/ii in C, and the other names the same chord as a diatonic chord of the same key, V or ii.
+/// Textbook usage writes the chord that a secondary function tonicizes by its own numeral in the key,
+/// V7/vi then vi (Kostka, Payne and Almén 2023, p. 256), and Kostka, Payne and Almén write
+/// V65/IV then IV as "equally correct" with V65 then I under a bracket for the key of IV (pp. 288–289).
 /// The caller must check that a chord leading into that key comes first
-/// ([`super::equivalence_tonicization::entered_areas`]): without one, as where ii/V comes before V/V,
+/// ([`super::equivalence_tonicization::entered_areas`]): without one
 /// the expert hears the chord as already in the new key before anything in the music turns there.
-/// Left out are the applied dominant and leading-tone chords, which are the secondary functions themselves,
-/// whose label is what says which chord they lead to; a chord with a note outside the key,
-/// which a plain numeral would name as another chord; a label applied to its own tonic in the other mode,
-/// which is how some analysts write mixture; and a triad in second inversion,
-/// which in a tonicized area is most often its cadential six-four, decorating the area's dominant.
-pub fn is_tonicized_area_chord_in_its_key(a: &Label, b: &Label) -> bool {
+/// Only the tonic is credited. Another chord written relative to the key says what it does there,
+/// such as IV/V, the subdominant of the key of V, which the plain numeral, I, names as the main tonic;
+/// and the chord on its sixth degree after its dominant, such as vi/V, is a secondary function of its own,
+/// the deceptive resolution (pp. 286–287).
+/// Left out too are a chord with a note outside the key, which a plain numeral would name as another chord,
+/// a label applied to its own tonic in the other mode, which is how some analysts write mixture,
+/// and the tonic six-four, which in a tonicized area is most often its cadential six-four,
+/// decorating the area's dominant (p. 278).
+pub fn is_tonicized_chord_in_its_key(a: &Label, b: &Label) -> bool {
     let (area, plain) = match (a.tonicized, b.tonicized) {
         (Some(_), None) => (a, b),
         (None, Some(_)) => (b, a),
@@ -55,13 +58,12 @@ pub fn is_tonicized_area_chord_in_its_key(a: &Label, b: &Label) -> bool {
     let Some(tonicized) = area.tonicized else {
         return false;
     };
-    let is_secondary_function = is_secondary_function(area, tonicized);
     let is_six_four = area.quality.triad().is_none() && area.inversion == 2;
     let same_chord =
         area.root == plain.root && area.quality == plain.quality && area.inversion == plain.inversion;
     area.key == plain.key
         && tonicized.tonic != area.key.tonic
-        && !is_secondary_function
+        && area.root == tonicized.tonic
         && !is_six_four
         && same_chord
         && is_diatonic(area.chord(), area.key)
@@ -267,24 +269,47 @@ mod tests {
     #[test]
     fn the_tonic_of_a_tonicized_area_matches_the_same_chord_in_the_key() {
         let a_minor = ("A", Quality::Minor);
-        assert!(is_tonicized_area_chord_in_its_key(
+        assert!(is_tonicized_chord_in_its_key(
             &label("G", Some("a"), a_minor, "A"),
             &label("G", None, a_minor, "A")
         ));
     }
 
     #[test]
-    fn another_chord_of_a_tonicized_area_matches_the_same_chord_in_the_key() {
+    fn the_tonic_of_a_tonicized_key_written_first_matches_the_same_chord_in_the_key() {
+        assert!(is_tonicized_chord_in_its_key(&label("C", None, V, "B"), &label("C", Some("G"), V, "B")));
+    }
+
+    #[test]
+    fn the_subdominant_of_a_tonicized_key_does_not_match_the_main_tonic() {
+        let c_major = ("C", Quality::Major);
+        assert!(!is_tonicized_chord_in_its_key(
+            &label("C", Some("G"), c_major, "C"),
+            &label("C", None, c_major, "C")
+        ));
+    }
+
+    #[test]
+    fn the_supertonic_of_a_tonicized_key_does_not_match_the_submediant() {
         let a_minor = ("A", Quality::Minor);
-        assert!(is_tonicized_area_chord_in_its_key(
+        assert!(!is_tonicized_chord_in_its_key(
             &label("C", None, a_minor, "C"),
             &label("C", Some("G"), a_minor, "C")
         ));
     }
 
     #[test]
+    fn a_deceptive_resolution_in_a_tonicized_key_does_not_match_the_plain_chord() {
+        let e_minor = ("E", Quality::Minor);
+        assert!(!is_tonicized_chord_in_its_key(
+            &label("C", Some("G"), e_minor, "E"),
+            &label("C", None, e_minor, "E")
+        ));
+    }
+
+    #[test]
     fn an_applied_dominant_does_not_match_a_diatonic_chord_on_its_root() {
-        assert!(!is_tonicized_area_chord_in_its_key(
+        assert!(!is_tonicized_chord_in_its_key(
             &label("C", Some("F"), V_OF_IV, "C"),
             &label("C", None, V_OF_IV, "C")
         ));
@@ -293,7 +318,7 @@ mod tests {
     #[test]
     fn a_tonicized_area_chord_in_another_key_does_not_match() {
         let a_minor = ("A", Quality::Minor);
-        assert!(!is_tonicized_area_chord_in_its_key(
+        assert!(!is_tonicized_chord_in_its_key(
             &label("G", Some("a"), a_minor, "A"),
             &label("C", None, a_minor, "A")
         ));
@@ -302,7 +327,7 @@ mod tests {
     #[test]
     fn a_tonicized_area_chord_needs_the_same_inversion() {
         let a_minor = ("A", Quality::Minor);
-        assert!(!is_tonicized_area_chord_in_its_key(
+        assert!(!is_tonicized_chord_in_its_key(
             &label("G", Some("a"), a_minor, "C"),
             &label("G", None, a_minor, "A")
         ));
@@ -310,16 +335,13 @@ mod tests {
 
     #[test]
     fn a_six_four_of_a_tonicized_area_does_not_match_the_plain_six_four() {
-        assert!(!is_tonicized_area_chord_in_its_key(
-            &label("C", Some("G"), V, "D"),
-            &label("C", None, V, "D")
-        ));
+        assert!(!is_tonicized_chord_in_its_key(&label("C", Some("G"), V, "D"), &label("C", None, V, "D")));
     }
 
     #[test]
     fn mixture_written_as_applied_to_the_tonic_does_not_match_the_plain_chord() {
         let vi = ("E-", Quality::Major);
-        assert!(!is_tonicized_area_chord_in_its_key(
+        assert!(!is_tonicized_chord_in_its_key(
             &label("G", Some("g"), vi, "E-"),
             &label("G", None, vi, "E-")
         ));

@@ -36,7 +36,7 @@ pub fn tonicized_keys(labels: &[Option<Label>], runs: &LabelRuns) -> Vec<Option<
 /// Returns, for each run of labels, whether it is a chord written relative to a tonicized key
 /// that a dominant or leading-tone chord applied to that key led into:
 /// the run just before it is one, or is another chord of the same tonicized key that was led into so.
-/// The chord a secondary function leads to is the one it tonicizes (Kostka, Payne and Almén 2023, ch. 16).
+/// The chord a secondary function leads to is the one it tonicizes (Kostka, Payne and Almén 2023, p. 256).
 pub fn entered_areas(labels: &[Option<Label>], runs: &LabelRuns) -> Vec<bool> {
     let label_of = |index: usize| runs.spans.get(index).and_then(|&(start, _)| labels[start]);
     let mut entered = vec![false; runs.spans.len()];

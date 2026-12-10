@@ -19,8 +19,7 @@ use super::equivalence_pedal::{Pedal, find_pedals};
 use super::equivalence_pivot::{KeyChanges, shared_change};
 use super::equivalence_rules::{
     is_applied_in_other_key, is_dominant_and_leading_tone_chord, is_leading_tone_chord_of_either_mode,
-    is_rootless_dominant, is_same_but_inversion, is_tonicized_area_chord_in_its_key,
-    is_triad_and_its_seventh,
+    is_rootless_dominant, is_same_but_inversion, is_tonicized_chord_in_its_key, is_triad_and_its_seventh,
 };
 use super::equivalence_six_four::{cadential_resolutions, is_dominant_of, is_over_dominant};
 use super::equivalence_tonicization::{brief_area_homes, entered_areas, is_same_chord_in, tonicized_keys};
@@ -51,10 +50,11 @@ pub enum Credit {
     /// ch. 16, on tonicization against modulation),
     /// or a leading-tone chord applied to the same root in the other mode, such as viio7/V against viio7/v
     /// (p. 297),
-    /// or, after a dominant or leading-tone chord applied to a key, a chord written relative to that key
+    /// or, after a dominant or leading-tone chord applied to a key, that key's tonic triad written relative to it
     /// against the same chord as a diatonic chord of the main key, such as V7/V then I/V against V in C
-    /// (ch. 16: the chord a secondary function leads to keeps its own numeral in the key);
-    /// not a six-four, nor a chord with a note outside the main key.
+    /// (pp. 256, 288–289: the chord a secondary function tonicizes keeps its own numeral in the key);
+    /// not its six-four, nor a chord with a note outside the main key,
+    /// nor another chord of the tonicized key, such as IV/V against I, which says what the chord does there.
     Applied,
     /// A chord that one reading writes relative to a key it tonicizes without leaving its own key,
     /// applied to that key or as its tonic reached by an authentic cadential progression,
@@ -448,7 +448,7 @@ impl ExpertView<'_> {
             (Credit::Applied, &|| {
                 is_applied_in_other_key(label, &truth)
                     || is_leading_tone_chord_of_either_mode(label, &truth)
-                    || (equivalents.entered[run] && is_tonicized_area_chord_in_its_key(label, &truth))
+                    || (equivalents.entered[run] && is_tonicized_chord_in_its_key(label, &truth))
             }),
             (Credit::Tonicization, &tonicizes),
             (Credit::Rootless, &|| is_rootless_dominant(label, &truth, self.sounds.sounding[heard])),
