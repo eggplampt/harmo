@@ -1,0 +1,51 @@
+K043: piano-sonatas-mozart-wolfgang-amadeus-k533-2, measure 113, time 337.375 (quarter notes from the start)
+expert label(s) at this moment: Bb: I64
+key to judge: bb (B-flat minor)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k533-2 around 337.375
+--- expert (main)
+m111      330.00   Bb: I64 [BbM]
+m111      332.00   Bb: V7 [FMm7]
+m112      333.00   Bb: I [BbM]
+m112      334.00   Bb: V65/vi [DMm7]
+m112      335.00   Bb: vi [Gm]
+m112      335.50   Bb: viio7/V [Edd7]
+m113      336.00   Bb: I64 [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m110 329.375: D6 [Eb3 C4]
+  m110 329.5: Eb4 C6 [Eb3]
+  m110 329.625: Bb5 [Eb3 Eb4]
+  m110 329.75: A5 [Eb3 Eb4]
+  m110 329.875: G5 [Eb3 Eb4]
+  m111 330: F3 Bb3 F5
+  m111 330.5: D4 [F3 F5]
+  m111 331: Bb3 [F3 F5]
+  m111 331.25: Bb5 [F3 Bb3]
+  m111 331.5: D4 D5 [F3]
+  m111 331.75: G5 [F3 D4]
+  m111 332: F3 A3 F5
+  m111 332.25: Eb5 [F3 A3]
+  m111 332.5: C4 C5 [F3]
+  m111 332.75: A4 [F3 C4]
+  m112 333: Bb3 D4 D6
+  m112 333.5: F4 [Bb3 D6]
+  m112 334: F#3 C4 [D6]
+  m112 334.5: D4 [F#3 D6]
+  m112 335: G3 Bb3 [D6]
+  m112 335.125: C6 [G3 Bb3]
+  m112 335.25: Eb6 [G3 Bb3]
+  m112 335.375: D6 [G3 Bb3]
+  m112 335.5: E3 Db4 C6
+  m112 335.625: Bb5 [E3 Db4]
+  m112 335.75: A5 [E3 Db4]
+  m112 335.875: G5 [E3 Db4]
+  m113 336: F3 D4 F5
+  m113 336.5: F4 [F3 F5]
+  m113 337: Bb3 [F3 F5]
+  m113 337.125: F#5 [F3 Bb3]
+  m113 337.25: A5 [F3 Bb3]
+  m113 337.375: G5 [F3 Bb3]
+  m113 337.5: D4 F5 [F3]
+  m113 337.625: Eb5 [F3 D4]
+  m113 337.75: D5 [F3 D4]
+  m113 337.875: C5 [F3 D4]

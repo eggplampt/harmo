@@ -1,0 +1,1154 @@
+[
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "place": "304.3",
+  "first_frame": 9716,
+  "frames": 44,
+  "key": "bb",
+  "rule": "parallel",
+  "verdict": "unexplained",
+  "relation": "unexplained",
+  "reading": "bb: IV",
+  "first": "Bb: IV",
+  "experts": [
+   "Eb: I"
+  ],
+  "frame": 9737,
+  "time": 1217.125,
+  "collection": "tune-bps",
+  "name": "K001"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-3",
+  "place": "76.1",
+  "first_frame": 1808,
+  "frames": 12,
+  "key": "C",
+  "rule": "pivot_beside",
+  "verdict": "unexplained",
+  "relation": "unexplained",
+  "reading": "C: v6",
+  "first": "g: i6",
+  "experts": [
+   "g: iv6"
+  ],
+  "frame": 1819,
+  "time": 227.375,
+  "collection": "tune-abc_dcml",
+  "name": "K002"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-1",
+  "place": "213.1.5",
+  "first_frame": 6796,
+  "frames": 12,
+  "key": "g",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "g: VII",
+  "first": "F: I",
+  "experts": [
+   "F: I"
+  ],
+  "frame": 6798,
+  "time": 849.75,
+  "collection": "tune-mps",
+  "name": "K003"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no1-3",
+  "place": "29.2",
+  "first_frame": 344,
+  "frames": 48,
+  "key": "eb",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "eb: ii6",
+  "first": "Eb: ii6",
+  "experts": [
+   "Ab: vi6"
+  ],
+  "frame": 385,
+  "time": 48.125,
+  "collection": "tune-haydnsun",
+  "name": "K004"
+ },
+ {
+  "piece": "textbooks-rimsky-korsakov-nicolai-practical-manual-of-harmony-17c",
+  "place": "7.1",
+  "first_frame": 192,
+  "frames": 32,
+  "key": "a",
+  "rule": "pivot_beside",
+  "verdict": "right",
+  "relation": "same",
+  "reading": "a: VII64",
+  "first": "G: I64",
+  "experts": [
+   "a: I64/VII"
+  ],
+  "frame": 216,
+  "time": 27.0,
+  "collection": "tune-textbooks",
+  "name": "K005"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op090-1",
+  "place": "103.2",
+  "first_frame": 2464,
+  "frames": 16,
+  "key": "g",
+  "rule": "parallel",
+  "verdict": "unexplained",
+  "relation": "unexplained",
+  "reading": "g: #ivo43",
+  "first": "G: viio43/V",
+  "experts": [
+   "C: V7"
+  ],
+  "frame": 2465,
+  "time": 308.125,
+  "collection": "tune-bps",
+  "name": "K006"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "place": "212.2.5",
+  "first_frame": 3400,
+  "frames": 8,
+  "key": "E",
+  "rule": "pivot_alone",
+  "verdict": "written differently",
+  "relation": "same",
+  "reading": "E: V43/IV",
+  "first": "A: V43",
+  "experts": [
+   "A: V43",
+   "A: V43"
+  ],
+  "frame": 3407,
+  "time": 425.875,
+  "collection": "tune-tavern",
+  "name": "K007"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-2",
+  "place": "37.2",
+  "first_frame": 872,
+  "frames": 16,
+  "key": "f",
+  "rule": "pivot_beside",
+  "verdict": "right",
+  "relation": "same",
+  "reading": "f: viio43/V",
+  "first": "c: viio43",
+  "experts": [
+   "f: viio43/V",
+   "c: viio43"
+  ],
+  "frame": 887,
+  "time": 110.875,
+  "collection": "tune-mps",
+  "name": "K008"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-079",
+  "place": "3.2",
+  "first_frame": 56,
+  "frames": 16,
+  "key": "a",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "a: iv65",
+  "first": "C: ii65",
+  "experts": [
+   "C: ii65",
+   "C: ii65"
+  ],
+  "frame": 64,
+  "time": 8.0,
+  "collection": "tune-early_choral",
+  "name": "K009"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k279-1",
+  "place": "67.3",
+  "first_frame": 2128,
+  "frames": 64,
+  "key": "c",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "c: V7",
+  "first": "C: V7",
+  "experts": [
+   "C: V",
+   "C: V7"
+  ],
+  "frame": 2183,
+  "time": 272.875,
+  "collection": "tune-mps",
+  "name": "K010"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-robert-dichterliebe-op-48-09-das-ist-ein-floten-und-geigen",
+  "place": "45.1",
+  "first_frame": 532,
+  "frames": 8,
+  "key": "d",
+  "rule": "pivot_beside",
+  "verdict": "written differently",
+  "relation": "same",
+  "reading": "d: V7/III",
+  "first": "F: V7",
+  "experts": [
+   "F: V7"
+  ],
+  "frame": 539,
+  "time": 67.375,
+  "collection": "tune-wir",
+  "name": "K011"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-14",
+  "place": "18.3",
+  "first_frame": 560,
+  "frames": 8,
+  "key": "A",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "A: vi",
+  "first": "f#: i",
+  "experts": [
+   "f#: i"
+  ],
+  "frame": 563,
+  "time": 70.375,
+  "collection": "tune-wirwtc",
+  "name": "K012"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-5-03",
+  "place": "63.3",
+  "first_frame": 2000,
+  "frames": 16,
+  "key": "g",
+  "rule": "parallel",
+  "verdict": "unexplained",
+  "relation": "unexplained",
+  "reading": "g: II7",
+  "first": "G: V7/V",
+  "experts": [
+   "d: v7"
+  ],
+  "frame": 2007,
+  "time": 250.875,
+  "collection": "tune-early_choral",
+  "name": "K013"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-20",
+  "place": "18.1.5",
+  "first_frame": 616,
+  "frames": 4,
+  "key": "C",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "C: v",
+  "first": "g: i",
+  "experts": [
+   "g: i"
+  ],
+  "frame": 619,
+  "time": 77.375,
+  "collection": "tune-wirwtc",
+  "name": "K014"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op095-2",
+  "place": "45.1",
+  "first_frame": 704,
+  "frames": 16,
+  "key": "d",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "d: I43",
+  "first": "D: V43/IV",
+  "experts": [
+   "D: bIII6"
+  ],
+  "frame": 714,
+  "time": 89.25,
+  "collection": "tune-abc_dcml",
+  "name": "K015"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op010-no2-1",
+  "place": "157.1",
+  "first_frame": 2500,
+  "frames": 16,
+  "key": "F",
+  "rule": "pivot_beside",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "F: bVII",
+  "first": "Ab: V",
+  "experts": [
+   "Ab: V"
+  ],
+  "frame": 2507,
+  "time": 313.375,
+  "collection": "tune-bps",
+  "name": "K016"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k613",
+  "place": "442.1",
+  "first_frame": 10044,
+  "frames": 32,
+  "key": "Db",
+  "rule": "pivot_beside",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "Db: V64/vi",
+  "first": "F: I64",
+  "experts": [
+   "F: I64",
+   "F: I64"
+  ],
+  "frame": 10050,
+  "time": 1256.25,
+  "collection": "tune-tavern",
+  "name": "K017"
+ },
+ {
+  "piece": "textbooks-reger-max-modulation-12",
+  "place": "2.1",
+  "first_frame": 32,
+  "frames": 32,
+  "key": "b#",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "b#: I64",
+  "first": "B#: I64",
+  "experts": [
+   "B#: I64"
+  ],
+  "frame": 42,
+  "time": 5.25,
+  "collection": "tune-textbooks",
+  "name": "K018"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-die-schone-mullerin-d-795-18-trockne-blumen",
+  "place": "5.2",
+  "first_frame": 72,
+  "frames": 24,
+  "key": "g",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "g: I64",
+  "first": "G: I64",
+  "experts": [
+   "G: i64"
+  ],
+  "frame": 85,
+  "time": 10.625,
+  "collection": "tune-openscore-liedercorpus",
+  "name": "K019"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k398",
+  "place": "118.1",
+  "first_frame": 2840,
+  "frames": 8,
+  "key": "f",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "f: V64/iv",
+  "first": "F: I64",
+  "experts": [
+   "F: I64",
+   "F: I64"
+  ],
+  "frame": 2844,
+  "time": 355.5,
+  "collection": "tune-tavern",
+  "name": "K020"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op014-no1-1",
+  "place": "78.1",
+  "first_frame": 2464,
+  "frames": 4,
+  "key": "C",
+  "rule": "pivot_alone",
+  "verdict": "right",
+  "relation": "same",
+  "reading": "C: V/iii",
+  "first": "e: V",
+  "experts": [
+   "C: iii64"
+  ],
+  "frame": 2466,
+  "time": 308.25,
+  "collection": "tune-bps",
+  "name": "K021"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-17",
+  "place": "50.3",
+  "first_frame": 1584,
+  "frames": 32,
+  "key": "g",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "g: V+",
+  "first": "G: V+",
+  "experts": [
+   "G: V+"
+  ],
+  "frame": 1588,
+  "time": 198.5,
+  "collection": "tune-early_choral",
+  "name": "K022"
+ },
+ {
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex18-7",
+  "place": "4.1",
+  "first_frame": 36,
+  "frames": 8,
+  "key": "f",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "f: i6",
+  "first": "Eb: ii6",
+  "experts": [
+   "Eb: ii6"
+  ],
+  "frame": 41,
+  "time": 5.125,
+  "collection": "tune-textbooks",
+  "name": "K023"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-clara-lieder-op-12-04-liebst-du-um-schonheit",
+  "place": "33.1.5",
+  "first_frame": 1028,
+  "frames": 284,
+  "key": "db",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "db: iv64",
+  "first": "Db: iv64",
+  "experts": [
+   "Db: iio"
+  ],
+  "frame": 1166,
+  "time": 145.75,
+  "collection": "tune-wir",
+  "name": "K024"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no5-4",
+  "place": "77.4",
+  "first_frame": 2456,
+  "frames": 8,
+  "key": "eb",
+  "rule": "pivot_alone",
+  "verdict": "right",
+  "relation": "same",
+  "reading": "eb: V43/V",
+  "first": "bb: V43",
+  "experts": [
+   "eb: V2/v"
+  ],
+  "frame": 2457,
+  "time": 307.125,
+  "collection": "tune-haydnsun",
+  "name": "K025"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-robert-frauenliebe-und-leben-op-42-1-seit-ich-ihn-gesehen",
+  "place": "21.1.5",
+  "first_frame": 484,
+  "frames": 4,
+  "key": "Bb",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "Bb: ii",
+  "first": "c: i",
+  "experts": [
+   "c: i"
+  ],
+  "frame": 484,
+  "time": 60.5,
+  "collection": "tune-wir",
+  "name": "K026"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op130-6",
+  "place": "188.2",
+  "first_frame": 3000,
+  "frames": 4,
+  "key": "F",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "F: v6",
+  "first": "c: i6",
+  "experts": [
+   "c: i"
+  ],
+  "frame": 3003,
+  "time": 375.375,
+  "collection": "tune-abc_dcml",
+  "name": "K027"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-73",
+  "place": "281.1.5",
+  "first_frame": 6688,
+  "frames": 72,
+  "key": "bb",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "bb: i",
+  "first": "Bb: i",
+  "experts": [
+   "Bb: I",
+   "Bb: i"
+  ],
+  "frame": 6758,
+  "time": 844.75,
+  "collection": "tune-tavern",
+  "name": "K028"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no1-1",
+  "place": "83.3",
+  "first_frame": 2640,
+  "frames": 16,
+  "key": "eb",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "eb: V6",
+  "first": "Eb: V6",
+  "experts": [
+   "Eb: V"
+  ],
+  "frame": 2644,
+  "time": 330.5,
+  "collection": "tune-haydnsun",
+  "name": "K029"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04",
+  "place": "36.1",
+  "first_frame": 1680,
+  "frames": 16,
+  "key": "c#",
+  "rule": "pivot_beside",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "c#: viio7/V",
+  "first": "g#: viio7",
+  "experts": [
+   "g#: viio7"
+  ],
+  "frame": 1692,
+  "time": 211.5,
+  "collection": "tune-wirwtc",
+  "name": "K030"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no4-2",
+  "place": "79.2.5",
+  "first_frame": 1264,
+  "frames": 4,
+  "key": "d",
+  "rule": "pivot_beside",
+  "verdict": "right",
+  "relation": "same",
+  "reading": "d: V7/III",
+  "first": "F: V7",
+  "experts": [
+   "d: V7/III"
+  ],
+  "frame": 1266,
+  "time": 158.25,
+  "collection": "tune-haydnsun",
+  "name": "K031"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-21",
+  "place": "15.4",
+  "first_frame": 472,
+  "frames": 120,
+  "key": "bb",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "bb: II65",
+  "first": "Bb: V65/V",
+  "experts": [
+   "Bb: V65/V"
+  ],
+  "frame": 531,
+  "time": 66.375,
+  "collection": "tune-wirwtc",
+  "name": "K032"
+ },
+ {
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-5-unmindful-of-the-roses",
+  "place": "26.2",
+  "first_frame": 608,
+  "frames": 208,
+  "key": "e",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "e: viio2",
+  "first": "E: viio2",
+  "experts": [
+   "E: viio2"
+  ],
+  "frame": 667,
+  "time": 83.375,
+  "collection": "tune-openscore-liedercorpus",
+  "name": "K033"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "place": "140.1",
+  "first_frame": 3336,
+  "frames": 40,
+  "key": "f",
+  "rule": "pivot_beside",
+  "verdict": "unexplained",
+  "relation": "unexplained",
+  "reading": "f: viio7/iv",
+  "first": "Eb: viio7/V",
+  "experts": [
+   "Eb: viio7/V"
+  ],
+  "frame": 3373,
+  "time": 421.625,
+  "collection": "tune-bps",
+  "name": "K034"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-16",
+  "place": "44.3",
+  "first_frame": 1392,
+  "frames": 16,
+  "key": "a",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "a: bII",
+  "first": "d: VI",
+  "experts": [
+   "d: VI"
+  ],
+  "frame": 1397,
+  "time": 174.625,
+  "collection": "tune-early_choral",
+  "name": "K035"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no6-1",
+  "place": "142.1.5",
+  "first_frame": 3388,
+  "frames": 8,
+  "key": "e",
+  "rule": "pivot_alone",
+  "verdict": "unexplained",
+  "relation": "unexplained",
+  "reading": "e: IV6",
+  "first": "A: I6",
+  "experts": [
+   "A: I"
+  ],
+  "frame": 3392,
+  "time": 424.0,
+  "collection": "tune-haydnsun",
+  "name": "K036"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+  "place": "65.3",
+  "first_frame": 2064,
+  "frames": 16,
+  "key": "G",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "G: iii",
+  "first": "b: i",
+  "experts": [
+   "b: i"
+  ],
+  "frame": 2075,
+  "time": 259.375,
+  "collection": "tune-abc_dcml",
+  "name": "K037"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k310-3",
+  "place": "28.1",
+  "first_frame": 432,
+  "frames": 8,
+  "key": "a",
+  "rule": "pivot_beside",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "a: III64",
+  "first": "C: I64",
+  "experts": [
+   "C: I64",
+   "C: I64"
+  ],
+  "frame": 434,
+  "time": 54.25,
+  "collection": "tune-mps",
+  "name": "K038"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-13",
+  "place": "13.2.25",
+  "first_frame": 298,
+  "frames": 12,
+  "key": "d#",
+  "rule": "pivot_beside",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "d#: viio65/V",
+  "first": "a#: viio65",
+  "experts": [
+   "a#: viio65"
+  ],
+  "frame": 304,
+  "time": 38.0,
+  "collection": "tune-wirwtc",
+  "name": "K039"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-op34",
+  "place": "79.3.5",
+  "first_frame": 1608,
+  "frames": 60,
+  "key": "d",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "d: V7",
+  "first": "D: V7",
+  "experts": [
+   "G: V7/V",
+   "G: V7/V"
+  ],
+  "frame": 1630,
+  "time": 203.75,
+  "collection": "tune-tavern",
+  "name": "K040"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-02-die-wetterfahne",
+  "place": "41.2",
+  "first_frame": 950,
+  "frames": 4,
+  "key": "f",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "f: I64",
+  "first": "F: I64",
+  "experts": [
+   "F: I64"
+  ],
+  "frame": 951,
+  "time": 118.875,
+  "collection": "tune-wir",
+  "name": "K041"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-4",
+  "place": "8.3.5",
+  "first_frame": 196,
+  "frames": 40,
+  "key": "D",
+  "rule": "pivot_beside",
+  "verdict": "right",
+  "relation": "same",
+  "reading": "D: viio/IV",
+  "first": "e: iio",
+  "experts": [
+   "D: V7"
+  ],
+  "frame": 217,
+  "time": 27.125,
+  "collection": "tune-abc_dcml",
+  "name": "K042"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-2",
+  "place": "112.3.5",
+  "first_frame": 2684,
+  "frames": 68,
+  "key": "bb",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "bb: #ivo7",
+  "first": "Bb: viio7/V",
+  "experts": [
+   "Bb: viio7/V"
+  ],
+  "frame": 2699,
+  "time": 337.375,
+  "collection": "tune-mps",
+  "name": "K043"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-07",
+  "place": "59.1",
+  "first_frame": 1856,
+  "frames": 32,
+  "key": "eb",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "tonicization",
+  "reading": "eb: V7",
+  "first": "Eb: V7",
+  "experts": [
+   "Ab: V7/V"
+  ],
+  "frame": 1886,
+  "time": 235.75,
+  "collection": "tune-wirwtc",
+  "name": "K044"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k545-2",
+  "place": "25.3",
+  "first_frame": 592,
+  "frames": 8,
+  "key": "D",
+  "rule": "pivot_alone",
+  "verdict": "written differently",
+  "relation": "same",
+  "reading": "D: V43/IV",
+  "first": "G: V43",
+  "experts": [
+   "G: V43",
+   "G: V43"
+  ],
+  "frame": 599,
+  "time": 74.875,
+  "collection": "tune-mps",
+  "name": "K045"
+ },
+ {
+  "piece": "openscore-liedercorpus-brahms-johannes-marienlieder-op-22-5-ruf-zur-maria",
+  "place": "7.6",
+  "first_frame": 336,
+  "frames": 24,
+  "key": "Bb",
+  "rule": "pivot_beside",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "Bb: V6",
+  "first": "a: VI6",
+  "experts": [
+   "F: I6"
+  ],
+  "frame": 352,
+  "time": 44.0,
+  "collection": "tune-openscore-liedercorpus",
+  "name": "K046"
+ },
+ {
+  "piece": "textbooks-reger-max-modulation-21",
+  "place": "1.2",
+  "first_frame": 8,
+  "frames": 8,
+  "key": "c",
+  "rule": "parallel",
+  "verdict": "unexplained",
+  "relation": "unexplained",
+  "reading": "c: bII6",
+  "first": "C: bII6",
+  "experts": [
+   "Gb: V6"
+  ],
+  "frame": 13,
+  "time": 1.625,
+  "collection": "tune-textbooks",
+  "name": "K047"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-119",
+  "place": "10.4",
+  "first_frame": 320,
+  "frames": 16,
+  "key": "Eb",
+  "rule": "pivot_beside",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "Eb: vi",
+  "first": "c: i",
+  "experts": [
+   "c: i"
+  ],
+  "frame": 321,
+  "time": 40.125,
+  "collection": "tune-early_choral",
+  "name": "K048"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k353",
+  "place": "157.1",
+  "first_frame": 3660,
+  "frames": 10,
+  "key": "Eb",
+  "rule": "pivot_beside",
+  "verdict": "right",
+  "relation": "same",
+  "reading": "Eb: V6",
+  "first": "Bb: I6",
+  "experts": [
+   "Eb: I6/V",
+   "Eb: V6"
+  ],
+  "frame": 3662,
+  "time": 457.75,
+  "collection": "tune-tavern",
+  "name": "K049"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no2-4",
+  "place": "100.3.5",
+  "first_frame": 2396,
+  "frames": 4,
+  "key": "C",
+  "rule": "pivot_beside",
+  "verdict": "unexplained",
+  "relation": "unexplained",
+  "reading": "C: V/ii",
+  "first": "d: V",
+  "experts": [
+   "F: iii"
+  ],
+  "frame": 2396,
+  "time": 299.5,
+  "collection": "tune-haydnsun",
+  "name": "K050"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op049-no1-1",
+  "place": "37.1",
+  "first_frame": 580,
+  "frames": 8,
+  "key": "Bb",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "Bb: v6",
+  "first": "Eb: ii6",
+  "experts": [
+   "Eb: ii6"
+  ],
+  "frame": 581,
+  "time": 72.625,
+  "collection": "tune-bps",
+  "name": "K051"
+ },
+ {
+  "piece": "openscore-liedercorpus-burleigh-harry-thacker-5-songs-of-laurence-hope-5-till-i-wake",
+  "place": "69.1.5",
+  "first_frame": 1604,
+  "frames": 4,
+  "key": "d",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "d: III64",
+  "first": "F: I64",
+  "experts": [
+   "F: vi2"
+  ],
+  "frame": 1607,
+  "time": 200.875,
+  "collection": "tune-openscore-liedercorpus",
+  "name": "K052"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-347",
+  "place": "11.2",
+  "first_frame": 304,
+  "frames": 8,
+  "key": "D",
+  "rule": "pivot_beside",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "D: I",
+  "first": "G: V",
+  "experts": [
+   "G: V"
+  ],
+  "frame": 308,
+  "time": 38.5,
+  "collection": "tune-early_choral",
+  "name": "K053"
+ },
+ {
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-9-6-die-mainacht",
+  "place": "11.5",
+  "first_frame": 488,
+  "frames": 4,
+  "key": "c",
+  "rule": "pivot_alone",
+  "verdict": "written differently",
+  "relation": "same",
+  "reading": "c: V2/VI",
+  "first": "Ab: V2",
+  "experts": [
+   "Ab: V2"
+  ],
+  "frame": 488,
+  "time": 61.0,
+  "collection": "tune-openscore-liedercorpus",
+  "name": "K054"
+ },
+ {
+  "piece": "textbooks-aldwell-edward-harmony-and-voice-leading-2a",
+  "place": "4.1",
+  "first_frame": 72,
+  "frames": 8,
+  "key": "G",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "G: IV",
+  "first": "C: I",
+  "experts": [
+   "C: I"
+  ],
+  "frame": 78,
+  "time": 9.75,
+  "collection": "tune-textbooks",
+  "name": "K055"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-002",
+  "place": "2.2",
+  "first_frame": 48,
+  "frames": 8,
+  "key": "A",
+  "rule": "pivot_beside",
+  "verdict": "written differently",
+  "relation": "same",
+  "reading": "A: V7/V",
+  "first": "E: V7",
+  "experts": [
+   "E: V",
+   "E: V7"
+  ],
+  "frame": 53,
+  "time": 6.625,
+  "collection": "tune-wir",
+  "name": "K056"
+ },
+ {
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-1-oh-what-comes-over-the-sea",
+  "place": "22.4",
+  "first_frame": 780,
+  "frames": 12,
+  "key": "G",
+  "rule": "pivot_beside",
+  "verdict": "written differently",
+  "relation": "same",
+  "reading": "G: V/V",
+  "first": "d: V",
+  "experts": [
+   "D: V"
+  ],
+  "frame": 785,
+  "time": 98.125,
+  "collection": "tune-openscore-liedercorpus",
+  "name": "K057"
+ },
+ {
+  "piece": "textbooks-rimsky-korsakov-nicolai-practical-manual-of-harmony-17a",
+  "place": "4.1",
+  "first_frame": 144,
+  "frames": 48,
+  "key": "a",
+  "rule": "pivot_beside",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "a: iv",
+  "first": "d: i",
+  "experts": [
+   "d: i"
+  ],
+  "frame": 147,
+  "time": 18.375,
+  "collection": "tune-textbooks",
+  "name": "K058"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-23-die-nebensonnen",
+  "place": "23.2",
+  "first_frame": 540,
+  "frames": 16,
+  "key": "C",
+  "rule": "pivot_alone",
+  "verdict": "defensible",
+  "relation": "placement",
+  "reading": "C: IV",
+  "first": "a: VI",
+  "experts": [
+   "a: VI"
+  ],
+  "frame": 544,
+  "time": 68.0,
+  "collection": "tune-wir",
+  "name": "K059"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-1",
+  "place": "61.3.5",
+  "first_frame": 1460,
+  "frames": 96,
+  "key": "g",
+  "rule": "parallel",
+  "verdict": "defensible",
+  "relation": "parallel",
+  "reading": "g: #ivo65",
+  "first": "G: viio65/V",
+  "experts": [
+   "G: viio65/V"
+  ],
+  "frame": 1543,
+  "time": 192.875,
+  "collection": "tune-abc_dcml",
+  "name": "K060"
+ }
+]

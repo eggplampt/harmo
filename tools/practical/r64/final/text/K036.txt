@@ -1,0 +1,45 @@
+K036: quartets-haydn-franz-joseph-op20-no6-1, measure 142, time 424.0 (quarter notes from the start)
+expert label(s) at this moment: A: I
+key to judge: e (E minor)
+
+=== quartets-haydn-franz-joseph-op20-no6-1 around 424
+--- expert (main)
+m139      416.50   A: V [EM]
+m140      417.00   A: viio7 [G#dd7]
+m140      418.00   A: V [EM]
+m140      418.50   A: viio7 [G#dd7]
+m140      419.50   A: V [EM]
+m142      423.00   A: I [AM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m139 416: D#3 F#3 C4 C5
+  m139 416.25: A4 [D#3 F#3 C4]
+  m139 416.5: E3 G#3 B3 G#4
+  m139 416.75: E4 [E3 G#3 B3]
+  m140 417: C5
+  m140 417.25: A4
+  m140 417.5: D#3 F#3 C4 C5
+  m140 417.75: A4 [D#3 F#3 C4]
+  m140 418: E3 G#3 B3 G#4
+  m140 418.25: E4 [E3 G#3 B3]
+  m140 418.5: C5
+  m140 418.75: A4
+  m140 419: D#3 F#3 C4 C5
+  m140 419.25: A4 [D#3 F#3 C4]
+  m140 419.5: E3 G#3 B3 G#4
+  m140 419.75: E4 [E3 G#3 B3]
+  m141 420: F#4
+  m141 420.25: A4
+  m141 420.5: G#4
+  m141 420.75: B4
+  m141 421: A4
+  m141 421.25: C#5
+  m141 421.5: B4
+  m141 421.75: D5
+  m141 422: C#5
+  m141 422.25: E5
+  m141 422.5: D5
+  m141 422.75: F#5
+  m142 423: E5
+  m142 423.5: C#3 A3 E4 [E5]
+  m142 424: C#3 A3 E4 [E5]
+  m142 424.5: B2 G#3 E4 [E5]

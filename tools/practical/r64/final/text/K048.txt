@@ -1,0 +1,28 @@
+K048: early-choral-bach-johann-sebastian-chorales-119, measure 10, time 40.125 (quarter notes from the start)
+expert label(s) at this moment: c: i
+key to judge: Eb (E-flat major)
+
+=== early-choral-bach-johann-sebastian-chorales-119 around 40.125
+--- expert (main)
+m9         33.00   Eb: V6 [BbM]
+m9         34.00   Eb: V [BbM]
+m9         35.00   Eb: I [EbM]
+m9         36.00   Eb: vi [Cm]
+m10        37.00   c: V [GM]
+m10        39.00   c: i [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m8 32.5: Eb3 G3 [C4 F4]
+  m9 33: D3 F3 F4 Bb4
+  m9 33.5: C3 [F3 F4 Bb4]
+  m9 34: Bb2 Bb3 Eb4 Bb4
+  m9 34.5: D4 [Bb2 Bb3 Bb4]
+  m9 35: Eb3 Bb3 Eb4 G4
+  m9 35.5: F4 [Eb3 Bb3 G4]
+  m9 36: D3 Eb4 G4 C5
+  m9 36.5: C3 [Eb4 G4 C5]
+  m10 37: G3 D4 G4 C5
+  m10 37.5: C4 [G3 G4 C5]
+  m10 38: G2 D4 G4 B4
+  m10 39: C3 Eb4 G4 C5
+  m10 40: C4 Eb4 G4 C5
+  m10 40.5: Bb3 [Eb4 G4 C5]

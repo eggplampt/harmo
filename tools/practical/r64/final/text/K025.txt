@@ -1,0 +1,20 @@
+K025: quartets-haydn-franz-joseph-op20-no5-4, measure 77, time 307.125 (quarter notes from the start)
+expert label(s) at this moment: eb: V2/v
+key to judge: eb (E-flat minor)
+
+=== quartets-haydn-franz-joseph-op20-no5-4 around 307.125
+--- expert (main)
+m76       300.00   eb: i [Ebm]
+m77       304.00   eb: viio7/v [Add7]
+m77       306.00   eb: V2/v [FMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m76 300: Gb4 Bb4
+  m76 301: Eb4 F4 [Bb4]
+  m76 301.5: Gb4 [Eb4 Bb4]
+  m76 302: Eb4 Gb5
+  m76 303: Db4 F4 [Gb5]
+  m76 303.5: Eb4 [F4 Gb5]
+  m77 304: C4 Gb4 A4
+  m77 305: Eb4 [C4 Gb4 A4]
+  m77 306: C4 Eb4 F4 [A4]
+  m77 307: Eb4 [C4 F4 A4]

@@ -1,0 +1,16 @@
+K034: piano-sonatas-beethoven-ludwig-van-op031-no3-1, measure 141, time 421.625 (quarter notes from the start)
+expert label(s) at this moment: Eb: viio7/V
+key to judge: f (F minor)
+
+=== piano-sonatas-beethoven-ludwig-van-op031-no3-1 around 421.625
+--- expert (main)
+m139      414.00   Eb: ii65 [Fmm7]
+m140      417.00   Eb: viio7/V [Add7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m139 414: Ab1 Eb2 C4 Eb4 F4
+  m139 415: Ab1 Eb2 C4 Eb4 F4
+  m139 416: Ab1 Eb2 C4 Eb4 F4
+  m140 417: A1 Eb2 C4 Eb4 Gb4
+  m141 420: A2 Eb3 Gb3 C4 Eb4 Gb4
+  m141 421: A2 Eb3 Gb3 C4 Eb4 Gb4
+  m141 422: A2 Eb3 Gb3 C4 Eb4 Gb4

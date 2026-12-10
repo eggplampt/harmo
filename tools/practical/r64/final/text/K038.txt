@@ -1,0 +1,36 @@
+K038: piano-sonatas-mozart-wolfgang-amadeus-k310-3, measure 28, time 54.25 (quarter notes from the start)
+expert label(s) at this moment: C: I64 | C: I64
+key to judge: a (A minor)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k310-3 around 54.25
+--- expert (main)
+m25        48.00   C: I6 [CM]
+m26        50.00   C: IV [FM]
+m26        51.00   C: I6 [CM]
+m27        52.00   C: viio6 [Bd]
+m27        53.00   C: I [CM]
+m28        54.00   C: I64 [CM]
+--- expert (DT)
+m25        48.00   C: I6 [CM]
+m26        50.00   C: IV [FM]
+m26        51.00   C: I6 [CM]
+m27        52.00   C: viio6 [Bd]
+m27        53.00   C: I [CM]
+m28        54.00   C: I64 [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m24 46.5: E3 G5
+  m24 47: G3 F#5 [E3]
+  m24 47.5: C4 G5 [E3]
+  m25 48: C6
+  m25 48.5: E4 [C6]
+  m25 49: G4 [E4 C6]
+  m25 49.5: C5 B5 [E4]
+  m26 50: F4 B5
+  m26 50.5: C5 A5
+  m26 51: E4 A5
+  m26 51.5: C5 G5
+  m27 52: D4 G5
+  m27 52.5: B4 F5
+  m27 53: C4 F5
+  m27 53.5: C5 E5
+  m28 54: G4 C5 E5

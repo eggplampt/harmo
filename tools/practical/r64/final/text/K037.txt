@@ -1,0 +1,23 @@
+K037: quartets-beethoven-ludwig-van-op059-no2-4, measure 65, time 259.375 (quarter notes from the start)
+expert label(s) at this moment: b: Ger65
+key to judge: G (G major)
+
+=== quartets-beethoven-ludwig-van-op059-no2-4 around 259.375
+--- expert (main)
+m64       252.00   e: V6/V [F#M]
+m64       254.00   e: V43/V [F#Mm7]
+m65       256.00   e: v [Bm]
+m65       258.00   b: i [Bm]
+m65       259.00   b: Ger65 [E#Ger+6]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m63 251.5: G3 [B3 D4 G5]
+  m64 252: A#3 C#4 F#5
+  m64 253: A#3 C#4 [F#5]
+  m64 253.5: B3 D4 [F#5]
+  m64 254: C#4 E4 [F#5]
+  m64 255: G5 [C#4 E4]
+  m65 256: F#5 [C#4 E4]
+  m65 257: B3 D4 [F#5]
+  m65 257.5: A#3 C#4 [F#5]
+  m65 258: B3 D4 [F#5]
+  m65 259: G3 B3 E#5

@@ -1,0 +1,35 @@
+K008: piano-sonatas-mozart-wolfgang-amadeus-k333-2, measure 37, time 110.875 (quarter notes from the start)
+expert label(s) at this moment: f: viio43/V | c: viio43
+key to judge: f (F minor)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k333-2 around 110.875
+--- expert (main)
+m35       103.00   f: i [Fm]
+m36       107.00   f: VI6 [DbM]
+m37       108.00   f: viio43/V [Bdd7]
+--- expert (DT)
+m36       105.00   f: i [Fm]
+m36       107.00   f: VI6 [DbM]
+m37       108.00   c: iiø65 [Ddm7]
+m37       109.00   c: viio43 [Bdd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m35 103: Ab4 F5 [F4]
+  m35 103.5: F2
+  m35 104: F2
+  m35 104.5: F2
+  m36 105: F2
+  m36 105.5: Ab5 [F2]
+  m36 106: G5 [F2]
+  m36 106.25: F5 [F2]
+  m36 106.5: Eb5 [F2]
+  m36 106.75: Db5 [F2]
+  m36 107: C5 [F2]
+  m36 107.25: Db5 [F2]
+  m36 107.5: F5 [F2]
+  m36 107.75: Db5 [F2]
+  m37 108: F2 D4 Ab4 C5
+  m37 109: B4 [F2 D4 Ab4]
+  m37 109.5: F2 [D4 Ab4 B4]
+  m37 110: F2 [D4 Ab4 B4]
+  m37 110.5: F2 [D4 Ab4 B4]
+  m38 111: F#2

@@ -1,0 +1,42 @@
+K004: quartets-haydn-franz-joseph-op20-no1-3, measure 33, time 48.125 (quarter notes from the start)
+expert label(s) at this moment: Ab: I6
+key to judge: eb (E-flat minor)
+
+=== quartets-haydn-franz-joseph-op20-no1-3 around 48.125
+--- expert (main)
+m28        40.50   Ab: V64 [EbM]
+m28        41.00   Ab: V/V [BbM]
+m29        42.00   Ab: iii2 [Cmm7]
+m29        42.50   Ab: vi6 [Fm]
+m30        43.50   Ab: V2/V [BbMm7]
+m32        46.50   Ab: V [EbM]
+m32        47.00   Ab: V65 [EbMm7]
+m33        48.00   Ab: I6 [AbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m28 40.5: Bb3 Bb4 Eb5 [Gb4]
+  m28 41: F4 D5 [Bb3 Bb4]
+  m28 41.5: D4 F4 Bb4 [Bb3]
+  m29 42: Eb4 G4 C5 [Bb3]
+  m29 42.5: Ab3 F4 Ab4 [C5]
+  m29 43: Ab3 F4 Ab4 Ab5
+  m29 43.25: F5 [Ab3 F4 Ab4]
+  m30 43.5: Ab3 F4 Bb4 D5
+  m30 44.5: C6
+  m30 44.75: Bb5
+  m31 45: Bb5
+  m31 45.75: Ab5
+  m31 45.875: G5
+  m31 46: F5
+  m31 46.25: Eb5
+  m31 46.375: D5
+  m32 46.5: Eb5
+  m32 47: Eb3 G3 Eb4 Db5
+  m32 47.5: B4 [Eb3 G3 Eb4]
+  m33 48: Ab3 Bb4 [Eb3 Eb4]
+  m33 48.0833: C5 [Eb3 Ab3 Eb4]
+  m33 48.1667: D5 [Eb3 Ab3 Eb4 C5]
+  m33 48.25: Eb5 [Eb3 Ab3 Eb4]
+  m33 48.3333: C5 [Eb3 Ab3 Eb4]
+  m33 48.375: C4 [Ab3 Eb4 C5]
+  m33 48.4167: Ab4 [Ab3 C4 Eb4 C5]
+  m33 48.5: Bb3 Eb4 G4

@@ -1,0 +1,44 @@
+K017: variations-and-grounds-mozart-wolfgang-amadeus-k613, measure 442, time 1256.25 (quarter notes from the start)
+expert label(s) at this moment: F: I64 | F: I64
+key to judge: Db (D-flat major)
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k613 around 1256.25
+--- expert (main)
+m439     1249.50   F: I/bVI [DbM]
+m440     1251.50   F: viio7/V [Bdd7]
+m442     1255.50   F: I64 [FM]
+--- expert (B)
+m439     1249.50   F: I/bVI [DbM]
+m440     1251.50   F: viio7/V [Bdd7]
+m442     1255.50   F: I64 [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m438 1248.25: Db5 Ab5
+  m438 1248.5: Ab3 F6
+  m438 1248.75: Ab4 Db6
+  m438 1249: G4 Ab5
+  m438 1249.25: Ab4 Db6
+  m439 1249.5: F3 F5
+  m439 1249.75: F4 Ab5
+  m439 1250: E4 Db6
+  m439 1250.25: F4 Ab5
+  m439 1250.5: Db3 F6
+  m439 1250.75: Db4 Db6
+  m439 1251: C4 Ab5
+  m439 1251.25: Db4 Db6
+  m440 1251.5: B2 F5
+  m440 1251.75: B3 Ab5
+  m440 1252: A#3 D6
+  m440 1252.25: B3 Ab5
+  m440 1252.5: F2 F6
+  m440 1252.75: F3 D6
+  m440 1253: E3 Ab5
+  m440 1253.25: F3 D6
+  m441 1253.5: D2 F5
+  m441 1253.75: D3 Ab5
+  m441 1254: C#3 D6
+  m441 1254.25: D3 Ab5
+  m441 1254.5: B1 F6
+  m441 1254.75: B2 D6
+  m441 1255: A#2 Ab5
+  m441 1255.25: B2 D6
+  m442 1255.5: C2 C3 A5 C6 F6

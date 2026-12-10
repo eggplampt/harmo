@@ -1,0 +1,30 @@
+K024: openscore-liedercorpus-schumann-clara-lieder-op-12-04-liebst-du-um-schonheit, measure 37, time 145.75 (quarter notes from the start)
+expert label(s) at this moment: Db: viio7/V
+key to judge: db (D-flat minor)
+
+=== openscore-liedercorpus-schumann-clara-lieder-op-12-04-liebst-du-um-schonheit around 145.75
+--- expert (main)
+m35       138.00   Db: V7 [AbMm7]
+m36       140.00   Db: I [DbM]
+m36       142.00   Db: ii7 [Ebmm7]
+m36       143.00   Db: V7 [AbMm7]
+m37       144.00   Db: I [DbM]
+m37       145.00   Db: viio7/V [Gdd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m35 138: Ab2 Gb3 Ab3 C4 Eb4 A4 [Db5]
+  m35 138.5: C5 [Ab2 Gb3 Ab3 C4 Eb4 A4]
+  m35 139: Bb4 [Ab2 Gb3 Ab3 C4 Eb4 A4]
+  m35 139.5: C5 [Ab2 Gb3 Ab3 C4 Eb4 A4]
+  m36 140: Db4 F4 Ab4 Db5
+  m36 140.5: Db2 [Db4 F4 Ab4 Db5]
+  m36 141: Ab2 [Db4 F4 Ab4 Db5]
+  m36 141.5: F3 Ab3 [Db4 F4 Ab4 Db5]
+  m36 142: Eb3 Bb3 [Db4 F4 Ab4 Db5]
+  m36 142.5: Gb4 [Eb3 Db4 F4 Ab4 Db5]
+  m36 143: Ab2 Gb3 C4 F4 Ab4
+  m36 143.5: Eb4 [Ab2 Gb3 C4 Ab4]
+  m37 144: Db3 F3 Db4
+  m37 144.5: Db5 [Db3 F3 Db4]
+  m37 145: G2 Bb3 Fb4 C5
+  m37 145.5: Bb4 [G2 Bb3 Fb4]
+  m37 146: Gb2 Gb3 Db4 Eb4 Bbb4

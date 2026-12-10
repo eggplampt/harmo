@@ -1,0 +1,43 @@
+K021: piano-sonatas-beethoven-ludwig-van-op014-no1-1, measure 78, time 308.25 (quarter notes from the start)
+expert label(s) at this moment: C: iii64
+key to judge: C (C major)
+
+=== piano-sonatas-beethoven-ludwig-van-op014-no1-1 around 308.25
+--- expert (main)
+m77       304.00   C: iii64 [Em]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m76 300.25: E3 [F4 F5]
+  m76 300.5: G3 E4 E5
+  m76 300.75: C4 [E4 E5]
+  m76 301: C3 D#4 D#5
+  m76 301.25: E3 [D#4 D#5]
+  m76 301.5: G3 E4 E5
+  m76 301.75: C4 [E4 E5]
+  m76 302: C3 D#4 D#5
+  m76 302.25: E3 [D#4 D#5]
+  m76 302.5: G3 E4 E5
+  m76 302.75: C4 [E4 E5]
+  m76 303: C3 F4 F5
+  m76 303.25: E3 [F4 F5]
+  m76 303.5: G3 E4 E5
+  m76 303.75: C4 [E4 E5]
+  m77 304: B2 E4 E5
+  m77 304.25: E3 [E4 E5]
+  m77 304.5: G3 [E4 E5]
+  m77 304.75: B3 [E4 E5]
+  m77 305: B2 [E4 E5]
+  m77 305.25: E3 [E4 E5]
+  m77 305.5: G3 [E4 E5]
+  m77 305.75: B3 [E4 E5]
+  m77 306: B2 [E4 E5]
+  m77 306.25: E3 [E4 E5]
+  m77 306.5: G3 [E4 E5]
+  m77 306.75: B3 [E4 E5]
+  m77 307: B2 G4 G5
+  m77 307.25: E3 [G4 G5]
+  m77 307.5: G3 F#4 F#5
+  m77 307.75: B3 [F#4 F#5]
+  m78 308: B2 F#4 F#5
+  m78 308.25: E3 [F#4 F#5]
+  m78 308.5: G3 E4 E5
+  m78 308.75: B3 [E4 E5]

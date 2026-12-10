@@ -1,0 +1,17 @@
+K058: textbooks-rimsky-korsakov-nicolai-practical-manual-of-harmony-17a, measure 4, time 18.375 (quarter notes from the start)
+expert label(s) at this moment: d: i
+key to judge: a (A minor)
+
+=== textbooks-rimsky-korsakov-nicolai-practical-manual-of-harmony-17a around 18.375
+--- expert (main)
+m3         12.00   a: IV/VI [BbM]
+m3         14.00   a: iiø65/iv [Edm7]
+m3         16.00   a: V/iv [AM]
+m3         17.00   a: V7/iv [AMm7]
+m4         18.00   d: i [Dm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m3 12: Bb3 F4 Bb4 D5
+  m3 14: G3 E4 Bb4 D5
+  m3 16: A3 E4 A4 C#5
+  m3 17: G4 [A3 E4 C#5]
+  m4 18: D3 D4 F4 D5

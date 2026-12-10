@@ -1,0 +1,44 @@
+K015: quartets-beethoven-ludwig-van-op095-2, measure 45, time 89.25 (quarter notes from the start)
+expert label(s) at this moment: D: V43/iv
+key to judge: d (D minor)
+
+=== quartets-beethoven-ludwig-van-op095-2 around 89.25
+--- expert (main)
+m42        82.00   D: i [Dm]
+m42        83.00   D: #ivo2 [G#dd7]
+m43        84.00   D: viio7 [C#dd7]
+m43        84.50   D: V [AM]
+m43        85.00   D: viio64 [C#d]
+m43        85.50   D: V7 [AMm7]
+m44        86.00   D: I [DM]
+m44        87.00   D: viio [C#d]
+m45        88.00   D: bIII6 [FM]
+m45        89.00   D: V43/iv [DMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m41 81.25: E4 [D4]
+  m41 81.5: D3 F4
+  m41 81.75: D4 [D3]
+  m42 82: Bb3 [D3]
+  m42 82.5: D3 A3
+  m42 82.75: E3 [A3]
+  m42 83: F3 G#3
+  m42 83.25: E3 [G#3]
+  m42 83.5: F3 [G#3]
+  m42 83.75: D3 [G#3]
+  m43 84: C#3 Bb3
+  m43 84.5: A3 C#4
+  m43 84.75: D4 [A3]
+  m43 85: G3 E4
+  m43 85.25: D4 [G3]
+  m43 85.5: A2 E4 G4
+  m43 85.75: C#4 [A2 G4]
+  m44 86: D3 A3 [G4]
+  m44 86.25: F#4 [D3 A3]
+  m44 86.5: F#3 D4 [D3]
+  m44 87: G3 E4 [D3]
+  m44 87.5: C#3 E4 [G3]
+  m45 88: C3 A3
+  m45 88.5: A2 F4 [A3]
+  m45 88.75: Bb2 [A3 F4]
+  m45 89: C3 D3 F#4
+  m45 89.5: A2 F#4 [D3]

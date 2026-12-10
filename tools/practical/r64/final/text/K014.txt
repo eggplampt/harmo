@@ -1,0 +1,45 @@
+K014: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-20, measure 18, time 77.375 (quarter notes from the start)
+expert label(s) at this moment: g: i
+key to judge: C (C major)
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-20 around 77.375
+--- expert (main)
+m17        72.00   g: viio7 [F#dd7]
+m17        73.50   g: V65 [DMm7]
+m17        75.00   g: viio [F#d]
+m18        76.50   g: i [Gm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m16 69.5: C4 [G4 C5 E5]
+  m16 69.75: B3 [G4 C5 E5]
+  m16 70: C4 [G4 C5 E5]
+  m16 70.25: G3 [G4 C5 E5]
+  m16 70.5: E3 [G4 C5 E5]
+  m16 70.75: G3 [G4 C5 E5]
+  m16 71: F3 [G4 C5 E5]
+  m16 71.25: E3 [G4 C5 E5]
+  m16 71.5: D3 [G4 C5 E5]
+  m16 71.75: C3 [G4 C5 E5]
+  m17 72: F#3 Eb5
+  m17 72.25: A4 [F#3 Eb5]
+  m17 72.5: F#3 Bb4 [Eb5]
+  m17 72.75: C5 [F#3 Eb5]
+  m17 73: F#3 Bb4 [Eb5]
+  m17 73.25: A4 [F#3 Eb5]
+  m17 73.5: F#3 D5
+  m17 73.75: A4 [F#3 D5]
+  m17 74: F#3 Bb4 [D5]
+  m17 74.25: C5 [F#3 D5]
+  m17 74.5: F#3 Bb4 [D5]
+  m17 74.75: A4 [F#3 D5]
+  m17 75: F#3 A5
+  m17 75.25: A4 [F#3 A5]
+  m17 75.5: F#3 Bb4
+  m17 75.75: C5 [F#3]
+  m17 76: F#3 Bb4
+  m17 76.25: A4 [F#3]
+  m18 76.5: G3 Bb4
+  m18 76.75: A4 [G3 Bb4]
+  m18 77: G4 [Bb4]
+  m18 77.25: F#4 [Bb4]
+  m18 77.5: G4 [Bb4]
+  m18 77.75: D4 [G4 Bb4]

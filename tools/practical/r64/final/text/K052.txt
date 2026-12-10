@@ -1,0 +1,27 @@
+K052: openscore-liedercorpus-burleigh-harry-thacker-5-songs-of-laurence-hope-5-till-i-wake, measure 69, time 200.875 (quarter notes from the start)
+expert label(s) at this moment: F: vi2
+key to judge: d (D minor)
+
+=== openscore-liedercorpus-burleigh-harry-thacker-5-songs-of-laurence-hope-5-till-i-wake around 200.875
+--- expert (main)
+m67       194.00   d: Ger65 [G#Ger+6]
+m68       197.00   F: Ger7 [BGer+6]
+m69       200.00   F: vi2 [Dmm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m66 193: A2 D4 D5 [G3 A3 A4]
+  m66 193.5: C#4 C#5 [A2 G3 A3 A4]
+  m67 194: Bb2 G#4 D5
+  m67 194.5: F3 D4 [Bb2 G#4 D5]
+  m67 195: G#3 [Bb2 F3 G#4 D5]
+  m67 195.5: F3 D4 [Bb2 G#4 D5]
+  m67 196: G#3 [Bb2 F3 G#4 D5]
+  m67 196.5: F3 D4 [Bb2 G#4 D5]
+  m68 197: B2 Ab4 Db5
+  m68 197.5: F3 Db4 [B2 Ab4 Db5]
+  m68 198: Ab3 [B2 F3 Ab4 Db5]
+  m68 198.5: F3 Db4 [B2 Ab4 Db5]
+  m68 199: Ab3 Db5 [B2 F3 Ab4]
+  m68 199.5: F3 Db4 [B2 Ab4 Db5]
+  m69 200: C3 F3 A3 C4 A4 C5
+  m69 200.5: C3 [F3 A3 C4 A4 C5]
+  m69 201: C5 [C3 F3 A3 C4 A4]

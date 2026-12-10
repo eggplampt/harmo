@@ -1,0 +1,33 @@
+K007: variations-and-grounds-beethoven-ludwig-van-woo-66, measure 212, time 425.875 (quarter notes from the start)
+expert label(s) at this moment: A: V43 | A: V43
+key to judge: E (E major)
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-66 around 425.875
+--- expert (main)
+m210      419.00   A: V6/ii [F#M]
+m211      420.50   A: ii [Bm]
+m211      422.00   A: V6 [EM]
+m212      423.50   A: I [AM]
+m212      424.50   A: I6 [AM]
+m212      425.00   A: V43 [EMm7]
+--- expert (B)
+m210      419.00   A: V65/ii [F#Mm7]
+m211      420.50   A: ii [Bm]
+m211      422.00   A: V65 [EMm7]
+m212      423.50   A: I [AM]
+m212      425.00   A: V43 [EMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m210 418: D#5
+  m210 418.5: E5
+  m210 419: A#3 F#4 C#5 F#5
+  m210 420: A#3 F#4 C#5 E5
+  m211 420.5: B3 F#4 D5
+  m211 421: C#5 [B3 F#4]
+  m211 421.5: D5 [B3 F#4]
+  m211 422: G#3 E4 B4 E5
+  m211 423: G#3 E4 B4 D5
+  m212 423.5: A3 E4 C#5
+  m212 424: B4 [A3 E4]
+  m212 424.5: C#4 A4 [E4]
+  m212 425: B3 E4 G#4 D5
+  m212 426: A3 E4 A4 C#5

@@ -1,0 +1,23 @@
+K002: quartets-beethoven-ludwig-van-op018-no3-3, measure 76, time 227.375 (quarter notes from the start)
+expert label(s) at this moment: g: iv6
+key to judge: C (C major)
+
+=== quartets-beethoven-ludwig-van-op018-no3-3 around 227.375
+--- expert (main)
+m74       220.00   a: i [Am]
+m75       223.00   g: vi [Em]
+m76       226.00   g: iv6 [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m73 219.5: G#5 [E2 D4 E4]
+  m74 220: A2 C4 E4 A5
+  mX3 222: G3
+  m75 223: C3 Eb3 G3 Eb4
+  m75 223.5: B3 [C3 Eb3 Eb4]
+  m75 224: C4 [C3 Eb3 Eb4]
+  m75 224.5: D4 [C3 Eb3 Eb4]
+  m75 225: E4 [C3 Eb3 Eb4]
+  m75 225.5: F4 [C3 Eb3 Eb4]
+  m76 226: Bb2 D3 D4 G4
+  m76 226.5: F#4 [Bb2 D3 D4]
+  m76 227: G4 [Bb2 D3 D4]
+  m76 227.5: F#4 [Bb2 D3 D4]

@@ -1,0 +1,13 @@
+K013: early-choral-monteverdi-claudio-madrigals-book-5-03, measure 63, time 250.875 (quarter notes from the start)
+expert label(s) at this moment: d: v7
+key to judge: g (G minor)
+
+=== early-choral-monteverdi-claudio-madrigals-book-5-03 around 250.875
+--- expert (main)
+m62       244.00   d: v7 [Amm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m62 244: A2 G3 E4 A4
+  m62 245: A4 C5 [A2 G3 E4]
+  m62 246: F3 A4 C5 [A2 E4]
+  m63 248: A2 E3 E4 A4 C5
+  m63 250: G4 B4 [A2 E3 E4]

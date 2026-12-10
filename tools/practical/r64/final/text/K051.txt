@@ -1,0 +1,36 @@
+K051: piano-sonatas-beethoven-ludwig-van-op049-no1-1, measure 37, time 72.625 (quarter notes from the start)
+expert label(s) at this moment: Eb: ii6
+key to judge: Bb (B-flat major)
+
+=== piano-sonatas-beethoven-ludwig-van-op049-no1-1 around 72.625
+--- expert (main)
+m34        66.50   Bb: I [BbM]
+m35        68.50   Eb: V2 [BbMm7]
+m36        70.50   Eb: I6 [EbM]
+m37        72.50   Eb: ii6 [Fm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m33 65.5: D4 Bb4 [Bb3]
+  m33 66: Bb2 Bb3
+  m33 66.125: C3 C4 [Bb2 Bb3]
+  m33 66.25: Bb2 Bb3 [Bb2 Bb3]
+  m33 66.375: C3 C4 [Bb2 Bb3]
+  m34 66.5: F3 F4
+  m34 67: Bb2 Bb3
+  m34 67.5: Bb2 Bb3
+  m34 68: Bb2 Bb3
+  m34 68.125: C3 C4 [Bb2 Bb3]
+  m34 68.25: Bb2 Bb3 [Bb2 Bb3]
+  m34 68.375: C3 C4 [Bb2 Bb3]
+  m35 68.5: F3 F4
+  m35 69: Ab2 Ab3
+  m35 69.5: Ab2 Ab3
+  m35 70: Ab2 Ab3
+  m35 70.125: Bb2 Bb3 [Ab2 Ab3]
+  m35 70.25: Ab2 Ab3 [Ab2 Ab3]
+  m35 70.375: Bb2 Bb3 [Ab2 Ab3]
+  m36 70.5: G2 G3
+  m36 71: Bb2 Bb3
+  m36 71.5: Eb3 Eb4
+  m36 72: G3 G4
+  m37 72.5: Ab2 Ab3 C4 F4
+  m37 73: F3 Ab4 [Ab2 C4]

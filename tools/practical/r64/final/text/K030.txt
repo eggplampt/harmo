@@ -1,0 +1,25 @@
+K030: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04, measure 36, time 211.5 (quarter notes from the start)
+expert label(s) at this moment: g#: viio7
+key to judge: c# (C-sharp minor)
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04 around 211.5
+--- expert (main)
+m35       204.00   g#: ii7 [A#mm7]
+m35       206.00   g#: V43 [D#Mm7]
+m35       207.00   g#: viio65 [F##dd7]
+m36       210.00   g#: viio7 [F##dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m35 204: A#2 C#5 [G#3]
+  m35 204.5: G#3 B4 [A#2 C#5]
+  m35 205: F##3 A#4 [A#2 C#5]
+  m35 205.5: G#3 G#4 [A#2 C#5]
+  m35 206: A#3 F##4 [A#2 C#5]
+  m35 206.5: D#3 G#4 [A#2 C#5]
+  m35 207: E3 F##4 [A#2 C#5]
+  m35 208.5: B2 E5 [E3 F##4]
+  m35 209: C#3 D#5 [E3 F##4]
+  m36 210: F##2 E5 [E3 F##4]
+  m36 210.5: D#3 G#4 [F##2 E5]
+  m36 211: C#3 A#4 [F##2 E5]
+  m36 211.5: B2 G#4 [F##2 E5]
+  m36 212: C#3 B4 [F##2 E5]

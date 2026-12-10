@@ -1,0 +1,26 @@
+K041: openscore-liedercorpus-schubert-franz-winterreise-d-911-02-die-wetterfahne, measure 41, time 118.875 (quarter notes from the start)
+expert label(s) at this moment: F: I64
+key to judge: f (F minor)
+
+=== openscore-liedercorpus-schubert-franz-winterreise-d-911-02-die-wetterfahne around 118.875
+--- expert (main)
+m39       111.75   a: V [EM]
+m41       117.75   F: I64 [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m38 111.25: D#3 D#4 D#5
+  m39 111.75: E3 E4 E5
+  m39 112.25: B4 [E3 E4]
+  m39 112.75: G#4 [E3 E4]
+  m39 113.25: E3 E4 E5
+  m39 114: F4 F5 [E5]
+  m39 114.25: E4 E5
+  m39 114.5: F4 F5
+  m40 114.75: E4 E5
+  m40 115.25: B3 B4
+  m40 115.75: G#3 G#4
+  m40 116.25: E3 E4
+  m40 116.75: D#3 D#4
+  m40 117.25: D3 D4 B4
+  m41 117.75: C3 A3 C4 F4 C5
+  m41 118.75: Db5
+  m41 119.25: C3 G3 Bb3 E4 C5

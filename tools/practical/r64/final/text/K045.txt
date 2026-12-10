@@ -1,0 +1,47 @@
+K045: piano-sonatas-mozart-wolfgang-amadeus-k545-2, measure 25, time 74.875 (quarter notes from the start)
+expert label(s) at this moment: G: V43 | G: V43
+key to judge: D (D major)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k545-2 around 74.875
+--- expert (main)
+m23        68.00   D: V7 [AMm7]
+m24        69.00   D: I [DM]
+m25        72.00   G: I [GM]
+m25        74.00   G: V43 [DMm7]
+--- expert (DT)
+m23        68.00   D: V7 [AMm7]
+m24        69.00   D: I [DM]
+m25        72.00   G: I [GM]
+m25        74.00   G: V43 [DMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m23 67: A3 [D5]
+  m23 67.25: F#4 A4
+  m23 67.5: D4 D5
+  m23 67.75: F#4 F#5
+  m23 68: A3 C#5 F#5
+  m23 68.25: G4 E5 [C#5]
+  m23 68.5: E4 D5 [C#5]
+  m23 68.75: G4 E5 [C#5]
+  m24 69: D4 G4 C#5 E5
+  m24 70: F#4 D5 [D4]
+  m24 70.25: D#5 [D4 F#4]
+  m24 70.5: E5 [D4 F#4]
+  m24 70.75: D#5 [D4 F#4]
+  m24 71: F#5
+  m24 71.25: E5
+  m24 71.5: D5
+  m24 71.75: C5
+  m25 72: G3 B4
+  m25 72.25: D4 [B4]
+  m25 72.5: B3 [B4]
+  m25 72.75: D4 [B4]
+  m25 73: G3 [B4]
+  m25 73.25: D4 G4
+  m25 73.5: B3 B4
+  m25 73.75: D4 D5
+  m25 74: A3 C5
+  m25 74.25: D4 A4
+  m25 74.5: C4 C5
+  m25 74.75: D4 E5
+  m26 75: G3 D5
+  m26 75.25: D4 [D5]
