@@ -7,7 +7,7 @@ const CREDIT_WORDS: Record<string, string> = {
     "they differ only in whether they name the chord's seventh, which sounds for only part of the chord",
   inversion: "they name the same chord with a different note of it in the bass, as the bass moves",
   applied:
-    "one writes the chord as leading to another key's tonic, as V/V in C, and the other writes it in that key, as V in G",
+    "one writes the chord relative to another key it turns toward, as V/V or I/V in C, and the other writes it in that key, as V in G, or, for a chord of the key itself, as V in C",
   tonicization:
     "one hears a brief turn toward another key (a tonicization), and the other a short change into it (a modulation)",
   rootless:

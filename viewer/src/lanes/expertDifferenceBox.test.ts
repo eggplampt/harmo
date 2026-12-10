@@ -31,7 +31,7 @@ const CREDITS: [string, string][] = [
   ],
   [
     "applied",
-    "one writes the chord as leading to another key's tonic, as V/V in C, and the other writes it in that key, as V in G",
+    "one writes the chord relative to another key it turns toward, as V/V or I/V in C, and the other writes it in that key, as V in G, or, for a chord of the key itself, as V in C",
   ],
   [
     "tonicization",

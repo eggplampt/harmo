@@ -19,7 +19,8 @@ use super::equivalence_pedal::{Pedal, find_pedals};
 use super::equivalence_pivot::{KeyChanges, shared_change};
 use super::equivalence_rules::{
     is_applied_in_other_key, is_dominant_and_leading_tone_chord, is_leading_tone_chord_of_either_mode,
-    is_rootless_dominant, is_same_but_inversion, is_triad_and_its_seventh,
+    is_rootless_dominant, is_same_but_inversion, is_tonicized_area_chord_in_its_key,
+    is_triad_and_its_seventh,
 };
 use super::equivalence_six_four::{cadential_resolutions, is_dominant_of, is_over_dominant};
 use super::equivalence_tonicization::{brief_area_homes, is_same_chord_in, tonicized_keys};
@@ -49,7 +50,10 @@ pub enum Credit {
     /// An applied chord X/Y against X in the key that Y stands for (Kostka, Payne and Almén 2023,
     /// ch. 16, on tonicization against modulation),
     /// or a leading-tone chord applied to the same root in the other mode, such as viio7/V against viio7/v
-    /// (p. 297).
+    /// (p. 297),
+    /// or a chord of a tonicized area other than its dominant or leading-tone chord, written relative to it,
+    /// against the same chord as a diatonic chord of the key, such as I/V or ii/V against V or vi in C
+    /// (ch. 16: the chord a secondary function leads to keeps its own numeral in the key).
     Applied,
     /// A chord that one reading writes relative to a key it tonicizes without leaving its own key,
     /// applied to that key or as its tonic reached by an authentic cadential progression,
@@ -438,7 +442,9 @@ impl ExpertView<'_> {
                         || self.sounds.lowest[heard] == Some(pitch_class(label.bass())))
             }),
             (Credit::Applied, &|| {
-                is_applied_in_other_key(label, &truth) || is_leading_tone_chord_of_either_mode(label, &truth)
+                is_applied_in_other_key(label, &truth)
+                    || is_leading_tone_chord_of_either_mode(label, &truth)
+                    || is_tonicized_area_chord_in_its_key(label, &truth)
             }),
             (Credit::Tonicization, &tonicizes),
             (Credit::Rootless, &|| is_rootless_dominant(label, &truth, self.sounds.sounding[heard])),
