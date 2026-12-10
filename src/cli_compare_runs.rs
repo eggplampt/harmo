@@ -3,6 +3,7 @@
 
 use crate::bench::manifest::Manifest;
 use crate::bench::report::{self, RunRecord};
+use crate::bench::run_comparison::differences;
 use crate::bench::runner::load_pieces;
 use crate::cli_args::Args;
 use crate::compare_runs::experts::{EffectFilter, ExpertLabels};
@@ -89,18 +90,9 @@ fn print_header(
     if comparison.unpaired_pieces > 0 {
         println!("{} pieces are in only one of the runs and are left out", comparison.unpaired_pieces);
     }
-    let changed: Vec<&String> = after
-        .1
-        .settings
-        .iter()
-        .filter(|(name, value)| before.1.settings.get(*name) != Some(value))
-        .map(|(n, _)| n)
-        .collect();
+    let changed = differences(&before.1.settings, &after.1.settings);
     if !changed.is_empty() {
-        println!(
-            "settings that differ: {}",
-            changed.iter().map(|n| n.as_str()).collect::<Vec<_>>().join(", ")
-        );
+        println!("settings that differ: {}", changed.iter().map(|d| d.text()).collect::<Vec<_>>().join(", "));
     }
     println!("{LEGEND}");
     println!(

@@ -6,6 +6,7 @@ use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
 use harmo::bench::report_checks::check_changes;
 use harmo::bench::report_headline::{DETAIL, Headline, print_headline, print_order_share};
+use harmo::bench::run_comparison::{RunComparison, ThisRun, print_comparison};
 use harmo::bench::runner::PieceResult;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
 use harmo::bench::sweep::{SweepSpec, run_sweep};
@@ -131,7 +132,18 @@ fn bench(args: &Args) -> Result<(), String> {
     let previous_path =
         args.value("compare").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("runs/latest.json"));
     let previous = report::load(&previous_path).ok();
-    let headline = Headline::new(&results, previous.as_ref(), headline_sets(&args.values("set"), &sets));
+    let settings = settings_of(&config);
+    let weights = rules.rules.iter().zip(&rules.weights).map(|(r, w)| (r.id.to_string(), *w)).collect();
+    let params = rules.overridden_params().into_iter().collect();
+    let mut headline = Headline::new(&results, previous.as_ref(), headline_sets(&args.values("set"), &sets));
+    if let Some(previous) = &previous {
+        let pieces = results.iter().map(|r| r.id.as_str()).collect();
+        let this_run =
+            ThisRun { settings: &settings, weights: &weights, params: &params, sets: &sets, pieces };
+        let comparison = RunComparison::new(previous, &this_run);
+        print_comparison(&previous_path.display().to_string(), previous, &comparison);
+        headline.not_comparable = comparison.reasons_not_comparable();
+    }
     print_headline(&headline);
     if let Some(path) = args.value("checks-json") {
         let changes = serde_json::to_string_pretty(&check_changes(&headline)).map_err(|e| e.to_string())?;
@@ -154,9 +166,9 @@ fn bench(args: &Args) -> Result<(), String> {
         label: args.value("label").unwrap_or("run").to_string(),
         timestamp: now(),
         seconds,
-        settings: settings_of(&config),
-        weights: rules.rules.iter().zip(&rules.weights).map(|(r, w)| (r.id.to_string(), *w)).collect(),
-        params: rules.overridden_params().into_iter().collect(),
+        settings,
+        weights,
+        params,
         sets: sets_summary,
         pieces: report::piece_records(&results),
     };

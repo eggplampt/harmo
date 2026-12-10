@@ -154,6 +154,10 @@ fn verdict_text(judged: &Judged) -> String {
 /// Prints whether the change is kept: it must make some figure that can improve better in a set named, and fail
 /// no check in any set or collection.
 pub fn print_decision(headline: &Headline) {
+    if !headline.not_comparable.is_empty() {
+        print_no_verdict(&headline.not_comparable);
+        return;
+    }
     let named: Vec<Judged> = headline
         .sets
         .iter()
@@ -190,6 +194,17 @@ pub fn print_decision(headline: &Headline) {
         println!("- Allowed by the earned rule: {}.", listed(&allowed));
     }
     println!("- Not judged here: the cause of the gain (differences --compare) and the explanations.");
+}
+
+/// Prints that the change gets no verdict, and why: the runs differ in what the checks judge.
+fn print_no_verdict(reasons: &[String]) {
+    let heading = "Verdict";
+    println!("\n{heading}\n{}", "-".repeat(heading.len()));
+    println!(
+        "\nNO VERDICT: the previous run was made with other settings or pieces, so the changes above are not those \
+of the engine alone: {}. Bench the engine without the change as this run was made, and compare with that run.",
+        reasons.join("; ")
+    );
 }
 
 /// The set that holds the pieces of `tune` with two experts' analyses other than TAVERN's, whose labels carry

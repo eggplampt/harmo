@@ -74,6 +74,9 @@ pub struct Headline<'a> {
     pub order_broken: HashMap<&'a str, (u64, u64)>,
     /// The sets named on the command line, `tune` first, each with its collections.
     pub sets: Vec<(String, Vec<String>)>,
+    /// Why the previous run cannot be judged against this one, such as a judging setting that differs. The changes
+    /// are still printed, but no figure gets a verdict where this holds anything.
+    pub not_comparable: Vec<String>,
 }
 
 impl<'a> Headline<'a> {
@@ -90,7 +93,7 @@ impl<'a> Headline<'a> {
             .par_iter()
             .filter_map(|r| Some((r.id.as_str(), order_broken(&r.offered_lists, lists.get(r.id.as_str())?)?)))
             .collect();
-        Headline { results, previous, order_broken, sets }
+        Headline { results, previous, order_broken, sets, not_comparable: vec![] }
     }
 
     /// Returns the figure's values over the set's pieces: before and after over the pieces of both runs
@@ -151,6 +154,11 @@ impl<'a> Headline<'a> {
     fn has_previous(&self) -> bool {
         !self.previous.is_empty()
     }
+
+    /// Reports whether the checks judge this run against the previous one: there is one, and it is comparable.
+    pub fn is_judged(&self) -> bool {
+        self.has_previous() && self.not_comparable.is_empty()
+    }
 }
 
 /// Prints the default output up to the figures given for information, which end with the cadences
@@ -171,8 +179,10 @@ pub fn print_headline(headline: &Headline) {
     heading("What it must not harm");
     check_section(headline, THIN, &CHECKS[6]);
     print_order(headline);
-    if headline.has_previous() {
+    if headline.is_judged() {
         print_collection_checks(headline);
+    }
+    if headline.has_previous() {
         print_decision(headline);
     }
     heading("For information only");
@@ -218,7 +228,7 @@ fn check_section(headline: &Headline, sentence: &str, check: &'static Check) {
             tolerances.zip(&decimals).map(|(t, &d)| t.map_or("-".to_string(), |t| format!("{t:.d$}")));
         table.row("  tolerance", cells.collect());
         let judged = judge_check(headline, set, check);
-        if !judged.is_empty() {
+        if headline.is_judged() && !judged.is_empty() {
             table.row("  verdict", judged.iter().map(|j| j.verdict.word().to_string()).collect());
         }
         print!("\n{}", table.render());
