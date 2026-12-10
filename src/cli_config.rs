@@ -44,6 +44,8 @@ pub fn eval_config(args: &Args) -> Result<EvalConfig, String> {
                 _ => RivalKind::Detail,
             },
             history_parent_margin: number("history-parent-margin", 0.0)? as f32,
+            history_kin: number("history-kin", 0.0)? as u8,
+            history_across: args.has("history-across"),
             hearing_parent_margin: number(
                 "hearing-parent-margin",
                 defaults.engine.hearing_parent_margin as f64,
