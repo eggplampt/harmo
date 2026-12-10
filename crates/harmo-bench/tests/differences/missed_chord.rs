@@ -1,3 +1,5 @@
+mod beam;
+
 use harmo::pitch::tpc_from_name;
 use harmo::theory::chord::{Chord, Quality};
 use harmo::theory::key::Key;

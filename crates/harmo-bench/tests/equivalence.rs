@@ -1,3 +1,4 @@
+mod bass;
 mod pivot;
 mod tonicization;
 

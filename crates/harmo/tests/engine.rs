@@ -1,6 +1,11 @@
 //! End-to-end tests: MusicXML in, analysis out.
 
+mod bass;
+mod chord;
 mod history;
+mod layers;
+mod path;
+mod ruleset;
 mod search;
 mod trace;
 

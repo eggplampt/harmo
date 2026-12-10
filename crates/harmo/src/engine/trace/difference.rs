@@ -51,23 +51,3 @@ fn add(differences: &mut Vec<RuleDifference>, rule: &'static str, amount: f32) {
         None => differences.push(RuleDifference { rule, amount }),
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::engine::search::{Config, analyze};
-    use crate::engine::test_layers::i_v_i;
-
-    #[test]
-    fn the_differences_add_up_to_the_score_gap() {
-        let (slices, rules) =
-            (i_v_i(), RuleSet::new(crate::rules::default_rules(), &Default::default()).unwrap());
-        let analysis = analyze(&slices, &rules, &Config::default());
-        let beam = analysis.layers.key.ranking(slices.len() - 1).unwrap();
-        let (first, second) = (beam.get(0), beam.get(1));
-        let (differences, _) = trace_difference(&analysis, &slices, &rules, (first, second));
-        let gap = analysis.layers.score(first) - analysis.layers.score(second);
-        let total: f32 = differences.iter().map(|d| d.amount).sum();
-        assert!((total - gap).abs() < 0.02, "total {total}, gap {gap}");
-    }
-}

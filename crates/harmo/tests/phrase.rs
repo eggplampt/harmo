@@ -2,4 +2,5 @@
 
 mod candidates;
 mod division;
+mod melody;
 mod repeats;

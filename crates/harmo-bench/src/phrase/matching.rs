@@ -92,13 +92,3 @@ pub fn count_phrases(labels: &[f64], detected: &[f64]) -> PhraseCounts {
         matched: match_pairs(&labeled, detected).len() as u64,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn each_label_matches_at_most_one_ending() {
-        assert_eq!(count_phrases(&[4.0], &[3.5, 4.5]).matched, 1);
-    }
-}

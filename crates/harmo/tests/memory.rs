@@ -2,3 +2,5 @@
 
 mod bass;
 mod key;
+mod kind;
+mod pace;
