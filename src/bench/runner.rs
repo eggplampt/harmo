@@ -635,18 +635,6 @@ pub fn offered_holders(
         let recalled = recalled_chord_reading(heard, config, &offered[0].1);
         offered.extend(recalled);
     }
-    if let (Ok(which), false) = (std::env::var("R46_ALWAYS"), offered.is_empty()) {
-        let room: usize =
-            std::env::var("R46_ROOM").ok().and_then(|r| r.parse().ok()).unwrap_or(config.offer_count);
-        let first = offered[0].1;
-        let key = which.contains("key").then(|| recalled_key_reading(heard, config, &first)).flatten();
-        let chord = which.contains("chord").then(|| recalled_chord_reading(heard, config, &first)).flatten();
-        for recalled in [key, chord].into_iter().flatten() {
-            if offered.len() < room && !offered.iter().any(|(_, l)| *l == recalled.1) {
-                offered.push(recalled);
-            }
-        }
-    }
     offered
 }
 
