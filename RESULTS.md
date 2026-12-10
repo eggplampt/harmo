@@ -16,7 +16,7 @@ We sort each reading into four groups:
 | | Right | Written differently | Defensible | Unexplained |
 |---|---:|---:|---:|---:|
 | The best of the readings it offers as it hears each moment, about three | 77% | 9% | 9% | 5% |
-| The best of the readings it still offers two bars later, 1.8 on average | 73% | 10% | 10% | 7% |
+| The best of the readings it still offers two bars later, 1.8 on average | 73% | 9% | 10% | 7% |
 | Every reading it still offers two bars later | 40% | 18% | 21% | 21% |
 
 The first two rows take, at each moment, the best of the readings offered for it. The last row counts every reading offered, each on its own, so its shares are of all the readings offered rather than of the music.

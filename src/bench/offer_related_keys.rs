@@ -33,11 +33,14 @@ impl RelatedKeyOffers {
 
 /// How near the moment, in quarter notes, the first reading's interpretation must hear the other key for a
 /// reading of its chord in that key to be offered: the window within which the verdicts also count a change
-/// of key placed at another chord as the same change.
+/// of key placed at another chord as the same change. Round 55 measured wider windows (12 / 16 / 24 / 32 / 64
+/// against 8: both experts' keys offered on tune +0.49 / +0.61 / +0.80 / +0.67 / +0.87 against +0.42), but the
+/// readings they add beyond those of 8 have the expert's key right or written differently no more often than
+/// unexplained, where those of 8 have it seven times as often.
 const PIVOT_WINDOW: f64 = 8.0;
 
-/// Reports whether an alternative reads the first reading's chord in a key a fifth away that the first
-/// reading's own interpretation holds within the window around the moment, before it or since. The two then
+/// Reports whether an alternative reads the first reading's chord in another key that the first reading's own
+/// interpretation holds within the window around the moment, before it or in the music heard since. The two then
 /// hear one change of key placed at different chords, as a chord common to two keys can be heard in either
 /// (Kostka, Payne and Almén 2023, pp. 302–303).
 pub fn places_change_elsewhere(
@@ -45,8 +48,8 @@ pub fn places_change_elsewhere(
     (first_holder, first): (KeyHypothesisId, &Label),
     alternative: &Label,
 ) -> bool {
-    let (differs_in, relation) = label_relation(alternative, first);
-    if differs_in != "key" || relation != "a fifth apart" {
+    let (differs_in, _) = label_relation(alternative, first);
+    if differs_in != "key" || alternative.key == first.key {
         return false;
     }
     let moment = heard.slices()[heard.now()].start;
