@@ -72,7 +72,3 @@ fn quarters_in(note_value: &str) -> Option<f64> {
     let index = names.iter().position(|name| *name == note_value)?;
     Some(16.0 / f64::from(1 << index))
 }
-
-#[cfg(test)]
-#[path = "tempo_tests.rs"]
-mod tests;

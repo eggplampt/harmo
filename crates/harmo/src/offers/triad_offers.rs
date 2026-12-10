@@ -34,7 +34,3 @@ pub fn triad_without_seventh(reading: &Label, slice: &Slice) -> Option<ChordName
         inversion: reading.inversion,
     })
 }
-
-#[cfg(test)]
-#[path = "triad_offers_tests.rs"]
-mod tests;

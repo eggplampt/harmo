@@ -73,7 +73,7 @@ pub const RULES: &[Rule] = &[Rule {
     hooks: &[Hook::Key(KeyHook::Transition(goal_reached))],
 }];
 
-fn goal_reached(context: &KeyTransitionContext, params: &[f64]) -> f32 {
+pub fn goal_reached(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     assess_goal(context, params, &mut Silent)
 }
 
@@ -123,7 +123,3 @@ fn delays_goal(awaited: &Awaited, chord: Chord) -> bool {
 fn is_tonic_six_four(context: &KeyTransitionContext) -> bool {
     context.slice.bass().is_some_and(|n| context.next.chord.member_index(n.tpc) == Some(2))
 }
-
-#[cfg(test)]
-#[path = "goal_tests.rs"]
-mod tests;

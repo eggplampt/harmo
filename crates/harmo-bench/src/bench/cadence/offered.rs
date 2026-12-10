@@ -130,7 +130,3 @@ fn offered_endings(hearings: &[Vec<OfferedHearing>], slices: &[Slice], ends: &[f
         unexplained: times.iter().filter(|&&t| !ends.iter().any(|&end| near(t, end))).count() as u64,
     }
 }
-
-#[cfg(test)]
-#[path = "offered_tests.rs"]
-mod tests;

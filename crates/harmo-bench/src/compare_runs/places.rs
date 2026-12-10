@@ -77,7 +77,3 @@ fn overlaps<'a>(
     }
     stretches
 }
-
-#[cfg(test)]
-#[path = "places_tests.rs"]
-mod tests;

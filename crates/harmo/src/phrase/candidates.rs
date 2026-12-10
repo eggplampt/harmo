@@ -115,7 +115,3 @@ fn mark_fermatas(found: &mut [Candidate], slices: &[Slice]) {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "candidates_tests.rs"]
-mod tests;

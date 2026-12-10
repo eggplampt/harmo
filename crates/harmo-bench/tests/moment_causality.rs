@@ -21,9 +21,7 @@
 //!
 //! The pieces come from `data/`, which `tools/prepare_corpus.py` writes. Without it the test does nothing.
 
-mod common;
-
-use common::{PIECES, corpus_manifest, read_piece};
+use crate::common::{PIECES, corpus_manifest, read_piece};
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::{Analysis, analyze};
 use harmo::heard::{Heard, lagged_slice};

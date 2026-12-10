@@ -35,7 +35,3 @@ impl DisagreementClass {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "class_layer_tests.rs"]
-mod tests;

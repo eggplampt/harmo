@@ -122,7 +122,3 @@ pub fn is_same_chord_in(label: &Label, key: Key, other: &Label) -> bool {
         && label.quality == other.quality
         && label.inversion == other.inversion
 }
-
-#[cfg(test)]
-#[path = "tonicized_keys_tests.rs"]
-mod tests;

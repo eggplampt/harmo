@@ -72,7 +72,3 @@ fn early_and_late(early: &KeyChanges, late: &KeyChanges, frame: usize) -> Option
         end: old.end,
     })
 }
-
-#[cfg(test)]
-#[path = "pivot_tests.rs"]
-mod tests;

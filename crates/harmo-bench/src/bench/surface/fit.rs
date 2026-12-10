@@ -122,7 +122,3 @@ pub fn transpose(template: &[u8], root: u8) -> PcSet {
 fn members(set: PcSet) -> impl Iterator<Item = usize> {
     (0..12).filter(move |pc| set & (1 << pc) != 0)
 }
-
-#[cfg(test)]
-#[path = "fit_tests.rs"]
-mod tests;

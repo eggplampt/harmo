@@ -196,7 +196,3 @@ fn median(values: &[f64]) -> Option<f64> {
         _ => Some(sorted[middle]),
     }
 }
-
-#[cfg(test)]
-#[path = "delay_tests.rs"]
-mod tests;

@@ -26,7 +26,3 @@ pub fn remembered_bass_reading(
     let is_new = !offered.iter().any(|(_, seen)| *seen == label);
     is_new.then_some((holder, label))
 }
-
-#[cfg(test)]
-#[path = "remembered_bass_tests.rs"]
-mod tests;

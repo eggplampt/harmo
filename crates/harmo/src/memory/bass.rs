@@ -109,7 +109,3 @@ impl BassMemory {
         memories
     }
 }
-
-#[cfg(test)]
-#[path = "bass_tests.rs"]
-mod tests;

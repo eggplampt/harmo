@@ -48,7 +48,3 @@ fn add(differences: &mut Vec<RuleDifference>, contribution: &Contribution, sign:
         None => differences.push(RuleDifference { rule: contribution.rule, amount }),
     }
 }
-
-#[cfg(test)]
-#[path = "lead_in_tests.rs"]
-mod tests;

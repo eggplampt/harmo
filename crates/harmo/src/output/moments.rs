@@ -69,7 +69,7 @@ fn traced_held_segment(heard: &Heard, rules: &RuleSet, segment: &SegmentReading)
 
 /// Sums a trace's contributions by rule, in the order of each rule's first contribution,
 /// and leaves out the rules whose share is zero.
-fn shares_by_rule(trace: &[Contribution]) -> Vec<RuleShareOutput> {
+pub fn shares_by_rule(trace: &[Contribution]) -> Vec<RuleShareOutput> {
     let mut shares: Vec<RuleShareOutput> = Vec::new();
     for contribution in trace {
         match shares.iter_mut().find(|share| share.rule == contribution.rule) {
@@ -92,7 +92,7 @@ fn shared_segments(previous: &[SegmentReading], current: &[SegmentReading]) -> u
     previous.iter().zip(current).take_while(is_same).count()
 }
 
-fn held_segment(segment: &SegmentReading) -> HeldSegmentOutput {
+pub fn held_segment(segment: &SegmentReading) -> HeldSegmentOutput {
     HeldSegmentOutput {
         start: segment.start,
         end: segment.end,
@@ -100,7 +100,3 @@ fn held_segment(segment: &SegmentReading) -> HeldSegmentOutput {
         trace: None,
     }
 }
-
-#[cfg(test)]
-#[path = "moments_tests.rs"]
-mod tests;

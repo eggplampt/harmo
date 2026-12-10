@@ -12,9 +12,7 @@
 //!
 //! The pieces come from `data/`, which `tools/prepare_corpus.py` writes. Without it the test does nothing.
 
-mod common;
-
-use common::{PIECES, corpus_manifest, read_piece};
+use crate::common::{PIECES, corpus_manifest, read_piece};
 use harmo::engine::history::ReadingHistory;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::{Analysis, analyze};
@@ -32,8 +30,6 @@ use harmo::output::cadences::held::cadences_held_by_slice;
 use harmo::output::cadences::offers::readings_in_beam;
 use harmo::output::key::status::key_status_output;
 use harmo::output::offered::moments::offered_moment;
-use harmo_bench::bench::manifest::Manifest;
-
 use harmo::output::offers::{OfferContext, offers_output};
 use harmo::output::rank_history::HistoryContext;
 use harmo::phrase::Evidence;
@@ -43,6 +39,7 @@ use harmo::phrase::melody::melody_of;
 use harmo::rules::default_rules;
 use harmo::score::model::{Offset, Score};
 use harmo::score::slicing::{Slice, slice_score};
+use harmo_bench::bench::manifest::Manifest;
 use rayon::prelude::*;
 use serde_json::Value;
 use std::collections::BTreeMap;

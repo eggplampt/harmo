@@ -336,7 +336,3 @@ impl<Id: Copy + Eq + Hash> Held<Id> {
         self.ids.insert(id);
     }
 }
-
-#[cfg(test)]
-#[path = "pruning_tests.rs"]
-mod tests;

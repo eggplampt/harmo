@@ -172,19 +172,3 @@ fn closes_under_fermata(moment: &Moment, arrival: &KeySegment, key: Key) -> bool
 fn begins_after_triad(moment: &Moment, dominant: &KeySegment, arrival: &KeySegment) -> bool {
     dominant.heard.chord.quality == Quality::Major && begins_restatement(moment, arrival.heard.start as usize)
 }
-
-#[cfg(test)]
-#[path = "detector_tests.rs"]
-mod tests;
-
-#[cfg(test)]
-#[path = "detector_restatement_tests.rs"]
-mod restatement_tests;
-
-#[cfg(test)]
-#[path = "detector_standing_tests.rs"]
-mod standing_tests;
-
-#[cfg(test)]
-#[path = "detector_lone_tests.rs"]
-mod lone_tests;

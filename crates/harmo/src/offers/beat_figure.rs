@@ -53,7 +53,3 @@ fn seventh_candidates(quality: Quality) -> Vec<Quality> {
 fn pitch_class_of(midi: i32) -> u8 {
     midi.rem_euclid(12) as u8
 }
-
-#[cfg(test)]
-#[path = "beat_figure_tests.rs"]
-mod tests;

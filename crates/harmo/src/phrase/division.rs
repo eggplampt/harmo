@@ -173,7 +173,7 @@ impl Phrasing<'_> {
 
     /// Returns the endings heard at the moment, from the division of the whole piece: each candidate that ends the last phrase of the best
     /// division heard at one of the times it is judged (`judging_times`), with the first such time.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub fn endings_now(&self, division: &Division) -> Vec<(usize, f64)> {
         let mut heard = Vec::new();
         let mut far: Option<usize> = None;
@@ -223,7 +223,3 @@ pub(super) fn better(division: &Division, kept: Option<usize>, next: Option<usiz
     let score = |ending: Option<usize>| ending.map_or(f32::NEG_INFINITY, |index| division.best[index]);
     if score(next) > score(kept) { next } else { kept }
 }
-
-#[cfg(test)]
-#[path = "division_tests.rs"]
-mod tests;

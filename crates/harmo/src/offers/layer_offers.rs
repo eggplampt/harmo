@@ -120,7 +120,3 @@ fn numeral(held: &[(f32, Label)], key: Key, chord: ChordName) -> Label {
     let bass = named.members().nth(chord.inversion as usize).unwrap_or(chord.root);
     Label::new(key, tonicized, named, bass)
 }
-
-#[cfg(test)]
-#[path = "layer_offers_tests.rs"]
-mod tests;

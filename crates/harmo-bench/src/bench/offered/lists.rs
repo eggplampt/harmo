@@ -138,13 +138,13 @@ pub fn label_text(label: &Label) -> String {
     format!("{}: {}", label.key.name(), label.figure())
 }
 
-fn reading_text(label: &Label) -> String {
+pub fn reading_text(label: &Label) -> String {
     let tonicized = label.tonicized.map_or("-".to_string(), Key::name);
     let (root, quality) = (tpc_name(label.root), label.quality.label());
     format!("{}|{tonicized} {root} {quality} {}", label_text(label), label.inversion)
 }
 
-fn parse_reading(text: &str) -> Result<Label, String> {
+pub fn parse_reading(text: &str) -> Result<Label, String> {
     let malformed = || format!("malformed reading {text:?}");
     let (shown, exact) = text.split_once('|').ok_or_else(malformed)?;
     let key = parse_key(shown.split_once(':').ok_or_else(malformed)?.0).ok_or_else(malformed)?;
@@ -163,7 +163,7 @@ fn parse_reading(text: &str) -> Result<Label, String> {
     })
 }
 
-fn parse_key(name: &str) -> Option<Key> {
+pub fn parse_key(name: &str) -> Option<Key> {
     let first = name.chars().next()?;
     let mode = if first.is_lowercase() { Mode::Minor } else { Mode::Major };
     let tonic = format!("{}{}", first.to_ascii_uppercase(), &name[first.len_utf8()..]);
@@ -197,10 +197,6 @@ fn parse_offer(text: &str, readings: &[Label]) -> Option<Offer> {
     let mut next = || letters.next().flatten();
     Some(Offer { label, verdicts: [next()?, next()?, next()?] })
 }
-
-#[cfg(test)]
-#[path = "lists_tests.rs"]
-mod tests;
 
 /// Probe (round 61): prints, for a frame where two experts agree on the whole reading and no reading offered is
 /// right or written differently, the piece, frame, place and the shared label, with which layers are kept.

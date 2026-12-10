@@ -140,7 +140,3 @@ fn frame_weights(sounding: &[PcSet]) -> PcWeights {
     }
     weights
 }
-
-#[cfg(test)]
-#[path = "chord_tests.rs"]
-mod tests;

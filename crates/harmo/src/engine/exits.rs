@@ -189,7 +189,7 @@ impl Exits {
     }
 
     /// Scores opening a new reading after the hypothesis of one exit.
-    pub(super) fn lead_in(
+    pub fn lead_in(
         &self,
         position: usize,
         opening: &Opening,
@@ -293,7 +293,3 @@ pub fn key_close(history: KeyHistory, segment: &KeySegment, end: usize, rules: &
     let (span, next_slice) = (&slices[segment.heard.start as usize..end], slices.get(end));
     rules.key.score_close(&KeyCloseContext { segment, slices: span, next_slice, history })
 }
-
-#[cfg(test)]
-#[path = "exits_tests.rs"]
-mod tests;

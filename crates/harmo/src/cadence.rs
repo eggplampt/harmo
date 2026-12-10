@@ -4,14 +4,14 @@
 //! holds them, and judges each segment that opens by the rules in `rules`, every one of which cites its
 //! sources. `reader` applies it to the readings held at each moment and to the reading ranked first at the end.
 
-mod chords;
+pub mod chords;
 pub mod detector;
 mod half;
 pub mod hearing;
 pub mod judgment;
 mod meter;
 pub mod reader;
-mod repeats;
+pub mod repeats;
 mod restatement;
 pub mod rules;
 mod standing;

@@ -57,7 +57,3 @@ fn place(cadence: &CadencePlaceOutput) -> String {
 fn name(cadence: &CadencePlaceOutput) -> String {
     format!("{} in {}", cadence.cadence.kind, cadence.cadence.key)
 }
-
-#[cfg(test)]
-#[path = "cadences_tests.rs"]
-mod tests;

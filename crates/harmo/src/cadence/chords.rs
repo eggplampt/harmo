@@ -40,7 +40,7 @@ pub(super) fn is_cadential_six_four(segment: &KeySegment, key: Key) -> bool {
 const HEARD_AHEAD: f64 = 2.0;
 
 /// Returns whether the melody closes on the key's tonic over the segment (see `closing_soprano`).
-pub(super) fn is_perfect(slices: &[Slice], arrival: &KeySegment, key: Key) -> bool {
+pub fn is_perfect(slices: &[Slice], arrival: &KeySegment, key: Key) -> bool {
     closing_soprano(slices, arrival, key) == Some(key.tonic)
 }
 
@@ -95,7 +95,3 @@ pub(super) fn dominant(key: Key) -> Tpc {
 pub(super) fn submediant(key: Key) -> Tpc {
     key.tpc_of(Degree { number: 6, alteration: 0 })
 }
-
-#[cfg(test)]
-#[path = "chords_tests.rs"]
-mod tests;

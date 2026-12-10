@@ -13,7 +13,7 @@
 //! a tonicized area read as a modulation beyond the chords `Tonicization` allows,
 //! a change of key written at a chord that belongs to only one of the keys, or roots a third apart.
 
-pub(crate) mod bass;
+pub mod bass;
 pub mod detail;
 pub(crate) mod pedal;
 pub mod pivot;
@@ -577,11 +577,3 @@ fn neighbor_partners(
     };
     (0..runs.len()).map(pair).collect()
 }
-
-#[cfg(test)]
-#[path = "equivalence_tests.rs"]
-mod tests;
-
-#[cfg(test)]
-#[path = "equivalence_tonicization_tests.rs"]
-mod tonicization_tests;

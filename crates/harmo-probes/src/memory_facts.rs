@@ -236,7 +236,3 @@ fn phrase_closing_tonic(slices: &[Slice], past: &[SegmentReading], at: usize) ->
     let closing = past.iter().find(|s| s.slices.0 < start && start <= s.slices.1)?;
     is_tonic(&closing.label).then_some(closing.label.key)
 }
-
-#[cfg(test)]
-#[path = "memory_facts_tests.rs"]
-mod tests;

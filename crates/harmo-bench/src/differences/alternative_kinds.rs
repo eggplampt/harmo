@@ -99,7 +99,3 @@ fn misordered_pair(verdicts: &[OfferedVerdict]) -> Option<(usize, usize)> {
     let after = verdicts[unexplained..].iter().position(|v| !is_unexplained(v))?;
     Some((unexplained, unexplained + after))
 }
-
-#[cfg(test)]
-#[path = "alternative_kinds_tests.rs"]
-mod tests;

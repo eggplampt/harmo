@@ -82,7 +82,3 @@ fn texture_of(slices: &[Slice], range: Range<usize>) -> LineTexture {
 fn is_chord(slice: &Slice) -> bool {
     slice.notes.iter().any(|n| n.tpc != slice.notes[0].tpc)
 }
-
-#[cfg(test)]
-#[path = "texture_tests.rs"]
-mod tests;

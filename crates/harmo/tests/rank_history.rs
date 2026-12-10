@@ -1,8 +1,6 @@
 //! End-to-end tests of rank histories and of the record of why readings leave the beam.
 
-mod common;
-
-use common::fixture_path;
+use crate::common::fixture_path;
 use harmo::engine::history::{
     ChordReading, chord_reading_at, layer_rank_histories, rank_histories, reading_at, segment_at,
 };

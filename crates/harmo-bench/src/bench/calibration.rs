@@ -119,7 +119,3 @@ fn gapped_readings(
 fn within_reach<T: PartialEq>(held: impl Iterator<Item = (f32, T)>, best: f32) -> Vec<(T, f32)> {
     by_shortfall(held, best, REACH, usize::MAX)
 }
-
-#[cfg(test)]
-#[path = "calibration_tests.rs"]
-mod tests;

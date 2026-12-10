@@ -358,7 +358,3 @@ fn has_dominant_function(segment: &KeySegment) -> bool {
 fn is_in_root_position(segment: &KeySegment) -> bool {
     segment.heard.bass_tpc() == segment.heard.chord.root
 }
-
-#[cfg(test)]
-#[path = "key_memory_tests.rs"]
-mod tests;

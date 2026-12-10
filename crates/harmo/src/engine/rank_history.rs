@@ -151,7 +151,3 @@ fn best_ranks(held: &[usize], histories: usize) -> Vec<Option<usize>> {
     }
     ranks
 }
-
-#[cfg(test)]
-#[path = "rank_history_tests.rs"]
-mod tests;

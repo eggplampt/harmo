@@ -82,7 +82,3 @@ pub fn has_root_change_near(top: &[Option<Label>], frame: usize, reach: usize) -
     let first = frame.saturating_sub(reach).max(1);
     (first..=frame + reach).filter(|&f| f < top.len()).any(|f| root(f) != root(f - 1))
 }
-
-#[cfg(test)]
-#[path = "missed_chord_tests.rs"]
-mod tests;

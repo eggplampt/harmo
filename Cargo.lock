@@ -107,6 +107,7 @@ dependencies = [
 name = "harmo"
 version = "0.1.0"
 dependencies = [
+ "harmo",
  "roxmltree",
  "serde",
  "serde_json",

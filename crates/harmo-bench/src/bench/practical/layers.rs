@@ -28,7 +28,3 @@ pub fn chord_category(expert: &ExpertRuns, judged: &ReadingRuns, place: &ChordPl
         _ => Category::Defensible,
     })
 }
-
-#[cfg(test)]
-#[path = "layers_tests.rs"]
-mod tests;

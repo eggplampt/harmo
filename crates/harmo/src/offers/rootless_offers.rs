@@ -51,7 +51,3 @@ pub fn rootless_spelling(reading: &Label, slice: &Slice) -> Option<ChordName> {
         },
     })
 }
-
-#[cfg(test)]
-#[path = "rootless_offers_tests.rs"]
-mod tests;

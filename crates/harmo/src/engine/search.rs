@@ -14,7 +14,7 @@
 //! Hypotheses that open the same reading at the same slice after the same chord hypothesis are one,
 //! keeping the best history.
 
-pub(crate) mod step;
+pub mod step;
 pub mod timing;
 
 use super::candidate_cut::CandidateCut;
@@ -301,7 +301,3 @@ fn rank_final(
     ranking.sort_by(|a, b| b.1.total_cmp(&a.1));
     ranking
 }
-
-#[cfg(test)]
-#[path = "search_tests.rs"]
-mod tests;

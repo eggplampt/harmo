@@ -44,7 +44,7 @@ fn print_set(name: &str, pairs: &[PairedCounts]) {
 }
 
 /// The alternatives of a piece: their total, then the number in each category.
-fn alternative_counts(counts: &PracticalCounts) -> Vec<u64> {
+pub fn alternative_counts(counts: &PracticalCounts) -> Vec<u64> {
     let by_kind = by_category(&counts.alternatives);
     [by_kind.iter().sum()].into_iter().chain(by_kind).collect()
 }
@@ -92,7 +92,3 @@ fn format_interval(interval: &Interval, decimals: usize) -> String {
     let Interval { change, low, high } = interval;
     format!("{change:+.decimals$} [{low:+.decimals$},{high:+.decimals$}]")
 }
-
-#[cfg(test)]
-#[path = "offered_tests.rs"]
-mod tests;

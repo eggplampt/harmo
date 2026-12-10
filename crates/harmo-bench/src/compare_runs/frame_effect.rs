@@ -166,7 +166,3 @@ fn is_misordered(offers: &[Offer]) -> bool {
     let first_unexplained = offers.iter().position(|offer| offer.verdicts[0] == Category::Unexplained);
     first_unexplained.is_some_and(|first| has_acceptable(&offers[first..]))
 }
-
-#[cfg(test)]
-#[path = "frame_effect_tests.rs"]
-mod tests;

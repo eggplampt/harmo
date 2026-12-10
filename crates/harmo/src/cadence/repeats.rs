@@ -14,14 +14,14 @@ use std::ops::Range;
 pub(super) type FirstEndings = Vec<Range<usize>>;
 
 /// Returns the first endings of the piece, one for each later ending.
-pub(super) fn first_endings(slices: &[Slice]) -> FirstEndings {
+pub fn first_endings(slices: &[Slice]) -> FirstEndings {
     let marked = slices.iter().enumerate();
     marked.filter_map(|(at, slice)| slice.replaces_ending.map(|first| first..at)).collect()
 }
 
 /// Returns the first endings that the listener at slice `at` has heard replaced: those whose later ending
 /// has begun by then.
-pub(super) fn replaced_by(first_endings: &[Range<usize>], at: usize) -> &[Range<usize>] {
+pub fn replaced_by(first_endings: &[Range<usize>], at: usize) -> &[Range<usize>] {
     &first_endings[..first_endings.partition_point(|ending| ending.end <= at)]
 }
 
@@ -32,7 +32,7 @@ pub(super) fn is_replaced(replaced: &[Range<usize>], at: usize) -> bool {
 
 /// Returns the bars between two slices as the listener hears them, leaving out the replaced first endings
 /// that lie between them.
-pub(super) fn bars_between(slices: &[Slice], replaced: &[Range<usize>], from: usize, to: usize) -> usize {
+pub fn bars_between(slices: &[Slice], replaced: &[Range<usize>], from: usize, to: usize) -> usize {
     let skipped: usize = replaced
         .iter()
         .filter(|ending| from < ending.start && ending.end <= to)
@@ -45,7 +45,7 @@ pub(super) fn bars_between(slices: &[Slice], replaced: &[Range<usize>], from: us
 /// A segment that runs into a first ending ends where it begins, and one that runs from a first ending into
 /// its later ending begins anew there, so a chord that the reading holds across the two endings opens at
 /// the later ending as it did at the first.
-pub(super) fn heard_segments(
+pub fn heard_segments(
     segments: &[KeySegment],
     slices: &[Slice],
     replaced: &[Range<usize>],
@@ -85,7 +85,3 @@ fn outside((from, to): (usize, Option<usize>), ending: &Range<usize>) -> Vec<(us
     let after = (to_or_end > ending.end).then_some((ending.end, to));
     before.into_iter().chain(after).collect()
 }
-
-#[cfg(test)]
-#[path = "repeats_tests.rs"]
-mod tests;

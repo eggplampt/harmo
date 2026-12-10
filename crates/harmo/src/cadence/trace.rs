@@ -199,7 +199,3 @@ pub fn describe(segment: &KeySegment) -> String {
 fn finding(rule: &'static str, found: String) -> Finding {
     Finding { rule, found }
 }
-
-#[cfg(test)]
-#[path = "trace_tests.rs"]
-mod tests;

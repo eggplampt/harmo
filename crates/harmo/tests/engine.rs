@@ -1,8 +1,12 @@
 //! End-to-end tests: MusicXML in, analysis out.
 
-mod common;
+mod exits;
+mod pruning;
+mod rank_history;
+mod search;
+mod trace;
 
-use common::fixture_path;
+use crate::common::fixture_path;
 use harmo::engine::path::settled_segments;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::{Config, analyze};

@@ -103,7 +103,3 @@ pub fn is_tonic_label(label: &Label) -> bool {
     let degree = label.degree;
     label.secondary.is_none() && degree.number == 1 && degree.alteration == 0 && label.inversion <= 1
 }
-
-#[cfg(test)]
-#[path = "split_tests.rs"]
-mod tests;

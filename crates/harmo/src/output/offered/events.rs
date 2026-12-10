@@ -62,7 +62,3 @@ pub fn offered_events<T: Clone>(
     }
     listed
 }
-
-#[cfg(test)]
-#[path = "events_tests.rs"]
-mod tests;

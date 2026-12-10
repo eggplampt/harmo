@@ -110,7 +110,3 @@ fn near(labels: &[Option<Label>], frame: usize, reach: usize) -> impl Iterator<I
     let end = (frame + reach + 1).min(labels.len());
     labels[frame.saturating_sub(reach)..end].iter().flatten()
 }
-
-#[cfg(test)]
-#[path = "key_tests.rs"]
-mod tests;

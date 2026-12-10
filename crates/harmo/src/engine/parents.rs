@@ -21,7 +21,7 @@ pub enum Level {
 /// A hypothesis that a new reading opens after, by its position among the exits,
 /// with what opening after it costs beyond its lead-in and the level at which the new segment is held.
 #[derive(Clone, Copy)]
-pub(super) struct Parent {
+pub struct Parent {
     pub position: usize,
     pub cost: f32,
     pub level: Level,

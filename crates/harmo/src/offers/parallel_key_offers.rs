@@ -60,7 +60,3 @@ pub fn sounds_minor_mode<'a>(slices: impl IntoIterator<Item = &'a Slice>, key: K
 fn minor_marks(key: Key) -> [Tpc; 2] {
     [key.tonic - 3, key.tonic - 4]
 }
-
-#[cfg(test)]
-#[path = "parallel_key_offers_tests.rs"]
-mod tests;

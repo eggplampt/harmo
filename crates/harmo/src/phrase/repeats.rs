@@ -84,7 +84,3 @@ pub fn heard_previous(
     };
     (0..endings.len()).map(previous).collect()
 }
-
-#[cfg(test)]
-#[path = "repeats_tests.rs"]
-mod tests;

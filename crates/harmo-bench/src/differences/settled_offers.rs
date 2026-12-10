@@ -34,7 +34,3 @@ impl SettledOffers {
         (0..self.offered.len()).filter(|frame| self.labelled[*frame]).map(at)
     }
 }
-
-#[cfg(test)]
-#[path = "settled_offers_tests.rs"]
-mod tests;

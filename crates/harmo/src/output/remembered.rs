@@ -138,7 +138,3 @@ fn phrase_end(held: &KeyHeld, slices: &[Slice]) -> f64 {
         start + slices[start..].iter().position(|slice| slice.phrase != phrase).expect("a phrase ended");
     slices[next - 1].start
 }
-
-#[cfg(test)]
-#[path = "remembered_tests.rs"]
-mod tests;

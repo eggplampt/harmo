@@ -74,7 +74,3 @@ pub fn with_readings_within(ranking: Ranking, within: Vec<Ranked>) -> Ranking {
     alternatives.extend(ranking.alternatives);
     Ranking { own_gap: ranking.own_gap, alternatives }
 }
-
-#[cfg(test)]
-#[path = "alternatives_tests.rs"]
-mod tests;

@@ -71,7 +71,7 @@ whenever you come across a relatively straightforward or discrete subtask of imp
   - specifics:
     - use one expectation per test case.
     - don't use shared state between tests unless this addresses a proven performance bottleneck. prefer repeated calls to setup functions.
-    - keep tests near to the relevant code. Where it's practical (e.g. for most unit tests), name the test file the same as the file with the tested code, but with `.test.ts` instead of `.ts`.
+    - put tests in the `tests` folder, laid out as the source they test: the tests of `src/cadence/detector.rs` go in `tests/cadence/detector.rs`. don't put a test file beside the file it tests. in Rust, a test that must reach private code may instead sit in a `#[cfg(test)] mod tests` block at the end of the file it tests.
 
 # code comments
 

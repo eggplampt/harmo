@@ -60,7 +60,3 @@ fn distinct(hypotheses: impl Iterator<Item = KeyHypothesisId>) -> Vec<KeyHypothe
     seen.dedup();
     seen
 }
-
-#[cfg(test)]
-#[path = "revision_window_tests.rs"]
-mod tests;
