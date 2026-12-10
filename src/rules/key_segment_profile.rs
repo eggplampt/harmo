@@ -5,6 +5,7 @@ use super::sources::{CAPLIN_2024, TEMPERLEY_2001, TEMPERLEY_2007};
 use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
 use crate::engine::key_contexts::KeySliceContext;
 use crate::engine::key_hooks::KeyHook;
+use crate::engine::model::Category;
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::{pitch_class, tpc_name};
 use crate::score::slicing::Slice;
@@ -109,7 +110,9 @@ pub fn assess_segment_fit<R: Recorder>(context: &KeySliceContext, params: &[f64]
     let allowance = DOMINANT_ALLOWANCE.read(params) as f32;
     let fit_in = |key| key_score(&scores, key) + allowance * dominant_allowance(&present, key, chord);
     let key = context.reading.function.key;
-    let home = fit_in(key);
+    let is_lone_chord =
+        holds_only_chord(&present, chord) && context.reading.function.category == Category::Diatonic;
+    let home = if is_lone_chord { best_score(&scores) } else { fit_in(key) };
     let share = TONICIZED_SHARE.read(params) as f32;
     let fit = match context.reading.function.tonicized {
         Some(local) => share * fit_in(local) + (1.0 - share) * home,
@@ -131,7 +134,8 @@ pub fn assess_segment_fit<R: Recorder>(context: &KeySliceContext, params: &[f64]
             .value("best_key", best_name)
             .value("fit", home)
             .condition_if(context.reading.function.tonicized.is_some(), "applied_half", Bears::Neither)
-            .condition_if(dominant_allowance(&present, key, chord) > 0.0, "dominant_allowance", Bears::For);
+            .condition_if(dominant_allowance(&present, key, chord) > 0.0, "dominant_allowance", Bears::For)
+            .condition_if(is_lone_chord, "lone_chord", Bears::For);
         recorder.record(finding);
     }
     score
@@ -165,6 +169,18 @@ fn dominant_allowance(present: &[bool; 12], key: Key, chord: Chord) -> f32 {
         return 0.0;
     }
     -(1.0 - profile_proportions(Mode::Major)[0]).ln()
+}
+
+/// Tells whether every pitch class of the measure is a member of the chord,
+/// so that the measure sounds that chord alone.
+fn holds_only_chord(present: &[bool; 12], chord: Chord) -> bool {
+    let is_member = |pc: usize| chord.members().any(|member| pitch_class(member) as usize == pc);
+    (0..12).all(|pc| !present[pc] || is_member(pc))
+}
+
+/// Returns the score of the key that the measure fits best.
+fn best_score(scores: &[f32; 24]) -> f32 {
+    scores.iter().copied().fold(f32::MIN, f32::max)
 }
 
 /// Looks up a key in scores listed by tonic pitch class, major keys first.
