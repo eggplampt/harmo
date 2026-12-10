@@ -17,16 +17,6 @@ pub struct Hearing {
     pub key: Key,
     pub area_start: u32,
     pub chords: u64,
-    /// A fingerprint of the roots of the chords it hears over the recent music and where each begins.
-    pub roots: u64,
-    /// The same, with the triad of each chord: its root, third and fifth.
-    pub triads: u64,
-    /// The same, with the bass of each chord too.
-    pub basses: u64,
-    /// The same, with the key and function of each chord too.
-    pub functions: u64,
-    /// What it hears of sevenths over the recent music.
-    pub sevenths: super::exits::SeventhBits,
 }
 
 /// For one new reading, where the area of its key began for each exit that already holds that key,
@@ -95,13 +85,7 @@ pub fn hearings(exits: &Exits, moment: &Moment, window: f64) -> Vec<Hearing> {
         let segment = exit.segment.as_ref()?;
         let memory = moment.layers.key_memory.get(exit.hypothesis).after(segment, moment.slices);
         let chords = super::exits::history_print(moment, exit.hypothesis, window, false);
-        let roots = super::exits::root_print(moment, exit.hypothesis, window, 0);
-        let triads = super::exits::root_print(moment, exit.hypothesis, window, 1);
-        let basses = super::exits::root_print(moment, exit.hypothesis, window, 2);
-        let functions = super::exits::root_print(moment, exit.hypothesis, window, 3);
-        let (key, area_start) = (memory.held.key, memory.held.start);
-        let sevenths = super::exits::seventh_bits(moment, exit.hypothesis, window);
-        Some(Hearing { key, area_start, chords, roots, triads, basses, functions, sevenths })
+        Some(Hearing { key: memory.held.key, area_start: memory.held.start, chords })
     };
     exits.keys.iter().map_while(hearing).collect()
 }

@@ -109,11 +109,6 @@ fn hearing_parents(margin: f32, keys: [&str; 2], starts: [u32; 2], chords: [u64;
         key: Key::new(tpc_from_name(keys[i]).unwrap(), Mode::Major),
         area_start: starts[i],
         chords: chords[i],
-        roots: chords[i],
-        triads: chords[i],
-        basses: chords[i],
-        functions: chords[i],
-        sevenths: Default::default(),
     };
     let heard = Some([hearing(0), hearing(1)]);
     let found =

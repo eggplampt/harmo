@@ -55,7 +55,6 @@ impl Exits {
         hearing.add(&scored, beam, &mut found);
         let mut beside = self.parents_among(&scored, detail.clone(), Level::Detail, config);
         hearing.add(&scored, detail, &mut beside);
-        beside.retain(|b| !found.iter().any(|p| p.position == b.position && p.level == b.level));
         found.extend(beside);
         let charged = |parent: Parent| {
             let score = scored[parent.position].score;
@@ -101,12 +100,7 @@ impl Exits {
         }
         self.add_key_parents(scored, positions.clone(), &mut found, config);
         self.add_chord_parents(scored, positions.clone(), &mut found, config);
-        let across = config.history_across && config.history_kin > 0;
-        match (across, level) {
-            (false, _) => self.add_history_parents(scored, positions, &mut found, config),
-            (true, Level::Beam) => self.add_history_parents(scored, 0..self.keys.len(), &mut found, config),
-            (true, Level::Detail) => {}
-        }
+        self.add_history_parents(scored, positions, &mut found, config);
         found
     }
 
@@ -210,35 +204,8 @@ impl Exits {
         }
         let floor = scored[found[0].position].score.total() - config.history_parent_margin;
         let count = if by_margin { usize::MAX } else { config.history_parents };
-        let kin_of = |i: usize| {
-            let hearing = self.hearings.get(scored[i].exit);
-            match config.history_kin {
-                1 => hearing.map(|h| h.chords),
-                2 => hearing.map(|h| h.roots),
-                3 => hearing.map(|h| h.triads),
-                4 => hearing.map(|h| h.basses),
-                5..=7 => hearing.map(|h| h.functions),
-                _ => None,
-            }
-        };
-        let best_kin = kin_of(found[0].position);
-        let best_hearing = self.hearings.get(scored[found[0].position].exit);
-        // With kin 6, a parent may only add sevenths that have sounded to the best parent's chords.
-        let adds_heard_sevenths = |i: usize| {
-            let (Some(best), Some(other)) = (best_hearing, self.hearings.get(scored[i].exit)) else {
-                return false;
-            };
-            let (best, other) = (best.sevenths, other.sevenths);
-            let added = other.sevenths & !best.sevenths;
-            match config.history_kin {
-                6 => best.sevenths & !other.sevenths == 0 && added & !other.heard == 0,
-                7 => (other.sevenths ^ best.sevenths) & !best.partial == 0,
-                _ => true,
-            }
-        };
-        let same_chords = |i: usize| kin_of(i) == best_kin && adds_heard_sevenths(i);
         for _ in 1..count {
-            let with_new_history = |i: &usize| !histories.contains(&history_of(*i)) && same_chords(*i);
+            let with_new_history = |i: &usize| !histories.contains(&history_of(*i));
             let Some(parent) = best_of(scored, &mut positions.clone().filter(with_new_history), &follows)
             else {
                 break;

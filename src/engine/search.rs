@@ -79,13 +79,6 @@ pub struct Config {
     /// after the best hypothesis of every other reading of the recent music (compared as near-copies are,
     /// see `near_copies`) whose lead-in falls no more than this margin below the best parent's.
     pub history_parent_margin: f32,
-    /// A round 47 probe: with `history_parent_margin`, which hypotheses may be such parents, by how they hear
-    /// the last `history_window` quarter notes beside the best parent: 0, any; 1, the same chords, in other keys
-    /// or functions; 2, chords on the same roots, changing at the same places.
-    pub history_kin: u8,
-    /// A round 47 probe: with `history_kin`, such parents are sought beside the beam as well as in it,
-    /// always beside the beam's best parent, and not beside the best hypothesis held beside the beam.
-    pub history_across: bool,
     /// Off at zero: a new reading also opens after the best hypothesis for each place where its key area
     /// would have begun that its other parents do not hold, among those that hear the last `history_window`
     /// quarter notes as the same chords as the best parent, while its lead-in falls no more than this margin
@@ -163,8 +156,6 @@ impl Default for Config {
             history_function: true,
             history_parent_kind: RivalKind::Detail,
             history_parent_margin: 0.0,
-            history_kin: 0,
-            history_across: false,
             hearing_parent_margin: 0.25,
             near_copies: false,
             plausible_key_margin: 0.0,
