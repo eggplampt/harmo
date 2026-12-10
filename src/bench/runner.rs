@@ -23,7 +23,7 @@ use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
 use super::offer_recalled_chord::recalled_chord_reading;
 use super::offer_recalled_key::recalled_key_reading;
-use super::offer_related_keys::{RelatedKeyOffers, places_change_elsewhere};
+use super::offer_related_keys::{KeyHeld, RelatedKeyOffers, places_change_elsewhere};
 use super::offer_remembered_bass::remembered_bass_reading;
 use super::offered_closure::hear_offered;
 use super::offered_counts::{OfferedCounts, offered_counts};
@@ -736,8 +736,9 @@ fn take_within(
 
 /// Returns, where no reading but the first is offered within the offer margin, the best-scoring reading of the
 /// first reading's chord in a related key that `related_key_offers` admits, whatever its score gap; or, with
-/// `pivot`, beside any readings offered, in another key that the first reading's interpretation holds near the
-/// moment, before it or in the music heard since (`places_change_elsewhere`).
+/// `pivot`, in another key that the first reading's interpretation holds near the moment (`places_change_elsewhere`):
+/// beside other readings, before the moment or in the music heard since; beside the first alone, only a key the
+/// music has moved into since the moment, since a key it has left was mostly judged wrong there.
 fn related_key_reading(
     heard: &Heard,
     pool: &OfferPool,
@@ -759,7 +760,8 @@ fn related_key_reading(
     let beyond = pool.hypotheses.iter().filter(|&&n| is_beyond(n) && !pool.is_merged(n));
     let admits = |(_, label): &(KeyHypothesisId, Label)| {
         if pivot {
-            places_change_elsewhere(heard, (*first_holder, first), label)
+            let held = if offered.len() == 1 { KeyHeld::Since } else { KeyHeld::Near };
+            places_change_elsewhere(heard, (*first_holder, first), label, held)
         } else {
             config.related_key_offers.admits(label, first)
         }
