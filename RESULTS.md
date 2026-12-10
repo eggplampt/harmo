@@ -32,7 +32,7 @@ These are the 975 pieces we develop on. On 60 pieces held back for testing, the 
 
 ## Compared with other systems
 
-AugmentedNet, a neural network trained for the same task, gives one label for each moment and reports how often it is exactly the expert's, on the 60 test pieces. To compare, we take one of our engine's readings at each moment: the one its rules score highest once the whole piece is heard. The scores only put the readings it offers in order, so this comparison leaves out the others. On this measure the engine is right for 57% of the music, and higher than AugmentedNet on 6 of the 6 collections it reports.
+AugmentedNet, a neural network trained for the same task, gives one label for each moment and reports how often it is exactly the expert's, on the 60 test pieces. To compare, we take one of our engine's readings at each moment: the one its rules score highest once the whole piece is heard. The scores only put the readings it offers in order, so this comparison leaves out the others. On this measure the engine is right for 58% of the music, and higher than AugmentedNet on 6 of the 6 collections it reports.
 
 | Collection | harmo | AugmentedNet |
 |---|---:|---:|
@@ -42,7 +42,7 @@ AugmentedNet, a neural network trained for the same task, gives one label for ea
 | Bach, The Well-Tempered Clavier | 51% | 46% |
 | Haydn string quartets, Op. 20 | 49% | 49% |
 | Mozart and Beethoven variations | 62% | 43% |
-| Beethoven piano sonatas, first movements | 59% | 45% |
+| Beethoven piano sonatas, first movements | 60% | 45% |
 
 A dash means AugmentedNet reports no figure for that collection.
 
