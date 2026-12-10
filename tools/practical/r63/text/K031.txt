@@ -1,0 +1,44 @@
+K031: openscore-liedercorpus-schubert-franz-schwanengesang-d-957-03-fruhlingssehnsucht, measure 41, time 81.125 (quarter notes from the start)
+expert label(s) at this moment: d: viio43
+key to judge: F (F major)
+
+=== openscore-liedercorpus-schubert-franz-schwanengesang-d-957-03-fruhlingssehnsucht around 81.125
+--- expert (main)
+m38        74.00   Bb: ii [Cm]
+m38        75.00   Ab: V65 [EbMm7]
+m39        76.00   Ab: I [AbM]
+m39        77.00   Ab: V7 [EbMm7]
+m40        78.00   Ab: I [AbM]
+m40        79.00   Ab: V65 [EbMm7]
+m41        80.00   Ab: I [AbM]
+m41        81.00   d: viio43 [C#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m37 73.3333: B4 D5 [F3 D4 D5]
+  m37 73.5: D5 [F3 D4 B4 D5]
+  m37 73.6667: G4 [F3 D4 D5]
+  m38 74: C4 Eb4 Eb5
+  m38 74.3333: C5 Eb5 [C4 Eb4 Eb5]
+  m38 74.6667: F4 [C4 Eb4 Eb5]
+  m38 75: G3 Db4 Eb4 Eb5
+  m38 75.3333: Eb5 [G3 Db4 Eb4 Eb5]
+  m38 75.5: Eb5 [G3 Db4 Eb4 Eb5]
+  m38 75.6667: Bb4 [G3 Db4 Eb4 Eb5]
+  m39 76: Ab3 C4 Eb4 Eb5
+  m39 76.3333: Eb5 [Ab3 C4 Eb4 Eb5]
+  m39 76.6667: Bb4 [Ab3 C4 Eb4 Eb5]
+  m39 77: G3 Db4 Eb4 Eb5 [Eb5]
+  m39 77.3333: Eb5 [G3 Db4 Eb4 Eb5]
+  m39 77.5: F5 [G3 Db4 Eb4 Eb5]
+  m39 77.6667: Bb4 [G3 Db4 Eb4 F5]
+  m40 78: Ab3 C4 Eb4 Eb5
+  m40 78.3333: Eb5 [Ab3 C4 Eb4 Eb5]
+  m40 78.6667: Bb4 [Ab3 C4 Eb4 Eb5]
+  m40 79: G3 Db4 Eb4 [Eb5]
+  m40 79.3333: Eb5 [G3 Db4 Eb4 Eb5]
+  m40 79.6667: Bb4 [G3 Db4 Eb4 Eb5]
+  m41 80: Ab3 C4 Eb4
+  m41 80.3333: Eb5 [Ab3 C4 Eb4]
+  m41 80.6667: Bb4 [Ab3 C4 Eb4]
+  m41 81: G3 Bb3
+  m41 81.3333: E4 [G3 Bb3]
+  m41 81.5: E4 [G3 Bb3 E4]

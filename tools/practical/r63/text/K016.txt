@@ -1,0 +1,51 @@
+K016: variations-and-grounds-mozart-wolfgang-amadeus-k354, measure 186, time 395.375 (quarter notes from the start)
+expert label(s) at this moment: Eb: i6 | Eb: i6
+key to judge: Eb (E-flat major)
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k354 around 395.375
+--- expert (main)
+m195      388.00   Eb: I6 [EbM]
+m195      389.00   Eb: V7 [BbMm7]
+m196      390.00   Eb: i6 [Ebm]
+m196      391.00   Eb: iv [Abm]
+m197      392.00   Eb: i [Ebm]
+m197      393.50   Eb: V7 [BbMm7]
+m198      394.00   Eb: i [Ebm]
+--- expert (B)
+m194      387.50   Eb: V2 [BbMm7]
+m195      388.00   Eb: I6 [EbM]
+m195      389.00   Eb: V7 [BbMm7]
+m196      390.00   Eb: i6 [Ebm]
+m196      391.00   Eb: iv [Abm]
+m197      392.00   Eb: i [Ebm]
+m197      393.50   Eb: V7 [BbMm7]
+m198      394.00   Eb: i [Ebm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m194 387.5: Ab4 G5
+  m194 387.667: F5 [Ab4]
+  m194 387.833: Eb5 [Ab4 F5]
+  m195 388: Eb5 [Ab4]
+  m195 388.25: G4 [Eb5]
+  m195 388.5: Ab4 [Eb5]
+  m195 388.75: Bb4 [Eb5]
+  m195 389: Cb5 D5
+  m195 389.167: Bb4 [D5]
+  m195 389.333: Ab4 [Bb4 D5]
+  m195 389.5: Ab4 Bb4
+  m195 389.667: G4 [Bb4]
+  m195 389.833: F4 [G4 Bb4]
+  m196 390: Gb4
+  m196 390.25: Eb5 [Gb4]
+  m196 390.5: Gb5
+  m196 390.75: Bb4
+  m196 391: Ab4
+  m196 391.25: Cb5 [Ab4]
+  m196 391.5: Eb5
+  m196 391.75: Ab4
+  m197 392: Gb4
+  m197 392.75: Ab4
+  m197 393: Bb4
+  m197 393.5: Bb2 F3 Ab3 Bb3 D4
+  m198 394: Eb3 F3 Ab3 Bb3 D4
+  m198 394.5: Bb2 [F3 Ab3 Bb3 D4]
+  m198 395: Eb2 Gb3 Bb3 Eb4

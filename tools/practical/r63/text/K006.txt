@@ -1,0 +1,24 @@
+K006: textbooks-reger-max-modulation-99b, measure 3, time 10.875 (quarter notes from the start)
+expert label(s) at this moment: gb: i
+key to judge: E (E major)
+
+=== textbooks-reger-max-modulation-99b around 10.875
+--- expert (main)
+m1          3.00   a: i [Am]
+m2          4.00   a: bII6 [BbM]
+m2          4.50   Ab: V6/V [BbM]
+m2          5.00   Ab: V [EbM]
+m2          6.00   gb: V/V [AbM]
+m2          7.00   gb: V6 [DbM]
+m2          7.50   gb: V65 [DbMm7]
+m3          8.00   gb: i [Gbm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m1 3: A3 C5 [E4]
+  m1 3.5: C4 [A3 E4 C5]
+  m2 4: D3 D4 F4 Bb4
+  m2 4.5: F4 [D3 F4 Bb4]
+  m2 5: Eb3 Eb4 G4 [Bb4]
+  m2 6: Ab3 Ab4 C5 [Eb4]
+  m2 7: F3 Db4 Db5 [Ab4]
+  m2 7.5: Cb5 [F3 Db4 Ab4]
+  m3 8: Gb3 Gb4 Bbb4 [Db4]

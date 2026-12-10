@@ -1,0 +1,15 @@
+K018: textbooks-rimsky-korsakov-nicolai-practical-manual-of-harmony-17d, measure 1, time 8.875 (quarter notes from the start)
+expert label(s) at this moment: a: iio6/III
+key to judge: c (C minor)
+
+=== textbooks-rimsky-korsakov-nicolai-practical-manual-of-harmony-17d around 8.875
+--- expert (main)
+m1          2.00   a: iio6/III [Dd]
+m1          4.00   a: V2/III [GMm7]
+m2          6.00   a: III6 [CM]
+m2          8.00   a: VI [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m1 2: F3 D4 Ab4 D5
+  m1 4: G4 B4 [F3 D4]
+  m2 6: E3 C4 G4
+  m2 8: F3 F4 A4 [C4]

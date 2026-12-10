@@ -1,0 +1,24 @@
+K052: openscore-liedercorpus-chaminade-cecile-sur-la-plage, measure 32, time 93.5 (quarter notes from the start)
+expert label(s) at this moment: d: I
+key to judge: g (G minor)
+
+=== openscore-liedercorpus-chaminade-cecile-sur-la-plage around 93.5
+--- expert (main)
+m29        86.00   d: V2 [AMm7]
+m30        87.00   d: i6 [Dm]
+m31        90.00   d: iv7 [Gmm7]
+m31        92.00   d: V [AM]
+m32        93.00   d: I [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m29 86: G1 G2 C#4 E4 A4 C#5
+  m30 87: F1 F2 D4 A4 D5
+  m30 88: F3 A3 D4 D5 A5 D6 [F1 F2 D5]
+  m30 88.5: A4 [F1 F2 F3 A3 D4 D5 A5 D6]
+  m30 89: F4 [F1 F2 F3 A3 D4 D5 A5 D6]
+  m30 89.5: D4 [F1 F2 F3 A3 D4 D5 A5 D6]
+  m31 90: G1 G2 F3 Bb3 D4 F4
+  m31 91: F4 Bb4 D5 [G1 G2 F4]
+  m31 92: A1 A2 C#4 E4 A4 C#5
+  m31 92.5: D4 [A1 A2 C#4 E4 A4 C#5]
+  m32 93: D1 D2 D3 F#3 A3 D4
+  m32 94: A3 D4 F#4 A4 D5 F#5 A5 D6 [D1 D2 D4]

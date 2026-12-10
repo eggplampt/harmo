@@ -1,0 +1,24 @@
+K044: openscore-liedercorpus-zumsteeg-emilie-6-lieder-op-4-1-die-kapelle, measure 19, time 74.875 (quarter notes from the start)
+expert label(s) at this moment: ab: i
+key to judge: Ab (A-flat major)
+
+=== openscore-liedercorpus-zumsteeg-emilie-6-lieder-op-4-1-die-kapelle around 74.875
+--- expert (main)
+m18        67.00   ab: i [Abm]
+m18        67.50   ab: VI [FbM]
+m19        68.00   ab: iio6 [Bbd]
+m19        69.00   ab: V7 [EbMm7]
+m19        70.00   ab: i [Abm]
+m20        72.00   ab: VI6 [FbM]
+m20        74.00   ab: i [Abm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m18 67: Ab3 Eb4 Ab4 Cb5
+  m18 67.5: Fb3 Fb4 Ab4 Cb5
+  m19 68: Db3 Fb4 Bb4 Db5
+  m19 69: Eb3 Db4 G4 Bb4
+  m19 70: Ab2 Cb4 Eb4 Ab4 Cb5
+  m20 72: Ab3 Fb4 Ab4 Ab5
+  m20 73: Eb4 Gb5 [Ab3 Ab4]
+  m20 73.5: Db4 Fb5 [Ab3 Ab4]
+  m20 74: Ab3 Cb4 Ab4 Eb5
+  m20 75: Fb3 Cb4 Fb4 Ab4

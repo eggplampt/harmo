@@ -101,6 +101,7 @@ fn main() {
         Some("probe-lost") => probe_lost(&args),
         Some("probe-both-chords") => probe_both_chords(&args),
         Some("probe-both-keys") => probe_both_keys(&args),
+        Some("probe-added-keys") => probe_added_keys(&args),
         Some("probe-recovery") => probe_recovery(&args),
         Some("probe-ranked-low") => probe_ranked_low(&args),
         Some("results") => results(&args),
@@ -306,6 +307,17 @@ fn probe_both_chords(args: &Args) -> Result<(), String> {
         return Ok(());
     }
     harmo::bench::probe_both_chords::print_summary(&missed);
+    Ok(())
+}
+
+fn probe_added_keys(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    for found in harmo::bench::probe_added_keys::probe(&pieces, &rules, &config) {
+        println!("{}", serde_json::to_string(&found).map_err(|e| e.to_string())?);
+    }
     Ok(())
 }
 

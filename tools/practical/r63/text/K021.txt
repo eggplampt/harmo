@@ -1,0 +1,28 @@
+K021: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-09, measure 10, time 57.875 (quarter notes from the start)
+expert label(s) at this moment: f#: viio6/V
+key to judge: C# (C-sharp major)
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-09 around 57.875
+--- expert (main)
+m9         51.00   f#: V65 [C#Mm7]
+m10        54.00   f#: i [F#m]
+m10        55.50   f#: iio64 [G#d]
+m10        57.00   f#: viio6/V [B#d]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m9 50: F#3 A5
+  m9 50.5: G#3 B5
+  m9 51: E#3 C#5
+  m9 51.5: G#3 E#5 [E#3]
+  m9 52: B3 G#5 [E#3]
+  m9 52.5: D4 B5 [E#3]
+  m9 53: B3 [E#3 B5]
+  m9 53.5: C#4 [E#3 B5]
+  m10 54: F#3 [C#4 B5]
+  m10 54.5: G#5 [F#3 C#4]
+  m10 55: A5 [F#3 C#4]
+  m10 55.5: D3 B3 [A5]
+  m10 56: F#5 [D3 B3]
+  m10 56.5: G#5 [D3 B3]
+  m10 57: D#3 B#3 [G#5]
+  m10 57.5: E#5 [D#3 B#3]
+  m10 58: F#5 [D#3 B#3]

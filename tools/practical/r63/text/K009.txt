@@ -1,0 +1,40 @@
+K009: quartets-beethoven-ludwig-van-op127-3, measure 92, time 272.0 (quarter notes from the start)
+expert label(s) at this moment: Eb: V
+key to judge: eb (E-flat minor)
+
+=== quartets-beethoven-ludwig-van-op127-3 around 272
+--- expert (main)
+m90       264.00   Eb: ii43 [Fmm7]
+m91       265.00   Eb: I6 [EbM]
+m91       267.00   Eb: IV [AbM]
+m91       267.75   Eb: viio/V [Ad]
+m92       268.00   Eb: V [BbM]
+m92       270.00   Eb: I6 [EbM]
+m93       271.00   Eb: V2 [BbMm7]
+m93       272.00   Eb: V65 [BbMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m90 264: F3 Ab3 Eb5
+  m90 264.5: Ab3 [Eb5]
+  m90 264.75: C4 [Ab3 Eb5]
+  m91 265: G3 Bb3
+  m91 265.5: G4 Bb4 [Bb3]
+  m91 265.75: Eb5 [Bb3 G4 Bb4]
+  m91 266: G3 Eb6
+  m91 266.5: G3 [Eb6]
+  m91 266.75: Bb3 Eb4 [G3 Eb6]
+  m91 267: Ab3 C4 Eb5
+  m91 267.5: A3 [Eb5]
+  m91 267.75: Eb4 [A3 Eb5]
+  m92 268: Bb3 D4
+  m92 268.5: F4 [D4]
+  m92 268.75: Bb4 [D4 F4]
+  m92 269: F3 Bb5 [D4]
+  m92 269.5: Bb3 [D4 Bb5]
+  m92 269.75: Bb3 [Bb3 D4 Bb5]
+  m92 270: G3 Eb4 Bb4
+  m92 270.5: Bb3 [Eb4 Bb4]
+  m93 271: Ab3 F4
+  m93 271.5: F3 [F4]
+  m93 271.75: Bb4 [F3 F4]
+  m93 272: D3 Bb5
+  m93 272.5: D3 [Bb5]

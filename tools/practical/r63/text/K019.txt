@@ -1,0 +1,19 @@
+K019: early-choral-monteverdi-claudio-madrigals-book-4-20, measure 108, time 434.875 (quarter notes from the start)
+expert label(s) at this moment: a: i
+key to judge: A (A major)
+
+=== early-choral-monteverdi-claudio-madrigals-book-4-20 around 434.875
+--- expert (main)
+m108      428.00   a: i [Am]
+m109      432.00   a: VI65 [FMM7]
+m109      434.00   a: iv64 [Dm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m107 427: A2 C4 [E3 A3 E4]
+  m108 428: A2 E3 A3 C4 E4
+  m108 429: C4 [A2 E3 A3 E4]
+  m108 430: A2 E3 A3 C4 E4
+  m108 431: E3 A3 E4 [A2 C4]
+  m109 432: A2 E3 A3 C4 F4
+  m109 433: A3 [A2 E3 A3 F4]
+  m109 434: D3 D4 F4 [A2 A3]
+  m109 435: A2 A3 [D3 D4 F4]

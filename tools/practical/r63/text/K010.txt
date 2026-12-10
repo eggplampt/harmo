@@ -1,0 +1,20 @@
+K010: piano-sonatas-beethoven-ludwig-van-op007-1, measure 156, time 467.625 (quarter notes from the start)
+expert label(s) at this moment: f: V7
+key to judge: F (F major)
+
+=== piano-sonatas-beethoven-ludwig-van-op007-1 around 467.625
+--- expert (main)
+m154      460.00   f: V7 [CMm7]
+m155      462.00   f: i [Fm]
+m155      463.00   f: i64 [Fm]
+m156      466.00   f: V7 [CMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m154 460.002: C3 Bb3 E4 Db5
+  m154 461.502: G3 Bb4 [C3 E4]
+  m155 462.002: F3 Ab3 F4 Ab4
+  m155 463.002: Ab2 Ab3
+  m155 464.502: F2 F3
+  m156 465.002: C2 C3
+  m156 466.002: C3 Bb3 E4 Db5 E5
+  m156 467.502: G3 Bb4 [C3 E4 E5]
+  m157 468.002: F3 Ab3 F4 Ab4 F5
