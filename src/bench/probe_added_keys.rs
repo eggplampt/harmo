@@ -2,8 +2,9 @@
 //! labelled frame, each key offered two bars on that neither the keys offered before those rules nor the readings
 //! offered whole without them hold, with the rule that added it and the bench's verdict on it, judged as
 //! `layer_judged` judges it. The rules are round 63's parallel key and key an applied chord tonicizes, and the
-//! change of key placed at another chord (rounds 43 and 55 where the first reading stands alone, round 61 beside
-//! other readings), which adds the key with a reading offered whole.
+//! change of key placed at another chord, which adds the key with a reading offered whole: beside other readings
+//! (`pivot_beside`), or, where the list without it holds the first reading alone (`pivot_alone`), as a reading
+//! offered at the time that the key heard at the time recalls.
 
 use super::layer_frames::{layer_candidates, layer_offers_from, layer_offers_heard};
 use super::offer_pool::OfferPool;
