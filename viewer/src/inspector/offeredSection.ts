@@ -3,6 +3,7 @@ import { el } from "../dom/element";
 import { beatFigures } from "../lanes/numeralStack";
 import { chordSymbol } from "../wording/chordSymbol";
 import { offeredNote } from "../wording/countSentences";
+import { countWords, listWords } from "../wording/grammar";
 import { gapWords, isSameReading, readingInKey } from "../wording/readingWords";
 import { section } from "./parts";
 
@@ -18,6 +19,8 @@ export interface OfferedView {
   selected: OfferedChoice;
   /** How long after the chord began the readings were taken, in quarter notes. */
   lag: number;
+  /** The readings offered when the chord was first heard, where those listed are taken later. */
+  atTheTime?: { offered: Offered; lag: number };
   choose(choice: OfferedChoice): void;
 }
 
@@ -32,7 +35,9 @@ export function offeredSection(view: OfferedView): HTMLElement {
     const isTop = isSameReading(offer.reading, top);
     const choice = { offer: isTop ? null : index };
     const isSelected = "offer" in selected && selected.offer === choice.offer;
-    return offerRow(offer, isTop ? view.topTag : "", isSelected, () => view.choose(choice));
+    return offerRow(offer, isTop ? view.topTag : offerTag(offer), isSelected, () =>
+      view.choose(choice),
+    );
   });
   const beats = beatFigures(offered)
     .filter(({ chord }) => !isSameReading(chord.heard_as!, top))
@@ -49,8 +54,29 @@ export function offeredSection(view: OfferedView): HTMLElement {
       );
   return section(
     "Roman-numeral readings offered here",
-    [el("div", "offers", [...rows, ...beats]), unoffered],
+    [el("div", "offers", [...rows, ...beats]), unoffered, droppedNote(view)],
     offeredNote(view.lag),
+  );
+}
+
+/** Tags an offered reading that the list adds beyond those its score places there. */
+function offerTag(offer: JointOffer): string {
+  if (offer.recalled) return "as first heard";
+  return offer.heard_at_beat ? "heard at the beat" : "";
+}
+
+/** Names the readings offered when the chord was first heard that the list taken later no longer offers. */
+function droppedNote({ offered, atTheTime, lag }: OfferedView): HTMLElement | null {
+  if (!atTheTime) return null;
+  const dropped = atTheTime.offered.joint.filter(
+    (early) => !offered.joint.some((offer) => isSameReading(offer.reading, early.reading)),
+  );
+  if (dropped.length === 0) return null;
+  const names = listWords(dropped.map((offer) => readingInKey(offer.reading)));
+  return el(
+    "p",
+    "insp-note",
+    `Offered ${countWords(atTheTime.lag, "quarter note")} after the chord began, but no longer ${countWords(lag, "quarter note")} after it: ${names}.`,
   );
 }
 
@@ -60,7 +86,8 @@ function offerRow(
   isSelected: boolean,
   onClick: () => void,
 ): HTMLElement {
-  return rowButton(offer.reading, tag, gapWords(offer.score_gap), isSelected, onClick);
+  const value = offer.recalled ? "" : gapWords(offer.score_gap);
+  return rowButton(offer.reading, tag, value, isSelected, onClick);
 }
 
 function beatRow(chord: ChordOffer, isSelected: boolean, onClick: () => void): HTMLElement {

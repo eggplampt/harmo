@@ -7,14 +7,54 @@ export interface Listening {
   /** The segments held after each slice, in time order. Unchanged segments are shared between slices. */
   held: HeldSegment[][];
   /** What was offered for the music at each time where some reading begins a chord. */
-  places: Map<number, OfferedPlace>;
+  places: Map<number, PlaceOffers>;
 }
 
-/** The readings offered where a chord begins, and whether the key was open there. */
+/** The readings offered where a chord begins, at the time and once settled, and whether the key was open there. */
+export interface PlaceOffers {
+  measure: string;
+  atTheTime: Offered;
+  settled?: Offered;
+  keyStatus: KeyStatus | null;
+  lags: OfferLags;
+}
+
+/** How many quarter notes after a chord begins its readings are offered at the time and once settled. */
+export interface OfferLags {
+  atTheTime: number;
+  settled: number;
+}
+
+/** The readings offered where a chord begins as a listener knows them at some point, and whether the key was open there. */
 export interface OfferedPlace {
   measure: string;
   offered: Offered;
+  /** How many quarter notes after the chord began the readings were offered. */
+  lag: number;
   keyStatus: KeyStatus | null;
+}
+
+/** The readings offered where the span of the reading ranked first at the end begins, once settled where the document gives them. */
+export interface ShownOffers {
+  offered: Offered;
+  lag: number;
+}
+
+/** Returns the lags at which the document offers readings at the time and once settled. */
+export function offerLagsOf(document: AnalysisDocument): OfferLags {
+  const { lag, settled_lag } = document.offer_settings;
+  return { atTheTime: lag, settled: settled_lag ?? lag };
+}
+
+/** Returns the readings offered for a span that the whole-piece view shows: those offered once settled. */
+export function spanOffers(
+  document: AnalysisDocument,
+  span: { offered: Offered; settled?: Offered },
+): ShownOffers {
+  const lags = offerLagsOf(document);
+  return span.settled
+    ? { offered: span.settled, lag: lags.settled }
+    : { offered: span.offered, lag: lags.atTheTime };
 }
 
 /** Rebuilds the reading held after every slice, or returns undefined for a document without moments. */
@@ -32,18 +72,21 @@ export function listeningOf(document: AnalysisDocument): Listening | undefined {
 }
 
 /** Gathers what was offered at the start of each span of the reading ranked first at the end and at every other held start. */
-function placesOf(document: AnalysisDocument): Map<number, OfferedPlace> {
-  const places = new Map<number, OfferedPlace>();
-  for (const { start, measure, offered, key_status } of document.segments)
-    places.set(start, { measure, offered, keyStatus: key_status });
-  for (const { start, measure, offered, key_status } of document.held_starts ?? [])
-    places.set(start, { measure, offered, keyStatus: key_status });
+function placesOf(document: AnalysisDocument): Map<number, PlaceOffers> {
+  const lags = offerLagsOf(document);
+  const places = new Map<number, PlaceOffers>();
+  for (const { start, measure, offered, settled, key_status } of [
+    ...document.segments,
+    ...(document.held_starts ?? []),
+  ])
+    places.set(start, { measure, atTheTime: offered, settled, keyStatus: key_status, lags });
   return places;
 }
 
 /**
  * Returns what was offered for the chord that begins at a time, once the listener
- * who has heard up to a slice has heard the music it was offered from.
+ * who has heard up to a slice has heard the music it was offered from:
+ * the readings offered once settled when the listener has heard that far, and before then those offered at the time.
  */
 export function offeredBy(
   listening: Listening,
@@ -51,7 +94,11 @@ export function offeredBy(
   start: number,
 ): OfferedPlace | undefined {
   const place = listening.places.get(start);
-  return place && place.offered.beam_slice <= slice ? place : undefined;
+  if (!place || place.atTheTime.beam_slice > slice) return undefined;
+  const { measure, keyStatus, settled, lags } = place;
+  return settled && settled.beam_slice <= slice
+    ? { measure, keyStatus, offered: settled, lag: lags.settled }
+    : { measure, keyStatus, offered: place.atTheTime, lag: lags.atTheTime };
 }
 
 /** Returns the measure in which the slice sounding at a time begins. */

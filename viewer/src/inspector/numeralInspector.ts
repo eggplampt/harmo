@@ -18,6 +18,7 @@ import { rulesSection } from "./rulesSection";
 import { offeredSection } from "./offeredSection";
 import { tonicizationSection } from "./tonicizationInspector";
 import { readingAtTheTime } from "../lanes/numeralLane";
+import { offerLagsOf, spanOffers } from "../listening/listening";
 
 /** Builds the inspector for a Roman-numeral reading of a span: the first-ranked reading's, or another one offered for the span. */
 export function numeralInspector(
@@ -26,11 +27,12 @@ export function numeralInspector(
   offerIndex: number | null,
 ): Node[] {
   const segment = context.document.segments[span]!;
-  const offer = offerIndex === null ? undefined : segment.offered.joint[offerIndex];
+  const shown = spanOffers(context.document, segment);
+  const offer = offerIndex === null ? undefined : shown.offered.joint[offerIndex];
   const reading = offer?.reading ?? segment.reading;
   const inspected =
-    offerIndex ?? segment.offered.joint.findIndex((joint) => isSameReading(joint.reading, reading));
-  const explained = explanationView(context, segment.offered.joint, inspected, {
+    offerIndex ?? shown.offered.joint.findIndex((joint) => isSameReading(joint.reading, reading));
+  const explained = explanationView(context, shown.offered.joint, inspected, {
     document: context.document,
     segment,
   });
@@ -45,11 +47,14 @@ export function numeralInspector(
     offer ? null : tonicizationSection(context, span),
     offer ? null : atTheTimeSection(context, segment),
     offeredSection({
-      offered: segment.offered,
+      ...shown,
+      atTheTime: segment.settled && {
+        offered: segment.offered,
+        lag: offerLagsOf(context.document).atTheTime,
+      },
       top: segment.reading,
       topTag: "ranked first",
       selected: { offer: offerIndex },
-      lag: context.document.offer_settings.lag,
       choose: (choice) =>
         context.select(
           "beat" in choice

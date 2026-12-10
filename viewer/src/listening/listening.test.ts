@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { chorale001 } from "../testing/chorale001";
 import { readingInKey } from "../wording/readingWords";
 import { cadencesHeldAt, finalCadenceOf, firstHeldAfter, givenUpAfter } from "./heldCadences";
-import { listeningOf, segmentAt, sliceAt } from "./listening";
+import { listeningOf, offeredBy, segmentAt, sliceAt } from "./listening";
 import { barStep, endPosition, nearestStop, timeOfPosition } from "./playheadSteps";
 
 const listening = listeningOf(chorale001)!;
@@ -25,6 +25,17 @@ test("a moment replaces the segments from the first one it lists", () => {
 
 test("at the downbeat of m. 15 the listener holds the dominant of m. 14 in C", () => {
   expect(readingInKey(segmentAt(listening.held[51]!, 39)!.reading)).toBe("V7 in C");
+});
+
+test("a chord's readings offered once settled replace those offered at the time when the listener has heard that far", () => {
+  const span = chorale001.segments[5]!;
+  const settled = { beam_slice: span.offered.beam_slice + 4, joint: [] };
+  const segments = chorale001.segments.map((other) =>
+    other === span ? { ...span, settled } : other,
+  );
+  const heard = listeningOf({ ...chorale001, segments })!;
+  const at = (slice: number) => offeredBy(heard, slice, span.start)?.offered;
+  expect([at(settled.beam_slice - 1), at(settled.beam_slice)]).toEqual([span.offered, settled]);
 });
 
 test("a document without moments has no listening", () => {

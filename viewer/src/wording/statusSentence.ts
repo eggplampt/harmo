@@ -1,19 +1,37 @@
-import type { AnalysisDocument, Cadence, PhraseEnding, Segment } from "../analysisDocument";
+import type {
+  AnalysisDocument,
+  Cadence,
+  Offered,
+  PhraseEnding,
+  Segment,
+} from "../analysisDocument";
 import { keepsOpen, offersBeside } from "../lanes/numeralStack";
-import { listWords } from "./grammar";
+import { spanOffers } from "../listening/listening";
+import { capitalized, countWords, listWords } from "./grammar";
 import { cadenceInKeyWords, readingInKey } from "./readingWords";
 
-/** Says whether a span is settled, and if not, which readings it is open between. */
+/**
+ * Says whether a span is settled, and if not, which readings it is open between, among the readings offered
+ * once settled, or, where none of those comes close, among those offered when the chord was first heard.
+ */
 export function readingStatusSentence(document: AnalysisDocument, segment: Segment): string {
   if (segment.status === "Determined")
     return "Settled: no other Roman-numeral reading comes close.";
-  const close = offersBeside(segment.offered, segment.reading).filter(({ offer }) =>
-    keepsOpen(document, offer),
-  );
-  if (close.length === 0)
+  const close = (offered: Offered) =>
+    offersBeside(offered, segment.reading)
+      .filter(({ offer }) => keepsOpen(document, offer))
+      .map(({ offer }) => offer.reading);
+  const names = (readings: Segment["reading"][]) =>
+    listWords([segment.reading, ...readings].map(readingInKey));
+  const shown = spanOffers(document, segment);
+  const settled = close(shown.offered);
+  if (settled.length > 0)
+    return `Open to interpretation: the Roman-numeral readings ${names(settled)} are close.`;
+  const first = segment.settled ? close(segment.offered) : [];
+  if (first.length === 0)
     return "Open to interpretation: another Roman-numeral reading comes close.";
-  const names = [segment.reading, ...close.map(({ offer }) => offer.reading)].map(readingInKey);
-  return `Open to interpretation: the Roman-numeral readings ${listWords(names)} are close.`;
+  const later = capitalized(countWords(shown.lag, "quarter note"));
+  return `Open to interpretation when first heard, when the Roman-numeral readings ${names(first)} were close. ${later} after the chord began, no other reading comes close.`;
 }
 
 /** Says how an offered reading that is not ranked first relates to the one that is. */
