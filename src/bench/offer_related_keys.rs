@@ -6,6 +6,8 @@
 //! Only what is offered changes: the search, the reading ranked first at the end and the reading at the time stay the same.
 
 use super::probe_offers_relation::label_relation;
+use crate::engine::model::KeyHypothesisId;
+use crate::heard::Heard;
 use crate::theory::label::Label;
 
 /// Whether readings in a related key are offered beyond the offer margin.
@@ -27,6 +29,30 @@ impl RelatedKeyOffers {
             && differs_in == "key"
             && relation == "tonicization against modulation"
     }
+}
+
+/// How near the moment, in quarter notes, the first reading's interpretation must hear the other key for a
+/// reading of its chord in that key to be offered: the window within which the verdicts also count a change
+/// of key placed at another chord as the same change.
+const PIVOT_WINDOW: f64 = 8.0;
+
+/// Reports whether an alternative reads the first reading's chord in a key a fifth away that the first
+/// reading's own interpretation holds within the window around the moment, before it or since. The two then
+/// hear one change of key placed at different chords, as a chord common to two keys can be heard in either
+/// (Kostka, Payne and Almén 2023, pp. 302–303).
+pub fn places_change_elsewhere(
+    heard: &Heard,
+    (first_holder, first): (KeyHypothesisId, &Label),
+    alternative: &Label,
+) -> bool {
+    let (differs_in, relation) = label_relation(alternative, first);
+    if differs_in != "key" || relation != "a fifth apart" {
+        return false;
+    }
+    let moment = heard.slices()[heard.now()].start;
+    let is_near = |start: f64, end: f64| end > moment - PIVOT_WINDOW && start < moment + PIVOT_WINDOW;
+    let segments = heard.segments_of(first_holder);
+    segments.iter().any(|segment| segment.label.key == alternative.key && is_near(segment.start, segment.end))
 }
 
 #[cfg(test)]
