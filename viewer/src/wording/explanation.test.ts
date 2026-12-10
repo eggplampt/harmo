@@ -220,7 +220,7 @@ test("each moment's questions are headed as a teacher would ask them", () => {
   expect(titles).toEqual({
     k545: ["Is the C a seventh?", "C major or G major?"],
     chorale003: ["Is the D a seventh?"],
-    chorale007: ["Tonic six-four or dominant?"],
+    chorale007: ["Tonic six-four or dominant seventh?", "Is the D a seventh?"],
     pivot: ["C major or A minor?"],
     suspension: ["Supertonic seventh or dominant seventh?"],
     applied: ["C major or G major?"],
