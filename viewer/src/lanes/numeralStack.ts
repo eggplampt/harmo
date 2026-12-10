@@ -62,14 +62,20 @@ export function keepsOpen(document: AnalysisDocument, offer: JointOffer): boolea
   );
 }
 
+/** Reports whether a chord offered is a figure that no reading holds in this form, added beside the readings. */
+function isAddedFigure(chord: ChordOffer): boolean {
+  return chord.heard_at_beat || chord.rootless === true || chord.without_seventh === true;
+}
+
 /**
- * Returns the figures heard at the beat and the other spellings of the dominant among the chords offered at a place,
- * with their index among those chords, leaving out those that the Roman-numeral readings offered there already give.
+ * Returns the figures heard at the beat, the other spellings of the dominant and the triads without their silent
+ * seventh among the chords offered at a place, with their index among those chords, leaving out those that the
+ * Roman-numeral readings offered there already give.
  */
 export function beatFigures(offered: Offered): { chord: ChordOffer; index: number }[] {
   return (offered.chords ?? [])
     .map((chord, index) => ({ chord, index }))
-    .filter(({ chord }) => (chord.heard_at_beat || chord.rootless) && chord.heard_as !== undefined)
+    .filter(({ chord }) => isAddedFigure(chord) && chord.heard_as !== undefined)
     .filter(
       ({ chord }) => !offered.joint.some((offer) => isSameReading(offer.reading, chord.heard_as!)),
     );

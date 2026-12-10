@@ -317,9 +317,11 @@ export interface ChordOffer {
    * silent, or the dominant seventh beside the leading-tone triad, which no reading holds in this form.
    */
   rootless?: boolean;
+  /** True for the seventh chord of the reading that holds it without its seventh, which is silent at the moment. */
+  without_seventh?: boolean;
   /**
-   * For a figure heard at the beat or another spelling of the dominant, the Roman numeral it makes of the harmony
-   * of the reading that holds it.
+   * For a figure heard at the beat, another spelling of the dominant or a triad without its seventh, the Roman
+   * numeral it makes of the harmony of the reading that holds it.
    */
   heard_as?: Reading;
   /** How far the reading that holds the chord, or its harmony, stood behind the strongest. */

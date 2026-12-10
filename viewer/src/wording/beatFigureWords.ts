@@ -10,11 +10,16 @@ export const BEAT_FIGURE_MEANING =
 export const ROOTLESS_MEANING =
   "The leading-tone triad, such as B–D–F in C major, holds every note of the dominant seventh G–B–D–F except its root, and it is often heard as that seventh chord without its root. Where the root of the dominant does not sound, either name fits the notes, so the one the readings do not give is offered beside them.";
 
+/** Says in plain words why a seventh chord is also offered as its triad. */
+export const WITHOUT_SEVENTH_MEANING =
+  "A seventh that sounds for only part of a chord may be heard as a member of the chord or as a note outside it that passes through. Where the seventh does not sound, the triad alone fits the notes, so it is offered beside the seventh chord.";
+
 /** Returns the heading and the paragraph that say what an offered figure is. */
 export function figureMeaning(chord: ChordOffer): [string, string] {
-  return chord.rootless
-    ? ["Why the dominant has two names here", ROOTLESS_MEANING]
-    : ["What the figure heard at the beat is", BEAT_FIGURE_MEANING];
+  if (chord.rootless) return ["Why the dominant has two names here", ROOTLESS_MEANING];
+  if (chord.without_seventh)
+    return ["Why the chord is offered without its seventh", WITHOUT_SEVENTH_MEANING];
+  return ["What the figure heard at the beat is", BEAT_FIGURE_MEANING];
 }
 
 /** Says what the box of a figure heard at the beat shows, for its hint. */
@@ -23,6 +28,9 @@ export function beatFigureHint(chord: ChordOffer): string {
   if (chord.rootless) {
     return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} named the other way, since the root of the dominant does not sound now`;
   }
+  if (chord.without_seventh) {
+    return `${readingInKey(heard)}: ${readingInKey(chord.held_by)} without its seventh, which does not sound now`;
+  }
   return `${readingInKey(heard)}: the figure heard at this beat inside ${readingInKey(chord.held_by)}, from the bass note and the seventh sounding now`;
 }
 
@@ -30,6 +38,9 @@ export function beatFigureHint(chord: ChordOffer): string {
 export function beatFigureSentence(chord: ChordOffer): string {
   const heard = chord.heard_as ?? chord.held_by;
   const held = readingInKey(chord.held_by);
+  if (chord.without_seventh) {
+    return `The listener hears the chord here as ${held}. Its seventh does not sound here, and a seventh that sounds for only part of a chord may be heard as a note outside it, so the same harmony is also ${heard.figure} (${chordSymbol(heard)}). None of the readings the listener keeps in mind writes the chord this way, so it is offered beside them.`;
+  }
   if (chord.rootless) {
     return `The listener hears the chord here as ${held}. The root of the dominant does not sound here, and the leading-tone triad holds the notes of the dominant seventh without its root, so the same notes are also ${heard.figure} (${chordSymbol(heard)}). None of the readings the listener keeps in mind writes the chord this way, so it is offered beside them.`;
   }

@@ -5,6 +5,7 @@ import { sentenceFaults } from "../testing/sentenceFaults";
 import {
   BEAT_FIGURE_MEANING,
   ROOTLESS_MEANING,
+  WITHOUT_SEVENTH_MEANING,
   beatFigureHint,
   beatFigureSentence,
 } from "./beatFigureWords";
@@ -48,11 +49,31 @@ test("the hover text of another spelling of the dominant names it and the readin
   );
 });
 
+/** A dominant seventh in C over B whose seventh is silent, offered as its triad. */
+const triad: ChordOffer = {
+  chord: "GM",
+  inversion: 1,
+  heard_at_beat: false,
+  without_seventh: true,
+  heard_as: reading("C", "V6", { chord: "GM", root: "G", quality: "M", inversion: 1 }),
+  shortfall: 0,
+  held_by: reading("C", "V65", { chord: "G7", root: "G", quality: "Mm7", inversion: 1 }),
+  trace: [],
+};
+
+test("the hover text of a triad without its seventh names it and the reading it comes from", () => {
+  expect(beatFigureHint(triad)).toBe(
+    "V6 in C: V65 in C without its seventh, which does not sound now",
+  );
+});
+
 test.each([
   ["what the figure heard at the beat is", BEAT_FIGURE_MEANING],
   ["how a figure heard at the beat relates to its harmony", beatFigureSentence(figure)],
   ["why the dominant has two names", ROOTLESS_MEANING],
   ["how another spelling of the dominant relates to its reading", beatFigureSentence(rootless)],
+  ["why a chord is offered without its seventh", WITHOUT_SEVENTH_MEANING],
+  ["how a triad without its seventh relates to its reading", beatFigureSentence(triad)],
 ])("%s is well formed", (_, said) => {
   expect(sentenceFaults(said)).toEqual([]);
 });

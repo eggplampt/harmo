@@ -6,11 +6,13 @@ use super::offer_detail::{DetailOutput, detail_output};
 use super::rank_history::{HistoryContext, RankChangeOutput};
 use super::remembered::{RememberedOutput, remembered_output};
 use crate::bench::beat_figure::triad_of;
+use crate::bench::figure_offers::beat_figure;
 use crate::bench::layer_frames::{layer_candidates, layer_offers_heard};
 use crate::bench::layer_offers::ChordName;
 use crate::bench::offer_pool::OfferPool;
 use crate::bench::rootless_offers::rootless_spelling;
 use crate::bench::runner::{EvalConfig, offered_holders};
+use crate::bench::triad_offers::triad_without_seventh;
 use crate::engine::finding::Finding;
 use crate::engine::history::ReadingHistory;
 use crate::engine::model::KeyHypothesisId;
@@ -139,9 +141,12 @@ pub struct ChordOfferOutput {
     /// the leading-tone triad beside a dominant seventh whose root is silent, or the reverse.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub rootless: bool,
-    /// For a figure heard at the beat or another spelling of the dominant, the Roman-numeral reading that it makes
-    /// of its holder's harmony: the holder's reading with the bass and the seventh heard at the beat, or with the
-    /// other spelling.
+    /// Whether the chord is its holder's seventh chord without the seventh, which is silent at the moment.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub without_seventh: bool,
+    /// For a figure heard at the beat, another spelling of the dominant or a triad without its seventh, the
+    /// Roman-numeral reading that it makes of its holder's harmony: the holder's reading with the bass and the
+    /// seventh heard at the beat, with the other spelling, or without the seventh.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub heard_as: Option<ReadingOutput>,
     #[serde(flatten)]
@@ -288,11 +293,19 @@ fn chord_offers(context: &OfferContext) -> Vec<ChordOfferOutput> {
         let figured = held.or_else(|| best_holder(context, &in_harmony));
         let rootless = || best_holder(context, &|label| rootless_of(context, label) == Some(chord));
         let holder = figured.or_else(rootless).expect("an offered chord has a holder");
+        let is_triad = || {
+            let reading = context.heard.reading_at(holder, context.heard.now());
+            let triad =
+                reading.and_then(|l| triad_without_seventh(&l, &context.heard.slices()[context.heard.now()]));
+            triad == Some(chord) && beat_figure(context.heard, holder) != Some(chord)
+        };
+        let without_seventh = held.is_none() && figured.is_some() && is_triad();
         ChordOfferOutput {
             chord: format!("{}{}", tpc_name(chord.root), chord.quality.label()),
             inversion: chord.inversion,
-            heard_at_beat: held.is_none() && figured.is_some(),
+            heard_at_beat: held.is_none() && figured.is_some() && !without_seventh,
             rootless: figured.is_none(),
+            without_seventh,
             heard_as: held.is_none().then(|| heard_reading(context, holder, chord)),
             holder: holder_output(context, holder),
         }
