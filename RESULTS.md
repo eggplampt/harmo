@@ -16,19 +16,19 @@ We sort each reading into four groups:
 | | Right | Written differently | Defensible | Unexplained |
 |---|---:|---:|---:|---:|
 | The best of the readings it offers as it hears each moment, about three | 76% | 10% | 9% | 5% |
-| The best of the readings it still offers two bars later, 1.7 on average | 71% | 10% | 10% | 8% |
-| Every reading it still offers two bars later | 42% | 17% | 21% | 21% |
+| The best of the readings it still offers two bars later, 1.8 on average | 72% | 10% | 10% | 8% |
+| Every reading it still offers two bars later | 40% | 18% | 20% | 21% |
 
 The first two rows take, at each moment, the best of the readings offered for it. The last row counts every reading offered, each on its own, so its shares are of all the readings offered rather than of the music.
 
-These are the 975 pieces we develop on. On 60 pieces held back for testing, the best of the readings still offered two bars later is 68% right and 10% unexplained.
+These are the 975 pieces we develop on. On 60 pieces held back for testing, the best of the readings still offered two bars later is 69% right and 10% unexplained.
 
 ## Where it is weak
 
-- **Where nothing it offers is acceptable, the chord is usually the problem, not the key.** Two bars after a moment, none of its readings has an acceptable chord for 6.4% of the music, and none has an acceptable key for 0.7%.
+- **Where nothing it offers is acceptable, the chord is usually the problem, not the key.** Two bars after a moment, none of its readings has an acceptable chord for 6.2% of the music, and none has an acceptable key for 0.7%.
 - **Some of the readings it offers are poor.** Of every reading it still offers two bars later, 21% are unexplained, which matters if a student is shown them as plausible.
-- **It drops most of its readings within two bars.** Two quarter notes after a moment, it offers about three readings of it; two bars later, 1.7 on average.
-- **Where two experts disagree, it often offers only one of their readings.** On the 150 pieces with two analyses, where the experts differ, it offers both their keys for 42% of the music, both their chords for 15%, and both whole labels for 10%.
+- **It drops most of its readings within two bars.** Two quarter notes after a moment, it offers about three readings of it; two bars later, 1.8 on average.
+- **Where two experts disagree, it often offers only one of their readings.** On the 150 pieces with two analyses, where the experts differ, it offers both their keys for 52% of the music, both their chords for 22%, and both whole labels for 22%.
 
 ## Compared with other systems
 
