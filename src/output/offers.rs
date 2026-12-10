@@ -11,7 +11,6 @@ use crate::bench::figure_offers::beat_figure;
 use crate::bench::layer_frames::{layer_candidates, layer_offers_heard};
 use crate::bench::layer_offers::ChordName;
 use crate::bench::moment_bass_offers::moment_bass;
-use crate::bench::offer_dyad_triad::heard_dyad_triad;
 use crate::bench::offer_pool::OfferPool;
 use crate::bench::parallel_key_offers::parallel_key;
 use crate::bench::rootless_offers::rootless_spelling;
@@ -96,10 +95,6 @@ pub struct JointOfferOutput {
     /// the beat so far; the trace and findings are then those of the holder's reading.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub bass_at_moment: bool,
-    /// Whether the reading is the other triad that holds the only two notes of its holder's triad heard over its
-    /// bass (see `heard_dyad_triad`); the trace and findings are then those of the holder's reading.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub dyad_triad: bool,
     /// Whether the reading is recalled from those offered at the time: the chord in the key in which it was heard
     /// then, or its harmony as heard then at another level of detail; its holder, score gap, trace and findings
     /// are then those of the beam it was offered from.
@@ -269,16 +264,13 @@ fn labelled_offer(
     let remembered_bass = differs && is_over_remembered_root(heard, label);
     let bass_at_moment =
         differs && !remembered_bass && moment_bass(heard, hypothesis) == Some(ChordName::of(label));
-    let dyad_triad =
-        differs && !remembered_bass && !bass_at_moment && heard_dyad_triad(heard, hypothesis) == Some(*label);
     let pool = OfferPool::heard(heard);
     JointOfferOutput {
         reading: reading_output(label, segment.reading.function.category),
         score_gap: best - pool.as_ref().map_or(heard.score(hypothesis), |p| p.score(heard, hypothesis)),
-        heard_at_beat: differs && !remembered_bass && !bass_at_moment && !dyad_triad,
+        heard_at_beat: differs && !remembered_bass && !bass_at_moment,
         remembered_bass,
         bass_at_moment,
-        dyad_triad,
         recalled: false,
         merged: pool.is_some_and(|p| p.is_merged(hypothesis)),
         trace: heard.trace(context.rules, &segment),

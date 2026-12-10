@@ -24,13 +24,6 @@ test("a figure heard at the beat that the Roman-numeral readings already give is
   expect(beatFigures({ beam_slice: 0, joint, chords: [beat(reading("G", "V6"))] })).toEqual([]);
 });
 
-test("the hover text of the other chord of the two notes sounding says so", () => {
-  const other = offer("A", "ii6", 0.5, { dyad_triad: true });
-  expect(offerHint(other, 0.5)).toBe(
-    "ii6 in A, 0.5 behind the reading ranked first, the other chord of the key that holds the only two notes sounding over this bass",
-  );
-});
-
 test("the hover text of a reading offered over the bass sounding at the moment says so", () => {
   const moment = offer("C", "V65", 0.5, { bass_at_moment: true });
   expect(offerHint(moment, 0.5)).toBe(

@@ -20,7 +20,6 @@ use super::metrics::Agreement;
 use super::moment_bass_offers::moment_bass_reading;
 use super::offer_beat_figure::{beat_figure_reading, struck_figure_reading};
 use super::offer_delay::{OfferDelays, offer_delays};
-use super::offer_dyad_triad::dyad_triad_reading;
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
 use super::offer_recalled_chord::recalled_chord_reading;
@@ -166,7 +165,7 @@ pub struct EvalConfig {
 pub const PIVOT_RULE: u8 = 2;
 
 /// The offer rules that `EvalConfig::offer_rules` switches, by bit.
-pub const OFFER_RULES: [&str; 10] = [
+pub const OFFER_RULES: [&str; 9] = [
     "related key",
     "figure at the beat",
     "key held near",
@@ -176,7 +175,6 @@ pub const OFFER_RULES: [&str; 10] = [
     "root remembered",
     "tonic arrival",
     "bass at the moment",
-    "other triad of the dyad",
 ];
 
 /// The default timing tolerance of the equivalents measure, an eighth note.
@@ -244,7 +242,7 @@ impl Default for EvalConfig {
             offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
             recall_lag: None,
-            offer_rules: 0x3ff,
+            offer_rules: 0x1ff,
             merged_offers: Some(1),
         }
     }
@@ -709,13 +707,6 @@ pub fn offered_holders(
     if offered.len() > 1 && offered.len() < config.offer_count && rule(PIVOT_RULE) {
         let found = related_key_reading(heard, pool, config, &offered, true);
         offered.extend(found.filter(|(_, label)| !offered.iter().any(|(_, seen)| seen == label)));
-    }
-    // After the others, the other triad that holds the only two of the first reading's notes heard over its bass.
-    if offered.len() < config.offer_count
-        && rule(9)
-        && let Some(reading) = dyad_triad_reading(heard, &offered)
-    {
-        offered.push(reading);
     }
     if let Some(count) = config.merged_offers {
         let limit = config.offer_count.min(offered.len() + held_places.len() + count);

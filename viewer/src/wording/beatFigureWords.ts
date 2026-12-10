@@ -32,13 +32,6 @@ export const BASS_AT_MOMENT_TAG = "over the bass sounding now";
 /** Says how a chord or reading offered over the bass sounding at the moment relates to the harmony it is heard in. */
 export const BASS_AT_MOMENT_WORDS = "over the bass it has reached at this moment";
 
-/** Tags a reading offered as the other chord that holds the two notes sounding over its bass. */
-export const DYAD_TRIAD_TAG = "the other chord of these two notes";
-
-/** Says how a reading offered as the other chord of the two notes sounding relates to the reading ranked first. */
-export const DYAD_TRIAD_WORDS =
-  "the other chord of the key that holds the only two notes sounding over this bass";
-
 /** Returns the heading and the paragraph that say what an offered figure is. */
 export function figureMeaning(chord: ChordOffer): [string, string] {
   if (chord.rootless) return ["Why the dominant has two names here", ROOTLESS_MEANING];

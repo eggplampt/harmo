@@ -7,7 +7,7 @@ import type {
   Reading,
 } from "../analysisDocument";
 import type { Selection } from "../selection";
-import { BASS_AT_MOMENT_WORDS, DYAD_TRIAD_WORDS, beatFigureHint } from "../wording/beatFigureWords";
+import { BASS_AT_MOMENT_WORDS, beatFigureHint } from "../wording/beatFigureWords";
 import { detailWords } from "../wording/detailWords";
 import { withOpenNote } from "../wording/openNote";
 import { isSameReading, readingBeside, readingInKey } from "../wording/readingWords";
@@ -159,16 +159,9 @@ export function offerHint(offer: JointOffer, behind: number): string {
     ? ["over the bass remembered below the notes sounding"]
     : [];
   const moment = offer.bass_at_moment ? [BASS_AT_MOMENT_WORDS] : [];
-  const dyad = offer.dyad_triad ? [DYAD_TRIAD_WORDS] : [];
-  return [
-    readingInKey(offer.reading),
-    standing,
-    ...beat,
-    ...remembered,
-    ...moment,
-    ...dyad,
-    ...detail,
-  ].join(", ");
+  return [readingInKey(offer.reading), standing, ...beat, ...remembered, ...moment, ...detail].join(
+    ", ",
+  );
 }
 
 /** Says what a reading recalled from those offered at the time is. */

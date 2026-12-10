@@ -1,7 +1,7 @@
 import type { ChordOffer, JointOffer, Offered, Reading } from "../analysisDocument";
 import { el } from "../dom/element";
 import { beatFigures } from "../lanes/numeralStack";
-import { BASS_AT_MOMENT_TAG, DYAD_TRIAD_TAG } from "../wording/beatFigureWords";
+import { BASS_AT_MOMENT_TAG } from "../wording/beatFigureWords";
 import { chordSymbol } from "../wording/chordSymbol";
 import { offeredNote } from "../wording/countSentences";
 import { countWords, listWords } from "../wording/grammar";
@@ -66,7 +66,6 @@ function offerTag(offer: JointOffer): string {
   if (offer.merged) return "merged at a new chord";
   if (offer.remembered_bass) return "over the bass remembered";
   if (offer.bass_at_moment) return BASS_AT_MOMENT_TAG;
-  if (offer.dyad_triad) return DYAD_TRIAD_TAG;
   return offer.heard_at_beat ? "heard at the beat" : "";
 }
 
