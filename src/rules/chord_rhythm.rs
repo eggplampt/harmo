@@ -101,9 +101,26 @@ const SUBDIVISION_LEVEL: Param = Param {
 
 fn strong_beat(context: &ChordTransitionContext, _: &[f64]) -> f32 {
     match context.previous {
+        Some(previous) if crate::bench::runner::trial(3) && is_new_bass_of_same_chord(previous, context) => {
+            0.0
+        }
         Some(_) => (context.slice.metric_level as f32 - 4.0) / 4.0,
         None => 0.0,
     }
+}
+
+/// Reports whether the new segment keeps the previous chord over a new bass struck as it opens,
+/// another member of the chord than the previous segment's bass.
+fn is_new_bass_of_same_chord(
+    previous: &crate::engine::model::ChordSegment,
+    context: &ChordTransitionContext,
+) -> bool {
+    let Some(bass) = context.slice.bass() else { return false };
+    let is_member = context.next.member_index_enharmonic(bass.tpc).is_some();
+    previous.chord == context.next
+        && bass.attacked
+        && is_member
+        && pitch_class(bass.tpc) != pitch_class(previous.bass_tpc())
 }
 
 fn harmonic_variance(context: &ChordTransitionContext, params: &[f64]) -> f32 {

@@ -52,6 +52,7 @@ pub mod metrics;
 pub mod offer_beat_figure;
 pub mod offer_delay;
 pub mod offer_filter;
+pub mod offer_heard_bass;
 pub mod offer_layer;
 pub mod offer_pool;
 pub mod offer_recalled_chord;

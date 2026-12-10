@@ -18,7 +18,15 @@ pub fn beat_figure_reading(
     offered: &[(KeyHypothesisId, Label)],
 ) -> Option<(KeyHypothesisId, Label)> {
     let [(holder, first)] = offered else { return None };
-    let figure = beat_figure(heard, *holder)?;
+    figure_of_first(heard, (*holder, first))
+}
+
+/// Returns the figure heard at the beat inside the harmony of the first reading offered, where it differs from it.
+pub fn figure_of_first(
+    heard: &Heard,
+    (holder, first): (KeyHypothesisId, &Label),
+) -> Option<(KeyHypothesisId, Label)> {
+    let figure = beat_figure(heard, holder)?;
     let quality = if is_dominant_seventh(figure.quality) || figure.quality == triad_of(first.quality) {
         figure.quality
     } else {
@@ -32,7 +40,7 @@ pub fn beat_figure_reading(
     }
     let label = Label::new(first.key, first.tonicized, chord, bass);
     let is_new_six_four = label.inversion == 2 && quality.triad().is_none() && first.inversion != 2;
-    (label != *first && !is_new_six_four).then_some((*holder, label))
+    (label != *first && !is_new_six_four).then_some((holder, label))
 }
 
 /// Reports whether a seventh chord is one whose seventh is commonly heard as a chord member over a dominant:
