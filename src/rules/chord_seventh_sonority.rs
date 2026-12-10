@@ -13,9 +13,7 @@ pub const RULES: &[Rule] = &[Rule {
     topic: Topic::Chord,
     summary: "Read a seventh chord other than the dominant and diminished sevenths only when its root \
               and seventh sound together for a substantial share of the span (five eighths or \
-              more costs nothing). Otherwise the seventh, or the root, is better read as a nonchord tone. \
-              In a broken chord, whose notes sound in turn, the root or seventh reached by leap once the other \
-              has sounded in the segment counts as sounding with it.",
+              more costs nothing). Otherwise the seventh, or the root, is better read as a nonchord tone.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -24,10 +22,6 @@ pub const RULES: &[Rule] = &[Rule {
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 247 (a 7th approached as a passing tone may be an NCT; relative duration decides)",
-        },
-        Citation {
-            source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "p. 189 (an arpeggiation moves between two tones of the same chord)",
         },
     ],
     principles: &[],
@@ -48,53 +42,15 @@ const SHARE_TARGET: Param = Param {
 
 fn seventh_sonority(context: &ChordCloseContext, params: &[f64]) -> f32 {
     let chord = context.segment.chord;
-    let Some(_seventh) = chord.members().nth(3).filter(|_| is_judged(chord.quality)) else {
+    let Some(seventh) = chord.members().nth(3).filter(|_| is_judged(chord.quality)) else {
         return 0.0;
     };
-    let members: Vec<Tpc> = chord.members().collect();
-    let together = together_or_in_turn(context.slices, &members);
-    let heard: f64 = context.slices.iter().zip(together).filter(|(_, t)| *t).map(|(s, _)| s.duration).sum();
+    let sounds = |slice: &Slice, tpc: Tpc| slice.notes.iter().any(|n| n.tpc == tpc);
+    let together = |slice: &&Slice| sounds(slice, seventh) && sounds(slice, chord.root);
+    let heard: f64 = context.slices.iter().filter(together).map(|s| s.duration).sum();
     let share = heard / context.segment.duration.max(1e-9);
     ((share / SHARE_TARGET.read(params)).min(1.0) - 1.0) as f32
 }
-
-/// Marks each slice in which the root and the seventh sound together, or in which one of them sounds,
-/// reached by leap, after the other has been attacked earlier in the segment, as the notes of a broken chord sound in turn.
-/// A note is reached in a broken chord where it is the only note attacked in its slice and the slice before
-/// attacks only notes of the chord, none at or a step from it; it keeps that mark for as long as it is held.
-fn together_or_in_turn(slices: &[Slice], chord: &[Tpc]) -> Vec<bool> {
-    let members = [chord[0], chord[3]];
-    let mut attacked = [false, false];
-    let mut leapt = [false, false];
-    let mut marks = Vec::with_capacity(slices.len());
-    for (i, slice) in slices.iter().enumerate() {
-        let mut sounding = [false, false];
-        for (m, &tpc) in members.iter().enumerate() {
-            let notes = || slice.notes.iter().filter(move |n| n.tpc == tpc);
-            sounding[m] = notes().next().is_some();
-            if let Some(note) = notes().find(|n| n.attacked) {
-                let before = i.checked_sub(1).map(|j| &slices[j]);
-                let lone = slice.notes.iter().filter(|n| n.attacked).count() == 1;
-                let from_chord = |b: &Slice| {
-                    let struck = || b.notes.iter().filter(|o| o.attacked);
-                    struck().next().is_some() && struck().all(|o| chord.contains(&o.tpc))
-                };
-                let leaps = |b: &Slice| b.notes.iter().all(|o| (o.midi - note.midi).abs() > 2);
-                leapt[m] = lone && before.is_some_and(|b| from_chord(b) && leaps(b));
-            } else if !sounding[m] {
-                leapt[m] = false;
-            }
-        }
-        let in_turn = (0..2).any(|m| sounding[m] && leapt[m] && attacked[1 - m]);
-        marks.push((sounding[0] && sounding[1]) || (BROKEN && in_turn));
-        for (m, &tpc) in members.iter().enumerate() {
-            attacked[m] |= slice.notes.iter().any(|n| n.attacked && n.tpc == tpc);
-        }
-    }
-    marks
-}
-
-const BROKEN: bool = true;
 
 /// Reports whether the rule judges a quality: the seventh chords,
 /// leaving out the dominant and diminished sevenths, whose sevenths are treated freely,
