@@ -80,6 +80,11 @@ EXCLUDED_SPANS = {
         44,
         "The local key stays F minor through the F-major Allegro.",
     ),
+    ("textbooks-reger-max-modulation-41", "main"): (
+        1,
+        None,
+        "The score is a placeholder with one empty bar, so no label can be checked or offered.",
+    ),
     # The second ending (mm. 114b-121b) labels only V65, I6 and viio6, leaving out the chords the first ending
     # labels on the upbeat of m116 and in mm. 120-121, which also sound here. Without them the held labels name
     # chords that do not sound: V65 over the ii6 of m116b and the downbeat of m117b, whose I6 enters on the
@@ -742,6 +747,71 @@ for _analyst in ("main", "B"):
     KEY_CORRECTIONS[("variations-and-grounds-beethoven-ludwig-van-woo-71", _analyst)].append(
         ("m146 V65 b1.5 i b2 ii6", "m146 V65 b1.5 i b2 iio6")
     )
+# Round 58 labelfit check of K. 455. At the cadences of the theme and its variations the bar sounds the
+# cadential six-four over D on beat 1, the dominant (D-F#-A-C over D) on beat 2 and G on beat 3: m16 sounds
+# D-G-B, D-F#-A and then G octaves. Both analyses write "V7 b1.5 I" in 2/2, which puts I on beat 2, where
+# the dominant sounds. I moves to b2 (beat 3), and V keeps the six-four as the analyses write it. In
+# mm. 170, 178 and 194 the left hand plays G3 and then D3 under C-D-F#-A, and in m210 C-D-F#-A is held over
+# G1, before G-B-D on beat 3; the analyses write I from the downbeat. m328 (4/4) writes "V7 b2 I" over
+# D-B-D and then D-A-C-F#. In m191 the left hand plays G3-B-flat3 under C#4 on beat 2, the vii°7/V that
+# the bar prolongs, where the analyses write V6 (F#-A-D). Bar fit 0.50-0.75 -> 0.75-0.92 (piece 0.850 ->
+# 0.869).
+K455_CADENCE_CORRECTIONS = [
+    ("m4 V7 b1.5 I\n", "m4 V7 b2 I\n"),
+    ("m12 V7 b1.5 I\n", "m12 V7 b2 I\n"),
+    ("m16 V b1.5 I\n", "m16 V b2 I\n"),
+    ("m24 V7 b1.5 I\n", "m24 V7 b2 I\n"),
+    ("m28 V7 b1.5 I\n", "m28 V7 b2 I\n"),
+    ("m36 V7 b1.5 I\n", "m36 V7 b2 I\n"),
+    ("m52 V7 b1.5 I\n", "m52 V7 b2 I\n"),
+    ("m56 V7 b1.5 I\n", "m56 V7 b2 I\n"),
+    ("m64 V7 b1.5 I\n", "m64 V7 b2 I\n"),
+    ("m72 V7 b1.5 I\n", "m72 V7 b2 I\n"),
+    ("m76 V7 b1.5 i\n", "m76 V7 b2 i\n"),
+    ("m84 V7 b1.5 i\n", "m84 V7 b2 i\n"),
+    ("m88 V7 b1.5 I\n", "m88 V7 b2 I\n"),
+    ("m92 V7 b1.5 I\n", "m92 V7 b2 I\n"),
+    ("m100 V7 b1.5 I\n", "m100 V7 b2 I\n"),
+    ("m108 V7 b1.5 I\n", "m108 V7 b2 I\n"),
+    ("m170 I\n", "m170 V7 b2 I\n"),
+    ("m178 I\n", "m178 V7 b2 I\n"),
+    ("m191 viio6/V b1.5 V6 b2 viio7/vi", "m191 viio6/V b1.5 viio43/V b2 viio7/vi"),
+    ("m194 I\n", "m194 V7 b2 I\n"),
+    ("m210 I ||", "m210 V7 b2 I ||"),
+    ("m328 V7 b2 I", "m328 V7 b3 I"),
+]
+for _analyst in ("main", "B"):
+    KEY_CORRECTIONS[("variations-and-grounds-mozart-wolfgang-amadeus-k455", _analyst)].extend(
+        K455_CADENCE_CORRECTIONS
+    )
+# Round 58 labelfit check of WoO 71. From m325 the left hand alternates tonic and dominant within each bar,
+# where the analyses hold V7: m326 sounds G2-D3-G3-B3-D4 for two beats before D-F#-A-C over C4, m328 the
+# same G-major chord before E3-G#3 under D-E-B (V7 of A minor), and mm. 330 and 332 A2-E3-A3-C4-E4 before
+# E-G#-B-D over D4 and B-D#-A. m332 lost its label in the conversion. The bars between (mm. 325, 327, 329
+# and 331) begin with a six-four over the dominant bass, which the analyses read as V, and are left
+# (piece 0.848 -> 0.852 main, 0.863 -> 0.867 B).
+for _analyst in ("main", "B"):
+    KEY_CORRECTIONS[("variations-and-grounds-beethoven-ludwig-van-woo-71", _analyst)].extend(
+        [
+            ("m326 V7", "m326 I b2.33 V42"),
+            ("m328 a: V7", "m328 I b2 a: V7"),
+            ("m330 V7", "m330 i b2.33 V42"),
+            ("m331 V7\n\nm333 V", "m331 V7\nm332 i b2.33 V7/V\nm333 V"),
+        ]
+    )
+# Round 58 labelfit check of Les Adieux/i. In mm. 77-78, 81-82 and 85-86 a single line steps down between the
+# held chords, D-flat5-C5, C5-C-flat4 and C-flat4-B-flat4, and the second note of each pair is the lowest note
+# of the chord that follows (V42/iii over C, the German sixth over C-flat, V7 over B-flat). The analysis
+# changes chord a bar later, so C5 sounds alone under i6 (D-flat-F-B-flat), C-flat4 under V42/iii and
+# B-flat4 under the German sixth (mm. 78, 82 and 86 0.00 -> 1.00; mm. 78-90 0.747 -> 0.976). The DCML
+# analysis also changes chord in these bars.
+KEY_CORRECTIONS.setdefault(("piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1", "main"), []).extend(
+    [
+        ("m79 Eb: V42/iii", "m78 Eb: V42/iii"),
+        ("m83 Ger65", "m82 Ger65"),
+        ("m87 V7", "m86 V7"),
+    ]
+)
 # Inversions that every part contradicts, found with the inversion check of `harmo labelfit`.
 INVERSION_CORRECTIONS = {
     # The cello holds G2 under E-G-B-flat-D-flat (B-flat is in the second violin): viio65, not viio43.

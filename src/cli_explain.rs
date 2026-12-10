@@ -75,8 +75,10 @@ pub fn run(args: &Args) -> Result<(), String> {
         .rposition(|s| s.start <= time + 1e-6)
         .ok_or_else(|| format!("no music begins by {place}"))?;
     let settled = settled_segments(&search.analysis, &search.slices);
-    let segment =
-        settled.iter().position(|s| s.slices.0 <= at && at < s.slices.1).expect("a span holds every slice");
+    let segment = settled
+        .iter()
+        .position(|s| s.slices.0 <= at && at < s.slices.1)
+        .ok_or_else(|| format!("no reading covers {place}: the score sounds no notes there"))?;
     let reading = args.value("reading");
     let wanted = |label: &Label| match reading {
         Some(name) => is_named(&reading_output(label, crate::engine::model::Category::Diatonic), name),
