@@ -51,7 +51,7 @@ pub fn judge_check(headline: &Headline, set: &str, check: &'static Check) -> Vec
 pub const MIN_PIECES_JUDGED: usize = 10;
 
 /// Returns the collections of a set that hold enough pieces to be judged on their own.
-fn judged_collections<'h>(
+pub fn judged_collections<'h>(
     headline: &'h Headline,
     collections: &'h [String],
 ) -> impl Iterator<Item = &'h String> {
@@ -151,53 +151,82 @@ fn verdict_text(judged: &Judged) -> String {
     }
 }
 
-/// Prints whether the change is kept: it must make some figure that can improve better in a set named, and fail
-/// no check in any set or collection.
+/// The verdicts that decide whether a change is kept, over the sets named and their collections.
+pub struct Decision {
+    /// The figures that can keep a change and are better in a set named.
+    pub gains: Vec<Judged>,
+    /// The figures that fail, in a set named or a collection.
+    pub failures: Vec<Judged>,
+    /// The rises allowed by the earned rule, in a set named or a collection.
+    pub allowed: Vec<Judged>,
+}
+
+impl Decision {
+    /// Reports whether the change is kept: some figure that can improve is better in a set named, and no check
+    /// fails in any set or collection.
+    pub fn is_kept(&self) -> bool {
+        !self.gains.is_empty() && self.failures.is_empty()
+    }
+}
+
+/// Judges every check in each set named and each collection judged on its own, or returns nothing where there is
+/// no previous run.
+pub fn decide(headline: &Headline) -> Option<Decision> {
+    let judge_all =
+        |set: &str| CHECKS.iter().flat_map(|check| judge_check(headline, set, check)).collect::<Vec<_>>();
+    let named: Vec<Judged> = headline.sets.iter().flat_map(|(set, _)| judge_all(set)).collect();
+    if named.is_empty() {
+        return None;
+    }
+    let collections: Vec<Judged> = headline
+        .sets
+        .iter()
+        .flat_map(|(_, collections)| judged_collections(headline, collections))
+        .flat_map(|set| judge_all(set))
+        .collect();
+    let (failures, rest): (Vec<Judged>, Vec<Judged>) =
+        named.into_iter().chain(collections).partition(|j| !j.verdict.passes());
+    let (allowed, rest): (Vec<Judged>, Vec<Judged>) =
+        rest.into_iter().partition(|j| j.verdict == Verdict::Earned);
+    let named_sets: Vec<&String> = headline.sets.iter().map(|(set, _)| set).collect();
+    let gains = rest
+        .into_iter()
+        .filter(|j| named_sets.contains(&&j.set) && j.verdict == Verdict::Better && is_gain(j))
+        .collect();
+    Some(Decision { gains, failures, allowed })
+}
+
+/// Prints whether the change is kept, with every figure better in a set named, failing or allowed by the earned
+/// rule.
 pub fn print_decision(headline: &Headline) {
     if !headline.not_comparable.is_empty() {
         print_no_verdict(&headline.not_comparable);
         return;
     }
-    let named: Vec<Judged> = headline
-        .sets
-        .iter()
-        .flat_map(|(set, _)| CHECKS.iter().flat_map(move |check| judge_check(headline, set, check)))
-        .collect();
-    let collections: Vec<Judged> = headline
-        .sets
-        .iter()
-        .flat_map(|(_, collections)| judged_collections(headline, collections))
-        .flat_map(|set| CHECKS.iter().flat_map(move |check| judge_check(headline, set, check)))
-        .collect();
-    if named.is_empty() {
+    let Some(decision) = decide(headline) else {
         return;
-    }
-    let gains: Vec<&Judged> = named.iter().filter(|j| j.verdict == Verdict::Better && is_gain(j)).collect();
-    let all = || named.iter().chain(&collections);
-    let failures: Vec<&Judged> = all().filter(|j| !j.verdict.passes()).collect();
-    let allowed: Vec<&Judged> = all().filter(|j| j.verdict == Verdict::Earned).collect();
+    };
     let heading = "Verdict";
     println!("\n{heading}\n{}", "-".repeat(heading.len()));
-    let kept = !gains.is_empty() && failures.is_empty();
-    println!("\n{}", if kept { "KEPT by the checks." } else { "REJECTED by the checks." });
-    if gains.is_empty() {
+    println!("\n{}", if decision.is_kept() { "KEPT by the checks." } else { "REJECTED by the checks." });
+    if decision.gains.is_empty() {
         println!("- Nothing that a change should improve is better in any set named.");
     } else {
-        println!("- Better: {}.", listed(&gains));
+        println!("- Better: {}.", listed(&refs(&decision.gains)));
     }
-    if failures.is_empty() {
+    if decision.failures.is_empty() {
         println!("- No check fails in any set, or in any collection of {MIN_PIECES_JUDGED} pieces or more.");
     } else {
-        println!("- Fails: {}.", listed(&failures));
+        println!("- Fails: {}.", listed(&refs(&decision.failures)));
     }
-    if !allowed.is_empty() {
-        println!("- Allowed by the earned rule: {}.", listed(&allowed));
+    if !decision.allowed.is_empty() {
+        println!("- Allowed by the earned rule: {}.", listed(&refs(&decision.allowed)));
     }
     println!("- Not judged here: the cause of the gain (differences --compare) and the explanations.");
 }
 
 /// Prints that the change gets no verdict, and why: the runs differ in what the checks judge.
-fn print_no_verdict(reasons: &[String]) {
+pub fn print_no_verdict(reasons: &[String]) {
     let heading = "Verdict";
     println!("\n{heading}\n{}", "-".repeat(heading.len()));
     println!(
@@ -217,6 +246,10 @@ pub const WITHOUT_TAVERN: &str = "agreement-tune";
 fn is_gain(judged: &Judged) -> bool {
     let is_shared = judged.check.figure == Figure::SharedKept;
     judged.check.role == Role::Improves && (!is_shared || judged.set == WITHOUT_TAVERN)
+}
+
+fn refs(judged: &[Judged]) -> Vec<&Judged> {
+    judged.iter().collect()
 }
 
 fn listed(judged: &[&Judged]) -> String {

@@ -151,7 +151,7 @@ impl<'a> Headline<'a> {
         paired_values(&pieces?)
     }
 
-    fn has_previous(&self) -> bool {
+    pub fn has_previous(&self) -> bool {
         !self.previous.is_empty()
     }
 
@@ -200,17 +200,18 @@ pub fn print_headline(headline: &Headline) {
 
 /// Prints the order, paired by moment where the previous run allows it, with a note on each set where it does not.
 fn print_order(headline: &Headline) {
-    let unpaired: Vec<&str> = headline
-        .sets
-        .iter()
-        .map(|(set, _)| set.as_str())
-        .filter(|set| headline.order_by_moment(set).is_none())
-        .collect();
+    let unpaired = unpaired_order(headline);
     let is_paired = headline.has_previous() && unpaired.len() < headline.sets.len();
     check_section(headline, if is_paired { ORDER_PAIRED } else { ORDER }, &CHECKS[4]);
     if headline.has_previous() && !unpaired.is_empty() {
         println!("\n{ORDER_UNPAIRED} ({})", unpaired.join(", "));
     }
+}
+
+/// Returns the sets named where the order cannot be paired by moment, since the previous run does not record it.
+pub fn unpaired_order<'h>(headline: &'h Headline) -> Vec<&'h str> {
+    let sets = headline.sets.iter().map(|(set, _)| set.as_str());
+    sets.filter(|set| headline.order_by_moment(set).is_none()).collect()
 }
 
 /// Prints a check's figure for each set, with the figure's tolerance in the set and the verdict on each change.

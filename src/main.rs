@@ -6,6 +6,7 @@ use harmo::bench::manifest::Manifest;
 use harmo::bench::report::{self, RunRecord};
 use harmo::bench::report_checks::check_changes;
 use harmo::bench::report_headline::{DETAIL, Headline, print_headline, print_order_share};
+use harmo::bench::report_summary::print_summary;
 use harmo::bench::run_comparison::{RunComparison, ThisRun, print_comparison};
 use harmo::bench::runner::PieceResult;
 use harmo::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
@@ -131,7 +132,8 @@ fn bench(args: &Args) -> Result<(), String> {
     let sets_summary = report::summarize(&results, &sets);
     let previous_path =
         args.value("compare").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("runs/latest.json"));
-    let previous = report::load(&previous_path).ok();
+    let previous =
+        report::load(&previous_path).inspect_err(|e| println!("nothing to compare with: {e}")).ok();
     let settings = settings_of(&config);
     let weights = rules.rules.iter().zip(&rules.weights).map(|(r, w)| (r.id.to_string(), *w)).collect();
     let params = rules.overridden_params().into_iter().collect();
@@ -144,7 +146,11 @@ fn bench(args: &Args) -> Result<(), String> {
         print_comparison(&previous_path.display().to_string(), previous, &comparison);
         headline.not_comparable = comparison.reasons_not_comparable();
     }
-    print_headline(&headline);
+    if args.has("detail") {
+        print_headline(&headline);
+    } else {
+        print_summary(&headline);
+    }
     if let Some(path) = args.value("checks-json") {
         let changes = serde_json::to_string_pretty(&check_changes(&headline)).map_err(|e| e.to_string())?;
         std::fs::write(path, changes).map_err(|e| format!("cannot write {path}: {e}"))?;

@@ -97,6 +97,7 @@ pub mod report_headline;
 pub mod report_key_status;
 pub mod report_offer_delay;
 pub mod report_practical;
+pub mod report_summary;
 pub mod revision_window;
 pub mod rootless_offers;
 pub mod run_comparison;
