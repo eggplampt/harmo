@@ -6,7 +6,7 @@ use super::frames::LabelRuns;
 use super::practical::{Category, ExpertRuns, Kind, ReadingRuns, Refinements, kind_against};
 use super::practical_chord::ChordPlace;
 use super::practical_counts::{DELAYS, FrameKinds, PracticalCounts};
-use super::practical_key::{KeyVerdict, key_category, key_verdict};
+use super::practical_key::{KeyVerdict, key_alone_verdict, key_category};
 use super::runner::{BenchPiece, EvalConfig, now_frames};
 use crate::engine::search::Analysis;
 use crate::theory::label::Label;
@@ -156,7 +156,11 @@ impl<'a> PieceExperts<'a> {
             let against = |view: &ExpertView| {
                 let truth = view.labels.get(frame).copied().flatten()?;
                 let is_same = truth.key == label.key;
-                Some(if is_same { KeyVerdict::Same } else { key_verdict(view, &reading, frame, related) })
+                Some(if is_same {
+                    KeyVerdict::Same
+                } else {
+                    key_alone_verdict(view, &reading, frame, related)
+                })
             };
             self.views.iter().filter_map(against).min_by_key(|relation| *relation as u8)
         };
