@@ -17,10 +17,9 @@ use super::layer_judged::{LayerAlternatives, layer_alternatives};
 use super::layer_offers::LayerOffers;
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::Agreement;
-use super::offer_beat_figure::{beat_figure_reading, figure_of_first};
+use super::offer_beat_figure::beat_figure_reading;
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
-use super::offer_heard_bass::heard_bass_reading;
 use super::offer_pool::OfferPool;
 use super::offer_recalled_chord::recalled_chord_reading;
 use super::offer_recalled_key::recalled_key_reading;
@@ -641,46 +640,7 @@ pub fn offered_holders(
     {
         offered.push(recalled);
     }
-    let is_one_key =
-        offered.iter().all(|(_, label)| offered.first().is_some_and(|(_, f)| f.key == label.key));
-    let is_chord_in_other_key = offered.iter().skip(1).any(|(_, label)| {
-        offered
-            .first()
-            .is_some_and(|(_, f)| f.root == label.root && f.reference_key() != label.reference_key())
-    });
-    if (trial(1) || trial(4) || trial(5) || trial(6) || trial(7) || trial(8))
-        && offered.len() < config.offer_count
-        && let Some(&(holder, first)) = offered.first()
-        && let Some(figure) = figure_of_first(heard, (holder, &first))
-        && (!trial(5) || figure.1.quality == first.quality)
-        && (!(trial(7) || trial(8)) || !is_chord_in_other_key)
-        && (!(trial(4) || trial(6) || trial(7)) || is_struck_at_beat(heard, figure.1.bass()))
-        && (!trial(6) || is_one_key)
-        && !offered.iter().any(|(_, label)| *label == figure.1)
-    {
-        offered.push(figure);
-    }
-    if trial(2)
-        && offered.len() < config.offer_count
-        && let Some(&(holder, first)) = offered.first()
-        && let Some(reading) = heard_bass_reading(heard, (holder, &first))
-        && !offered.iter().any(|(_, label)| *label == reading.1)
-    {
-        offered.push(reading);
-    }
     offered
-}
-
-/// Reports whether the lowest note at the onset of the moment's beat is struck there and spelled as `bass`.
-fn is_struck_at_beat(heard: &Heard, bass: crate::pitch::Tpc) -> bool {
-    let (slices, now) = (heard.slices(), heard.now());
-    let onset = (0..=now).rev().find(|&i| slices[i].metric_level >= 2).unwrap_or(now);
-    slices[onset].bass().is_some_and(|note| note.attacked && note.tpc == bass)
-}
-
-/// Reports whether the trial variant `n` is switched on by HARMO_TRIAL (round 49 trials only).
-pub fn trial(n: u32) -> bool {
-    std::env::var("HARMO_TRIAL").ok().and_then(|v| v.parse::<u32>().ok()) == Some(n)
 }
 
 /// Returns, where no reading but the first is offered within the offer margin, the best-scoring reading of the

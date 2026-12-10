@@ -11,9 +11,8 @@
 use crate::engine::finding::Finding;
 use crate::engine::history::segment_at;
 use crate::engine::key_contexts::KeyHistory;
-use crate::engine::model::{ChordSegment, Function, KeyHypothesisId, KeySegment};
+use crate::engine::model::{Function, KeyHypothesisId, KeySegment};
 use crate::engine::path::{SegmentReading, segment_covering, segments_of};
-use crate::engine::path_score::heard_by;
 use crate::engine::ranking::Ranking;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
@@ -194,12 +193,6 @@ impl<'a> Heard<'a> {
     /// The segment of a hypothesis heard that covers slice `at`.
     pub fn segment_covering(&self, hypothesis: KeyHypothesisId, at: usize) -> Option<SegmentReading> {
         segment_covering(self.analysis, self.slices, self.stored(hypothesis), at)
-    }
-
-    /// What the chord layer of a hypothesis heard had heard of its segment covering slice `at` by that slice,
-    /// as the segment stood then: its bass, for one, may since have been revised by lower notes.
-    pub fn chord_heard_by(&self, hypothesis: KeyHypothesisId, at: usize) -> ChordSegment {
-        heard_by(&self.analysis.layers, self.stored(hypothesis), at.min(self.last()))
     }
 
     /// The segment of a hypothesis heard that covers slice `at`, as the key layer reads it.
