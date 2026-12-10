@@ -1,7 +1,7 @@
 //! Scores how well the notes of a slice fit the chord of a reading.
 
 use super::chord_bass_arrival::is_arrival_figure;
-use super::chord_ornament_figure::{OrnamentFigure, is_approached_by_step, ornament_figure};
+use super::chord_ornament_figure::{OrnamentFigure, ornament_figure};
 use super::chord_pedal::PedalTest;
 use super::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::engine::chord_hooks::{ChordHook, ChordSliceContext};
@@ -161,7 +161,6 @@ pub const RULES: &[Rule] = &[
             DISSONANCE_PEDAL_DISCOUNT,
             DISSONANCE_PEDAL_FROM_CHORD_TONE,
             DISSONANCE_PEDAL_ROOT_TEST,
-            ESCAPE_TONE,
         ],
         hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
@@ -471,23 +470,11 @@ fn dissonance_cost(note: &SliceNote, slice: &Slice, resolves: bool, params: &[f6
     resolution * accent * bass
 }
 
-/// Whether an unaccented nonchord tone approached by step from a note just released, and left by leap
-/// (an escape tone), costs as a note left by step does (1), or as one with no figure (0).
-const ESCAPE_TONE: Param =
-    Param { index: 8, name: "escape_tone", default: 1.0, unit: "switch", provenance: "trial: r48-chord" };
-
 /// Returns whether a nonchord tone resolves by step: in the next slice, or, as a suspension or appoggiatura
 /// over a bass that has just arrived on a strong beat as a member of the chord, into the chord within the look-ahead.
 fn resolves(context: &ChordSliceContext, note: &SliceNote, params: &[f64]) -> bool {
     let level = BASS_LEVEL.read(params) as u8;
-    let is_escape = || {
-        ESCAPE_TONE.read(params) > 0.0
-            && note.attacked
-            && !is_accented(note, context.slice)
-            && is_approached_by_step(context.slices, context.index, note)
-    };
     is_followed_by_step(note, context.next_slice)
-        || is_escape()
         || is_arrival_figure(context.slices, context.index, note, context.chord, level)
 }
 
