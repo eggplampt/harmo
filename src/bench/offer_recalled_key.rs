@@ -23,11 +23,21 @@ pub fn recalled_key_reading(
     config: &EvalConfig,
     first: &Label,
 ) -> Option<(KeyHypothesisId, Label)> {
+    offered_at_the_time(heard, config)?
+        .into_iter()
+        .find(|(_, label)| is_same_chord_in_another_key(label, first))
+}
+
+/// Returns the readings offered `config.recall_lag` quarter notes after the moment, best first, each with its
+/// holder, where readings are offered later than that.
+pub(super) fn offered_at_the_time(
+    heard: &Heard,
+    config: &EvalConfig,
+) -> Option<Vec<(KeyHypothesisId, Label)>> {
     let then = heard.earlier(config.recall_lag?);
     let pool = OfferPool::heard(&then)?;
     let at_the_time = EvalConfig { recall_lag: None, ..config.clone() };
-    let offered = offered_holders(&then, &pool, &at_the_time);
-    offered.into_iter().find(|(_, label)| is_same_chord_in_another_key(label, first))
+    Some(offered_holders(&then, &pool, &at_the_time))
 }
 
 /// Reports whether a reading names the same chord, with the same bass, as `first` in another key or

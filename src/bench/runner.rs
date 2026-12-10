@@ -20,6 +20,7 @@ use super::offer_beat_figure::beat_figure_reading;
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
+use super::offer_recalled_chord::recalled_chord_reading;
 use super::offer_recalled_key::recalled_key_reading;
 use super::offer_related_keys::{RelatedKeyOffers, places_change_elsewhere};
 use super::offered_closure::hear_offered;
@@ -143,7 +144,8 @@ pub struct EvalConfig {
     /// Which readings in a closely related key are offered beyond the offer margin (see `offer_related_keys`).
     pub related_key_offers: RelatedKeyOffers,
     /// Where readings are offered once settled, the delay after the moment at which they were first offered,
-    /// whose readings of the first reading's chord in another key are recalled (see `offer_recalled_key`).
+    /// whose readings of the first reading's chord in another key, or of its harmony at another level of detail,
+    /// are recalled (see `offer_recalled_key` and `offer_recalled_chord`).
     pub recall_lag: Option<f64>,
 }
 
@@ -621,6 +623,10 @@ pub fn offered_holders(
     offered.extend(added);
     if offered.len() == 1 && config.offer_count >= 2 {
         let recalled = recalled_key_reading(heard, config, &offered[0].1);
+        offered.extend(recalled);
+    }
+    if offered.len() == 1 && config.offer_count >= 2 {
+        let recalled = recalled_chord_reading(heard, config, &offered[0].1);
         offered.extend(recalled);
     }
     offered
