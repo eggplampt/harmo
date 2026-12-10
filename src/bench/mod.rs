@@ -35,6 +35,7 @@ pub mod frames;
 pub mod groundtruth;
 mod groundtruth_fragments;
 pub mod groundtruth_measures;
+pub mod headline_collection_earned;
 pub mod headline_collections;
 pub mod headline_figures;
 pub mod headline_table;

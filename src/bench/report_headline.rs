@@ -2,6 +2,7 @@
 //! get worse, and those given for information, each set's before and after with the change between them.
 
 use super::bootstrap_ratio::{Values, paired_values, values};
+use super::headline_collection_earned::print_collection_earned;
 use super::headline_collections::print_collections;
 use super::headline_figures::{Figure, Layer, PieceCounts, Ratio};
 use super::headline_table::{Table, interval_cell, value_cells};
@@ -134,6 +135,7 @@ pub fn print_headline(headline: &Headline) {
     section(headline, SHARED, &[(Figure::SharedKept, &["whole", "key", "chord"])]);
     if headline.has_previous() {
         print_collections(headline);
+        print_collection_earned(headline);
     }
     heading("For information only");
     section(headline, AT_TIME, &[(Figure::AtTime, &groups)]);
