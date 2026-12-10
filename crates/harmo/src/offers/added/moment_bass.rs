@@ -3,13 +3,13 @@
 //! Almén 2023, p. 43), and a segment's bass is decided over the whole segment, so the chord over the bass that the
 //! beat has reached by the moment, where it differs from the segment's, is offered by no other rule.
 
-use super::beat_figure::figure_between;
-use super::figure_offers::BEAT_LEVEL;
-use super::layer_offers::{ChordName, LayerOffers};
-use super::offer::pool::OfferPool;
+use super::figure::BEAT_LEVEL;
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
+use crate::offers::beat_figure::figure_between;
 use crate::offers::config::OfferConfig;
+use crate::offers::layer::{ChordName, LayerOffers};
+use crate::offers::offer::pool::OfferPool;
 use crate::pitch::pitch_class;
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::label::Label;

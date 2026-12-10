@@ -3,7 +3,7 @@
 
 use crate::engine::layer_history::History;
 use crate::engine::model::{Function, KeyHypothesisId, KeySegment, Reading};
-use crate::memory::key_memory::KeyMemory;
+use crate::memory::key::KeyMemory;
 use crate::memory::pitch::PitchMemory;
 use crate::score::slicing::Slice;
 

@@ -1,4 +1,4 @@
-use harmo::offers::layer_offers::*;
+use harmo::offers::layer::*;
 use harmo::pitch::tpc_from_name;
 use harmo::theory::chord::Chord;
 use harmo::theory::chord::Quality;

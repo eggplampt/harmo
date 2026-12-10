@@ -12,7 +12,7 @@ use super::layer::frames::held_readings;
 use super::offer::layer::{LayerReading, OFFER_LAYERS, OfferLayer};
 use super::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
 use harmo::engine::search::Analysis;
-use harmo::offers::layer_offers::by_shortfall;
+use harmo::offers::layer::by_shortfall;
 use harmo::offers::offered::holders::lagged_beam;
 use harmo::theory::label::Label;
 use serde::{Deserialize, Serialize};

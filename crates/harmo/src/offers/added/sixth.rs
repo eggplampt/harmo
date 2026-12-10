@@ -4,10 +4,10 @@
 //! and the member in the bass names the inversion (Kostka, Payne and Almén 2023, p. 43); the two chords share their
 //! bass and its third, and the note that sounds in place of the other names the chord at the moment.
 
-use super::layer_offers::{ChordName, LayerOffers};
-use super::offer::pool::OfferPool;
 use crate::heard::Heard;
 use crate::offers::config::OfferConfig;
+use crate::offers::layer::{ChordName, LayerOffers};
+use crate::offers::offer::pool::OfferPool;
 use crate::pitch::{Tpc, pitch_class};
 use crate::score::slicing::Slice;
 use crate::theory::chord::Quality;

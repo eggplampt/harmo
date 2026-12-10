@@ -6,7 +6,7 @@ use crate::engine::key::hooks::KeyHook;
 use crate::engine::model::{KeyHypothesisId, Reading};
 use crate::engine::provisional::{Provisional, share_param};
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
-use crate::memory::key_memory::{KeyHeld, KeyMemory};
+use crate::memory::key::{KeyHeld, KeyMemory};
 use crate::pitch::tpc_name;
 use crate::rules::sources::KOSTKA_PAYNE_ALMEN_2023;
 use crate::score::slicing::Slice;

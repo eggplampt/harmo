@@ -14,7 +14,7 @@ use harmo::engine::history::chord_reading_at;
 use harmo::engine::search::Analysis;
 use harmo::heard::lagged_slice;
 use harmo::offers::key_status::KeyStatus;
-use harmo::offers::layer_offers::ChordName;
+use harmo::offers::layer::ChordName;
 use harmo::theory::label::Label;
 use kinds::{NowKeyChanges, now_key_changes};
 use serde::{Deserialize, Serialize};

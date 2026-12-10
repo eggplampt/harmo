@@ -7,8 +7,8 @@
 
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
+use crate::offers::added::figure::beat_figure;
 use crate::offers::beat_figure::triad_of;
-use crate::offers::figure_offers::beat_figure;
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::label::Label;
 

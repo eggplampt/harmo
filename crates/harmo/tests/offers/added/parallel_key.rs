@@ -1,5 +1,5 @@
 use harmo::engine::test_layers::slice_of;
-use harmo::offers::parallel_key_offers::*;
+use harmo::offers::added::parallel_key::*;
 use harmo::theory::key::Key;
 
 fn key(tonic: &str, mode: &str) -> Key {

@@ -4,10 +4,10 @@
 //! triad can be heard as a dominant seventh without its root (Burstein and Straus 2016, ch. 13; Kostka, Payne and
 //! Almén 2023, ch. 7), and the bench credits either label against the other where the root is silent.
 
-use super::layer_offers::{ChordName, LayerOffers};
-use super::offer::pool::OfferPool;
 use crate::heard::Heard;
 use crate::offers::config::OfferConfig;
+use crate::offers::layer::{ChordName, LayerOffers};
+use crate::offers::offer::pool::OfferPool;
 use crate::pitch::pitch_class;
 use crate::score::slicing::Slice;
 use crate::theory::chord::Quality;

@@ -3,18 +3,18 @@
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::search::Analysis;
 use crate::heard::Heard;
-use crate::offers::arpeggio_offers::add_arpeggio;
+use crate::offers::added::arpeggio::add_arpeggio;
+use crate::offers::added::figure::add_figures;
+use crate::offers::added::moment_bass::add_moment_bass;
+use crate::offers::added::parallel_key::add_parallel_key;
+use crate::offers::added::rootless::add_rootless;
+use crate::offers::added::sixth::add_sixth;
+use crate::offers::added::tonicized_key::add_tonicized_key;
+use crate::offers::added::triad::add_triad;
 use crate::offers::config::OfferConfig;
-use crate::offers::figure_offers::add_figures;
-use crate::offers::layer_offers::{ChordName, LayerOffers, layer_offers};
-use crate::offers::moment_bass_offers::add_moment_bass;
+use crate::offers::layer::{ChordName, LayerOffers, layer_offers};
 use crate::offers::offer::pool::OfferPool;
 use crate::offers::offered::holders::offered_from;
-use crate::offers::parallel_key_offers::add_parallel_key;
-use crate::offers::rootless_offers::add_rootless;
-use crate::offers::sixth_offers::add_sixth;
-use crate::offers::tonicized_key_offers::add_tonicized_key;
-use crate::offers::triad_offers::add_triad;
 use crate::score::slicing::Slice;
 use crate::theory::label::Label;
 

@@ -4,7 +4,7 @@
 use crate::engine::path::SegmentReading;
 use crate::engine::ruleset::RuleSet;
 use crate::heard::Heard;
-use crate::memory::key_memory::{Awaited, CadenceHeard, Completion, Confirmation, KeyHeld};
+use crate::memory::key::{Awaited, CadenceHeard, Completion, Confirmation, KeyHeld};
 use crate::score::slicing::Slice;
 use serde::Serialize;
 

@@ -18,9 +18,9 @@ pub struct MemoryKind {
 pub const KINDS: &[MemoryKind] = &[
     super::pitch::PITCH,
     super::bass::BASS_HELD,
-    super::key_memory::KEY_HELD,
-    super::key_memory::OPEN_ITEMS,
-    super::key_memory::CADENCES_HEARD,
+    super::key::KEY_HELD,
+    super::key::OPEN_ITEMS,
+    super::key::CADENCES_HEARD,
 ];
 
 /// The values of each kind's parameters, in the order of `KINDS`.

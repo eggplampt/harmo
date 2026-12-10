@@ -2,7 +2,7 @@ use harmo::engine::bass::Bass;
 use harmo::engine::model::KeySegment;
 use harmo::engine::model::{ChordSegment, Function, Reading};
 use harmo::engine::test_layers::key_segment;
-use harmo::memory::key_memory::*;
+use harmo::memory::key::*;
 use harmo::pitch::tpc_from_name;
 use harmo::score::slicing::Slice;
 use harmo::theory::chord::Chord;

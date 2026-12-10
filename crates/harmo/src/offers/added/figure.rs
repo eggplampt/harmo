@@ -3,12 +3,12 @@
 //! A figure is the chord member in the bass and whether the seventh sounds;
 //! the harmony (key, root and triad) is that of a hypothesis the offers are drawn from.
 
-use super::beat_figure::figure_between;
-use super::layer_offers::{ChordName, LayerOffers};
-use super::offer::pool::OfferPool;
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
+use crate::offers::beat_figure::figure_between;
 use crate::offers::config::OfferConfig;
+use crate::offers::layer::{ChordName, LayerOffers};
+use crate::offers::offer::pool::OfferPool;
 
 /// The metric level from which a slice's onset counts as a beat.
 pub const BEAT_LEVEL: u8 = 2;

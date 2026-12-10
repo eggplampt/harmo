@@ -3,10 +3,10 @@
 //! chord member or as a nonchord tone (Kostka, Payne and Almén 2023, pp. 219, 247), and where it is silent the
 //! triad fits the notes sounding.
 
-use super::layer_offers::{ChordName, LayerOffers};
-use super::offer::pool::OfferPool;
 use crate::heard::Heard;
 use crate::offers::config::OfferConfig;
+use crate::offers::layer::{ChordName, LayerOffers};
+use crate::offers::offer::pool::OfferPool;
 use crate::pitch::pitch_class;
 use crate::score::slicing::Slice;
 use crate::theory::label::Label;

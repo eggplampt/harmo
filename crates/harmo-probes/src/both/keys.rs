@@ -8,7 +8,7 @@ use harmo::engine::search::{Analysis, analyze};
 use harmo::heard::Heard;
 use harmo::offers::config::OfferConfig;
 use harmo::offers::label_relation::keys_relation;
-use harmo::offers::layer_offers::{ChordName, by_shortfall};
+use harmo::offers::layer::{ChordName, by_shortfall};
 use harmo::offers::offer::pool::OfferPool;
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
@@ -207,7 +207,7 @@ fn held_frames(analysis: &Analysis, piece: &BenchPiece, count: usize, config: &E
     let per_slice: Vec<HeldKeys> = (0..slices.len())
         .map(|at| {
             let heard = Heard::at(analysis, slices, at, config.offers.offer_lag);
-            let offered = harmo::offers::layer_offers::heard::layer_offers_heard(&heard, &config.offers).keys;
+            let offered = harmo::offers::layer::heard::layer_offers_heard(&heard, &config.offers).keys;
             let Some(pool) = OfferPool::heard(&heard) else { return HeldKeys::default() };
             let labels: Vec<(f32, Label)> = pool
                 .within(&heard, f32::INFINITY)

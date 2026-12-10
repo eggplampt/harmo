@@ -9,13 +9,13 @@
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::analyze;
 use harmo::heard::Heard;
+use harmo::offers::added::parallel_key::parallel_key;
+use harmo::offers::added::tonicized_key::tonicized_key;
 use harmo::offers::config::OfferConfig;
 use harmo::offers::config::PIVOT_RULE;
-use harmo::offers::layer_offers::heard::{layer_candidates, layer_offers_from, layer_offers_heard};
+use harmo::offers::layer::heard::{layer_candidates, layer_offers_from, layer_offers_heard};
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_from;
-use harmo::offers::parallel_key_offers::parallel_key;
-use harmo::offers::tonicized_key_offers::tonicized_key;
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
 use harmo_bench::bench::layer::judged::{LayerKey, layer_key_verdicts};

@@ -4,8 +4,8 @@
 use crate::bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
 use harmo::engine::model::KeyHypothesisId;
 use harmo::engine::search::Analysis;
-use harmo::offers::layer_offers::LayerOffers;
-use harmo::offers::layer_offers::heard::layer_offers_at;
+use harmo::offers::layer::LayerOffers;
+use harmo::offers::layer::heard::layer_offers_at;
 use harmo::offers::offered::holders::reading_at;
 use harmo::theory::label::Label;
 

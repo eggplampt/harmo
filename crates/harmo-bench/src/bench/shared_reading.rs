@@ -3,7 +3,7 @@
 
 use super::practical::Category;
 use super::practical::tally::OfferedVerdict;
-use harmo::offers::layer_offers::ChordName;
+use harmo::offers::layer::ChordName;
 use harmo::theory::label::Label;
 use harmo::theory::label::matching::is_exact_match;
 use serde::{Deserialize, Serialize};

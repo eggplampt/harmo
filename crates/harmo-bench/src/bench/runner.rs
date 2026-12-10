@@ -36,7 +36,7 @@ use harmo::engine::search::{Analysis, analyze};
 use harmo::heard::Heard;
 use harmo::offers::config::OfferConfig;
 use harmo::offers::interpretive_spans::{InterpretiveSpans, interpretive_spans};
-use harmo::offers::layer_offers::LayerOffers;
+use harmo::offers::layer::LayerOffers;
 use harmo::offers::offered::closure::hear_offered;
 use harmo::offers::offered::holders::offered_at;
 use harmo::phrase::Evidence;

@@ -10,7 +10,7 @@ use crate::differences::piece::errors::describe;
 use crate::differences::spans::{Span, group_spans};
 use crate::differences::tally::class::ClassTally;
 use crate::differences::tally::{Example, keep_longest};
-use harmo::offers::layer_offers::LayerOffers;
+use harmo::offers::layer::LayerOffers;
 use harmo::theory::label::Label;
 use harmo::theory::label::matching::is_exact_match;
 use std::collections::BTreeMap;

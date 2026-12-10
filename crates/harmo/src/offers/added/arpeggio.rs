@@ -3,11 +3,11 @@
 //! may be taken as the chord's primary bass, which depends on metric placement and duration (Kostka, Payne and
 //! Almén 2023, pp. 115, 134).
 
-use super::layer_offers::{ChordName, LayerOffers};
-use super::offer::pool::OfferPool;
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
 use crate::offers::config::OfferConfig;
+use crate::offers::layer::{ChordName, LayerOffers};
+use crate::offers::offer::pool::OfferPool;
 use crate::pitch::{Tpc, pitch_class};
 
 /// How long each of the two notes must have been the lowest, under another pitch class, in the segment heard:

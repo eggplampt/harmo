@@ -1,6 +1,6 @@
 use harmo::engine::model::Function;
 use harmo::engine::model::Reading;
-use harmo::offers::layer_offers::{ChordName, LayerOffers};
+use harmo::offers::layer::{ChordName, LayerOffers};
 use harmo::pitch::tpc_from_name;
 use harmo::theory::chord::{Chord, Quality};
 use harmo::theory::key::Key;

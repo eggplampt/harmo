@@ -1,6 +1,6 @@
 //! The settings of the search and of what it offers at each moment.
 
-use super::layer_offers::LayerLimits;
+use super::layer::LayerLimits;
 use super::offer::filter::OfferFilter;
 use super::offer::related_keys::RelatedKeyOffers;
 use crate::engine::search::Config;

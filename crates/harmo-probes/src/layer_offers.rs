@@ -6,7 +6,7 @@
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::analyze;
 use harmo::heard::Heard;
-use harmo::offers::layer_offers::ChordName;
+use harmo::offers::layer::ChordName;
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_from;
 use harmo::score::frames::frame_slices;

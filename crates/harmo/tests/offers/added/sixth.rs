@@ -1,6 +1,6 @@
 use harmo::engine::test_layers::slice_of;
-use harmo::offers::layer_offers::ChordName;
-use harmo::offers::sixth_offers::*;
+use harmo::offers::added::sixth::*;
+use harmo::offers::layer::ChordName;
 use harmo::pitch::tpc_from_name;
 use harmo::theory::chord::Chord;
 use harmo::theory::chord::Quality;

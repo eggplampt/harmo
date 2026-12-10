@@ -5,9 +5,9 @@
 //! or in the parallel minor, and the minor tonic itself appears "more often in longer passages in the parallel
 //! minor" (p. 362).
 
-use super::layer_offers::LayerOffers;
-use super::offer::pool::OfferPool;
 use crate::heard::Heard;
+use crate::offers::layer::LayerOffers;
+use crate::offers::offer::pool::OfferPool;
 use crate::pitch::Tpc;
 use crate::score::slicing::Slice;
 use crate::theory::key::{Key, Mode};

@@ -5,7 +5,7 @@ use crate::engine::key::contexts::{KeyCloseContext, KeyDepartureContext};
 use crate::engine::key::hooks::KeyHook;
 use crate::engine::provisional::{Provisional, share_param};
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
-use crate::memory::key_memory::KeyMemory;
+use crate::memory::key::KeyMemory;
 use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 use crate::score::slicing::Slice;
 

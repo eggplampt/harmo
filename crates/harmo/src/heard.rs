@@ -20,7 +20,7 @@ use crate::engine::search::Analysis;
 use crate::engine::trace::difference::{RuleDifference, trace_difference};
 use crate::engine::trace::{Contribution, trace_findings, trace_segment};
 use crate::memory::bass::BassMemory;
-use crate::memory::key_memory::KeyMemory;
+use crate::memory::key::KeyMemory;
 use crate::phrase::melody::MelodyNote;
 use crate::score::model::Measure;
 use crate::score::slicing::Slice;

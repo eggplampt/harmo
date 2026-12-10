@@ -2,9 +2,9 @@
 //! as G major for V/V in C major. The line between a tonicization and a modulation "is not clearly defined" (Kostka,
 //! Payne and Almén 2023, p. 298), so the key that one analyst tonicizes another may write as the key of the moment.
 
-use super::layer_offers::LayerOffers;
-use super::offer::pool::OfferPool;
 use crate::heard::Heard;
+use crate::offers::layer::LayerOffers;
+use crate::offers::offer::pool::OfferPool;
 use crate::theory::key::Key;
 
 /// Adds to the keys offered at the moment, beyond the limit on keys offered, the key that the best-scoring

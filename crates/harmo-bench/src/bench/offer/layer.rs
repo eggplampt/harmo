@@ -4,7 +4,7 @@
 //! Every measure that judges a reading by these lists takes them from here,
 //! so that a further layer of the search needs adding in one place.
 
-use harmo::offers::layer_offers::{ChordName, LayerOffers};
+use harmo::offers::layer::{ChordName, LayerOffers};
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
 use harmo::theory::label::matching::{feature_matches, is_exact_match};

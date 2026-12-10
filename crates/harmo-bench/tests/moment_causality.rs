@@ -26,7 +26,7 @@ use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::{Analysis, analyze};
 use harmo::heard::{Heard, lagged_slice};
 use harmo::offers::config::OfferConfig;
-use harmo::offers::layer_offers::heard::layer_offers_heard;
+use harmo::offers::layer::heard::layer_offers_heard;
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_from;
 use harmo::rules::default_rules;

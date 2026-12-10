@@ -21,7 +21,7 @@ use harmo::heard::lagged_slice;
 use harmo::modulation::key_changes;
 use harmo::offers::committed_key::{KEY_BELIEFS, committed_keys};
 use harmo::offers::config::OfferConfig;
-use harmo::offers::layer_offers::heard::layer_offers_at;
+use harmo::offers::layer::heard::layer_offers_at;
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::closure::hear_offered;
 use harmo::offers::offered::holders::offered_from;

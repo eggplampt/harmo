@@ -1,8 +1,8 @@
-//! Where the search keeps each key hypothesis's memory (see `crate::memory::key_memory`).
+//! Where the search keeps each key hypothesis's memory (see `crate::memory::key`).
 
 use crate::engine::layers::Layers;
 use crate::engine::model::KeyHypothesisId;
-use crate::memory::key_memory::KeyMemory;
+use crate::memory::key::KeyMemory;
 use crate::score::slicing::Slice;
 
 /// The memory of every key hypothesis, stored once for each segment:

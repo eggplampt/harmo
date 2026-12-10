@@ -1,7 +1,7 @@
 //! How often both analysts' readings are offered where they disagree,
 //! with each layer offered on its own (see `layer_offers`).
 
-use harmo::offers::layer_offers::{ChordName, LayerOffers};
+use harmo::offers::layer::{ChordName, LayerOffers};
 use harmo::theory::label::Label;
 use harmo::theory::label::matching::is_exact_match;
 use serde::{Deserialize, Serialize};

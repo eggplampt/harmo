@@ -5,7 +5,7 @@ use crate::engine::key::contexts::KeyTransitionContext;
 use crate::engine::key::hooks::KeyHook;
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::rule::{Citation, Hook, Principle, Rule, Topic};
-use crate::memory::key_memory::Awaited;
+use crate::memory::key::Awaited;
 use crate::rules::function::arrival;
 use crate::rules::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023};
 use crate::theory::chord::Chord;

@@ -9,7 +9,7 @@ use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::{Analysis, analyze};
 use harmo::heard::Heard;
 use harmo::offers::config::OfferConfig;
-use harmo::offers::layer_offers::{ChordName, by_shortfall};
+use harmo::offers::layer::{ChordName, by_shortfall};
 use harmo::offers::offer::pool::OfferPool;
 use harmo::score::frames::frame_slices;
 use harmo::theory::chord::Chord;
@@ -227,8 +227,7 @@ fn held_frames(
     let per_slice: Vec<HeldChords> = (0..slices.len())
         .map(|at| {
             let heard = Heard::at(analysis, slices, at, config.offers.offer_lag);
-            let offered =
-                harmo::offers::layer_offers::heard::layer_offers_heard(&heard, &config.offers).chords;
+            let offered = harmo::offers::layer::heard::layer_offers_heard(&heard, &config.offers).chords;
             let Some(pool) = OfferPool::heard(&heard) else { return HeldChords::default() };
             let readings = pool
                 .within(&heard, f32::INFINITY)

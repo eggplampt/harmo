@@ -1,6 +1,6 @@
 //! Where the bass of an expert chord left out stands in the music around the moment.
 
-use harmo::offers::figure_offers::BEAT_LEVEL;
+use harmo::offers::added::figure::BEAT_LEVEL;
 use harmo::pitch::{Tpc, pitch_class};
 use harmo::score::slicing::Slice;
 
