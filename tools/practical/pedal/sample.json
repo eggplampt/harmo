@@ -1,0 +1,370 @@
+[
+ {
+  "piece": "openscore-liedercorpus-schumann-robert-5-lieder-und-gesange-op-127-2-dein-angesicht",
+  "time": 48.75,
+  "measure": "25",
+  "experts": [
+   "Eb: viio7/v"
+  ],
+  "engine": "Eb: I",
+  "before": [
+   "Eb: I64 wrw",
+   "Eb: I uru"
+  ],
+  "after": [
+   "Eb: I64 wrw",
+   "Eb: I wrw"
+  ],
+  "name": "R001"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-2",
+  "time": 135.75,
+  "measure": "55",
+  "experts": [
+   "C: V2"
+  ],
+  "engine": "C: V7",
+  "before": [
+   "C: V7 uru",
+   "F: V7/V udu",
+   "C: V65 wrw",
+   "C: V2 rrr"
+  ],
+  "after": [
+   "C: V7 wrw",
+   "F: V7/V udu",
+   "C: V65 wrw",
+   "C: V2 rrr"
+  ],
+  "name": "R002"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-2",
+  "time": 231.5,
+  "measure": "116",
+  "experts": [
+   "Bb: I64"
+  ],
+  "engine": "Bb: I",
+  "before": [
+   "Bb: I6 drd",
+   "Bb: I uru"
+  ],
+  "after": [
+   "Bb: I6 drd",
+   "Bb: I wrw"
+  ],
+  "name": "R003"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-4",
+  "time": 336.125,
+  "measure": "116",
+  "experts": [
+   "A: ii6"
+  ],
+  "engine": "A: ii",
+  "before": [
+   "A: ii uru",
+   "A: ii6 rrr"
+  ],
+  "after": [
+   "A: ii wrw",
+   "A: ii6 rrr"
+  ],
+  "name": "R004"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-2",
+  "time": 16.75,
+  "measure": "5",
+  "experts": [
+   "E: v6"
+  ],
+  "engine": "E: v",
+  "before": [
+   "E: v6 rrr",
+   "A: ii6 ddr",
+   "E: v uru"
+  ],
+  "after": [
+   "E: v6 rrr",
+   "A: ii6 ddr",
+   "E: v wrw"
+  ],
+  "name": "R005"
+ },
+ {
+  "piece": "openscore-liedercorpus-mahler-gustav-kindertotenlieder-4-oft-denk-ich-sie-sind-nur-ausgegangen",
+  "time": 288.5,
+  "measure": "69",
+  "experts": [
+   "Eb: I64"
+  ],
+  "engine": "Eb: I",
+  "before": [
+   "Eb: I drd"
+  ],
+  "after": [
+   "Eb: I wrw"
+  ],
+  "name": "R006"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-127",
+  "time": 17.5,
+  "measure": "5",
+  "experts": [
+   "C: ii2"
+  ],
+  "engine": "C: ii7",
+  "before": [
+   "C: ii2 rrr",
+   "C: ii7 drd"
+  ],
+  "after": [
+   "C: ii2 rrr",
+   "C: ii7 wrw"
+  ],
+  "name": "R007"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-275",
+  "time": 43.25,
+  "measure": "11",
+  "experts": [
+   "A: I"
+  ],
+  "engine": "A: V7/IV",
+  "before": [
+   "A: V7/IV drd"
+  ],
+  "after": [
+   "A: V7/IV wrw"
+  ],
+  "name": "R008"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-3",
+  "time": 232.0,
+  "measure": "91",
+  "experts": [
+   "C: I64"
+  ],
+  "engine": "C: V7",
+  "before": [
+   "C: V65 wrw",
+   "C: V7 uru",
+   "C: V6 uru"
+  ],
+  "after": [
+   "C: V65 wrw",
+   "C: V7 wrw",
+   "C: V6 uru"
+  ],
+  "name": "R009"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k280-3",
+  "time": 197.625,
+  "measure": "132",
+  "experts": [
+   "F: vi6",
+   "F: vi6"
+  ],
+  "engine": "F: vi",
+  "before": [
+   "F: vi6 rrr",
+   "F: vi drd"
+  ],
+  "after": [
+   "F: vi6 rrr",
+   "F: vi wrw"
+  ],
+  "name": "R010"
+ },
+ {
+  "piece": "openscore-liedercorpus-holmes-augusta-mary-anne-les-heures-4-lheure-dazur",
+  "time": 85.75,
+  "measure": "29",
+  "experts": [
+   "B: I64"
+  ],
+  "engine": "B: I",
+  "before": [
+   "B: I drd"
+  ],
+  "after": [
+   "B: I wrw"
+  ],
+  "name": "R011"
+ },
+ {
+  "piece": "openscore-liedercorpus-mayer-emilie-3-lieder-op-7-3-wenn-der-abendstern-die-rosen",
+  "time": 102.75,
+  "measure": "26",
+  "experts": [
+   "Ab: V7"
+  ],
+  "engine": "Ab: I",
+  "before": [
+   "Ab: I uru",
+   "Ab: V7 rrr"
+  ],
+  "after": [
+   "Ab: I wrw",
+   "Ab: V7 rrr"
+  ],
+  "name": "R012"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-robert-dichterliebe-op-48-07-ich-grolle-nicht",
+  "time": 137.25,
+  "measure": "35",
+  "experts": [
+   "C: I64"
+  ],
+  "engine": "C: I",
+  "before": [
+   "C: I64 rrr",
+   "C: I uru"
+  ],
+  "after": [
+   "C: I64 rrr",
+   "C: I wrw"
+  ],
+  "name": "R013"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k283-1",
+  "time": 178.125,
+  "measure": "60",
+  "experts": [
+   "D: viio6",
+   "D: I6"
+  ],
+  "engine": "D: viio",
+  "before": [
+   "D: viio6 rrr",
+   "D: viio drd"
+  ],
+  "after": [
+   "D: viio6 rrr",
+   "D: viio wrw"
+  ],
+  "name": "R014"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-1",
+  "time": 283.875,
+  "measure": "71",
+  "experts": [
+   "A: iii6"
+  ],
+  "engine": "A: V7",
+  "before": [
+   "A: V2 wrw",
+   "A: V7 uru"
+  ],
+  "after": [
+   "A: V2 wrw",
+   "A: V7 wrw"
+  ],
+  "name": "R015"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-4",
+  "time": 747.875,
+  "measure": "249",
+  "experts": [
+   "D: I"
+  ],
+  "engine": "D: IV",
+  "before": [
+   "D: IV uru",
+   "D: IV6 wrw"
+  ],
+  "after": [
+   "D: IV wrw",
+   "D: IV6 wrw"
+  ],
+  "name": "R016"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no2-1",
+  "time": 302.125,
+  "measure": "151",
+  "experts": [
+   "f: i64"
+  ],
+  "engine": "f: i",
+  "before": [
+   "f: i64 rrr",
+   "f: i drd"
+  ],
+  "after": [
+   "f: i64 rrr",
+   "f: i wrw"
+  ],
+  "name": "R017"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op135-4",
+  "time": 712.125,
+  "measure": "170",
+  "experts": [
+   "f: viio2"
+  ],
+  "engine": "f: viio7",
+  "before": [
+   "f: viio2 rrr",
+   "f: viio7 uru",
+   "f: viio43/III drd",
+   "f: viio43 uru"
+  ],
+  "after": [
+   "f: viio2 rrr",
+   "f: viio7 wrw",
+   "f: viio43/III drd",
+   "f: viio43 uru"
+  ],
+  "name": "R018"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op090-1",
+  "time": 196.25,
+  "measure": "66",
+  "experts": [
+   "b: i64"
+  ],
+  "engine": "b: i",
+  "before": [
+   "b: i64 rrr",
+   "b: i uru"
+  ],
+  "after": [
+   "b: i64 rrr",
+   "b: i wrw"
+  ],
+  "name": "R019"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op127-1",
+  "time": 781.875,
+  "measure": "266",
+  "experts": [
+   "Eb: V2/IV"
+  ],
+  "engine": "Eb: IV",
+  "before": [
+   "Eb: IV6 wrw",
+   "Eb: IV uru"
+  ],
+  "after": [
+   "Eb: IV6 wrw",
+   "Eb: IV wrw"
+  ],
+  "name": "R020"
+ }
+]

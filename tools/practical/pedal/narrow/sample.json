@@ -1,0 +1,172 @@
+[
+ {
+  "piece": "openscore-liedercorpus-schumann-robert-dichterliebe-op-48-07-ich-grolle-nicht",
+  "time": 138.375,
+  "measure": "35",
+  "experts": [
+   "C: I64"
+  ],
+  "engine": "C: I",
+  "before": [
+   "C: I64 rrr",
+   "C: V wrw",
+   "C: I uru"
+  ],
+  "after": [
+   "C: I64 rrr",
+   "C: V wrw",
+   "C: I wrw"
+  ],
+  "name": "N001"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-2",
+  "time": 231.0,
+  "measure": "116",
+  "experts": [
+   "Bb: #iio43"
+  ],
+  "engine": "Bb: I",
+  "before": [
+   "Bb: I6 uru",
+   "Bb: I uru"
+  ],
+  "after": [
+   "Bb: I6 uru",
+   "Bb: I wrw"
+  ],
+  "name": "N002"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no4-2",
+  "time": 229.375,
+  "measure": "153",
+  "experts": [
+   "C: I64"
+  ],
+  "engine": "C: I",
+  "before": [
+   "C: I64 rrr",
+   "C: I uru"
+  ],
+  "after": [
+   "C: I64 rrr",
+   "C: I wrw"
+  ],
+  "name": "N003"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no3-1",
+  "time": 544.5,
+  "measure": "144",
+  "experts": [
+   "F: V"
+  ],
+  "engine": "F: I",
+  "before": [
+   "F: I uru",
+   "F: iii6 uru"
+  ],
+  "after": [
+   "F: I wrw",
+   "F: iii6 uru"
+  ],
+  "name": "N004"
+ },
+ {
+  "piece": "openscore-liedercorpus-mayer-emilie-3-lieder-op-7-3-wenn-der-abendstern-die-rosen",
+  "time": 103.375,
+  "measure": "26",
+  "experts": [
+   "Ab: I64"
+  ],
+  "engine": "Ab: I",
+  "before": [
+   "Ab: I drd",
+   "Ab: V7 wrw"
+  ],
+  "after": [
+   "Ab: I wrw",
+   "Ab: V7 wrw"
+  ],
+  "name": "N005"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-17-im-dorfe",
+  "time": 149.25,
+  "measure": "25",
+  "experts": [
+   "G: I64"
+  ],
+  "engine": "G: I",
+  "before": [
+   "G: I64 rrr",
+   "G: I drd",
+   "D: IV64 ddr"
+  ],
+  "after": [
+   "G: I64 rrr",
+   "G: I wrw",
+   "D: IV64 ddr"
+  ],
+  "name": "N006"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-17-im-dorfe",
+  "time": 149.625,
+  "measure": "25",
+  "experts": [
+   "G: I64"
+  ],
+  "engine": "G: I",
+  "before": [
+   "G: I64 rrr",
+   "G: I drd",
+   "G: V uru",
+   "D: IV64 ddr"
+  ],
+  "after": [
+   "G: I64 rrr",
+   "G: I wrw",
+   "G: V uru",
+   "D: IV64 ddr"
+  ],
+  "name": "N007"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-robert-5-lieder-und-gesange-op-127-2-dein-angesicht",
+  "time": 48.125,
+  "measure": "25",
+  "experts": [
+   "Eb: I64"
+  ],
+  "engine": "Eb: I",
+  "before": [
+   "Eb: I64 rrr",
+   "Eb: I drd"
+  ],
+  "after": [
+   "Eb: I64 rrr",
+   "Eb: I wrw"
+  ],
+  "name": "N008"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-3",
+  "time": 180.0,
+  "measure": "69",
+  "experts": [
+   "D: I64"
+  ],
+  "engine": "D: I",
+  "before": [
+   "D: I64 rrr",
+   "D: I drd"
+  ],
+  "after": [
+   "D: I64 rrr",
+   "D: I wrw"
+  ],
+  "name": "N009"
+ }
+]

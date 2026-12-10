@@ -1,0 +1,142 @@
+[
+ {
+  "name": "R001",
+  "verdict": "defensible",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "Over the Bb bass the Eb six-four of 48.0 moves by chromatic passing notes (G-Gb-F, Bb-A-Ab) to ii43; a coarser cut keeps the tonic six-four, though Gb and A sounding at the moment spell the expert's diminished chord better."
+ },
+ {
+  "name": "R002",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "G7 sounds above a scalewise descending bass F-E-D; the D at the moment is a passing bass note, so V7 against V2 differs only in which bass note is named."
+ },
+ {
+  "name": "R003",
+  "verdict": "wrong",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "Block chord F3 Bb3 F4 D5: F is plainly the bass and there is no Bb in the bass anywhere near, so root position I names a bass the music does not have."
+ },
+ {
+  "name": "R004",
+  "verdict": "practice",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "B over D in a two-part texture whose lower voice runs D-C#-B; same B minor chord, the difference is which note of the moving bass is named, though D is the bass at the moment."
+ },
+ {
+  "name": "R005",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "Only D4 and B4 sound, in the upper register, after B2 was the bass of the preceding V; same B minor chord, the bass is not really stated."
+ },
+ {
+  "name": "R006",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "Eb chord over an Eb-Bb alternating bass (Eb2, Bb2, Eb3, Bb2); which note of the arpeggiated bass is named."
+ },
+ {
+  "name": "R007",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "D minor chord D-A-F-D with bass passing D-C-B; the C is a passing seventh in the bass, so ii7 against ii2 is the same hearing."
+ },
+ {
+  "name": "R008",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "A major sounds at the moment and the seventh G enters in the bass a quarter of a beat later; the expert's V2/IV named slightly early and by its root instead of the passing bass."
+ },
+ {
+  "name": "R009",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "G3 held under E4 G5 between V7 (G D F) and V65; the E and G are neighbours within the dominant, no C sounds, so the six-four is only a finer cut of the same dominant."
+ },
+ {
+  "name": "R010",
+  "verdict": "practice",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "Single-line arpeggio F-A-D-F-A of D minor; same chord, but F begins and ends the figure and the sequence of sixth chords makes vi6 the better writing."
+ },
+ {
+  "name": "R011",
+  "verdict": "defensible",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "B major struck with F#3 lowest, but B1 has been the bass of the bar (I, neighbour G#, I) until just before; hearing tonic over its root bass is reasonable though the struck chord is a six-four going to V7."
+ },
+ {
+  "name": "R012",
+  "verdict": "defensible",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "Over the held Eb, thirds descend chromatically C/Eb(Ab), D/B, Db/Bb, C/Ab from one tonic six-four to the next; Db and Bb at the moment spell V7, but a prolonged tonic six-four with passing thirds is a possible coarser hearing."
+ },
+ {
+  "name": "R013",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "C major chord over the held G2 that goes to V at 139: the cadential six-four over the dominant, a matter of how it is named."
+ },
+ {
+  "name": "R014",
+  "verdict": "practice",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "Only the C#-D trill sounds after E3 G3 with C#5; same C# diminished chord as the first expert, differing in the bass named while no bass sounds."
+ },
+ {
+  "name": "R015",
+  "verdict": "defensible",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "E5 held with F#5 after G#, B and C#6; E-G# with C# reads as the dominant with a sixth above it, and V2 follows an eighth later, though the seventh D is not yet sounding."
+ },
+ {
+  "name": "R016",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "B2 D4 D5 is already struck at 747.5 and repeated at 748 where the expert writes IV6; same subdominant slightly earlier, on a bass descending B-A-G."
+ },
+ {
+  "name": "R017",
+  "verdict": "expert questionable",
+  "confidence": "medium",
+  "hindsight": true,
+  "reason": "Alberti figure F3-Ab3-C4 with F3 lowest throughout: root-position F minor in the notes; no C bass sounds until C2 at 302.5, so i64 does not fit the moment."
+ },
+ {
+  "name": "R018",
+  "verdict": "practice",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "Db-E-G-Bb with Db2 in the bass: same diminished seventh, whose inversions are equivalent in sound, though the bass Db resolving to C makes viio2 the stricter writing."
+ },
+ {
+  "name": "R019",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "F#3 held under the falling F#-D-B before V7 on F#: cadential six-four over the dominant, a difference of naming."
+ },
+ {
+  "name": "R020",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "C2 Eb3 Eb5 Ab6 at the moment is Ab major over C, the expert's IV6 of the next beat arriving half a beat early; the engine names the same chord by its root on a descending bass."
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {"name": "N001", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "C3 E3 G3 over G2, which has been held as a pedal since m34 (the expert itself writes IV over that G); tonic chord over the dominant pedal against I64 is the same chord and hearing, differing in how the six-four over the dominant is named."},
+ {"name": "N002", "verdict": "defensible", "confidence": "low", "hindsight": false,
+  "reason": "The struck notes G3 C#4 E4 C#5 (+Bb4) are a complete common-tone diminished seventh, but it lasts one eighth as a neighbour between two Bb six-fours (F3 D4 Bb4 before, F3 Bb3 F4 D5 after), so a coarser analyst could keep the Bb tonic through it; root position is loose."},
+ {"name": "N003", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "C5 E5 sound over a running line C4 B3 A3 G3 inside a G pedal (G2 at 228, again at 229.5); the chord is C major either way and the labels differ only in naming the pedal/six-four bass."},
+ {"name": "N004", "verdict": "defensible", "confidence": "medium", "hindsight": false,
+  "reason": "Only C3 and G#4 sound; G#4 is foreign to the C major chord and leans up to A4 a quarter later where the expert writes I64, so hearing the F chord over the C pedal already begun is reasonable, though the expert's V still holds by the bare C until the A arrives."},
+ {"name": "N005", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "C4 Ab4 (then C4 Eb4) over the held Eb3, a dominant pedal since 101.5; Ab major chord in both labels, differing only in whether the pedal Eb is named as the bass."},
+ {"name": "N006", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "At the moment only G4 B4 D5 G5 sound with G4 lowest; the D3 of the left hand was struck at 147 and returns at 149.5, so I against I64 is the same G major chord with the bass named differently."},
+ {"name": "N007", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "D3 G3 B3 G4 B4 D5: G major over the D that lies in the bass from m24 through m26 as a pedal; the tonic chord over the pedal against I64 is a difference of writing."},
+ {"name": "N008", "verdict": "practice", "confidence": "medium", "hindsight": true,
+  "reason": "Eb4 G4 Bb4 is struck with Eb4 lowest and no bass sounding; the Bb that makes it a six-four comes only with Bb3 at 48.25 and Bb1 Bb2 at 48.5, so the labels name the same Eb chord by different bass notes."},
+ {"name": "N009", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "D3 F#4 F#5 over held D3: the lower line arpeggiates A2 C#3 D3 A2 under a D major chord, and at this onset D is the lowest note; the expert names the A of the arpeggiated bass, the engine the D."}
+]

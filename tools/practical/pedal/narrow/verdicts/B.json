@@ -1,0 +1,20 @@
+[
+ {"name": "N001", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "G2 is a dominant pedal held since m34 under I6-IV-I6 (the expert's own IV at 134.5 ignores it); above it C3 E3 G3 is a root-position C triad, so 'I' over the pedal and 'I64' describe the same sound, though the cadential function is better shown by I64."},
+ {"name": "N002", "verdict": "defensible", "confidence": "low", "hindsight": false,
+  "reason": "The notes struck are G3 C#4 E4 C#5 then Bb4, a complete C#dim7 as the expert says; the engine's I is only tenable as a coarser cut in which this half-beat common-tone diminished chord is a neighbour between the two Bb six-fours of a bar that prolongs I."},
+ {"name": "N003", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "C5 E5 over G sound within a dominant pedal G running through m152-155 (the expert writes V6/V over the same G); tonic triad over the dominant pedal and I64 are the same hearing, differing in whether the pedal is counted as bass."},
+ {"name": "N004", "verdict": "defensible", "confidence": "low", "hindsight": false,
+  "reason": "Only C3 and G#4 sound; G#4 is a leaning tone to the A4 at 545 where the expert writes I64 over the held C pedal, so the tonic reading is one beat early and counts the pedal as non-bass, while V (bare C) is the plainer reading of the moment."},
+ {"name": "N005", "verdict": "defensible", "confidence": "low", "hindsight": false,
+  "reason": "C4 Ab4 (then C4 Eb4) over the held Eb3 is the Ab triad on a dominant pedal the expert elsewhere ignores in figures, so the chord is right; but neither the real bass Eb nor the lowest upper note C gives root position, and the six-four passing to V7 is the clearer description."},
+ {"name": "N006", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "At the moment only G4 B4 D5 G5 sound, a G triad with G lowest; the D3 of the pedal is restruck at 149.5, so I and I64 differ only in whether the D pedal is counted as the bass."},
+ {"name": "N007", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "D3 G3 B3 G4 B4 D5 sound: a G triad over the D pedal that runs through m25-26 (the expert's V43 in m26 also ignores the D), so I over the pedal and I64 name the same sound."},
+ {"name": "N008", "verdict": "practice", "confidence": "medium", "hindsight": true,
+  "reason": "At 48.125 only Eb4 G4 Bb4 sound, literally a root-position Eb triad; the expert's I64 takes its bass from the Bb3 at 48.25 and the Bb1/Bb2 entering at 48.5, so the difference is which bass note of the arpeggiated chord is named."},
+ {"name": "N009", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "At 180 the notes are D3 F#4 F#5 over a held D3, a D triad with D lowest; the expert's I64 names the A2 of the arpeggiated bass (A2-C#3-D3-A2) struck at 179.5 and again at 180.25."}
+]

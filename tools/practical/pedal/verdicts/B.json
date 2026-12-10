@@ -1,0 +1,142 @@
+[
+ {
+  "name": "R001",
+  "verdict": "wrong",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "Bb1/Bb2 is struck in the bass with Gb4, Bb4 and A3 above (A dim7 colouring over the dominant); neither the bass nor Gb/A belongs to a root-position major tonic."
+ },
+ {
+  "name": "R002",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "G-B-D holds above a bass running down the scale F-E-D; the D is a passing note of the same dominant seventh, so V7 against V2 is only which bass note is named."
+ },
+ {
+  "name": "R003",
+  "verdict": "wrong",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "F3 is struck as the bass under Bb3 F4 D5 and is no pedal or arpeggio of the tonic (bass D-F-G-F-F-E); root position names a bass the music does not have."
+ },
+ {
+  "name": "R004",
+  "verdict": "wrong",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "Only D3 (held) and B3 sound, D below; the engine's root-position ii puts B in the bass where D is plainly the lowest note."
+ },
+ {
+  "name": "R005",
+  "verdict": "defensible",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "Only D4 and B4 sound in a bare upper line after the B2 bass of the previous chord has stopped; with no real bass an analyst may keep B as root, though D is the lowest note."
+ },
+ {
+  "name": "R006",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "The bass alternates Eb2/Eb3 and Bb2 under an Eb chord with neighbouring F#-A; I against I64 is which note of the arpeggiated bass is named."
+ },
+ {
+  "name": "R007",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "C3 passes in the bass (D3-C3-B2) under A3 F4 D5; the same D minor seventh, with the passing seventh named as bass or not."
+ },
+ {
+  "name": "R008",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "A2 E4 A4 C#5 is a pure tonic triad; the G3 that makes it V7/IV enters a quarter of a beat later, so the engine gives the expert's next label slightly early."
+ },
+ {
+  "name": "R009",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "E4 and G5 are neighbours to D4 and F5 over the held G3 between V7 and V65; a six-four over the dominant read as part of the dominant."
+ },
+ {
+  "name": "R010",
+  "verdict": "wrong",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "The unaccompanied arpeggio F4 A4 D5 F5 A5 starts from and returns to F4 in a run of parallel six-three chords (E-G-C, D-F-B next); D is never the lowest note."
+ },
+ {
+  "name": "R011",
+  "verdict": "defensible",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "F#3 B3 D#4 F#4 has F# lowest before V7 on F#2, but B1 was the bass through the bar until this chord, so a tonic still heard over B is possible."
+ },
+ {
+  "name": "R012",
+  "verdict": "defensible",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "Db4 Bb4 over Eb3 pass in sixths between D/B and C/Ab inside a tonic six-four that begins at 101.5 (Eb Eb Ab C); a tonic reading over the Eb pedal is tenable, though the notes at the moment spell Eb7 and the bass is Eb."
+ },
+ {
+  "name": "R013",
+  "verdict": "defensible",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "E3 G3 C4 E4 sound over G2, which has been held as a pedal under I and IV since m34; the tonic chord over a dominant pedal can be named for itself, though it is the cadential six-four before V."
+ },
+ {
+  "name": "R014",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "Only C#6 sounds (turning with D6) after E3 G3 C#5; the engine keeps the first expert's leading-tone chord, differing only in inversion with no bass sounding."
+ },
+ {
+  "name": "R015",
+  "verdict": "practice",
+  "confidence": "low",
+  "hindsight": false,
+  "reason": "E5 and F#5 sound an eighth of a beat before D5 G#5 makes the expert's V2; the same dominant slightly early, with the seventh not yet in the bass."
+ },
+ {
+  "name": "R016",
+  "verdict": "practice",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "B2 D4 D5 are the very notes the expert labels IV6 at the next restrike a moment later, in tenths falling to G2; the same subdominant slightly early and named by its root."
+ },
+ {
+  "name": "R017",
+  "verdict": "expert questionable",
+  "confidence": "medium",
+  "hindsight": true,
+  "reason": "F3 Ab3 C4 under F4 has F3 as the lowest note for the whole passage; no C sounds below until C2 at 302.5, so root position fits the notes and the six-four does not."
+ },
+ {
+  "name": "R018",
+  "verdict": "wrong",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "Db2 and Db3 are struck and held in the bass under Db5 E5 G5 Bb5; the chord is the diminished seventh on its seventh, and the engine's root position names E as bass."
+ },
+ {
+  "name": "R019",
+  "verdict": "wrong",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "F#3 F#4 arrive as the dominant bass, with D4 B3 falling over the held F#3 to V7 on F#1; this is the cadential six-four, not a root-position tonic."
+ },
+ {
+  "name": "R020",
+  "verdict": "expert questionable",
+  "confidence": "medium",
+  "hindsight": false,
+  "reason": "C2 Eb3 Eb5 Ab6 is an Ab chord with no G, Bb or Db; the expert's V2/IV does not fit these notes, while the engine's IV does apart from the bass C of the falling line."
+ }
+]
