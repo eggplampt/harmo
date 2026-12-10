@@ -7,6 +7,7 @@
 //! (Caplin, *Cadence*, pp. 588, 591), and a cadence in the new key followed at once by the old key
 //! is heard both ways (pp. 121–122).
 
+use super::equivalence_rules::is_secondary_function;
 use super::frames::LabelRuns;
 use crate::differences::key_areas::{KeyArea, key_areas};
 use crate::theory::chord::Quality;
@@ -30,6 +31,26 @@ pub fn tonicized_keys(labels: &[Option<Label>], runs: &LabelRuns) -> Vec<Option<
         })
     };
     (0..runs.spans.len()).map(tonicized).collect()
+}
+
+/// Returns, for each run of labels, whether it is a chord written relative to a tonicized key
+/// that a dominant or leading-tone chord applied to that key led into:
+/// the run just before it is one, or is another chord of the same tonicized key that was led into so.
+/// The chord a secondary function leads to is the one it tonicizes (Kostka, Payne and Almén 2023, ch. 16).
+pub fn entered_areas(labels: &[Option<Label>], runs: &LabelRuns) -> Vec<bool> {
+    let label_of = |index: usize| runs.spans.get(index).and_then(|&(start, _)| labels[start]);
+    let mut entered = vec![false; runs.spans.len()];
+    for index in 1..runs.spans.len() {
+        let (Some(label), Some(before)) = (label_of(index), label_of(index - 1)) else {
+            continue;
+        };
+        let Some(key) = applied_key(&label) else {
+            continue;
+        };
+        let same_area = before.key == label.key && applied_key(&before) == Some(key);
+        entered[index] = same_area && (is_secondary_function(&before, key) || entered[index - 1]);
+    }
+    entered
 }
 
 /// Returns, for each frame, the key of the areas around it

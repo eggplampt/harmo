@@ -7,6 +7,7 @@
 use crate::pitch::pitch_class;
 use crate::theory::chord::Quality;
 use crate::theory::diatonic::is_diatonic;
+use crate::theory::key::Key;
 use crate::theory::label::Label;
 
 /// Reports whether two labels name a triad and its own seventh chord on the same root,
@@ -35,12 +36,16 @@ pub fn is_applied_in_other_key(a: &Label, b: &Label) -> bool {
 /// Reports whether one label writes a chord relative to a key it tonicizes, such as I/V or ii/V in C,
 /// and the other names the same chord as a diatonic chord of the same key, V or vi in C.
 /// Textbook usage writes the chord that a secondary function leads to by its own numeral in the key,
-/// V7/V then V (Kostka, Payne and Almén 2023, ch. 16), while some analysts write the chords of a tonicized
-/// area relative to it; the two say the same thing.
-/// The applied dominant and leading-tone chords are left out: they are the secondary functions themselves,
-/// and the label is what says which chord they lead to.
-/// So is a chord with a note outside the key, which a plain numeral would name as another chord,
-/// and a label applied to its own tonic in the other mode, which is how some analysts write mixture.
+/// V7/V then V (Kostka, Payne and Almén 2023, ch. 16), while some analysts write the chords that follow it
+/// relative to the key it tonicizes; the two say the same thing.
+/// The caller must check that a chord leading into that key comes first
+/// ([`super::equivalence_tonicization::entered_areas`]): without one, as where ii/V comes before V/V,
+/// the expert hears the chord as already in the new key before anything in the music turns there.
+/// Left out are the applied dominant and leading-tone chords, which are the secondary functions themselves,
+/// whose label is what says which chord they lead to; a chord with a note outside the key,
+/// which a plain numeral would name as another chord; a label applied to its own tonic in the other mode,
+/// which is how some analysts write mixture; and a triad in second inversion,
+/// which in a tonicized area is most often its cadential six-four, decorating the area's dominant.
 pub fn is_tonicized_area_chord_in_its_key(a: &Label, b: &Label) -> bool {
     let (area, plain) = match (a.tonicized, b.tonicized) {
         (Some(_), None) => (a, b),
@@ -50,14 +55,22 @@ pub fn is_tonicized_area_chord_in_its_key(a: &Label, b: &Label) -> bool {
     let Some(tonicized) = area.tonicized else {
         return false;
     };
-    let is_secondary_function = area.root == tonicized.tonic + 1 || area.root == tonicized.tonic + 5;
+    let is_secondary_function = is_secondary_function(area, tonicized);
+    let is_six_four = area.quality.triad().is_none() && area.inversion == 2;
     let same_chord =
         area.root == plain.root && area.quality == plain.quality && area.inversion == plain.inversion;
     area.key == plain.key
         && tonicized.tonic != area.key.tonic
         && !is_secondary_function
+        && !is_six_four
         && same_chord
         && is_diatonic(area.chord(), area.key)
+}
+
+/// Reports whether a chord applied to a key is its dominant or its leading-tone chord,
+/// on the degree a fifth above its tonic or the leading tone.
+pub fn is_secondary_function(label: &Label, tonicized: Key) -> bool {
+    label.root == tonicized.tonic + 1 || label.root == tonicized.tonic + 5
 }
 
 /// Reports whether two labels apply the same leading-tone chord to the same target root in one key,
@@ -292,6 +305,14 @@ mod tests {
         assert!(!is_tonicized_area_chord_in_its_key(
             &label("G", Some("a"), a_minor, "C"),
             &label("G", None, a_minor, "A")
+        ));
+    }
+
+    #[test]
+    fn a_six_four_of_a_tonicized_area_does_not_match_the_plain_six_four() {
+        assert!(!is_tonicized_area_chord_in_its_key(
+            &label("C", Some("G"), V, "D"),
+            &label("C", None, V, "D")
         ));
     }
 

@@ -23,7 +23,7 @@ use super::equivalence_rules::{
     is_triad_and_its_seventh,
 };
 use super::equivalence_six_four::{cadential_resolutions, is_dominant_of, is_over_dominant};
-use super::equivalence_tonicization::{brief_area_homes, is_same_chord_in, tonicized_keys};
+use super::equivalence_tonicization::{brief_area_homes, entered_areas, is_same_chord_in, tonicized_keys};
 use super::frames::LabelRuns;
 use super::metrics::is_exact_match;
 use crate::differences::key_split::is_identical_chord;
@@ -51,9 +51,10 @@ pub enum Credit {
     /// ch. 16, on tonicization against modulation),
     /// or a leading-tone chord applied to the same root in the other mode, such as viio7/V against viio7/v
     /// (p. 297),
-    /// or a chord of a tonicized area other than its dominant or leading-tone chord, written relative to it,
-    /// against the same chord as a diatonic chord of the key, such as I/V or ii/V against V or vi in C
-    /// (ch. 16: the chord a secondary function leads to keeps its own numeral in the key).
+    /// or, after a dominant or leading-tone chord applied to a key, a chord written relative to that key
+    /// against the same chord as a diatonic chord of the main key, such as V7/V then I/V against V in C
+    /// (ch. 16: the chord a secondary function leads to keeps its own numeral in the key);
+    /// not a six-four, nor a chord with a note outside the main key.
     Applied,
     /// A chord that one reading writes relative to a key it tonicizes without leaving its own key,
     /// applied to that key or as its tonic reached by an authentic cadential progression,
@@ -250,6 +251,8 @@ pub struct ExpertEquivalents {
     resolutions: Vec<Option<usize>>,
     /// For each run, the key it is written relative to while the analysis stays in its own key.
     tonicized: Vec<Option<Key>>,
+    /// For each run, whether it is a chord of a tonicized key that a chord leading into that key led into.
+    entered: Vec<bool>,
     /// For each frame, the key around it where it lies in a brief, unconfirmed key area.
     brief_homes: Vec<Option<Key>>,
     key_changes: KeyChanges,
@@ -276,6 +279,7 @@ impl ExpertEquivalents {
             embellishments: embellishments(labels, &runs),
             resolutions: cadential_resolutions(labels, &runs),
             tonicized: tonicized_keys(labels, &runs),
+            entered: entered_areas(labels, &runs),
             brief_homes: brief_area_homes(labels),
             key_changes: KeyChanges::new(labels),
             runs,
@@ -444,7 +448,7 @@ impl ExpertView<'_> {
             (Credit::Applied, &|| {
                 is_applied_in_other_key(label, &truth)
                     || is_leading_tone_chord_of_either_mode(label, &truth)
-                    || is_tonicized_area_chord_in_its_key(label, &truth)
+                    || (equivalents.entered[run] && is_tonicized_area_chord_in_its_key(label, &truth))
             }),
             (Credit::Tonicization, &tonicizes),
             (Credit::Rootless, &|| is_rootless_dominant(label, &truth, self.sounds.sounding[heard])),

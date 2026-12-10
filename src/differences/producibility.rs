@@ -1,9 +1,7 @@
 //! Decides whether the engine could produce a label at all,
 //! by asking the rule set's own chord proposers and vocabulary.
 
-use crate::bench::equivalence_rules::{
-    is_applied_in_other_key, is_leading_tone_chord_of_either_mode, is_tonicized_area_chord_in_its_key,
-};
+use crate::bench::equivalence_rules::{is_applied_in_other_key, is_leading_tone_chord_of_either_mode};
 use crate::engine::ruleset::RuleSet;
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
@@ -85,9 +83,7 @@ fn equivalent_labels(label: &Label) -> Vec<Label> {
     let in_target_key = Label::new(target, None, chord, bass);
     let to_other_mode = Label::new(label.key, Some(Key::new(target.tonic, other_mode)), chord, bass);
     let is_equivalent = |other: &Label| {
-        is_applied_in_other_key(label, other)
-            || is_leading_tone_chord_of_either_mode(label, other)
-            || is_tonicized_area_chord_in_its_key(label, other)
+        is_applied_in_other_key(label, other) || is_leading_tone_chord_of_either_mode(label, other)
     };
     [in_target_key, to_other_mode].into_iter().filter(is_equivalent).collect()
 }

@@ -127,6 +127,23 @@ fn a_tonic_read_in_another_key_than_the_applied_dominant_is_not_written_relative
 }
 
 #[test]
+fn chords_of_a_key_after_its_applied_dominant_are_entered() {
+    let i_of_v = in_key("C", Some("G"), V, "G");
+    let ii_of_v = in_key("C", Some("G"), A_MINOR, "A");
+    let labels = frames_of(&[(v7_of_v("D"), 4), (i_of_v, 4), (ii_of_v, 4)]);
+    let runs = LabelRuns::new(&labels);
+    assert_eq!(entered_areas(&labels, &runs), vec![false, true, true]);
+}
+
+#[test]
+fn a_chord_of_a_key_before_its_applied_dominant_is_not_entered() {
+    let ii_of_v = in_key("C", Some("G"), A_MINOR, "A");
+    let labels = frames_of(&[(in_c(V, "G"), 4), (ii_of_v, 4), (v7_of_v("D"), 4)]);
+    let runs = LabelRuns::new(&labels);
+    assert_eq!(entered_areas(&labels, &runs), vec![false, false, false]);
+}
+
+#[test]
 fn a_brief_unconfirmed_area_has_the_key_around_it() {
     let expert = brief_area_in_g(&[]);
     assert_eq!(brief_area_homes(&expert.labels)[9], Some(Key::parse("C", "major").unwrap()));
