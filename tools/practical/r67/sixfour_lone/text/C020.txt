@@ -1,0 +1,109 @@
+C020: variations-and-grounds-beethoven-ludwig-van-woo-63, measure 94, time 373 (quarter notes from the start)
+judging point: time 381 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c: i
+chord to judge: i64 in c (C minor), as a Roman numeral
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-63 around 373
+--- expert (main)
+m93       368.00   c: i [Cm]
+m93       370.00   c: V6 [GM]
+m94       372.00   c: i [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m92 365: G2 G3
+  m92 365.125: B3 [G2]
+  m92 365.25: A3 [G2]
+  m92 365.375: C4 [G2]
+  m92 365.5: B3 [G2]
+  m92 365.625: G3 [G2]
+  m92 365.75: G2 A3
+  m92 365.875: F#3 [G2]
+  m92 366: G2 G3
+  m93 368: C3
+  m93 368.25: Eb6
+  m93 368.5: Eb3
+  m93 368.75: C6
+  m93 369: G3
+  m93 369.25: G5
+  m93 369.5: C4
+  m93 369.75: Eb5
+  m93 370: B2
+  m93 370.25: D5
+  m93 370.5: D3
+  m93 370.75: B4
+  m93 371: G3
+  m93 371.25: G4
+  m93 371.5: B3
+  m93 371.75: F4
+  m94 372: C3
+  m94 372.125: Eb3
+  m94 372.25: G5
+  m94 372.375: Eb5
+  m94 372.5: Eb3
+  m94 372.625: G3
+  m94 372.75: Eb5
+  m94 372.875: C5
+  m94 373: G3   <== the moment
+  m94 373.125: C4
+  m94 373.25: C5
+  m94 373.375: G4
+  m94 373.5: C4
+  m94 373.625: Eb4
+  m94 373.75: G4
+  m94 373.875: Eb4
+  m94 374: B2
+  m94 374.125: D3
+  m94 374.25: D4
+  m94 374.375: G4
+  m94 374.5: D3
+  m94 374.625: G3
+  m94 374.75: G4
+  m94 374.875: B4
+  m94 375: G3
+  m94 375.125: B3
+  m94 375.25: B4
+  m94 375.375: D5
+  m94 375.5: B3
+  m94 375.625: D4
+  m94 375.75: D5
+  m94 375.875: G5
+  m95 376: C3
+  m95 376.125: Eb3
+  m95 376.25: G5
+  m95 376.375: Eb5
+  m95 376.5: C4
+  m95 376.625: Eb4
+  m95 376.75: Eb5
+  m95 376.875: C5
+  m95 377: F2
+  m95 377.125: Ab2
+  m95 377.25: C5
+  m95 377.375: Ab4
+  m95 377.5: F3
+  m95 377.625: Ab3
+  m95 377.75: Ab4
+  m95 377.875: F4
+  m95 378: Eb3
+  m95 378.125: G3
+  m95 378.25: G4
+  m95 378.375: Eb4
+  m95 378.5: F3
+  m95 378.625: Ab3
+  m95 378.75: F4
+  m95 378.875: D4
+  m95 379: G2
+  m95 379.125: C3
+  m95 379.25: Eb4
+  m95 379.375: C4
+  m95 379.5: G2
+  m95 379.625: B2
+  m95 379.75: B3
+  m95 379.875: D4
+  m96 380: C3 C4
+  m96 380.125: Eb4 [C3]
+  m96 380.25: D4 [C3]
+  m96 380.375: F4 [C3]
+  m96 380.5: Eb4 [C3]
+  m96 380.625: G4 [C3]
+  m96 380.75: F4 [C3]
+  m96 380.875: Ab4 [C3]
+  m96 381: C3 G4   (last onset heard by the judging point)

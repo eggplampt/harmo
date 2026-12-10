@@ -1,0 +1,74 @@
+C011: piano-sonatas-beethoven-ludwig-van-op053-1, measure 224, time 895 (quarter notes from the start)
+judging point: time 903 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: IV
+chord to judge: IV64 in C (C major), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op053-1 around 895
+--- expert (main)
+m223      888.00   C: IV [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m222 887: E2 E4
+  m222 887.25: C3 D4
+  m222 887.5: E2 C4
+  m222 887.75: C3 Bb3
+  m223 888: F2 A2 C3 A3
+  m223 888.25: B3 [F2 A2 C3]
+  m223 888.5: F2 A2 C3 C4
+  m223 888.75: B3 [F2 A2 C3]
+  m223 889: C4
+  m223 889.25: E4
+  m223 889.5: F2 A2 C3 F4
+  m223 889.75: E4 [F2 A2 C3]
+  m223 890: F2 A2 C3 F4
+  m223 890.25: G#4 [F2 A2 C3]
+  m223 890.5: F2 A2 C3 A4
+  m223 890.75: G#4 [F2 A2 C3]
+  m223 891: A4
+  m223 891.25: B4
+  m223 891.5: F2 A2 C3 C5
+  m223 891.75: B4 [F2 A2 C3]
+  m224 892: F2 A2 C3 C5
+  m224 892.25: E5 [F2 A2 C3]
+  m224 892.5: F2 A2 C3 F5
+  m224 892.75: E5 [F2 A2 C3]
+  m224 893: F5
+  m224 893.25: G#5
+  m224 893.5: F2 A2 C3 A5
+  m224 893.75: G#5 [F2 A2 C3]
+  m224 894: F2 A2 C3 A5
+  m224 894.25: B5 [F2 A2 C3]
+  m224 894.5: F2 A2 C3 C6
+  m224 894.75: B5 [F2 A2 C3]
+  m224 895: C6   <== the moment
+  m224 895.25: B5
+  m224 895.5: F2 A2 C3 A5
+  m224 895.75: G#5 [F2 A2 C3]
+  m225 896: F#2 A2 C3 D3 A5
+  m225 896.25: G#5 [F#2 A2 C3 D3]
+  m225 896.5: F#2 A2 C3 D3 A5
+  m225 896.75: B5 [F#2 A2 C3 D3]
+  m225 897: C6
+  m225 897.25: B5
+  m225 897.5: F#2 A2 C3 D3 A5
+  m225 897.75: G#5 [F#2 A2 C3 D3]
+  m225 898: F#2 A2 C3 D3 A5
+  m225 898.25: G#5 [F#2 A2 C3 D3]
+  m225 898.5: F#2 A2 C3 D3 A5
+  m225 898.75: B5 [F#2 A2 C3 D3]
+  m225 899: C6
+  m225 899.25: B5
+  m225 899.5: F#2 A2 C3 D3 A5
+  m225 899.75: G#5 [F#2 A2 C3 D3]
+  m226 900: F#2 A2 C3 D3 A5
+  m226 900.25: G#5 [F#2 A2 C3 D3]
+  m226 900.5: F#2 A2 C3 D3 A5
+  m226 900.75: B5 [F#2 A2 C3 D3]
+  m226 901: C6
+  m226 901.25: B5
+  m226 901.5: F#2 A2 C3 D3 A5
+  m226 901.75: G#5 [F#2 A2 C3 D3]
+  m226 902: F#2 A2 C3 D3 A5
+  m226 902.25: G#5 [F#2 A2 C3 D3]
+  m226 902.5: F#2 A2 C3 D3 A5
+  m226 902.75: B5 [F#2 A2 C3 D3]
+  m226 903: C6   (last onset heard by the judging point)

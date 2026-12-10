@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "wrong", "relation": "different chord", "confidence": "medium",
+  "reason": "G4 is lowest at 57 only because the bass rests; the beat is C3 C4 E4 Bb4 C5 from 57.5, a root-position C7, so the G is not the bass of the harmony."},
+ {"name": "C002", "verdict": "plausible", "relation": "another inversion", "confidence": "high",
+  "reason": "B2 E3 G#3 B3 E4 G#4 sounds for 2.5 beats with B2 lowest before E2 enters at 249.5: E major over B."},
+ {"name": "C003", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The lowest note is F#4 under A4 D5 (with G#6), moving to D4 at 253; A is never the bass, and E#/G# against the D triad point elsewhere."},
+ {"name": "C004", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "F3 Bb3 Eb4 F4 on the beat with Eb resolving to D4 over Bb2 at 30.5: a Bb harmony whose bass moves F to Bb within the beat."},
+ {"name": "C005", "verdict": "doubtful", "relation": "another inversion", "confidence": "low",
+  "reason": "Only a lone A4 sounds for two beats after D4; F4 then D4 F4 A4 enter below it, so A as a 64 bass rests on a single exposed note in a thin texture."},
+ {"name": "C006", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "G3 in the bass under E5 with D#5 as a neighbor, continuing the C harmony of the bar: C major over G."},
+ {"name": "C007", "verdict": "plausible", "relation": "another inversion", "confidence": "high",
+  "reason": "E3 A3 C#4 struck together after the E chord, E3 held while A3 enters: A major over E."},
+ {"name": "C008", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "F2 F3 D4 F4 Bb4 on the beat between Bb-root chords at 222 and 224; the G4 at 223.5 is a passing neighbor."},
+ {"name": "C009", "verdict": "doubtful", "relation": "another inversion", "confidence": "low",
+  "reason": "A single melodic line: E5 starts a descending scale E D C# B A over an implied A harmony whose bass was A3 earlier; nothing makes E the bass."},
+ {"name": "C010", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "F3 in the bass under the Bb3 Bb4 Bb5 pedal (C4 C5 as neighbors), with D3 just before and after: Bb major over F, the experts' Bb I64."}
+]

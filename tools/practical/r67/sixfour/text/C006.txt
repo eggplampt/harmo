@@ -1,0 +1,72 @@
+C006: quartets-haydn-franz-joseph-op20-no4-2, measure 112, time 223.5 (quarter notes from the start)
+judging point: time 231.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: d: i
+chord to judge: i64 in d (D minor), as a Roman numeral
+
+=== quartets-haydn-franz-joseph-op20-no4-2 around 223.5
+--- expert (main)
+m108      215.50   d: V65 [AMm7]
+m109      216.50   d: i [Dm]
+m109      217.50   d: VI [BbM]
+m110      218.50   d: i64 [Dm]
+m110      220.00   d: viio7/V [G#dd7]
+m111      220.50   d: V [AM]
+m111      221.00   d: viio65/V [G#dd7]
+m111      221.50   d: V6 [AM]
+m111      222.00   d: V43/III [CMm7]
+m112      222.50   d: i6 [Dm]
+m112      223.00   d: V65 [AMm7]
+m112      223.50   d: i [Dm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m108 215.5: A3 C#4 G4
+  m108 215.667: E5 [A3 C#4 G4]
+  m108 215.833: F5 [A3 C#4 G4]
+  m108 216: G5
+  m108 216.167: F5
+  m108 216.333: E5
+  m109 216.5: A3 D4 F4
+  m109 216.667: D5 [A3 D4 F4]
+  m109 216.833: E5 [A3 D4 F4]
+  m109 217: F5
+  m109 217.167: E5
+  m109 217.333: D5
+  m109 217.5: Bb3 D4 F4 D6
+  m109 217.667: D5 [Bb3 D4 F4]
+  m109 217.833: E5 [Bb3 D4 F4]
+  m109 218: F5
+  m109 218.167: E5
+  m109 218.333: D5
+  m110 218.5: A3 D4 F4 D6
+  m110 218.667: D5 [A3 D4 F4]
+  m110 218.833: E5 [A3 D4 F4]
+  m110 219: F5
+  m110 219.167: E5
+  m110 219.333: D5
+  m110 219.5: D6
+  m110 220: G#3 F4 B4 D5
+  m111 220.5: A3 E4 A4 C#5
+  m111 221: B3 D4 F4 G#4
+  m111 221.5: C#4 E4 A4
+  m111 222: G3 E4 Bb4 C#5
+  m112 222.5: F3 F4 A4 D5
+  m112 223: A3 C#4 E5 G5
+  m112 223.5: A3 D4 D5 F5   <== the moment
+  m112 224: C4 A4 Eb5 F#5
+  m113 224.5: Bb3 Bb4 D5 G5
+  m113 225: F#3 D4 A5 C6
+  m113 225.5: G3 D4 G5 Bb5
+  m113 226: G#3 B4 F5 D6
+  m113 226.25: G#4 [G#3 F5 D6]
+  m114 226.5: A3 A4 E5 C#6
+  m114 227: C#5 E5 A5 [A3]
+  m114 227.5: D5 F5 Bb5
+  m114 228: B4 D5 G#5
+  m115 228.5: C#5 E5 A5
+  m115 229: A3 C#5 E5 G5
+  m115 229.5: Bb3 D5 F5
+  m115 230: F3 F4 A4 D5
+  m116 230.5: G3 Eb4 Bb4 Eb5
+  m116 230.75: G3 [G3 Eb4 Bb4]
+  m116 231: Bb3 [G3 Eb4 Bb4]
+  m116 231.25: Eb4 [G3 Eb4 Bb4]
+  m116 231.5: G4 [G3 Eb4 Bb4]   (last onset heard by the judging point)

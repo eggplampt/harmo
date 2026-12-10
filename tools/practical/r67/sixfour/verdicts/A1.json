@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "wrong", "relation": "another inversion", "confidence": "medium",
+  "reason": "The bar is one rising arpeggio Eb2-Bb2-Eb3-G3-Bb3-Eb4 under G4; Bb3 at the moment is a mid-register figuration note and Eb2 on the downbeat is clearly the bass, so the harmony is root-position Eb."},
+ {"name": "C002", "verdict": "wrong", "relation": "another inversion, seventh left out", "confidence": "medium",
+  "reason": "The Alberti bass C3-G3-Bb3-G3 has C3 as its bass, and Bb3 (the seventh) sounds in the same figure; the G3 at the moment is an upper note of the broken chord, not the bass of a C triad in 6-4."},
+ {"name": "C003", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "The bass arpeggiates the tonic G3-E3-C3 under C-E-G; the tonic harmony is clear, and with G3 starting the descent the span can be heard as I64 even though E3 sounds at the moment itself."},
+ {"name": "C004", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "Ab2 under Db4 F4 Ab4 is the lowest note on the beat, but it follows Db2 in a broken bass Db2-Ab2-F3 of the tonic, so most would hear root-position Db with the Ab as the fifth of the figure."},
+ {"name": "C005", "verdict": "doubtful", "relation": "same chord", "confidence": "low",
+  "reason": "G3 G5 B5 (then D5) is a G triad, but its actual lowest note is G3; the D bass exists only as the alternating D3 pedal on the beats, so IV64 rests on hearing the pedal through the off-beat G3."},
+ {"name": "C006", "verdict": "plausible", "relation": "another inversion", "confidence": "medium",
+  "reason": "The lowest sounding note at the moment is A3 under D4 D5 F5, carried over from the A3 of the preceding dominant, so a D minor triad over A is literally what sounds before the bass moves to C4 and Bb3."},
+ {"name": "C007", "verdict": "doubtful", "relation": "different chord", "confidence": "medium",
+  "reason": "D4 with B4 could suggest G over D, but no G sounds until 13.5; B4 resolves at once to A4 over D4 after the D7 (F#3, C5), so the beat reads as D with a 6-5 appoggiatura."},
+ {"name": "C008", "verdict": "doubtful", "relation": "different chord", "confidence": "low",
+  "reason": "Bar 30 has Bb, Db and a recurring G (G3, G4) with no F, so a G diminished triad is arguable, but Ab3 at the moment is an inner pedal and Db3 is only a sixteenth on beat 2 of a bass whose main note is Bb2."},
+ {"name": "C009", "verdict": "plausible", "relation": "same chord", "confidence": "medium",
+  "reason": "B2 on the downbeat under E5 and E4 then E2: the bass moves between B and E of an E harmony, and B2 on the downbeat supports V64."},
+ {"name": "C010", "verdict": "plausible", "relation": "seventh left out", "confidence": "medium",
+  "reason": "B3 is the bass at the moment under E4 and E5 with G#3 next, which supports E major over B; the seventh D (D5, D6) sounds only as off-beat figuration, so naming it without the seventh is acceptable."}
+]

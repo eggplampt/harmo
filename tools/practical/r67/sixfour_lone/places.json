@@ -1,0 +1,225 @@
+[
+ {
+  "name": "C001",
+  "piece": "openscore-liedercorpus-viardot-pauline-6-melodies-vwv-1133-11371176-4-serenade-a-rosine-vwv-1137",
+  "time": 57.0,
+  "measure": "29",
+  "judging_point": 65.0,
+  "experts": [
+   "F: I"
+  ],
+  "chord": "V64 in F (F major), as a Roman numeral"
+ },
+ {
+  "name": "C002",
+  "piece": "openscore-liedercorpus-schumann-robert-dichterliebe-op-48-15-aus-alten-marchen-winkt-es",
+  "time": 247.0,
+  "measure": "83",
+  "judging_point": 255.0,
+  "experts": [
+   "E: I"
+  ],
+  "chord": "I64 in E (E major), as a Roman numeral"
+ },
+ {
+  "name": "C003",
+  "piece": "quartets-beethoven-ludwig-van-op131-1",
+  "time": 252.5,
+  "measure": "63",
+  "judging_point": 260.5,
+  "experts": [
+   "A: viio7/iii"
+  ],
+  "chord": "IV64 in A (A major), as a Roman numeral"
+ },
+ {
+  "name": "C004",
+  "piece": "early-choral-bach-johann-sebastian-chorales-196",
+  "time": 30.0,
+  "measure": "8",
+  "judging_point": 38.0,
+  "experts": [
+   "Eb: V"
+  ],
+  "chord": "VII64 in c (C minor), as a Roman numeral"
+ },
+ {
+  "name": "C005",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-05",
+  "time": 252.0,
+  "measure": "64",
+  "judging_point": 260.0,
+  "experts": [
+   "d: i"
+  ],
+  "chord": "i64 in d (D minor), as a Roman numeral"
+ },
+ {
+  "name": "C006",
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k265",
+  "time": 69.0,
+  "measure": "35",
+  "judging_point": 77.0,
+  "experts": [
+   "C: I64",
+   "C: I64"
+  ],
+  "chord": "I64 in C (C major), as a Roman numeral"
+ },
+ {
+  "name": "C007",
+  "piece": "quartets-haydn-franz-joseph-op20-no6-1",
+  "time": 16.5,
+  "measure": "6",
+  "judging_point": 24.5,
+  "experts": [
+   "A: I"
+  ],
+  "chord": "I64 in A (A major), as a Roman numeral"
+ },
+ {
+  "name": "C008",
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-6-too-late-for-love",
+  "time": 223.0,
+  "measure": "64",
+  "judging_point": 231.0,
+  "experts": [
+   "Bb: I"
+  ],
+  "chord": "I64 in Bb (B-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C009",
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex19-10",
+  "time": 8.0,
+  "measure": "3",
+  "judging_point": 16.0,
+  "experts": [
+   "d: V"
+  ],
+  "chord": "V64 in d (D minor), as a Roman numeral"
+ },
+ {
+  "name": "C010",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 1470.5,
+  "measure": "368",
+  "judging_point": 1478.5,
+  "experts": [
+   "Bb: I64"
+  ],
+  "chord": "V64 in Eb (E-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C011",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op053-1",
+  "time": 895.0,
+  "measure": "224",
+  "judging_point": 903.0,
+  "experts": [
+   "C: IV"
+  ],
+  "chord": "IV64 in C (C major), as a Roman numeral"
+ },
+ {
+  "name": "C012",
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 1458.0,
+  "measure": "364",
+  "judging_point": 1466.0,
+  "experts": [
+   "E: i6"
+  ],
+  "chord": "i64 in E (E major), as a Roman numeral"
+ },
+ {
+  "name": "C013",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04",
+  "time": 157.0,
+  "measure": "27",
+  "judging_point": 165.0,
+  "experts": [
+   "c#: viio65"
+  ],
+  "chord": "viio64 in c# (C-sharp minor), as a Roman numeral"
+ },
+ {
+  "name": "C014",
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-17",
+  "time": 91.0,
+  "measure": "31",
+  "judging_point": 99.0,
+  "experts": [
+   "Ab: I6"
+  ],
+  "chord": "I64 in Ab (A-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C015",
+  "piece": "quartets-haydn-franz-joseph-op20-no1-1",
+  "time": 11.0,
+  "measure": "3",
+  "judging_point": 19.0,
+  "experts": [
+   "Eb: I"
+  ],
+  "chord": "I64 in Eb (E-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C016",
+  "piece": "textbooks-kostka-stefan-tonal-harmony-ex18-4",
+  "time": 0.0,
+  "measure": "1",
+  "judging_point": 8.0,
+  "experts": [
+   "C: I"
+  ],
+  "chord": "I64 in C (C major), as a Roman numeral"
+ },
+ {
+  "name": "C017",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-1",
+  "time": 262.0,
+  "measure": "66",
+  "judging_point": 270.0,
+  "experts": [
+   "F: viio6",
+   "F: viio6"
+  ],
+  "chord": "viio64 in F (F major), as a Roman numeral"
+ },
+ {
+  "name": "C018",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k279-1",
+  "time": 288.0,
+  "measure": "73",
+  "judging_point": 296.0,
+  "experts": [
+   "C: V7",
+   "C: V7"
+  ],
+  "chord": "V64 in C (C major), as a Roman numeral"
+ },
+ {
+  "name": "C019",
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-25-4-lied-immer-sich-rein-kindlich-erfreun",
+  "time": 82.0,
+  "measure": "21",
+  "judging_point": 90.0,
+  "experts": [
+   "E: V7"
+  ],
+  "chord": "V64 in E (E major), as a Roman numeral"
+ },
+ {
+  "name": "C020",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-63",
+  "time": 373.0,
+  "measure": "94",
+  "judging_point": 381.0,
+  "experts": [
+   "c: i"
+  ],
+  "chord": "i64 in c (C minor), as a Roman numeral"
+ }
+]

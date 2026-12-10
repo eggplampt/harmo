@@ -1,0 +1,22 @@
+[
+ {"name": "C001", "verdict": "doubtful", "relation": "different chord", "confidence": "medium",
+  "reason": "At the moment only G4 and C5 sound, with no bass; the real bass C3 enters half a beat later under C E Bb (V7 in root position), so G is the lowest note only because the bass rests."},
+ {"name": "C002", "verdict": "plausible", "relation": "another inversion", "confidence": "high",
+  "reason": "The E major chord B2 E3 G#3 B3 E4 G#4 is struck over B2 and holds it for two and a half beats before E2 enters under it; the bass moves between chord members, so a 6/4 reading of the onset is reasonable."},
+ {"name": "C003", "verdict": "wrong", "relation": "different chord", "confidence": "high",
+  "reason": "The lowest note at the moment is F#4 (with A4, D5 and G#6), and D4 comes in as the bass on the next beat; A is never the bass, so a IV 6/4 over A has no support."},
+ {"name": "C004", "verdict": "plausible", "relation": "same chord, another inversion and key", "confidence": "medium",
+  "reason": "F3 Bb3 Eb4 F4 resolves within the beat to Bb2 D4 F4: it is a Bb major harmony with Eb as a 4-3 suspension, whose bass falls from F3 to Bb2, so a Bb 6/4 at the onset is a fair reading of the broken bass."},
+ {"name": "C005", "verdict": "doubtful", "relation": "another inversion", "confidence": "medium",
+  "reason": "Only a lone A4 sounds, as a voice entry after the D4 at 250; it fits D minor, but calling a single entering voice the 6/4 bass strains. The next harmony, F4 A4, has no A bass."},
+ {"name": "C006", "verdict": "plausible", "relation": "same chord", "confidence": "high",
+  "reason": "The bass G3 on beat two comes under C major (E5, with D#5 and F5 as neighbours), after C4 on the downbeat; the C chord over G continues the I64 the experts give for the bar."},
+ {"name": "C007", "verdict": "plausible", "relation": "another inversion", "confidence": "high",
+  "reason": "E3 A3 C#4 is literally A major over the held E3 bass, which carries on from the V (E3 G#3 B3) just before; it sounds as a 6/4 over a dominant pedal."},
+ {"name": "C008", "verdict": "plausible", "relation": "another inversion", "confidence": "high",
+  "reason": "On the beat, F2 F3 D4 F4 Bb4 is Bb major over F, in an alternating bass (Bb2, F2, Bb2, F2). The bass moves between chord members, so I64 is a reasonable reading."},
+ {"name": "C009", "verdict": "doubtful", "relation": "another inversion", "confidence": "low",
+  "reason": "This is a single line, a scale falling from E5 (E D C# B A G F E) that outlines the dominant. E5 is the top of the run, not a bass, and the earlier implied bass notes (C#4, A3) do not point to E as the bass."},
+ {"name": "C010", "verdict": "plausible", "relation": "same chord, another key", "confidence": "medium",
+  "reason": "F3 is the lowest note under the Bb3/Bb4/Bb5 pedal, with C as an alternating neighbour; the moment is Bb major over F, although the F is one step in a scalar bass line (D Eb F D Eb F G Ab)."}
+]

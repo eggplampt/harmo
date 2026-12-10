@@ -1,0 +1,65 @@
+C019: openscore-liedercorpus-lang-josephine-6-lieder-op-25-4-lied-immer-sich-rein-kindlich-erfreun, measure 21, time 82 (quarter notes from the start)
+judging point: time 90 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: E: V7
+chord to judge: V64 in E (E major), as a Roman numeral
+
+=== openscore-liedercorpus-lang-josephine-6-lieder-op-25-4-lied-immer-sich-rein-kindlich-erfreun around 82
+--- expert (main)
+m19        74.00   E: I [EM]
+m19        75.00   E: I6 [EM]
+m20        76.00   E: I64 [EM]
+m20        78.00   E: V [BM]
+m20        79.00   E: V2 [BMm7]
+m21        80.00   E: I6 [EM]
+m21        81.00   E: I [EM]
+m21        82.00   E: V7 [BMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m19 74: E2
+  m19 74.3333: B3 E4 G#4 [E2]
+  m19 74.6667: B3 E4 G#4 [E2]
+  m19 75: G#2
+  m19 75.3333: B3 E4 G#4 [G#2]
+  m19 75.6667: B3 E4 G#4 [G#2]
+  m20 76: B2
+  m20 76.3333: B3 E4 G#4 [B2]
+  m20 76.6667: B3 E4 G#4 [B2]
+  m20 77: A#2
+  m20 77.3333: B3 E4 G#4 [A#2]
+  m20 77.6667: B3 E4 G#4 [A#2]
+  m20 78: B2
+  m20 78.3333: B3 D#4 F#4 [B2]
+  m20 78.6667: B3 D#4 F#4 [B2]
+  m20 79: A3 B3
+  m20 79.3333: F#4 B4 D#5 [A3 B3]
+  m20 79.6667: F#4 B4 D#5 [A3 B3]
+  m21 80: G#3 B3
+  m21 80.3333: E4 B4 E5 [G#3 B3]
+  m21 80.6667: E4 B4 E5 [G#3 B3]
+  m21 81: E3
+  m21 81.3333: B4 E5 G#5 [E3]
+  m21 81.6667: B4 E5 G#5 [E3]
+  m21 82: F#3   <== the moment
+  m21 82.3333: B4 D#5 A5 B5 [F#3]
+  m21 82.6667: B4 D#5 A5 B5 [F#3]
+  m21 83: B2 B3
+  m21 83.3333: D#5 F#5 A5 D#6 [B2 B3]
+  m21 83.6667: D#5 F#5 A5 D#6 [B2 B3]
+  m22 84: E3 B3
+  m22 84.3333: E5 G#5 E6 [E3 B3]
+  m22 84.6667: E5 G#5 E6 [E3 B3]
+  m22 85: E3
+  m22 85.3333: B3 E4 G#4 [E3]
+  m22 85.6667: B3 E4 G#4 [E3]
+  m22 86: D#3
+  m22 86.3333: B3 E4 G#4 [D#3]
+  m22 86.6667: B3 E4 G#4 [D#3]
+  m22 87: E3
+  m22 87.3333: B3 E4 G#4 [E3]
+  m22 87.6667: B3 E4 G#4 [E3]
+  m23 88: E2 E3 G#4
+  m23 88.3333: B3 E4 G#4 [E2 E3 G#4]
+  m23 88.6667: B3 E4 G#4 [E2 E3 G#4]
+  m23 89: D#2 D#3 [G#4]
+  m23 89.3333: B3 E4 G#4 [D#2 D#3 G#4]
+  m23 89.6667: B3 E4 G#4 [D#2 D#3 G#4]
+  m23 90: E2 E3 [G#4]   (last onset heard by the judging point)

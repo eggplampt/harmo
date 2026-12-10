@@ -1,0 +1,65 @@
+C001: openscore-liedercorpus-viardot-pauline-6-melodies-vwv-1133-11371176-4-serenade-a-rosine-vwv-1137, measure 29, time 57 (quarter notes from the start)
+judging point: time 65 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: I
+chord to judge: V64 in F (F major), as a Roman numeral
+
+=== openscore-liedercorpus-viardot-pauline-6-melodies-vwv-1133-11371176-4-serenade-a-rosine-vwv-1137 around 57
+--- expert (main)
+m26        50.00   F: V [CM]
+m26        51.00   F: bVI64 [DbM]
+m27        52.00   F: V7 [CMm7]
+m27        53.00   F: bVII64 [EbM]
+m27        53.50   F: V? [Cother]
+m28        54.00   F: I [FM]
+m28        55.50   F: V7 [CMm7]
+m29        56.00   F: I [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m25 49: Db5 F5
+  m25 49.5: Ab4
+  m26 50: C2 C3 C5
+  m26 50.25: G3 [C2 C3 C5]
+  m26 50.5: C4 [C5]
+  m26 50.75: E4 [C5]
+  m26 51: Ab3 [C5]
+  m26 51.5: Db4 F4 [C5]
+  m27 52: C2 C3 [C5]
+  m27 52.25: A3 [C2 C3 C5]
+  m27 52.5: D4 [C5]
+  m27 52.75: F#4 [C5]
+  m27 53: Bb3 Eb4 G4 [C5]
+  m27 53.5: C3 B3 E4 G#4 C5
+  m28 54: F3 C5
+  m28 54.25: C4 [F3 C5]
+  m28 54.5: F4 [F3 C5]
+  m28 54.75: A4 [F3]
+  m28 55: Bb4 C5
+  m28 55.5: C3 C4 E4 G4 Bb4 C5
+  m29 56: F3 F4
+  m29 56.25: C4 [F3 F4]
+  m29 56.5: F4 [F3 F4]
+  m29 56.75: A4 [F3 F4]
+  m29 57: G4 C5   <== the moment
+  m29 57.5: C3 C4 E4 Bb4 C5 [G4]
+  m30 58: F3 A4
+  m30 58.25: C4 [F3 A4]
+  m30 58.5: F4 G4 [F3]
+  m30 58.75: A4 [F3]
+  m30 59: D5
+  m30 59.5: A3 F4 C5
+  m31 60: C3 G4
+  m31 60.25: C4 [C3 G4]
+  m31 60.5: E4 [C3 G4]
+  m31 60.75: Bb4 [C3 G4]
+  m31 61: C5
+  m31 61.5: C4 E4 Bb4 C5
+  m32 62: D3 C5
+  m32 62.25: A3 [C5]
+  m32 62.5: C4 C5
+  m32 62.75: D4 [C5]
+  m32 63: F#4 A4 D5
+  m32 63.5: A4 [F#4 A4 D5]
+  m33 64: Eb3 C5
+  m33 64.25: F3 [C5]
+  m33 64.5: A3 [C5]
+  m33 64.75: C4 [C5]
+  m33 65: F4 A4 C5 [C5]   (last onset heard by the judging point)

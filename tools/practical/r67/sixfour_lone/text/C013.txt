@@ -1,0 +1,43 @@
+C013: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04, measure 27, time 157 (quarter notes from the start)
+judging point: time 165 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c#: viio65
+chord to judge: viio64 in c# (C-sharp minor), as a Roman numeral
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04 around 157
+--- expert (main)
+m26       150.00   c#: VI7 [AMM7]
+m27       156.00   c#: viio65 [B#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m25 149: F#3 G#5 [D#5]
+  m25 149.5: D#3 [D#5 G#5]
+  m26 150: E3 G#5 [D#5]
+  m26 150.5: D#3 [D#5 G#5]
+  m26 151: C#3 [D#5 G#5]
+  m26 151.5: B2 E5 [G#5]
+  m26 152: C#3 B#4 [G#5]
+  m26 152.5: A2 [B#4 G#5]
+  m26 153: A3 C#5 [G#5]
+  m26 153.5: F#5 [A3 C#5]
+  m26 154: E5 [A3 C#5]
+  m26 154.5: D#5 [A3 C#5]
+  m26 155: E5 [A3 C#5]
+  m26 155.5: C#5 [A3 C#5]
+  m27 156: F#5 [A3 C#5]
+  m27 156.5: G#3 [C#5 F#5]
+  m27 157: F#3 [C#5 F#5]   <== the moment
+  m27 157.5: E3 B#4 [F#5]
+  m27 158: F#3 D#5 [F#5]
+  m27 158.5: D#3 [D#5 F#5]
+  m27 159: B#3 G#4 [F#5]
+  m27 159.5: E5 [B#3 G#4]
+  m27 160: D#5 [B#3 G#4]
+  m27 160.5: C#5 [B#3 G#4]
+  m27 161: D#5 [B#3 G#4]
+  m27 161.5: G#4 [B#3 G#4]
+  m28 162: C#4 E5 [G#4]
+  m28 162.5: B3 [G#4 E5]
+  m28 163: A3 [G#4 E5]
+  m28 163.5: G#3 C#5 [E5]
+  m28 164: A3 F#4 [E5]
+  m28 164.5: F#3 G#4 [E5]
+  m28 165: F#4 A4 [E5]   (last onset heard by the judging point)
