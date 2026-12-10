@@ -33,6 +33,11 @@ pub const RULES: &[Rule] = &[Rule {
             source: KOSTKA_PAYNE_ALMEN_2023,
             locator: "p. 323 (the iii6 serves the same function as a cadential I64)",
         },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 420 (the dominant with a sixth in place of its fifth holds the scale degrees of iii6, \
+                      the leading tone among them, and its function is dominant)",
+        },
     ],
     principles: &[],
     explainers: &[],
@@ -47,6 +52,8 @@ const MEDIANT: i32 = 4;
 const MINOR_MEDIANT: i32 = -3;
 /// The dominant, in fifths above the tonic.
 const DOMINANT: i32 = 1;
+/// The index of a triad's fifth among its members (root, third, fifth).
+const FIFTH: usize = 2;
 
 fn rare_mediant(context: &KeyCloseContext, _: &[f64]) -> f32 {
     let (chord, function) = (context.segment.heard.chord, context.segment.function);
@@ -57,7 +64,8 @@ fn rare_mediant(context: &KeyCloseContext, _: &[f64]) -> f32 {
     let is_rare = match function.key.mode {
         Mode::Major => {
             let bass_degree = context.segment.heard.bass_tpc() - function.key.tonic;
-            chord.quality == Quality::Minor && degree == MEDIANT && bass_degree != DOMINANT
+            let is_cadential = bass_degree == DOMINANT && context.segment.heard.has_heard_member(FIFTH);
+            chord.quality == Quality::Minor && degree == MEDIANT && !is_cadential
         }
         Mode::Minor => chord.quality == Quality::Augmented && degree == MINOR_MEDIANT,
     };
@@ -80,13 +88,20 @@ mod tests {
         score_over(tonic, mode, root, quality, None)
     }
 
-    /// Scores a diatonic chord read in the given key, over the given bass note if any.
+    /// Scores a diatonic chord read in the given key, over the given bass note if any, with every member heard.
     fn score_over(tonic: &str, mode: &str, root: &str, quality: Quality, bass: Option<&str>) -> f32 {
+        score_heard(tonic, mode, root, quality, (bass, 0b111))
+    }
+
+    /// Scores a diatonic chord read in the given key, over the given bass note if any, with the given members heard.
+    fn score_heard(tonic: &str, mode: &str, root: &str, quality: Quality, heard: (Option<&str>, u8)) -> f32 {
+        let (bass, members_heard) = heard;
         let key = Key::parse(tonic, mode).unwrap();
         let chord = Chord::new(tpc_from_name(root).unwrap(), quality);
         let reading = Reading { chord, function: Function::diatonic(key) };
         let mut segment = key_segment(reading);
         segment.heard.bass.note = bass.map(|name| (55, tpc_from_name(name).unwrap()));
+        segment.heard.members_heard = members_heard;
         rare_mediant(
             &KeyCloseContext {
                 segment: &segment,
@@ -106,6 +121,11 @@ mod tests {
     #[test]
     fn mediant_over_the_dominant_is_free() {
         assert_eq!(score_over("C", "major", "E", Quality::Minor, Some("G")), 0.0);
+    }
+
+    #[test]
+    fn mediant_over_the_dominant_without_its_fifth_costs() {
+        assert_eq!(score_heard("C", "major", "E", Quality::Minor, (Some("G"), 0b011)), -1.0);
     }
 
     #[test]
