@@ -3,7 +3,7 @@
 
 use super::frame_effect::{Effect, Group, effects};
 use super::relation::kinds_of_difference;
-use crate::bench::offered::lists::{ListRun, Offer};
+use crate::offered::lists::{ListRun, Offer};
 
 /// Consecutive frames of a piece where both runs offer the same lists, which differ from each other.
 #[derive(Clone, Debug, PartialEq)]

@@ -9,8 +9,8 @@ pub mod print;
 pub mod relation;
 pub mod summary;
 
-use crate::bench::offered::lists::{ListRun, OfferedLists};
-use crate::bench::report::RunRecord;
+use crate::offered::lists::{ListRun, OfferedLists};
+use crate::report::RunRecord;
 use places::{Place, compare_piece};
 use rayon::prelude::*;
 use std::collections::BTreeMap;

@@ -1,6 +1,6 @@
 //! The title of a corpus piece, from the composer and work that its place in the corpus names.
 
-use harmo_bench::bench::manifest::ManifestPiece;
+use harmo_bench::manifest::ManifestPiece;
 
 /// The collections whose pieces are movements of a larger work, with the kind of work they hold.
 const MULTI_MOVEMENT: [(&str, &str); 3] =

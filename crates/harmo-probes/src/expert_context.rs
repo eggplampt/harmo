@@ -26,7 +26,7 @@ use harmo::memory::pitch::PitchMemory;
 use harmo::rules::chord::fit::assess_dissonance;
 use harmo::rules::key::context::assess_context_fit;
 use harmo::score::slicing::Slice;
-use harmo_bench::bench::runner::BenchPiece;
+use harmo_bench::runner::BenchPiece;
 use std::cell::RefCell;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};

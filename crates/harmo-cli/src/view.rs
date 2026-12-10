@@ -13,7 +13,7 @@ use corpus_title::corpus_title;
 use expert::{EngineReading, ExpertOutput, load_expert, piece_of_score};
 use harmo::score::model::Score;
 use harmo::score::musicxml::{is_compressed, parse_musicxml, read_musicxml_text};
-use harmo_bench::bench::manifest::{Manifest, ManifestPiece};
+use harmo_bench::manifest::{Manifest, ManifestPiece};
 use outline::{outline, title_of};
 use page::{EmbeddedScore, PageAnalyses, default_verovio_url, render_page};
 use std::path::Path;

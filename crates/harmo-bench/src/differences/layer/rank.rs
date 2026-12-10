@@ -1,7 +1,7 @@
 //! Ranks an analyst's reading among the distinct readings that the beam holds for a slice,
 //! one layer at a time.
 
-use crate::bench::offer::layer::OfferLayer;
+use crate::offer::layer::OfferLayer;
 use harmo::engine::model::Function;
 use harmo::engine::ranking::Ranking;
 use harmo::engine::search::Analysis;

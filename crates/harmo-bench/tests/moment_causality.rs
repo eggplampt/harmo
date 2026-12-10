@@ -31,7 +31,7 @@ use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_from;
 use harmo::rules::default_rules;
 use harmo::score::slicing::{Slice, slice_score};
-use harmo_bench::bench::manifest::Manifest;
+use harmo_bench::manifest::Manifest;
 use rayon::prelude::*;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 

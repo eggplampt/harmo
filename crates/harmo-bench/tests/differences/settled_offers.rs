@@ -5,11 +5,11 @@ use harmo::rules::default_rules;
 use harmo::score::frames::{FRAME, frame_slices};
 use harmo::score::musicxml::read_score;
 use harmo::score::slicing::slice_score;
-use harmo_bench::bench::equivalence::{ExpertEquivalents, FrameSounds};
-use harmo_bench::bench::offered::counts::OfferedCounts;
-use harmo_bench::bench::practical::Category;
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig, evaluate_piece, now_frames};
 use harmo_bench::differences::summary::{PieceDifferences, find_differences};
+use harmo_bench::equivalence::{ExpertEquivalents, FrameSounds};
+use harmo_bench::offered::counts::OfferedCounts;
+use harmo_bench::practical::Category;
+use harmo_bench::runner::{BenchPiece, EvalConfig, evaluate_piece, now_frames};
 use std::path::Path;
 
 const FIXTURES: [&str; 2] = [

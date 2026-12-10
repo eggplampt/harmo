@@ -14,7 +14,7 @@ use harmo::rules::chord::cadential::dominant::six_four_bass;
 use harmo::score::frames::FRAME;
 use harmo::score::slicing::Slice;
 use harmo::theory::label::Label;
-use harmo_bench::bench::runner::BenchPiece;
+use harmo_bench::runner::BenchPiece;
 use role::{chord_role, label_role};
 use std::cell::RefCell;
 use std::sync::OnceLock;

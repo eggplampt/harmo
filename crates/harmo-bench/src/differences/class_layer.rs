@@ -3,7 +3,7 @@
 //! as the search offers them (see `bench::offer::layer`).
 
 use super::disagreement_class::DisagreementClass;
-use crate::bench::offer::layer::OfferLayer;
+use crate::offer::layer::OfferLayer;
 use harmo::engine::model::Reading;
 use harmo::theory::label::Label;
 

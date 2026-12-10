@@ -1,11 +1,11 @@
 //! Prints the differences of the readings offered from the experts: the best of them at each frame, the error kinds where none is
 //! acceptable, and the alternatives by kind of difference.
 
-use crate::bench::practical::CATEGORIES;
 use crate::differences::report_text::alternatives::{print_alternative_kinds, print_alternatives_overview};
 use crate::differences::report_text::detail::{common_pairs, format_example};
 use crate::differences::report_text::{GROUPS, is_subset, percent};
 use crate::differences::summary::SetDifferences;
+use crate::practical::CATEGORIES;
 
 const KINDS_WITH_EXAMPLES: usize = 6;
 const EXAMPLES_PER_KIND: usize = 2;

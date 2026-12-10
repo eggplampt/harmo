@@ -2,11 +2,11 @@ use harmo::pitch::tpc_from_name;
 use harmo::theory::chord::{Chord, Quality};
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
-use harmo_bench::bench::offered::counts::OfferedCounts;
-use harmo_bench::bench::practical::Category;
-use harmo_bench::bench::practical::Kind;
-use harmo_bench::bench::practical::tally::OfferedVerdict;
 use harmo_bench::differences::alternative_kinds::*;
+use harmo_bench::offered::counts::OfferedCounts;
+use harmo_bench::practical::Category;
+use harmo_bench::practical::Kind;
+use harmo_bench::practical::tally::OfferedVerdict;
 
 fn label(key: &str, mode: &str, root: &str) -> Label {
     let root = tpc_from_name(root).unwrap();

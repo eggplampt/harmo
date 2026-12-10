@@ -15,8 +15,8 @@ use harmo::offers::label_relation::label_relation;
 use harmo::offers::offer::filter::OfferFilter;
 use harmo::offers::offer::pool::OfferPool;
 use harmo::theory::label::Label;
-use harmo_bench::bench::practical::Category;
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig, offered_frames, slice_values_by_frame, top_frames};
+use harmo_bench::practical::Category;
+use harmo_bench::runner::{BenchPiece, EvalConfig, offered_frames, slice_values_by_frame, top_frames};
 use rayon::prelude::*;
 use serde::Serialize;
 
@@ -82,7 +82,7 @@ fn piece_pairs(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
         }
     }
     let count = piece.analyses[0].1.len();
-    let experts = harmo_bench::bench::practical::tally::PieceExperts::new(piece, config);
+    let experts = harmo_bench::practical::tally::PieceExperts::new(piece, config);
     let kinds = experts.offered_kinds(&slice_values_by_frame(slices, count, &per_slice));
     let mut taken = vec![0usize; slices.len()];
     let mut pairs = Vec::new();
@@ -129,7 +129,7 @@ fn lost_readings(analysis: &Analysis, piece: &BenchPiece, config: &EvalConfig) -
     let early = offered_frames(analysis, piece, count, config);
     let late = offered_frames(analysis, piece, count, &settled);
     let held = offered_frames(analysis, piece, count, &held);
-    let experts = harmo_bench::bench::practical::tally::PieceExperts::new(piece, config);
+    let experts = harmo_bench::practical::tally::PieceExperts::new(piece, config);
     let early_verdicts = experts.offered_verdicts(&early);
     let frame_slices = harmo::score::frames::frame_slices(&piece.slices, count);
     let mut lost: Vec<Lost> = Vec::new();

@@ -1,7 +1,6 @@
 //! Counts the frames under missed chords (see `missed_chord`) and what the beam holds of them,
 //! split by whether the reading ranked first at the end has the key right.
 
-use crate::bench::runner::EvalConfig;
 use crate::differences::bass_change_sites::{BassSiteTally, tally_bass_sites};
 use crate::differences::error_kind::ErrorKind;
 use crate::differences::missed_chord::beam::{BeamFinding, examine_frame};
@@ -9,6 +8,7 @@ use crate::differences::missed_chord::counts::{AbsenceTally, EvidenceTally, Hold
 use crate::differences::missed_chord::onset::{OnsetTally, onset_features};
 use crate::differences::missed_chord::{MissedChord, find_missed_chords};
 use crate::differences::piece::context::PieceContext;
+use crate::runner::EvalConfig;
 use harmo::engine::ruleset::RuleSet;
 use serde::Serialize;
 use std::collections::BTreeMap;

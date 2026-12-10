@@ -1,7 +1,6 @@
 //! Tallies the split of key errors for a piece: frames of each kind of key difference,
 //! how many of them are labelling practice, and the longest runs of the rest.
 
-use crate::bench::equivalence::detail::JudgedReading;
 use crate::differences::error_kind::ErrorKind;
 use crate::differences::key::footing::{FootingTally, areas_without_tonic, tally_footing};
 use crate::differences::key::split::{
@@ -10,6 +9,7 @@ use crate::differences::key::split::{
 use crate::differences::piece::context::PieceContext;
 use crate::differences::piece::errors::describe;
 use crate::differences::tally::{Example, keep_longest};
+use crate::equivalence::detail::JudgedReading;
 use harmo::score::frames::FRAME;
 use harmo::theory::label::Label;
 use serde::Serialize;

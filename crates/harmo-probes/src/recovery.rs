@@ -9,7 +9,7 @@ use harmo::engine::model::KeyHypothesisId;
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::analyze;
 use harmo::score::slicing::Slice;
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig};
+use harmo_bench::runner::{BenchPiece, EvalConfig};
 use rayon::prelude::*;
 use std::collections::HashSet;
 

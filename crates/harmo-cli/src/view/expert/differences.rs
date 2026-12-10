@@ -4,9 +4,9 @@
 use crate::view::expert::ExpertReading;
 use harmo::score::frames::FRAME;
 use harmo::theory::label::Label;
-use harmo_bench::bench::equivalence::Credit;
-use harmo_bench::bench::practical::tally::PieceExperts;
-use harmo_bench::bench::practical::{Category, Kind};
+use harmo_bench::equivalence::Credit;
+use harmo_bench::practical::tally::PieceExperts;
+use harmo_bench::practical::{Category, Kind};
 use serde::Serialize;
 
 /// A stretch in which no reading offered is the analyst's label, and in which the analyst's label, the best
@@ -134,8 +134,8 @@ pub(crate) mod tests {
     use harmo::pitch::tpc_from_name;
     use harmo::theory::chord::{Chord, Quality};
     use harmo::theory::key::Key;
-    use harmo_bench::bench::equivalence::{ExpertEquivalents, FrameSounds};
-    use harmo_bench::bench::runner::{BenchPiece, EvalConfig};
+    use harmo_bench::equivalence::{ExpertEquivalents, FrameSounds};
+    use harmo_bench::runner::{BenchPiece, EvalConfig};
 
     /// A major triad in root position, read as a chord of C major.
     pub fn label(root: &str) -> Label {

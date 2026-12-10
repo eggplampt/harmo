@@ -2,7 +2,7 @@
 
 use harmo::score::model::Score;
 use harmo::score::musicxml::read_score;
-use harmo_bench::bench::manifest::Manifest;
+use harmo_bench::manifest::Manifest;
 use std::path::Path;
 
 /// One piece from each corpus of `tune`, as the manifest names it.

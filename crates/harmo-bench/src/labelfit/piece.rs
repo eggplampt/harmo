@@ -2,7 +2,7 @@
 
 use super::bass_line::BassLine;
 use super::sounding::{Fit, PitchClassSet, Sounding, pitch_class_set};
-use crate::bench::groundtruth::PlacedHarmony;
+use crate::groundtruth::PlacedHarmony;
 use harmo::score::frames::FRAME;
 use harmo::score::model::{Measure, Offset, Score};
 use harmo::score::slicing::measure_at;

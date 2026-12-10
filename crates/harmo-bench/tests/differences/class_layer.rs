@@ -5,8 +5,8 @@ use harmo::pitch::tpc_from_name;
 use harmo::theory::chord::{Chord, Quality};
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
-use harmo_bench::bench::offer::layer::OfferLayer;
 use harmo_bench::differences::disagreement_class::DisagreementClass;
+use harmo_bench::offer::layer::OfferLayer;
 
 fn label(key: &str, root: &str, bass: &str) -> Label {
     let chord = Chord::new(tpc_from_name(root).unwrap(), Quality::Major);

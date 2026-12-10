@@ -3,7 +3,7 @@
 
 use super::frame_effect::Effect;
 use super::places::Place;
-use crate::bench::offered::lists::Offer;
+use crate::offered::lists::Offer;
 use harmo::theory::label::Label;
 use harmo::theory::label::matching::is_exact_match;
 use std::collections::HashMap;
@@ -93,8 +93,8 @@ impl EffectFilter {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::bench::practical::Category;
     use crate::compare_runs::frame_effect::Group;
+    use crate::practical::Category;
     use harmo::theory::chord::{Chord, Quality};
     use harmo::theory::key::{Key, Mode};
 

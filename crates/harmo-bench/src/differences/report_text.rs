@@ -12,7 +12,7 @@ pub mod surface;
 
 use super::key::dependence::ChordLayerCounts;
 use super::summary::SetDifferences;
-use crate::bench::equivalence::EQUIVALENCES;
+use crate::equivalence::EQUIVALENCES;
 use detail::print_detail;
 use flows::{print_flow_kinds, print_flows_overview};
 use key_split::{print_key_split, print_key_split_overview};

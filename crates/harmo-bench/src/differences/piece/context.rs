@@ -1,9 +1,9 @@
 //! Everything known about one piece once the engine has run on it, laid out frame by frame.
 
-use crate::bench::equivalence::Judging;
-use crate::bench::runner::{BenchPiece, EvalConfig, top_frames};
 use crate::differences::frame_runs::key_run_lengths;
 use crate::differences::layer::producibility::{LayerGaps, find_layer_gaps};
+use crate::equivalence::Judging;
+use crate::runner::{BenchPiece, EvalConfig, top_frames};
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::{Analysis, Config, analyze};
 use harmo::score::frames::{FRAME, frame_slices, label_runs};

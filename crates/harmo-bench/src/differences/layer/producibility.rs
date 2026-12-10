@@ -1,7 +1,7 @@
 //! Decides whether the engine could produce a label's key alone, its chord alone, and the whole label.
 
-use crate::bench::offer::layer::OfferLayer;
 use crate::differences::producibility::{Gap, find_equivalent_gap, find_gap};
+use crate::offer::layer::OfferLayer;
 use harmo::engine::ruleset::RuleSet;
 use harmo::score::slicing::Slice;
 use harmo::theory::chord::{Chord, Quality};

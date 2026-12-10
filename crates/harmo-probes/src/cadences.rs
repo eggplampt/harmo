@@ -13,9 +13,9 @@ use harmo::engine::search::{Analysis, analyze};
 use harmo::heard::Heard;
 use harmo::offers::offered::closure::{OfferedHearing, hear_offered};
 use harmo::score::frames::FRAME;
-use harmo_bench::bench::cadence::matching::CADENCE_TOLERANCE;
-use harmo_bench::bench::cadence::offered::distinct_cadences;
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig};
+use harmo_bench::cadence::matching::CADENCE_TOLERANCE;
+use harmo_bench::cadence::offered::distinct_cadences;
+use harmo_bench::runner::{BenchPiece, EvalConfig};
 use rayon::prelude::*;
 use serde::Serialize;
 

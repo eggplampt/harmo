@@ -17,7 +17,7 @@ use super::settled_offers::SettledOffers;
 use super::surface_tally::{SurfaceTally, tally_surface};
 use super::tally::class::ClassTally;
 use super::tally::{ErrorTally, KindTally};
-use crate::bench::runner::{BenchPiece, EvalConfig};
+use crate::runner::{BenchPiece, EvalConfig};
 use harmo::engine::ruleset::RuleSet;
 use rayon::prelude::*;
 use serde::Serialize;

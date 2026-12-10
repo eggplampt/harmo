@@ -5,7 +5,7 @@ use super::alternative_kinds::{AlternativeTally, KindCounts};
 use super::report_text::alternatives::table_rows;
 use super::report_text::is_subset;
 use super::summary::{PieceDifferences, SetDifferences};
-use crate::bench::bootstrap::{Interval, RESAMPLES, SEED, bootstrap_statistic};
+use crate::bootstrap::{Interval, RESAMPLES, SEED, bootstrap_statistic};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};

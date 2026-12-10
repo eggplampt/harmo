@@ -3,25 +3,25 @@
 
 use harmo::engine::ruleset::RuleSet;
 use harmo::rules::default_rules;
-use harmo_bench::bench::equivalence::{Credit, EQUIVALENCES};
-use harmo_bench::bench::manifest::Manifest;
-use harmo_bench::bench::report::checks::check_changes;
-use harmo_bench::bench::report::headline::{DETAIL, Headline, print_headline, print_order_share};
-use harmo_bench::bench::report::summary::print_summary;
-use harmo_bench::bench::report::{self, RunRecord};
-use harmo_bench::bench::run_comparison::{RunComparison, ThisRun, print_comparison};
-use harmo_bench::bench::runner::PieceResult;
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
-use harmo_bench::bench::sweep::{SweepSpec, run_sweep};
-use harmo_bench::bench::{bootstrap, cadence, closure, phrase};
-use harmo_bench::bench::{report::committed_key, report::key_status, report::offer_delay};
 use harmo_bench::differences::alternatives_run;
 use harmo_bench::differences::offered_summary::OfferedSetDifferences;
 use harmo_bench::differences::report_text::offered::print_offered_report;
 use harmo_bench::differences::report_text::print_report;
 use harmo_bench::differences::summary as differences_summary;
+use harmo_bench::equivalence::{Credit, EQUIVALENCES};
+use harmo_bench::manifest::Manifest;
+use harmo_bench::report::checks::check_changes;
+use harmo_bench::report::headline::{DETAIL, Headline, print_headline, print_order_share};
+use harmo_bench::report::summary::print_summary;
+use harmo_bench::report::{self, RunRecord};
 use harmo_bench::results::markdown::render;
 use harmo_bench::results::record::ResultsRecord;
+use harmo_bench::run_comparison::{RunComparison, ThisRun, print_comparison};
+use harmo_bench::runner::PieceResult;
+use harmo_bench::runner::{BenchPiece, EvalConfig, evaluate, load_pieces};
+use harmo_bench::sweep::{SweepSpec, run_sweep};
+use harmo_bench::{bootstrap, cadence, closure, phrase};
+use harmo_bench::{report::committed_key, report::key_status, report::offer_delay};
 use harmo_cli::args::Args;
 use harmo_cli::config::{eval_config, is_detail};
 use harmo_cli::overrides::load_overrides;
@@ -184,7 +184,7 @@ fn bench(args: &Args) -> Result<(), String> {
     report::save(&record, Path::new("runs/latest.json"))?;
     println!("saved {}", path.display());
     if let Some(frames) = args.value("frames") {
-        let table = harmo_bench::bench::frame_table::table(&pieces, &record)?;
+        let table = harmo_bench::frame_table::table(&pieces, &record)?;
         std::fs::write(frames, table).map_err(|e| format!("cannot write {frames}: {e}"))?;
         println!("wrote the labels and readings offered at each labelled frame to {frames}");
     }
@@ -221,7 +221,7 @@ fn print_detail(sets_summary: &[report::SetRecord], results: &[PieceResult], pre
     offer_delay::print_offer_delays(sets_summary);
     key_status::print_key_status(sets_summary);
     committed_key::print_committed_keys(sets_summary, results);
-    harmo_bench::bench::report::practical::print_practical(sets_summary);
+    harmo_bench::report::practical::print_practical(sets_summary);
     if let Some(previous) = previous {
         println!();
         bootstrap::coverage::print_layer_coverage_intervals(sets_summary, results, previous);
@@ -268,7 +268,7 @@ fn catalog_with_oracle(args: &Args) -> Vec<harmo::engine::rule::Rule> {
 /// Draws moments for a judge from each group of practical verdicts and prints them as JSON,
 /// or with `--at` prints the verdicts at the moments that a file lists as {name, piece, time}.
 fn practical_sample(args: &Args) -> Result<(), String> {
-    use harmo_bench::bench::practical::sample::{Draw, Moment, places_at, sample};
+    use harmo_bench::practical::sample::{Draw, Moment, places_at, sample};
     let sets = expand_sets(&args.values("set"), &["tune"]);
     let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
     let (pieces, config) = (load(args, &sets)?, eval_config(args)?);
@@ -554,7 +554,7 @@ fn sweep(args: &Args) -> Result<(), String> {
     let config = eval_config(args)?;
     let pieces = load(args, &spec.sets)?;
     let started = Instant::now();
-    let mut progress = |done: usize, total: usize, result: &harmo_bench::bench::sweep::SweepResult| {
+    let mut progress = |done: usize, total: usize, result: &harmo_bench::sweep::SweepResult| {
         let elapsed = started.elapsed().as_secs_f64();
         println!("[{done}/{total} {elapsed:.1}s] objective {:.4}  {:?}", result.objective, result.weights);
     };

@@ -128,7 +128,7 @@ pub const PITCH_CLASS_NAMES: [&str; 12] = ["C", "C#", "D", "Eb", "E", "F", "F#",
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::bench::groundtruth::PlacedHarmony;
+    use crate::groundtruth::PlacedHarmony;
     use harmo::pitch::tpc_from_name;
     use harmo::score::model::{Measure, Note, Score};
     use harmo::theory::chord::{Chord, Quality};

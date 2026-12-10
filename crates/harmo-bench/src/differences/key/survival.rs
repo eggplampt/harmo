@@ -11,12 +11,12 @@
 //! The same fates are also found for each run of wrong frames as a whole,
 //! read in the analyst's key by one line of descent.
 
-use crate::bench::quantiles::{Quantiles, quantiles};
 use crate::differences::descent::{Death, Descent, death};
 use crate::differences::error_kind::ErrorKind;
 use crate::differences::gap_trajectory::{Trajectory, follow};
 use crate::differences::key::onset::key_rank;
 use crate::differences::piece::context::PieceContext;
+use crate::quantiles::{Quantiles, quantiles};
 use harmo::engine::model::KeyHypothesisId;
 use harmo::heard::lagged_slice;
 use harmo::score::frames::FRAME;

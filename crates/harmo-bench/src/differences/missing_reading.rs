@@ -4,8 +4,8 @@
 use super::beam::absence::{Absence, find_pruning};
 use super::layer::rank::{LayerRank, rank_in_beam};
 use super::piece::context::PieceContext;
-use crate::bench::offer::layer::OfferLayer;
-use crate::bench::runner::EvalConfig;
+use crate::offer::layer::OfferLayer;
+use crate::runner::EvalConfig;
 use harmo::engine::candidate_cut::CandidateCut;
 use harmo::engine::ranking::Ranking;
 use harmo::heard::lagged_slice;

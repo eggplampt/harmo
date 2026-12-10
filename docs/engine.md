@@ -101,7 +101,7 @@ Within the engine:
 
 In the benchmark:
 
-- `crates/harmo-bench/src/bench/` loads the corpus, computes metrics, runs weight sweeps and writes reports.
+- `crates/harmo-bench/src/` loads the corpus, computes metrics, runs weight sweeps and writes reports.
 - `tools/prepare_corpus.py` is the only Python. It runs once, offline, to download the corpora and convert the RomanText analyses to JSON with music21. `tools/prepare_corpus_anet.py` adds the AugmentedNet corpora that When in Rome has no MusicXML for, converting Humdrum scores to MusicXML. `tools/prepare_corpus_cadences.py` brings in the cadence labels that RomanText drops, from DCML's tables, and the phrase endings that DCML's tables and some analyses mark.
 
 The code avoids trait objects and macros: rules are plain structs holding function pointers, and each layer's hypotheses live in an index-linked arena of one generic record. The layers form an ordered sequence, lowest first, with one store and one step of the search per layer and the same machinery for each. This keeps a TypeScript port straightforward.

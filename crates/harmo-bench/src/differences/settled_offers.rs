@@ -2,8 +2,8 @@
 //! quarter notes later, each with its practical verdict.
 
 use super::piece::context::PieceContext;
-use crate::bench::practical::tally::{OfferedVerdict, PieceExperts};
-use crate::bench::runner::{EvalConfig, offered_frames};
+use crate::practical::tally::{OfferedVerdict, PieceExperts};
+use crate::runner::{EvalConfig, offered_frames};
 use harmo::theory::label::Label;
 
 /// The readings offered at one frame that the main expert labels, best first, each with its verdict.

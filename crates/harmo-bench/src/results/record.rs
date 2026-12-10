@@ -1,9 +1,9 @@
 //! The summaries of a run that RESULTS.md is written from.
 
 use super::judged::JudgedEstimate;
-use crate::bench::closure::intervals::ClosureTable;
-use crate::bench::report::SetRecord;
+use crate::closure::intervals::ClosureTable;
 use crate::differences::summary::SetDifferences;
+use crate::report::SetRecord;
 
 pub struct ResultsRecord {
     /// The bench's figures for each evaluated set.

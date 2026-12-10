@@ -12,8 +12,8 @@ use harmo::offers::layer::{ChordName, by_shortfall};
 use harmo::offers::offer::pool::OfferPool;
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame, top_frames};
 use harmo_bench::compare_runs::position::place_of;
+use harmo_bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame, top_frames};
 use rayon::prelude::*;
 use serde::Serialize;
 

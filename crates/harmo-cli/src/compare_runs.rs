@@ -3,16 +3,16 @@
 
 use crate::args::Args;
 use harmo::score::musicxml::read_score;
-use harmo_bench::bench::manifest::Manifest;
-use harmo_bench::bench::report::{self, RunRecord};
-use harmo_bench::bench::run_comparison::differences;
-use harmo_bench::bench::runner::load_pieces;
 use harmo_bench::compare_runs::experts::{EffectFilter, ExpertLabels};
 use harmo_bench::compare_runs::frame_effect::{GROUPS, Group};
 use harmo_bench::compare_runs::places::Place;
 use harmo_bench::compare_runs::print::{LEGEND, PieceScores, place_json, print_group, print_summary};
 use harmo_bench::compare_runs::summary::{Summary, places_of, summarize};
 use harmo_bench::compare_runs::{Comparison, compare, records_offered_lists};
+use harmo_bench::manifest::Manifest;
+use harmo_bench::report::{self, RunRecord};
+use harmo_bench::run_comparison::differences;
+use harmo_bench::runner::load_pieces;
 use rayon::prelude::*;
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;

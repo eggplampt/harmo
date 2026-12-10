@@ -18,7 +18,7 @@ use harmo::rules::sources::SOURCES;
 use harmo::score::model::Score;
 use harmo::score::musicxml::read_score;
 use harmo::score::slicing::{Slice, slice_score};
-use harmo_bench::bench::runner::EvalConfig;
+use harmo_bench::runner::EvalConfig;
 use key::changes::key_change_lines;
 use key::status::key_status_line;
 use phrases::phrase_lines;

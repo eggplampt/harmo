@@ -1,9 +1,9 @@
 //! Prints the surface split of each set: accuracy and analyst agreement by class,
 //! error kinds by class, and the longest root errors in the hard class where the analysts agree.
 
-use crate::bench::surface::counts::{ClassCounts, REPORTED_CLASSES};
 use crate::differences::report_text::percent;
 use crate::differences::summary::SetDifferences;
+use crate::surface::counts::{ClassCounts, REPORTED_CLASSES};
 
 /// Prints, for every set, each class's share of labelled frames, the first-ranked reading's root, chord and
 /// full accuracy in it and, on pieces with two analyses, how often the analysts agree on the root

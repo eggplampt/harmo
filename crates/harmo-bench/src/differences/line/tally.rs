@@ -3,14 +3,14 @@
 //! before it began, and how much of the key split's error and of the chord error falls there.
 //! It is report-only: no check uses it.
 
-use crate::bench::equivalence::detail::JudgedReading;
-use crate::bench::runner::{EvalConfig, now_frames};
 use crate::differences::error_kind::ErrorKind;
 use crate::differences::key::split::is_identical_chord;
 use crate::differences::key::split::tally::key_error_frames;
 use crate::differences::line::texture::{LineStretch, find_line_stretches};
 use crate::differences::piece::context::PieceContext;
 use crate::differences::piece::errors::describe;
+use crate::equivalence::detail::JudgedReading;
+use crate::runner::{EvalConfig, now_frames};
 use harmo::pitch::Tpc;
 use harmo::score::frames::FRAME;
 use harmo::theory::label::Label;

@@ -19,7 +19,7 @@ use harmo::output::analysis::{AnalysisOutput, SegmentOutput};
 use harmo::output::analysis::{ReadingOutput, reading_output};
 use harmo::score::musicxml::read_score;
 use harmo::theory::label::Label;
-use harmo_bench::bench::runner::EvalConfig;
+use harmo_bench::runner::EvalConfig;
 use merge::MergeOutput;
 use moment::{Moment, MomentOutput, UnofferedOutput};
 use serde::Serialize;

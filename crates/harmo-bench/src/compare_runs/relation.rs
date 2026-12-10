@@ -1,7 +1,7 @@
 //! The kind of difference between two runs' readings at a place, named by how each reading that changed differs
 //! from the first reading of its list.
 
-use crate::bench::offered::lists::Offer;
+use crate::offered::lists::Offer;
 use harmo::offers::label_relation::label_relation;
 use harmo::theory::label::Label;
 
@@ -44,7 +44,7 @@ fn changed<'a>(list: &'a [Label], other: &'a [Label]) -> impl Iterator<Item = St
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::bench::practical::Category;
+    use crate::practical::Category;
     use harmo::theory::chord::{Chord, Quality};
     use harmo::theory::key::{Key, Mode};
 

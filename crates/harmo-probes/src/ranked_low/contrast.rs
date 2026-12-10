@@ -14,8 +14,8 @@ use harmo::offers::label_relation::label_relation;
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_holders;
 use harmo::theory::label::Label;
-use harmo_bench::bench::practical::tally::PieceExperts;
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
+use harmo_bench::practical::tally::PieceExperts;
+use harmo_bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
 use rayon::prelude::*;
 use serde::Serialize;
 

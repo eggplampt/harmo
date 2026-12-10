@@ -2,9 +2,9 @@
 //! an unexplained reading is listed ahead of an acceptable one, by how the two differ.
 
 use super::settled_offers::OfferedFrame;
-use crate::bench::practical::Category;
-use crate::bench::practical::counts::CategoryCounts;
-use crate::bench::practical::tally::OfferedVerdict;
+use crate::practical::Category;
+use crate::practical::counts::CategoryCounts;
+use crate::practical::tally::OfferedVerdict;
 use harmo::offers::label_relation::label_relation;
 use harmo::theory::label::Label;
 use serde::{Deserialize, Serialize};

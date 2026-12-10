@@ -4,8 +4,8 @@ use crate::args::Args;
 use harmo::engine::chord::hooks::RivalKind;
 use harmo::engine::search::Config;
 use harmo::offers::config::OfferConfig;
-use harmo_bench::bench::equivalence::{Credit, Equivalences};
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig};
+use harmo_bench::equivalence::{Credit, Equivalences};
+use harmo_bench::runner::{BenchPiece, EvalConfig};
 
 /// Reads the engine, offer and judging settings that `bench` and the commands that search a score take.
 pub fn eval_config(args: &Args) -> Result<EvalConfig, String> {

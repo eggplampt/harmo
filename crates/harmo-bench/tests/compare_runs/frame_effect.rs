@@ -1,9 +1,9 @@
 use harmo::theory::chord::{Chord, Quality};
 use harmo::theory::key::{Key, Mode};
 use harmo::theory::label::Label;
-use harmo_bench::bench::offered::lists::Offer;
-use harmo_bench::bench::practical::Category;
 use harmo_bench::compare_runs::frame_effect::*;
+use harmo_bench::offered::lists::Offer;
+use harmo_bench::practical::Category;
 
 fn offer(root: i32, whole: Category) -> Offer {
     let label = Label::new(Key::new(0, Mode::Major), None, Chord::new(root, Quality::Major), root);

@@ -18,11 +18,11 @@ use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_from;
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
-use harmo_bench::bench::layer::judged::{LayerKey, layer_key_verdicts};
-use harmo_bench::bench::practical::key::{Judged, KeyVerdict};
-use harmo_bench::bench::practical::tally::PieceExperts;
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame, top_frames};
 use harmo_bench::compare_runs::position::place_of;
+use harmo_bench::layer::judged::{LayerKey, layer_key_verdicts};
+use harmo_bench::practical::key::{Judged, KeyVerdict};
+use harmo_bench::practical::tally::PieceExperts;
+use harmo_bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame, top_frames};
 use rayon::prelude::*;
 use serde::Serialize;
 

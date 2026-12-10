@@ -2,8 +2,7 @@
 
 use crate::args::Args;
 use harmo::score::musicxml::read_score;
-use harmo_bench::bench::groundtruth::load_harmonies;
-use harmo_bench::bench::manifest::{Manifest, ManifestPiece};
+use harmo_bench::groundtruth::load_harmonies;
 use harmo_bench::labelfit::candidates::{MINIMUM_GAIN, find_candidates};
 use harmo_bench::labelfit::inversion::find_inversion_runs;
 use harmo_bench::labelfit::mode::find_mode_runs;
@@ -11,6 +10,7 @@ use harmo_bench::labelfit::piece::PieceFit;
 use harmo_bench::labelfit::report::{
     LabelFitReport, print_labels, print_piece_detail, print_report, summarize_piece, summarize_sets,
 };
+use harmo_bench::manifest::{Manifest, ManifestPiece};
 use rayon::prelude::*;
 use std::path::Path;
 

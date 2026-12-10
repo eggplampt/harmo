@@ -11,10 +11,10 @@ use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_from;
 use harmo::score::frames::frame_slices;
 use harmo::theory::label::Label;
-use harmo_bench::bench::layer::judged::{LayerKey, layer_key_verdicts, layer_readings};
-use harmo_bench::bench::practical::tally::{OfferedVerdict, PieceExperts};
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame, top_frames};
 use harmo_bench::compare_runs::position::place_at;
+use harmo_bench::layer::judged::{LayerKey, layer_key_verdicts, layer_readings};
+use harmo_bench::practical::tally::{OfferedVerdict, PieceExperts};
+use harmo_bench::runner::{BenchPiece, EvalConfig, slice_values_by_frame, top_frames};
 use rayon::prelude::*;
 use serde::Serialize;
 

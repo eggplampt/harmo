@@ -1,8 +1,6 @@
 //! Classifies the frames where a piece's analysts disagree,
 //! and checks, on the layer where they differ, why the engine does not offer both of their readings.
 
-use crate::bench::layer::frames::layer_frames;
-use crate::bench::runner::{EvalConfig, offered_frames};
 use crate::differences::disagreement_class::{DisagreementClass, classify_disagreement};
 use crate::differences::missing_reading::{MissingReason, missing_reason};
 use crate::differences::piece::context::PieceContext;
@@ -10,6 +8,8 @@ use crate::differences::piece::errors::describe;
 use crate::differences::spans::{Span, group_spans};
 use crate::differences::tally::class::ClassTally;
 use crate::differences::tally::{Example, keep_longest};
+use crate::layer::frames::layer_frames;
+use crate::runner::{EvalConfig, offered_frames};
 use harmo::offers::layer::LayerOffers;
 use harmo::theory::label::Label;
 use harmo::theory::label::matching::is_exact_match;

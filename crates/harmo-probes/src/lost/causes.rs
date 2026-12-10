@@ -11,10 +11,10 @@ use harmo::offers::label_relation::label_relation;
 use harmo::offers::offer::pool::OfferPool;
 use harmo::score::frames::{FRAME, frame_slices};
 use harmo::theory::label::Label;
-use harmo_bench::bench::practical::Category;
-use harmo_bench::bench::practical::tally::{OfferedVerdict, PieceExperts};
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig, offered_frames, top_frames};
 use harmo_bench::compare_runs::position::place_of;
+use harmo_bench::practical::Category;
+use harmo_bench::practical::tally::{OfferedVerdict, PieceExperts};
+use harmo_bench::runner::{BenchPiece, EvalConfig, offered_frames, top_frames};
 use rayon::prelude::*;
 use std::collections::{BTreeMap, HashMap};
 

@@ -4,9 +4,9 @@
 use crate::view::expert::EngineReading;
 use harmo::heard::Heard;
 use harmo::offers::offered::closure::{OfferedHearing, hear_offered};
-use harmo_bench::bench::cadence::labels::{CadenceLabel, CadenceSource};
-use harmo_bench::bench::cadence::matching::CADENCE_TOLERANCE;
-use harmo_bench::bench::runner::BenchPiece;
+use harmo_bench::cadence::labels::{CadenceLabel, CadenceSource};
+use harmo_bench::cadence::matching::CADENCE_TOLERANCE;
+use harmo_bench::runner::BenchPiece;
 use serde::Serialize;
 
 /// The labeled cadences or phrase endings of a piece.

@@ -3,8 +3,8 @@
 //! and when the reading ranked first at the end first takes it, beside when a note of the new key
 //! outside the old one is first heard.
 
-use crate::bench::quantiles::{Quantiles, quantiles};
 use crate::differences::piece::context::PieceContext;
+use crate::quantiles::{Quantiles, quantiles};
 use harmo::engine::model::KeyHypothesisId;
 use harmo::heard::lagged_slice;
 use harmo::score::frames::FRAME;

@@ -15,10 +15,10 @@ use harmo::phrase::listener::hear_now;
 use harmo::phrase::reader::{Music, ending_slices_top};
 use harmo::phrase::{Evidence, LOOK_AHEAD};
 use harmo::score::slicing::Slice;
-use harmo_bench::bench::cadence::labels::CadenceLabel;
-use harmo_bench::bench::cadence::matching::match_pairs;
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig};
+use harmo_bench::cadence::labels::CadenceLabel;
+use harmo_bench::cadence::matching::match_pairs;
 use harmo_bench::differences::line::texture::{LineTexture, find_line_stretches};
+use harmo_bench::runner::{BenchPiece, EvalConfig};
 use rayon::prelude::*;
 use serde::Serialize;
 

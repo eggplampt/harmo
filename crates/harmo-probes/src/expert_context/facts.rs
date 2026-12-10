@@ -8,7 +8,7 @@ use harmo::score::slicing::Slice;
 use harmo::theory::chord::Chord;
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
-use harmo_bench::bench::runner::BenchPiece;
+use harmo_bench::runner::BenchPiece;
 
 /// How many of the expert's latest chord changes set the pace.
 const PACE_CHANGES: usize = 8;

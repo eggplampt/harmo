@@ -39,7 +39,7 @@ use harmo::phrase::melody::melody_of;
 use harmo::rules::default_rules;
 use harmo::score::model::{Offset, Score};
 use harmo::score::slicing::{Slice, slice_score};
-use harmo_bench::bench::manifest::Manifest;
+use harmo_bench::manifest::Manifest;
 use rayon::prelude::*;
 use serde_json::Value;
 use std::collections::BTreeMap;

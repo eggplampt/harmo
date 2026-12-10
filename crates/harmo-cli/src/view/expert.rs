@@ -10,9 +10,9 @@ use harmo::pitch::tpc_name;
 use harmo::score::frames::{FRAME, label_runs_by};
 use harmo::theory::label::Label;
 use harmo::tonicization::{Notation, tonicizations};
-use harmo_bench::bench::manifest::{Manifest, ManifestPiece};
-use harmo_bench::bench::practical::tally::PieceExperts;
-use harmo_bench::bench::runner::{BenchPiece, EvalConfig, load_pieces, offered_frames};
+use harmo_bench::manifest::{Manifest, ManifestPiece};
+use harmo_bench::practical::tally::PieceExperts;
+use harmo_bench::runner::{BenchPiece, EvalConfig, load_pieces, offered_frames};
 use serde::Serialize;
 use std::path::Path;
 

@@ -3,12 +3,12 @@
 //! whether the beam holds a chord boundary at the analyst's onset at all,
 //! and which rules hold the analyst's chord behind the best hypothesis.
 
-use crate::bench::offer::layer::OfferLayer;
-use crate::bench::runner::EvalConfig;
 use crate::differences::layer::rank::{LayerRank, held_readings, rank_among, rank_by};
 use crate::differences::missed_chord::ONSET_REACH;
 use crate::differences::missing_reading::{MissingReason, missing_reason};
 use crate::differences::piece::context::PieceContext;
+use crate::offer::layer::OfferLayer;
+use crate::runner::EvalConfig;
 use harmo::engine::model::KeyHypothesisId;
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::trace::difference::{RuleDifference, trace_difference};

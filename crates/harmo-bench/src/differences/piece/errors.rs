@@ -1,12 +1,12 @@
 //! Assigns every wrong frame of a piece to exactly one error kind.
 
-use crate::bench::equivalence::detail::JudgedReading;
 use crate::differences::chord_relation::root_position_figure;
 use crate::differences::error_kind::{ErrorKind, classify_difference};
 use crate::differences::frame_runs::{count_changes, is_shifted};
 use crate::differences::piece::context::PieceContext;
 use crate::differences::spans::{Span, group_spans};
 use crate::differences::tally::{ErrorTally, Example, KindTally, keep_longest};
+use crate::equivalence::detail::JudgedReading;
 use harmo::score::frames::FRAME;
 use harmo::theory::label::Label;
 use harmo::theory::label::matching::is_exact_match;

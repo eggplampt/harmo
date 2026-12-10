@@ -2,7 +2,7 @@
 //! fares against the first-ranked reading's own hypothesis as the music goes on.
 
 use super::piece::context::PieceContext;
-use crate::bench::quantiles::{Quantiles, quantiles};
+use crate::quantiles::{Quantiles, quantiles};
 use harmo::engine::model::KeyHypothesisId;
 use serde::Serialize;
 

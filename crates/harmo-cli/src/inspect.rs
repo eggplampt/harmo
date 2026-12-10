@@ -10,11 +10,11 @@ use harmo::score::frames::FRAME;
 use harmo::score::musicxml::read_score;
 use harmo::score::slicing::measure_at;
 use harmo::theory::label::Label;
-use harmo_bench::bench::groundtruth::load_labels;
-use harmo_bench::bench::manifest::Manifest;
-use harmo_bench::bench::practical::Category;
-use harmo_bench::bench::practical::tally::{OfferedVerdict, PieceExperts};
-use harmo_bench::bench::runner::{EvalConfig, load_pieces, offered_frames, top_frames};
+use harmo_bench::groundtruth::load_labels;
+use harmo_bench::manifest::Manifest;
+use harmo_bench::practical::Category;
+use harmo_bench::practical::tally::{OfferedVerdict, PieceExperts};
+use harmo_bench::runner::{EvalConfig, load_pieces, offered_frames, top_frames};
 use std::path::Path;
 
 /// Prints, for each label of the chosen analysis, the reading ranked first at the end, marked `≠` where it is not

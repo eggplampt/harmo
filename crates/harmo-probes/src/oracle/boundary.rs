@@ -9,7 +9,7 @@ use harmo::engine::rule::{Hook, Rule, Topic};
 use harmo::score::frames::FRAME;
 use harmo::score::slicing::Slice;
 use harmo::theory::label::Label;
-use harmo_bench::bench::runner::BenchPiece;
+use harmo_bench::runner::BenchPiece;
 use std::cell::RefCell;
 
 pub const RULES: &[Rule] = &[Rule {

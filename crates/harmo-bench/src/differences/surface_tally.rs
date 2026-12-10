@@ -5,9 +5,9 @@
 use super::error_kind::ErrorKind;
 use super::piece::context::PieceContext;
 use super::piece::errors::describe;
-use crate::bench::surface::counts::{SurfaceCounts, count_surface};
-use crate::bench::surface::fit::SurfaceClass;
-use crate::bench::surface::split::{frame_times, sounding_notes};
+use crate::surface::counts::{SurfaceCounts, count_surface};
+use crate::surface::fit::SurfaceClass;
+use crate::surface::split::{frame_times, sounding_notes};
 use harmo::pitch::tpc_name;
 use harmo::theory::label::Label;
 use serde::Serialize;
