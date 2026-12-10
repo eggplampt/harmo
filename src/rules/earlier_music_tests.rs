@@ -7,7 +7,6 @@ use std::path::Path;
 /// (see docs/design/listener-memory.md).
 /// A file leaves the list when its rules move to the memory.
 const STILL_COMPUTING: &[&str] = &[
-    "chord_completeness.rs",
     "chord_implied_harmony.rs",
     "chord_rhythm.rs",
     "function_progression.rs",

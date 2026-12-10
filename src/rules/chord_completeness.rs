@@ -3,7 +3,6 @@
 use super::sources::{KOSTKA_PAYNE_ALMEN_2023, SCHULTZ_ET_AL_2018};
 use crate::engine::chord_hooks::{ChordCloseContext, ChordHook};
 use crate::engine::finding::{Bears, Explainer, Finding, Recorder, Silent};
-use crate::engine::model::ChordSegment;
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::pitch::Tpc;
 use crate::score::slicing::{Slice, SliceNote};
@@ -28,7 +27,7 @@ pub const RULES: &[Rule] = &[
         principles: &[],
         explainers: &[],
         default_weight: 1.5,
-        params: &[MISSING_THIRD, ONE_HARMONY],
+        params: &[MISSING_THIRD],
         hooks: &[Hook::Chord(ChordHook::Close(completeness))],
     },
     Rule {
@@ -210,27 +209,11 @@ fn attacks(slice: &Slice, tpc: Tpc) -> bool {
     slice.notes.iter().any(|n| n.attacked && n.tpc == tpc)
 }
 
-/// Whether consecutive segments of the same chord are judged together (1) or each on its own (0).
-const ONE_HARMONY: Param =
-    Param { index: 1, name: "one_harmony", default: 0.0, unit: "switch", provenance: "trial: round 45" };
-
 fn completeness(context: &ChordCloseContext, params: &[f64]) -> f32 {
     let segment = context.segment;
-    let cost = |heard: u8| {
-        let missing_root = if heard & 1 != 0 { 0.0 } else { 1.0 };
-        let missing_third = if heard & 2 != 0 { 0.0 } else { MISSING_THIRD.read(params) as f32 };
-        missing_root + missing_third
-    };
-    if ONE_HARMONY.read(params) == 0.0 {
-        return -cost(segment.members_heard);
-    }
-    let is_same = |other: &ChordSegment| other.chord == segment.chord;
-    let earlier: Vec<ChordSegment> = context.history.segments().skip(1).take_while(is_same).collect();
-    if earlier.is_empty() {
-        return -cost(segment.members_heard);
-    }
-    let before = earlier.iter().fold(0u8, |heard, s| heard | s.members_heard);
-    -(cost(before | segment.members_heard) - cost(before))
+    let missing_root = if segment.has_heard_member(0) { 0.0 } else { 1.0 };
+    let missing_third = if segment.has_heard_member(1) { 0.0 } else { MISSING_THIRD.read(params) as f32 };
+    -(missing_root + missing_third)
 }
 
 #[cfg(test)]
