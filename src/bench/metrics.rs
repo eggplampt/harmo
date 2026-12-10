@@ -46,7 +46,11 @@ impl Agreement {
     }
 
     pub fn summary(&self) -> AgreementSummary {
-        AgreementSummary { layers: Some(self.layers.summary()), practice: Some(self.practice.summary()) }
+        AgreementSummary {
+            layers: Some(self.layers.summary()),
+            practice: Some(self.practice.summary()),
+            shared: Some(self.shared.clone()),
+        }
     }
 }
 
@@ -60,6 +64,9 @@ pub struct AgreementSummary {
     /// How much of the experts' difference each of several equivalences accounts for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub practice: Option<PracticeSummary>,
+    /// Where the experts give the same reading, how often a reading offered once settled keeps it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shared: Option<SharedReading>,
 }
 
 #[cfg(test)]

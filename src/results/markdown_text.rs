@@ -50,6 +50,8 @@ These are the {} pieces we develop on. On {} pieces held back for testing, the b
 - **Some of the readings it offers are poor.** Of every reading it still offers two bars later, {}% are unexplained, which matters if a student is shown them as plausible.
 - **It drops most of its readings within two bars.** Two quarter notes after a moment, it offers about {} readings of it; two bars later, {} on average.
 - **Where two experts disagree, it often offers only one of their readings.** On the {} pieces with two analyses, where the experts differ, it offers both their keys for {}% of the music, both their chords for {}%, and both whole labels for {}%.
+- **Where two experts agree, it sometimes misses their reading.** On the pieces we develop on, where two experts give the same label, one of the readings it still offers two bars later is right or written differently for {}% of the music; leaving out the Mozart and Beethoven variations, whose analyses carry errors at many cadences, for {}%. These are the clearest of its faults, since the experts agree and the label is usually plain from the notes.
+- **Where the notes state no chord, the harmony is harder to read, and we count it apart.** For {}% of the music only a single line, octaves or two voices sound, and they hold no complete chord within a beat; the harmony there is implied rather than stated, and several readings may fit. A good reading is offered for {}% of these moments, against {}% elsewhere.
 
 ## Compared with other systems
 
@@ -89,10 +91,20 @@ All figures on this page are produced by `harmo results`; the numbers change eac
         whole(both_key),
         whole(both_chord),
         whole(both_full),
+        one_decimal(f.shared[0]),
+        one_decimal(f.shared[1]),
+        one_decimal(f.thin),
+        whole(f.thin_acceptable),
+        whole(f.elsewhere_acceptable),
         f.test_pieces,
         whole(f.test_exact),
         f.higher_than_published,
         f.published,
         comparison.join("\n"),
     )
+}
+
+/// Formats a percentage to one decimal place.
+fn one_decimal(percent: f64) -> String {
+    format!("{percent:.1}")
 }

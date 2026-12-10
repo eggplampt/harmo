@@ -1,0 +1,43 @@
+Judging a moment: is its chord stated by the notes, or left to be implied?
+
+You are judging moments in pieces of music as an experienced musician and theory teacher would.
+Each place is one moment, given as a time in quarter notes from the start of the piece. An expert
+analyst has written a Roman-numeral label for it.
+
+What you are given for each place NAME:
+- PLACES.json: the piece, the measure, the time of the moment and the expert's label (two labels
+  where the piece has two experts).
+- text/NAME.txt: the expert's labels around the moment and, at every onset from about five quarter
+  notes before the moment to eight after it, the notes struck there and, in brackets, the notes still
+  sounding from before (each lowest first, with octaves). The moment is the onset at or just before
+  its time.
+
+Read the notes around the moment, about a beat on either side, together with what comes before it.
+Answer three questions:
+
+1. "texture": do the notes sounding within about a beat of the moment state a chord?
+   - "stated": three or more different notes of one chord sound together or in quick succession,
+     so that the chord could be named from the notes around the moment alone.
+   - "implied": the notes are a single line, octaves or unisons, or two voices, and leave the chord
+     to be inferred from the context or the style.
+
+2. "readings": as a teacher marking an analysis of this moment, how many different chord readings
+   of it would you accept?
+   - "one": only one chord is reasonable here, whether the notes state it or the context makes it
+     plain.
+   - "several": two or more different chords (not merely different inversions or ways of writing one
+     chord) would be reasonable readings of the moment.
+
+3. "expert": is the expert's label a reasonable reading of the moment? "yes", "questionable" or "no".
+
+Decide from the notes and the context heard so far, not from the expert's label. Do not try to
+guess why a place was chosen: places of many kinds are mixed together.
+
+Write your answers as a JSON list, one object per place, in the order given, to the file named in
+your instructions:
+
+  {"name": "T001", "texture": "stated" | "implied", "readings": "one" | "several",
+   "expert": "yes" | "questionable" | "no", "confidence": "high" | "medium" | "low",
+   "reason": "one or two sentences naming the notes that decided it"}
+
+Answer for every place you are given.

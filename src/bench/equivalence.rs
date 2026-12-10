@@ -81,6 +81,13 @@ pub enum Credit {
     /// and the other the chord tone struck at the chord's onset
     /// (Kostka, Payne and Almén 2023, p. 134).
     Bass,
+    /// The same chord in root position and with its third in the bass, where the lowest note moves between the
+    /// root and the third under the expert's label, each the lowest for an eighth note or more,
+    /// and the bass the label names is the lowest note within a quarter note of the moment,
+    /// counting only moments where another note sounds above it, so that a line alone is not a bass:
+    /// the bass arpeggiates the chord, and either note may be taken as its primary bass
+    /// (Kostka, Payne and Almén 2023, pp. 115, 134).
+    Arpeggio,
     /// A brief chord between two statements of another, labelled by one reading
     /// and left inside the chord it embellishes by the other (Burstein and Straus 2016, p. 331).
     /// A brief chord lasts at most `--detail-limit` quarter notes (one by default, measured on `tune`:
@@ -102,7 +109,7 @@ pub enum Credit {
 }
 
 /// The equivalences that credit a frame the exact measure does not, in the order they are tried.
-pub const EQUIVALENCES: [Credit; 12] = [
+pub const EQUIVALENCES: [Credit; 13] = [
     Credit::Seventh,
     Credit::Inversion,
     Credit::Applied,
@@ -111,6 +118,7 @@ pub const EQUIVALENCES: [Credit; 12] = [
     Credit::Rootless,
     Credit::Pedal,
     Credit::Bass,
+    Credit::Arpeggio,
     Credit::Detail,
     Credit::SixFour,
     Credit::Dominant,
@@ -138,6 +146,7 @@ impl Credit {
             Credit::Rootless => "rootless",
             Credit::Pedal => "pedal",
             Credit::Bass => "bass",
+            Credit::Arpeggio => "arpeggio",
             Credit::Detail => "detail",
             Credit::SixFour => "six-four",
             Credit::Dominant => "dominant",
@@ -245,6 +254,9 @@ pub struct ExpertEquivalents {
     pedals: Vec<Pedal>,
     /// For each run, its struck and lowest chord tones, where they differ.
     basses: Vec<Option<TwoBasses>>,
+    /// For each run, the pitch classes that sound as its lowest note under another note for an eighth note or
+    /// more, one bit each.
+    lowest_notes: Vec<u16>,
     /// For each run, the chords around it, where it embellishes the chord they state.
     embellishments: Vec<Option<Embellishment>>,
     /// For each run, the frame where it resolves to the dominant, where it is a cadential six-four.
@@ -276,6 +288,7 @@ impl ExpertEquivalents {
             pedal_of,
             pedals,
             basses: runs.spans.iter().map(two_basses).collect(),
+            lowest_notes: runs.spans.iter().map(|&(start, end)| lowest_notes(sounds, start..end)).collect(),
             embellishments: embellishments(labels, &runs),
             resolutions: cadential_resolutions(labels, &runs),
             tonicized: tonicized_keys(labels, &runs),
@@ -410,6 +423,14 @@ impl ExpertView<'_> {
             && is_supported(&inner, &before, &self.sounds.sounding[start..end])
     }
 
+    /// Reports whether the pitch class is the lowest note sounding, under another pitch class, at some frame
+    /// within a quarter note of `frame`.
+    fn is_lowest_near(&self, pitch_class: u8, frame: usize) -> bool {
+        let lowest = &self.sounds.lowest;
+        let mut near = frame.saturating_sub(QUARTER_FRAMES)..(frame + QUARTER_FRAMES + 1).min(lowest.len());
+        near.any(|at| lowest[at] == Some(pitch_class) && is_under_another(self.sounds, at))
+    }
+
     fn applies(&self, credit: Credit) -> bool {
         self.judging.equivalences.contains(credit)
     }
@@ -438,7 +459,7 @@ impl ExpertView<'_> {
             })
         };
         let tonicizes = || equivalents.tonicized[run].is_some_and(|key| is_same_chord_in(label, key, &truth));
-        let tests: [(Credit, &dyn Fn() -> bool); 10] = [
+        let tests: [(Credit, &dyn Fn() -> bool); 11] = [
             (Credit::Seventh, &|| is_partner(&equivalents.partners[run]) || has_partial_seventh()),
             (Credit::Inversion, &|| {
                 is_partner(&equivalents.inversions[run])
@@ -454,6 +475,10 @@ impl ExpertView<'_> {
             (Credit::Rootless, &|| is_rootless_dominant(label, &truth, self.sounds.sounding[heard])),
             (Credit::Pedal, &|| pedal().is_some_and(|p| p.credits(label, &truth))),
             (Credit::Bass, &|| equivalents.basses[run].is_some_and(|b| b.credits(label, &truth))),
+            (Credit::Arpeggio, &|| {
+                is_arpeggiated_bass(label, &truth, equivalents.lowest_notes[run])
+                    && self.is_lowest_near(pitch_class(label.bass()), heard)
+            }),
             (Credit::Detail, &|| {
                 embellishment().is_some_and(|e| e.around.iter().any(|a| is_exact_match(label, a)))
             }),
@@ -485,6 +510,40 @@ impl RunSounds {
         let bit = 1 << pitch_class;
         self.anywhere & bit != 0 && self.throughout & bit == 0
     }
+}
+
+/// A quarter note, in frames.
+const QUARTER_FRAMES: usize = 8;
+
+/// The fewest frames for which a pitch class must sound as the lowest note under a label to count as one of
+/// the notes its bass arpeggiates: an eighth note, so that a passing note in the bass does not count.
+const ARPEGGIATED_FRAMES: usize = 4;
+
+/// Returns the pitch classes that sound as the lowest note, under another pitch class, for at least
+/// `ARPEGGIATED_FRAMES` of the frames. A line sounding alone is left out: its notes are a melody, not a bass.
+fn lowest_notes(sounds: &FrameSounds, frames: std::ops::Range<usize>) -> u16 {
+    let mut counts = [0usize; 12];
+    for frame in frames.filter(|&frame| is_under_another(sounds, frame)) {
+        sounds.lowest[frame].into_iter().for_each(|pc| counts[pc as usize] += 1);
+    }
+    (0..12).filter(|&pc| counts[pc] >= ARPEGGIATED_FRAMES).fold(0, |mask, pc| mask | 1 << pc)
+}
+
+/// Reports whether two or more pitch classes sound at the frame, so that its lowest note lies under another.
+fn is_under_another(sounds: &FrameSounds, frame: usize) -> bool {
+    sounds.sounding[frame].count_ones() >= 2
+}
+
+/// Reports whether the two labels name one chord, one in root position and one with its third in the bass,
+/// and both its root and its third sound as the lowest note under the expert's label.
+fn is_arpeggiated_bass(label: &Label, truth: &Label, lowest_notes: u16) -> bool {
+    let inversions = [label.inversion.min(truth.inversion), label.inversion.max(truth.inversion)];
+    let mut members = truth.chord().members().map(pitch_class);
+    let (Some(root), Some(third)) = (members.next(), members.next()) else {
+        return false;
+    };
+    let sounds_lowest = |pc: u8| lowest_notes & (1 << pc) != 0;
+    inversions == [0, 1] && is_same_but_inversion(label, truth) && sounds_lowest(root) && sounds_lowest(third)
 }
 
 /// Returns the pitch class of the seventh of whichever label is a seventh chord.

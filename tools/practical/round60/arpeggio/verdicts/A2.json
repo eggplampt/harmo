@@ -1,0 +1,22 @@
+[
+ {"name": "S001", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "The left hand arpeggiates F#3 then D4 under A4, with C5 just heard: the same D dominant as the experts' V6/V65. The engine names the D of the broken figure as the bass and keeps the seventh, a difference of which arpeggiated note is named."},
+ {"name": "S002", "verdict": "defensible", "confidence": "medium", "hindsight": false,
+  "reason": "The downbeat has Db2 in the cello under F3 Ab3 Db4, so root position is supported by the lowest note struck; the expert's I6 takes the sustained F3 after the short Db2 ends. Same chord, a different but reasonable hearing of the bass."},
+ {"name": "S003", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Measure 32 descends through E major chord tones (G#3, E3, C#3 passing, B2, G#2) after the E pedal, all one tonic prolongation. I6 names one note of that descending arpeggiated bass (G#3 at 93, G#2 at 95.5) though C#3 is lowest at the moment itself."},
+ {"name": "S004", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "The harmony is F#7 (F# A# C# E) throughout the measure; F#2/F#3 sound on the downbeat and the figuration then alternates E3 and A#3. The engine names A#3 of the broken accompaniment as the bass where the expert names the downbeat F#: same chord, a different note of the arpeggiated bass."},
+ {"name": "S005", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "The bass walks E3, F#3, G#3 within tonic harmony; I6 arrives at 1966 (G#3 B3 E4), one beat after the moment, where F#3 A3 B3 is a passing chord. The engine's I6 is the same tonic prolongation cut more finely and named slightly early."},
+ {"name": "S006", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "E G Bb Db is the diminished seventh of V throughout measure 428, arpeggiated with the lowest note moving Bb3, G3, E3, then G3 over the F pedal and Bb3 again. The engine names G as the bass where the expert names the root: same chord, a different note of the arpeggiated bass (Bb3 is literally lowest at the moment)."},
+ {"name": "S007", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "The left hand strikes B3 at 22 and then D4 G4 at 22.25 under D6: G major with B as the bass note of the figure. The expert holds one I from measure 21 without cutting by bass; the engine's I6 is the same tonic cut more finely."},
+ {"name": "S008", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "The bass arpeggiates Eb2, G2, Eb2 under an Eb major chord; at 23.0 G2 G3 are struck with Eb4 G4. I6 names the G of the arpeggiated bass where the experts name the root for the whole chord."},
+ {"name": "S009", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "B3 D4 at 279 is answered by G4 B4 at 280: G major with B3 as the true bass, parallel to the ii6 of measure 93. At 280 the B3 has stopped and G4 is lowest, so the engine names the root; same chord, a different note of the broken texture taken as bass."},
+ {"name": "S010", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "The bass moves E3 (737) to G3 (738) under held B3, an arpeggiation of E minor. At the moment G3 is lowest, so iii6 names that note where the expert keeps iii for the whole chord."}
+]

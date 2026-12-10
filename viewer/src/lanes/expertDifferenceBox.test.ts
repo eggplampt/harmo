@@ -47,6 +47,10 @@ const CREDITS: [string, string][] = [
     "they name the same chord with different bass notes, since the lowest note changes while the chord lasts",
   ],
   [
+    "arpeggio",
+    "they name the same chord with its root or its third in the bass, while the bass moves between the two",
+  ],
+  [
     "detail",
     "one names a brief passing or neighbouring chord, and the other only the chord around it",
   ],

@@ -36,6 +36,16 @@ pub struct OfferedCounts {
     /// only: merged counts leave it empty. Older runs lack it.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub moments: String,
+    /// The frames whose notes state no chord, judged apart (`thin_texture`). Older runs lack them.
+    #[serde(default)]
+    pub thin: Option<ThinCounts>,
+}
+
+/// The best category offered at the frames whose notes state no chord, each layer on its own.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ThinCounts {
+    pub frames: u64,
+    pub best: LayerCounts,
 }
 
 /// What the readings offered at a moment hold, for judging their order against another run's.
@@ -104,7 +114,8 @@ pub fn misordered_where_other_acceptable(
 
 impl OfferedCounts {
     /// Adds a frame's offered readings by their verdicts, the first reading first.
-    pub fn add_frame(&mut self, verdicts: &[OfferedVerdict]) {
+    /// `is_thin` says whether the frame's notes state no chord.
+    pub fn add_frame(&mut self, verdicts: &[OfferedVerdict], is_thin: bool) {
         self.frames += 1;
         self.readings += verdicts.len() as u64;
         let layers = |v: &OfferedVerdict| [v.kind.category(), v.key, v.chord];
@@ -113,6 +124,11 @@ impl OfferedCounts {
             best.iter_mut().zip(layers(verdict)).for_each(|(best, category)| *best = (*best).min(category));
         }
         self.best.add(best);
+        let thin = self.thin.get_or_insert_with(ThinCounts::default);
+        if is_thin {
+            thin.frames += 1;
+            thin.best.add(best);
+        }
         verdicts.iter().skip(1).for_each(|verdict| self.alternatives.add(layers(verdict)));
         verdicts.iter().for_each(|verdict| self.every.add(layers(verdict)));
         self.misordered += is_misordered(verdicts) as u64;
@@ -126,6 +142,11 @@ impl OfferedCounts {
         self.alternatives.merge(&other.alternatives);
         self.every.merge(&other.every);
         self.misordered += other.misordered;
+        if let Some(theirs) = &other.thin {
+            let mine = self.thin.get_or_insert_with(ThinCounts::default);
+            mine.frames += theirs.frames;
+            mine.best.merge(&theirs.best);
+        }
     }
 }
 
@@ -182,11 +203,16 @@ fn is_misordered(verdicts: &[OfferedVerdict]) -> bool {
 
 /// Counts the verdicts on the readings offered at each frame that the main expert labels.
 /// `verdicts` are the verdicts on the readings offered at each frame, as `PieceExperts::offered_verdicts` gives them.
-pub fn offered_counts(experts: &PieceExperts, verdicts: &[Vec<OfferedVerdict>]) -> OfferedCounts {
-    let mut counts = OfferedCounts::default();
+/// `thin` says, for each frame, whether its notes state no chord.
+pub fn offered_counts(
+    experts: &PieceExperts,
+    verdicts: &[Vec<OfferedVerdict>],
+    thin: &[bool],
+) -> OfferedCounts {
+    let mut counts = OfferedCounts { thin: Some(ThinCounts::default()), ..OfferedCounts::default() };
     for (frame, verdicts) in verdicts.iter().enumerate() {
         if experts.is_labelled(frame) {
-            counts.add_frame(verdicts);
+            counts.add_frame(verdicts, thin.get(frame).copied().unwrap_or(false));
         }
     }
     counts
@@ -209,29 +235,31 @@ mod tests {
     #[test]
     fn each_layer_takes_its_own_best_reading() {
         let mut counts = OfferedCounts::default();
-        counts
-            .add_frame(&[verdict(Kind::UnexplainedKey, Category::Unexplained, Category::Right), DEFENSIBLE]);
+        counts.add_frame(
+            &[verdict(Kind::UnexplainedKey, Category::Unexplained, Category::Right), DEFENSIBLE],
+            false,
+        );
         assert_eq!(counts.best, LayerCounts { whole: [0, 0, 1, 0], key: [1, 0, 0, 0], chord: [1, 0, 0, 0] });
     }
 
     #[test]
     fn the_readings_after_the_first_are_alternatives() {
         let mut counts = OfferedCounts::default();
-        counts.add_frame(&[DEFENSIBLE, UNEXPLAINED]);
+        counts.add_frame(&[DEFENSIBLE, UNEXPLAINED], false);
         assert_eq!(counts.alternatives.whole, [0, 0, 0, 1]);
     }
 
     #[test]
     fn every_reading_counts_whatever_its_rank() {
         let mut counts = OfferedCounts::default();
-        counts.add_frame(&[DEFENSIBLE, UNEXPLAINED]);
+        counts.add_frame(&[DEFENSIBLE, UNEXPLAINED], false);
         assert_eq!(counts.every.whole, [0, 0, 1, 1]);
     }
 
     #[test]
     fn a_frame_with_nothing_offered_is_unexplained() {
         let mut counts = OfferedCounts::default();
-        counts.add_frame(&[]);
+        counts.add_frame(&[], false);
         assert_eq!(counts.best.whole, [0, 0, 0, 1]);
     }
 
@@ -247,7 +275,7 @@ mod tests {
 
     fn counts(frames: &[&[OfferedVerdict]]) -> OfferedCounts {
         let mut counts = OfferedCounts::default();
-        frames.iter().for_each(|verdicts| counts.add_frame(verdicts));
+        frames.iter().for_each(|verdicts| counts.add_frame(verdicts, false));
         counts
     }
 

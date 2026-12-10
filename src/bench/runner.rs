@@ -37,6 +37,7 @@ use super::stability::{Stability, StabilitySources, stability};
 use super::surface_counts::AnalysisFrames;
 use super::surface_fit::SurfaceClass;
 use super::surface_split::surface_classes;
+use super::thin_texture::thin_frames;
 use crate::cadence::reader::cadences_top;
 use crate::engine::history::segment_at;
 use crate::engine::model::{Function, KeyHypothesisId};
@@ -79,6 +80,8 @@ pub struct BenchPiece {
     pub melody: Vec<MelodyNote>,
     /// Whether the notes under the main analysis's label spell its chord, at each labelled frame.
     pub surface: Vec<Option<SurfaceClass>>,
+    /// Whether the notes around each frame state no chord, so that the verdicts judge it apart.
+    pub thin: Vec<bool>,
 }
 
 impl BenchPiece {
@@ -339,6 +342,7 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
     let sounds = FrameSounds::new(&slices, &frame_slices(&slices, analyses[0].1.len()));
     let equivalents = analyses.iter().map(|(_, labels)| ExpertEquivalents::new(labels, &sounds)).collect();
     let surface = surface_classes(&slices, &analyses[0].1);
+    let thin = thin_frames(&sounds.sounding);
     Ok(BenchPiece {
         id: entry.id.clone(),
         sets: entry.sets.clone(),
@@ -352,6 +356,7 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
         second_phrase_ends,
         melody,
         surface,
+        thin,
     })
 }
 
@@ -439,7 +444,7 @@ fn settled_counts(
     let experts = PieceExperts::new(piece, config);
     let verdicts = experts.offered_verdicts(&offered);
     let labelled: Vec<bool> = (0..offered.len()).map(|frame| experts.is_labelled(frame)).collect();
-    let counts = offered_counts(&experts, &verdicts);
+    let counts = offered_counts(&experts, &verdicts, &piece.thin);
     let lists = OfferedLists::new(&offered, &verdicts, &labelled);
     (counts, lists, verdicts)
 }

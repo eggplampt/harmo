@@ -1,0 +1,22 @@
+[
+ {"name": "S011", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "The bar is a two-voice unfolding of D-F#-A-C; at 46.5 the lowest note struck is D4 under C5, after F#4 alone at 46. Same dominant seventh, differing only in which note of the moving lower line is named as bass."},
+ {"name": "S012", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "F major seventh (F-A-E) over a bass that runs F3-G3-A3-F3; at 183 the bass is A3 with F4 and E5 above. Same chord and key as the second expert's C: IV7, naming the A of the moving bass instead of the F."},
+ {"name": "S013", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "The left hand gives A3 then F#4 under C#5-E5: F# minor with A as its lowest note, which is what vi6 says and what the second expert's 65 figure also implies. Differs from the first expert's vi only in the bass note named."},
+ {"name": "S014", "verdict": "practice", "confidence": "low", "hindsight": false,
+  "reason": "B-flat major throughout the bar; at 82 only D4 and F5 sound so D is briefly lowest, but Bb3 re-enters at 82.5 and is the bass at the moment itself. Same chord with the inversion right half a beat earlier, a slight timing difference in a held harmony."},
+ {"name": "S015", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "D minor with the bass stepping D3 (324) to F3 (325), F3 held under D5-C#5-F5 at the moment. Same chord, naming the F of the arpeggiated bass as each bar of the sequence does."},
+ {"name": "S016", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "A whole bar of E-flat major arpeggiation over the Eb2 struck at 105; at the moment G4 is the lowest sounding note under Bb4. Same tonic chord, with the figure's G named as bass instead of the Eb that grounds the bar."},
+ {"name": "S017", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "The bass alternates F2 and A2 in eighths under an F major tonic; A2 is held at 387.75 under C5. Same chord, naming the A of the oscillating bass."},
+ {"name": "S018", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "E minor (E4-G4-B4) over a bass walking E2-F#2-G2-A2 to B2; G2 sounds from 123 through the moment. Same tonic chord, with the passing G of the bass written as a first inversion."},
+ {"name": "S019", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "C major with the bass arpeggiating C4-G2-E2-C2; E2/E3 sound at 471.5-472 and C2/C3 are struck exactly at 472. Same chord, the I6 belonging to the half beat just before the moment: a slight timing difference within an arpeggiated bass."},
+ {"name": "S020", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "C major with bass C3-E3-C3 across the bar; at 68 the notes struck are E3 E4 G4 C5, so E is the bass at the moment. Same tonic chord, cut more finely than the experts' single I."}
+]

@@ -1,0 +1,22 @@
+[
+ {"name": "S001", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "The bar is a D dominant over a broken bass A3-F#3-D3; C5 has just sounded and D4 is the lowest note sounding at the moment. V7 names the root of the arpeggiated bass where the experts name F#3 (V6/V65): same chord, different bass note named."},
+ {"name": "S002", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "The downbeat strikes Db2 under F3 Ab3 Db4, so root position is literally what is struck; the expert's I6 takes F3 as the bass once the short cello Db2 has gone. Same Db tonic chord, differing in which note is named as bass."},
+ {"name": "S003", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Bars 31-32 are a descending run of parallel chords (G#3-B3-E4, E3-G#3-B3, C#3-E3-G#3 ...) prolonging the E tonic after the E2-B2 bass; I6 names the G# bass of the arpeggiation just struck at 93, the expert the root. Same tonic harmony, bass note of a broken figure."},
+ {"name": "S004", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "F#2/F#3 on the downbeat with E, A#, C# above is F# dominant seventh; the left hand then alternates A#3-C#4 and E3. V65 names the A#3 of that broken figure as bass instead of the downbeat F#: same chord, which note of the arpeggiated bass is named."},
+ {"name": "S005", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "At 1965 the notes F#3 A3 B3 F#4 are a passing dominant between E3-G#3 (I, 1964) and G#3-B3-E4 (I6, 1966); both labels fold it into the tonic. The engine's I6 is the first-inversion tonic one beat early, a matter of how finely the bar is cut."},
+ {"name": "S006", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "The whole bar is E-G-Bb-Db diminished seventh over an F2 pedal, with the lower voice running Bb3, G3, E3, G3, Bb3; the engine names the G position, the expert the root. Same diminished seventh of V, the inversion of a rotating figure."},
+ {"name": "S007", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "G major is prolonged over a bass moving B2, D3, G3, B3 (struck at 21.75 and 22) and D4 at the moment; I6 names the B just struck where the expert writes one I for the whole span before the I64. Same tonic, bass note of an arpeggiation."},
+ {"name": "S008", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "At 23.0 the notes are G2 G3 Eb4 G4, literally first inversion, inside a bass that goes Eb2-G2-Eb2 under one Eb tonic. The experts name the chord by its root bass, the engine by the note struck at the moment."},
+ {"name": "S009", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "The bar opens B3-D4 (I6) and at 280 only G4-B4 sound, G lowest, as the upper line continues alone; the engine names the root now lowest, the expert the downbeat bass B3. Same G tonic chord, differing in which note counts as bass."},
+ {"name": "S010", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "E3-B3 at 737 moves to G3 under the held B3 at 738, so at the moment G is the lowest note of the E minor chord. The engine's iii6 names that bass step; the expert keeps one iii for the two beats."}
+]

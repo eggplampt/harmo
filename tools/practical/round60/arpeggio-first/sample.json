@@ -1,0 +1,377 @@
+[
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no4-4",
+  "time": 358.25,
+  "measure": "88",
+  "experts": [
+   "c: i"
+  ],
+  "engine": "c: i6",
+  "before": [
+   "c: i rrr",
+   "c: i6 drd"
+  ],
+  "after": [
+   "c: i rrr",
+   "c: i6 wrw"
+  ],
+  "name": "R001"
+ },
+ {
+  "piece": "textbooks-aldwell-edward-harmony-and-voice-leading-7",
+  "time": 8.125,
+  "measure": "3",
+  "experts": [
+   "Eb: I"
+  ],
+  "engine": "Eb: I6",
+  "before": [
+   "Eb: I rrr",
+   "Eb: I6 drd"
+  ],
+  "after": [
+   "Eb: I rrr",
+   "Eb: I6 wrw"
+  ],
+  "name": "R002"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no5-4",
+  "time": 273.5,
+  "measure": "69",
+  "experts": [
+   "Db: I"
+  ],
+  "engine": "Db: I6",
+  "before": [
+   "Db: I6 uru",
+   "Gb: V6 udu"
+  ],
+  "after": [
+   "Db: I6 wrw",
+   "Gb: V6 udu"
+  ],
+  "name": "R003"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k457-1",
+  "time": 674.375,
+  "measure": "169",
+  "experts": [
+   "c: i",
+   "c: i"
+  ],
+  "engine": "c: i6",
+  "before": [
+   "c: i rrr",
+   "c: i6 drd"
+  ],
+  "after": [
+   "c: i rrr",
+   "c: i6 wrw"
+  ],
+  "name": "R004"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 766.75,
+  "measure": "191",
+  "experts": [
+   "E: V6"
+  ],
+  "engine": "E: V",
+  "before": [
+   "E: V6 rrr",
+   "E: V uru"
+  ],
+  "after": [
+   "E: V6 rrr",
+   "E: V wrw"
+  ],
+  "name": "R005"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k570-1",
+  "time": 449.5,
+  "measure": "150",
+  "experts": [
+   "Bb: I6",
+   "Bb: I6"
+  ],
+  "engine": "Bb: I",
+  "before": [
+   "Bb: I6 rrr",
+   "Bb: I uru"
+  ],
+  "after": [
+   "Bb: I6 rrr",
+   "Bb: I wrw"
+  ],
+  "name": "R006"
+ },
+ {
+  "piece": "variations-and-grounds-bach-johann-sebastian-partita-no2-bwv1004-5-chaconne",
+  "time": 468.5,
+  "measure": "156",
+  "experts": [
+   "D: I"
+  ],
+  "engine": "D: I6",
+  "before": [
+   "D: I64 drd",
+   "D: I6 drd"
+  ],
+  "after": [
+   "D: I64 drd",
+   "D: I6 wrw"
+  ],
+  "name": "R007"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-5-01",
+  "time": 67.0,
+  "measure": "17",
+  "experts": [
+   "C: I"
+  ],
+  "engine": "C: I6",
+  "before": [
+   "C: I6 drd",
+   "C: I rrr"
+  ],
+  "after": [
+   "C: I6 wrw",
+   "C: I rrr"
+  ],
+  "name": "R008"
+ },
+ {
+  "piece": "openscore-liedercorpus-wolf-hugo-eichendorff-lieder-04-das-standchen",
+  "time": 160.625,
+  "measure": "54",
+  "experts": [
+   "D: I"
+  ],
+  "engine": "D: I6",
+  "before": [
+   "D: I rrr",
+   "D: I6 drd"
+  ],
+  "after": [
+   "D: I rrr",
+   "D: I6 wrw"
+  ],
+  "name": "R009"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-73",
+  "time": 500.5,
+  "measure": "126",
+  "experts": [
+   "Bb: I",
+   "Bb: I"
+  ],
+  "engine": "Bb: I6",
+  "before": [
+   "Bb: I6 uru",
+   "Bb: I rrr"
+  ],
+  "after": [
+   "Bb: I6 wrw",
+   "Bb: I rrr"
+  ],
+  "name": "R010"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no1-1",
+  "time": 154.0,
+  "measure": "77",
+  "experts": [
+   "b: V65"
+  ],
+  "engine": "b: V7",
+  "before": [
+   "b: V7 drd",
+   "b: V2 drd",
+   "b: V uru"
+  ],
+  "after": [
+   "b: V7 wrw",
+   "b: V2 drd",
+   "b: V uru"
+  ],
+  "name": "R011"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-op34",
+  "time": 274.25,
+  "measure": "100",
+  "experts": [
+   "Eb: viio7/II",
+   "Eb: viio65/vii"
+  ],
+  "engine": "Eb: V6",
+  "before": [
+   "Bb: I6 udu",
+   "Eb: V6 uru"
+  ],
+  "after": [
+   "Bb: I6 udu",
+   "Eb: V6 wrw"
+  ],
+  "name": "R012"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-4",
+  "time": 587.625,
+  "measure": "294",
+  "experts": [
+   "g: viio7/V"
+  ],
+  "engine": "g: viio65/V",
+  "before": [
+   "g: viio7/V rrr",
+   "G: viio7/V ddr",
+   "D: viio7 wwr",
+   "g: viio65/V drd"
+  ],
+  "after": [
+   "g: viio7/V rrr",
+   "G: viio7/V ddr",
+   "D: viio7 wwr",
+   "g: viio65/V wrw"
+  ],
+  "name": "R013"
+ },
+ {
+  "piece": "openscore-liedercorpus-burleigh-harry-thacker-5-songs-of-laurence-hope-5-till-i-wake",
+  "time": 101.25,
+  "measure": "34",
+  "experts": [
+   "F: viio65"
+  ],
+  "engine": "F: viio7",
+  "before": [
+   "F: viio65 rrr",
+   "C: viio65/IV wwr",
+   "F: viio7 drd"
+  ],
+  "after": [
+   "F: viio65 rrr",
+   "C: viio65/IV wwr",
+   "F: viio7 wrw"
+  ],
+  "name": "R014"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-07-abschied",
+  "time": 534.25,
+  "measure": "134",
+  "experts": [
+   "Cb: I"
+  ],
+  "engine": "Cb: I6",
+  "before": [
+   "Cb: I rrr",
+   "Cb: I6 drd"
+  ],
+  "after": [
+   "Cb: I rrr",
+   "Cb: I6 wrw"
+  ],
+  "name": "R015"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-4",
+  "time": 99.5,
+  "measure": "25",
+  "experts": [
+   "a: i"
+  ],
+  "engine": "a: i6",
+  "before": [
+   "a: i rrr",
+   "a: i6 drd",
+   "A: i ddr"
+  ],
+  "after": [
+   "a: i rrr",
+   "a: i6 wrw",
+   "A: i ddr"
+  ],
+  "name": "R016"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-1",
+  "time": 254.875,
+  "measure": "64",
+  "experts": [
+   "F: I",
+   "F: I"
+  ],
+  "engine": "F: I6",
+  "before": [
+   "F: I rrr",
+   "F: I6 drd"
+  ],
+  "after": [
+   "F: I rrr",
+   "F: I6 wrw"
+  ],
+  "name": "R017"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op053-1",
+  "time": 122.0,
+  "measure": "31",
+  "experts": [
+   "e: V"
+  ],
+  "engine": "e: V6",
+  "before": [
+   "E: V6 udd",
+   "e: V6 drd",
+   "B: I6 uud"
+  ],
+  "after": [
+   "E: V6 udd",
+   "e: V6 wrw",
+   "B: I6 uud"
+  ],
+  "name": "R018"
+ },
+ {
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-1-nach-suden",
+  "time": 279.875,
+  "measure": "52",
+  "experts": [
+   "E: I"
+  ],
+  "engine": "E: I6",
+  "before": [
+   "E: I rrr",
+   "E: I6 drd"
+  ],
+  "after": [
+   "E: I rrr",
+   "E: I6 wrw"
+  ],
+  "name": "R019"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-2",
+  "time": 189.5,
+  "measure": "48",
+  "experts": [
+   "B: I6"
+  ],
+  "engine": "B: I",
+  "before": [
+   "B: I drd"
+  ],
+  "after": [
+   "B: I wrw"
+  ],
+  "name": "R020"
+ }
+]

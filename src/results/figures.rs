@@ -37,6 +37,14 @@ pub struct Figures {
     /// offered: the key, the chord, and the whole label.
     pub agreement_pieces: usize,
     pub both_offered: [f64; 3],
+    /// Where two experts give the same label, how often a reading still offered two bars on is right or written
+    /// differently: on `tune`, and on `agreement-tune`, the same pieces without TAVERN.
+    pub shared: [f64; 2],
+    /// The share of `tune` whose notes state no chord, and how often a reading offered there and elsewhere is
+    /// acceptable.
+    pub thin: f64,
+    pub thin_acceptable: f64,
+    pub elsewhere_acceptable: f64,
     /// How often the reading ranked first at the end is exactly the expert's label, as the published systems report
     /// it, on the test pieces, and on each collection beside AugmentedNet's figure.
     pub test_exact: f64,
@@ -69,6 +77,10 @@ impl Figures {
             set.offered.clone().ok_or(format!("{} has no readings offered two bars on", set.name))
         };
         let (tune, test, agreement) = (find("tune")?, find("anet-test")?, find("agreement")?);
+        let shared = |set: &SetRecord| {
+            let shared = set.agreement.as_ref().and_then(|a| a.shared.as_ref());
+            shared.map(|s| 100.0 * s.kept[0] as f64 / s.agreed[0].max(1) as f64).unwrap_or(f64::NAN)
+        };
         let on_tune = tune.practical.clone().ok_or("tune has no practical verdicts")?;
         let (tune_settled, test_settled) = (settled(tune)?, settled(test)?);
         let layers = agreement
@@ -95,6 +107,12 @@ impl Figures {
         let published: Vec<_> = comparison.iter().filter_map(|(_, e, p)| p.map(|p| (*e, p))).collect();
         let per_frame = |count: u64, frames: u64| 100.0 * count as f64 / frames.max(1) as f64;
         let test_best = category_shares(&test_settled.best.whole);
+        let thin = tune_settled
+            .thin
+            .clone()
+            .ok_or("tune has no figures for the moments whose notes state no chord")?;
+        let acceptable = |best: &[u64; 4]| best[..3].iter().sum::<u64>();
+        let elsewhere = acceptable(&tune_settled.best.whole) - acceptable(&thin.best.whole);
         let coverage = |layer: usize| layers.coverage.get(layer).map(|c| 100.0 * c).unwrap_or(f64::NAN);
         Ok(Figures {
             rows: [
@@ -112,6 +130,10 @@ impl Figures {
             no_chord: per_frame(tune_settled.best.chord[3], tune_settled.frames),
             agreement_pieces: agreement.pieces,
             both_offered: [coverage(0), coverage(1), coverage(2)],
+            shared: [shared(tune), shared(find("agreement-tune")?)],
+            thin: per_frame(thin.frames, tune_settled.frames),
+            thin_acceptable: per_frame(acceptable(&thin.best.whole), thin.frames),
+            elsewhere_acceptable: per_frame(elsewhere, tune_settled.frames - thin.frames),
             test_exact: exact(test)?,
             published: published.len(),
             higher_than_published: published.iter().filter(|(e, p)| e > p).count(),
@@ -170,6 +192,14 @@ impl Figures {
             (
                 self.both_offered.iter().all(|c| c.is_finite()),
                 "\"both experts' readings\": the figures are missing",
+            ),
+            (
+                self.shared.iter().all(|s| s.is_finite()),
+                "\"Where two experts agree\": the figures are missing",
+            ),
+            (
+                self.thin_acceptable < self.elsewhere_acceptable,
+                "\"harder to read\": a good reading is offered as often where the notes state no chord",
             ),
             (
                 self.published > 0,

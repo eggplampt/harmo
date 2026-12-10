@@ -24,7 +24,9 @@ const JUDGED: &str = "Each figure below is judged in each set and in each of its
 of its change lies wholly on the better side of zero, failing where it lies wholly on the worse side and the change is \
 larger than the figure's tolerance, the most that harmless changes move it.";
 const ACCEPTABLE: &str = "1. Is a good reading offered? The share of the music where at least one reading offered is \
-right, written differently or defensible, judging the whole reading, the key alone and the chord alone.";
+right, written differently or defensible, judging the whole reading, the key alone and the chord alone. The moments \
+whose notes state no chord (a single line, bare octaves or two voices that hold no complete triad within a quarter \
+note) are left out and judged apart (below).";
 const UNEXPLAINED: &str = "2. Fewer poor extra readings: the unexplained readings offered after the first, per moment, \
 judging the whole reading, the key alone and the chord alone. A rise is allowed where that layer's extra readings are \
 earned (below).";
@@ -38,9 +40,12 @@ const LAYER_EARNED: &str = "Are the offers by layer earned? Per moment, the keys
 first of each that are right, written differently or defensible, less twice the unexplained ones.";
 const BOTH: &str = "3. When experts disagree, are both views offered? Where two experts give different readings, \
 the share of the music where the engine offers both two bars after the moment, each layer offered on its own.";
-const SHARED: &str = "Where experts agree, is their reading kept? Where two experts give the same reading, the share \
-of the music where a reading offered is right or written differently, for the whole reading, the key alone and the \
-chord alone.";
+const SHARED: &str = "4. Where experts agree, is their reading offered? Where two experts give the same reading, the \
+share of the music where a reading offered is right or written differently, for the whole reading, the key alone and \
+the chord alone. On tune it includes TAVERN, whose labels carry errors at many cadences; agreement-tune holds the same \
+pieces without TAVERN, and only a gain there counts toward keeping a change.";
+const THIN: &str = "Where the notes state no chord, is a good reading offered? The share of the moments left out \
+of 1 where at least one reading offered is right, written differently or defensible.";
 const ORDER: &str = "Order: the share of the music where the engine lists an unexplained reading ahead of one \
 that is right, written differently or defensible.";
 const ORDER_PAIRED: &str = "Order, moment by moment: the share of the music where a run places an unexplained reading \
@@ -162,8 +167,9 @@ pub fn print_headline(headline: &Headline) {
     check_section(headline, LAYER_UNEXPLAINED, &CHECKS[5]);
     section(headline, LAYER_EARNED, &[(Figure::LayerEarned, &["key", "chord"])]);
     check_section(headline, BOTH, &CHECKS[2]);
-    heading("What it must not harm");
     check_section(headline, SHARED, &CHECKS[3]);
+    heading("What it must not harm");
+    check_section(headline, THIN, &CHECKS[6]);
     print_order(headline);
     if headline.has_previous() {
         print_collection_checks(headline);

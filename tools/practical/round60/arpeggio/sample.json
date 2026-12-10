@@ -1,0 +1,386 @@
+[
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k283-1",
+  "time": 278.625,
+  "measure": "93",
+  "experts": [
+   "G: V6",
+   "G: V65"
+  ],
+  "engine": "G: V7",
+  "before": [
+   "G: V7 drd",
+   "G: V65 rrr",
+   "G: V wrw",
+   "G: V6 rrr"
+  ],
+  "after": [
+   "G: V7 wrw",
+   "G: V65 rrr",
+   "G: V wrw",
+   "G: V6 rrr"
+  ],
+  "name": "S001"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op095-1",
+  "time": 228.375,
+  "measure": "58",
+  "experts": [
+   "Db: I6"
+  ],
+  "engine": "Db: I",
+  "before": [
+   "Db: I drd"
+  ],
+  "after": [
+   "Db: I wrw"
+  ],
+  "name": "S002"
+ },
+ {
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-5-unmindful-of-the-roses",
+  "time": 94.25,
+  "measure": "32",
+  "experts": [
+   "E: I"
+  ],
+  "engine": "E: I6",
+  "before": [
+   "E: I rrr",
+   "E: I6 drd",
+   "E: vi drd"
+  ],
+  "after": [
+   "E: I rrr",
+   "E: I6 wrw",
+   "E: vi drd"
+  ],
+  "name": "S003"
+ },
+ {
+  "piece": "openscore-liedercorpus-jaell-marie-4-melodies-2-eternel-amour",
+  "time": 67.25,
+  "measure": "18",
+  "experts": [
+   "B: V7"
+  ],
+  "engine": "B: V65",
+  "before": [
+   "B: V7 rrr",
+   "B: viio wrw",
+   "B: V65 drd"
+  ],
+  "after": [
+   "B: V7 rrr",
+   "B: viio wrw",
+   "B: V65 wrw"
+  ],
+  "name": "S004"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 1965.25,
+  "measure": "491",
+  "experts": [
+   "E: I"
+  ],
+  "engine": "E: I6",
+  "before": [
+   "E: V43 wrw",
+   "E: I6 uru",
+   "E: I rrr"
+  ],
+  "after": [
+   "E: V43 wrw",
+   "E: I6 wrw",
+   "E: I rrr"
+  ],
+  "name": "S005"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op130-6",
+  "time": 855.5,
+  "measure": "428",
+  "experts": [
+   "Bb: viio7/V"
+  ],
+  "engine": "Bb: viio65/V",
+  "before": [
+   "Bb: viio7/V rrr",
+   "Bb: viio65/V uru"
+  ],
+  "after": [
+   "Bb: viio7/V rrr",
+   "Bb: viio65/V wrw"
+  ],
+  "name": "S006"
+ },
+ {
+  "piece": "openscore-liedercorpus-wolf-hugo-eichendorff-lieder-20-waldmadchen",
+  "time": 22.25,
+  "measure": "22",
+  "experts": [
+   "G: I"
+  ],
+  "engine": "G: I6",
+  "before": [
+   "G: I43 drd",
+   "G: I7 wrw",
+   "G: I6 drd",
+   "G: I64 wrw"
+  ],
+  "after": [
+   "G: I43 drd",
+   "G: I7 wrw",
+   "G: I6 wrw",
+   "G: I64 wrw"
+  ],
+  "name": "S007"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k354",
+  "time": 23.0,
+  "measure": "12",
+  "experts": [
+   "Eb: I",
+   "Eb: I"
+  ],
+  "engine": "Eb: I6",
+  "before": [
+   "Eb: I rrr",
+   "Eb: I6 drd"
+  ],
+  "after": [
+   "Eb: I rrr",
+   "Eb: I6 wrw"
+  ],
+  "name": "S008"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no3-3",
+  "time": 280.0,
+  "measure": "94",
+  "experts": [
+   "G: I6"
+  ],
+  "engine": "G: I",
+  "before": [
+   "G: I6 rrr",
+   "G: I drd"
+  ],
+  "after": [
+   "G: I6 rrr",
+   "G: I wrw"
+  ],
+  "name": "S009"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-5",
+  "time": 738.625,
+  "measure": "247",
+  "experts": [
+   "C: iii"
+  ],
+  "engine": "C: iii6",
+  "before": [
+   "C: iii rrr",
+   "C: iii6 drd"
+  ],
+  "after": [
+   "C: iii rrr",
+   "C: iii6 wrw"
+  ],
+  "name": "S010"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no3-4",
+  "time": 46.625,
+  "measure": "11",
+  "experts": [
+   "G: V65"
+  ],
+  "engine": "G: V7",
+  "before": [
+   "G: V7 drd",
+   "C: V7/V dwd",
+   "G: V uru",
+   "G: V65 rrr"
+  ],
+  "after": [
+   "G: V7 wrw",
+   "C: V7/V dwd",
+   "G: V uru",
+   "G: V65 rrr"
+  ],
+  "name": "S011"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k310-3",
+  "time": 183.125,
+  "measure": "92",
+  "experts": [
+   "a: VI7",
+   "C: IV7"
+  ],
+  "engine": "C: IV65",
+  "before": [
+   "C: IV7 rrr",
+   "C: IV65 drd",
+   "a: VI7 rrr"
+  ],
+  "after": [
+   "C: IV7 rrr",
+   "C: IV65 wrw",
+   "a: VI7 rrr"
+  ],
+  "name": "S012"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 99.125,
+  "measure": "51",
+  "experts": [
+   "A: vi",
+   "A: ii65/V"
+  ],
+  "engine": "A: vi6",
+  "before": [
+   "E: ii6 uwd",
+   "A: vi6 drd"
+  ],
+  "after": [
+   "E: ii6 uwd",
+   "A: vi6 wrw"
+  ],
+  "name": "S013"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-5-06",
+  "time": 82.75,
+  "measure": "21",
+  "experts": [
+   "g: III"
+  ],
+  "engine": "g: III6",
+  "before": [
+   "g: III rrr",
+   "g: III6 drd"
+  ],
+  "after": [
+   "g: III rrr",
+   "g: III6 wrw"
+  ],
+  "name": "S014"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-1",
+  "time": 325.75,
+  "measure": "163",
+  "experts": [
+   "G: v"
+  ],
+  "engine": "G: v6",
+  "before": [
+   "G: v rrr",
+   "G: v6 drd"
+  ],
+  "after": [
+   "G: v rrr",
+   "G: v6 wrw"
+  ],
+  "name": "S015"
+ },
+ {
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-9-6-die-mainacht",
+  "time": 109.75,
+  "measure": "19",
+  "experts": [
+   "Eb: I"
+  ],
+  "engine": "Eb: I6",
+  "before": [
+   "Eb: I rrr",
+   "Eb: I7 wrw",
+   "Eb: I6 drd"
+  ],
+  "after": [
+   "Eb: I rrr",
+   "Eb: I7 wrw",
+   "Eb: I6 wrw"
+  ],
+  "name": "S016"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no6-1",
+  "time": 387.75,
+  "measure": "96",
+  "experts": [
+   "F: I"
+  ],
+  "engine": "F: I6",
+  "before": [
+   "F: I rrr",
+   "F: I6 drd"
+  ],
+  "after": [
+   "F: I rrr",
+   "F: I6 wrw"
+  ],
+  "name": "S017"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-07-auf-dem-flusse",
+  "time": 123.375,
+  "measure": "62",
+  "experts": [
+   "e: i"
+  ],
+  "engine": "e: i6",
+  "before": [
+   "e: i rrr",
+   "e: i6 drd"
+  ],
+  "after": [
+   "e: i rrr",
+   "e: i6 wrw"
+  ],
+  "name": "S018"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k309-3",
+  "time": 472.0,
+  "measure": "236",
+  "experts": [
+   "C: I",
+   "C: I"
+  ],
+  "engine": "C: I6",
+  "before": [
+   "C: I rrr",
+   "C: I6 drd"
+  ],
+  "after": [
+   "C: I rrr",
+   "C: I6 wrw"
+  ],
+  "name": "S019"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-72",
+  "time": 68.0,
+  "measure": "23",
+  "experts": [
+   "C: I",
+   "C: I"
+  ],
+  "engine": "C: I6",
+  "before": [
+   "C: I6 drd"
+  ],
+  "after": [
+   "C: I6 wrw"
+  ],
+  "name": "S020"
+ }
+]

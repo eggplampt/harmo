@@ -1,0 +1,22 @@
+[
+ {"name": "R011", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "The F#-A#-C#-E dominant seventh sounds throughout; the bass left A#2 for F#3 at 150.75 and then moves stepwise (F#-E-D-E-C#), so root position against the expert's first-inversion label is only a choice of which bass note of one dominant to name."},
+ {"name": "R012", "verdict": "defensible", "confidence": "medium", "hindsight": false,
+  "reason": "E2-C#3 under the held Bb is a half-beat chromatic passing sonority between Bb with D in the bass (273.5) and Bb over F (274.5); hearing the dominant prolonged through it is a competent coarser reading, though the diminished seventh the experts name is literally what sounds and the bass is E, not D."},
+ {"name": "R013", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "The same C#-E-G-Bb diminished seventh of V; the bass climbs C#3-D3-E3-F#3 and at 587 E3 is under E-G-Bb, so the engine names the current bass note where the expert keeps the bass from the start of the measure."},
+ {"name": "R014", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "The same E-G-Bb-Db diminished seventh arpeggiated upward from G2; the engine names E (sounding at 101 once G2 has been left) where the expert names the low G that starts the figure: a difference in which arpeggio note is taken as bass."},
+ {"name": "R015", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Cb major throughout; at 534 only Eb4 under Eb5 is struck, so I6 is the literal lowest note, while the real bass is the Cb2/Cb3 of the accompaniment pattern. Same chord, different note of the broken figure named."},
+ {"name": "R016", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Bare octaves A (98) then C (99) outline the A minor triad the expert labels i; with C3/C4 alone sounding at 99.5, i6 names the current note of the arpeggiated unison line."},
+ {"name": "R017", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "The left hand breaks the F major triad F2-A2-C3-A2 under a held F4; I6 takes the A of that broken bass where both experts take the F2 root. Same chord, same hearing."},
+ {"name": "R018", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "The bass walks B-C#-D#-E-F# under a prolonged B major dominant; at 122 D#2 is struck with B4, so V6 labels the passing bass step that the expert folds into one V."},
+ {"name": "R019", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "E major is arpeggiated upward through its positions over the E2/E3 struck at 276; at the moment G#3-B3 lie under E4-B4-E5, so I6 names the lowest note of the current position against the expert's bar-long root."},
+ {"name": "R020", "verdict": "expert questionable", "confidence": "medium", "hindsight": false,
+  "reason": "The lowest sounding note all through m48 is the repeated B2 with D#3 above it and B4/F#5/D#5 on top, a root-position B major triad; the expert's I6 (and the V64 that follows, over the same B2) does not match the sounding bass."}
+]

@@ -34,7 +34,7 @@ pub struct Check {
 
 const LAYERS: &[&str] = &["whole", "key", "chord"];
 
-pub const CHECKS: [Check; 6] = [
+pub const CHECKS: [Check; 7] = [
     Check {
         id: "acceptable offered",
         figure: Figure::Acceptable,
@@ -64,7 +64,7 @@ pub const CHECKS: [Check; 6] = [
         figure: Figure::SharedKept,
         columns: LAYERS,
         better: Better::Higher,
-        role: Role::MustNotHarm,
+        role: Role::Improves,
         is_earnable: false,
     },
     Check {
@@ -82,6 +82,14 @@ pub const CHECKS: [Check; 6] = [
         better: Better::Lower,
         role: Role::Improves,
         is_earnable: true,
+    },
+    Check {
+        id: "acceptable offered where the notes state no chord",
+        figure: Figure::ThinAcceptable,
+        columns: LAYERS,
+        better: Better::Higher,
+        role: Role::MustNotHarm,
+        is_earnable: false,
     },
 ];
 

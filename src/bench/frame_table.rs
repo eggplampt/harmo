@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 
 pub const HEADER: &str =
-    "piece\tfirst_frame\tframes\ttime\tplace\tmain\tsecond\tsecond_analyst\tbest\toffered";
+    "piece\tfirst_frame\tframes\ttime\tplace\tmain\tsecond\tsecond_analyst\tbest\toffered\tthin";
 
 /// Writes the table of a run, one row per stretch of labelled frames, as tab-separated text with a header.
 pub fn table(pieces: &[BenchPiece], record: &RunRecord) -> Result<String, String> {
@@ -30,12 +30,13 @@ pub fn table(pieces: &[BenchPiece], record: &RunRecord) -> Result<String, String
     Ok(text)
 }
 
-/// Writes the rows of one run of frames with the same offers, split where an expert's label changes.
+/// Writes the rows of one run of frames with the same offers, split where an expert's label changes or the
+/// notes come to state a chord or cease to.
 fn piece_rows(text: &mut String, piece: &BenchPiece, frames: std::ops::Range<usize>, offers: &[Offer]) {
     let label_at = |expert: usize, frame: usize| -> Option<Label> {
         piece.analyses.get(expert).and_then(|(_, labels)| labels.get(frame).copied().flatten())
     };
-    let labels_at = |frame: usize| (label_at(0, frame), label_at(1, frame));
+    let labels_at = |frame: usize| (label_at(0, frame), label_at(1, frame), piece.thin.get(frame).copied());
     let mut first = frames.start;
     while first < frames.end {
         let labels = labels_at(first);
@@ -52,7 +53,7 @@ fn piece_rows(text: &mut String, piece: &BenchPiece, frames: std::ops::Range<usi
         let second_analyst = piece.analyses.get(1).map_or("", |(name, _)| name.as_str());
         let _ = writeln!(
             text,
-            "{}\t{first}\t{}\t{}\t{}\t{}\t{}\t{second_analyst}\t{best}\t{}",
+            "{}\t{first}\t{}\t{}\t{}\t{}\t{}\t{second_analyst}\t{best}\t{}\t{}",
             piece.id,
             end - first,
             number_text(first as f64 * FRAME),
@@ -60,6 +61,7 @@ fn piece_rows(text: &mut String, piece: &BenchPiece, frames: std::ops::Range<usi
             text_of(labels.0),
             text_of(labels.1),
             offered.join(", "),
+            if labels.2 == Some(true) { "thin" } else { "" },
         );
         first = end;
     }

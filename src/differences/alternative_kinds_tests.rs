@@ -44,7 +44,7 @@ fn the_kinds_add_up_to_the_bench_counts() {
         (&[], &[]),
     ];
     let mut bench = OfferedCounts::default();
-    frames.iter().for_each(|(_, verdicts)| bench.add_frame(verdicts));
+    frames.iter().for_each(|(_, verdicts)| bench.add_frame(verdicts, false));
     let total = tally(&frames).total();
     let ours = (total.whole, total.chord_unexplained, total.misordered);
     assert_eq!(ours, (bench.alternatives.whole, bench.alternatives.chord[3], bench.misordered));

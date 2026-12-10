@@ -1,0 +1,22 @@
+[
+ {"name": "S011", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Two-voice fugal line outlining D7 through the bar; at the moment D4 is the lowest note under C5, so root-position V7 names the same dominant seventh the expert writes as V65, differing only in which note of the arpeggiated line is taken as bass."},
+ {"name": "S012", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "F-A-E major seventh with the bass stepping F3-G3-A3-F3; A3 is in the bass at the moment, so IV65 is the same chord as the second expert's C: IV7 (and a: VI7) with the moving bass note named."},
+ {"name": "S013", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "F# minor harmony entered over A3 in the bass (A3 then F#4, with C#5/E5 above); vi6 is the main expert's vi with the arpeggiated bass A named, the same bass the second expert implies with ii65/V."},
+ {"name": "S014", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Sustained Bb major chord; D4 is briefly the lowest note at 82 but Bb3 re-enters beneath it at 82.5, so III6 is the same chord with a momentary bass named half a beat late."},
+ {"name": "S015", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "D minor chord whose bass moves D3 to F3 on the second half of the bar; F3 is sounding at the moment, and the expert writes exactly this i - i6 split in the parallel bar 165."},
+ {"name": "S016", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Pure Eb major arpeggio over an Eb2 struck at the bar's start; G4 is the lowest note sounding at the moment (and G3 follows), so I6 only names a different note of the arpeggiated tonic."},
+ {"name": "S017", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "F major with the bass alternating F2 and A2 every half beat; A2 is sounding under C5 at the moment, so I6 is the expert's I with the oscillating bass note named."},
+ {"name": "S018", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "E minor chord (E4 G4 B4) over a bass walking E2-F#2-G2-A2 to B2; G2 is in the bass at the moment, so i6 is the same tonic cut more finely along the moving bass."},
+ {"name": "S019", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "C major with the bass arpeggiating down G-E-C; E2/E3 sounded a half beat earlier but C2/C3 arrive exactly at the moment, so I6 is the same tonic with the previous bass note of the arpeggio held slightly too long."},
+ {"name": "S020", "verdict": "practice", "confidence": "high", "hindsight": false,
+  "reason": "C major with bass C3-E3-C3 across the bar; E3 E4 G4 C5 is struck at the moment, so I6 is the experts' I with the arpeggiated bass note named."}
+]

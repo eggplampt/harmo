@@ -169,6 +169,7 @@ pub(super) mod tests {
             second_phrase_ends: None,
             melody: vec![],
             surface: vec![None; frames],
+            thin: vec![false; frames],
         }
     }
 

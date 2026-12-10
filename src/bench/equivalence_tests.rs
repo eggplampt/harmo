@@ -629,3 +629,25 @@ fn the_dominant_does_not_count_with_its_equivalence_left_out() {
         ExpertView { labels: &fixture.labels, equivalents: &equivalents, sounds: &fixture.sounds, judging };
     assert_eq!(view.credit(&label(V7, "G"), 5), None);
 }
+
+/// I over a bass that moves from its root to its third, each the lowest note for half the label.
+fn tonic_over_an_arpeggiated_bass() -> Fixture {
+    Fixture::new(&[(label(I, "C"), 16)], "C", &["C", "E", "G"]).lowest_at(8..16, "E")
+}
+
+#[test]
+fn the_third_of_an_arpeggiated_bass_counts_against_the_root() {
+    assert_eq!(tonic_over_an_arpeggiated_bass().credit(label(I, "E"), 2, 0), Some(Credit::Arpeggio));
+}
+
+#[test]
+fn a_third_in_the_bass_for_less_than_an_eighth_note_does_not_count() {
+    let fixture = Fixture::new(&[(label(I, "C"), 16)], "C", &["C", "E", "G"]).lowest_at(8..11, "E");
+    assert_eq!(fixture.credit(label(I, "E"), 2, 0), None);
+}
+
+#[test]
+fn the_fifth_of_an_arpeggiated_bass_does_not_count() {
+    let fixture = tonic_over_an_arpeggiated_bass().lowest_at(12..16, "G");
+    assert_eq!(fixture.credit(label(I, "G"), 2, 0), None);
+}

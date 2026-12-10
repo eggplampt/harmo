@@ -168,8 +168,7 @@ pub fn print_decision(headline: &Headline) {
     if named.is_empty() {
         return;
     }
-    let gains: Vec<&Judged> =
-        named.iter().filter(|j| j.verdict == Verdict::Better && j.check.role == Role::Improves).collect();
+    let gains: Vec<&Judged> = named.iter().filter(|j| j.verdict == Verdict::Better && is_gain(j)).collect();
     let all = || named.iter().chain(&collections);
     let failures: Vec<&Judged> = all().filter(|j| !j.verdict.passes()).collect();
     let allowed: Vec<&Judged> = all().filter(|j| j.verdict == Verdict::Earned).collect();
@@ -191,6 +190,18 @@ pub fn print_decision(headline: &Headline) {
         println!("- Allowed by the earned rule: {}.", listed(&allowed));
     }
     println!("- Not judged here: the cause of the gain (differences --compare) and the explanations.");
+}
+
+/// The set that holds the pieces of `tune` with two experts' analyses other than TAVERN's, whose labels carry
+/// errors at many cadences.
+pub const WITHOUT_TAVERN: &str = "agreement-tune";
+
+/// Reports whether a figure that is better can keep a change: any figure a change should improve, except that
+/// the experts' shared reading counts only on the pieces without TAVERN, so that a gain made on TAVERN's label
+/// errors alone does not keep a change.
+fn is_gain(judged: &Judged) -> bool {
+    let is_shared = judged.check.figure == Figure::SharedKept;
+    judged.check.role == Role::Improves && (!is_shared || judged.set == WITHOUT_TAVERN)
 }
 
 fn listed(judged: &[&Judged]) -> String {

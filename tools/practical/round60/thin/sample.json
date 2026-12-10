@@ -1,0 +1,373 @@
+[
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 1473.25,
+  "measure": "369",
+  "experts": [
+   "Bb: I64"
+  ],
+  "engine": "",
+  "stratum": "control: not thin, nothing acceptable",
+  "offered": "Eb: I uud",
+  "best": "u",
+  "name": "T001"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op127-4",
+  "time": 936.25,
+  "measure": "235",
+  "experts": [
+   "Eb: I6"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "Eb: viio/ii uru, c: viio/iv udu",
+  "best": "u",
+  "name": "T002"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 366.125,
+  "measure": "91",
+  "experts": [
+   "E: I"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "E: V43 uru",
+  "best": "u",
+  "name": "T003"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-19",
+  "time": 287.875,
+  "measure": "72",
+  "experts": [
+   "g: iio6"
+  ],
+  "engine": "",
+  "stratum": "control: not thin, nothing acceptable",
+  "offered": "d: v6 uuu, F: v uud",
+  "best": "u",
+  "name": "T004"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k025",
+  "time": 136.375,
+  "measure": "34",
+  "experts": [
+   "D: I",
+   "D: I"
+  ],
+  "engine": "",
+  "stratum": "thin, acceptable",
+  "offered": "D: I rrr, D: I6 wrw",
+  "best": "r",
+  "name": "T005"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k332-3",
+  "time": 612.125,
+  "measure": "205",
+  "experts": [
+   "F: I",
+   "F: I"
+  ],
+  "engine": "",
+  "stratum": "control: not thin, nothing acceptable",
+  "offered": "F: V2 uru, F: V7 uru",
+  "best": "u",
+  "name": "T006"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op013-pathetique-1",
+  "time": 195.0,
+  "measure": "49",
+  "experts": [
+   "Bb: I"
+  ],
+  "engine": "",
+  "stratum": "thin, acceptable",
+  "offered": "Bb: I7 wrw, g: III7 udd",
+  "best": "w",
+  "name": "T007"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1",
+  "time": 673.25,
+  "measure": "177",
+  "experts": [
+   "eb: i6"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "Eb: bIII udu, eb: III uru",
+  "best": "u",
+  "name": "T008"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k570-1",
+  "time": 3.875,
+  "measure": "2",
+  "experts": [
+   "Bb: I",
+   "Bb: I"
+  ],
+  "engine": "",
+  "stratum": "thin, acceptable",
+  "offered": "Bb: I6 wrw, Bb: I rrr",
+  "best": "r",
+  "name": "T009"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-11",
+  "time": 177.0,
+  "measure": "45",
+  "experts": [
+   "a: iv"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "a: VI2 uru, C: IV2 udu",
+  "best": "u",
+  "name": "T010"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op053-1",
+  "time": 130.0,
+  "measure": "33",
+  "experts": [
+   "e: V7"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "E: ii udd",
+  "best": "u",
+  "name": "T011"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k283-1",
+  "time": 49.375,
+  "measure": "17",
+  "experts": [
+   "G: IV",
+   "G: I"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "C: vi udu, G: ii uru, G: V43 uru, G: V7 uru",
+  "best": "u",
+  "name": "T012"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-7",
+  "time": 768.125,
+  "measure": "192",
+  "experts": [
+   "f#: viio7"
+  ],
+  "engine": "",
+  "stratum": "thin, acceptable",
+  "offered": "f#: viio2 uru, f#: viio drd",
+  "best": "d",
+  "name": "T013"
+ },
+ {
+  "piece": "orchestral-haydn-franz-joseph-symphony-104-1",
+  "time": 6.25,
+  "measure": "2",
+  "experts": [
+   "d: V"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "d: I uru",
+  "best": "u",
+  "name": "T014"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-64",
+  "time": 176.625,
+  "measure": "45",
+  "experts": [
+   "F: I",
+   "F: I"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "f: i udu",
+  "best": "u",
+  "name": "T015"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no1-3",
+  "time": 79.375,
+  "measure": "40",
+  "experts": [
+   "c: i"
+  ],
+  "engine": "",
+  "stratum": "control: not thin, nothing acceptable",
+  "offered": "c: VII6 uru, c: VII65 uru",
+  "best": "u",
+  "name": "T016"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+  "time": 1031.5,
+  "measure": "257",
+  "experts": [
+   "e: VI6"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "e: i uru, e: i6 uru, C: iii udu",
+  "best": "u",
+  "name": "T017"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-10",
+  "time": 19.75,
+  "measure": "5",
+  "experts": [
+   "a: iio6"
+  ],
+  "engine": "",
+  "stratum": "thin, acceptable",
+  "offered": "a: iio6 rrr",
+  "best": "r",
+  "name": "T018"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k265",
+  "time": 18.5,
+  "measure": "10",
+  "experts": [
+   "C: V7",
+   "C: V7"
+  ],
+  "engine": "",
+  "stratum": "thin, acceptable",
+  "offered": "C: ii drd",
+  "best": "d",
+  "name": "T019"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no2-1",
+  "time": 247.5,
+  "measure": "124",
+  "experts": [
+   "C: ii"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "C: IV uru, C: IV6 uru",
+  "best": "u",
+  "name": "T020"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 972.25,
+  "measure": "243",
+  "experts": [
+   "E: I"
+  ],
+  "engine": "",
+  "stratum": "thin, acceptable",
+  "offered": "E: I rrr",
+  "best": "r",
+  "name": "T021"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-243",
+  "time": 43.125,
+  "measure": "15",
+  "experts": [
+   "g: VI7"
+  ],
+  "engine": "",
+  "stratum": "control: not thin, nothing acceptable",
+  "offered": "g: i6 uru, g: iv65 uru",
+  "best": "u",
+  "name": "T022"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-2",
+  "time": 228.625,
+  "measure": "77",
+  "experts": [
+   "Bb: ii"
+  ],
+  "engine": "",
+  "stratum": "control: not thin, nothing acceptable",
+  "offered": "Bb: V43 uru, Bb: V64 uru",
+  "best": "u",
+  "name": "T023"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-1",
+  "time": 371.125,
+  "measure": "93",
+  "experts": [
+   "C: I6"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "C: IV2 uru, C: I uru, c: V/iv udu",
+  "best": "u",
+  "name": "T024"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 362.25,
+  "measure": "121",
+  "experts": [
+   "e: viio/#VI"
+  ],
+  "engine": "",
+  "stratum": "thin, nothing acceptable",
+  "offered": "e: V uru, D: V/ii udu, E: V udu",
+  "best": "u",
+  "name": "T025"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op095-1",
+  "time": 474.75,
+  "measure": "119",
+  "experts": [
+   "F: II"
+  ],
+  "engine": "",
+  "stratum": "control: not thin, nothing acceptable",
+  "offered": "F: V64 uru",
+  "best": "u",
+  "name": "T026"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-76",
+  "time": 218.5,
+  "measure": "146",
+  "experts": [
+   "Bb: V",
+   "Bb: V"
+  ],
+  "engine": "",
+  "stratum": "control: not thin, nothing acceptable",
+  "offered": "d: III6 udu, F: I6 udu",
+  "best": "u",
+  "name": "T027"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "time": 129.375,
+  "measure": "44",
+  "experts": [
+   "Bb: V"
+  ],
+  "engine": "",
+  "stratum": "thin, acceptable",
+  "offered": "f: V/iv ddr, bb: V ddr, f: I ddr",
+  "best": "d",
+  "name": "T028"
+ }
+]

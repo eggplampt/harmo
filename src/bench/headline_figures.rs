@@ -56,8 +56,10 @@ pub enum Figure {
     /// The best of the readings offered at each moment, by group.
     Best(Layer),
     /// The share of the music where some reading offered is right, written differently or defensible: whole
-    /// reading, key alone, chord alone.
+    /// reading, key alone, chord alone. The moments whose notes state no chord are left out and judged apart.
     Acceptable,
+    /// The same share over the moments whose notes state no chord (`thin_texture`).
+    ThinAcceptable,
     /// The unexplained alternatives per moment: whole readings, key alone, chord alone.
     UnexplainedPerMoment,
     /// Each alternative beside the first reading offered, by group.
@@ -119,8 +121,18 @@ impl Figure {
             }
             Figure::Acceptable => {
                 let offered = piece.offered?;
-                let acceptable = |layer| of_layer(&offered.best, layer)[..3].iter().sum();
-                LAYERS.map(|layer| Ratio::percent(acceptable(layer), offered.frames)).to_vec()
+                let thin = offered.thin.as_ref()?;
+                let acceptable = |layer| -> u64 {
+                    let all: u64 = of_layer(&offered.best, layer)[..3].iter().sum();
+                    all - of_layer(&thin.best, layer)[..3].iter().sum::<u64>()
+                };
+                let frames = offered.frames - thin.frames;
+                LAYERS.map(|layer| Ratio::percent(acceptable(layer), frames)).to_vec()
+            }
+            Figure::ThinAcceptable => {
+                let thin = piece.offered?.thin.as_ref()?;
+                let acceptable = |layer| of_layer(&thin.best, layer)[..3].iter().sum();
+                LAYERS.map(|layer| Ratio::percent(acceptable(layer), thin.frames)).to_vec()
             }
             Figure::UnexplainedPerMoment => {
                 let offered = piece.offered?;
@@ -200,6 +212,7 @@ fn shares(counts: &CategoryCounts, whole: u64) -> Vec<Ratio> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::bench::offered_counts::ThinCounts;
 
     #[test]
     fn a_saved_piece_without_settled_offers_has_no_best_offered_figure() {
@@ -254,6 +267,7 @@ mod tests {
         let offered = OfferedCounts {
             frames: 4,
             best: LayerCounts { whole: [1, 1, 0, 2], ..LayerCounts::default() },
+            thin: Some(Default::default()),
             ..OfferedCounts::default()
         };
         let piece = PieceCounts {
@@ -264,6 +278,27 @@ mod tests {
             layer_alternatives: None,
         };
         assert_eq!(Figure::Acceptable.ratios(&piece).unwrap()[0].part, 2.0);
+    }
+
+    #[test]
+    fn the_acceptable_share_leaves_out_the_moments_whose_notes_state_no_chord() {
+        let thin =
+            ThinCounts { frames: 2, best: LayerCounts { whole: [1, 0, 0, 1], ..LayerCounts::default() } };
+        let offered = OfferedCounts {
+            frames: 4,
+            best: LayerCounts { whole: [1, 1, 0, 2], ..LayerCounts::default() },
+            thin: Some(thin),
+            ..OfferedCounts::default()
+        };
+        let piece = PieceCounts {
+            practical: None,
+            offered: Some(&offered),
+            layers: None,
+            shared: None,
+            layer_alternatives: None,
+        };
+        let ratio = Figure::Acceptable.ratios(&piece).unwrap()[0];
+        assert_eq!((ratio.part, ratio.whole), (1.0, 2.0));
     }
 
     #[test]

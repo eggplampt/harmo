@@ -1,0 +1,22 @@
+[
+ {"name": "R001", "verdict": "wrong", "confidence": "medium", "hindsight": false,
+  "reason": "At the moment only the first violin's rising scale C5-D5-Eb5-E5 sounds (E natural at 358); the bass is C3 before (355.5) and again at 358.5, so Eb is a passing melody note, not a bass, and the chord is in root position."},
+ {"name": "R002", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Same Eb major chord; the bass ornaments Eb with a turn and leaps Eb3-G3-Eb3, so I6 names the G3 of an arpeggiated bass an eighth late, while Eb3 is what sounds at 8.125."},
+ {"name": "R003", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Same Db major harmony; the cello moves F2-Eb2-F2 under held Db4/Db5 before reaching Db2 at 275, so I6 with Eb2 as a neighbour names the bass actually sounding around the moment, where the expert labels the whole measure by its root."},
+ {"name": "R004", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Unaccompanied octave arpeggio of C minor (C, Eb, then Eb5, G5 alone); Eb5 is the only note sounding at the moment, so i6 against i is a matter of which note of the arpeggio is named as bass."},
+ {"name": "R005", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Same B major dominant throughout; D#3/D#4 lies lowest until B3 enters beneath at 767, a quarter after the moment, and the expert also writes root-position V from 768, so the engine's V is the same label slightly early."},
+ {"name": "R006", "verdict": "wrong", "confidence": "medium", "hindsight": false,
+  "reason": "The only bass of the measure is the left-hand chord D3-F3-Bb3 at 448, a clear first inversion; at the moment only the melodic turn Bb4-C5-Bb4-A4-Bb4 sounds, and its Bb is a melody note, not a root-position bass."},
+ {"name": "R007", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "Solo-violin arpeggio of D major starting on F#4 on the downbeat (F#4-D4-A3-D4-F#4-D4-A4...); with no separate bass, I against I6 is only a choice of which arpeggio note is named as bass."},
+ {"name": "R008", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "C major held (E4, G4) while the bass runs down the scale C4-B3-A3-G3-F3-E3-D3-C3; E3 does sound at 67, so I6 is a finer cut of the same chord over a passing bass that the expert labels as one I."},
+ {"name": "R009", "verdict": "practice", "confidence": "medium", "hindsight": false,
+  "reason": "D major over D3 struck on the downbeat, with the left hand arpeggiating A3-F#4-(E4 neighbour)-F#4-D4 above it; I6 names the F#4 of the broken-chord figure rather than the downbeat D, the same harmony."},
+ {"name": "R010", "verdict": "wrong", "confidence": "high", "hindsight": false,
+  "reason": "Bb2 and Bb3 are struck at 500 and still sounding at 500.5 under the right hand's D6-C#6-D6 neighbour figure, at the resolution of the V7; the bass is plainly the root, not D."}
+]

@@ -33,6 +33,7 @@ fn piece(path: &str, rules: &RuleSet) -> BenchPiece {
         second_phrase_ends: None,
         melody: vec![],
         surface: vec![None; frames],
+        thin: vec![false; frames],
     };
     let analysis = analyze(&piece.slices, rules, &EvalConfig::default().engine);
     let at_once = EvalConfig { offer_lag: 0.0, ..EvalConfig::default() };

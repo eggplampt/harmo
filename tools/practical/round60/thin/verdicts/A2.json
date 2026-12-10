@@ -1,0 +1,114 @@
+[
+ {
+  "name": "T001",
+  "texture": "stated",
+  "readings": "several",
+  "expert": "questionable",
+  "confidence": "medium",
+  "reason": "Eb3, Bb3/Bb4 and G5 sound under the Bb-C trill, spelling an Eb major triad (IV over the tonic pedal); calling it I64 treats the Eb and G as passing over the Bb pedal, which is acceptable only as a broad prolongation."
+ },
+ {
+  "name": "T002",
+  "texture": "implied",
+  "readings": "several",
+  "expert": "yes",
+  "confidence": "medium",
+  "reason": "Bare octaves E3/E4 after octave Gs: the E natural can be a chromatic lower neighbour within the Eb chord on G, or the leading tone of an applied dominant to the F (ii) that follows."
+ },
+ {
+  "name": "T003",
+  "texture": "implied",
+  "readings": "several",
+  "expert": "questionable",
+  "confidence": "low",
+  "reason": "A single violin line A5 B5 F#5 A5; B, F# and A point to a dominant (B7) or ii rather than the E major triad, so I holds only as a loose prolongation."
+ },
+ {
+  "name": "T004",
+  "texture": "implied",
+  "readings": "several",
+  "expert": "yes",
+  "confidence": "medium",
+  "reason": "Only C3, C4 and Eb4 sound, two pitch classes; they fit A diminished over C (iio6) or equally a C minor chord (iv)."
+ },
+ {
+  "name": "T005",
+  "texture": "implied",
+  "readings": "one",
+  "expert": "yes",
+  "confidence": "high",
+  "reason": "F#5 is held over a bass walking D3 E3 F#3; two voices outlining D and F# with a passing E, plainly the D major tonic after V7."
+ },
+ {
+  "name": "T006",
+  "texture": "implied",
+  "readings": "one",
+  "expert": "yes",
+  "confidence": "medium",
+  "reason": "A single line of broken sixths descending the F major scale (C5 A5 Bb4 G5 A4 F5) after a clear V7-I; the run prolongs F major."
+ },
+ {
+  "name": "T007",
+  "texture": "implied",
+  "readings": "one",
+  "expert": "yes",
+  "confidence": "high",
+  "reason": "A lone A3 alternating with Bb3 as a neighbour after the struck Bb1 Bb2 Bb3 D4 chord; the Bb major chord simply continues."
+ },
+ {
+  "name": "T008",
+  "texture": "implied",
+  "readings": "one",
+  "expert": "yes",
+  "confidence": "medium",
+  "reason": "Gb2 and Bb2/Bb3 in the bass under held Bb4 Bb5, only Gb and Bb; after the Bb dominant pedal with Ab and F this reads as Eb minor on Gb, with Gb major a weaker alternative."
+ },
+ {
+  "name": "T009",
+  "texture": "implied",
+  "readings": "one",
+  "expert": "yes",
+  "confidence": "high",
+  "reason": "Bare octaves D3/D4 within a unison arpeggio Bb, F, D, F, Bb that spells out the Bb major triad over the opening bars."
+ },
+ {
+  "name": "T010",
+  "texture": "implied",
+  "readings": "several",
+  "expert": "yes",
+  "confidence": "medium",
+  "reason": "Two voices only, E4 against F4 with E resolving to D4; D minor with a suspended E is likely, but F and D alone also allow other chords such as F major or B diminished."
+ },
+ {
+  "name": "T011",
+  "texture": "implied",
+  "readings": "one",
+  "expert": "yes",
+  "confidence": "medium",
+  "reason": "F#2 with A5, then F#3 A4, after F#5 G#5 and an earlier D#; the fifth and seventh of B7 in two voices, heading into the dominant scale that resolves to E."
+ },
+ {
+  "name": "T012",
+  "texture": "implied",
+  "readings": "several",
+  "expert": "yes",
+  "confidence": "medium",
+  "reason": "Octave Cs (C2 C3 C4) held alone after octaves G-B, A-C, B-D rising; C as root of IV is reasonable, and hearing the unison line as a prolonged G major is also defensible."
+ },
+ {
+  "name": "T013",
+  "texture": "implied",
+  "readings": "several",
+  "expert": "yes",
+  "confidence": "medium",
+  "reason": "Bare octaves E#2/E#3 after F#; the leading tone alone could carry viio7 or V6 (C# major on E#), and no other chord tone sounds until D and G#/E# later."
+ },
+ {
+  "name": "T014",
+  "texture": "implied",
+  "readings": "several",
+  "expert": "yes",
+  "confidence": "medium",
+  "reason": "Unison A2 A3 A4 after unison Ds; the bare fifth fanfare can be heard as the dominant A or as the fifth of a continuing D minor chord."
+ }
+]
