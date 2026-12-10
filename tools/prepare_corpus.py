@@ -742,6 +742,43 @@ for _analyst in ("main", "B"):
     KEY_CORRECTIONS[("variations-and-grounds-beethoven-ludwig-van-woo-71", _analyst)].append(
         ("m146 V65 b1.5 i b2 ii6", "m146 V65 b1.5 i b2 iio6")
     )
+# Round 58 labelfit check of K. 455. At the cadences of the theme and its variations the bar sounds the
+# cadential six-four over D on beat 1, the dominant (D-F#-A-C over D) on beat 2 and G on beat 3: m16 sounds
+# D-G-B, D-F#-A and then G octaves. Both analyses write "V7 b1.5 I" in 2/2, which puts I on beat 2, where
+# the dominant sounds. I moves to b2 (beat 3), and V keeps the six-four as the analyses write it. In
+# mm. 170, 178 and 194 the left hand plays G3 and then D3 under C-D-F#-A, and in m210 C-D-F#-A is held over
+# G1, before G-B-D on beat 3; the analyses write I from the downbeat. m328 (4/4) writes "V7 b2 I" over
+# D-B-D and then D-A-C-F#. In m191 the left hand plays G3-B-flat3 under C#4 on beat 2, the vii°7/V that
+# the bar prolongs, where the analyses write V6 (F#-A-D). Bar fit 0.50-0.75 -> 0.75-0.92 (piece 0.850 ->
+# 0.869).
+K455_CADENCE_CORRECTIONS = [
+    ("m4 V7 b1.5 I\n", "m4 V7 b2 I\n"),
+    ("m12 V7 b1.5 I\n", "m12 V7 b2 I\n"),
+    ("m16 V b1.5 I\n", "m16 V b2 I\n"),
+    ("m24 V7 b1.5 I\n", "m24 V7 b2 I\n"),
+    ("m28 V7 b1.5 I\n", "m28 V7 b2 I\n"),
+    ("m36 V7 b1.5 I\n", "m36 V7 b2 I\n"),
+    ("m52 V7 b1.5 I\n", "m52 V7 b2 I\n"),
+    ("m56 V7 b1.5 I\n", "m56 V7 b2 I\n"),
+    ("m64 V7 b1.5 I\n", "m64 V7 b2 I\n"),
+    ("m72 V7 b1.5 I\n", "m72 V7 b2 I\n"),
+    ("m76 V7 b1.5 i\n", "m76 V7 b2 i\n"),
+    ("m84 V7 b1.5 i\n", "m84 V7 b2 i\n"),
+    ("m88 V7 b1.5 I\n", "m88 V7 b2 I\n"),
+    ("m92 V7 b1.5 I\n", "m92 V7 b2 I\n"),
+    ("m100 V7 b1.5 I\n", "m100 V7 b2 I\n"),
+    ("m108 V7 b1.5 I\n", "m108 V7 b2 I\n"),
+    ("m170 I\n", "m170 V7 b2 I\n"),
+    ("m178 I\n", "m178 V7 b2 I\n"),
+    ("m191 viio6/V b1.5 V6 b2 viio7/vi", "m191 viio6/V b1.5 viio43/V b2 viio7/vi"),
+    ("m194 I\n", "m194 V7 b2 I\n"),
+    ("m210 I ||", "m210 V7 b2 I ||"),
+    ("m328 V7 b2 I", "m328 V7 b3 I"),
+]
+for _analyst in ("main", "B"):
+    KEY_CORRECTIONS[("variations-and-grounds-mozart-wolfgang-amadeus-k455", _analyst)].extend(
+        K455_CADENCE_CORRECTIONS
+    )
 # Inversions that every part contradicts, found with the inversion check of `harmo labelfit`.
 INVERSION_CORRECTIONS = {
     # The cello holds G2 under E-G-B-flat-D-flat (B-flat is in the second violin): viio65, not viio43.
