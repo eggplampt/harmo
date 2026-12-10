@@ -1,7 +1,8 @@
 //! Judges the keys and chords offered by layer once settled, as the readings offered whole are judged, so that a
 //! change to what is offered by layer alone can fail the checks. Each key is judged as the reading of the best
 //! hypothesis that holds it, by its key alone; each chord as the reading that holds it, or for a figure heard at the
-//! beat its holder's reading with that figure, by its chord alone. The first of each layer stands for the reading
+//! beat its holder's reading with that figure, or for a chord that no hypothesis offered holds, the first reading's
+//! key and function with that chord, by its chord alone. The first of each layer stands for the reading
 //! ranked first, so the counts are of the others, as for the alternatives offered whole.
 
 use super::beat_figure::triad_of;
@@ -13,6 +14,7 @@ use super::practical_tally::PieceExperts;
 use super::runner::{BenchPiece, EvalConfig, offered_from, slice_values_by_frame};
 use crate::engine::search::Analysis;
 use crate::heard::Heard;
+use crate::theory::chord::Chord;
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
@@ -70,9 +72,15 @@ fn layer_readings(heard: &Heard, config: &EvalConfig) -> (Vec<Label>, Vec<Label>
     let keys = offers.keys.iter().filter_map(|&key| find(&|l| l.key == key)).collect();
     let chord = |chord: ChordName| {
         let in_harmony = |l: &Label| l.root == chord.root && triad_of(l.quality) == triad_of(chord.quality);
-        find(&|l| ChordName::of(l) == chord).or_else(|| {
-            find(&in_harmony).map(|l| Label { quality: chord.quality, inversion: chord.inversion, ..l })
-        })
+        find(&|l| ChordName::of(l) == chord)
+            .or_else(|| {
+                find(&in_harmony).map(|l| Label { quality: chord.quality, inversion: chord.inversion, ..l })
+            })
+            .or_else(|| {
+                let named = Chord::new(chord.root, chord.quality);
+                let bass = named.members().nth(chord.inversion as usize).unwrap_or(chord.root);
+                held.first().or(whole.first()).map(|l| Label::new(l.key, l.tonicized, named, bass))
+            })
     };
     (keys, offers.chords.iter().filter_map(|&c| chord(c)).collect())
 }

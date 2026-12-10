@@ -44,6 +44,7 @@ const USAGE: &str = "usage:
   harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X] [--regions]
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-lost [--set NAME]... [--facts|--causes [--limit N]]
+  harmo probe-both-chords [--set NAME]... [--json]
   harmo probe-recovery [--set NAME]...
   harmo probe-ranked-low [--set NAME]... [--contrast [--form FILE]]
   harmo practical-sample [--set NAME]... [--count N] [--seed N] [--trials | --alternatives [--only RULE]] | --at PLACES.json
@@ -96,6 +97,7 @@ fn main() {
         Some("probe-fit") => probe_fit(&args),
         Some("probe-cadences") => probe_cadences(&args),
         Some("probe-lost") => probe_lost(&args),
+        Some("probe-both-chords") => probe_both_chords(&args),
         Some("probe-recovery") => probe_recovery(&args),
         Some("probe-ranked-low") => probe_ranked_low(&args),
         Some("results") => results(&args),
@@ -269,6 +271,22 @@ fn practical_sample(args: &Args) -> Result<(), String> {
         }
     };
     println!("{}", serde_json::to_string_pretty(&places).map_err(|e| e.to_string())?);
+    Ok(())
+}
+
+fn probe_both_chords(args: &Args) -> Result<(), String> {
+    let sets = expand_sets(&args.values("set"), &["agreement-tune"]);
+    let rules = RuleSet::new(default_rules(), &load_overrides(args)?)?;
+    let config = eval_config(args)?;
+    let pieces = load(args, &sets)?;
+    let missed = harmo::bench::probe_both_chords::probe(&pieces, &rules, &config);
+    if args.has("json") {
+        for found in &missed {
+            println!("{}", serde_json::to_string(found).map_err(|e| e.to_string())?);
+        }
+        return Ok(());
+    }
+    harmo::bench::probe_both_chords::print_summary(&missed);
     Ok(())
 }
 
