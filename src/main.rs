@@ -564,6 +564,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("history_parent_detail", is_detail(config.engine.history_parent_kind)),
         ("history_parent_margin", config.engine.history_parent_margin as f64),
         ("hearing_parent_margin", config.engine.hearing_parent_margin as f64),
+        ("merged_margin", config.engine.merged_margin as f64),
         ("near_copies", config.engine.near_copies as u8 as f64),
         ("plausible_key_margin", config.engine.plausible_key_margin as f64),
         ("plausible_chord_margin", config.engine.plausible_chord_margin as f64),

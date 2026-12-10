@@ -36,7 +36,8 @@ pub(super) fn offered_at_the_time(
 ) -> Option<Vec<(KeyHypothesisId, Label)>> {
     let then = heard.earlier(config.recall_lag?);
     let pool = OfferPool::heard(&then)?;
-    let at_the_time = EvalConfig { recall_lag: None, ..config.clone() };
+    let held_only = config.merged_offers.map(|_| 0);
+    let at_the_time = EvalConfig { recall_lag: None, merged_offers: held_only, ..config.clone() };
     Some(offered_holders(&then, &pool, &at_the_time))
 }
 

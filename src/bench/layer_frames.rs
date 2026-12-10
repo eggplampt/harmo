@@ -65,7 +65,7 @@ fn add_whole_readings(offers: &mut LayerOffers, whole: &[Label]) {
 pub fn layer_offers_from(heard: &Heard, pool: &OfferPool, config: &EvalConfig) -> LayerOffers {
     let (best, close) = candidates_from(heard, pool, config);
     let readings =
-        close.into_iter().filter_map(|n| Some((heard.score(n), heard.reading_at(n, heard.now())?)));
+        close.into_iter().filter_map(|n| Some((pool.score(heard, n), heard.reading_at(n, heard.now())?)));
     layer_offers(&readings.collect::<Vec<_>>(), best, &config.layer_limits())
 }
 

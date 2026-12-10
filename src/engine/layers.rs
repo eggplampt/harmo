@@ -2,6 +2,7 @@
 
 use super::hypothesis::{Hypothesis, HypothesisId};
 use super::key_memories::KeyMemories;
+use super::merged::MergedHearings;
 use super::model::{ChordHypothesis, ChordHypothesisId, ChordSegment, Function, KeyHypothesisId, KeySegment};
 use super::ranking::Ranking;
 use crate::memory::bass::BassMemory;
@@ -18,6 +19,8 @@ pub struct Layers {
     pub pitch: Vec<PitchMemory>,
     pub bass: Vec<BassMemory>,
     pub key_memory: KeyMemories,
+    /// The hearings merged at each new segment kept, when the search records them.
+    pub merged: MergedHearings,
 }
 
 /// Layers that hold nothing.
@@ -27,6 +30,7 @@ pub static NO_LAYERS: Layers = Layers {
     pitch: Vec::new(),
     bass: Vec::new(),
     key_memory: KeyMemories::new(),
+    merged: MergedHearings::new(),
 };
 
 /// The hypotheses of the layer whose unit is `U`, each reading an `R`,

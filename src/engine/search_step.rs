@@ -6,6 +6,7 @@ use super::continuations::{continuations, extend_chord_hypotheses};
 use super::exits::{ChordExits, Exits, Predecessor};
 use super::hearing_parents::hearings;
 use super::hypothesis::Hypothesis;
+use super::merged::merge_key;
 use super::model::{ChordHypothesisId, KeyHypothesisId};
 use super::moment::Moment;
 use super::near_copies::Recent;
@@ -44,7 +45,7 @@ impl Search<'_> {
         let held: Vec<KeyHypothesisId> = beam.iter().chain(detail).copied().collect();
         let mut exits = self.exits(moment, &held, &proposals);
         exits.detail_start = exits.keys.len() - detail.len();
-        if self.config.history_parent_margin > 0.0 {
+        if self.config.history_parent_margin > 0.0 || self.config.merged_margin > 0.0 {
             let recent = Recent {
                 layers: moment.layers,
                 slices: moment.slices,
@@ -53,6 +54,9 @@ impl Search<'_> {
                 window: self.config.history_window,
             };
             exits.histories = exits.keys.iter().map(|exit| recent.print_of(exit.hypothesis)).collect();
+            if let Some(kin) = self.config.merged_kin {
+                exits.spans = exits.keys.iter().map(|exit| recent.spans_of(exit.hypothesis, kin)).collect();
+            }
         } else if self.config.history_parents > 1 {
             let (window, function) = (self.config.history_window, self.config.history_function);
             let print = |exit: &super::exits::KeyExit| {
@@ -106,9 +110,21 @@ impl Search<'_> {
 
     /// Adds a hypothesis for each new reading after each hypothesis that it opens after.
     fn open(&mut self, pending: &mut Pending, moment: &Moment, proposals: &Proposals, exits: &Exits) {
-        let predecessors = |opening| exits.predecessors(opening, moment, self.rules, self.config).into_iter();
-        let leads: Vec<(&Opening, Predecessor)> =
-            proposals.openings.iter().flat_map(|o| predecessors(o).map(move |p| (o, p))).collect();
+        let predecessors =
+            |opening| exits.predecessors_merging(opening, moment, self.rules, self.config).into_iter();
+        let mut leads: Vec<(&Opening, Predecessor)> = Vec::new();
+        for opening in &proposals.openings {
+            for (predecessor, merged) in predecessors(opening) {
+                if !merged.is_empty() {
+                    let parent = exits.keys[predecessor.exit].hypothesis;
+                    let chord = &proposals.chords[opening.chord_index].segment.chord;
+                    let beside = predecessor.level == Level::Detail;
+                    let key = merge_key(parent, beside, &opening.reading.function, chord);
+                    pending.merged.insert(key, merged);
+                }
+                leads.push((opening, predecessor));
+            }
+        }
         self.stopwatch.lap(SearchPart::Key);
         let mut opened = Opened { proposals, exits, moment, chord_hypotheses: HashMap::new() };
         let reads: Vec<Range<u32>> = leads

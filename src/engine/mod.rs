@@ -19,6 +19,7 @@ pub mod key_rules;
 pub mod key_trace;
 pub mod layer_history;
 pub mod layers;
+pub mod merged;
 pub mod model;
 pub mod moment;
 pub mod near_copies;

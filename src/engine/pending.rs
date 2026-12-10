@@ -125,6 +125,8 @@ pub struct Pending {
     /// For each hypothesis in `key`, the first slice of the key area its last segment is heard in,
     /// or empty where pruning does not need it (see `Config::hearings_per_key`).
     pub area_starts: Vec<u32>,
+    /// The hearings merged into each new segment proposed, by its key (see `merged`).
+    pub merged: super::merged::PendingMerged,
 }
 
 impl Pending {

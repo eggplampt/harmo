@@ -217,7 +217,8 @@ fn labelled_offer(
     let remembered_bass = differs && is_over_remembered_root(heard, label);
     JointOfferOutput {
         reading: reading_output(label, segment.reading.function.category),
-        score_gap: best - heard.score(hypothesis),
+        score_gap: best
+            - OfferPool::heard(heard).map_or(heard.score(hypothesis), |p| p.score(heard, hypothesis)),
         heard_at_beat: differs && !remembered_bass,
         remembered_bass,
         recalled: false,
@@ -296,7 +297,8 @@ fn heard_reading(context: &OfferContext, holder: KeyHypothesisId, chord: ChordNa
 fn best_holder(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Option<KeyHypothesisId> {
     let heard = context.heard;
     let (_, candidates) = layer_candidates(heard, context.config).expect("an offered reading has a beam");
-    let score = |hypothesis: KeyHypothesisId| heard.score(hypothesis);
+    let pool = OfferPool::heard(heard).expect("an offered reading has a beam");
+    let score = |hypothesis: KeyHypothesisId| pool.score(heard, hypothesis);
     let is_holder = |&n: &KeyHypothesisId| heard.reading_at(n, heard.now()).is_some_and(|l| holds(&l));
     let best = candidates
         .into_iter()
@@ -317,9 +319,10 @@ fn whole_holder(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Optio
 fn holder_output(context: &OfferContext, holder: KeyHypothesisId) -> HolderOutput {
     let heard = context.heard;
     let (best, _) = layer_candidates(heard, context.config).expect("an offered reading has a beam");
+    let pool = OfferPool::heard(heard).expect("an offered reading has a beam");
     let segment = covering(context, holder);
     HolderOutput {
-        shortfall: best - heard.score(holder),
+        shortfall: best - pool.score(heard, holder),
         held_by: reading_output(&segment.label, segment.reading.function.category),
         trace: heard.trace(context.rules, &segment),
         detail: detail_output(heard, holder),

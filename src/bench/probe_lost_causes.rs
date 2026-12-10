@@ -27,19 +27,26 @@ pub enum Cause {
     /// Its best holder hears the later chords otherwise than the reading ranked first: new readings of the
     /// later music opened only after better hearings, so the hearings that kept it had to go on worse.
     Continuation,
-    /// No hypothesis held at the second time, in the beam or beside it, reads the moment so.
+    /// No hypothesis held at the second time reads the moment so, but a hearing merged where a new chord began
+    /// since the moment does (with `--merged-margin`, see `engine::merged`): the search followed the music after
+    /// it only from a better hearing, and it stands beyond the offer margin or among readings not offered.
+    Merged,
+    /// No hypothesis held at the second time, in the beam or beside it, reads the moment so,
+    /// nor any hearing merged since that the search recorded.
     Pruned,
     /// It is held within the offer margin, but the list is full or the offer filter leaves it out.
     ListOrFilter,
 }
 
-pub const CAUSES: [Cause; 4] = [Cause::Evidence, Cause::Continuation, Cause::Pruned, Cause::ListOrFilter];
+pub const CAUSES: [Cause; 5] =
+    [Cause::Evidence, Cause::Continuation, Cause::Merged, Cause::Pruned, Cause::ListOrFilter];
 
 impl Cause {
     pub fn name(self) -> &'static str {
         match self {
             Cause::Evidence => "evidence heard since",
             Cause::Continuation => "later music heard otherwise",
+            Cause::Merged => "merged at a new chord",
             Cause::Pruned => "pruned",
             Cause::ListOrFilter => "list full or filtered",
         }
@@ -128,7 +135,10 @@ fn cause_of(
     let Some(pool) = OfferPool::heard(&heard) else { return (Cause::Pruned, None) };
     let holds = |h: &&KeyHypothesisId| heard.reading_at(**h, at).as_ref() == Some(label);
     let Some(&holder) = pool.hypotheses.iter().find(holds) else { return (Cause::Pruned, None) };
-    let gap = pool.best - heard.score(holder);
+    let gap = pool.best - pool.score(&heard, holder);
+    if pool.is_merged(holder) {
+        return (Cause::Merged, Some(gap));
+    }
     if gap <= config.offer_margin {
         return (Cause::ListOrFilter, Some(gap));
     }
@@ -158,8 +168,8 @@ fn is_acceptable(verdict: &OfferedVerdict) -> bool {
 /// `scores` gives each piece's score path, for the commands.
 pub fn print(found: &LostCauses, limit: usize, scores: &HashMap<String, String>) {
     let share = |frames: u64| 100.0 * frames as f64 / found.frames.max(1) as f64;
-    let mut by_kind: BTreeMap<&str, [u64; 4]> = BTreeMap::new();
-    let mut total = [0u64; 4];
+    let mut by_kind: BTreeMap<&str, [u64; CAUSES.len()]> = BTreeMap::new();
+    let mut total = [0u64; CAUSES.len()];
     for loss in &found.losses {
         let cause = CAUSES.iter().position(|c| *c == loss.cause).expect("a cause");
         total[cause] += loss.frames;
@@ -172,12 +182,12 @@ pub fn print(found: &LostCauses, limit: usize, scores: &HashMap<String, String>)
     );
     let header: String = CAUSES.iter().map(|c| format!("{:>28}", c.name())).collect();
     println!("{:<48}{:>8}{header}", "", "all");
-    let row = |name: &str, counts: &[u64; 4]| {
+    let row = |name: &str, counts: &[u64; CAUSES.len()]| {
         let cells: String = counts.iter().map(|&n| format!("{:>27.2}%", share(n))).collect();
         println!("{name:<48}{:>7.2}%{cells}", share(counts.iter().sum()));
     };
     row("all", &total);
-    let mut kinds: Vec<(&str, [u64; 4])> = by_kind.into_iter().collect();
+    let mut kinds: Vec<(&str, [u64; CAUSES.len()])> = by_kind.into_iter().collect();
     kinds.sort_by_key(|(_, counts)| std::cmp::Reverse(counts.iter().sum::<u64>()));
     kinds.iter().for_each(|(kind, counts)| row(kind, counts));
     for cause in CAUSES {
