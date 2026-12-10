@@ -149,7 +149,11 @@ function functionSentences(input: ExplanationInput, offers: [number, number]): S
     const sounds = category.finding.conditions?.some((c) => c.name === "altered_tone_sounds")
       ? ", and its altered tone sounds as it begins"
       : "";
-    return [sentence(`In ${noteWords(reading.key)}, it is an altered chord, ${what}${sounds}.`, [category])];
+    return [
+      sentence(`In ${noteWords(reading.key)}, it is an altered chord, ${what}${sounds}.`, [
+        category,
+      ]),
+    ];
   });
 }
 
