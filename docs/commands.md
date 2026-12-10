@@ -10,6 +10,7 @@ cargo build --release
 ./target/release/harmo view data/sources/.../score.mxl --out page.html --expert   # the same, with the piece's expert analyses and where harmo differs
 ./target/release/harmo inspect k282-3             # ground truth beside the reading ranked first at the end and the readings offered two bars on, marked by the best verdict among them
 ./target/release/harmo labelfit                   # check every analysis's labels against the notes
+./target/release/harmo notes score.mxl 12 14      # the notes of each slice in mm. 12-14, lowest first
 ./target/release/harmo bench --set tune --label my-change
 ./target/release/harmo bench --set test --set agreement --label my-change
 ./target/release/harmo bench --set tune --cadences   # also judge the cadences and phrase endings that the readings offered hear, against the labels, with the readings ranked first for information
@@ -337,6 +338,10 @@ It then gives each rule's share of the gap between the reading ranked first and 
 ## inspect
 
 `inspect PIECE` prints each label of a piece's main analysis (`--analyst NAME` for another) with the reading ranked first at the end beside it, marked `≠` where that reading is not exactly the label. After `|` comes the best [verdict](measures.md#practical-verdicts) among the readings offered two bars after the label begins, as the checks judge them against any of the piece's experts, marked as the viewer's expert lanes mark a difference: nothing for right, `≈` for written differently, `~` for defensible and `≠` for unexplained. The viewer judges each lane against its own expert alone, so where two experts differ its marks can be stricter than these. The readings offered after the first follow. It takes the engine and offer options of `bench`.
+
+## notes
+
+`notes SCORE FIRST [LAST]` prints the notes of each slice from measure FIRST to measure LAST (as the score numbers them), one slice to a line: its place (MEASURE and beat), its start and length in quarter notes, its metric level, and its notes lowest first, spelled with their octave, `*` marking a note struck with the slice rather than held from before. It shows what the engine hears at a place, such as which note sounds lowest on each beat, without opening the viewer.
 
 ## labelfit
 

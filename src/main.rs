@@ -40,6 +40,7 @@ const USAGE: &str = "usage:
   harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]
+  harmo notes <score> <first-measure> [<last-measure>]
   harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X] [--regions]
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-lost [--set NAME]... [--facts|--causes [--limit N]]
@@ -102,6 +103,7 @@ fn main() {
         Some("inspect") => {
             load_overrides(&args).and_then(|w| harmo::cli_inspect::run(&args, &w, &eval_config(&args)?))
         }
+        Some("notes") => harmo::cli_notes::run(&args),
         Some("labelfit") => harmo::cli_labelfit::run(&args, &expand_sets(&args.values("set"), &[])),
         Some("rules") => {
             harmo::cli_analyze::print_rules();
