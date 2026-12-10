@@ -10,6 +10,7 @@ use crate::bench::beat_figure::triad_of;
 use crate::bench::figure_offers::beat_figure;
 use crate::bench::layer_frames::{layer_candidates, layer_offers_heard};
 use crate::bench::layer_offers::ChordName;
+use crate::bench::near_key_offers::keys_held_near;
 use crate::bench::offer_pool::OfferPool;
 use crate::bench::parallel_key_offers::parallel_key;
 use crate::bench::rootless_offers::rootless_spelling;
@@ -132,6 +133,10 @@ pub struct KeyOfferOutput {
     /// notes near the moment sound a degree of the parallel mode.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub parallel_mode: bool,
+    /// Whether the key is one that its holder's interpretation holds near the moment, before it or since, though
+    /// no hypothesis offered holds it at the moment.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub held_near: bool,
     #[serde(flatten)]
     pub holder: HolderOutput,
 }
@@ -286,11 +291,14 @@ fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
     let keys = layer_offers_heard(context.heard, context.config).keys;
     let pool = OfferPool::heard(context.heard).expect("an offered key has a beam");
     let parallel = parallel_key(context.heard, &pool);
+    let near = keys_held_near(context.heard, &pool);
     let offer = |key: Key| {
         let held = best_holder(context, &|label| label.key == key);
         let parallel_mode = held.is_none() && parallel == Some(key);
-        let holder = held.or(parallel_mode.then(|| pool.hypotheses[0])).expect("an offered key has a holder");
-        KeyOfferOutput { key: key.name(), parallel_mode, holder: holder_output(context, holder) }
+        let held_near = held.is_none() && !parallel_mode && near.contains(&key);
+        let first = (parallel_mode || held_near).then(|| pool.hypotheses[0]);
+        let holder = held.or(first).expect("an offered key has a holder");
+        KeyOfferOutput { key: key.name(), parallel_mode, held_near, holder: holder_output(context, holder) }
     };
     keys.into_iter().map(offer).collect()
 }
