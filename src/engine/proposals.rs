@@ -66,9 +66,11 @@ pub fn propose(chords: Vec<ProposedChord>, moment: &Moment, rules: &RuleSet, con
     openings.sort_by(|a, b| b.fit.total().total_cmp(&a.fit.total()));
     let rest = openings.split_off(config.candidate_limit.min(openings.len()));
     let rivals = rival_candidates(&openings, moment.slice(), rules);
-    let (named, dropped): (Vec<Opening>, Vec<Opening>) =
+    let (named, rest): (Vec<Opening>, Vec<Opening>) =
         rest.into_iter().partition(|opening| is_named(&rivals, &opening.reading));
     openings.extend(named);
+    let (kept, dropped) = kept_beyond_limit(rest, &chords, moment, rules);
+    openings.extend(kept);
     let cut = config.record_pruning.then(|| CandidateCut::of(&openings, &dropped));
     Proposals { chords, openings, cut }
 }
@@ -103,6 +105,33 @@ fn fit_opening(reading: Reading, chords: &[ProposedChord], moment: &Moment, rule
     let context = KeySliceContext::at(moment.heard(), moment.index, &reading, true);
     let fit = LayerScores { chord: chords[chord_index].fit, key: rules.key.score_slice(&context) };
     Opening { reading, fit, chord_index }
+}
+
+/// Splits the readings beyond the limit into those that keep-rules name, the best-fitting readings
+/// of each chord they name up to its count, and the rest, both best-fitting first.
+fn kept_beyond_limit(
+    rest: Vec<Opening>,
+    chords: &[ProposedChord],
+    moment: &Moment,
+    rules: &RuleSet,
+) -> (Vec<Opening>, Vec<Opening>) {
+    let mut quotas = rules.chord.kept(moment.slices, moment.index);
+    if quotas.is_empty() {
+        return (Vec::new(), rest);
+    }
+    let mut kept = Vec::new();
+    let mut dropped = Vec::new();
+    for opening in rest {
+        let chord = chords[opening.chord_index].chord;
+        match quotas.iter_mut().find(|(c, n)| *c == chord && *n > 0) {
+            Some(quota) => {
+                quota.1 -= 1;
+                kept.push(opening);
+            }
+            None => dropped.push(opening),
+        }
+    }
+    (kept, dropped)
 }
 
 /// Returns the rival readings that the rival-candidate rules name for the openings.

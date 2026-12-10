@@ -12,12 +12,13 @@ The engine represents the music and the readings (slices, chords, keys, function
 
 Each hypothesis stores only its own layer's rule scores, and a whole-piece interpretation's score is the sum of the two layers' scores along it, as Temperley sums the rules of interacting preference rule systems (2001, pp. 157–158).
 
-Rules hook into the engine at fourteen points, seven in the chord layer and seven in the key layer. A hook of the chord layer receives only the chord layer's state. Transition and close hooks of either layer can also read their own layer's earlier segments.
+Rules hook into the engine at fifteen points, eight in the chord layer and seven in the key layer. A hook of the chord layer receives only the chord layer's state. Transition and close hooks of either layer can also read their own layer's earlier segments.
 
 | hook | what it does | example |
 |---|---|---|
 | **chord layer** | | |
 | `Chord(Propose)` | proposes chords for a segment opening on a slice | `chord.propose_templates`, `chord.propose_resolution` |
+| `Chord(Keep)` | names chords proposed on a slice whose best readings stay candidates beyond the limit on new readings, however poorly the slice fits them | `chord.keep_resolution` |
 | `Chord(Slice)` | scores one slice against a chord | `chord.compatibility`, `chord.ornamental_dissonance` |
 | `Chord(Transition)` | scores opening a new chord segment after the previous one | `chord.strong_beat`, `chord.implied_harmony` |
 | `Chord(Close)` | scores a chord segment once its extent is known, with the segments up to it | `chord.seventh_evidence`, `chord.implied_harmony` |
