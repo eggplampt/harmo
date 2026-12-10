@@ -119,8 +119,9 @@ impl Search<'_> {
         for ((opening, predecessor), all_reads) in leads.into_iter().zip(reads) {
             let parent = exits.keys[predecessor.exit].hypothesis;
             let (unit, score) = (opening.reading.function, predecessor.score.key + opening.fit.key);
+            let admitted = opening.admitted;
             for (reads, level) in pending.chord.levels_of(all_reads, predecessor.level, &self.config.detail) {
-                pending.at(level).add(Hypothesis { parent, previous: parent, reads, unit, score });
+                pending.at(level).add(Hypothesis { parent, previous: parent, reads, unit, score, admitted });
             }
         }
         self.stopwatch.lap(SearchPart::Key);
@@ -159,7 +160,7 @@ impl Opened<'_> {
             .or_insert_with(|| {
                 let score = predecessor.score.chord + opening.fit.chord;
                 let parent = chord_exit.chord_hypothesis;
-                let hypothesis = Hypothesis { parent, previous: parent, reads, unit, score };
+                let hypothesis = Hypothesis { parent, previous: parent, reads, unit, score, admitted: None };
                 pending.chord.add_with_rivals(hypothesis, &Bass::default())
             })
             .clone()

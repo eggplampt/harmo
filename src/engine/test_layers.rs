@@ -35,6 +35,7 @@ pub fn chord_layer_of(segments: &[ChordSegment], previous: &[ChordHypothesisId])
         reads: i as u32,
         unit: segments[i],
         score: 0.0,
+        admitted: None,
     };
     Store::of((0..segments.len()).map(chord_hypothesis).collect())
 }
@@ -54,6 +55,7 @@ pub fn key_layer_of(
         reads: read[i],
         unit: functions[i],
         score: 0.0,
+        admitted: None,
     };
     Store::of((0..read.len()).map(hypothesis).collect())
 }

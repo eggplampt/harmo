@@ -88,7 +88,8 @@ fn found_parents_hearing(
     }
     let slices = vec![slice_of(0.0, &[]); 4];
     let moment = Moment { slices: &slices, index: 3, layers: &layers };
-    let opening = Opening { reading: reading("C"), fit: LayerScores::default(), chord_index: 0 };
+    let opening =
+        Opening { reading: reading("C"), fit: LayerScores::default(), chord_index: 0, admitted: None };
     let proposed = [ProposedChord {
         chord: opening.reading.chord,
         fit: 0.0,

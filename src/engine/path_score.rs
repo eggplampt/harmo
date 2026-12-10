@@ -3,7 +3,7 @@
 //! Rules are pure, so a path can be scored from its segments alone:
 //! what the chord layer heard in each segment by its last slice, and the segment's function.
 
-use super::hypothesis::{Hypothesis, HypothesisId};
+use super::hypothesis::{Admission, Hypothesis, HypothesisId};
 use super::layers::{Layers, Store};
 use super::model::{ChordSegment, Function, KeyHypothesisId};
 use super::path::segments_of;
@@ -22,6 +22,8 @@ pub struct PathSegment {
     /// The chord segment as the chord layer heard it by its last slice.
     pub heard: ChordSegment,
     pub function: Function,
+    /// The rule that kept the segment's reading as a candidate past the limit on candidates, if any.
+    pub admitted: Option<Admission>,
 }
 
 /// Returns the segments of the hypothesis ending at `last`, in order.
@@ -29,7 +31,8 @@ pub fn path_of(analysis: &Analysis, slices: &[Slice], last: KeyHypothesisId) -> 
     let layers = &analysis.layers;
     let segment = |s: &super::path::SegmentReading| {
         let heard = layers.segment(s.hypothesis);
-        PathSegment { slices: s.slices, heard: heard.heard, function: heard.function }
+        let admitted = layers.key.get(s.hypothesis).admitted;
+        PathSegment { slices: s.slices, heard: heard.heard, function: heard.function, admitted }
     };
     segments_of(analysis, slices, last).iter().map(segment).collect()
 }
@@ -54,6 +57,7 @@ pub fn path_layers(path: &[PathSegment], (slices, pitch): (&[Slice], &[PitchMemo
         reads: s.slices.1 as u32 - 1,
         unit: s.heard,
         score: 0.0,
+        admitted: None,
     });
     let key = path.iter().enumerate().map(|(i, s)| Hypothesis {
         parent: previous(i),
@@ -61,6 +65,7 @@ pub fn path_layers(path: &[PathSegment], (slices, pitch): (&[Slice], &[PitchMemo
         reads: HypothesisId::new(i as u32),
         unit: s.function,
         score: 0.0,
+        admitted: s.admitted,
     });
     let (chord, key) = (Store::of(chord.collect()), Store::of(key.collect()));
     let mut layers = Layers { chord, key, pitch: pitch.to_vec(), ..Layers::default() };

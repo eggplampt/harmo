@@ -44,12 +44,12 @@ impl RuleSet {
             }
         }
         let (mut chord, mut key) = (ChordRules::default(), KeyRules::default());
-        for ((rule, &weight), params) in rules.iter().zip(&weights).zip(&params) {
+        for (index, ((rule, &weight), params)) in rules.iter().zip(&weights).zip(&params).enumerate() {
             for hook in rule.hooks.iter().filter(|_| weight != 0.0) {
                 let params: Box<[f64]> = params.clone().into_boxed_slice();
                 match *hook {
                     Hook::Chord(hook) => chord.add(hook, weight, params),
-                    Hook::Key(hook) => key.add(hook, weight, params),
+                    Hook::Key(hook) => key.add(hook, (weight, index), params),
                 }
             }
         }

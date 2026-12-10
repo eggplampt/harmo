@@ -22,7 +22,7 @@ fn reading(root: &str) -> Reading {
 fn to_g(previous: u32, chord_hypothesis: u32, score: f32) -> PendingKeyHypothesis {
     let (unit, reads) = (reading("G").function, PendingChordHypothesisId::new(chord_hypothesis));
     let previous = KeyHypothesisId::new(previous);
-    Hypothesis { parent: previous, previous, reads, unit, score }
+    Hypothesis { parent: previous, previous, reads, unit, score, admitted: None }
 }
 
 /// Two pending hypotheses that move to G after hypotheses 0 and 1 of the beam respectively,
@@ -35,6 +35,7 @@ fn fixture() -> Pending {
         reads: start,
         unit: ChordSegment { start, ..key_segment(reading("G")).heard },
         score: 0.0,
+        admitted: None,
     };
     let chord = Proposed { hypotheses: vec![chord_hypothesis(0, 1), chord_hypothesis(1, 2)] };
     let key = Proposed { hypotheses: vec![to_g(0, 0, -2.0), to_g(1, 1, -1.0)] };

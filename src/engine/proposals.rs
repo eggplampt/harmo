@@ -2,6 +2,7 @@
 
 use super::candidate_cut::CandidateCut;
 use super::chord_hooks::ChordSliceContext;
+use super::hypothesis::Admission;
 use super::key_contexts::KeySliceContext;
 use super::model::{ChordSegment, Reading};
 use super::moment::Moment;
@@ -40,6 +41,9 @@ pub struct Opening {
     pub fit: LayerScores,
     /// The index of the reading's chord in `Proposals::chords`.
     pub chord_index: usize,
+    /// The rule that kept the reading past the limit on candidates, with its cost,
+    /// which `fit.key` includes. `None` for a reading that the limit kept.
+    pub admitted: Option<Admission>,
 }
 
 pub struct Proposals {
@@ -66,8 +70,13 @@ pub fn propose(chords: Vec<ProposedChord>, moment: &Moment, rules: &RuleSet, con
     openings.sort_by(|a, b| b.fit.total().total_cmp(&a.fit.total()));
     let rest = openings.split_off(config.candidate_limit.min(openings.len()));
     let rivals = rival_candidates(&openings, moment.slice(), rules);
-    let (named, dropped): (Vec<Opening>, Vec<Opening>) =
-        rest.into_iter().partition(|opening| is_named(&rivals, &opening.reading));
+    let (mut named, dropped): (Vec<Opening>, Vec<Opening>) =
+        rest.into_iter().partition(|opening| admission(&rivals, &opening.reading).is_some());
+    for opening in &mut named {
+        let (admitted, weight) = admission(&rivals, &opening.reading).expect("the reading was named");
+        opening.fit.key += admitted.raw * weight;
+        opening.admitted = Some(admitted).filter(|a| a.raw != 0.0);
+    }
     openings.extend(named);
     let cut = config.record_pruning.then(|| CandidateCut::of(&openings, &dropped));
     Proposals { chords, openings, cut }
@@ -102,23 +111,33 @@ fn fit_opening(reading: Reading, chords: &[ProposedChord], moment: &Moment, rule
         chords.binary_search_by_key(&reading.chord, |c| c.chord).expect("a reading's chord was proposed");
     let context = KeySliceContext::at(moment.heard(), moment.index, &reading, true);
     let fit = LayerScores { chord: chords[chord_index].fit, key: rules.key.score_slice(&context) };
-    Opening { reading, fit, chord_index }
+    Opening { reading, fit, chord_index, admitted: None }
 }
 
+/// A rival reading named by a rule, with the rule's admission of it and the rule's weight.
+type Named = (Reading, Admission, f32);
+
 /// Returns the rival readings that the rival-candidate rules name for the openings.
-fn rival_candidates(openings: &[Opening], slice: &Slice, rules: &RuleSet) -> Vec<Reading> {
+fn rival_candidates(openings: &[Opening], slice: &Slice, rules: &RuleSet) -> Vec<Named> {
     let rivals_of = |opening: &Opening| {
         let rules = rules.key.rival_candidate.iter();
-        rules.filter_map(|(rival_of, params)| rival_of(&opening.reading, slice, params)).collect::<Vec<_>>()
+        let named = |scorer: &super::key_rules::RivalScorer| {
+            let rival = (scorer.rival_of)(&opening.reading, slice, &scorer.params)?;
+            Some((rival.reading, Admission { rule: scorer.rule, raw: -rival.cost }, scorer.weight))
+        };
+        rules.filter_map(named).collect::<Vec<_>>()
     };
     openings.iter().flat_map(rivals_of).collect()
 }
 
-/// Reports whether a reading is one of the named readings, whatever its category.
-fn is_named(named: &[Reading], reading: &Reading) -> bool {
-    named.iter().any(|r| {
+/// Returns the cheapest admission by which a reading is named as a rival, whatever its category,
+/// with the weight of the rule that names it, or `None` if it is not named.
+fn admission(named: &[Named], reading: &Reading) -> Option<(Admission, f32)> {
+    let is_it = |r: &Reading| {
         r.function.key == reading.function.key
             && r.chord == reading.chord
             && r.function.tonicized == reading.function.tonicized
-    })
+    };
+    let admissions = named.iter().filter(|(rival, ..)| is_it(rival)).map(|&(_, a, w)| (a, w));
+    admissions.max_by(|a, b| (a.0.raw * a.1).total_cmp(&(b.0.raw * b.1)))
 }

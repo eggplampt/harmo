@@ -25,11 +25,21 @@ pub struct KeyRules {
     pub slice: Vec<Scorer<KeySliceFn>>,
     pub transition: Vec<Scorer<TransitionScorer>>,
     pub close: Vec<Scorer<KeyCloseFn>>,
-    pub rival_candidate: Vec<(RivalCandidateFn, Box<[f64]>)>,
+    pub rival_candidate: Vec<RivalScorer>,
+}
+
+/// A rival-candidate hook with its rule's weight, parameters and index in the rule set,
+/// so that a reading it keeps records the rule that kept it.
+pub struct RivalScorer {
+    pub rival_of: RivalCandidateFn,
+    pub weight: f32,
+    pub params: Box<[f64]>,
+    pub rule: u16,
 }
 
 impl KeyRules {
-    pub fn add(&mut self, hook: KeyHook, weight: f32, params: Box<[f64]>) {
+    /// Adds a hook of the rule at `rule` in the rule set, with its weight and parameters.
+    pub fn add(&mut self, hook: KeyHook, (weight, rule): (f32, usize), params: Box<[f64]>) {
         match hook {
             KeyHook::Propose(f) => self.proposers.push(f),
             KeyHook::Interpret(f) => self.interpreters.push(f),
@@ -37,7 +47,9 @@ impl KeyRules {
             KeyHook::Transition(f) => self.transition.push((TransitionScorer::Each(f), weight, params)),
             KeyHook::Departure(f) => self.transition.push((TransitionScorer::Departure(f), weight, params)),
             KeyHook::Close(f) => self.close.push((f, weight, params)),
-            KeyHook::RivalCandidate(f) => self.rival_candidate.push((f, params)),
+            KeyHook::RivalCandidate(rival_of) => {
+                self.rival_candidate.push(RivalScorer { rival_of, weight, params, rule: rule as u16 })
+            }
         }
     }
 

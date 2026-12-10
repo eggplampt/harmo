@@ -150,7 +150,8 @@ mod tests {
     /// A store of five hypotheses: two stored at slice 0, none at slice 1 and three at slice 2.
     fn store() -> Store<(), ()> {
         let none = HypothesisId::NONE;
-        let hypothesis = Hypothesis { parent: none, previous: none, reads: (), unit: (), score: 0.0 };
+        let hypothesis =
+            Hypothesis { parent: none, previous: none, reads: (), unit: (), score: 0.0, admitted: None };
         let mut store = Store::new();
         for count in [2, 0, 3] {
             store.begin_slice();

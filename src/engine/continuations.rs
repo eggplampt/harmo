@@ -70,8 +70,9 @@ pub fn continuations(
             rules.key.score_slice(&KeySliceContext::at(moment.heard(), moment.index, &reading, false))
         });
         let (previous, unit, score) = (hypothesis.previous, hypothesis.unit, hypothesis.score + key_fit);
+        let admitted = hypothesis.admitted;
         for (reads, level) in all_reads {
-            pending.at(level).add(Hypothesis { parent, previous, reads, unit, score });
+            pending.at(level).add(Hypothesis { parent, previous, reads, unit, score, admitted });
         }
     }
     pending
@@ -108,6 +109,7 @@ impl Extension<'_> {
             reads: self.moment.index as u32,
             unit: extend_segment(chord_hypothesis.unit, self.moment.slice(), self.rules),
             score: chord_hypothesis.score + chord_fit,
+            admitted: None,
         };
         let extended = self.pending.add_with_rivals(next, &chord_hypothesis.unit.bass);
         self.extended.insert(id, extended.clone());

@@ -27,10 +27,10 @@ fn analyze_i_v_i(overrides: &[(&str, f32)]) -> Analysis {
 /// The ids of the default rules of the key layer that score, so that they can be switched off.
 fn key_scoring_rules() -> Vec<(&'static str, f32)> {
     let scores = |rule: &&Rule| {
-        use KeyHook::{Close, Departure, Slice, Transition};
-        rule.hooks
-            .iter()
-            .any(|hook| matches!(hook, Hook::Key(Slice(_) | Transition(_) | Departure(_) | Close(_))))
+        use KeyHook::{Close, Departure, RivalCandidate, Slice, Transition};
+        rule.hooks.iter().any(|hook| {
+            matches!(hook, Hook::Key(Slice(_) | Transition(_) | Departure(_) | Close(_) | RivalCandidate(_)))
+        })
     };
     crate::rules::default_rules().iter().filter(scores).map(|rule| (rule.id, 0.0)).collect()
 }
@@ -216,4 +216,29 @@ fn a_rival_level_of_detail_holds_hypotheses_beside_the_beam() {
     let analysis = analyze_with_segmentation_rival(1.0);
     let slices = analysis.layers.key.slice_starts.len();
     assert!((0..slices).any(|slice| !analysis.layers.key.detail(slice).unwrap().is_empty()));
+}
+
+/// Returns, for each key hypothesis of I–V–I whose reading a rule kept past the limit on candidates,
+/// that rule's cost beside the trace's contribution from the rule to the hypothesis's segment.
+fn admissions_beside_traces() -> Vec<(f32, Option<f32>)> {
+    let (slices, rules) =
+        (i_v_i(), RuleSet::new(crate::rules::default_rules(), &Default::default()).unwrap());
+    let layers = analyze(&slices, &rules, &Config::default()).layers;
+    let admitted = (0..layers.key.hypotheses.len() as u32).map(KeyHypothesisId::new);
+    let admitted = admitted.filter_map(|id| Some((id, layers.key.get(id).admitted?)));
+    let traced = |(id, admission): (KeyHypothesisId, crate::engine::hypothesis::Admission)| {
+        let start = layers.segment(id).heard.start as usize;
+        let span = (start, layers.chord_hypothesis_of(id).reads as usize + 1);
+        let contributions = crate::engine::trace::trace_hooks(&layers, (&slices, span), &rules, id, true);
+        let rule = rules.rules[usize::from(admission.rule)].id;
+        let found = contributions.iter().find(|c| c.rule == rule && c.hook == "key_rival_candidate");
+        (admission.raw * rules.weights[usize::from(admission.rule)], found.map(|c| c.weighted))
+    };
+    admitted.map(traced).collect()
+}
+
+#[test]
+fn a_trace_shows_the_cost_of_keeping_a_reading_past_the_limit_on_candidates() {
+    let pairs = admissions_beside_traces();
+    assert!(!pairs.is_empty() && pairs.iter().all(|&(cost, traced)| traced == Some(cost)), "{pairs:?}");
 }

@@ -14,7 +14,16 @@ pub type KeyTransitionFn = fn(&KeyTransitionContext, &[f64]) -> f32;
 pub type KeyDepartureFn = fn(&KeyDepartureContext, &[f64]) -> f32;
 pub type KeyCloseFn = fn(&KeyCloseContext, &[f64]) -> f32;
 /// Returns a rival reading of a slice for a candidate reading of it, or `None`.
-pub type RivalCandidateFn = fn(&Reading, &Slice, &[f64]) -> Option<Reading>;
+pub type RivalCandidateFn = fn(&Reading, &Slice, &[f64]) -> Option<RivalCandidate>;
+
+/// A rival reading that a rule names for a candidate reading.
+#[derive(Clone, Copy, Debug)]
+pub struct RivalCandidate {
+    pub reading: Reading,
+    /// How far below its fit to the slice the rival scores when the candidate limit would have dropped it
+    /// and it is kept only as a rival.
+    pub cost: f32,
+}
 
 #[derive(Clone, Copy)]
 pub enum KeyHook {
@@ -34,7 +43,8 @@ pub enum KeyHook {
     Close(KeyCloseFn),
     /// Names a rival reading of a slice for each candidate reading kept for a segment opening on it.
     /// When the proposers and interpreters produce the rival reading
-    /// but its fit to the slice falls below the candidate limit, it is kept as a candidate as well.
+    /// but its fit to the slice falls below the candidate limit, it is kept as a candidate as well,
+    /// scored below its fit by the rival's cost.
     RivalCandidate(RivalCandidateFn),
 }
 

@@ -12,6 +12,7 @@ fn store() -> Store<char, ()> {
         reads: (),
         unit,
         score: 0.0,
+        admitted: None,
     };
     let none = HypothesisId::<char>::NONE.0;
     let hypotheses = vec![

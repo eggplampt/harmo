@@ -17,7 +17,14 @@ fn store(parents: &[&[Option<u32>]]) -> Store<Function, ChordHypothesisId> {
         for parent in *slice {
             let parent = parent.map_or(HypothesisId::NONE, HypothesisId::new);
             let unit = Function::diatonic(Key::parse("C", "major").unwrap());
-            store.push(Hypothesis { parent, previous: parent, reads: HypothesisId::NONE, unit, score: 0.0 });
+            store.push(Hypothesis {
+                parent,
+                previous: parent,
+                reads: HypothesisId::NONE,
+                unit,
+                score: 0.0,
+                admitted: None,
+            });
         }
     }
     store

@@ -4,6 +4,7 @@
 
 use super::chord_trace::ChordTrace;
 use super::finding::{Finding, FoundNote};
+use super::key_hooks::KeyHook;
 use super::key_trace::KeyTrace;
 use super::layers::Layers;
 use super::model::KeyHypothesisId;
@@ -47,7 +48,7 @@ pub fn trace_hooks(
 ) -> Vec<Contribution> {
     let chord = ChordTrace::of(layers, slices, layers.key.get(last).reads, span);
     let key = KeyTrace::of(layers, slices, last, span);
-    let kept = |kind: &str| with_slice_hooks || !kind.ends_with("_slice");
+    let kept = |kind: &str| with_slice_hooks || !is_segment_hook(kind);
     contributions_of((&chord, &key), rules, &kept)
 }
 
@@ -66,6 +67,12 @@ pub fn trace_opening(
     contributions_of((&chord, &key), rules, &is_opening_hook)
 }
 
+/// Reports whether a hook of the given kind scores nothing but the segment's own slices and reading:
+/// a slice hook, or a rival candidate's cost for keeping the reading on its opening slice.
+fn is_segment_hook(kind: &str) -> bool {
+    kind.ends_with("_slice") || kind == "key_rival_candidate"
+}
+
 /// Reports whether a hook of the given kind scores the move into a segment rather than the segment itself.
 pub fn is_opening_hook(kind: &str) -> bool {
     kind.ends_with("_transition") || kind.ends_with("_departure")
@@ -79,10 +86,16 @@ fn contributions_of(
 ) -> Vec<Contribution> {
     let mut contributions = Vec::new();
     let rules_with_params = rules.rules.iter().zip(&rules.weights).zip(&rules.params);
-    for ((rule, &weight), params) in rules_with_params.filter(|((_, w), _)| **w != 0.0) {
+    let admitted = key.admitted();
+    for (index, ((rule, &weight), params)) in
+        rules_with_params.enumerate().filter(|(_, ((_, w), _))| **w != 0.0)
+    {
         for hook in rule.hooks.iter().filter(|hook| kept(hook.kind())) {
             let raw = match *hook {
                 Hook::Chord(hook) => chord.raw(hook, params),
+                Hook::Key(KeyHook::RivalCandidate(_)) => {
+                    admitted.filter(|a| usize::from(a.rule) == index).map(|a| a.raw)
+                }
                 Hook::Key(hook) => key.raw(hook, params),
             };
             let Some(raw) = raw else {

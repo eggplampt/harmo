@@ -1,6 +1,7 @@
 //! Re-evaluates the key layer's scoring hooks on one segment of a key hypothesis.
 
 use super::finding::{Explainer, Finding};
+use super::hypothesis::Admission;
 use super::key_contexts::{KeyCloseContext, KeyHistory, KeySliceContext, KeyTransitionContext};
 use super::key_hooks::{KeyHook, KeySliceFn};
 use super::layers::Layers;
@@ -65,6 +66,12 @@ impl<'a> KeyTrace<'a> {
             }
             KeyHook::Propose(_) | KeyHook::Interpret(_) | KeyHook::RivalCandidate(_) => return None,
         })
+    }
+
+    /// Returns the rule that kept the segment's reading as a candidate past the limit on candidates,
+    /// with its cost, if any.
+    pub fn admitted(&self) -> Option<Admission> {
+        self.layers.key.get(self.last).admitted
     }
 
     /// Runs a key explainer on the segment as its hook was run, recording what it finds,
