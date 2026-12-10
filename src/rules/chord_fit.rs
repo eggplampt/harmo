@@ -161,7 +161,6 @@ pub const RULES: &[Rule] = &[
             DISSONANCE_PEDAL_DISCOUNT,
             DISSONANCE_PEDAL_FROM_CHORD_TONE,
             DISSONANCE_PEDAL_ROOT_TEST,
-            STRONG_BASS_RESOLUTION,
         ],
         hooks: &[Hook::Chord(ChordHook::Slice(ornamental_dissonance))],
     },
@@ -464,22 +463,10 @@ const BASS_LEVEL: Param = Param {
     provenance: "chosen: r14-downbeat, round 14 (half bar and downbeat: on other beats most moves of the bass the engine holds through are held through by the analysts too); measured: r14-downbeat, round 14 (at bass_accent 1.5, 2 / 4: tune full +0.06 / +0.05, chord +0.14 / +0.08, offered -0.10 / -0.03 against +0.07, +0.11, -0.03 at 3; 3 kept)",
 };
 
-/// Cost factor for a nonchord tone in the bass, attacked on a strong beat, that moves on by step:
-/// the arriving bass is heard as the new harmony even where it then moves on by step.
-const STRONG_BASS_RESOLUTION: Param = Param {
-    index: 8,
-    name: "strong_bass_resolution",
-    default: 0.3,
-    unit: "ratio",
-    provenance: "trial: round 45",
-};
-
 fn dissonance_cost(note: &SliceNote, slice: &Slice, resolves: bool, params: &[f64]) -> f32 {
-    let is_strong_bass = is_strong_bass(note, slice, params);
-    let step = if is_strong_bass { STRONG_BASS_RESOLUTION } else { STEP_RESOLUTION };
-    let resolution = if resolves { step.read(params) as f32 } else { 1.0 };
+    let resolution = if resolves { STEP_RESOLUTION.read(params) as f32 } else { 1.0 };
     let accent = if is_accented(note, slice) { ACCENT.read(params) as f32 } else { 1.0 };
-    let bass = if is_strong_bass { BASS_ACCENT.read(params) as f32 } else { 1.0 };
+    let bass = if is_strong_bass(note, slice, params) { BASS_ACCENT.read(params) as f32 } else { 1.0 };
     resolution * accent * bass
 }
 
