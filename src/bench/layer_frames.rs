@@ -2,9 +2,9 @@
 //! as the beam stood a short time later.
 
 use super::figure_offers::add_figures;
-use super::layer_offers::{LayerLimits, LayerOffers, layer_offers};
+use super::layer_offers::{ChordName, LayerLimits, LayerOffers, layer_offers};
 use super::offer_pool::OfferPool;
-use super::runner::{BenchPiece, EvalConfig, reading_at, slice_values_by_frame};
+use super::runner::{BenchPiece, EvalConfig, offered_from, reading_at, slice_values_by_frame};
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::search::Analysis;
 use crate::heard::Heard;
@@ -40,7 +40,25 @@ pub fn layer_offers_heard(heard: &Heard, config: &EvalConfig) -> LayerOffers {
     };
     let mut offers = layer_offers_from(heard, &pool, config);
     add_figures(&mut offers, (heard, &pool), config);
+    add_whole_readings(&mut offers, &offered_from(heard, &pool, config));
     offers
+}
+
+/// Adds to the offers by layer the key, the chord and the numeral of each reading offered whole,
+/// beyond the limit on each layer's count, so that what is offered whole is offered by layer too.
+fn add_whole_readings(offers: &mut LayerOffers, whole: &[Label]) {
+    for label in whole {
+        if !offers.keys.contains(&label.key) {
+            offers.keys.push(label.key);
+        }
+        let chord = ChordName::of(label);
+        if !offers.chords.contains(&chord) {
+            offers.chords.push(chord);
+        }
+        if !offers.numerals.contains(label) {
+            offers.numerals.push(*label);
+        }
+    }
 }
 
 /// Returns the keys, chords and numerals of the slice heard now that `pool` offers one layer at a time.

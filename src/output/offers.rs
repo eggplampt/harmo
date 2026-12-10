@@ -241,7 +241,19 @@ fn best_holder(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Option
     let (_, candidates) = layer_candidates(heard, context.config).expect("an offered reading has a beam");
     let score = |hypothesis: KeyHypothesisId| heard.score(hypothesis);
     let is_holder = |&n: &KeyHypothesisId| heard.reading_at(n, heard.now()).is_some_and(|l| holds(&l));
-    candidates.into_iter().filter(is_holder).reduce(|kept, n| if score(n) > score(kept) { n } else { kept })
+    let best = candidates
+        .into_iter()
+        .filter(is_holder)
+        .reduce(|kept, n| if score(n) > score(kept) { n } else { kept });
+    best.or_else(|| whole_holder(context, holds))
+}
+
+/// Returns the holder of the first reading offered whole that `holds` accepts, for a key or chord offered by layer
+/// because a reading offered whole names it.
+fn whole_holder(context: &OfferContext, holds: &dyn Fn(&Label) -> bool) -> Option<KeyHypothesisId> {
+    let pool = OfferPool::heard(context.heard)?;
+    let offered = offered_holders(context.heard, &pool, context.config);
+    offered.into_iter().find(|(_, label)| holds(label)).map(|(holder, _)| holder)
 }
 
 /// Describes a hypothesis that holds an offered key or chord.
