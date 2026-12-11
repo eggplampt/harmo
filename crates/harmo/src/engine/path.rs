@@ -38,6 +38,24 @@ pub fn segments_in(layers: &Layers, slices: &[Slice], hypothesis: KeyHypothesisI
     segments
 }
 
+/// Returns the segments of the hypothesis of `layers` ending at `hypothesis` that end after `after`,
+/// in chronological order. It walks back only as far as those segments, however long the piece.
+pub fn segments_ending_after(
+    layers: &Layers,
+    slices: &[Slice],
+    hypothesis: KeyHypothesisId,
+    after: Offset,
+) -> Vec<SegmentReading> {
+    let mut segments: Vec<SegmentReading> = layers
+        .key
+        .path_back(hypothesis)
+        .map(|last| segment_reading(layers, slices, last))
+        .take_while(|segment| segment.end > after)
+        .collect();
+    segments.reverse();
+    segments
+}
+
 /// Returns the segment whose last hypothesis is `last`.
 fn segment_reading(layers: &Layers, slices: &[Slice], last: KeyHypothesisId) -> SegmentReading {
     let segment = layers.segment(last);

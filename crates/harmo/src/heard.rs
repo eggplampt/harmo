@@ -14,7 +14,7 @@ use crate::engine::key::contexts::KeyHistory;
 use crate::engine::layers::ranking::Ranking;
 use crate::engine::merged::MergedHearings;
 use crate::engine::model::{Function, KeyHypothesisId, KeySegment};
-use crate::engine::path::{SegmentReading, segment_covering, segments_of};
+use crate::engine::path::{SegmentReading, segment_covering, segments_ending_after, segments_of};
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Analysis;
 use crate::engine::trace::difference::{RuleDifference, trace_difference};
@@ -23,6 +23,7 @@ use crate::memory::bass::BassMemory;
 use crate::memory::key::KeyMemory;
 use crate::readers::phrase::melody::MelodyNote;
 use crate::score::model::Measure;
+use crate::score::model::Offset;
 use crate::score::slicing::Slice;
 use crate::theory::label::Label;
 
@@ -203,6 +204,11 @@ impl<'a> Heard<'a> {
     /// The segments of a hypothesis heard, in time order.
     pub fn segments_of(&self, hypothesis: KeyHypothesisId) -> Vec<SegmentReading> {
         segments_of(self.analysis, self.slices, self.stored(hypothesis))
+    }
+
+    /// The segments of a hypothesis heard that end after `after`, in time order.
+    pub fn segments_ending_after(&self, hypothesis: KeyHypothesisId, after: Offset) -> Vec<SegmentReading> {
+        segments_ending_after(&self.analysis.layers, self.slices, self.stored(hypothesis), after)
     }
 
     /// The segment of a hypothesis heard that covers slice `at`.

@@ -6,11 +6,14 @@
 //! Only what is offered changes: the search, the reading ranked first at the end and the reading at the time stay the same.
 
 use crate::engine::model::KeyHypothesisId;
+use crate::engine::path::SegmentReading;
 use crate::heard::Heard;
 use crate::offers::config::OfferConfig;
 use crate::offers::label_relation::label_relation;
 use crate::offers::offer::pool::OfferPool;
+use crate::score::model::Offset;
 use crate::theory::label::Label;
+use std::cell::LazyCell;
 
 /// Whether readings in a related key are offered beyond the offer margin.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -57,9 +60,10 @@ pub enum KeyHeld {
 /// reported. A key the listener has since heard the music move into is heard as reached through this chord, and a
 /// key left just before the moment as still holding it. The two then hear one change of key placed at different
 /// chords, as a chord common to two keys can be heard in either (Kostka, Payne and Almén 2023, pp. 302–303).
+/// `near_segments` are the first reading's segments that end within the window before the moment or later.
 pub fn places_change_elsewhere(
-    heard: &Heard,
-    (first_holder, first): (KeyHypothesisId, &Label),
+    (near_segments, moment): (&[SegmentReading], Offset),
+    first: &Label,
     alternative: &Label,
     held: KeyHeld,
 ) -> bool {
@@ -67,9 +71,7 @@ pub fn places_change_elsewhere(
     if differs_in != "key" || alternative.key == first.key {
         return false;
     }
-    let moment = heard.slices()[heard.now()].start;
-    let segments = heard.segments_of(first_holder);
-    segments.iter().any(|s| s.label.key == alternative.key && is_held(s.start..s.end, moment, held))
+    near_segments.iter().any(|s| s.label.key == alternative.key && is_held(s.start..s.end, moment, held))
 }
 
 /// Reports whether a segment spanning `span` holds its key as `held` asks: it lies within `PIVOT_WINDOW` of the
@@ -103,10 +105,12 @@ pub fn related_key_reading(
         |hypothesis: KeyHypothesisId| Some((hypothesis, heard.reading_at(hypothesis, heard.now())?));
     let is_beyond = |n: KeyHypothesisId| pool.best - pool.score(heard, n) > config.offer_margin;
     let beyond = pool.hypotheses.iter().filter(|&&n| is_beyond(n) && !pool.is_merged(n));
+    let moment = heard.slices()[heard.now()].start;
+    let near_segments = LazyCell::new(|| heard.segments_ending_after(*first_holder, moment - PIVOT_WINDOW));
     let admits = |(_, label): &(KeyHypothesisId, Label)| {
         if pivot {
             let held = if offered.len() == 1 { KeyHeld::Since } else { KeyHeld::Near };
-            places_change_elsewhere(heard, (*first_holder, first), label, held)
+            places_change_elsewhere((&near_segments, moment), first, label, held)
         } else {
             config.related_key_offers.admits(label, first)
         }
