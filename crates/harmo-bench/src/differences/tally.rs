@@ -1,7 +1,9 @@
 //! Frame counts collected per piece and merged per benchmark set.
 
 pub mod class;
+pub mod drawn;
 
+use drawn::{DrawnPlace, keep_drawn};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -29,6 +31,8 @@ pub struct KindTally {
     pub pairs: BTreeMap<String, u64>,
     /// The longest spans, longest first.
     pub examples: Vec<Example>,
+    /// Spans drawn at random, each with a chance in proportion to its frames.
+    pub places: Vec<DrawnPlace>,
 }
 
 impl KindTally {
@@ -40,6 +44,7 @@ impl KindTally {
             *self.pairs.entry(pair.clone()).or_default() += frames;
         }
         keep_longest(&mut self.examples, &other.examples);
+        keep_drawn(&mut self.places, &other.places);
     }
 }
 

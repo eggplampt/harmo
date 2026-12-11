@@ -28,7 +28,7 @@ pub fn run(args: &Args) -> Result<(), String> {
             let offered: Vec<_> = summaries.iter().map(OfferedSetDifferences::of).collect();
             println!("{}", serde_json::to_string_pretty(&offered).map_err(|e| e.to_string())?)
         }
-        (false, false) => print_offered_report(&summaries, config.offers.settled_lag),
+        (false, false) => print_offered_report(&summaries, config.offers.settled_lag, places(args)?),
     }
     if let Some(previous) = args.value("compare") {
         alternatives_run::print_comparison(
@@ -39,4 +39,14 @@ pub fn run(args: &Args) -> Result<(), String> {
     }
     eprintln!("saved the alternatives of each piece to {}", saved.display());
     Ok(())
+}
+
+/// Returns how many places `--places` asks for from each kind, or none.
+fn places(args: &Args) -> Result<usize, String> {
+    let count = args.number("places")?.unwrap_or(0.0);
+    let limit = harmo_bench::differences::tally::drawn::DRAWN_LIMIT;
+    if count < 0.0 || count.fract() != 0.0 || count as usize > limit {
+        return Err(format!("--places expects a whole number from 0 to {limit}"));
+    }
+    Ok(count as usize)
 }

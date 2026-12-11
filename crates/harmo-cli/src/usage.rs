@@ -7,7 +7,7 @@ pub const USAGE: &str = "usage:
   harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail] [--frames FILE.tsv] [--checks-json FILE]
   harmo compare-runs BEFORE.json [AFTER.json] [--piece TEXT] [--effect NAME] [--limit N] [--json]
     (AFTER is runs/latest.json by default)
-  harmo differences [--set NAME]... [--ranked-first] [--compare FILE] [--json] [--limit N]
+  harmo differences [--set NAME]... [--ranked-first] [--compare FILE] [--json] [--places N] [--limit N]
   harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
   harmo inspect <piece-id> [--analyst NAME]

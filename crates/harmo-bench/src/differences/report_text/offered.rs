@@ -10,12 +10,16 @@ use crate::practical::CATEGORIES;
 const KINDS_WITH_EXAMPLES: usize = 6;
 const EXAMPLES_PER_KIND: usize = 2;
 
-/// Prints an overview of every set, then the details of each set that is not a subset of another.
-pub fn print_offered_report(sets: &[SetDifferences], settled_lag: f64) {
+/// Prints an overview of every set, then the details of each set that is not a subset of another,
+/// with up to `places` places drawn at random from each kind of frame where nothing acceptable is offered.
+pub fn print_offered_report(sets: &[SetDifferences], settled_lag: f64, places: usize) {
     print_best_overview(sets, settled_lag);
     print_alternatives_overview(sets);
     for set in sets.iter().filter(|s| !is_subset(&s.name, sets)) {
         print_unacceptable_kinds(set);
+        if places > 0 {
+            print_drawn_places(set, places);
+        }
         print_alternative_kinds(set);
     }
 }
@@ -60,5 +64,24 @@ fn print_unacceptable_kinds(set: &SetDifferences) {
     for (name, kind) in kinds.iter().filter(|(_, k)| k.group != "disagreement").take(KINDS_WITH_EXAMPLES) {
         println!("  {name}");
         kind.examples.iter().take(EXAMPLES_PER_KIND).for_each(|e| println!("    {}", format_example(e)));
+    }
+}
+
+/// Prints, for each kind where the experts agree, up to `count` of its places drawn at random.
+fn print_drawn_places(set: &SetDifferences, count: usize) {
+    println!(
+        "\n{}: places drawn at random from each kind, each with a chance in proportion to its frames \
+         (piece MEASURE.BEAT frames: expert / first reading offered)",
+        set.name
+    );
+    let mut kinds: Vec<_> =
+        set.best_offered.kinds.iter().filter(|(_, k)| k.group != "disagreement").collect();
+    kinds.sort_by_key(|(_, kind)| std::cmp::Reverse(kind.frames));
+    for (name, kind) in kinds {
+        println!("  {name}");
+        for place in kind.places.iter().take(count) {
+            let (piece, at, frames) = (&place.piece, &place.at, place.frames);
+            println!("    {piece} {at} {frames}: {} / {}", place.expert, place.engine);
+        }
     }
 }

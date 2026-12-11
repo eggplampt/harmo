@@ -1,10 +1,12 @@
 //! Assigns every wrong frame of a piece to exactly one error kind.
 
+use crate::compare_runs::position::place_of;
 use crate::differences::chord_relation::root_position_figure;
 use crate::differences::error_kind::{ErrorKind, classify_difference};
 use crate::differences::frame_runs::{count_changes, is_shifted};
 use crate::differences::piece::context::PieceContext;
 use crate::differences::spans::{Span, group_spans};
+use crate::differences::tally::drawn::{DrawnPlace, draw_key, keep_drawn};
 use crate::differences::tally::{ErrorTally, Example, KindTally, keep_longest};
 use crate::equivalence::detail::JudgedReading;
 use harmo::score::frames::FRAME;
@@ -111,7 +113,16 @@ pub fn add_span(tally: &mut ErrorTally, context: &PieceContext, span: &Span<Wron
         expert: describe(Some(&expert)),
         engine: describe(engine.as_ref()),
     };
+    keep_drawn(&mut kind_tally.places, &[drawn_place(context, span.start, &example)]);
     keep_longest(&mut kind_tally.examples, &[example]);
+}
+
+/// Places a span, given its first frame and its example, for the draw of its kind.
+fn drawn_place(context: &PieceContext, first: usize, example: &Example) -> DrawnPlace {
+    let at = place_of(&context.piece.measures, first).unwrap_or_else(|| format!("frame {first}"));
+    let key = draw_key(&example.piece, first, example.frames);
+    let Example { piece, frames, expert, engine, .. } = example.clone();
+    DrawnPlace { piece, at, frames, expert, engine, key }
 }
 
 /// Names the pair of figures behind an error, such as "V vs viio", for kinds where pairs recur.
