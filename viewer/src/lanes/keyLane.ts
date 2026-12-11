@@ -18,7 +18,7 @@ import { pivotBoxes } from "./pivotBoxes";
  * Builds the key lane: a band per stretch in one key, inside the bands the tonicizations,
  * which turn toward another key without leaving the key around them, in a third row the rival key
  * wherever another key is close, in a fourth row the pivot chords of the key changes, and below them the key changes
- * and tonicizations that other offered readings hear.
+ * and tonicizations that the readings offered hear and the reading shown does not.
  * For the reading ranked first at the end the bands are its keys.
  * For the listener at a moment the bands are the committed key, which changes only when another key
  * leads it clearly, and the rival is the key that leads at the time or the one that keeps the key open.

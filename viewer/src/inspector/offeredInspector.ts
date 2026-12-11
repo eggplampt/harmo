@@ -24,6 +24,7 @@ import {
   offeredCadenceWords,
   offeredKeyChangeWords,
   offeredKnownSentence,
+  offeredStatusSentence,
   offeredTurnWords,
 } from "../wording/offeredWords";
 import { MODULATION_DIFFERENCE } from "../wording/tonicizationWords";
@@ -32,15 +33,16 @@ import { section } from "./parts";
 
 type AnyMark = CadencePlace | Place | KeyChangeReading | TonicizationReading;
 
-/** What another offered reading hears, as the inspector names it. */
+/** Something that readings offered hear, as the inspector names it. */
 export interface OfferedEntry {
   selection: OfferedSelection;
   mark: OfferedMark<AnyMark>;
 }
 
 /**
- * Builds the inspector for something that other offered readings hear: what they hear and where,
- * which readings hear it, and from when the listener knows of it.
+ * Builds the inspector for something that readings offered hear and the reading shown does not: what they hear
+ * and where, which readings hear it, whether the readings offered there differ on it, and from when the listener
+ * knows of it.
  */
 export function offeredInspector(context: InspectorContext, selection: OfferedSelection): Node[] {
   const heard = context.heard();
@@ -49,14 +51,15 @@ export function offeredInspector(context: InspectorContext, selection: OfferedSe
   if (!mark) return [];
   const words = markWords({ selection, mark });
   const place = context.place(placeOf(mark));
+  const status = offeredStatusSentence(mark.status);
   const final = heard ? "" : " The reading ranked first at the end does not hear it so.";
   const meaning = [el("p", "", OFFERED_MEANING)];
   if (selection.kind === "offeredKeyChange" || selection.kind === "offeredTonicization")
     meaning.push(el("p", "", MODULATION_DIFFERENCE));
   return [
-    el("h2", "", `Another hearing: ${words}`),
+    el("h2", "", capitalized(words)),
     el("p", "insp-place", `${capitalized(words)} at ${place}`),
-    el("p", "insp-status", `${capitalized(heardByWords(mark.heard_by))}.${final}`),
+    el("p", "insp-status", `${capitalized(heardByWords(mark.heard_by))}.${status}${final}`),
     section(
       "Readings that hear it",
       mark.heard_by.map((hearer) => hearerRow(hearer)),
@@ -76,7 +79,7 @@ function hearerRow(hearer: OfferedHearer): HTMLElement {
 }
 
 /**
- * Builds the section of an inspector that names what other offered readings hear at the same place,
+ * Builds the section of an inspector that names what else the readings offered hear at the same place,
  * each with a link to its own inspector, or nothing when they hear nothing else there.
  */
 function offeredHereSection(
@@ -85,18 +88,18 @@ function offeredHereSection(
 ): HTMLElement | null {
   if (entries.length === 0) return null;
   return section(
-    "Other readings offered here",
+    "Also heard by readings offered here",
     entries.map((entry) => {
       const open = el("button", "link", capitalized(markWords(entry)), { type: "button" });
       open.addEventListener("click", () => context.select(entry.selection));
       const where = context.place(placeOf(entry.mark));
       return el("p", "", [open, `, at ${where}: ${heardByWords(entry.mark.heard_by)}.`]);
     }),
-    "Readings offered beside the one shown may hear this place differently.",
+    "The readings offered here may hear this place in more than one way.",
   );
 }
 
-/** Builds the section on the other cadences that offered readings hear arriving at the same slice. */
+/** Builds the section on the other cadences that readings offered hear arriving at the same slice. */
 export function offeredCadencesSection(
   context: InspectorContext,
   slice: number,

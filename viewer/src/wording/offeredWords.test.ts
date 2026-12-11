@@ -8,7 +8,7 @@ test("the readings that hear something are named by their place in the offer lis
     { rank: 3, key: "G", figure: "IV", score_gap: 0.6 },
   ];
   expect(heardByWords(hearers)).toBe(
-    "heard by the first and third readings there (I in C and IV in G)",
+    "heard by the first and third readings offered there (I in C and IV in G)",
   );
 });
 

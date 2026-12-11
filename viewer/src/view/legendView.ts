@@ -24,8 +24,8 @@ export function legendView(hasPlayhead: boolean, hasExpert = false): HTMLElement
       " the chord as it sounds at the beat, where no reading writes it so",
     ]),
     el("span", "", [
-      el("i", "swatch swatch-offered", "or HC"),
-      " a cadence, phrase ending, change of key or tonicization that another reading of the music there hears",
+      el("i", "swatch swatch-offered", "HC"),
+      " a cadence, phrase ending, change of key or tonicization that readings offered there hear and the reading shown does not",
     ]),
     hasPlayhead
       ? el("span", "legend-final", [

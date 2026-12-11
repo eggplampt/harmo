@@ -2,6 +2,7 @@ import type {
   CadencePlace,
   KeyChangeReading,
   OfferedHearer,
+  Status,
   TonicizationReading,
 } from "../analysisDocument";
 import { listWords } from "./grammar";
@@ -11,18 +12,25 @@ import { turnTitle } from "./tonicizationWords";
 
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 
-/** Says in plain words what an offered reading's mark stands for, for a reader who has not met the idea. */
+/** Says in plain words what the mark of something the readings offered hear stands for, for a reader who has not met the idea. */
 export const OFFERED_MEANING =
-  "At each moment harmo offers a few readings of the music that fit it about equally well. Each of them hears the music up to that moment in its own way, and so may hear a cadence, the end of a phrase or a change of key where the others hear none. These marks show what the other readings hear, so that you can weigh them for yourself.";
+  "At each moment harmo offers a few readings of the music that fit it about equally well. Each of them hears the music up to that moment in its own way, and so may hear a cadence, the end of a phrase or a change of key where the others hear none. The lanes show all that the readings offered hear: what the reading shown hears in the usual outline, and the rest in a double outline, so that you can weigh them for yourself. A ? on the corner of a mark means that the readings offered there differ on it.";
+
+/** Says whether the readings offered at a place agree on what some of them hear there, as a sentence after another. */
+export function offeredStatusSentence(status: Status): string {
+  return status === "Interpretive"
+    ? " Not every reading offered there hears it, so it is open to interpretation."
+    : " Every reading offered there hears it.";
+}
 
 /** Says when the listener can know what an offered reading hears, given the place in words. */
 export function offeredKnownSentence(place: string): string {
-  return `The readings are judged as they stand two bars later, once the music has had time to settle them, so the listener knows of this hearing from ${place}.`;
+  return `The readings are judged as they stand two bars later, once the music has had time to settle them, so the listener knows of it from ${place}.`;
 }
 
-/** Names an offered reading by its place in the list: "the second reading there, V in G". */
+/** Names an offered reading by its place in the list: "the second reading offered there, V in G". */
 export function hearerWords(hearer: OfferedHearer): string {
-  return `the ${ordinalOf(hearer)} reading there, ${hearer.figure} in ${hearer.key}`;
+  return `the ${ordinalOf(hearer)} reading offered there, ${hearer.figure} in ${hearer.key}`;
 }
 
 function ordinalOf(hearer: OfferedHearer): string {
@@ -35,14 +43,14 @@ export function hearerGapWords(gap: number): string {
 }
 
 /**
- * Says which offered readings hear something, as the end of a sentence: "heard by the second reading there,
- * V in G", or "heard by the first and third readings there (I in C and IV in G)". The readings are those offered
+ * Says which offered readings hear something, as the end of a sentence: "heard by the second reading offered
+ * there, V in G", or "heard by the first and third readings offered there (I in C and IV in G)". The readings are those offered
  * at the place, in the order of their scores, as the Roman numerals stack them.
  */
 export function heardByWords(hearers: OfferedHearer[]): string {
   if (hearers.length === 1) return `heard by ${hearerWords(hearers[0]!)}`;
   const readings = listWords(hearers.map((hearer) => `${hearer.figure} in ${hearer.key}`));
-  return `heard by the ${listWords(hearers.map(ordinalOf))} readings there (${readings})`;
+  return `heard by the ${listWords(hearers.map(ordinalOf))} readings offered there (${readings})`;
 }
 
 /** Names an offered cadence to stand in a sentence: "a half cadence in G". */

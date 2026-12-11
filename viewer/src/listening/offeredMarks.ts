@@ -13,13 +13,13 @@ import { hasSamePivot, keyChangesHeldAt } from "./heldKeyChanges";
 import { endingsHeldAt } from "./heldPhrases";
 import { isSameTurn, tonicizationsHeldAt } from "./heldTonicizations";
 
-/** Something that another offered reading hears, with its index in its `offered` list. */
+/** Something that readings offered hear, with its index in its `offered` list. */
 export interface IndexedOffered<Mark> {
   mark: OfferedMark<Mark>;
   index: number;
 }
 
-/** The marks of what other offered readings hear that a point of view shows, by kind. */
+/** The marks of what the readings offered hear that a point of view shows, by kind. */
 export interface OfferedShown {
   cadences: IndexedOffered<CadencePlace>[];
   endings: IndexedOffered<Place>[];
@@ -28,7 +28,7 @@ export interface OfferedShown {
 }
 
 /**
- * Returns what other offered readings hear that a point of view shows. The whole-piece view shows what the
+ * Returns what the readings offered hear that a point of view shows. The whole-piece view shows what the
  * reading ranked first at the end does not have. The listener at a slice knows of a mark once the slice after
  * which its readings are judged has passed, and is shown it where the reading held then does not have it.
  */
