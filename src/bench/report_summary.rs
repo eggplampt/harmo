@@ -11,27 +11,25 @@ use super::report_checks::{
 use super::report_headline::{Headline, unpaired_order};
 use crate::results::set_names::row_name;
 
-/// A figure as the summary shows it: a check, or an earned figure shown beside the check it excuses.
+/// A figure as the summary shows it: a check, or a figure shown without a verdict, such as an earned figure beside
+/// the check it excuses, with its decimals.
 enum Row {
     Check(&'static str, &'static Check),
-    Earned(&'static str, Figure, &'static [&'static str]),
+    Shown(&'static str, Figure, &'static [&'static str], usize),
 }
 
 /// The figures in the order of docs/measures.md, each with the short name that the summary gives it.
 const ROWS: [Row; 9] = [
     Row::Check("1 acceptable offered", &CHECKS[0]),
-    Row::Check("2 unexplained per moment", &CHECKS[1]),
-    Row::Earned("  earned", Figure::Earned, &["whole", "key", "chord"]),
-    Row::Check("2b unexplained by layer", &CHECKS[5]),
-    Row::Earned("  earned by layer", Figure::LayerEarned, &["key", "chord"]),
+    Row::Check("2 poor per moment", &CHECKS[1]),
+    Row::Shown("  earned", Figure::Earned, &["whole", "key", "chord"], 4),
+    Row::Check("2b poor by layer", &CHECKS[4]),
+    Row::Shown("  earned by layer", Figure::LayerEarned, &["key", "chord"], 4),
     Row::Check("3 both views offered", &CHECKS[2]),
     Row::Check("4 shared reading offered", &CHECKS[3]),
-    Row::Check("no chord stated, acceptable", &CHECKS[6]),
-    Row::Check("order", &CHECKS[4]),
+    Row::Check("no chord stated, acceptable", &CHECKS[5]),
+    Row::Shown("order (for information)", Figure::Order, &["share"], 2),
 ];
-
-/// The decimals of the earned figures, which count readings per moment.
-const EARNED_DECIMALS: usize = 4;
 
 /// Prints the summary of the figures, the failing collections and the verdict.
 pub fn print_summary(headline: &Headline) {
@@ -62,7 +60,9 @@ fn print_figures(headline: &Headline) {
     for row in &ROWS {
         match row {
             Row::Check(name, check) => add_check(&mut table, headline, (name, check)),
-            Row::Earned(name, figure, columns) => add_earned(&mut table, headline, (name, *figure, columns)),
+            Row::Shown(name, figure, columns, decimals) => {
+                add_shown(&mut table, headline, (name, *figure, columns), *decimals)
+            }
         }
     }
     println!("\n{}", table.render().trim_end());
@@ -99,17 +99,22 @@ fn add_check(table: &mut Table, headline: &Headline, (name, check): (&str, &'sta
     }
 }
 
-fn add_earned(table: &mut Table, headline: &Headline, (name, figure, columns): (&str, Figure, &[&str])) {
+fn add_shown(
+    table: &mut Table,
+    headline: &Headline,
+    (name, figure, columns): (&str, Figure, &[&str]),
+    decimals: usize,
+) {
     for (column, layer) in columns.iter().enumerate() {
         let cells = headline
             .sets
             .iter()
             .flat_map(|(set, _)| {
                 let values = headline.values(set, figure);
-                [values.map_or("-".to_string(), |v| change_cell(&v, column, EARNED_DECIMALS)), String::new()]
+                [values.map_or("-".to_string(), |v| change_cell(&v, column, decimals)), String::new()]
             })
             .collect();
-        table.row(&format!("{name}, {layer}"), cells);
+        table.row(&format!("{name}, {layer}").replace(", share", ""), cells);
     }
 }
 

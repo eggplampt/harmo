@@ -53,7 +53,9 @@ def main():
     def weight(drawn, less_usual=0):
         worths = {group: worth(drawn[group], less_usual) for group in drawn}
         worths.update(right=1.0, written=1.0)
-        mean = lambda groups: sum(shares[g] * worths[g] for g in groups) / sum(shares[g] for g in groups)
+        def mean(groups):
+            return sum(shares[g] * worths[g] for g in groups) / sum(shares[g] for g in groups)
+
         acceptable, poor = mean(["right", "written", "defensible"]), mean(["tendency", "unexplained"])
         return acceptable, poor, -poor / acceptable
 

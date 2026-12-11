@@ -1,6 +1,7 @@
 //! The figures of `bench`'s default output, each a list of ratios of counts summed over a set's pieces,
 //! read alike from a piece evaluated now and from a piece of a saved run.
 
+use super::checks::POOR_WEIGHT;
 use super::layer_coverage::LayerCoverage;
 use super::layer_judged::LayerAlternatives;
 use super::offered_counts::{LayerCounts, OfferedCounts};
@@ -61,23 +62,24 @@ pub enum Figure {
     Acceptable,
     /// The same share over the moments whose notes state no chord (`thin_texture`).
     ThinAcceptable,
-    /// The unexplained alternatives per moment: whole readings, key alone, chord alone.
-    UnexplainedPerMoment,
+    /// The readings offered that are not acceptable (against a tendency or unexplained), whatever their rank, per
+    /// moment: whole readings, key alone, chord alone.
+    PoorPerMoment,
     /// Each alternative beside the first reading offered, by group.
     Alternatives(Layer),
     /// The alternatives of each group per moment. Leaving out a whole reading changes the shares of the
     /// other alternatives but not their number per moment.
     AlternativesPerMoment(Layer),
-    /// Per moment, the alternatives that are right, written differently or defensible, less twice the
-    /// unexplained ones: whole readings, key alone and chord alone. Its change is what a change that offers
-    /// more readings must not lower.
+    /// Per moment, the readings offered that are right, written differently or defensible, whatever their rank,
+    /// less `POOR_WEIGHT` times those that are not: whole readings, key alone and chord alone. Its change is what a
+    /// change that offers more poor readings must not lower.
     Earned,
     /// The mean number of readings offered at each moment.
     MeanOffered,
-    /// The unexplained keys and chords offered by layer after the first of each, per moment: key, chord.
-    LayerUnexplained,
-    /// Per moment, the keys and chords offered by layer after the first of each that are right, written
-    /// differently or defensible, less twice the unexplained ones: key, chord.
+    /// The keys and chords offered by layer that are not acceptable, whatever their rank, per moment: key, chord.
+    LayerPoor,
+    /// Per moment, the keys and chords offered by layer that are right, written differently or defensible, less
+    /// `POOR_WEIGHT` times those that are not: key, chord.
     LayerEarned,
     /// Where two experts differ, how often both their readings are offered two bars on, each layer offered on its
     /// own: key, chord, key and chord.
@@ -85,8 +87,8 @@ pub enum Figure {
     /// Where two experts give the same reading, how often a reading offered is right or written differently:
     /// whole reading, key alone, chord alone.
     SharedKept,
-    /// How much of the music has an unexplained reading listed ahead of one that is not. Against a run that
-    /// recorded the order at each moment, `Headline::values` pairs it by moment instead.
+    /// How much of the music has a reading that is not acceptable listed ahead of one that is, for information.
+    /// Against a run that recorded the order at each moment, `Headline::values` pairs it by moment instead.
     Order,
     /// The same share, never paired by moment.
     OrderShare,
@@ -135,10 +137,11 @@ impl Figure {
                 let acceptable = |layer| of_layer(&thin.best, layer)[..ACCEPTABLE].iter().sum();
                 LAYERS.map(|layer| Ratio::percent(acceptable(layer), thin.frames)).to_vec()
             }
-            Figure::UnexplainedPerMoment => {
+            Figure::PoorPerMoment => {
                 let offered = piece.offered?;
-                let unexplained = |layer| of_layer(&offered.alternatives, layer)[ACCEPTABLE..].iter().sum();
-                LAYERS.map(|layer| Ratio::per(unexplained(layer), offered.frames)).to_vec()
+                let every = offered.every_offered()?;
+                let poor = |layer| not_acceptable(of_layer(every, layer));
+                LAYERS.map(|layer| Ratio::per(poor(layer), offered.frames)).to_vec()
             }
             Figure::Alternatives(layer) => {
                 let counts = of_layer(&piece.offered?.alternatives, layer);
@@ -151,17 +154,18 @@ impl Figure {
             }
             Figure::Earned => {
                 let offered = piece.offered?;
-                LAYERS.map(|layer| earned(of_layer(&offered.alternatives, layer), offered.frames)).to_vec()
+                let every = offered.every_offered()?;
+                LAYERS.map(|layer| earned(of_layer(every, layer), offered.frames)).to_vec()
             }
-            Figure::LayerUnexplained => {
+            Figure::LayerPoor => {
                 let layers = piece.layer_alternatives?;
-                [&layers.key, &layers.chord]
-                    .map(|counts| Ratio::per(not_acceptable(counts), layers.frames))
-                    .to_vec()
+                let (key, chord) = layers.every()?;
+                [key, chord].map(|counts| Ratio::per(not_acceptable(&counts), layers.frames)).to_vec()
             }
             Figure::LayerEarned => {
                 let layers = piece.layer_alternatives?;
-                [&layers.key, &layers.chord].map(|counts| earned(counts, layers.frames)).to_vec()
+                let (key, chord) = layers.every()?;
+                [key, chord].map(|counts| earned(&counts, layers.frames)).to_vec()
             }
             Figure::MeanOffered => {
                 let offered = piece.offered?;
@@ -200,12 +204,13 @@ fn of_layer(counts: &LayerCounts, layer: Layer) -> &CategoryCounts {
     }
 }
 
-/// How much the acceptable alternatives outweigh twice the unexplained ones, per moment. The ratio is linear
-/// in the counts, so its change is the change in acceptable alternatives per moment less twice the change in
-/// unexplained ones.
+/// How much the acceptable readings outweigh `POOR_WEIGHT` times the poor ones, per moment. The ratio is linear
+/// in the counts, so its change is the change in acceptable readings per moment less `POOR_WEIGHT` times the
+/// change in poor ones.
 fn earned(counts: &CategoryCounts, frames: u64) -> Ratio {
     let acceptable: u64 = counts[..ACCEPTABLE].iter().sum();
-    Ratio { part: acceptable as f64 - 2.0 * not_acceptable(counts) as f64, whole: frames as f64, scale: 1.0 }
+    let poor = POOR_WEIGHT * not_acceptable(counts) as f64;
+    Ratio { part: acceptable as f64 - poor, whole: frames as f64, scale: 1.0 }
 }
 
 fn shares(counts: &CategoryCounts, whole: u64) -> Vec<Ratio> {
@@ -305,16 +310,9 @@ mod tests {
     }
 
     #[test]
-    fn the_earned_figure_takes_twice_the_unexplained_alternatives_from_the_acceptable_ones() {
-        let offered = OfferedCounts {
-            frames: 4,
-            alternatives: LayerCounts {
-                whole: [1, 1, 1, 0, 1],
-                key: [0, 0, 0, 0, 1],
-                chord: [2, 0, 0, 0, 0],
-            },
-            ..OfferedCounts::default()
-        };
+    fn the_earned_figure_takes_the_weighted_poor_readings_from_the_acceptable_ones() {
+        let every = LayerCounts { whole: [1, 1, 1, 0, 1], key: [0, 0, 0, 0, 1], chord: [2, 0, 0, 0, 0] };
+        let offered = OfferedCounts { frames: 4, readings: 4, every, ..OfferedCounts::default() };
         let piece = PieceCounts {
             practical: None,
             offered: Some(&offered),
@@ -323,6 +321,19 @@ mod tests {
             layer_alternatives: None,
         };
         let parts: Vec<f64> = Figure::Earned.ratios(&piece).unwrap().iter().map(|r| r.part).collect();
-        assert_eq!(parts, vec![1.0, -2.0, 2.0]);
+        assert_eq!(parts, vec![3.0 - POOR_WEIGHT, -POOR_WEIGHT, 2.0]);
+    }
+
+    #[test]
+    fn a_saved_run_without_every_reading_offered_has_no_poor_figure() {
+        let offered = OfferedCounts { frames: 4, readings: 4, ..OfferedCounts::default() };
+        let piece = PieceCounts {
+            practical: None,
+            offered: Some(&offered),
+            layers: None,
+            shared: None,
+            layer_alternatives: None,
+        };
+        assert_eq!(Figure::PoorPerMoment.ratios(&piece), None);
     }
 }

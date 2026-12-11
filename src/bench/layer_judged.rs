@@ -3,8 +3,8 @@
 //! hypothesis that holds it, or for a key that no hypothesis offered holds, the first reading's chord in that key, by
 //! its key alone, as offered with no reading of the moment's chord in it (`Judged::Bare`); each chord as the reading that holds it, or for a figure heard at the
 //! beat its holder's reading with that figure, or for a chord that no hypothesis offered holds, the first reading's
-//! key and function with that chord, by its chord alone. The first of each layer stands for the reading
-//! ranked first, so the counts are of the others, as for the alternatives offered whole.
+//! key and function with that chord, by its chord alone. The first of each layer is counted apart from the others,
+//! so that the keys and chords offered can be judged whatever their rank.
 
 use super::beat_figure::triad_of;
 use super::layer_frames::{layer_candidates, layer_offers_heard};
@@ -21,21 +21,45 @@ use crate::theory::key::Key;
 use crate::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
-/// The keys and chords offered by layer after the first of each, counted at each labelled frame by their verdict
-/// on the key alone and on the chord alone.
+/// The keys and chords offered by layer, counted at each labelled frame by their verdict on the key alone and on the
+/// chord alone: those after the first of each, and the first of each apart.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct LayerAlternatives {
     /// Frames that the main expert labels.
     pub frames: u64,
     pub key: CategoryCounts,
     pub chord: CategoryCounts,
+    /// The first key offered by layer at each frame. Older runs lack it.
+    #[serde(default)]
+    pub first_key: CategoryCounts,
+    /// The first chord offered by layer at each frame. Older runs lack it.
+    #[serde(default)]
+    pub first_chord: CategoryCounts,
 }
 
 impl LayerAlternatives {
     pub fn merge(&mut self, other: &LayerAlternatives) {
         self.frames += other.frames;
-        (0..self.key.len()).for_each(|i| self.key[i] += other.key[i]);
-        (0..self.chord.len()).for_each(|i| self.chord[i] += other.chord[i]);
+        let pairs = [
+            (&mut self.key, &other.key),
+            (&mut self.chord, &other.chord),
+            (&mut self.first_key, &other.first_key),
+            (&mut self.first_chord, &other.first_chord),
+        ];
+        for (mine, theirs) in pairs {
+            mine.iter_mut().zip(theirs).for_each(|(count, extra)| *count += extra);
+        }
+    }
+
+    /// Returns every key and every chord offered by layer, the first of each included, or `None` for a run saved
+    /// before the first of each was counted.
+    pub fn every(&self) -> Option<(CategoryCounts, CategoryCounts)> {
+        let first: u64 = self.first_key.iter().chain(&self.first_chord).sum();
+        if first == 0 && self.frames > 0 {
+            return None;
+        }
+        let sum = |a: &CategoryCounts, b: &CategoryCounts| std::array::from_fn(|i| a[i] + b[i]);
+        Some((sum(&self.key, &self.first_key), sum(&self.chord, &self.first_chord)))
     }
 }
 
@@ -57,6 +81,8 @@ pub fn layer_alternatives(
     let mut counts = LayerAlternatives::default();
     for frame in (0..count).filter(|&frame| experts.is_labelled(frame)) {
         counts.frames += 1;
+        key_verdicts[frame].iter().take(1).for_each(|v| counts.first_key[v.key as usize] += 1);
+        chord_verdicts[frame].iter().take(1).for_each(|v| counts.first_chord[v.chord as usize] += 1);
         key_verdicts[frame].iter().skip(1).for_each(|v| counts.key[v.key as usize] += 1);
         chord_verdicts[frame].iter().skip(1).for_each(|v| counts.chord[v.chord as usize] += 1);
     }

@@ -113,6 +113,12 @@ pub fn misordered_where_other_acceptable(
 }
 
 impl OfferedCounts {
+    /// Returns every reading offered, whatever its rank, or `None` for a run saved before they were counted.
+    pub fn every_offered(&self) -> Option<&LayerCounts> {
+        let counted: u64 = self.every.whole.iter().sum();
+        (counted > 0 || self.readings == 0).then_some(&self.every)
+    }
+
     /// Adds a frame's offered readings by their verdicts, the first reading first.
     /// `is_thin` says whether the frame's notes state no chord.
     pub fn add_frame(&mut self, verdicts: &[OfferedVerdict], is_thin: bool) {

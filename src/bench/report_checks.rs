@@ -66,7 +66,7 @@ fn small_collections<'h>(headline: &'h Headline, collections: &'h [String]) -> V
 /// Returns the number of decimals of a check's figure: points for shares, more for counts per moment.
 pub fn check_decimals(check: &Check) -> usize {
     match check.figure {
-        Figure::UnexplainedPerMoment | Figure::LayerUnexplained => 4,
+        Figure::PoorPerMoment | Figure::LayerPoor => 4,
         _ => 2,
     }
 }
@@ -281,7 +281,7 @@ pub fn check_changes(headline: &Headline) -> BTreeMap<String, BTreeMap<&'static 
 /// chords offered by layer, that of the readings offered whole otherwise.
 fn earned_figure(check: &Check) -> Figure {
     match check.figure {
-        Figure::LayerUnexplained => Figure::LayerEarned,
+        Figure::LayerPoor => Figure::LayerEarned,
         _ => Figure::Earned,
     }
 }

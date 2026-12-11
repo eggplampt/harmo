@@ -28,13 +28,21 @@ pub struct Check {
     pub columns: &'static [&'static str],
     pub better: Better,
     pub role: Role,
-    /// Whether a rise is excused where the extra readings of the column's layer are earned two to one.
+    /// Whether a rise is excused where the readings of the column's layer are earned (`POOR_WEIGHT`).
     pub is_earnable: bool,
 }
 
 const LAYERS: &[&str] = &["whole", "key", "chord"];
 
-pub const CHECKS: [Check; 7] = [
+/// What a poor reading offered (against a tendency or unexplained) costs, in acceptable readings offered (right,
+/// written differently or defensible): a change may raise the poor readings per moment where it adds at least this
+/// many acceptable readings for each. Measured from a blind sample of the readings offered after the first on `tune`
+/// (`tools/practical/earned/`), counting a reading judged plausible as +1, wrong as -1 and less usual as 0: one poor
+/// reading is outweighed by 0.22 acceptable ones (95% interval -0.38 to 0.83), and the weight is the upper end,
+/// rounded up to a whole reading. The wording of `EARNED` and `LAYER_EARNED` in `report_headline.rs` names it.
+pub const POOR_WEIGHT: f64 = 1.0;
+
+pub const CHECKS: [Check; 6] = [
     Check {
         id: "acceptable offered",
         figure: Figure::Acceptable,
@@ -44,8 +52,8 @@ pub const CHECKS: [Check; 7] = [
         is_earnable: false,
     },
     Check {
-        id: "unexplained alternatives per moment",
-        figure: Figure::UnexplainedPerMoment,
+        id: "poor readings offered per moment",
+        figure: Figure::PoorPerMoment,
         columns: LAYERS,
         better: Better::Lower,
         role: Role::Improves,
@@ -68,16 +76,8 @@ pub const CHECKS: [Check; 7] = [
         is_earnable: false,
     },
     Check {
-        id: "order",
-        figure: Figure::Order,
-        columns: &["share"],
-        better: Better::Lower,
-        role: Role::MustNotHarm,
-        is_earnable: false,
-    },
-    Check {
-        id: "unexplained layer offers per moment",
-        figure: Figure::LayerUnexplained,
+        id: "poor layer offers per moment",
+        figure: Figure::LayerPoor,
         columns: &["key", "chord"],
         better: Better::Lower,
         role: Role::Improves,
@@ -102,8 +102,7 @@ pub enum Verdict {
     Unchanged,
     /// The interval lies wholly on the worse side, but the change is no larger than the tolerance.
     WithinTolerance,
-    /// A rise in unexplained alternatives larger than the tolerance, excused because the layer's extra readings
-    /// are earned two to one.
+    /// A rise in poor readings larger than the tolerance, excused because the layer's readings are earned.
     Earned,
     /// Worse beyond the tolerance, and not excused.
     Fails,

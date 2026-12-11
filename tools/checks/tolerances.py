@@ -15,7 +15,7 @@ import sys
 
 HERE = pathlib.Path(__file__).parent
 DEFAULT_OUT = HERE.parent.parent / "src" / "bench" / "tolerances.json"
-PER_MOMENT = {"unexplained alternatives per moment", "unexplained layer offers per moment"}
+PER_MOMENT = {"poor readings offered per moment", "poor layer offers per moment"}
 
 
 def rounded_up(value, check):
