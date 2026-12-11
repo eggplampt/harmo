@@ -14,8 +14,9 @@ pub struct PhraseRule {
 
 pub const CADENCE: PhraseRule = PhraseRule {
     id: "phrase.cadence",
-    summary: "A cadence ends a phrase: a phrase ending is favored where the cadence detector hears a \
-              cadence arrive, on the cadence's final chord.",
+    summary: "A cadence closes a phrase or a larger unit: a phrase ending is favored where the cadence \
+              detector hears a cadence arrive, on the cadence's final chord. A phrase may also end without \
+              a cadence, so an ending without one costs nothing by this rule.",
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -23,7 +24,10 @@ pub const CADENCE: PhraseRule = PhraseRule {
         },
         Citation {
             source: CAPLIN_2024,
-            locator: "p. 17 (the antecedent and consequent phrases of a period close with a cadence)",
+            locator: "p. 17 (cadential closure works at the level of the four-measure phrase and above; the \
+                      antecedent, the consequent and the continuation close with a cadence, but the \
+                      presentation phrase never does, and note 27: there is no consensus that a phrase must \
+                      end with one)",
         },
     ],
 };

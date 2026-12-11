@@ -124,7 +124,7 @@ pub const PROLONGED_TONIC: CadenceRule = CadenceRule {
               chord within a prolonged tonic, not part of a cadence, so I–V–I with both tonics in root \
               position makes no cadence. A cadential progression usually opens with the tonic in first \
               inversion, or with a pre-dominant. Where a fermata ends within what is heard of the arrival, \
-              the arrival ends a phrase, and I–V–I is heard as a cadence.",
+              the arrival is heard as the end of a unit, and I–V–I at the end of a unit is heard as a cadence.",
     citations: &[
         Citation {
             source: CAPLIN_2024,
@@ -139,8 +139,12 @@ pub const PROLONGED_TONIC: CadenceRule = CadenceRule {
             locator: "p. 24 (I–V–I at the end of a thematic unit, with a closing melody, is likely heard as cadential; at its beginning, as prolongational)",
         },
         Citation {
+            source: CAPLIN_2024,
+            locator: "p. 191 (a fermata on an arrival enforces hearing it as a genuine end)",
+        },
+        Citation {
             source: SCHULTZ_ET_AL_2018,
-            locator: "p. 69 (a phrase of a Bach chorale ends where the voices reach a fermata)",
+            locator: "p. 69 (in the Bach chorales, a phrase ends where the voices reach a fermata)",
         },
     ],
 };
