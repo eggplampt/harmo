@@ -86,7 +86,7 @@ pub struct RuleInfo {
 /// Whether a span's reading is settled by the rules or open to interpretation:
 /// interpretive when the joint list of readings for its first slice,
 /// taken within the interpretive margin, holds another reading.
-#[derive(Serialize, PartialEq)]
+#[derive(Serialize, Clone, Copy, PartialEq, Debug)]
 pub enum Status {
     Determined,
     Interpretive,

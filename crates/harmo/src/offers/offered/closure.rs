@@ -11,7 +11,8 @@ use crate::offers::config::OfferConfig;
 use crate::offers::offer::pool::OfferPool;
 use crate::offers::offered::holders::offered_holders;
 use crate::readers::cadence::Cadence;
-use crate::readers::cadence::reader::cadences_heard;
+use crate::readers::cadence::judgment::Judgment;
+use crate::readers::cadence::reader::judgments_heard;
 use crate::readers::phrase::Evidence;
 use crate::readers::phrase::listener::PhraseListener;
 use crate::theory::label::Label;
@@ -27,10 +28,22 @@ pub struct OfferedHearing {
     pub recalled: bool,
     /// The cadence that arrives at the moment in the hypothesis's reading, if one does.
     pub cadence: Option<Cadence>,
+    /// The cadences arriving at the moment that the same reading may be heard to make in place of a later one:
+    /// the half cadence on the dominant of an authentic cadence, where the dominant may end a phrase and the
+    /// tonic begin the next.
+    pub alternatives: Vec<Cadence>,
     /// Whether the hypothesis's division into phrases, as held by then, ends a phrase at the moment.
     pub ends_phrase: bool,
     /// The cadences of the hypothesis's reading as heard by then, in order of arrival.
     pub cadences: Vec<Cadence>,
+}
+
+impl OfferedHearing {
+    /// Returns every cadence that the reading hears arriving at the moment: the one it hears, then those it
+    /// may be heard to make in its place.
+    pub fn cadences_now(&self) -> impl Iterator<Item = Cadence> + '_ {
+        self.cadence.iter().chain(&self.alternatives).copied()
+    }
 }
 
 /// Returns, for each moment, what the hypothesis behind each reading offered there hears at it, in the order
@@ -53,16 +66,31 @@ fn hear_moment(heard: &Heard, config: &OfferConfig) -> Vec<OfferedHearing> {
     let offers = OfferConfig { recall_lag: config.recall_lag.or(Some(config.offer_lag)), ..config.clone() };
     let holders = offered_holders(heard, &pool, &offers);
     let lag = config.offer_lag;
-    let judged =
-        |cadence: &Cadence| heard.is_over() || heard.end() > heard.slices()[cadence.slice].start + lag + 1e-6;
+    let judged = |judgment: &&Judgment| {
+        heard.is_over() || heard.end() > heard.slices()[judgment.cadence().slice].start + lag + 1e-6
+    };
     let hearings: Vec<OfferedHearing> = holders
         .into_iter()
         .map(|(hypothesis, label)| {
-            let cadences: Vec<Cadence> =
-                cadences_heard(heard, hypothesis, lag).into_iter().filter(judged).collect();
+            let judgments = judgments_heard(heard, hypothesis, lag);
+            let judgments: Vec<&Judgment> = judgments.iter().filter(judged).collect();
+            let cadences: Vec<Cadence> = judgments.iter().map(|j| j.cadence()).collect();
             let cadence = cadences.iter().find(|c| c.slice == heard.now()).copied();
+            let alternatives = judgments
+                .iter()
+                .flat_map(|j| j.alternatives.iter().map(Judgment::cadence))
+                .filter(|c| c.slice == heard.now())
+                .collect();
             let recalled = !pool.hypotheses.contains(&hypothesis);
-            OfferedHearing { hypothesis, label, recalled, cadence, ends_phrase: false, cadences }
+            OfferedHearing {
+                hypothesis,
+                label,
+                recalled,
+                cadence,
+                alternatives,
+                ends_phrase: false,
+                cadences,
+            }
         })
         .collect();
     let lists: Vec<&[Cadence]> = hearings.iter().map(|h| h.cadences.as_slice()).collect();
@@ -70,7 +98,11 @@ fn hear_moment(heard: &Heard, config: &OfferConfig) -> Vec<OfferedHearing> {
     hearings
         .into_iter()
         .zip(endings)
-        .map(|(hearing, ends_phrase)| OfferedHearing { ends_phrase, ..hearing })
+        .map(|(hearing, ends_phrase)| OfferedHearing {
+            ends_phrase,
+            alternatives: if ends_phrase { hearing.alternatives.clone() } else { vec![] },
+            ..hearing
+        })
         .collect()
 }
 

@@ -1,0 +1,43 @@
+Judging a cadence against an expert's: instructions for a judge
+
+You are judging as an experienced musician and theory teacher would. Each place is one moment in a piece of
+music where a cadence is proposed: its type and its key, such as "HC in C" (a half cadence in C major) or
+"PAC in G" (a perfect authentic cadence in G major); a lowercase key is minor. Beside it is the cadence or phrase
+ending that an expert analyst marks at or near the same moment. Decide, from the notes, how the proposed cadence
+stands against the expert's, once a listener has heard the music up to 8 quarter notes after the moment.
+
+The types: PAC, a perfect authentic cadence (V or V7 to I, both in root position, the tonic in the top voice);
+IAC, an imperfect authentic cadence (an authentic cadence that is not perfect); HC, a half cadence (a phrase
+ending on the dominant); DC, a deceptive cadence. Where the expert marks only "a phrase ending", the analyst
+marks where phrases end and gives no cadence type; judge whether the proposed cadence is a tenable hearing of how
+the phrase ends there.
+
+What you are given for each place NAME, in text/NAME.txt: the expert's label and the cadence to judge, with the
+times at which each arrives (in quarter notes from the start of the piece); each expert's Roman-numeral labels
+around the moment (the labels after the moment are shown too: use them only to see which key the expert hears);
+and, at every onset, the notes struck there and, in brackets, the notes still sounding (each lowest first, with
+octaves). Read the notes there: they are exact. They run to 8 quarter notes after the moment.
+
+Answer for each place:
+
+1. "verdict", one of:
+   - "same": the proposed cadence says the same thing as the expert's label, written another way.
+   - "another hearing": it hears the ending differently from the expert, in its type or its key, and a competent
+     musician could hold it from these notes as well as the expert's. The two are different answers to a question
+     that the notes leave open.
+   - "less usual": it can be held, but most musicians and textbooks would prefer the expert's here.
+   - "wrong": a competent musician would reject it from the notes: the chords, the bass, the melody or the phrase
+     do not make that cadence there.
+   - "expert questionable": the expert's label itself seems wrong here, so that the comparison says little.
+   Decide from the notes and from your own knowledge of harmony and form. Do not defer to the expert.
+
+2. "difference": in a few words, how the proposed cadence differs from the expert's label.
+
+Write your answers as a JSON list, one object per place, in the order given:
+
+  {"name": "K001", "verdict": "same" | "another hearing" | "less usual" | "wrong" | "expert questionable",
+   "difference": "...",
+   "confidence": "high" | "medium" | "low",
+   "reason": "one or two sentences naming the notes or chords that decided it"}
+
+Judge every place you are given. Work through them one at a time: read the text file first, then decide.

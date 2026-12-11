@@ -1,13 +1,11 @@
 //! The `analyze` and `rules` commands.
 
-pub mod cadences;
 pub mod key;
-pub mod phrases;
+pub mod offered;
 
 use crate::args::Args;
 use crate::config::eval_config;
 use crate::overrides::load_overrides;
-use cadences::cadence_lines;
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::{Analysis, Config, analyze};
 use harmo::offers::config::OfferConfig;
@@ -19,9 +17,8 @@ use harmo::score::model::Score;
 use harmo::score::musicxml::read_score;
 use harmo::score::slicing::{Slice, slice_score};
 use harmo_bench::runner::EvalConfig;
-use key::changes::key_change_lines;
 use key::status::key_status_line;
-use phrases::phrase_lines;
+use offered::offered_sections;
 use std::path::Path;
 
 pub fn run(args: &Args) -> Result<(), String> {
@@ -40,15 +37,7 @@ pub fn run(args: &Args) -> Result<(), String> {
         }
     }
     println!();
-    for line in cadence_lines(&output.cadences) {
-        println!("{line}");
-    }
-    println!();
-    for line in phrase_lines(&output.phrases) {
-        println!("{line}");
-    }
-    println!();
-    for line in key_change_lines(&output.key_changes) {
+    for line in offered_sections(&output) {
         println!("{line}");
     }
     Ok(())

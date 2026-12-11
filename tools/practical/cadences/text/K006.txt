@@ -1,0 +1,109 @@
+K006: piano-sonatas-mozart-wolfgang-amadeus-k284-3, measure 263, time 930.0
+expert's cadence label: PAC in A, at time 930.0000000000003
+cadence to judge: HC in D, arriving at time 930.0
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k284-3 around 930
+--- expert (main)
+m233      918.00   D: I64 [DM]
+m233      919.00   D: V [AM]
+m234      921.00   D: I6 [DM]
+m234      922.00   D: I [DM]
+m234      923.00   D: vi [Bm]
+m235      924.00   A: viio [G#d]
+m235      925.00   A: viio6 [G#d]
+m235      926.00   A: V7 [EMm7]
+m236      927.00   A: I [AM]
+m236      928.00   A: I6 [AM]
+m236      929.00   A: V7 [EMm7]
+m237      930.00   A: I [AM]
+m237      932.00   D: iio/II [F#d]
+m238      933.00   D: viio43/II [D#dd7]
+m238      933.50   D: II6 [EM]
+m238      935.00   D: viio43 [C#dd7]
+m238      935.50   D: I6 [DM]
+m239      936.00   D: vi [Bm]
+m239      937.00   D: V [AM]
+m239      938.00   D: IV [GM]
+--- expert (DT)
+m233      918.00   D: I64 [DM]
+m233      919.00   D: V [AM]
+m234      921.00   D: I6 [DM]
+m234      922.00   D: I [DM]
+m234      923.00   D: vi [Bm]
+m235      924.00   A: V65 [EMm7]
+m236      927.00   A: I [AM]
+m236      928.00   A: I6 [AM]
+m236      929.00   A: V7 [EMm7]
+m237      930.00   A: I [AM]
+m238      933.00   A: viio43/V [D#dd7]
+m238      933.50   A: V6 [EM]
+m238      935.00   D: viio43 [C#dd7]
+m238      935.50   D: I6 [DM]
+m239      936.00   D: IV [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m233 918: A2 D5 F#5
+  m233 918.25: A3 [D5 F#5]
+  m233 918.5: G#3 [D5 F#5]
+  m233 918.75: A3 [D5 F#5]
+  m233 919: A2 C#5 E5
+  m233 919.25: A3 [C#5 E5]
+  m233 919.5: G2 [C#5 E5]
+  m233 919.75: G3 [C#5 E5]
+  m233 920: F#2
+  m233 920.25: F#3
+  m233 920.5: E2
+  m233 920.75: E3
+  m234 921: F#2 D5
+  m234 921.25: F#3 [D5]
+  m234 921.5: E3 F#5
+  m234 921.75: F#3 A5
+  m234 922: D3 D6
+  m234 922.25: D4 [D6]
+  m234 922.5: C#3 [D6]
+  m234 922.75: C#4 [D6]
+  m234 923: B2
+  m234 923.25: B3
+  m234 923.5: A2 D5
+  m234 923.75: A3 [D5]
+  m235 924: G#2 D5
+  m235 924.25: G#3 [D5]
+  m235 924.5: F#3 G#5
+  m235 924.75: G#3 B5
+  m235 925: B2 D6
+  m235 925.25: B3 [D6]
+  m235 925.5: A2 [D6]
+  m235 925.75: A3 [D6]
+  m235 926: G#2
+  m235 926.25: G#3
+  m235 926.5: E2 D5
+  m235 926.75: E3 [D5]
+  m236 927: A2 C#5
+  m236 927.25: A3 [C#5]
+  m236 927.5: G#3 [C#5]
+  m236 927.75: A3 [C#5]
+  m236 928: C#2 E5
+  m236 928.25: C#3 [E5]
+  m236 928.5: B2 [E5]
+  m236 928.75: C#3 [E5]
+  m236 929: E2 B3 D4 G#4
+  m236 929.25: E3 [B3 D4 G#4]
+  m236 929.5: D#3 [B3 D4 G#4]
+  m236 929.75: E3 [B3 D4 G#4]
+  m237 930: A2 C#4 E4 A4
+  m237 930.25: A3 [C#4 E4 A4]
+  m237 930.5: E3 [C#4 E4 A4]
+  m237 930.75: C#3 [C#4 E4 A4]
+  m237 931: A2
+  m237 932: A5
+  m237 932.5: F#5
+  m238 933: A4 C5 D#5
+  m238 933.5: G#4 B4 E5
+  m238 934: A#5
+  m238 934.5: B5
+  m238 935: G4 Bb4 C#5
+  m238 935.5: F#4 A4 D5
+  m239 936: B2 B3
+  m239 936.5: D5 D6 [B2 B3]
+  m239 937: A2 A3 [D5 D6]
+  m239 937.5: C#5 C#6 [A2 A3]
+  m239 938: G2 G3 [C#5 C#6]

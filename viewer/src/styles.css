@@ -1238,37 +1238,30 @@ body:has(> #harmo-viewer) {
   font-size: 11px;
   vertical-align: 0;
 }
-/* What another offered reading hears: a secondary mark, fainter than those of the reading shown. */
+/* What the readings offered hear beyond the reading shown: as weighty as the marks of the reading shown, told apart by a double outline. */
 .harmo-viewer .lanes .box.look-offered {
-  top: 4px;
-  bottom: 4px;
   justify-content: flex-start;
   padding: 0 4px;
-  background: transparent;
-  border: 1px dotted var(--mut);
+  background: var(--box);
+  border: 3px double var(--mut);
   border-radius: 3px;
-  color: var(--mut);
-  font-size: 11px;
-  font-weight: 400;
+  color: var(--ink);
 }
 .harmo-viewer .lanes .look-offered .box-label {
   position: static;
-  color: var(--mut);
+  color: var(--ink);
 }
 .harmo-viewer .lanes .box.look-offered.selected {
   border-color: var(--sel);
   background: var(--sel-bg);
-  color: var(--ink);
-}
-.harmo-viewer .lanes .look-offered .box-mark {
-  border-left: 1px dotted var(--mut);
 }
 .harmo-viewer .swatch-offered {
   width: auto;
   height: auto;
   padding: 0 4px;
-  border: 1px dotted var(--mut);
-  color: var(--mut);
+  background: var(--box);
+  border: 3px double var(--mut);
+  color: var(--ink);
   font-size: 11px;
   font-style: normal;
   vertical-align: 0;

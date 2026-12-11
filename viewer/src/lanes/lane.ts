@@ -34,7 +34,7 @@ export interface LaneBox {
   reading?: Reading;
   /**
    * What a box of an expert lane shows, or that the box marks a pivot chord, a tonicization
-   * nested in the band of its key, the figure heard at the beat, or what another offered reading hears,
+   * nested in the band of its key, the figure heard at the beat, or what the readings offered hear beyond the reading shown,
    * which gives it a look of its own.
    */
   look?: ExpertLook | "pivot" | "nested" | "beat" | "offered";

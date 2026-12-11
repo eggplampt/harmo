@@ -1,0 +1,73 @@
+K002: piano-sonatas-mozart-wolfgang-amadeus-k283-3, measure 159, time 238.5
+expert's cadence label: HC in G, at time 238.5
+cadence to judge: IAC in D, arriving at time 238.5
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k283-3 around 238.5
+--- expert (main)
+m152      226.50   G: vi [Em]
+m154      229.50   G: V6 [DM]
+m155      231.00   G: V65 [DMm7]
+m156      232.50   G: I [GM]
+m157      234.00   G: V6/vi [BM]
+m157      234.50   G: vi [Em]
+m158      235.50   G: vi2 [Emm7]
+m158      236.50   G: viio43/ii [G#dd7]
+m159      237.00   G: V6/V [AM]
+m159      238.00   G: viio7/V [C#dd7]
+m160      238.50   G: V [DM]
+--- expert (DT)
+m152      226.50   G: vi [Em]
+m153      228.00   G: IV6 [CM]
+m154      229.50   G: V6 [DM]
+m155      231.00   G: V65 [DMm7]
+m156      232.50   G: I [GM]
+m157      234.00   G: vi [Em]
+m158      236.00   G: ii2 [Amm7]
+m158      236.50   G: viio43/II [G#dd7]
+m159      237.00   G: V6/V [AM]
+m159      238.00   G: viio7/V [C#dd7]
+m160      238.50   G: V [DM]
+m163      243.00   G: viio7/V [C#dd7]
+m164      244.50   G: V [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m152 226.5: E3 G3 B3 G5
+  m152 227: D#5
+  m152 227.5: E5
+  m153 228: B4
+  m153 228.5: C5
+  m153 229: G4
+  m154 229.5: B4
+  m154 230: F#3 D4 [B4]
+  m154 230.5: F#3 D4 [B4]
+  m155 231: F#3 C4 D4 A4
+  m155 231.5: F#3 C4 D4
+  m155 232: A4
+  m156 232.5: B4
+  m156 233: F#4
+  m156 233.5: G4
+  m157 234: D#4
+  m157 234.5: E4
+  m157 235: B3
+  m158 235.5: D4
+  m158 236: E5 G5 [D4]
+  m158 236.5: F5 G#5 [D4]
+  m159 237: C#4 E5 A5
+  m159 237.5: A4 E5
+  m159 238: Bb4 G5
+  m160 238.5: D4 A4 F#5
+  m160 239: D5
+  m160 239.5: C#5
+  m161 240: D5
+  m161 240.5: C#5
+  m161 241: D5
+  m162 241.5: F#4 A4
+  m162 242: D4 [F#4 A4]
+  m162 242.5: C#4 [F#4 A4]
+  m163 243: D4 G4 Bb4
+  m163 243.5: C#4 [G4 Bb4]
+  m163 244: D4 [G4 Bb4]
+  m164 244.5: D3 F#4 A4
+  m164 245: A5
+  m164 245.5: G#5
+  m165 246: A5
+  m165 246.5: G#5

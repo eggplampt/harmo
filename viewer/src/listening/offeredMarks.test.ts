@@ -7,15 +7,13 @@ import type {
   TonicizationReading,
 } from "../analysisDocument";
 import type { Heard } from "../lanes/heard";
-import { analysis, keyChange, tonicization } from "../testing/documentBuilders";
+import { analysis, keyChange, offeredMark, tonicization } from "../testing/documentBuilders";
 import type { Listening } from "./listening";
 import { isOfferedShown, offeredNearKeyChange, offeredShownAt } from "./offeredMarks";
 
-const heardBy = { heard_by: [{ rank: 2, key: "G", figure: "V", score_gap: 0.4 }] };
-
 /** An offered mark at slice 3, which the listener knows of after slice 6. */
 function offered<Mark>(mark: Mark, inTop = false): OfferedMark<Mark> {
-  return { ...mark, ...heardBy, heard: { slice: 6, time: 6, measure: "2" }, in_top: inTop };
+  return offeredMark(mark, { in_top: inTop });
 }
 
 const halfCadence: CadencePlace = { kind: "HC", key: "G", slice: 3, time: 3, measure: "1" };

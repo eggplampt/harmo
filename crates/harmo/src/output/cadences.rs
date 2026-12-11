@@ -100,7 +100,7 @@ pub fn cadences_output(
         cadences.iter().filter(|c| !from.contains(c)).map(|c| place(context, c)).collect()
     };
     let top_places: Vec<CadencePlaceOutput> = top.iter().map(|c| place(context, c)).collect();
-    let heard_there = |_: &OfferedMoment, reading: &HeardThere| reading.cadence.clone().into_iter().collect();
+    let heard_there = |_: &OfferedMoment, reading: &HeardThere| reading.cadences.clone();
     let is_top = |cadence: &CadencePlaceOutput| top_places.contains(cadence);
     CadencesOutput {
         offered: offered_events(offered, heard_there, is_top, |a, b| a == b),

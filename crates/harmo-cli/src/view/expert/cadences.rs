@@ -38,8 +38,8 @@ pub struct ExpertCadence {
 /// What the readings offered at one moment hear there, in the order offered.
 struct MomentHeard {
     time: f64,
-    /// The type of the cadence each reading hears arriving at the moment, if any.
-    kinds: Vec<Option<&'static str>>,
+    /// The types of the cadences each reading hears arriving at the moment.
+    kinds: Vec<Vec<&'static str>>,
     /// Whether each reading ends a phrase at the moment.
     endings: Vec<bool>,
 }
@@ -65,7 +65,7 @@ pub fn expert_cadences(piece: &BenchPiece, engine: &EngineReading) -> Option<Exp
 fn moment_heard(time: f64, heard: &[OfferedHearing]) -> MomentHeard {
     MomentHeard {
         time,
-        kinds: heard.iter().map(|h| h.cadence.map(|cadence| cadence.kind.abbreviation())).collect(),
+        kinds: heard.iter().map(|h| h.cadences_now().map(|c| c.kind.abbreviation()).collect()).collect(),
         endings: heard.iter().map(|h| h.ends_phrase).collect(),
     }
 }
@@ -100,13 +100,15 @@ fn offered_cadence(
     time: f64,
     near: &[&MomentHeard],
 ) -> (bool, Option<&'static str>, bool) {
-    if near.iter().any(|m| m.kinds.contains(&Some(kind))) {
-        return (true, Some(kind), near.iter().any(|m| m.kinds.first() == Some(&Some(kind))));
+    let hears = |kinds: &Vec<&'static str>| kinds.contains(&kind);
+    if near.iter().any(|m| m.kinds.iter().any(hears)) {
+        return (true, Some(kind), near.iter().any(|m| m.kinds.first().is_some_and(hears)));
     }
     let distance = |m: &&&MomentHeard| (m.time - time).abs();
-    let heard = near.iter().filter(|m| m.kinds.iter().any(Option::is_some));
+    let heard = near.iter().filter(|m| m.kinds.iter().any(|kinds| !kinds.is_empty()));
     let nearest = heard.min_by(|a, b| distance(a).total_cmp(&distance(b)));
-    let first = nearest.and_then(|m| m.kinds.iter().enumerate().find_map(|(rank, k)| k.map(|k| (rank, k))));
+    let first =
+        nearest.and_then(|m| m.kinds.iter().enumerate().find_map(|(rank, k)| k.first().map(|&k| (rank, k))));
     (false, first.map(|(_, k)| k), first.is_some_and(|(rank, _)| rank == 0))
 }
 
@@ -120,7 +122,8 @@ mod tests {
     }
 
     fn moment(time: f64, kinds: &[Option<&'static str>], endings: &[bool]) -> MomentHeard {
-        MomentHeard { time, kinds: kinds.to_vec(), endings: endings.to_vec() }
+        let kinds = kinds.iter().map(|kind| kind.iter().copied().collect()).collect();
+        MomentHeard { time, kinds, endings: endings.to_vec() }
     }
 
     #[test]

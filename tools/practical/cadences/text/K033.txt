@@ -1,0 +1,71 @@
+K033: early-choral-bach-johann-sebastian-chorales-089, measure 7, time 23.0
+expert's cadence label: a phrase ending (the analyst marks phrase endings, not cadence types), at time 23.0
+cadence to judge: HC in G, arriving at time 23.0
+
+=== early-choral-bach-johann-sebastian-chorales-089 around 23
+--- expert (main)
+m3         11.00   b: i64 [Bm]
+m3         12.00   b: V7 [F#Mm7]
+m1281      13.00   b: i [Bm]
+m6         17.00   b: V6/V [C#M]
+m6         17.50   b: V65/V [C#Mm7]
+m6         18.00   b: v [F#m]
+m6         19.00   D: IV2/i [GMm7]
+m6         20.00   D: viio6 [C#d]
+m7         21.00   D: I6 [DM]
+m7         21.50   G: V65 [DMm7]
+m7         22.00   G: i [Gm]
+m7         23.00   G: V [DM]
+m7         24.50   G: V7 [DMm7]
+m8         25.00   G: vi6 [Em]
+m8         26.00   e: viio65 [D#dd7]
+m8         27.00   e: V6 [BM]
+m8         27.50   e: V65 [BMm7]
+m8         28.00   e: i [Em]
+m9         29.00   e: V [BM]
+--- expert (BCMH)
+m3         11.00   b: i64 [Bm]
+m3         12.00   b: V7 [F#Mm7]
+m4         13.00   b: i [Bm]
+m6         17.00   b: V6/V [C#M]
+m6         18.00   b: v [F#m]
+m6         19.00   G: V2/IV [GMm7]
+m6         20.00   G: viio6/V [C#d]
+m7         21.00   G: V65 [DMm7]
+m7         22.00   G: i [Gm]
+m7         23.00   G: V [DM]
+m7         24.00   G: V7 [DMm7]
+m8         25.00   G: vi6 [Em]
+m8         26.00   e: viio65 [D#dd7]
+m8         27.00   e: V65 [BMm7]
+m8         28.00   e: i [Em]
+m9         29.00   e: V [BM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m3 11: F#3 B3 F#4 D5
+  m3 12: F#2 A#3 E4 C#5
+  m3 12.5: D4 B4 [F#2 A#3]
+  m4 13: B2 F#3 D4 B4
+  m5 16: B3 F#4 D5
+  m5 16.5: A3 [B3 F#4 D5]
+  m6 17: E#3 G#3 G#4 C#5
+  m6 17.5: B4 [E#3 G#3 G#4]
+  m6 18: F#3 C#4 F#4 A4
+  m6 19: F3 D4 G4 B4
+  m6 20: E3 E4 G4 C#5
+  m7 21: F#3 D4 A4 D5
+  m7 21.5: C4 [F#3 A4 D5]
+  m7 22: G3 G4 [C4 D5]
+  m7 22.5: Bb3 [G3 G4 D5]
+  m7 23: D3 A3 F#4 D5
+  m7 24: D3 D4 F#4 A4
+  m7 24.5: C4 [D3 F#4 A4]
+  m8 25: G3 B3 F#4 B4
+  m8 25.5: E4 [G3 B3 B4]
+  m8 26: F#3 C4 D#4 A4
+  m8 26.5: E3 E4 [C4 A4]
+  m8 27: D#3 B3 F#4 B4
+  m8 27.5: A4 [D#3 B3 F#4]
+  m8 28: E3 B3 F#4 G4
+  m8 28.5: E4 [E3 B3 G4]
+  m9 29: B2 B3 E4 F#4
+  m9 30: D#4 [B2 B3 F#4]

@@ -1,7 +1,7 @@
 /**
  * What the reader has selected. A selection belongs to one point of view:
  * the reading ranked first at the end of the whole piece, or what the listener holds at the playhead,
- * except for what another offered reading hears, which both points of view show.
+ * except for what the readings offered hear, which both points of view show.
  */
 export type Selection = FinalSelection | HeldSelection | OfferedSelection;
 
@@ -48,7 +48,7 @@ const OFFERED_KINDS = [
   "offeredTonicization",
 ];
 
-/** Reports whether a selection is something that another offered reading hears. */
+/** Reports whether a selection is something that readings offered hear. */
 export function isOfferedSelection(selection: Selection): selection is OfferedSelection {
   return OFFERED_KINDS.includes(selection.kind);
 }

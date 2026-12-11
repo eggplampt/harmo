@@ -555,6 +555,8 @@ export type OfferedMark<Mark> = Mark & {
   heard_by: OfferedHearer[];
   /** The slice after which the offered readings are judged, from which the listener knows of it. */
   heard: Place;
+  /** "Interpretive" where some reading offered at its place does not hear it, otherwise "Determined". */
+  status: Status;
   /** Whether the reading ranked first at the end has it too, which only the whole-piece view may read. */
   in_top: boolean;
 };

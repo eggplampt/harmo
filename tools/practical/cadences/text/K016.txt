@@ -1,0 +1,36 @@
+K016: piano-sonatas-beethoven-ludwig-van-op031-no3-1, measure 85, time 255.0
+expert's cadence label: PAC in Bb, at time 255.00000000000009
+cadence to judge: HC in Eb, arriving at time 255.0
+
+=== piano-sonatas-beethoven-ludwig-van-op031-no3-1 around 255
+--- expert (main)
+m82       243.00   Bb: I [BbM]
+m83       246.00   Bb: IV6 [EbM]
+m84       249.00   Bb: ii6 [Cm]
+m85       252.00   Bb: V7 [FMm7]
+m86       255.00   Bb: I [BbM]
+m87       258.00   Eb: I [EbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m82 243: Bb3 D4 Bb4
+  m82 243.5: Bb4 [Bb3 D4]
+  m82 244: B4
+  m82 244.5: C5
+  m82 245: C#5
+  m82 245.5: D5
+  m83 246: G3 Bb3 Eb5
+  m84 249: Eb3 C4 G4
+  m85 252: F3 C4 Eb4 Bb4
+  m85 252.5: A4 [F3 C4 Eb4]
+  m85 253: F3 C4 Eb4 A4
+  m85 253.5: G4 [F3 C4 Eb4]
+  m85 254: F3 C4 Eb4 A4
+  m85 254.5: A3 C5 [F3 Eb4]
+  m86 255: Bb2 Bb3 D4 Bb4
+  m86 255.5: Bb3 Bb4 [D4]
+  m86 256: B3 B4
+  m86 256.5: C4 C5
+  m86 257: C#4 C#5
+  m86 257.5: D4 D5
+  m87 258: Eb4 Eb5
+  m88 261: Eb3 G3 Eb4 G4
+  m88 263: Ab3 Ab4 [Eb3 Eb4]

@@ -97,7 +97,7 @@ pub fn count_offered(
     };
     for (at, heard) in hearings.iter().enumerate() {
         let verdicts: Vec<bool> =
-            heard.iter().filter_map(|h| h.cadence).map(|c| acceptable(&c, at)).collect();
+            heard.iter().flat_map(OfferedHearing::cadences_now).map(|c| acceptable(&c, at)).collect();
         let Some(first) = verdicts.iter().position(|&is| is) else { continue };
         closure.order.moments += 1;
         closure.order.out_of_order += u64::from(first > 0);
@@ -108,7 +108,7 @@ pub fn count_offered(
 /// The distinct cadences that the readings offered at a moment hear arriving there, in the order offered.
 pub fn distinct_cadences(heard: &[OfferedHearing]) -> Vec<Cadence> {
     let mut found: Vec<Cadence> = Vec::new();
-    for cadence in heard.iter().filter_map(|h| h.cadence) {
+    for cadence in heard.iter().flat_map(OfferedHearing::cadences_now) {
         if !found.contains(&cadence) {
             found.push(cadence);
         }

@@ -1,3 +1,4 @@
+use harmo::output::analysis::Status;
 use harmo::output::offered::events::*;
 use harmo::output::offered::moments::HeardThere;
 use harmo::output::offered::moments::OfferedMoment;
@@ -18,7 +19,7 @@ fn moment(at: usize, endings: &[bool]) -> OfferedMoment {
         .enumerate()
         .map(|(index, &ends_phrase)| HeardThere {
             hearer: hearer(index + 1),
-            cadence: None,
+            cadences: vec![],
             ends_phrase,
             key_changes: vec![],
             tonicizations: vec![],
@@ -54,4 +55,14 @@ fn an_event_heard_at_two_moments_is_listed_twice() {
 fn an_event_is_known_after_the_slice_its_readings_are_judged_at() {
     let listed = endings(&[moment(2, &[false]), moment(5, &[false, true])], &[]);
     assert_eq!(listed[0].heard.slice, 8);
+}
+
+#[test]
+fn an_event_that_every_reading_offered_hears_is_determined() {
+    assert_eq!(endings(&[moment(5, &[true, true])], &[])[0].status, Status::Determined);
+}
+
+#[test]
+fn an_event_that_some_reading_offered_does_not_hear_is_interpretive() {
+    assert_eq!(endings(&[moment(5, &[false, true])], &[])[0].status, Status::Interpretive);
 }

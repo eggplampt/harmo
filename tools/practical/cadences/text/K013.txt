@@ -1,0 +1,93 @@
+K013: piano-sonatas-mozart-wolfgang-amadeus-k570-3, measure 30, time 118.5
+expert's cadence label: PAC in F, at time 119.5
+cadence to judge: HC in Bb, arriving at time 118.5
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k570-3 around 118.5
+--- expert (main)
+m27       106.50   Bb: viio6/vi [F#d]
+m27       107.50   Bb: vi6 [Gm]
+m28       108.50   Bb: V6/V [CM]
+m28       109.50   Bb: V [FM]
+m28       110.50   Bb: viio6/V [Ed]
+m28       111.50   Bb: V6 [FM]
+m29       112.50   F: I6 [FM]
+m29       114.50   F: ii65 [Gmm7]
+m30       116.50   F: I64 [FM]
+m30       117.50   F: V7 [CMm7]
+m30       118.50   F: I [FM]
+m31       120.50   Bb: iio/ii [Dd]
+m31       122.50   Bb: V7/ii [GMm7]
+m32       124.50   Bb: ii [Cm]
+m32       126.50   Bb: V7 [FMm7]
+--- expert (DT)
+m27       106.50   g: viio6 [F#d]
+m27       107.50   g: i6 [Gm]
+m28       108.50   F: V6 [CM]
+m28       109.50   F: I [FM]
+m28       110.50   F: viio6 [Ed]
+m28       111.50   F: I6 [FM]
+m29       114.50   F: ii65 [Gmm7]
+m30       116.50   F: I64 [FM]
+m30       117.50   F: V7 [CMm7]
+m30       118.50   F: I [FM]
+m31       120.50   c: iio [Dd]
+m31       122.50   c: V [GM]
+m32       124.50   c: i [Cm]
+m32       126.50   Bb: V7 [FMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m27 106.5: A4 F#5
+  m27 107: C5 [F#5]
+  m27 107.5: Bb4 G5
+  m27 108: D5 D6
+  m28 108.5: E4 B5
+  m28 108.75: C6 [E4]
+  m28 109: G4 D6
+  m28 109.25: C6 [G4]
+  m28 109.5: F4 Bb5
+  m28 109.75: A5 [F4]
+  m28 110: A4 G5
+  m28 110.25: F5 [A4]
+  m28 110.5: G4 E5
+  m28 111: Bb4 [E5]
+  m28 111.5: A4 F5
+  m28 112: C5 C6
+  m29 112.5: A3 F4 F6
+  m29 112.75: E6 [A3 F4]
+  m29 113: D6 [A3 F4]
+  m29 113.25: C6 [A3 F4]
+  m29 113.5: Bb5
+  m29 113.75: A5
+  m29 114: G5
+  m29 114.25: F5
+  m29 114.5: Bb3 F4 G4 D6
+  m29 114.75: C6 [Bb3 F4 G4]
+  m29 115: Bb5 [Bb3 F4 G4]
+  m29 115.25: A5 [Bb3 F4 G4]
+  m29 115.5: G5
+  m29 115.75: F5
+  m29 116: E5
+  m29 116.25: D5
+  m30 116.5: C4 A4 C5
+  m30 116.75: F5 [C4 A4]
+  m30 117: A5 [C4 A4]
+  m30 117.25: C6 [C4 A4]
+  m30 117.5: Bb4 C6 [C4]
+  m30 117.75: Bb5 [C4 Bb4]
+  m30 118: A5 [C4 Bb4]
+  m30 118.25: G5 [C4 Bb4]
+  m30 118.5: F4 Bb4 G5
+  m30 119.5: A4 F5 [F4]
+  m30 120: F4 [F4]
+  m31 120.5: D2 D5 F5
+  m31 121: D3 D5 F5
+  m31 121.5: D3 [D5 F5]
+  m31 122: D3 F5 Ab5
+  m31 122.5: G2 B4 D5
+  m31 123: G3 B4 D5
+  m31 123.5: G3 [B4 D5]
+  m31 124: G3 D5 F5
+  m32 124.5: C2 C5 Eb5
+  m32 125: C3 C5 Eb5
+  m32 125.5: C3 [C5 Eb5]
+  m32 126: C3 Eb5 G5
+  m32 126.5: F2 A4 C5

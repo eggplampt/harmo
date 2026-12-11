@@ -1,0 +1,299 @@
+[
+ {
+  "name": "K001",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k283-2",
+  "measure": 13,
+  "time": 51.0,
+  "label_time": 52.0,
+  "expert": "PAC in G",
+  "judge": "HC in C"
+ },
+ {
+  "name": "K002",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k283-3",
+  "measure": 159,
+  "time": 238.5,
+  "label_time": 238.5,
+  "expert": "HC in G",
+  "judge": "IAC in D"
+ },
+ {
+  "name": "K003",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k284-3",
+  "measure": 46,
+  "time": 166.0,
+  "label_time": 165.99999999999974,
+  "expert": "PAC in A",
+  "judge": "HC in D"
+ },
+ {
+  "name": "K004",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k284-3",
+  "measure": 84,
+  "time": 302.0,
+  "label_time": 301.9999999999999,
+  "expert": "PAC in A",
+  "judge": "HC in D"
+ },
+ {
+  "name": "K005",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k284-3",
+  "measure": 217,
+  "time": 778.0,
+  "label_time": 778.9999999999999,
+  "expert": "PAC in A",
+  "judge": "HC in D"
+ },
+ {
+  "name": "K006",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k284-3",
+  "measure": 263,
+  "time": 930.0,
+  "label_time": 930.0000000000003,
+  "expert": "PAC in A",
+  "judge": "HC in D"
+ },
+ {
+  "name": "K007",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k309-2",
+  "measure": 39,
+  "time": 117.0,
+  "label_time": 117.00000000000011,
+  "expert": "PAC in C",
+  "judge": "HC in F"
+ },
+ {
+  "name": "K008",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k309-2",
+  "measure": 59,
+  "time": 177.0,
+  "label_time": 177.00000000000014,
+  "expert": "PAC in C",
+  "judge": "HC in F"
+ },
+ {
+  "name": "K009",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k311-1",
+  "measure": 38,
+  "time": 154.0,
+  "label_time": 154.00000000000003,
+  "expert": "PAC in A",
+  "judge": "HC in D"
+ },
+ {
+  "name": "K010",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k330-2",
+  "measure": 53,
+  "time": 142.5,
+  "label_time": 142.5,
+  "expert": "PAC in C",
+  "judge": "HC in F"
+ },
+ {
+  "name": "K011",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k331-2",
+  "measure": 47,
+  "time": 141.0,
+  "label_time": 141.0,
+  "expert": "PAC in A",
+  "judge": "HC in D"
+ },
+ {
+  "name": "K012",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k545-2",
+  "measure": 23,
+  "time": 69.0,
+  "label_time": 70.0,
+  "expert": "PAC in D",
+  "judge": "HC in G"
+ },
+ {
+  "name": "K013",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k570-3",
+  "measure": 30,
+  "time": 118.5,
+  "label_time": 119.5,
+  "expert": "PAC in F",
+  "judge": "HC in Bb"
+ },
+ {
+  "name": "K014",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no3-1",
+  "measure": 43,
+  "time": 172.0,
+  "label_time": 171.99999999999997,
+  "expert": "HC in G",
+  "judge": "PAC in D"
+ },
+ {
+  "name": "K015",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no3-1",
+  "measure": 53,
+  "time": 212.0,
+  "label_time": 211.99999999999997,
+  "expert": "HC in G",
+  "judge": "PAC in D"
+ },
+ {
+  "name": "K016",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "measure": 85,
+  "time": 255.0,
+  "label_time": 255.00000000000009,
+  "expert": "PAC in Bb",
+  "judge": "HC in Eb"
+ },
+ {
+  "name": "K017",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op110-1",
+  "measure": 37,
+  "time": 111.0,
+  "label_time": 111.0,
+  "expert": "PAC in Eb",
+  "judge": "HC in Ab"
+ },
+ {
+  "name": "K018",
+  "piece": "early-choral-bach-johann-sebastian-chorales-239",
+  "measure": 9,
+  "time": 38.0,
+  "label_time": 38.0,
+  "expert": "phrase end",
+  "judge": "HC in C"
+ },
+ {
+  "name": "K019",
+  "piece": "early-choral-bach-johann-sebastian-chorales-216",
+  "measure": 5,
+  "time": 20.0,
+  "label_time": 20.0,
+  "expert": "phrase end",
+  "judge": "HC in A"
+ },
+ {
+  "name": "K020",
+  "piece": "early-choral-bach-johann-sebastian-chorales-169",
+  "measure": 11,
+  "time": 46.0,
+  "label_time": 46.0,
+  "expert": "phrase end",
+  "judge": "HC in A"
+ },
+ {
+  "name": "K021",
+  "piece": "early-choral-bach-johann-sebastian-chorales-244",
+  "measure": 13,
+  "time": 54.0,
+  "label_time": 54.0,
+  "expert": "phrase end",
+  "judge": "HC in c"
+ },
+ {
+  "name": "K022",
+  "piece": "early-choral-bach-johann-sebastian-chorales-286",
+  "measure": 2,
+  "time": 7.0,
+  "label_time": 7.0,
+  "expert": "phrase end",
+  "judge": "HC in b"
+ },
+ {
+  "name": "K023",
+  "piece": "early-choral-bach-johann-sebastian-chorales-202",
+  "measure": 13,
+  "time": 54.0,
+  "label_time": 54.0,
+  "expert": "phrase end",
+  "judge": "HC in e"
+ },
+ {
+  "name": "K024",
+  "piece": "early-choral-bach-johann-sebastian-chorales-227",
+  "measure": 9,
+  "time": 35.0,
+  "label_time": 35.0,
+  "expert": "phrase end",
+  "judge": "HC in g"
+ },
+ {
+  "name": "K025",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k310-2",
+  "measure": 68,
+  "time": 200.0,
+  "label_time": 200.0,
+  "expert": "HC",
+  "judge": "HC in F"
+ },
+ {
+  "name": "K026",
+  "piece": "early-choral-bach-johann-sebastian-chorales-069",
+  "measure": 2,
+  "time": 5.0,
+  "label_time": 5.0,
+  "expert": "phrase end",
+  "judge": "HC in G"
+ },
+ {
+  "name": "K027",
+  "piece": "early-choral-bach-johann-sebastian-chorales-299",
+  "measure": 4,
+  "time": 16.0,
+  "label_time": 16.0,
+  "expert": "phrase end",
+  "judge": "HC in Eb"
+ },
+ {
+  "name": "K028",
+  "piece": "early-choral-bach-johann-sebastian-chorales-123",
+  "measure": 7,
+  "time": 21.0,
+  "label_time": 21.0,
+  "expert": "phrase end",
+  "judge": "HC in a"
+ },
+ {
+  "name": "K029",
+  "piece": "early-choral-bach-johann-sebastian-chorales-286",
+  "measure": 7,
+  "time": 23.0,
+  "label_time": 23.0,
+  "expert": "phrase end",
+  "judge": "HC in G"
+ },
+ {
+  "name": "K030",
+  "piece": "early-choral-bach-johann-sebastian-chorales-142",
+  "measure": 1,
+  "time": 6.0,
+  "label_time": 6.0,
+  "expert": "phrase end",
+  "judge": "HC in F"
+ },
+ {
+  "name": "K031",
+  "piece": "early-choral-bach-johann-sebastian-chorales-304",
+  "measure": 10,
+  "time": 39.0,
+  "label_time": 39.0,
+  "expert": "phrase end",
+  "judge": "HC in Bb"
+ },
+ {
+  "name": "K032",
+  "piece": "early-choral-bach-johann-sebastian-chorales-096",
+  "measure": 3,
+  "time": 14.0,
+  "label_time": 14.0,
+  "expert": "phrase end",
+  "judge": "HC in d"
+ },
+ {
+  "name": "K033",
+  "piece": "early-choral-bach-johann-sebastian-chorales-089",
+  "measure": 7,
+  "time": 23.0,
+  "label_time": 23.0,
+  "expert": "phrase end",
+  "judge": "HC in G"
+ }
+]

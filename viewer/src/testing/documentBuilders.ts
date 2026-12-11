@@ -3,6 +3,7 @@ import type {
   Cadence,
   JointOffer,
   KeyChange,
+  OfferedMark,
   PhraseEnding,
   Reading,
   Segment,
@@ -21,6 +22,24 @@ export function offer(
   extra: Partial<JointOffer> = {},
 ): JointOffer {
   return { reading: reading(key, figure), score_gap: gap, trace: [], rank_history: [], ...extra };
+}
+
+/**
+ * Builds what readings offered hear at a mark's place, for tests: heard by the second reading offered there,
+ * V in G, and known after slice 6. It is open to interpretation unless the status given says otherwise.
+ */
+export function offeredMark<Mark>(
+  mark: Mark,
+  extra: Partial<OfferedMark<object>> = {},
+): OfferedMark<Mark> {
+  return {
+    ...mark,
+    heard_by: [{ rank: 2, key: "G", figure: "V", score_gap: 0.4 }],
+    heard: { slice: 6, time: 6, measure: "2" },
+    status: "Interpretive",
+    in_top: false,
+    ...extra,
+  };
 }
 
 /** Builds a span of the reading ranked first at the end that offers its own reading and any others given. */
