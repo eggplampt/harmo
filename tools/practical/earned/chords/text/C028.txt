@@ -1,0 +1,74 @@
+C028: piano-sonatas-mozart-wolfgang-amadeus-k333-3, measure X2, time 798.5 (quarter notes from the start)
+judging point: time 806.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: 
+chord to judge: F M 64 (F major triad, second inversion)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k333-3 around 798.5
+--- expert (main)
+--- expert (DT)
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m198 790.75: E5
+  m198 791: Db5
+  m198 791.25: Bb4
+  m198 791.5: G4
+  m198 791.75: E4
+  mX1 792: Db4
+  mX1 792.25: Bb3
+  mX1 792.5: G3
+  mX1 792.75: E3
+  mX1 793: Db3
+  mX1 793.25: Bb2
+  mX1 793.5: G2
+  mX1 793.75: E2
+  mX1 794: F1 F2 F3 [E2]
+  mX2 796: F3
+  mX2 796.062: A3
+  mX2 796.125: G3
+  mX2 796.188: F3
+  mX2 796.25: G3
+  mX2 796.312: A3
+  mX2 796.375: Bb3
+  mX2 796.438: C4
+  mX2 796.5: D4
+  mX2 796.562: Eb4
+  mX2 796.625: F4
+  mX2 796.688: G4
+  mX2 796.75: A4
+  mX2 796.812: Bb4
+  mX2 796.875: C5
+  mX2 796.938: D5
+  mX2 797: Eb5
+  mX2 797.062: F5
+  mX2 797.125: G5
+  mX2 797.188: A5
+  mX2 797.25: Bb5
+  mX2 797.312: C6
+  mX2 797.375: D6
+  mX2 797.438: Eb6
+  mX2 797.5: F6
+  mX2 798.375: Bb4
+  mX2 798.5: C5   <== the moment
+  mX2 802: F3 A3 C4 Eb4 [C5]
+  mX2 802.5: B4 [F3 A3 C4 Eb4]
+  mX2 802.625: C5 [F3 A3 C4 Eb4]
+  mX2 802.75: D5 [F3 A3 C4 Eb4]
+  mX2 802.875: Eb5 [F3 A3 C4 Eb4]
+  mX2 803: F5 [F3 A3 C4 Eb4]
+  mX2 803.125: G5 [F3 A3 C4 Eb4]
+  mX2 803.25: A5 [F3 A3 C4 Eb4]
+  mX2 803.375: Bb5 [F3 A3 C4 Eb4]
+  mX2 803.5: C6 [F3 A3 C4 Eb4]
+  mX2 803.625: D6 [F3 A3 C4 Eb4]
+  mX2 803.75: Eb6 [F3 A3 C4 Eb4]
+  mX2 803.875: D6 [F3 A3 C4 Eb4]
+  mX3 804: F6 [F3 A3 C4 Eb4]
+  mX3 804.25: Eb6 [F3 A3 C4 Eb4]
+  mX3 804.5: D6 [F3 A3 C4 Eb4]
+  mX3 804.75: C6 [F3 A3 C4 Eb4]
+  mX3 805: Eb6
+  mX3 805.25: D6
+  mX3 805.5: C6
+  mX3 805.75: Bb5
+  mX3 806: D6
+  mX3 806.25: C6
+  mX3 806.5: Bb5   (last onset heard by the judging point)

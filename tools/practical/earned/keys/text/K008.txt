@@ -1,0 +1,58 @@
+K008: piano-sonatas-mozart-wolfgang-amadeus-k332-3, measure 206, time 617 (quarter notes from the start)
+judging point: time 625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: iv43 | F: iv43
+key to judge: f (F minor)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k332-3 around 617
+--- expert (main)
+m204      609.00   F: I [FM]
+m206      615.00   F: viio6/V [Bd]
+m206      616.50   F: iv43 [Bbmm7]
+--- expert (DT)
+m204      609.00   F: I [FM]
+m206      615.00   F: viio6/V [Bd]
+m206      616.50   F: iv43 [Bbmm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m204 609: F4 A5
+  m204 609.25: C6 [F4]
+  m204 609.5: F6 [F4]
+  m204 609.75: A5 [F4]
+  m204 610: G5
+  m204 610.25: E6
+  m204 610.5: F5
+  m204 610.75: D6
+  m204 611: E5
+  m204 611.25: C6
+  m204 611.5: D5
+  m204 611.75: Bb5
+  m205 612: C5
+  m205 612.25: A5
+  m205 612.5: Bb4
+  m205 612.75: G5
+  m205 613: A4
+  m205 613.25: F5
+  m205 613.5: G4
+  m205 613.75: E5
+  m205 614: F4
+  m205 614.25: D5
+  m205 614.5: E4
+  m205 614.75: C5
+  m206 615: D4 B4
+  m206 615.5: D3 [D4 B4]
+  m206 616: F3 [D4 B4]
+  m206 616.5: Ab3 Db4 Bb4
+  m206 617: G3 [Db4 Bb4]   <== the moment
+  m206 617.5: F3 [Db4 Bb4]
+  m207 618: Db5 Bb5 [F3]
+  m207 618.5: E3 [Db5 Bb5]
+  m207 619: G3 [Db5 Bb5]
+  m207 619.5: Db4 G4 E5
+  m207 620: C4 [G4 E5]
+  m207 620.5: Bb3 [G4 E5]
+  m208 621: A3
+  m208 621.5: C6
+  m208 622: C6
+  m208 622.5: Bb3
+  m208 623: D6
+  m208 623.5: D6
+  m209 624: C4 A4 C5 F5   (last onset heard by the judging point)

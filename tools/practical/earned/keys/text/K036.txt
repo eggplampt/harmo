@@ -1,0 +1,55 @@
+K036: variations-and-grounds-beethoven-ludwig-van-op34, measure 69, time 159 (quarter notes from the start)
+judging point: time 167 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: viio | G: viio
+key to judge: g (G minor)
+
+=== variations-and-grounds-beethoven-ludwig-van-op34 around 159
+--- expert (main)
+m67       151.50   Bb: I [BbM]
+m67       154.00   G: I [GM]
+m68       156.50   G: IV64 [CM]
+m68       157.50   G: I [GM]
+m69       158.50   G: viio [F#d]
+--- expert (B)
+m67       151.50   Bb: I [BbM]
+m67       154.00   G: I [GM]
+m68       156.50   G: IV64 [CM]
+m68       157.50   G: I [GM]
+m69       158.50   G: viio [F#d]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m66 151.25: A3 [F2]
+  m67 151.5: Bb2 Bb3
+  m67 151.75: D4 [Bb2]
+  m67 152: F2 F3
+  m67 152.25: Bb3 [F2]
+  m67 152.5: D2 D3
+  m67 152.75: F3 [D2]
+  m67 153: Bb1 Bb2
+  m67 153.5: D4 D5
+  m67 154: C#4 C#5
+  m68 154.5: D4 D5
+  m68 155: G3 C#5
+  m68 155.5: B3 D5
+  m68 156: G3 G5
+  m68 156.5: C4 E5
+  m68 157: G3 G5
+  m68 157.5: B3 D5
+  m68 158: G3 G5
+  m69 158.5: A3 C5
+  m69 159: G3 C6   <== the moment
+  m69 159.5: C4 A5
+  m69 160: G3 F#5
+  m69 160.5: B3 G5
+  m69 161: G3 D5
+  m69 161.5: G4 B5
+  m69 162: D4 G5
+  m70 162.5: B3 D5
+  m70 163: D4 G5
+  m70 163.5: G3 B4
+  m70 164: A3 C5
+  m70 164.5: C4 E5
+  m70 165: B3 D5
+  m70 165.5: A3 C5
+  m70 166: G3 B4
+  m71 166.5: D3 B3 D5
+  m71 167: A#3 C#5 [D3]   (last onset heard by the judging point)

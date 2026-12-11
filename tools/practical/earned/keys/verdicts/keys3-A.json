@@ -1,0 +1,142 @@
+[
+ {
+  "name": "K041",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "The D7 at the moment is shared by both modes, but B naturals (m35, m37, B5 in m38) and E naturals surround it and it resolves to a G major chord with B2 in the bass at m39; nothing sounds B-flat or E-flat."
+ },
+ {
+  "name": "K042",
+  "verdict": "doubtful",
+  "relation": "subdominant key",
+  "confidence": "medium",
+  "reason": "The moment is an A major triad, but it stands between E major chords and is followed at once by B major chords with D#, cadencing in E; A as a key rests on this one chord."
+ },
+ {
+  "name": "K043",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "high",
+  "reason": "The G#-B-D-F diminished seventh at the moment carries F natural, and the following C#-E-G-Bb chord adds Bb: both are D minor colouring, leading to its dominant, though F# sounded in m255."
+ },
+ {
+  "name": "K044",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "low",
+  "reason": "The moment lies inside the bar where Gb5 sounds over F and C with Bb-A above, a chord taken from B-flat minor; the D naturals in m42 and m44 on either side show the mixture is brief."
+ },
+ {
+  "name": "K045",
+  "verdict": "doubtful",
+  "relation": "parallel key, just left",
+  "confidence": "medium",
+  "reason": "F minor closed at m327 (F-Ab), but the arpeggio C-F-A-C with A5 comes just before the moment and D and A naturals follow; only the shared dominant note C at the moment lets the minor linger."
+ },
+ {
+  "name": "K046",
+  "verdict": "plausible",
+  "relation": "relative key, just left",
+  "confidence": "low",
+  "reason": "The A minor chord one beat earlier follows an A minor phrase, and the G major sixth chord can be its subtonic chord moving to the relative major; from there G7-C and later Bb-F leave A minor behind."
+ },
+ {
+  "name": "K047",
+  "verdict": "doubtful",
+  "relation": "unrelated (relative of the D minor that the chord resolves to)",
+  "confidence": "medium",
+  "reason": "The C#-E-G-Bb chord resolves to a D minor triad and then G-Bb-D-E, which could be vi and ii of F, but no F or C chord sounds and E-flat chords precede."
+ },
+ {
+  "name": "K048",
+  "verdict": "plausible",
+  "relation": "dominant key, just left",
+  "confidence": "medium",
+  "reason": "The A major cadence (E7-A) ends one beat before, so the D major chord can still be heard as its subdominant; the G major chord with G natural on the next beat then turns it to D."
+ },
+ {
+  "name": "K049",
+  "verdict": "doubtful",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "Only the Eb4 at m10 beat 3 points to G minor; the G at the moment gains B natural a beat later and E minor and C major chords follow, with B and E natural throughout."
+ },
+ {
+  "name": "K050",
+  "verdict": "plausible",
+  "relation": "subdominant key, reached after the moment",
+  "confidence": "medium",
+  "reason": "The D-flat chord in first inversion is followed by C major, F7 with A natural and Eb, and then Db-F-Bb, a B-flat minor chord: the moment is heard back as III leading through V/V and V to i."
+ },
+ {
+  "name": "K051",
+  "verdict": "plausible",
+  "relation": "relative key",
+  "confidence": "high",
+  "reason": "A C major triad on C3 at the moment, then F-B over C back to C, a D7 with F#, G chords with a G7 and C major again in m155: a clear stretch in C."
+ },
+ {
+  "name": "K052",
+  "verdict": "doubtful",
+  "relation": "subdominant key",
+  "confidence": "medium",
+  "reason": "B major over an F# bass could be a dominant of E, and A naturals sounded in m42, but the F#7 chords with A# before and after make it a cadential six-four in B, and no E chord appears."
+ },
+ {
+  "name": "K053",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "G naturals sound just before the moment (G4, G3 in m87) and the dominant resolves to E-flat major chords with G throughout mm88-91; only the passing Cb4 in mm84-85 hints at minor."
+ },
+ {
+  "name": "K054",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "high",
+  "reason": "Bb natural is in every G-flat chord before and after the moment (mm247-250); a single passing Ebb6 at m247 is the only minor inflection and no Bbb sounds."
+ },
+ {
+  "name": "K055",
+  "verdict": "doubtful",
+  "relation": "relative key",
+  "confidence": "medium",
+  "reason": "E-B-G-C# is diatonic in D, but B minor chords precede it and it goes straight to F#7 with A# and a cadence on B minor; no D major chord or A dominant is heard."
+ },
+ {
+  "name": "K056",
+  "verdict": "plausible",
+  "relation": "dominant key",
+  "confidence": "medium",
+  "reason": "A C major chord has been held since m65 with no Bb anywhere, and B natural leads to C at m69; only the rising chromatic bass to F at m70 hints that C is a dominant."
+ },
+ {
+  "name": "K057",
+  "verdict": "doubtful",
+  "relation": "relative key",
+  "confidence": "medium",
+  "reason": "The diminished seventh on A could be read as F#-A-C-Eb aiming at G in C minor after an F minor seventh over Ab, but it resolves to an E-flat six-four, Bb7 and E-flat; no G or C minor chord sounds."
+ },
+ {
+  "name": "K058",
+  "verdict": "plausible",
+  "relation": "dominant key, just left",
+  "confidence": "low",
+  "reason": "E major cadenced at m30 (B7-E) one bar before, so the A major chord can still be heard as its subdominant; the D natural of the E7 on the next beat then makes A the tonic."
+ },
+ {
+  "name": "K059",
+  "verdict": "doubtful",
+  "relation": "supertonic key, approached after the moment",
+  "confidence": "medium",
+  "reason": "The D#-F#-A-C chord resolves to a C# minor chord, then A major over C# and E#-G#-B-D, the leading-tone seventh of F# minor, still unresolved at the judging point; the turn has only begun."
+ },
+ {
+  "name": "K060",
+  "verdict": "doubtful",
+  "relation": "key of the chord itself (submediant of g)",
+  "confidence": "medium",
+  "reason": "A long E-flat major triad sounds as if at rest, with C minor after it, but A naturals in the F major chord before and the D major chord with F# after place it in a B-flat or G minor setting."
+ }
+]

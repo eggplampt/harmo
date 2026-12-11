@@ -1,0 +1,26 @@
+C038: piano-sonatas-beethoven-ludwig-van-op007-1, measure 134, time 399.002 (quarter notes from the start)
+judging point: time 407.002 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: I
+chord to judge: Bb M 64 (B-flat major triad, second inversion)
+
+=== piano-sonatas-beethoven-ludwig-van-op007-1 around 399.002
+--- expert (main)
+m132      393.00   Bb: I [BbM]
+m132      394.00   Bb: V7 [FMm7]
+m133      396.00   Bb: I [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m131 392.502: Bb2 Bb3
+  m132 393.002: F2 F3
+  m132 394.002: F3 C4 Eb4 F4 Eb5 Eb6
+  m132 395.502: F3 A3 Eb4 C5 C6
+  m133 396.002: Bb3 D4 Bb4 Bb5
+  m133 397.002: F4 F5 F6
+  m133 397.502: D4 D5 D6
+  m133 398.502: Bb3 Bb4 Bb5
+  m134 399.002: F3 F4 F5   <== the moment, at time 399.002, while these notes sound
+  m134 400.002: D3 D4 D5
+  m134 400.502: Bb2 Bb3 Bb4
+  m134 401.502: F2 F3 F4
+  m135 402.002: Bb2 Bb3 Bb4
+  m135 403.502: Bb1 Bb2 D3 F3 Bb3
+  m136 405.002: Bb1 Bb2 D3 F3 Bb3   (last onset heard by the judging point)

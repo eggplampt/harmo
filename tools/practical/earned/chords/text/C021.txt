@@ -1,0 +1,71 @@
+C021: piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1, measure 342, time 1366.75 (quarter notes from the start)
+judging point: time 1374.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: I64
+chord to judge: Bb M (B-flat major triad, root position)
+
+=== piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1 around 1366.75
+--- expert (main)
+m341     1360.50   Eb: I [EbM]
+m341     1362.50   Eb: I6 [EbM]
+m342     1364.50   Bb: I64 [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m340 1359: Bb3 Bb5 [Bb5 Bb6]
+  m340 1359.25: C6 [Bb3 Bb5 Bb6]
+  m340 1359.5: D4 Bb5 [Bb5 Bb6]
+  m340 1359.75: C6 [D4 Bb5 Bb6]
+  m340 1360: Bb3 Bb5 [Bb5 Bb6]
+  m340 1360.25: C6 [Bb3 Bb5 Bb6]
+  m341 1360.5: Eb3 G5 Bb5 G6 [Bb5]
+  m341 1360.75: C6 [Eb3 G5 Bb5 G6]
+  m341 1361: Bb3 Bb5 [G5 Bb5 G6]
+  m341 1361.25: C6 [Bb3 G5 Bb5 G6]
+  m341 1361.5: G4 Bb5 [G5 Bb5 G6]
+  m341 1361.75: C6 [G4 G5 Bb5 G6]
+  m341 1362: Bb3 Bb5 [G5 Bb5 G6]
+  m341 1362.25: C6 [Bb3 G5 Bb5 G6]
+  m341 1362.5: G3 Eb5 Bb5 Eb6 [Bb5]
+  m341 1362.75: C6 [G3 Eb5 Bb5 Eb6]
+  m341 1363: Bb3 Bb5 [Eb5 Bb5 Eb6]
+  m341 1363.25: C6 [Bb3 Eb5 Bb5 Eb6]
+  m341 1363.5: Bb4 Bb5 [Eb5 Bb5 Eb6]
+  m341 1363.75: C6 [Bb4 Eb5 Bb5 Eb6]
+  m341 1364: Bb3 Bb5 [Eb5 Bb5 Eb6]
+  m341 1364.25: C6 [Bb3 Eb5 Bb5 Eb6]
+  m342 1364.5: F3 Db5 Bb5 Db6 [Bb5]
+  m342 1364.75: C6 [F3 Db5 Bb5 Db6]
+  m342 1365: Bb3 Bb5 [Db5 Bb5 Db6]
+  m342 1365.25: C6 [Bb3 Db5 Bb5 Db6]
+  m342 1365.5: A3 D5 Bb5 D6 [Bb5]
+  m342 1365.75: C6 [A3 D5 Bb5 D6]
+  m342 1366: Bb3 Bb5 [D5 Bb5 D6]
+  m342 1366.25: C6 [Bb3 D5 Bb5 D6]
+  m342 1366.5: F3 Bb5 [D5 Bb5 D6]
+  m342 1366.75: C6 [F3 D5 Bb5 D6]   <== the moment
+  m342 1367: D3 Bb5 [D5 Bb5 D6]
+  m342 1367.25: C6 [D3 D5 Bb5 D6]
+  m342 1367.5: C3 F5 Bb5 F6 [Bb5]
+  m342 1367.75: C6 [C3 F5 Bb5 F6]
+  m342 1368: Bb2 Bb5 [F5 Bb5 F6]
+  m342 1368.17: C6 [Bb2 F5 Bb5 F6]
+  m342 1368.33: Bb5 [Bb2 F5 Bb5 C6 F6]
+  m343 1368.5: F2 A5 F6
+  m343 1368.75: Bb5 [F2 A5 F6]
+  m343 1369: G2 A5 [A5 F6]
+  m343 1369.25: Bb5 [G2 A5 F6]
+  m343 1369.5: A2 A5 [A5 F6]
+  m343 1369.75: Bb5 [A2 A5 F6]
+  m343 1370: Bb2 A5 [A5 F6]
+  m343 1370.25: Bb5 [Bb2 A5 F6]
+  m343 1370.5: C3 A5 [A5 F6]
+  m343 1370.75: Bb5 [C3 A5 F6]
+  m343 1371: D3 A5 Eb6 [A5]
+  m343 1371.25: Bb5 [D3 A5 Eb6]
+  m343 1371.5: Eb3 A5 C6 [A5]
+  m343 1371.75: Bb5 [Eb3 A5 C6]
+  m343 1372: F3 A5 F6 [A5]
+  m343 1372.25: Bb5 [F3 A5 F6]
+  m344 1372.5: Bb1 F5 Ab5 D6 F6
+  m344 1373: Bb2 [F5 Ab5 D6 F6]
+  m344 1373.5: Bb1 F6 Ab6 D7 F7
+  m344 1374: Bb2 [F6 Ab6 D7 F7]
+  m344 1374.5: Bb1 [F6 Ab6 D7 F7]   (last onset heard by the judging point)

@@ -1,0 +1,31 @@
+K039: quartets-beethoven-ludwig-van-op018-no3-3, measure 43, time 129 (quarter notes from the start)
+judging point: time 137 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: I6
+key to judge: d (D minor)
+
+=== quartets-beethoven-ludwig-van-op018-no3-3 around 129
+--- expert (main)
+m41       121.00   D: ii [Em]
+m41       123.00   D: viio65/ii [D#dd7]
+m42       124.00   D: ii6 [Em]
+m42       126.00   D: viio7/V [G#dd7]
+m43       127.00   D: V64 [AM]
+m43       128.00   D: I6 [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m41 121: E3 G4 G5 [B4]
+  m41 122: A5
+  m41 123: F#3 A4 D#5 F#5
+  m42 124: G3 G4 B4 E5
+  m42 125: F#5
+  m42 126: G#3 F4 B4 D5
+  m43 127: A3 E4 A4 C#5
+  m43 128: F#4 B4 [A3]
+  m43 129: D4 B4 [A3]   <== the moment
+  m44 130: C#4 E4 A4 [A3]
+  m44 131: D4 F#4 B4 [A3]
+  m44 132: B3 D4 G4 [A3]
+  m45 133: A2 A3 C#4 F#4
+  m45 134: B3 D4 G4 [A2]
+  m45 135: G3 B3 E4 [A2]
+  m46 136: F#3 A3 D4 [A2]
+  m46 137: G3 B3 E4 [A2]   (last onset heard by the judging point)

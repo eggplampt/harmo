@@ -1,0 +1,17 @@
+C019: quartets-beethoven-ludwig-van-op131-5, measure 329, time 1318 (quarter notes from the start)
+judging point: time 1326 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: E: V43
+chord to judge: B M 64 (B major triad, second inversion)
+
+=== quartets-beethoven-ludwig-van-op131-5 around 1318
+--- expert (main)
+m328     1312.00   E: V43 [BMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m328 1312: A4
+  m328 1314: A4
+  m329 1316: F#4
+  m329 1318: F#4   <== the moment
+  m330 1320: D#4
+  m330 1322: D#4
+  m331 1324: F#4
+  m331 1326: F#4   (last onset heard by the judging point)

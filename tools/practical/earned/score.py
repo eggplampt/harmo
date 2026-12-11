@@ -2,13 +2,13 @@
 of a poor reading against an acceptable one for the earned rule (docs/measures.md, "Keeping a change").
 
 A reading's worth to a listener is taken as +1 where judged plausible ("same" or "another hearing"), -1 where judged
-wrong, and 0 where judged "less usual"; places whose expert label was judged questionable are left out. The worth of
+wrong, and 0 where judged "less usual" or, for keys and chords offered by layer, "doubtful"; places whose expert label was judged questionable are left out. The worth of
 an acceptable and of a poor reading offered after the first is the mean of its groups' worths, weighted by each
 group's share of those readings on `tune`, given as frames per group (right and written differently are taken as
 plausible, since they are an expert's label or say the same by another convention). The weight is the number of
 acceptable readings whose worth makes up for one poor reading: -worth(poor) / worth(acceptable). Its interval comes
-from resampling the places within each group. For comparison it also prints the weight with "less usual" counted as
-half wrong and as wrong.
+from resampling the places within each group. For comparison it also prints the weight with "less usual" (or
+"doubtful") counted as half wrong and as wrong. A group with no share is left out.
 
 usage: python3 tools/practical/earned/score.py SAMPLE.json VERDICTS_DIR right=N written=N defensible=N tendency=N
        unexplained=N
@@ -20,9 +20,10 @@ import pathlib
 import random
 import sys
 
-WORTH = {"same": 1, "another hearing": 1, "less usual": 0, "wrong": -1}
+WORTH = {"same": 1, "another hearing": 1, "plausible": 1, "less usual": 0, "doubtful": 0, "wrong": -1}
 LESS_USUAL = {"neutral": 0, "half wrong": -0.5, "wrong": -1}
-VERDICTS = ["same", "another hearing", "less usual", "wrong", "expert questionable"]
+VERDICTS = ["same", "another hearing", "plausible", "less usual", "doubtful", "wrong", "expert questionable"]
+HELD = ("less usual", "doubtful")
 
 
 def main():
@@ -46,7 +47,7 @@ def main():
         print(f"{group:<14}{cells}{agreed[group]:>8} of {len(places[group])}")
 
     def worth(group_places, less_usual=0):
-        values = [WORTH[v] if v != "less usual" else less_usual for verdicts in group_places for v in verdicts
+        values = [WORTH[v] if v not in HELD else less_usual for verdicts in group_places for v in verdicts
                   if v in WORTH]
         return sum(values) / len(values)
 
@@ -54,6 +55,7 @@ def main():
         worths = {group: worth(drawn[group], less_usual) for group in drawn}
         worths.update(right=1.0, written=1.0)
         def mean(groups):
+            groups = [g for g in groups if shares.get(g, 0) > 0]
             return sum(shares[g] * worths[g] for g in groups) / sum(shares[g] for g in groups)
 
         acceptable, poor = mean(["right", "written", "defensible"]), mean(["tendency", "unexplained"])

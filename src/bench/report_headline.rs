@@ -31,14 +31,16 @@ const POOR: &str = "2. Fewer poor readings offered: the readings offered that ar
 or unexplained), whatever their rank, per moment, judging the whole reading, the key alone and the chord alone. A rise \
 is allowed where that layer's readings are earned (below).";
 const EARNED: &str = "Are the readings offered earned? Per moment, the readings offered that are right, written \
-differently or defensible, less those that are not, each poor reading weighing as much as an acceptable one. Where \
-the interval of its change is not wholly below zero, a rise in that layer's poor readings does not count against the \
-change, in the set or collection concerned.";
+differently or defensible, less those that are not times the weight of a poor one, as measured by blind judging: \
+0.9 for whole readings, 0 for the key alone, 0.8 for the chord alone. Where the interval of its change is not \
+wholly below zero, a rise in that layer's poor readings does not count against the change, in the set or collection \
+concerned.";
 const LAYER_POOR: &str = "2b. Fewer poor keys and chords offered by layer: the keys and chords offered one layer at a \
 time, whatever their rank, judged by the key alone and the chord alone, that are not acceptable, per moment. A rise is \
 allowed where that layer's offers are earned (below).";
 const LAYER_EARNED: &str = "Are the offers by layer earned? Per moment, the keys and chords offered by layer that are \
-right, written differently or defensible, less those that are not.";
+right, written differently or defensible, less those that are not times the weight of a poor one: 0 for keys, 0.8 for \
+chords.";
 const BOTH: &str = "3. When experts disagree, are both views offered? Where two experts give different readings, \
 the share of the music where the engine offers both two bars after the moment, each layer offered on its own.";
 const SHARED: &str = "4. Where experts agree, is their reading offered? Where two experts give the same reading, the \

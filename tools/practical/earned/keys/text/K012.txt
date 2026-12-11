@@ -1,0 +1,39 @@
+K012: openscore-liedercorpus-kinkel-johanna-6-lieder-op-15-2-du-nahst, measure 15, time 60 (quarter notes from the start)
+judging point: time 68 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: V7
+key to judge: g (G minor)
+
+=== openscore-liedercorpus-kinkel-johanna-6-lieder-op-15-2-du-nahst around 60
+--- expert (main)
+m14        53.00   Bb: V7 [FMm7]
+m15        57.00   Bb: I [BbM]
+m15        59.00   G: V7 [DMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m13 52.5: D4 F4 Bb4 D5 [F3]
+  m14 53: F3 Bb4 Eb5
+  m14 53.5: C4 A4 [F3 Bb4 Eb5]
+  m14 54: C4 A4 [F3 Eb5]
+  m14 54.5: C4 G4 A4 Eb5 [F3]
+  m14 55: F3 F4 F5
+  m14 55.5: C4 A4 Eb5 [F3]
+  m14 56: C4 A4 C5 Eb5 [F3]
+  m14 56.3333: D5 [F3 C4 A4 C5]
+  m14 56.5: C4 A4 Eb5 [F3 D5]
+  m14 56.6667: C5 [F3 C4 A4 D5 Eb5]
+  m15 57: Bb2 Bb3 Bb4 D5
+  m15 57.5: D4 F4 [Bb2 Bb3 Bb4 D5]
+  m15 58: D4 F4 [Bb2 Bb3 Bb4 D5]
+  m15 58.5: D4 F4 [Bb2 Bb3 Bb4 D5]
+  m15 59: D2 D3 Bb4
+  m15 59.5: C4 F#4 [D2 D3 Bb4]
+  m15 60: C4 F#4 D5 [D2 D3 Bb4]   <== the moment
+  m15 60.5: C4 F#4 A4 [D2 D3 D5]
+  m16 61: G2 G3 B3 F4 G4 D5
+  m16 62: B4 [G2 G3 B3 F4 G4 D5]
+  m16 62.5: B4 [G2 G3 B3 F4 G4]
+  m16 63: B2 G3 D4 F4 G4
+  m16 64.5: G4 [B2 G3 D4 F4 G4]
+  m17 65: C3 G3 C4 Eb4 G4 Ab4
+  m17 66.5: G4 [C3 G3 C4 Eb4 G4]
+  m17 67: C3 G3 C4 Eb4 G4
+  m17 68: A2 A3 C4 Eb4 F#4 Eb5   (last onset heard by the judging point)

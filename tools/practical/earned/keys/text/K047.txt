@@ -1,0 +1,34 @@
+K047: quartets-beethoven-ludwig-van-op018-no1-2, measure 59, time 262 (quarter notes from the start)
+judging point: time 270 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: viio7/V
+key to judge: F (F major)
+
+=== quartets-beethoven-ludwig-van-op018-no1-2 around 262
+--- expert (main)
+m58       256.50   g: VI [EbM]
+m58       259.50   g: III6 [BbM]
+m59       261.00   g: viio7/V [C#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m57 254: Bb3 D4 [G3]
+  m57 254.5: Bb3 D4 [G3]
+  m57 255: A3 Bb3 D4
+  m57 255.5: Bb3 D4 [A3]
+  m57 256: Bb3 D4 [A3]
+  m58 256.5: Eb2 Bb3 G4 Bb4
+  m58 256.625: D2 [Bb3 G4 Bb4]
+  m58 256.75: Eb2 [Bb3 G4 Bb4]
+  m58 256.875: F2 [Bb3 G4 Bb4]
+  m58 257: G2 G4 [Bb3 Bb4]
+  m58 257.125: F2 [Bb3 G4 Bb4]
+  m58 257.25: G2 [Bb3 G4 Bb4]
+  m58 257.375: Ab2 [Bb3 G4 Bb4]
+  m58 257.5: Bb2 G4 [Bb3 Bb4]
+  m58 258: Eb4 G4 Bb4 Eb5
+  m58 258.5: G4 Bb4 [Eb4 Eb5]
+  m58 259: G4 Bb4 [Eb4 Eb5]
+  m58 259.5: D4 F4 Bb4 F5
+  m58 260: F4 Bb4 [D4 F5]
+  m58 260.5: F4 Bb4 [D4 F5]
+  m59 261: C#3 C#4 E4 G4 Bb4 G5   <== the moment, at time 262, while these notes sound
+  m60 265.5: D3 D4 F4 A4 F5
+  m61 270: G2 Bb3 D4 E5   (last onset heard by the judging point)

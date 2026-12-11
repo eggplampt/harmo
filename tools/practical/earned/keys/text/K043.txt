@@ -1,0 +1,77 @@
+K043: variations-and-grounds-mozart-wolfgang-amadeus-k573, measure 258, time 730.246 (quarter notes from the start)
+judging point: time 738.246 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: viio65/V | D: viio65/V
+key to judge: d (D minor)
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k573 around 730.246
+--- expert (main)
+m255      724.00   D: V7 [AMm7]
+m256      726.00   D: viio65/V [G#dd7]
+--- expert (B)
+m255      724.00   D: V7 [AMm7]
+m256      726.00   D: viio65/V [G#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m254 722.246: A4 [A2]
+  m254 722.496: E5 [A2]
+  m254 722.746: D5 [A2]
+  m254 722.996: E4 [A2]
+  m254 723.246: G4 [A2]
+  m254 723.496: D5 [A2]
+  m254 723.746: C#5 [A2]
+  m255 723.996: D4 [A2]
+  m255 724.246: F#4 [A2]
+  m255 724.496: C#5 [A2]
+  m255 724.746: B4 [A2]
+  m255 724.996: C#4 [A2]
+  m255 725.246: E4 [A2]
+  m255 725.496: B4 [A2]
+  m255 725.746: A4 [A2]
+  m256 725.996: B3
+  m256 726.246: D4
+  m256 726.496: F4 D5
+  m256 726.746: G#4 [D5]
+  m256 726.996: E4 E5
+  m256 727.246: G#4 [E5]
+  m256 727.496: D4 F5
+  m256 727.746: G#4 [F5]
+  m257 727.996: B3
+  m257 728.246: D4
+  m257 728.496: F4 D5
+  m257 728.746: G#4 [D5]
+  m257 728.996: E4 E5
+  m257 729.246: G#4 [E5]
+  m257 729.496: D4 F5
+  m257 729.746: G#4 [F5]
+  m258 729.996: B3   <== the moment, at time 730.246, while these notes sound
+  m258 730.246: D4
+  m258 730.496: F4 D5
+  m258 730.746: G#4 [D5]
+  m258 730.996: E4 E5
+  m258 731.246: G#4 [E5]
+  m258 731.496: D4 F5
+  m258 731.746: G#4 [F5]
+  m259 731.996: D4 F5
+  m259 732.246: G#4 [F5]
+  m259 732.496: E4 E5
+  m259 732.746: G#4 [E5]
+  m259 732.996: E4 E5
+  m259 733.246: G#4 [E5]
+  m259 733.496: F4 D5
+  m259 733.746: G#4 [D5]
+  m260 733.996: C#4
+  m260 734.246: E4
+  m260 734.496: E2 G4
+  m260 734.746: Bb4 [E2]
+  m260 734.996: D2 F4
+  m260 735.246: Bb4 [D2]
+  m260 735.496: C#2 E4
+  m260 735.746: Bb4 [C#2]
+  m261 735.996: C#4
+  m261 736.246: E4
+  m261 736.496: E2 G4
+  m261 736.746: Bb4 [E2]
+  m261 736.996: D2 F4
+  m261 737.246: Bb4 [D2]
+  m261 737.496: C#2 E4
+  m261 737.746: Bb4 [C#2]
+  m262 737.996: C#2 E4   (last onset heard by the judging point)

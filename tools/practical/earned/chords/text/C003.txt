@@ -1,0 +1,44 @@
+C003: openscore-liedercorpus-schubert-franz-winterreise-d-911-02-die-wetterfahne, measure 5, time 11.25 (quarter notes from the start)
+judging point: time 19.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: a: i
+chord to judge: B d (B diminished triad, root position)
+
+=== openscore-liedercorpus-schubert-franz-winterreise-d-911-02-die-wetterfahne around 11.25
+--- expert (main)
+m3          3.75   a: i [Am]
+m3          5.25   a: V [EM]
+m4          6.75   a: i7 [Amm7]
+m5          9.75   a: viio6 [G#d]
+m5         11.25   a: i [Am]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m2 3.25: E4 E5
+  m2 3.5: F4 F5
+  m3 3.75: E4 E5
+  m3 4.25: C4 C5
+  m3 4.75: A3 A4
+  m3 5.25: E3 E4
+  m3 6: F3 F4
+  m3 6.25: E3 E4
+  m3 6.5: F3 F4
+  m4 6.75: G3 G4
+  m4 7.25: E3 E4
+  m4 7.75: D3 D4
+  m4 8.25: C3 C4
+  m4 8.75: B2 B3
+  m4 9.25: A2 A3
+  m5 9.75: B2 B3
+  m5 11.25: A2 A3   <== the moment
+  m5 12: B2 B3
+  m5 12.25: A2 A3
+  m5 12.5: B2 B3
+  m6 12.75: B2 B3
+  m6 14.25: A2 A3
+  m6 15.25: E3 E4
+  m7 15.75: C4 C5
+  m7 16.25: B3 B4
+  m7 16.75: A3 A4
+  m7 17.25: G#3 G#4
+  m7 17.75: B3 B4
+  m7 18.25: C4 C5
+  m8 18.75: D4 D5
+  m8 19.25: C4 C5   (last onset heard by the judging point)

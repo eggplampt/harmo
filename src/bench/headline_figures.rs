@@ -1,7 +1,7 @@
 //! The figures of `bench`'s default output, each a list of ratios of counts summed over a set's pieces,
 //! read alike from a piece evaluated now and from a piece of a saved run.
 
-use super::checks::POOR_WEIGHT;
+use super::checks::poor_weight;
 use super::layer_coverage::LayerCoverage;
 use super::layer_judged::LayerAlternatives;
 use super::offered_counts::{LayerCounts, OfferedCounts};
@@ -71,7 +71,7 @@ pub enum Figure {
     /// other alternatives but not their number per moment.
     AlternativesPerMoment(Layer),
     /// Per moment, the readings offered that are right, written differently or defensible, whatever their rank,
-    /// less `POOR_WEIGHT` times those that are not: whole readings, key alone and chord alone. Its change is what a
+    /// less the layer's `poor_weight` times those that are not: whole readings, key alone and chord alone. Its change is what a
     /// change that offers more poor readings must not lower.
     Earned,
     /// The mean number of readings offered at each moment.
@@ -79,7 +79,7 @@ pub enum Figure {
     /// The keys and chords offered by layer that are not acceptable, whatever their rank, per moment: key, chord.
     LayerPoor,
     /// Per moment, the keys and chords offered by layer that are right, written differently or defensible, less
-    /// `POOR_WEIGHT` times those that are not: key, chord.
+    /// the layer's `poor_weight` times those that are not: key, chord.
     LayerEarned,
     /// Where two experts differ, how often both their readings are offered two bars on, each layer offered on its
     /// own: key, chord, key and chord.
@@ -155,7 +155,9 @@ impl Figure {
             Figure::Earned => {
                 let offered = piece.offered?;
                 let every = offered.every_offered()?;
-                LAYERS.map(|layer| earned(of_layer(every, layer), offered.frames)).to_vec()
+                LAYERS
+                    .map(|layer| earned(of_layer(every, layer), offered.frames, poor_weight(layer)))
+                    .to_vec()
             }
             Figure::LayerPoor => {
                 let layers = piece.layer_alternatives?;
@@ -165,7 +167,9 @@ impl Figure {
             Figure::LayerEarned => {
                 let layers = piece.layer_alternatives?;
                 let (key, chord) = layers.every()?;
-                [key, chord].map(|counts| earned(&counts, layers.frames)).to_vec()
+                [(key, Layer::Key), (chord, Layer::Chord)]
+                    .map(|(counts, layer)| earned(&counts, layers.frames, poor_weight(layer)))
+                    .to_vec()
             }
             Figure::MeanOffered => {
                 let offered = piece.offered?;
@@ -204,12 +208,12 @@ fn of_layer(counts: &LayerCounts, layer: Layer) -> &CategoryCounts {
     }
 }
 
-/// How much the acceptable readings outweigh `POOR_WEIGHT` times the poor ones, per moment. The ratio is linear
-/// in the counts, so its change is the change in acceptable readings per moment less `POOR_WEIGHT` times the
+/// How much the acceptable readings outweigh `weight` times the poor ones, per moment. The ratio is linear
+/// in the counts, so its change is the change in acceptable readings per moment less `weight` times the
 /// change in poor ones.
-fn earned(counts: &CategoryCounts, frames: u64) -> Ratio {
+fn earned(counts: &CategoryCounts, frames: u64, weight: f64) -> Ratio {
     let acceptable: u64 = counts[..ACCEPTABLE].iter().sum();
-    let poor = POOR_WEIGHT * not_acceptable(counts) as f64;
+    let poor = weight * not_acceptable(counts) as f64;
     Ratio { part: acceptable as f64 - poor, whole: frames as f64, scale: 1.0 }
 }
 
@@ -321,7 +325,8 @@ mod tests {
             layer_alternatives: None,
         };
         let parts: Vec<f64> = Figure::Earned.ratios(&piece).unwrap().iter().map(|r| r.part).collect();
-        assert_eq!(parts, vec![3.0 - POOR_WEIGHT, -POOR_WEIGHT, 2.0]);
+        let [whole, key] = [Layer::Whole, Layer::Key].map(poor_weight);
+        assert_eq!(parts, vec![3.0 - whole, -key, 2.0]);
     }
 
     #[test]

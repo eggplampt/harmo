@@ -1,0 +1,61 @@
+K027: openscore-liedercorpus-jaell-marie-4-melodies-2-eternel-amour, measure 26, time 95.667 (quarter notes from the start)
+judging point: time 103.667 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: B: I
+key to judge: b (B minor)
+
+=== openscore-liedercorpus-jaell-marie-4-melodies-2-eternel-amour around 95.6667
+--- expert (main)
+m24        88.00   B: Ger65 [E#Ger+6]
+m25        90.00   B: I64 [BM]
+m25        92.00   B: V7 [F#Mm7]
+m26        94.00   B: I [BM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m24 87.75: D#3 G#3 [G#2 D#4 G#4 B4]
+  m24 88: E#2 E#3 D4 G4 B4
+  m24 88.25: D3 G3 [E#2 D4 G4 B4]
+  m24 88.5: B3 [E#2 D4 G4 B4]
+  m24 88.75: D3 G3 [E#2 D4 G4 B4]
+  m24 89: B3 B4 [E#2 D4 G4]
+  m24 89.25: D3 G3 [E#2 D4 G4 B4]
+  m24 89.5: B3 B4 [E#2 D4 G4]
+  m24 89.75: D3 G3 [E#2 D4 G4 B4]
+  m25 90: F#2 F#3 D#4 F#4 B4 D#5
+  m25 90.25: D#3 F#3 [F#2 D#4 F#4 B4 D#5]
+  m25 90.5: B3 [F#2 D#4 F#4 B4 D#5]
+  m25 90.75: D#3 F#3 [F#2 D#4 F#4 B4 D#5]
+  m25 91: B3 B4 [F#2 D#4 F#4 B4]
+  m25 91.25: D#3 F#3 [F#2 D#4 F#4 B4]
+  m25 91.5: B3 B4 [F#2 D#4 F#4 B4]
+  m25 91.75: D#3 F#3 [F#2 D#4 F#4 B4]
+  m25 92: F#1 F#2 A#3 E4 F#4
+  m25 92.25: C#3 E3 [F#1 F#2 A#3 E4 F#4]
+  m25 92.5: F#3 [F#1 F#2 A#3 E4 F#4]
+  m25 92.75: C#3 E3 [F#1 F#2 A#3 E4 F#4]
+  m25 93: F#3 F#4 [F#1 F#2 A#3 E4]
+  m25 93.25: C#3 E3 [F#1 F#2 A#3 E4 F#4]
+  m25 93.5: F#3 F#4 [F#1 F#2 A#3 E4]
+  m26 94: B0 B1 D#3 F#3 B3
+  m26 95: B3 D#4 B4 D#5
+  m26 95.3333: F#3 F#4 [D#5]   <== the moment, at time 95.6667, while these notes sound
+  m26 95.6667: B3 D#4 B4 D#5
+  m26 96: F#3 B3 D#4 F#4 B4 D#5
+  m26 96.5: F#3 B3 D#4 F#4 B4 D#5
+  m26 97: B1 B2 B3 D#4
+  m26 97.3333: F#2 F#3 [D#4]
+  m26 97.6667: B1 B2 B3 D#4
+  m27 98: B1 B2 F#3 B3 D#4
+  m27 98.5: B1 B2 F#3 B3 D#4
+  m27 99: B3 D#4 B4 D#5
+  m27 99.3333: F#3 F#4 [D#5]
+  m27 99.6667: B3 D#4 B4 D#5
+  m27 100: B3 D#4 F#4 B4 D#5
+  m27 100.5: B3 D#4 F#4 B4 D#5
+  m27 101: B3 D#4 F#4 B4 D#5
+  m27 101.333: F#3 F#4 [F#4 D#5]
+  m27 101.667: B3 D#4 B4 D#5 [F#4]
+  m28 102: F#3 B3 D#4 F#4 B4 D#5
+  m28 102.5: F#3 B3 D#4 F#4 B4 D#5 [F#4]
+  m28 103: F##3 B3 D#4 F##4 B4 D#5
+  m28 103.333: F##4 [F##3 B3 D#4 F##4]
+  m28 103.5: F##3 B3 D#4 F##4 [F##4]
+  m28 103.667: B4 D#5 [F##3 B3 D#4 F##4]   (last onset heard by the judging point)

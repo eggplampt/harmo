@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C021",
+  "verdict": "plausible",
+  "relation": "another inversion",
+  "confidence": "medium",
+  "reason": "Bass arpeggiates the B-flat triad F3-D3-(C3)-Bb2 under D5/Bb5/D6, reaching Bb2 within the bar; F3 sounds at the moment so the expert's 64 is the literal reading, but root position is hearable over the span."
+ },
+ {
+  "name": "C022",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "F4 Bb4 F5 D6 is a short upbeat whose Bb is an upper neighbour to A in the D minor chord (D3 F3 A3 D4 before, D4 A4 A5 F6 after); no A sounds with the Bb and D is not the bass at the moment, so B-flat major seventh over D strains."
+ },
+ {
+  "name": "C023",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "G3 B3 F#4 B4 on the beat, but F#4 is held over from the D chord and falls to E4, a 7-6 suspension giving E minor over G; no D ever sounds, so F# as chord seventh of G is strained."
+ },
+ {
+  "name": "C024",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "Over the D pedal the beat runs C#4 B4 A4 G4; C#4 struck on the beat with D3 and resolving to D major contradicts a G six-four, though B, G and bass D are present as in the previous beat."
+ },
+ {
+  "name": "C025",
+  "verdict": "wrong",
+  "relation": "seventh added",
+  "confidence": "medium",
+  "reason": "Bare octaves G-F#-G-A-Bb-B-C-C# rising chromatically; the F# is a sixteenth-note lower neighbour to G, not sounding at the moment and not a chord seventh."
+ },
+ {
+  "name": "C026",
+  "verdict": "doubtful",
+  "relation": "seventh added",
+  "confidence": "medium",
+  "reason": "At the moment the bass is D#3 with G#3 B3 F#4, passing between E3 and C#3; the D# is a passing bass off the beat, and E is no longer the lowest note, so root-position E major seventh strains."
+ },
+ {
+  "name": "C027",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "low",
+  "reason": "Only the unison line B-C-D sounds; B and D fit a B minor triad but no F# is heard and the line continues D-E-F natural, which speaks against it."
+ },
+ {
+  "name": "C028",
+  "verdict": "doubtful",
+  "relation": "no expert label",
+  "confidence": "medium",
+  "reason": "Only C5 sounds, held after the scale from F3 over the F1/F2/F3 octaves, and F3 A3 C4 Eb4 follows; the harmony is F with F as bass, so calling the lone melody C the bass (six-four) strains."
+ },
+ {
+  "name": "C029",
+  "verdict": "plausible",
+  "relation": "root left out, same function",
+  "confidence": "medium",
+  "reason": "Bass B2 with D5 then F5; the G4 is only a sixteenth pickup, so B-D-F over B is what sounds, the same dominant harmony without its root."
+ },
+ {
+  "name": "C030",
+  "verdict": "wrong",
+  "relation": "seventh added",
+  "confidence": "medium",
+  "reason": "D5 F#5 sound at the moment over the D bass of the bar; C#5 E5 is an off-beat neighbour in parallel thirds a sixteenth before, not a chord seventh."
+ },
+ {
+  "name": "C031",
+  "verdict": "doubtful",
+  "relation": "another inversion, seventh left out",
+  "confidence": "medium",
+  "reason": "G2 is struck in the bass under A3 C#4 E4 A4 and falls to F2 (D minor); the bass at the moment is the seventh G, not A, so root position holds only if G is treated as a passing bass."
+ },
+ {
+  "name": "C032",
+  "verdict": "plausible",
+  "relation": "root left out, same function",
+  "confidence": "medium",
+  "reason": "At the moment F#3, C4 and A4 sound, literally the F-sharp diminished triad on F#; the D4 of the half-beat before has moved to C4."
+ },
+ {
+  "name": "C033",
+  "verdict": "plausible",
+  "relation": "another inversion",
+  "confidence": "medium",
+  "reason": "G5 is a passing note in the descent A5-G5-F#5-E5-D5 over D major; the bass climbs D3-D4-E4-F#4 and returns to D3, so root position is hearable though F#4 was the last bass note."
+ },
+ {
+  "name": "C034",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "Bare octave B is an accented lower neighbour to C in the figure B-C-E (and F#-G-C before); no D or F sounds, nothing forms a B diminished triad."
+ },
+ {
+  "name": "C035",
+  "verdict": "plausible",
+  "relation": "seventh left out",
+  "confidence": "high",
+  "reason": "Only A1 sounds at the moment after the A major chord; the G5 arrives a beat later with C#6 and resolves to F#5, so A major root position without the seventh is sound."
+ },
+ {
+  "name": "C036",
+  "verdict": "doubtful",
+  "relation": "root left out, same function",
+  "confidence": "medium",
+  "reason": "E3 G3 under Bb4 at the moment, but the broken chord completes with C4 inside the same beat, so C is a chord member and the harmony is C7 over E rather than a bare E diminished triad."
+ },
+ {
+  "name": "C037",
+  "verdict": "plausible",
+  "relation": "seventh left out",
+  "confidence": "high",
+  "reason": "E3 G#3 B4 with E4 passing through D4 to C#4; D4 is an off-beat passing seventh, so E major root position is fine."
+ },
+ {
+  "name": "C038",
+  "verdict": "plausible",
+  "relation": "another inversion",
+  "confidence": "medium",
+  "reason": "Unison octaves arpeggiate B-flat major F-D-Bb-F; F is the lowest and only pitch class at the moment on the downbeat, so the six-four is literal, though the span rests on Bb."
+ },
+ {
+  "name": "C039",
+  "verdict": "doubtful",
+  "relation": "seventh left out, inversion of same harmony",
+  "confidence": "medium",
+  "reason": "A3 F#4 A4 C5 at the moment gives F#-A-C with A lowest; C3 was the bass a bar earlier in the arpeggio C3-Eb3-F#3-A3, and Eb is a full member of the chord (Eb3, Eb5), so the triad with C as bass strains."
+ },
+ {
+  "name": "C040",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "B2 D4 G4 C5: the C5 is an accented passing note D5-C5-B4 over G major with B in the bass, and D4 contradicts C major seventh; it only becomes C-E-G-B a half-beat later with C3 in the bass."
+ }
+]

@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C021",
+  "verdict": "plausible",
+  "relation": "another inversion",
+  "confidence": "medium",
+  "reason": "B-flat major sounds throughout (D5, Bb5, D6 held); the bass is F3 at the moment but runs on through D3 and C3 to Bb2 within the bar, moving between chord members, so root position is hearable."
+ },
+ {
+  "name": "C022",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "F4 Bb4 F5 D6 is struck as a short pickup after D3 F3 A3 D4; adding it to the D minor chord gives D F A Bb, but the Bb is a brief upper neighbour to the A that follows at 57, not a chord root."
+ },
+ {
+  "name": "C023",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "G3 B3 F#4 B4 sounds on the beat with no D, and the F#4 held over from the D chord steps down to E4 half a beat later, so the F# is heard as a suspension over E minor in first inversion rather than a major seventh."
+ },
+ {
+  "name": "C024",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "D3 pedal with G4 at the moment and B4 A4 before it suit G over D continuing from beat 3, but the beat begins with C#4, which belongs to a dominant of D over the pedal and contradicts a G major triad."
+ },
+ {
+  "name": "C025",
+  "verdict": "wrong",
+  "relation": "seventh added",
+  "confidence": "high",
+  "reason": "Bare octaves G2/G3 in a chromatic unison line; the F# an eighth earlier is only a lower neighbour between two Gs, so there is no major seventh in the harmony."
+ },
+ {
+  "name": "C026",
+  "verdict": "doubtful",
+  "relation": "seventh added",
+  "confidence": "medium",
+  "reason": "The beat is E major (E3 held, G#3 B3 E4); at the moment the bass steps to D#3 with F#4 above, passing on to C#3, so the D# is a passing tone in the bass and E is no longer the bass."
+ },
+ {
+  "name": "C027",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "Unison line B C D with D4 sounding: no F#, C natural between and F natural following in the same figure, so B and D are heard as part of G major (or B diminished), not a B minor triad."
+ },
+ {
+  "name": "C028",
+  "verdict": "doubtful",
+  "relation": "no expert label",
+  "confidence": "medium",
+  "reason": "Only C5 sounds, after a scale with Eb over held F octaves and before F3 A3 C4 Eb4: the harmony is F dominant with F as bass, and the lone melodic C5 is not a real bass for a six-four."
+ },
+ {
+  "name": "C029",
+  "verdict": "plausible",
+  "relation": "root left out",
+  "confidence": "medium",
+  "reason": "B2 in the bass with D5 and then F5 gives B D F with the same bass as the experts' V65; the root G4 sounds only as a sixteenth before the beat."
+ },
+ {
+  "name": "C030",
+  "verdict": "wrong",
+  "relation": "seventh added",
+  "confidence": "high",
+  "reason": "Only D5 F#5 sound at the moment over a D bass; the C#5 E5 just before is a neighbouring third in parallel thirds, not a chord seventh."
+ },
+ {
+  "name": "C031",
+  "verdict": "wrong",
+  "relation": "another inversion, seventh left out",
+  "confidence": "high",
+  "reason": "G2 is struck in the bass at the moment under A3 C#4 E4 A4 and resolves down to F2: the seventh is the bass, so a root-position triad on A misnames both."
+ },
+ {
+  "name": "C032",
+  "verdict": "plausible",
+  "relation": "root left out",
+  "confidence": "high",
+  "reason": "At the moment exactly F#3 C4 A4 sound, the D4 having moved to C4; the bass F# is the same as the experts' and the notes form the diminished triad."
+ },
+ {
+  "name": "C033",
+  "verdict": "plausible",
+  "relation": "another inversion",
+  "confidence": "medium",
+  "reason": "D major is clear (D3 D4 E4 F#4 rising in the bass, F#5 A5 above); the bass reaches F#4 by step from D just before the moment and returns to D3 a beat later, so root position is hearable though first inversion is nearer."
+ },
+ {
+  "name": "C034",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "Bare octave B between two Cs, a lower neighbour in a unison line; no D or F sounds and F# was heard just before, so nothing supports a B diminished triad."
+ },
+ {
+  "name": "C035",
+  "verdict": "plausible",
+  "relation": "seventh left out",
+  "confidence": "medium",
+  "reason": "Only A1 sounds at the moment, continuing the A major of the bar before; the seventh G5 enters a quarter later with C#6, so the triad is hearable at the moment itself."
+ },
+ {
+  "name": "C036",
+  "verdict": "doubtful",
+  "relation": "root left out",
+  "confidence": "medium",
+  "reason": "E3 G3 under Bb4 give E G Bb with the right bass, but the broken bass goes on to C4 in the same beat, a plain chord member that makes the harmony C dominant seventh in first inversion."
+ },
+ {
+  "name": "C037",
+  "verdict": "plausible",
+  "relation": "seventh left out",
+  "confidence": "high",
+  "reason": "E3 G#3 B4 hold while D4 enters off the beat as a passing eighth from E4 to C#4; the E major triad in root position stands."
+ },
+ {
+  "name": "C038",
+  "verdict": "plausible",
+  "relation": "another inversion",
+  "confidence": "medium",
+  "reason": "A unison arpeggio of B-flat major in octaves; F is the lowest note sounding for a full beat on the downbeat, so second inversion is hearable, though the bass moves on to D and Bb."
+ },
+ {
+  "name": "C039",
+  "verdict": "doubtful",
+  "relation": "another inversion, seventh left out",
+  "confidence": "medium",
+  "reason": "A3 F#4 A4 C5 sound, so the triad is present but its bass at the moment is A, not C; C3 was the bass only at the start of the bar before, and Eb, sounded twice in that span, is a full member of the diminished seventh."
+ },
+ {
+  "name": "C040",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "B2 D4 G4 C5 has no E and has D; the bass B rises to C3 as D4 goes to E4, so B is either the bass of G major under a suspended C or an accented passing note to a C chord, not a seventh in the bass."
+ }
+]

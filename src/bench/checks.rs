@@ -2,7 +2,7 @@
 //! which way each is better, the tolerance of each, and the verdict on a change in one of them.
 
 use super::bootstrap::Interval;
-use super::headline_figures::Figure;
+use super::headline_figures::{Figure, Layer};
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
@@ -28,19 +28,35 @@ pub struct Check {
     pub columns: &'static [&'static str],
     pub better: Better,
     pub role: Role,
-    /// Whether a rise is excused where the readings of the column's layer are earned (`POOR_WEIGHT`).
+    /// Whether a rise is excused where the readings of the column's layer are earned (`poor_weight`).
     pub is_earnable: bool,
 }
 
 const LAYERS: &[&str] = &["whole", "key", "chord"];
 
-/// What a poor reading offered (against a tendency or unexplained) costs, in acceptable readings offered (right,
-/// written differently or defensible): a change may raise the poor readings per moment where it adds at least this
-/// many acceptable readings for each. Measured from a blind sample of the readings offered after the first on `tune`
-/// (`tools/practical/earned/`), counting a reading judged plausible as +1, wrong as -1 and less usual as 0: one poor
-/// reading is outweighed by 0.22 acceptable ones (95% interval -0.38 to 0.83), and the weight is the upper end,
-/// rounded up to a whole reading. The wording of `EARNED` and `LAYER_EARNED` in `report_headline.rs` names it.
-pub const POOR_WEIGHT: f64 = 1.0;
+/// What a poor reading, key or chord offered (against a tendency or unexplained) costs, in acceptable ones offered
+/// (right, written differently or defensible), for each way of judging them: a change may raise the poor ones per
+/// moment where it adds at least this many acceptable ones for each. Each is measured from a blind sample of what is
+/// offered after the first on `tune` (`tools/practical/earned/`: whole readings, `keys/`, `chords/`), counting one
+/// judged plausible as +1, wrong as -1 and less usual or doubtful as 0, as the number of acceptable ones whose worth
+/// makes up for one poor one, and is the upper end of its 95% interval rounded up to a tenth, and no less than zero
+/// (docs/measures.md, "Keeping a change"). Keys and chords judged alone, in figures 2 and 2b, take the weight of the
+/// keys and chords offered by layer. The wording of `EARNED` and `LAYER_EARNED` in `report_headline.rs` gives them.
+pub fn poor_weight(layer: Layer) -> f64 {
+    match layer {
+        Layer::Whole => WHOLE_WEIGHT,
+        Layer::Key => KEY_WEIGHT,
+        Layer::Chord => CHORD_WEIGHT,
+    }
+}
+
+/// Whole readings: 0.22 (95% interval -0.38 to 0.83).
+const WHOLE_WEIGHT: f64 = 0.9;
+/// Keys: -0.57 (-1.37 to -0.15). The poor keys offered were judged plausible more often than wrong, as often as the
+/// acceptable ones, so a poor key costs nothing; a fall in acceptable keys still fails.
+const KEY_WEIGHT: f64 = 0.0;
+/// Chords: -0.05 (-0.85 to 0.73).
+const CHORD_WEIGHT: f64 = 0.8;
 
 pub const CHECKS: [Check; 6] = [
     Check {

@@ -1,0 +1,75 @@
+C036: piano-sonatas-mozart-wolfgang-amadeus-k279-2, measure 4, time 10.583 (quarter notes from the start)
+judging point: time 18.583 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: V65 | F: V65
+chord to judge: E d (E diminished triad, root position)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k279-2 around 10.5833
+--- expert (main)
+m2          3.25   F: V65 [CMm7]
+m2          4.25   F: V7 [CMm7]
+m2          5.25   F: I [FM]
+m3          6.25   F: ii6 [Gm]
+m3          7.25   F: I64 [FM]
+m3          8.25   F: V7 [CMm7]
+m4          9.25   F: IV6 [BbM]
+m4         10.25   F: V65 [CMm7]
+--- expert (DT)
+m2          3.25   F: V65 [CMm7]
+m2          4.25   F: V7 [CMm7]
+m2          5.25   F: I [FM]
+m3          6.25   F: ii6 [Gm]
+m3          7.25   F: I64 [FM]
+m3          8.25   F: V7 [CMm7]
+m4          9.25   F: IV6 [BbM]
+m4         10.25   F: V65 [CMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m1 2.91667: C4 [C5]
+  m2 3.25: E3 Bb5
+  m2 3.58333: G3 [Bb5]
+  m2 3.91667: C4 [G3 Bb5]
+  m2 4.25: C3 Bb4
+  m2 4.58333: E3 [Bb4]
+  m2 4.91667: G3 [Bb4]
+  m2 5.25: F3
+  m2 5.58333: A3
+  m2 5.75: A4 [A3]
+  m2 5.91667: C4 [A4]
+  m3 6.25: Bb2 G4
+  m3 6.58333: D3 Bb4
+  m3 6.91667: G3 G4
+  m3 7.25: C3 F4
+  m3 7.58333: F3 A4
+  m3 7.91667: A3 F4
+  m3 8.25: C3 E4
+  m3 8.58333: G3 G4 [C3 E4]
+  m3 8.91667: Bb3 E4
+  m4 9.25: D3 Bb5
+  m4 9.58333: F3 [Bb5]
+  m4 9.91667: Bb3 [F3 Bb5]
+  m4 10.25: E3 Bb4
+  m4 10.5833: G3 [Bb4]   <== the moment, at time 10.5833, while these notes sound
+  m4 10.9167: C4 [G3 Bb4]
+  m4 11.25: F3
+  m4 11.5833: A3 [F3]
+  m4 11.75: A4 [A3]
+  m4 11.9167: C4 [A4]
+  m5 12.25: Bb2 G4
+  m5 12.5833: D3 Bb4
+  m5 12.9167: G3 G4 [D3 Bb4]
+  m5 13.25: C3 F4
+  m5 13.5833: F3 A4
+  m5 13.9167: A3 F4 [F3 A4]
+  m5 14.25: C3 E4
+  m5 14.5833: G3 G4 [C3 E4]
+  m5 14.9167: Bb3 E4
+  m6 15.25: A3 F4
+  m6 15.5833: C4 [F4]
+  m6 15.9167: A3 [F4]
+  m6 16.25: F3
+  m6 16.5833: E4 [F3]
+  m6 16.9167: F4 [F3]
+  m6 17.25: G4
+  m6 17.5833: F4
+  m6 17.9167: G4 Bb4
+  m7 18.25: C2 C3 F4 A4
+  m7 18.5833: E4 G4 [C2 C3]   (last onset heard by the judging point)

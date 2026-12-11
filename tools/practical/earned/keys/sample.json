@@ -1,0 +1,542 @@
+[
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-72",
+  "time": 481.6666666666667,
+  "frame": 3854,
+  "layer": "key",
+  "judged": "c",
+  "group": "tendency",
+  "name": "K001"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-7",
+  "time": 1496.0,
+  "frame": 11968,
+  "layer": "key",
+  "judged": "f#",
+  "group": "unexplained",
+  "name": "K002"
+ },
+ {
+  "piece": "openscore-liedercorpus-chaminade-cecile-sur-la-plage",
+  "time": 77.66666666666666,
+  "frame": 622,
+  "layer": "key",
+  "judged": "Bb",
+  "group": "unexplained",
+  "name": "K003"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-01",
+  "time": 391.0,
+  "frame": 3128,
+  "layer": "key",
+  "judged": "Bb",
+  "group": "defensible",
+  "name": "K004"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-16",
+  "time": 15.0,
+  "frame": 120,
+  "layer": "key",
+  "judged": "a",
+  "group": "unexplained",
+  "name": "K005"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-clara-6-lieder-op-13-4-der-mond-kommt-still-gegangen",
+  "time": 85.5,
+  "frame": 684,
+  "layer": "key",
+  "judged": "db",
+  "group": "defensible",
+  "name": "K006"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op014-no1-1",
+  "time": 58.5,
+  "frame": 468,
+  "layer": "key",
+  "judged": "e",
+  "group": "tendency",
+  "name": "K007"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k332-3",
+  "time": 617.0,
+  "frame": 4936,
+  "layer": "key",
+  "judged": "f",
+  "group": "tendency",
+  "name": "K008"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-241",
+  "time": 92.0,
+  "frame": 736,
+  "layer": "key",
+  "judged": "d",
+  "group": "defensible",
+  "name": "K009"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no3-1",
+  "time": 872.5000000000003,
+  "frame": 6980,
+  "layer": "key",
+  "judged": "Eb",
+  "group": "unexplained",
+  "name": "K010"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no2-4",
+  "time": 443.5,
+  "frame": 3548,
+  "layer": "key",
+  "judged": "c",
+  "group": "tendency",
+  "name": "K011"
+ },
+ {
+  "piece": "openscore-liedercorpus-kinkel-johanna-6-lieder-op-15-2-du-nahst",
+  "time": 60.00000000000001,
+  "frame": 480,
+  "layer": "key",
+  "judged": "g",
+  "group": "tendency",
+  "name": "K012"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 1468.0000000000036,
+  "frame": 11744,
+  "layer": "key",
+  "judged": "Eb",
+  "group": "unexplained",
+  "name": "K013"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-01",
+  "time": 25.25,
+  "frame": 202,
+  "layer": "key",
+  "judged": "C",
+  "group": "defensible",
+  "name": "K014"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-07",
+  "time": 161.5,
+  "frame": 1292,
+  "layer": "key",
+  "judged": "d",
+  "group": "unexplained",
+  "name": "K015"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op007-1",
+  "time": 398.50208333333353,
+  "frame": 3189,
+  "layer": "key",
+  "judged": "Eb",
+  "group": "defensible",
+  "name": "K016"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-03",
+  "time": 196.0,
+  "frame": 1568,
+  "layer": "key",
+  "judged": "F",
+  "group": "unexplained",
+  "name": "K017"
+ },
+ {
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-12-3-abermals-am-see",
+  "time": 320.5,
+  "frame": 2564,
+  "layer": "key",
+  "judged": "b",
+  "group": "tendency",
+  "name": "K018"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-18",
+  "time": 146.0,
+  "frame": 1168,
+  "layer": "key",
+  "judged": "C",
+  "group": "unexplained",
+  "name": "K019"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op074-1",
+  "time": 184.0,
+  "frame": 1472,
+  "layer": "key",
+  "judged": "g",
+  "group": "unexplained",
+  "name": "K020"
+ },
+ {
+  "piece": "openscore-liedercorpus-lang-josephine-3-lieder-op-8-1-schmetterling",
+  "time": 144.33333333333402,
+  "frame": 1155,
+  "layer": "key",
+  "judged": "C",
+  "group": "defensible",
+  "name": "K021"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-08",
+  "time": 24.0,
+  "frame": 192,
+  "layer": "key",
+  "judged": "g",
+  "group": "tendency",
+  "name": "K022"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k284-1",
+  "time": 497.75,
+  "frame": 3982,
+  "layer": "key",
+  "judged": "d",
+  "group": "tendency",
+  "name": "K023"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-20",
+  "time": 201.0,
+  "frame": 1608,
+  "layer": "key",
+  "judged": "G",
+  "group": "unexplained",
+  "name": "K024"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 342.0000000000016,
+  "frame": 2736,
+  "layer": "key",
+  "judged": "d",
+  "group": "defensible",
+  "name": "K025"
+ },
+ {
+  "piece": "textbooks-reger-max-modulation-26",
+  "time": 2.0,
+  "frame": 16,
+  "layer": "key",
+  "judged": "C",
+  "group": "unexplained",
+  "name": "K026"
+ },
+ {
+  "piece": "openscore-liedercorpus-jaell-marie-4-melodies-2-eternel-amour",
+  "time": 95.66666666666671,
+  "frame": 766,
+  "layer": "key",
+  "judged": "b",
+  "group": "tendency",
+  "name": "K027"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-clara-lieder-op-12-04-liebst-du-um-schonheit",
+  "time": 26.5,
+  "frame": 212,
+  "layer": "key",
+  "judged": "db",
+  "group": "tendency",
+  "name": "K028"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-14-die-taubenpost",
+  "time": 191.5,
+  "frame": 1532,
+  "layer": "key",
+  "judged": "Bb",
+  "group": "defensible",
+  "name": "K029"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op095-1",
+  "time": 241.50000000000057,
+  "frame": 1932,
+  "layer": "key",
+  "judged": "Db",
+  "group": "unexplained",
+  "name": "K030"
+ },
+ {
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-6-too-late-for-love",
+  "time": 61.0,
+  "frame": 488,
+  "layer": "key",
+  "judged": "D",
+  "group": "defensible",
+  "name": "K031"
+ },
+ {
+  "piece": "keyboard-other-chopin-frederic-etudes-op-10-12",
+  "time": 270.5000000000001,
+  "frame": 2164,
+  "layer": "key",
+  "judged": "Ab",
+  "group": "defensible",
+  "name": "K032"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op130-1",
+  "time": 186.0,
+  "frame": 1488,
+  "layer": "key",
+  "judged": "bb",
+  "group": "tendency",
+  "name": "K033"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op130-4",
+  "time": 211.5,
+  "frame": 1692,
+  "layer": "key",
+  "judged": "G",
+  "group": "defensible",
+  "name": "K034"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-07",
+  "time": 195.0,
+  "frame": 1560,
+  "layer": "key",
+  "judged": "G",
+  "group": "unexplained",
+  "name": "K035"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-op34",
+  "time": 159.00000000000034,
+  "frame": 1272,
+  "layer": "key",
+  "judged": "g",
+  "group": "tendency",
+  "name": "K036"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no4-4",
+  "time": 124.00000000000001,
+  "frame": 992,
+  "layer": "key",
+  "judged": "A",
+  "group": "unexplained",
+  "name": "K037"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k330-1",
+  "time": 66.0,
+  "frame": 528,
+  "layer": "key",
+  "judged": "C",
+  "group": "defensible",
+  "name": "K038"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-3",
+  "time": 129.0,
+  "frame": 1032,
+  "layer": "key",
+  "judged": "d",
+  "group": "tendency",
+  "name": "K039"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-231",
+  "time": 19.75,
+  "frame": 158,
+  "layer": "key",
+  "judged": "F",
+  "group": "unexplained",
+  "name": "K040"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-1",
+  "time": 107.75,
+  "frame": 862,
+  "layer": "key",
+  "judged": "g",
+  "group": "tendency",
+  "name": "K041"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-robert-dichterliebe-op-48-15-aus-alten-marchen-winkt-es",
+  "time": 115.0,
+  "frame": 920,
+  "layer": "key",
+  "judged": "A",
+  "group": "defensible",
+  "name": "K042"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k573",
+  "time": 730.2458333333302,
+  "frame": 5842,
+  "layer": "key",
+  "judged": "d",
+  "group": "tendency",
+  "name": "K043"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1",
+  "time": 139.5,
+  "frame": 1116,
+  "layer": "key",
+  "judged": "bb",
+  "group": "tendency",
+  "name": "K044"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k613",
+  "time": 982.5000000000011,
+  "frame": 7860,
+  "layer": "key",
+  "judged": "f",
+  "group": "tendency",
+  "name": "K045"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-193",
+  "time": 14.0,
+  "frame": 112,
+  "layer": "key",
+  "judged": "a",
+  "group": "defensible",
+  "name": "K046"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no1-2",
+  "time": 262.0,
+  "frame": 2096,
+  "layer": "key",
+  "judged": "F",
+  "group": "unexplained",
+  "name": "K047"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-086",
+  "time": 16.0,
+  "frame": 128,
+  "layer": "key",
+  "judged": "A",
+  "group": "defensible",
+  "name": "K048"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op090-1",
+  "time": 34.0,
+  "frame": 272,
+  "layer": "key",
+  "judged": "g",
+  "group": "tendency",
+  "name": "K049"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1",
+  "time": 608.0,
+  "frame": 4864,
+  "layer": "key",
+  "judged": "bb",
+  "group": "defensible",
+  "name": "K050"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-1",
+  "time": 612.5000000000007,
+  "frame": 4900,
+  "layer": "key",
+  "judged": "C",
+  "group": "defensible",
+  "name": "K051"
+ },
+ {
+  "piece": "openscore-liedercorpus-jaell-marie-4-melodies-2-eternel-amour",
+  "time": 162.25000000000028,
+  "frame": 1298,
+  "layer": "key",
+  "judged": "E",
+  "group": "unexplained",
+  "name": "K052"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k354",
+  "time": 173.75,
+  "frame": 1390,
+  "layer": "key",
+  "judged": "eb",
+  "group": "tendency",
+  "name": "K053"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 991.5000000000007,
+  "frame": 7932,
+  "layer": "key",
+  "judged": "gb",
+  "group": "tendency",
+  "name": "K054"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-336",
+  "time": 37.0,
+  "frame": 296,
+  "layer": "key",
+  "judged": "D",
+  "group": "defensible",
+  "name": "K055"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k613",
+  "time": 202.0,
+  "frame": 1616,
+  "layer": "key",
+  "judged": "C",
+  "group": "unexplained",
+  "name": "K056"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "time": 13.0,
+  "frame": 104,
+  "layer": "key",
+  "judged": "c",
+  "group": "unexplained",
+  "name": "K057"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k284-2",
+  "time": 91.0,
+  "frame": 728,
+  "layer": "key",
+  "judged": "E",
+  "group": "defensible",
+  "name": "K058"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-2",
+  "time": 552.000000000003,
+  "frame": 4416,
+  "layer": "key",
+  "judged": "f#",
+  "group": "defensible",
+  "name": "K059"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-01",
+  "time": 85.0,
+  "frame": 680,
+  "layer": "key",
+  "judged": "Eb",
+  "group": "unexplained",
+  "name": "K060"
+ }
+]

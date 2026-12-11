@@ -1,0 +1,58 @@
+K021: openscore-liedercorpus-lang-josephine-3-lieder-op-8-1-schmetterling, measure 73, time 144.333 (quarter notes from the start)
+judging point: time 152.333 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: V43/V
+key to judge: C (C major)
+
+=== openscore-liedercorpus-lang-josephine-3-lieder-op-8-1-schmetterling around 144.333
+--- expert (main)
+m70       138.00   F: V6 [CM]
+m71       140.00   F: V43 [CMm7]
+m72       142.00   F: I [FM]
+m73       144.00   F: V43/V [GMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m69 136.667: F4 [F2 C3 F3 C4 A4]
+  m69 137: G3 Bb3 Bb4 [F2 C3]
+  m69 137.333: C4 [F2 C3 G3 Bb4]
+  m69 137.667: E4 [F2 C3 G3 C4 Bb4]
+  m70 138: E3 G3 G4 [F2 C3]
+  m70 138.333: C4 [F2 C3 E3 G4]
+  m70 138.667: E4 [F2 C3 E3 C4 G4]
+  m70 139: G3 [F2 C3 E3 G4]
+  m70 139.333: C4 [F2 C3 E3 G4]
+  m70 139.667: E4 [F2 C3 E3 C4 G4]
+  m71 140: F2 C3 G3 Bb3 Bb4
+  m71 140.333: C4 [F2 C3 G3 Bb4]
+  m71 140.667: E4 [F2 C3 G3 C4 Bb4]
+  m71 141: Bb3 D4 D5 [F2 C3]
+  m71 141.333: E4 [F2 C3 Bb3 D5]
+  m71 141.667: G4 [F2 C3 Bb3 E4 D5]
+  m72 142: A3 C4 C5 [F2 C3]
+  m72 142.333: F4 [F2 C3 A3 C5]
+  m72 142.667: A4 [F2 C3 A3 F4 C5]
+  m72 143: C4 [F2 C3 A3 C5]
+  m72 143.333: F4 [F2 C3 A3 C5]
+  m72 143.667: A4 [F2 C3 A3 F4 C5]
+  m73 144: D3 F3 G3 B3 A4 A5
+  m73 144.333: B4 [D3 F3 G3 B3 A5]   <== the moment, at time 144.333, while these notes sound
+  m73 144.667: D5 [D3 F3 G3 B3 B4 A5]
+  m73 145: G4 G5 [D3 F3 G3 B3]
+  m73 145.333: B4 [D3 F3 G3 B3 G5]
+  m73 145.667: D5 [D3 F3 G3 B3 B4 G5]
+  m74 146: C3 F3 A3 C4 F4 F5
+  m74 146.333: A4 [C3 F3 A3 C4 F5]
+  m74 146.667: C5 [C3 F3 A3 C4 A4 F5]
+  m74 147: F4 [C3 F3 A3 C4 F5]
+  m74 147.333: A4 [C3 F3 A3 C4 F5]
+  m74 147.667: C5 [C3 F3 A3 C4 A4 F5]
+  m75 148: C3 G3 Bb3 C4 E4 E5
+  m75 148.333: G4 [C3 G3 Bb3 C4 E5]
+  m75 148.667: C5 [C3 G3 Bb3 C4 G4 E5]
+  m75 149: E4 [C3 G3 Bb3 C4 E5]
+  m75 149.333: G4 [C3 G3 Bb3 C4 E5]
+  m75 149.667: C5 [C3 G3 Bb3 C4 G4 E5]
+  m76 150: A5
+  m76 150.333: F4 A4 [A5]
+  m76 150.667: F4 A4 [F4 A4 A5]
+  m76 151.333: E4 F4 A4 [A5]
+  m76 151.667: E4 F4 A4 [E4 F4 A4 A5]
+  m77 152.333: D4 F4 A4 [A5]   (last onset heard by the judging point)

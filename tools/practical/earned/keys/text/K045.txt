@@ -1,0 +1,60 @@
+K045: variations-and-grounds-mozart-wolfgang-amadeus-k613, measure 328, time 982.5 (quarter notes from the start)
+judging point: time 990.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: V | F: V
+key to judge: f (F minor)
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k613 around 982.5
+--- expert (main)
+m326      976.00   f: V7 [CMm7]
+m327      979.00   f: i [Fm]
+m327      981.00   F: I [FM]
+m328      982.00   F: V [CM]
+--- expert (B)
+m326      976.00   f: V7 [CMm7]
+m327      979.00   f: i [Fm]
+m327      981.00   F: I64 [FM]
+m328      982.00   F: V [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m325 975: Db4 [F4 Ab4 C5]
+  m325 975.5: B4 [Db4 F4 Ab4]
+  m326 976: C4 F4 Ab4
+  m326 976.5: C5 [C4 F4 Ab4]
+  m326 977: F5
+  m326 977.5: Ab4
+  m326 978: C3 G3 C5
+  m326 978.5: Bb3 E4 [C3]
+  m327 979: F3 Ab3 F4
+  m327 980: F2
+  m327 981: C5
+  m327 981.25: F5
+  m327 981.5: A5
+  m327 981.75: C6
+  m328 982: B4
+  m328 982.25: B5
+  m328 982.5: C5   <== the moment
+  m328 982.75: C6
+  m328 983: D5
+  m328 983.25: D6
+  m328 983.5: C5
+  m328 983.75: C6
+  m328 984: Bb4
+  m328 984.25: Bb5
+  m328 984.5: A4
+  m328 984.75: A5
+  m329 985: G4
+  m329 985.25: G5
+  m329 985.5: F4
+  m329 985.75: F5
+  m329 986: E4
+  m329 986.25: E5
+  m329 986.5: D4
+  m329 986.75: D5
+  m329 987: Bb3 C4
+  m329 987.25: C5 [Bb3]
+  m329 987.5: E4 [Bb3]
+  m329 987.75: E5 [Bb3]
+  m330 988: A3 C4 F5
+  m330 989: G3 Bb3 F5 [C4]
+  m330 989.5: E5 [G3 Bb3 C4]
+  m330 990: F3 A3 F5 [C4]
+  m330 990.5: A5 [F3 A3 C4]   (last onset heard by the judging point)

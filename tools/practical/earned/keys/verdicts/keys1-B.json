@@ -1,0 +1,142 @@
+[
+ {
+  "name": "K001",
+  "verdict": "wrong",
+  "relation": "parallel key, just left",
+  "confidence": "medium",
+  "reason": "E4 and G4 sound under the moment and the whole passage to the judging point is C major (F-A, E-G, D-F thirds, no Eb or Ab); the C minor chord at m160 closed the previous section and the moment takes no part in it."
+ },
+ {
+  "name": "K002",
+  "verdict": "plausible",
+  "relation": "subdominant key (experts' tonic heard as its dominant)",
+  "confidence": "high",
+  "reason": "C#-E#-G# chords alternate with F# minor chords (A natural, B natural), which is the F# harmonic minor scale; the moment's C# six-four is readily heard as the dominant of F# minor, which follows at 1500."
+ },
+ {
+  "name": "K003",
+  "verdict": "doubtful",
+  "relation": "submediant key (VI of the experts' key)",
+  "confidence": "low",
+  "reason": "D-F-A over an A bass fits the B-flat scale, but it follows a Bb-D-G# augmented sixth pointing to A as dominant of D minor, and the music then moves to Ab and Db chords; B-flat rests only on the Bb bass of the bars before."
+ },
+ {
+  "name": "K004",
+  "verdict": "plausible",
+  "relation": "relative key",
+  "confidence": "medium",
+  "reason": "F major at 390 with the D minor sixth chord over F leads to Eb, Bb/D, Eb, C minor and a close on Bb at 397-398, so the moment can be heard as part of a turn to B-flat major."
+ },
+ {
+  "name": "K005",
+  "verdict": "plausible",
+  "relation": "dominant key (minor)",
+  "confidence": "medium",
+  "reason": "A-C-E sounds from 14 to 17 with B natural at 16.5 and no Bb, followed by G major chords; A minor as a local tonic is hearable, though the G chords do not confirm it."
+ },
+ {
+  "name": "K006",
+  "verdict": "plausible",
+  "relation": "parallel key (borrowed from)",
+  "confidence": "medium",
+  "reason": "The moment's chord Db-Bbb-Eb-Gb-C is the half-diminished supertonic of D-flat minor, and Bbb recurs through the passage in Gb minor chords; the tonic chords keep F natural, so it is mixture rather than a full change of mode."
+ },
+ {
+  "name": "K007",
+  "verdict": "plausible",
+  "relation": "parallel key (borrowed from)",
+  "confidence": "medium",
+  "reason": "C natural and A over the E pedal form the minor subdominant, taken from E minor, though G# sounded a beat earlier and the line rises on chromatically to A# and B."
+ },
+ {
+  "name": "K008",
+  "verdict": "plausible",
+  "relation": "parallel key (borrowed from)",
+  "confidence": "medium",
+  "reason": "Db, Ab and Bb at the moment form the F minor subdominant seventh, followed by E-G-Db over C (dominant function in F minor) before the major tonic returns at 624."
+ },
+ {
+  "name": "K009",
+  "verdict": "doubtful",
+  "relation": "key just left and reached again after the moment",
+  "confidence": "medium",
+  "reason": "The F chord fits D minor as III and D minor is cadenced toward at 96.5-99, but the moment sits just after a C major cadence with B naturals (90-91.75) and is followed by a D seventh chord leading to G minor first."
+ },
+ {
+  "name": "K010",
+  "verdict": "doubtful",
+  "relation": "mediant-flat key; moment's chord would be its subdominant",
+  "confidence": "medium",
+  "reason": "Only an Ab-C-Eb arpeggio sounds from 868 to the judging point after a G major dominant; its notes fit E-flat major but nothing establishes Eb as tonic, so the key rests on one chord."
+ },
+ {
+  "name": "K011",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "Over the G pedal the line C-Db-D rises to Eb at 444 with C4, a C minor six-four, and G minor with Bb came at 438; minor and major forms alternate, so the moment's D can be heard in C minor."
+ },
+ {
+  "name": "K012",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "The D seventh chord keeps Bb4 sounding, and after the G chord (with F, a dominant of C) come C minor with Ab and A-C-Eb-F#, the diminished seventh of G minor."
+ },
+ {
+  "name": "K013",
+  "verdict": "plausible",
+  "relation": "subdominant key",
+  "confidence": "medium",
+  "reason": "Ab natural recurs in bass and top line (1462.5, 1465.5, 1471.5, 1475.5) and the moment itself sounds Eb3-Bb-G5, an E-flat triad, with the D-F-Bb chords heard as its dominant over the Bb-C trill."
+ },
+ {
+  "name": "K014",
+  "verdict": "plausible",
+  "relation": "subdominant key (the home key)",
+  "confidence": "high",
+  "reason": "G-B-D over B follows the D seventh over C and leads straight to C-E-G over B and A-C-E-G with no further F#, so it is heard easily as V6 of C major."
+ },
+ {
+  "name": "K015",
+  "verdict": "doubtful",
+  "relation": "mediant key of the experts' key; key left a few beats before",
+  "confidence": "medium",
+  "reason": "G-Bb over F fits the D minor scale and D minor sounded at 154, but Eb intervened at 157 and everything from 160 to the judging point is F and Bb chords with no A major or C#."
+ },
+ {
+  "name": "K016",
+  "verdict": "doubtful",
+  "relation": "subdominant key; moment's chord would be its dominant",
+  "confidence": "medium",
+  "reason": "Bb was just confirmed by its own F seventh chord with A natural at 394-395.5, and only Bb arpeggios follow to the judging point; hearing it as dominant of E-flat fits the scale of the moment but has no support in what sounds."
+ },
+ {
+  "name": "K017",
+  "verdict": "plausible",
+  "relation": "submediant key, tonicized by the chord",
+  "confidence": "medium",
+  "reason": "C chords at 194 and 195.5 lead into F-C-A, which holds through 196-199 with D and E as neighbours, so a brief F major is hearable before the turn to A and D minor at 201-204."
+ },
+ {
+  "name": "K018",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "E minor chords with G natural fill 312-317 as the minor subdominant, and the moment's F#-A#-C# over E is the dominant shared by B minor; the D#, G#, B# after belong to the move away to C-sharp minor."
+ },
+ {
+  "name": "K019",
+  "verdict": "plausible",
+  "relation": "subtonic key (VII of the experts' key), reached after the moment",
+  "confidence": "medium",
+  "reason": "F-A-C follows a C chord at 143 and leads through A minor, E minor and G to a held C major chord at 152-154, with no Bb or C#, so the moment can be heard as IV of C major."
+ },
+ {
+  "name": "K020",
+  "verdict": "doubtful",
+  "relation": "relative key",
+  "confidence": "medium",
+  "reason": "E-G-Bb-Db could be respelled as the diminished seventh of the dominant in G minor after the Gb/F#-A-C-Eb chord, but it resolves to an F dominant ninth and B-flat at 188-191.5, with no D or G minor chord."
+ }
+]
