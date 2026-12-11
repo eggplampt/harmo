@@ -8,6 +8,7 @@ use super::closure_counts::PieceClosure;
 use super::committed_key_counts::{CommittedKeyCounts, committed_key_counts};
 use super::equivalence::{Equivalences, ExpertEquivalents, ExpertView, FrameSounds, Judging};
 use super::equivalence_detail::JudgedReading;
+use super::evidence_notes::states_no_chord;
 use super::frames::{FRAME, frame_labels, frame_slices};
 use super::groundtruth::load_labels;
 use super::interpretive_spans::{InterpretiveSpans, interpretive_spans};
@@ -19,6 +20,7 @@ use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::Agreement;
 use super::moment_bass_offers::moment_bass_reading;
 use super::offer_beat_figure::{beat_figure_reading, struck_figure_reading};
+use super::offer_by_evidence::readings_by_evidence;
 use super::offer_delay::{OfferDelays, offer_delays};
 use super::offer_filter::{Candidate, OfferFilter, is_left_out};
 use super::offer_pool::OfferPool;
@@ -631,11 +633,17 @@ pub fn offered_from(heard: &Heard, pool: &OfferPool, config: &EvalConfig) -> Vec
     offered_holders(heard, pool, config).into_iter().map(|(_, label)| label).collect()
 }
 
-/// Where the offered readings are chosen: within the offer margin, up to the offer count, past the offer filter.
+/// Where the offered readings are chosen: by their evidence in the music heard, or where the notes state no chord,
+/// within the offer margin, past the offer filter; in either case up to the offer count.
 pub const OFFER_CODE: &str = concat!(file!(), ":", line!());
 
-/// Returns the readings that `offered_from` gives, best first,
-/// each with the best hypothesis of `pool` holding it.
+/// Returns the readings that `offered_from` gives, in order of score, each with the best hypothesis of `pool` holding
+/// it.
+///
+/// The readings held are offered by their evidence in the music heard (`offer_by_evidence`), except where the notes
+/// near the moment state no chord, as in a single line or two voices: the notes then leave several chords open, and
+/// the readings within the offer margin are offered as the scores rank them. The same holds where no reading within
+/// the margin has evidence.
 pub fn offered_holders(
     heard: &Heard,
     pool: &OfferPool,
@@ -647,7 +655,13 @@ pub fn offered_holders(
     let (merged_last, held): (Vec<_>, Vec<_>) = pool
         .within(heard, config.offer_margin)
         .partition(|&h| config.merged_offers.is_some() && pool.is_merged(h));
-    take_within(heard, config, &held, (&mut offered, &mut held_places), config.offer_count);
+    let by_evidence =
+        (!states_no_chord(heard)).then(|| readings_by_evidence(heard, pool, config.offer_margin));
+    let (near, further) = by_evidence.map_or((vec![], vec![]), |readings| (readings.near, readings.further));
+    offered.extend(near.into_iter().take(config.offer_count));
+    if offered.is_empty() {
+        take_within(heard, config, &held, (&mut offered, &mut held_places), config.offer_count);
+    }
     let rule = |bit: u8| config.offer_rules & (1 << bit) != 0;
     let related = related_key_reading(heard, pool, config, &offered, false).filter(|_| rule(0));
     let figure = || beat_figure_reading(heard, &offered).filter(|_| config.offer_count >= 2 && rule(1));
@@ -659,6 +673,13 @@ pub fn offered_holders(
     if offered.len() == 1 && config.offer_count >= 2 && rule(3) {
         let recalled = recalled_key_reading(heard, config, &offered[0].1);
         offered.extend(recalled);
+    }
+    // The chords that the notes of the moment support further from the best score come after the readings that the
+    // rules above add beside readings within the margin.
+    for reading in further {
+        if offered.len() < config.offer_count && !offered.iter().any(|(_, seen)| *seen == reading.1) {
+            offered.push(reading);
+        }
     }
     // The chord heard at the time goes at the end of any list with room: it adds an acceptable reading behind
     // those offered more often than an unexplained one (unlike the key, which is recalled only beside a lone reading).

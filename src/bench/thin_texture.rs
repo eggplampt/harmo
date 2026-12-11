@@ -7,7 +7,7 @@
 pub const REACH_FRAMES: usize = 8;
 
 /// The most pitch classes that may sound together anywhere near a frame whose texture is thin.
-const MOST_SOUNDING_TOGETHER: u32 = 2;
+pub(super) const MOST_SOUNDING_TOGETHER: u32 = 2;
 
 /// Returns, for each frame, whether its texture is thin: some note sounds within a quarter note of it, no
 /// moment there sounds more than two pitch classes together, and the pitch classes sounding there, taken
@@ -30,7 +30,7 @@ pub fn thin_frames(sounding: &[u16]) -> Vec<bool> {
 const STATED_CHORDS: [[u8; 2]; 5] = [[4, 7], [3, 7], [3, 6], [4, 8], [4, 10]];
 
 /// Reports whether the pitch classes hold every note of a triad, or a dominant seventh without its fifth.
-fn states_chord(pitch_classes: u16) -> bool {
+pub(super) fn states_chord(pitch_classes: u16) -> bool {
     let has = |pc: u8| pitch_classes & (1 << (pc % 12)) != 0;
     (0..12u8).filter(|&root| has(root)).any(|root| {
         STATED_CHORDS.iter().any(|intervals| intervals.iter().all(|&interval| has(root + interval)))
