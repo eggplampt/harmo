@@ -149,10 +149,7 @@ mod tests {
         let next = reading("C", Quality::Major);
         let history = KeyHistory::empty(&[]);
         let params = RULES[0].default_params();
-        cadential_confirmation(
-            &KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history },
-            &params,
-        )
+        cadential_confirmation(&KeyTransitionContext::new(Some(&previous), &next, &slice, history), &params)
     }
 
     #[test]

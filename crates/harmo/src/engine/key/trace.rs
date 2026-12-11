@@ -49,12 +49,12 @@ impl<'a> KeyTrace<'a> {
     /// Returns a scoring hook's unweighted evidence for the segment, or `None` for a hook that does not score.
     pub fn raw(&self, hook: KeyHook, params: &[f64]) -> Option<f32> {
         let (first, end) = self.span;
-        let transition = KeyTransitionContext {
-            previous: self.previous.as_ref(),
-            next: &self.reading,
-            slice: &self.slices[first],
-            history: KeyHistory::new(self.layers, self.slices, self.previous_hypothesis),
-        };
+        let transition = KeyTransitionContext::new(
+            self.previous.as_ref(),
+            &self.reading,
+            &self.slices[first],
+            KeyHistory::new(self.layers, self.slices, self.previous_hypothesis),
+        );
         Some(match hook {
             KeyHook::Slice(f) => self.slice_sum(f, params),
             KeyHook::Transition(f) => f(&transition, params),
@@ -78,12 +78,12 @@ impl<'a> KeyTrace<'a> {
     /// and returns its unweighted evidence, or `None` for an explainer of the chord layer.
     pub fn explain(&self, explainer: Explainer, params: &[f64], findings: &mut Vec<Finding>) -> Option<f32> {
         let (first, end) = self.span;
-        let transition = KeyTransitionContext {
-            previous: self.previous.as_ref(),
-            next: &self.reading,
-            slice: &self.slices[first],
-            history: KeyHistory::new(self.layers, self.slices, self.previous_hypothesis),
-        };
+        let transition = KeyTransitionContext::new(
+            self.previous.as_ref(),
+            &self.reading,
+            &self.slices[first],
+            KeyHistory::new(self.layers, self.slices, self.previous_hypothesis),
+        );
         Some(match explainer {
             Explainer::KeySlice(f) => (first..end)
                 .map(|i| {

@@ -42,13 +42,31 @@ pub struct KeyTransitionContext<'a> {
     pub next: &'a Reading,
     pub slice: &'a Slice,
     pub history: KeyHistory<'a>,
+    /// What the interpretation remembers once the history's most recent segment closes,
+    /// or `None` where the history holds no segment.
+    pub memory: Option<KeyMemory>,
 }
 
 impl<'a> KeyTransitionContext<'a> {
+    pub fn new(
+        previous: Option<&'a KeySegment>,
+        next: &'a Reading,
+        slice: &'a Slice,
+        history: KeyHistory<'a>,
+    ) -> KeyTransitionContext<'a> {
+        KeyTransitionContext { previous, next, slice, history, memory: history.remembered_if_any() }
+    }
+
     /// Returns the context for departure hooks if the transition leaves the previous segment's key.
     pub fn departure(&self) -> Option<KeyDepartureContext<'a>> {
         let previous = self.previous.filter(|p| p.function.key != self.next.function.key)?;
-        Some(KeyDepartureContext { previous, slice: self.slice, history: self.history })
+        Some(KeyDepartureContext { previous, slice: self.slice, history: self.history, memory: self.memory })
+    }
+
+    /// Returns what the interpretation remembers once the history's most recent segment closes.
+    /// The history must hold a segment.
+    pub fn remembered(&self) -> KeyMemory {
+        self.memory.expect("a transition's memory needs a segment before it")
     }
 }
 
@@ -58,6 +76,25 @@ pub struct KeyDepartureContext<'a> {
     /// The slice that opens the new segment.
     pub slice: &'a Slice,
     pub history: KeyHistory<'a>,
+    /// What the interpretation remembers once the history's most recent segment closes,
+    /// or `None` where the history holds no segment.
+    pub memory: Option<KeyMemory>,
+}
+
+impl<'a> KeyDepartureContext<'a> {
+    pub fn new(
+        previous: &'a KeySegment,
+        slice: &'a Slice,
+        history: KeyHistory<'a>,
+    ) -> KeyDepartureContext<'a> {
+        KeyDepartureContext { previous, slice, history, memory: history.remembered_if_any() }
+    }
+
+    /// Returns what the interpretation remembers once the history's most recent segment closes.
+    /// The history must hold a segment.
+    pub fn remembered(&self) -> KeyMemory {
+        self.memory.expect("a departure's memory needs a segment before it")
+    }
 }
 
 pub struct KeyCloseContext<'a> {
@@ -90,6 +127,12 @@ impl<'a> KeyHistory<'a> {
     /// The history must hold a segment.
     pub fn remembered(self) -> KeyMemory {
         self.remembered_before().after(&self.layers.segment(self.last), self.slices)
+    }
+
+    /// Returns what the interpretation remembers once its most recent segment closes,
+    /// or `None` where the history holds no segment.
+    pub fn remembered_if_any(self) -> Option<KeyMemory> {
+        (self.last != KeyHypothesisId::NONE).then(|| self.remembered())
     }
 
     /// Returns the pitch memory at a slice already heard.
@@ -140,9 +183,7 @@ mod tests {
         let (previous, next, slice) =
             (previous.map(|tonic| key_segment(reading(tonic))), reading("C"), slice());
         let history = KeyHistory::empty(&[]);
-        KeyTransitionContext { previous: previous.as_ref(), next: &next, slice: &slice, history }
-            .departure()
-            .is_some()
+        KeyTransitionContext::new(previous.as_ref(), &next, &slice, history).departure().is_some()
     }
 
     #[test]

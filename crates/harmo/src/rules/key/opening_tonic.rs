@@ -68,7 +68,7 @@ mod tests {
             replaces_ending: None,
         };
         let history = KeyHistory::empty(&[]);
-        opening_tonic(&KeyTransitionContext { previous, next: &reading(root), slice: &slice, history }, &[])
+        opening_tonic(&KeyTransitionContext::new(previous, &reading(root), &slice, history), &[])
     }
 
     #[test]

@@ -86,7 +86,7 @@ pub fn assess_held_departure<R: Recorder>(
         return 0.0;
     }
     let provisional = Provisional::from_param(&PROVISIONAL_SHARE, params);
-    let memory = context.history.remembered();
+    let memory = context.remembered();
     if context.departure().is_some() {
         let shared = is_diatonic(context.next.chord, memory.held.key);
         let score = if shared { provisional.counted(UNMOTIVATED) } else { 0.0 };
@@ -122,7 +122,7 @@ fn area_left(context: &KeyDepartureContext, params: &[f64]) -> f32 {
 
 /// Charges the rest on leaving an area that nothing bore out, and records the area left.
 pub fn assess_area_left<R: Recorder>(context: &KeyDepartureContext, params: &[f64], recorder: &mut R) -> f32 {
-    let held = context.history.remembered().held;
+    let held = context.remembered().held;
     let Some(before) = held.before else { return 0.0 };
     if was_borne_out(&held) {
         return 0.0;
@@ -226,7 +226,7 @@ mod tests {
         let path = path_of(&segments(chords));
         let (history, next, slice) = (history_after(&path, &[]), reading(key, root), slice_of(0.0, &[]));
         let previous = path.segment(history.last);
-        let context = KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history };
+        let context = KeyTransitionContext::new(Some(&previous), &next, &slice, history);
         let mut findings = Vec::new();
         (assess_held_departure(&context, &[0.5], &mut findings), findings)
     }
@@ -242,7 +242,7 @@ mod tests {
         let (history, slice) = (history_after(&path, &[]), slice_of(0.0, &[]));
         let previous = path.segment(history.last);
         let mut findings = Vec::new();
-        let context = KeyDepartureContext { previous: &previous, slice: &slice, history };
+        let context = KeyDepartureContext::new(&previous, &slice, history);
         (assess_area_left(&context, &[0.5], &mut findings), findings)
     }
 
@@ -251,7 +251,7 @@ mod tests {
         let path = path_of(&segments(&[("C", "C"), ("G", "G")]));
         let (history, next, slice) = (history_after(&path, &[]), reading("G", "D"), slice_of(0.0, &[]));
         let previous = path.segment(history.last);
-        let context = KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history };
+        let context = KeyTransitionContext::new(Some(&previous), &next, &slice, history);
         assert_eq!(
             held_departure(&context, &[0.5]),
             assess_held_departure(&context, &[0.5], &mut Vec::new())

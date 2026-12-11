@@ -135,8 +135,7 @@ mod tests {
             slice(setting.dominant_level, setting.dominant_bass),
         ];
         let history = KeyHistory::empty(&slices);
-        let context =
-            KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slices[1], history };
+        let context = KeyTransitionContext::new(Some(&previous), &next, &slices[1], history);
         six_four_tonicization(&context, &RULES[0].default_params())
     }
 

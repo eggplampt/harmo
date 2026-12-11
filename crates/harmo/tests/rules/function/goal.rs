@@ -26,7 +26,7 @@ fn score_after(path: &[Reading], next: Reading, names: &[&str]) -> f32 {
     let previous = path.segment(history.last);
     let notes: Vec<(&str, i32)> = names.iter().enumerate().map(|(i, &n)| (n, 43 + 5 * i as i32)).collect();
     let slice = slice_of(0.0, &notes);
-    let context = KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history };
+    let context = KeyTransitionContext::new(Some(&previous), &next, &slice, history);
     goal_reached(&context, &[])
 }
 

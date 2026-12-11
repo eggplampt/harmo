@@ -82,7 +82,7 @@ pub fn assess_goal<R: Recorder>(context: &KeyTransitionContext, _: &[f64], recor
     if context.history.last == KeyHypothesisId::NONE {
         return 0.0;
     }
-    let Some(awaited) = context.history.remembered().open.goal else { return 0.0 };
+    let Some(awaited) = context.remembered().open.goal else { return 0.0 };
     if !is_reached(&awaited, context) {
         return 0.0;
     }

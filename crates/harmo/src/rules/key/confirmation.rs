@@ -92,7 +92,7 @@ fn unconfirmed_departure(context: &KeyDepartureContext, params: &[f64]) -> f32 {
 /// its judgment: the cost stands, except for the piece's first area, which is exempt.
 pub fn assess_departure<R: Recorder>(context: &KeyDepartureContext, params: &[f64], recorder: &mut R) -> f32 {
     let provisional = Provisional::from_param(&PROVISIONAL_SHARE, params);
-    let (held, strong_beat) = (context.history.remembered().held, STRONG_BEAT.read(params) as u8);
+    let (held, strong_beat) = (context.remembered().held, STRONG_BEAT.read(params) as u8);
     let confirmation = held.confirmation(context.history.slices, context.slice, strong_beat);
     let (condition, withdrawn) = match confirmation {
         Some(_) => ("left_key_confirmed", None),
@@ -206,7 +206,7 @@ mod tests {
         let history = history_after(&path, slices);
         let previous = path.segment(history.last);
         unconfirmed_departure(
-            &KeyDepartureContext { previous: &previous, slice: &slices[chords.len()], history },
+            &KeyDepartureContext::new(&previous, &slices[chords.len()], history),
             &[STRONG_BEAT.default, share],
         )
     }
@@ -236,7 +236,7 @@ mod tests {
         let before = path_heard(&segments[..2], &slices);
         let history = history_after(&before, &slices);
         let previous = before.segment(history.last);
-        let context = KeyDepartureContext { previous: &previous, slice: &slices[2], history };
+        let context = KeyDepartureContext::new(&previous, &slices[2], history);
         let entry: f32 = rules.key.score_departures(&context).iter().sum();
         let path = path_heard(&segments, &slices);
         let history = history_after(&path, &slices);

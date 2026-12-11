@@ -69,7 +69,6 @@ fn departures(
         return 0.0;
     }
     let previous = moment.layers.segment(left);
-    let context =
-        KeyDepartureContext { previous: &previous, slice: &moment.slices[at], history: moment.history(left) };
+    let context = KeyDepartureContext::new(&previous, &moment.slices[at], moment.history(left));
     rules.key.score_departures(&context).iter().sum()
 }

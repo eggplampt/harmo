@@ -68,7 +68,7 @@ mod tests {
             replaces_ending: None,
         };
         let history = KeyHistory::empty(&[]);
-        rare_seventh(&KeyTransitionContext { previous: None, next: &next, slice: &slice, history }, &[])
+        rare_seventh(&KeyTransitionContext::new(None, &next, &slice, history), &[])
     }
 
     #[test]

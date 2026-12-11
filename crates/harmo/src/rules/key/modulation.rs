@@ -101,7 +101,7 @@ fn established_area(context: &KeyCloseContext, params: &[f64]) -> f32 {
 fn brief_return(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     let Some(previous) = context.previous else { return 0.0 };
     let next_key = context.next.function.key;
-    let held = context.history.remembered().held;
+    let held = context.remembered().held;
     if previous.function.key == next_key || held.before != Some(next_key) {
         return 0.0;
     }
@@ -140,7 +140,7 @@ pub fn assess_modulation<R: Recorder>(context: &KeyTransitionContext, _: &[f64],
 
 fn area_duration(context: &KeyDepartureContext, params: &[f64]) -> f32 {
     let established = ESTABLISHED_AREA.read(params);
-    -((1.0 - context.history.remembered().held.heard / established).max(0.0) as f32)
+    -((1.0 - context.remembered().held.heard / established).max(0.0) as f32)
 }
 
 #[cfg(test)]
@@ -188,7 +188,8 @@ mod tests {
             replaces_ending: None,
         };
         let history = history_after(&path, &[]);
-        let context = KeyDepartureContext { previous: &path.segment(history.last), slice: &slice, history };
+        let previous = path.segment(history.last);
+        let context = KeyDepartureContext::new(&previous, &slice, history);
         area_duration(&context, &RULES[1].default_params())
     }
 
@@ -230,7 +231,7 @@ mod tests {
         let (path, slice, next) = (path(segments), empty_slice(), reading(next));
         let history = history_after(&path, &[]);
         let previous = path.segment(history.last);
-        let context = KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history };
+        let context = KeyTransitionContext::new(Some(&previous), &next, &slice, history);
         brief_return(&context, &RULES[2].default_params())
     }
 

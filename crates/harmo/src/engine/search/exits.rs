@@ -10,6 +10,7 @@ use crate::engine::parents::Level;
 use crate::engine::parents::hearing::Hearing;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::proposals::{LayerScores, Opening, ProposedChord};
+use crate::memory::key::KeyMemory;
 use std::collections::HashMap;
 
 /// What leaving a chord hypothesis on the moment's slice scores in the chord layer.
@@ -43,6 +44,9 @@ pub struct KeyExit {
     /// The key close rules' score of the last segment.
     pub close: f32,
     pub departures: Vec<f32>,
+    /// What the hypothesis remembers once its last segment closes, or `None` at the start of the piece.
+    /// Every reading opened after the hypothesis shares it.
+    pub memory: Option<KeyMemory>,
 }
 
 /// The exits of every hypothesis held, and one exit for each chord hypothesis that they interpret.
@@ -144,7 +148,15 @@ fn chord_exit_from_start(moment: &Moment, proposed: &[ProposedChord], rules: &Ru
 fn key_exit_from_start() -> KeyExit {
     let departures = Vec::new();
     let none = KeyHypothesisId::NONE;
-    KeyExit { hypothesis: none, chord_exit: 0, score: 0.0, segment: None, close: 0.0, departures }
+    KeyExit {
+        hypothesis: none,
+        chord_exit: 0,
+        score: 0.0,
+        segment: None,
+        close: 0.0,
+        departures,
+        memory: None,
+    }
 }
 
 /// Returns a fingerprint of how a hypothesis reads the music from `window` quarter notes before the moment's
@@ -200,8 +212,8 @@ impl Exits {
         let chord_exit = &self.chords[exit.chord_exit];
         let chord_transition = chord_exit.transitions[opening.chord_index];
         let (slice, history) = (moment.slice(), moment.history(exit.hypothesis));
-        let context =
-            KeyTransitionContext { previous: exit.segment.as_ref(), next: &opening.reading, slice, history };
+        let (previous, next, memory) = (exit.segment.as_ref(), &opening.reading, exit.memory);
+        let context = KeyTransitionContext { previous, next, slice, history, memory };
         let chord = chord_exit.score + chord_exit.close + chord_transition;
         let key = exit.score + exit.close + rules.key.score_transition(&context, &exit.departures);
         Predecessor { exit: position, score: LayerScores { chord, key }, level: Level::Beam }
@@ -263,11 +275,7 @@ fn chord_transitions(
 
 fn key_exit(moment: &Moment, hypothesis: KeyHypothesisId, chord_exit: usize, rules: &RuleSet) -> KeyExit {
     let segment = moment.layers.segment(hypothesis);
-    let departure = KeyDepartureContext {
-        previous: &segment,
-        slice: moment.slice(),
-        history: moment.history(hypothesis),
-    };
+    let departure = KeyDepartureContext::new(&segment, moment.slice(), moment.history(hypothesis));
     KeyExit {
         hypothesis,
         chord_exit,
@@ -275,6 +283,7 @@ fn key_exit(moment: &Moment, hypothesis: KeyHypothesisId, chord_exit: usize, rul
         segment: Some(segment),
         close: key_close(moment.history(hypothesis), &segment, moment.index, rules),
         departures: rules.key.score_departures(&departure),
+        memory: departure.memory,
     }
 }
 

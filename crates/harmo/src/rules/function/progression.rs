@@ -232,7 +232,7 @@ mod tests {
         let history = history_after(&path, &[]);
         let previous = path.segment(history.last);
         diatonic_preference(
-            &KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history },
+            &KeyTransitionContext::new(Some(&previous), &next, &slice, history),
             &RULES[0].default_params(),
         )
     }

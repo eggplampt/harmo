@@ -64,10 +64,9 @@ fn transition_to(tonic: &str) -> f32 {
 fn transition_with(rules: &RuleSet, tonic: &str) -> f32 {
     let (previous, slice) = (key_segment(reading("C")), slice());
     let history = KeyHistory::empty(&[]);
-    let departures =
-        rules.key.score_departures(&KeyDepartureContext { previous: &previous, slice: &slice, history });
-    let context =
-        KeyTransitionContext { previous: Some(&previous), next: &reading(tonic), slice: &slice, history };
+    let departures = rules.key.score_departures(&KeyDepartureContext::new(&previous, &slice, history));
+    let next = reading(tonic);
+    let context = KeyTransitionContext::new(Some(&previous), &next, &slice, history);
     rules.key.score_transition(&context, &departures)
 }
 

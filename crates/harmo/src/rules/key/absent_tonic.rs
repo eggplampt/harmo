@@ -53,8 +53,7 @@ const TONICLESS: f32 = -1.0;
 /// and counts the provisional share of the area entered.
 fn absent_tonic(context: &KeyDepartureContext, params: &[f64]) -> f32 {
     let provisional = Provisional::from_param(&PROVISIONAL_SHARE, params);
-    let left =
-        if context.history.remembered().held.tonic_heard { 0.0 } else { provisional.settled(TONICLESS, 0.0) };
+    let left = if context.remembered().held.tonic_heard { 0.0 } else { provisional.settled(TONICLESS, 0.0) };
     left + provisional.counted(TONICLESS)
 }
 
@@ -65,7 +64,7 @@ fn tonic_arrives(context: &KeyTransitionContext, params: &[f64]) -> f32 {
         return 0.0;
     }
     let stays = context.history.last != KeyHypothesisId::NONE && context.departure().is_none();
-    if stays && context.history.remembered().held.tonic_heard {
+    if stays && context.remembered().held.tonic_heard {
         return 0.0;
     }
     Provisional::from_param(&PROVISIONAL_SHARE, params).settled(TONICLESS, 1.0)
@@ -105,7 +104,7 @@ mod tests {
         };
         let history = history_after(&path, &[]);
         let previous = path.segment(history.last);
-        absent_tonic(&KeyDepartureContext { previous: &previous, slice: &slice, history }, &[0.0])
+        absent_tonic(&KeyDepartureContext::new(&previous, &slice, history), &[0.0])
     }
 
     #[test]
@@ -139,7 +138,7 @@ mod tests {
         };
         let (history, next) = (history_after(&path, &[]), segment(&next).reading());
         let previous = path.segment(history.last);
-        let context = KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history };
+        let context = KeyTransitionContext::new(Some(&previous), &next, &slice, history);
         tonic_arrives(&context, &[0.5])
     }
 

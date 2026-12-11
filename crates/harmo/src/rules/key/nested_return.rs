@@ -49,7 +49,7 @@ const ONLY_UNCONFIRMED: Param = Param {
 fn nested_return(context: &KeyTransitionContext, params: &[f64]) -> f32 {
     let Some(previous) = context.previous else { return 0.0 };
     let next_key = context.next.function.key;
-    let held = context.history.remembered().held;
+    let held = context.remembered().held;
     if previous.function.key == next_key || held.before != Some(next_key) {
         return 0.0;
     }
@@ -101,7 +101,7 @@ mod tests {
         };
         let history = history_after(&path, &[]);
         let previous = path.segment(history.last);
-        let context = KeyTransitionContext { previous: Some(&previous), next: &next, slice: &slice, history };
+        let context = KeyTransitionContext::new(Some(&previous), &next, &slice, history);
         nested_return(&context, &RULES[0].default_params())
     }
 

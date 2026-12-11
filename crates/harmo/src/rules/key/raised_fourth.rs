@@ -177,12 +177,7 @@ mod tests {
         let next = reading("C", Quality::Major);
         let history = KeyHistory::empty(&slices);
         raised_fourth(
-            &KeyTransitionContext {
-                previous: Some(&previous),
-                next: &next,
-                slice: &slices[opening],
-                history,
-            },
+            &KeyTransitionContext::new(Some(&previous), &next, &slices[opening], history),
             &RULES[0].default_params(),
         )
     }
