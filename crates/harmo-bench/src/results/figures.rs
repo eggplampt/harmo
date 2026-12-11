@@ -3,7 +3,8 @@
 
 use super::record::ResultsRecord;
 use super::set_names::{family, row_name};
-use crate::practical::counts::{KindCounts, by_category};
+use crate::practical::counts::{CategoryCounts, KindCounts, by_category, not_acceptable};
+use crate::practical::{CATEGORIES, Category};
 use crate::report::practical::mean_offered;
 use crate::report::{AUGMENTEDNET_REFERENCE, SetRecord, exact_share};
 
@@ -13,13 +14,15 @@ const WHOLE_LABEL: usize = 5;
 /// The smallest unexplained share of the readings offered that "some are poor" may describe.
 const SOME_POOR: f64 = 10.0;
 
+const UNEXPLAINED: usize = Category::Unexplained as usize;
+
 /// Every number RESULTS.md states, as percentages, and those that its wording rests on.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Figures {
-    /// The four groups on `tune` of the best of the readings offered two quarter notes after each moment,
+    /// The five groups on `tune` of the best of the readings offered two quarter notes after each moment,
     /// of the best of those still offered two bars after it, and of every reading still offered two bars
     /// after it, each counted on its own.
-    pub rows: [[f64; 4]; 3],
+    pub rows: [[f64; CATEGORIES.len()]; 3],
     /// The readings offered of each moment on `tune`, on average: two quarter notes after it, and two bars
     /// after it.
     pub early_offered: f64,
@@ -58,11 +61,11 @@ pub fn whole(percent: f64) -> String {
     format!("{percent:.0}")
 }
 
-fn shares(kinds: &KindCounts, frames: u64) -> [f64; 4] {
+fn shares(kinds: &KindCounts, frames: u64) -> [f64; CATEGORIES.len()] {
     by_category(kinds).map(|count| 100.0 * count as f64 / frames.max(1) as f64)
 }
 
-fn category_shares(counts: &[u64; 4]) -> [f64; 4] {
+fn category_shares(counts: &CategoryCounts) -> [f64; CATEGORIES.len()] {
     let total: u64 = counts.iter().sum();
     counts.map(|count| 100.0 * count as f64 / total.max(1) as f64)
 }
@@ -111,7 +114,7 @@ impl Figures {
             .thin
             .clone()
             .ok_or("tune has no figures for the moments whose notes state no chord")?;
-        let acceptable = |best: &[u64; 4]| best[..3].iter().sum::<u64>();
+        let acceptable = |best: &CategoryCounts| best.iter().sum::<u64>() - not_acceptable(best);
         let elsewhere = acceptable(&tune_settled.best.whole) - acceptable(&thin.best.whole);
         let coverage = |layer: usize| layers.coverage.get(layer).map(|c| 100.0 * c).unwrap_or(f64::NAN);
         Ok(Figures {
@@ -125,9 +128,9 @@ impl Figures {
             tune_pieces: tune.pieces,
             test_pieces: test.pieces,
             test_right: test_best[0],
-            test_unexplained: test_best[3],
-            no_key: per_frame(tune_settled.best.key[3], tune_settled.frames),
-            no_chord: per_frame(tune_settled.best.chord[3], tune_settled.frames),
+            test_unexplained: test_best[UNEXPLAINED],
+            no_key: per_frame(not_acceptable(&tune_settled.best.key), tune_settled.frames),
+            no_chord: per_frame(not_acceptable(&tune_settled.best.chord), tune_settled.frames),
             agreement_pieces: agreement.pieces,
             both_offered: [coverage(0), coverage(1), coverage(2)],
             shared: [shared(tune), shared(find("agreement-tune")?)],
@@ -174,7 +177,7 @@ impl Figures {
                 "\"the chord is usually the problem, not the key\": the key fails as often as the chord",
             ),
             (
-                self.rows[2][3] >= SOME_POOR,
+                self.rows[2][UNEXPLAINED] >= SOME_POOR,
                 "\"Some of the readings it offers are poor\": few of the readings offered are unexplained",
             ),
             (

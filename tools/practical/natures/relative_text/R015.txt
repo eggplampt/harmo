@@ -1,0 +1,35 @@
+R015: quartets-beethoven-ludwig-van-op018-no4-4, measure 57, time 230.75 (quarter notes from the start)
+judging point: time 238.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c: iv
+chord to judge: ii in Eb (E-flat major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op018-no4-4 around 230.75
+--- expert (main)
+m55       223.00   g: V7 [DMm7]
+m56       224.00   g: i [Gm]
+m57       228.00   c: V6/iv [CM]
+m57       229.00   c: V7/iv [CMm7]
+m57       230.00   c: iv [Fm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m55 223: D3 C4 F#4 A5
+  m55 223.5: D3 C4 A4 F#5
+  m56 224: G2 Bb3 G4 G5
+  m56 224.5: G2 [Bb3 G4 G5]
+  m56 225: Ab2
+  m56 225.5: Ab2
+  m56 226: G2
+  m56 226.5: G2
+  m56 227: F2 G5
+  m56 227.5: F2 Ab5
+  m57 228: E2 G4 Bb5
+  m57 229: C2 Bb4 E5
+  m57 230: F2 C4 Ab4 F5   <== the moment, at time 230.75, while these notes sound
+  m57 231: F4 Ab5
+  m58 232: Bb2 D4 F4 [Ab5]
+  m58 233: Ab4 D5
+  m58 234: Eb3 Bb3 G4 Eb5
+  m58 235: Eb4 G5
+  m59 236: Ab2 C4 F4 [G5]
+  m59 237: D4 F5
+  m59 237.5: Eb4 Eb5
+  m59 238: Ab3 C4 F4 D5   (last onset heard by the judging point)

@@ -5,3 +5,4 @@ mod meter;
 mod model;
 mod musicxml;
 mod numbering;
+mod thin_texture;

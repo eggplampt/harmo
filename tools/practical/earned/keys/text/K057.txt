@@ -1,0 +1,27 @@
+K057: piano-sonatas-beethoven-ludwig-van-op031-no3-1, measure 5, time 13 (quarter notes from the start)
+judging point: time 21 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Eb: viio7/V
+key to judge: c (C minor)
+
+=== piano-sonatas-beethoven-ludwig-van-op031-no3-1 around 13
+--- expert (main)
+m3          6.00   Eb: ii65 [Fmm7]
+m4          9.00   Eb: viio7/V [Add7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m3 6: Ab1 Eb2 C4 Eb4 F4
+  m3 7: Ab1 Eb2 C4 Eb4 F4
+  m3 8: Ab1 Eb2 C4 Eb4 F4
+  m4 9: A1 Eb2 C4 Eb4 Gb4
+  m5 12: A2 Eb3 Gb3 C4 Eb4 Gb4
+  m5 13: A2 Eb3 Gb3 C4 Eb4 Gb4   <== the moment
+  m5 14: A2 Eb3 Gb3 C4 Eb4 Gb4
+  m6 15: Bb2 Eb3 G3 Bb3 Eb4 G4
+  m7 18: Bb1 Bb2 Ab3 D4 G4
+  m7 18.5: F4 [Bb1 Bb2 Ab3 D4]
+  m7 19: Bb1 Bb2 Ab3 D4 F4
+  m7 19.25: G4 [Bb1 Bb2 Ab3 D4]
+  m7 19.5: F4 [Bb1 Bb2 Ab3 D4]
+  m7 19.75: E4 [Bb1 Bb2 Ab3 D4]
+  m7 20: Bb1 Bb2 Ab3 D4 F4
+  m7 20.5: G4 [Bb1 Bb2 Ab3 D4]
+  m8 21: Eb2 Eb3 G3 Eb4   (last onset heard by the judging point)

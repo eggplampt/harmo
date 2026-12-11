@@ -7,6 +7,7 @@
 //! Their example writes IV, without a figure, over a held tonic (Example 13-9),
 //! which ch. 9 writes as the pedal six-four IV64 (pp. 139–140).
 
+use crate::equivalence::Credit;
 use harmo::pitch::pitch_class;
 use harmo::score::frames::label_runs;
 use harmo::theory::label::Label;
@@ -29,18 +30,25 @@ pub struct Pedal {
 }
 
 impl Pedal {
-    /// Reports whether, over this held bass, the label counts as the expert's:
-    /// it is one of the pedal's own chords;
-    /// or, over a pedal point, where the expert names the chord above the pedal
-    /// as if the pedal were absent, the label names the same chord in any inversion;
-    /// or, over any held bass, where the expert writes a chord that contains the bass
-    /// in root position without marking the bass, the label names that chord over the held bass.
-    pub fn credits(&self, label: &Label, truth: &Label) -> bool {
-        let is_above_pedal = pitch_class(truth.bass()) != self.bass;
+    /// Returns how, over this held bass, the label counts as the expert's, the best relation first:
+    /// over a pedal point, where the expert names the chord above the pedal as if the pedal were absent,
+    /// the label names the same chord in any inversion (notation);
+    /// or it is one of the pedal's own chords, named over the whole pedal (an open question of detail);
+    /// or, over a held bass that is no pedal point, where the expert writes a chord that contains the bass
+    /// in root position without marking the bass, the label names that chord over the held bass (no source).
+    pub fn credit(&self, label: &Label, truth: &Label) -> Option<Credit> {
+        let is_above_pedal = pitch_class(truth.bass()) != self.bass && is_same_but_inversion(label, truth);
         let is_unmarked_over_bass = truth.inversion == 0 && pitch_class(label.bass()) == self.bass;
-        let is_over_pedal = self.is_pedal_point || is_unmarked_over_bass;
         let is_pedal_chord = self.chords.iter().flatten().any(|c| is_exact_match(label, c));
-        is_pedal_chord || is_above_pedal && is_over_pedal && is_same_but_inversion(label, truth)
+        if is_above_pedal && self.is_pedal_point {
+            Some(Credit::Pedal)
+        } else if is_pedal_chord {
+            Some(Credit::PedalChord)
+        } else if is_above_pedal && is_unmarked_over_bass {
+            Some(Credit::HeldBass)
+        } else {
+            None
+        }
     }
 }
 

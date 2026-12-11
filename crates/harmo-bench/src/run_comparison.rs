@@ -6,7 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// The settings that change how the readings offered are judged rather than what the engine offers: when they are
 /// judged after each moment, and the equivalences that decide when a label is written differently.
-const JUDGING_SETTINGS: &[&str] = &["settled_lag", "timing_tolerance", "detail_limit", "pivot_limit"];
+const JUDGING_SETTINGS: &[&str] =
+    &["settled_lag", "timing_tolerance", "detail_limit", "pivot_limit", "verdict_scheme"];
 /// The prefix of the settings that name an equivalence left out. A run that leaves none out records none of them.
 const WITHOUT_EQUIVALENCE: &str = "without_equivalence_";
 /// The most piece ids printed where the pieces of two runs differ.

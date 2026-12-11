@@ -41,8 +41,8 @@ export interface ExpertLabel {
   reading: Reading;
 }
 
-/** A verdict on a label that is not the expert's, from the bench's four verdicts. */
-export type Verdict = "written differently" | "defensible" | "unexplained";
+/** A verdict on a label that is not the expert's, from the bench's five verdicts. */
+export type Verdict = "written differently" | "defensible" | "tendency" | "unexplained";
 
 /**
  * A stretch in which none of the readings offered two bars on is an analyst's label, judged by the best of the bench's
@@ -54,8 +54,8 @@ export interface Difference {
   /** The verdict on the best reading offered. */
   verdict: Verdict;
   /**
-   * Why the reading gets its verdict: the name of the equivalence for a label written differently, otherwise the
-   * rule that makes it defensible or what differs in an unexplained label.
+   * Why the reading gets its verdict: the name of the relation on the whole label that decides it, otherwise the
+   * id of the kind of difference, as `Kind::id` gives it.
    */
   reason: string;
   /** The first of the readings offered with the best verdict, or null where no reading is offered. */

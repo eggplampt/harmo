@@ -1,0 +1,17 @@
+K026: textbooks-reger-max-modulation-26, measure 1, time 2 (quarter notes from the start)
+judging point: time 10 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c#: bII6
+key to judge: C (C major)
+
+=== textbooks-reger-max-modulation-26 around 2
+--- expert (main)
+m1          0.00   C: I [CM]
+m1          1.00   D: IV [GM]
+m1          2.00   c#: bII6 [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m1 0: C2 E4 G4 C5
+  m1 1: G3 D4 B4 [G4]
+  m1 2: F#3 A4 D5 [D4]   <== the moment
+  m1 2.5: F#4 [F#3 A4 D5]
+  m1 3: G#3 D#4 G#4 B#4
+  m2 4: C#2 E4 G4 C#5   (last onset heard by the judging point)

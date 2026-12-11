@@ -1,0 +1,71 @@
+C026: quartets-haydn-franz-joseph-op20-no4-4, measure 122, time 485 (quarter notes from the start)
+judging point: time 493 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: ii65
+chord to judge: IV7 in D (D major), as a Roman numeral
+
+=== quartets-haydn-franz-joseph-op20-no4-4 around 485
+--- expert (main)
+m120      477.50   D: I6 [DM]
+m120      478.50   D: ii65 [Emm7]
+m120      479.50   D: I64 [DM]
+m121      480.50   D: IV6 [GM]
+m121      481.50   D: I64 [DM]
+m121      482.50   D: IV6 [GM]
+m121      483.50   D: I64 [DM]
+m122      484.50   D: ii65 [Emm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m120 477: D4 [D3 D5]
+  m120 477.5: F#3 D5
+  m120 477.75: E5 [F#3]
+  m120 478: D4 F#4 F#5 D6
+  m120 478.25: D5 [D4 F#4 D6]
+  m120 478.5: G3 E5
+  m120 478.75: F#5 [G3]
+  m120 479: D4 G4 G5 D6
+  m120 479.25: E5 [D4 G4 D6]
+  m120 479.5: A3 F#5
+  m120 479.75: G5 [A3]
+  m120 480: D4 A4 A5 D6
+  m120 480.25: F#5 [D4 A4 D6]
+  m121 480.5: B3 G5
+  m121 480.75: A5 [B3]
+  m121 481: D4 B4 B5 D6
+  m121 481.25: G5 [D4 B4 D6]
+  m121 481.5: A3 F#5
+  m121 481.75: G5 [A3]
+  m121 482: D4 A4 A5 D6
+  m121 482.25: F#5 [D4 A4 D6]
+  m121 482.5: B3 G5
+  m121 482.75: A5 [B3]
+  m121 483: D4 B4 B5 D6
+  m121 483.25: G5 [D4 B4 D6]
+  m121 483.5: A3 F#5
+  m121 483.75: G5 [A3]
+  m121 484: D4 A4 A5 D6
+  m121 484.25: F#5 [D4 A4 D6]
+  m122 484.5: G3 E5
+  m122 484.75: F#5 [G3]
+  m122 485: D4 G4 G5 D6   <== the moment
+  m122 485.25: E5 [D4 G4 D6]
+  m122 485.5: F#3 D5
+  m122 485.75: E5 [F#3]
+  m122 486: D4 F#4 F#5 D6
+  m122 486.25: D5 [D4 F#4 D6]
+  m122 486.5: G3 E5
+  m122 486.75: F#5 [G3]
+  m122 487: D4 G4 G5 D6
+  m122 487.25: E5 [D4 G4 D6]
+  m122 487.5: A3 C#5
+  m122 487.75: D5 [A3]
+  m122 488: C#4 A4 E5 D6
+  m122 488.25: C#5 [C#4 A4 D6]
+  m123 488.5: D3 D4 D5
+  m123 489: D6 [D3 D4 D5]
+  m123 489.5: F#5 A5
+  m123 490: E#5 G#5
+  m123 490.5: F#5 A5
+  m123 491: E#5 G#5
+  m123 491.5: F#5 A5
+  m123 492: E#5 G#5
+  m124 492.5: D4 F#5 A5
+  m124 493: D3   (last onset heard by the judging point)

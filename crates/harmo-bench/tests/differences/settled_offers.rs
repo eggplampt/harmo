@@ -9,6 +9,7 @@ use harmo_bench::differences::summary::{PieceDifferences, find_differences};
 use harmo_bench::equivalence::{ExpertEquivalents, FrameSounds};
 use harmo_bench::offered::counts::OfferedCounts;
 use harmo_bench::practical::Category;
+use harmo_bench::practical::counts::not_acceptable;
 use harmo_bench::runner::{BenchPiece, EvalConfig, evaluate_piece, now_frames};
 use std::path::Path;
 
@@ -66,7 +67,9 @@ fn the_alternatives_by_kind_add_up_to_the_bench_alternatives() {
         let (bench, found) = bench_and_differences(path);
         let total = found.alternatives.total();
         let ours = (total.whole, total.key_unexplained, total.chord_unexplained);
-        let theirs = (bench.alternatives.whole, bench.alternatives.key[3], bench.alternatives.chord[3]);
+        let (key, chord) =
+            (not_acceptable(&bench.alternatives.key), not_acceptable(&bench.alternatives.chord));
+        let theirs = (bench.alternatives.whole, key, chord);
         assert_eq!(ours, theirs, "{path}");
     }
 }

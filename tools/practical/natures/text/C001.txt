@@ -1,0 +1,31 @@
+C001: openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-2-when-i-am-dead-my-dearest, measure 52, time 153.625 (quarter notes from the start)
+judging point: time 161.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: iiø2
+chord to judge: iiø2 in G (G major), as a Roman numeral
+
+=== openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-2-when-i-am-dead-my-dearest around 153.625
+--- expert (main)
+m49       146.00   a: iio [Bd]
+m50       147.00   a: V7 [EMm7]
+m51       150.00   a: i [Am]
+m52       153.00   g: iiø2 [Adm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m49 146: B3 A4 D5 F5
+  m50 147: E4 G#4 B4 E5
+  m50 148.5: D4 D5 [E5]
+  m50 149: C4 E4 G#4 C5
+  m50 149.5: B3 B4 [E4]
+  m51 150: A3 E4 B4 D5
+  m51 151: A4 C5 [A3 E4]
+  m51 152: C4 E4 A4 [A3]
+  m51 152.5: A4 [A3 C4 E4 A4]
+  m52 153: G3 A3 C4 Eb4 A4 C5   <== the moment, at time 153.625, while these notes sound
+  m52 154.5: B4 [G3 A3 C4 Eb4 A4]
+  m52 155: A4 C5 [G3 A3 C4 Eb4 A4]
+  m53 156: F#3 A3 C4 D4 A4 C5 D5
+  m53 157: B4 [F#3 A3 C4 D4 A4 D5]
+  m53 158: D4 A4 [F#3 A3 C4 D4 A4]
+  m54 159: F3 B3 D4 A4
+  m54 160: G4 [F3 B3 D4]
+  m54 160.5: F#4 [F3 B3 D4]
+  m54 161: G4 [F3 B3 D4]   (last onset heard by the judging point)

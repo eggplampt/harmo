@@ -1,0 +1,43 @@
+C002: openscore-liedercorpus-lang-josephine-6-lieder-op-12-3-abermals-am-see, measure 7, time 20 (quarter notes from the start)
+judging point: time 28 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: B: V7
+chord to judge: F# M (F-sharp major triad, root position)
+
+=== openscore-liedercorpus-lang-josephine-6-lieder-op-12-3-abermals-am-see around 20
+--- expert (main)
+m5         12.00   B: iv [Em]
+m7         18.00   B: V7 [F#Mm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m5 12: E3 G4 B5
+  m5 12.5: B4 [E3 G4 B5]
+  m5 13: E4 G5 [E3]
+  m5 13.5: B4 [E3 E4 G5]
+  m5 14: B3 E5 [E3]
+  m5 14.5: B4 [E3 B3 E5]
+  m6 15: E3 G4 B5
+  m6 15.5: B4 [E3 G4 B5]
+  m6 16: E4 G5 [E3]
+  m6 16.5: B4 [E3 E4 G5]
+  m6 17: B3 E5 [E3]
+  m6 17.5: B4 [E3 B3 E5]
+  m7 18: F#2 A#3 C#5
+  m7 18.5: F#4 [F#2 A#3 C#5]
+  m7 19: G#3 B4 [F#2]
+  m7 19.5: F#4 [F#2 G#3 B4]
+  m7 20: A#3 C#5 [F#2]   <== the moment
+  m7 20.5: F#4 [F#2 A#3 C#5]
+  m8 21: B2 B3 D#5
+  m8 21.5: F#4 [B2 B3 D#5]
+  m8 22: F#3 B4 [B2]
+  m8 22.5: F#4 [B2 F#3 B4]
+  m8 23: D#4 F#5 [B2]
+  m8 23.5: F#4 [B2 D#4 F#5]
+  m9 24: F#2 A#3 C#5
+  m9 24.5: F#4 [F#2 A#3 C#5]
+  m9 25: G#3 B4 [F#2]
+  m9 25.5: F#4 [F#2 G#3 B4]
+  m9 26: A#3 C#5 [F#2]
+  m9 26.5: F#4 [F#2 A#3 C#5]
+  m10 27: B2 B3 D#5
+  m10 27.5: F#4 [B2 B3 D#5]
+  m10 28: F#3 B4 [B2]   (last onset heard by the judging point)

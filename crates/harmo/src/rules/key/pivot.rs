@@ -26,7 +26,7 @@ pub const RULES: &[Rule] = &[
             },
             Citation {
                 source: KOSTKA_PAYNE_ALMEN_2023,
-                locator: "pp. 303, 312 (the point of modulation is the first chord that functions more convincingly in the second key; the common chord is the one before it)",
+                locator: "pp. 304, 312 (the point of modulation is the first chord that functions more convincingly in the second key; the common chord is the one before it)",
             },
         ],
         principles: &[],

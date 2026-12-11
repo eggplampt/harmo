@@ -14,8 +14,11 @@ import { type Merge, mergeWords, newChordWords } from "./explanationMerge";
  */
 export interface Unoffered {
   status: "held" | "dropped" | "never_held";
-  /** Why a held reading is left out: it lies beyond the offer margin, the list is full, or a filter. */
-  left_out_by?: "margin" | "count" | "filter";
+  /**
+   * Why a held reading is left out: the notes do not support its chord, its chord is offered otherwise, it lies
+   * beyond the offer margin where the notes state no chord, the list is full, or a filter.
+   */
+  left_out_by?: "evidence" | "named" | "margin" | "count" | "filter";
   /** For a reading the filter leaves out, the member of its chord that has not sounded yet. */
   unheard?: "root" | "seventh";
   /** The reading as its best holder heard it when it was last held. */
@@ -124,13 +127,17 @@ function standingSentence(unoffered: Unoffered, context: UnofferedContext): Sent
     );
   }
   const why =
-    unoffered.left_out_by === "margin"
-      ? `Only readings within ${margin} of the first are offered.`
-      : unoffered.left_out_by === "count"
-        ? `It lies within ${margin} of the first, but the ${count} places of the list are taken by readings ranked above it.`
-        : unoffered.unheard === "root"
-          ? `It lies within ${margin} of the first, but it names a seventh chord whose root has not sounded yet, and such a reading is left out.`
-          : `It lies within ${margin} of the first, but it names a seventh chord whose seventh has not sounded yet, and such a reading is left out.`;
+    unoffered.left_out_by === "evidence"
+      ? "The notes heard do not support its chord: its root, third or seventh does not sound, the bass it names does not sound lowest, or another chord fits the notes better."
+      : unoffered.left_out_by === "named"
+        ? `The notes support its chord, but it lies more than ${margin} below the first, and such a chord is offered once, named in a key already offered or in a key that the recent notes favour as much as any.`
+        : unoffered.left_out_by === "margin"
+          ? `The notes here state no chord, and then only readings within ${margin} of the first are offered.`
+          : unoffered.left_out_by === "count"
+            ? `It lies within ${margin} of the first, but the ${count} places of the list are taken by readings ranked above it.`
+            : unoffered.unheard === "root"
+              ? `It lies within ${margin} of the first, but it names a seventh chord whose root has not sounded yet, and such a reading is left out.`
+              : `It lies within ${margin} of the first, but it names a seventh chord whose seventh has not sounded yet, and such a reading is left out.`;
   return said(`Heard as ${name}, the chord stands ${standing}. ${why}`);
 }
 

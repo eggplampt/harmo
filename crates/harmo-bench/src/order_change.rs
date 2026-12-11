@@ -4,7 +4,6 @@
 //! acceptable reading added behind a poor one leaves the earlier list as it was, with one good reading more.
 
 use super::offered::lists::{ListRun, Offer, OfferedLists};
-use super::practical::Category;
 use std::collections::HashMap;
 
 /// The labelled frames where `after` breaks the order against `before`, and where `before` breaks it against
@@ -45,12 +44,13 @@ fn breaks_order(list: &[Offer], other: &[Offer]) -> bool {
 }
 
 fn is_acceptable(offer: &Offer) -> bool {
-    offer.verdicts[0] != Category::Unexplained
+    offer.verdicts[0].is_acceptable()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::practical::Category;
     use harmo::pitch::tpc_from_name;
     use harmo::theory::chord::{Chord, Quality};
     use harmo::theory::key::Key;

@@ -6,6 +6,7 @@ pub mod added;
 pub mod beat_figure;
 pub mod committed_key;
 pub mod config;
+pub mod evidence;
 pub mod interpretive_spans;
 pub mod key_status;
 pub mod label_relation;

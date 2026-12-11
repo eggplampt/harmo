@@ -1,0 +1,59 @@
+C033: piano-sonatas-mozart-wolfgang-amadeus-k311-3, measure 178, time 552.25 (quarter notes from the start)
+judging point: time 560.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: I6 | D: I6
+chord to judge: D M (D major triad, root position)
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k311-3 around 552.25
+--- expert (main)
+m175      544.25   D: V7 [AMm7]
+m176      545.75   D: V [AM]
+m176      547.25   D: V6 [AM]
+m177      548.75   D: I [DM]
+m177      551.25   D: viio6 [C#d]
+m178      551.75   D: I6 [DM]
+--- expert (DT)
+m175      544.25   D: V7 [AMm7]
+m176      545.75   D: V [AM]
+m176      547.25   D: V6 [AM]
+m177      548.75   D: I [DM]
+m178      551.75   D: I6 [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m175 544.25: G5
+  m175 545.25: E5
+  m176 545.75: A3 E4 C#5
+  m176 546.25: B4 [A3 E4]
+  m176 546.75: C#5 [A3 E4]
+  m176 547.25: C#4 E4 A4
+  m176 547.75: E5 [C#4 E4]
+  m176 548.25: A5 [C#4 E4]
+  m177 548.75: D4 A4 E5 G5
+  m177 549.75: D5 F#5 [D4 A4]
+  m177 550.25: D3 F#5
+  m177 550.75: D4 [F#5]
+  m177 551.25: E4 G5
+  m178 551.75: F#4 A5
+  m178 552.25: G5   <== the moment
+  m178 552.5: F#5
+  m178 552.75: E5
+  m178 553: D5
+  m178 553.25: D3 F#5
+  m178 553.75: D4 [F#5]
+  m178 554.25: E4 G5
+  m179 554.75: F#4 A5
+  m179 555.25: G5
+  m179 555.5: F#5
+  m179 555.75: E5
+  m179 556: D5
+  m179 556.25: G3 B5
+  m179 556.75: G4 [B5]
+  m179 557.25: E4 C#6
+  m180 557.75: F#3 F#4 D6
+  m180 558: C#6 [F#3 F#4]
+  m180 558.25: B5
+  m180 558.5: A5
+  m180 558.75: G5
+  m180 559: F#5
+  m180 559.25: G3 G4 B5
+  m180 559.5: A5 [G3 G4]
+  m180 559.75: G5
+  m180 560: F#5   (last onset heard by the judging point)

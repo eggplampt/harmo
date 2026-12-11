@@ -1,0 +1,39 @@
+W040: openscore-liedercorpus-schumann-robert-dichterliebe-op-48-13-ich-hab-im-traum-geweinet, measure 18, time 54.25 (quarter notes from the start)
+judging point: time 62.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Cb: I
+chord to judge: V in Cb (C-flat major), as a Roman numeral
+
+=== openscore-liedercorpus-schumann-robert-dichterliebe-op-48-13-ich-hab-im-traum-geweinet around 54.25
+--- expert (main)
+m17        48.50   Cb: I6 [CbM]
+m17        49.50   Cb: I [CbM]
+m17        50.00   Cb: V43 [GbMm7]
+m17        50.75   Cb: I [CbM]
+m17        51.00   Cb: V6 [GbM]
+m18        51.50   Cb: I [CbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m16 46.25: Gb4
+  m16 46.5: Gb4
+  m16 47: Fb4
+  m16 47.5: Eb4
+  m16 48: Db4
+  m17 48.5: Eb4
+  m17 49.5: Cb2 Gb2 Eb3 Gb3 [Eb4]
+  m17 50: Db2 Gb2 Fb3 Gb3
+  m17 50.75: Cb2 Gb2 Eb3 Gb3
+  m17 51: Bb1 Gb2 Db3 Gb3
+  m18 51.5: Cb2 Gb2 Eb3 Gb3
+  m18 53: Gb4
+  m18 53.5: Gb4
+  m18 54: Gb4   <== the moment, at time 54.25, while these notes sound
+  m19 54.5: G4
+  m19 56: Cb2 G2 Eb3 G3
+  m19 56.5: G4
+  m19 57: G4
+  m20 57.5: Bb4
+  m20 58.5: Ab4
+  m20 59: Cb2 Ab2 Eb3 Ab3
+  m20 60: Ab4
+  m21 60.5: Ab4
+  m21 61.5: Eb4
+  m21 62: Eb4   (last onset heard by the judging point)

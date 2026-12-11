@@ -64,7 +64,7 @@ export function offeredSection(view: OfferedView): HTMLElement {
 function offerTag(offer: JointOffer): string {
   if (offer.recalled) return "as first heard";
   if (offer.merged) return "merged at a new chord";
-  if (offer.remembered_bass) return "over the bass remembered";
+  if (offer.named_by_evidence) return "as the notes spell it";
   if (offer.bass_at_moment) return BASS_AT_MOMENT_TAG;
   return offer.heard_at_beat ? "heard at the beat" : "";
 }

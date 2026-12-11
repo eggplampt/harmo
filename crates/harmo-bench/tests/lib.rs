@@ -26,4 +26,3 @@ mod settings;
 mod shared_reading;
 mod surface;
 mod sweep;
-mod thin_texture;

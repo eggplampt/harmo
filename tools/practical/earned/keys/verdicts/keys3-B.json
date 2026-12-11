@@ -1,0 +1,142 @@
+[
+ {
+  "name": "K041",
+  "verdict": "doubtful",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "The moment's C-D over the D pedal is a dominant shared by both modes, but B natural and E natural sound in the bass figures around it (104.75, 109.25, 110.5) and it resolves to a G major chord with B2 at m39; no Bb or Eb is heard."
+ },
+ {
+  "name": "K042",
+  "verdict": "doubtful",
+  "relation": "subdominant key",
+  "confidence": "medium",
+  "reason": "The A major chord at the moment could be a tonic, but it sits between E major chords and moves straight to B major chords with D# (116.5, 120.5, 122.5), so it is heard as IV of E; A major rests on this one chord."
+ },
+ {
+  "name": "K043",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "high",
+  "reason": "The diminished seventh B-D-F-G# carries F natural, and it moves on to C#-E-G-Bb over E/D/C# with Bb, both minor-mode colours of D; the F#/B natural of m255 has been replaced."
+ },
+ {
+  "name": "K044",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "The moment lies in the bar coloured by Gb5 over F-C (m43), a borrowing from B-flat minor on a dominant pedal; D natural returns at 140, so the minor is only a mixture, but the moment itself takes part in it."
+ },
+ {
+  "name": "K045",
+  "verdict": "doubtful",
+  "relation": "parallel key, just left",
+  "confidence": "medium",
+  "reason": "F minor was cadenced at m327, but A natural already sounds at 981.5 before the moment and the descending scale after it has D natural and A natural, ending on F-A-C; only the shared dominant note C supports the minor."
+ },
+ {
+  "name": "K046",
+  "verdict": "doubtful",
+  "relation": "relative key, just left",
+  "confidence": "medium",
+  "reason": "A minor was cadenced in m3 and the A minor chord at 13 precedes, but the moment is a G major chord with G natural that takes a seventh F and resolves to C (16, 20), then C7 to F; as VII of A minor it strains."
+ },
+ {
+  "name": "K047",
+  "verdict": "doubtful",
+  "relation": "relative major of the key tonicized by the chord",
+  "confidence": "low",
+  "reason": "C#-E-G-Bb resolves to a D minor chord (D-F-A at 265.5) and then G-Bb-D-E, which can be heard as vi and ii of F, but no F chord or C dominant sounds and the Eb chord just before lies outside F."
+ },
+ {
+  "name": "K048",
+  "verdict": "doubtful",
+  "relation": "dominant key, just left",
+  "confidence": "medium",
+  "reason": "The D chord follows a full cadence in A (14-15) and could be its IV, but G natural comes on the very next beat (17, 19, 22.5) and the phrase cadences A7 to D, so in retrospect the moment is the tonic of D."
+ },
+ {
+  "name": "K049",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "The moment's G takes B natural at once (35, 36) after a D7 with F#, and moves on through E-G and C-E; the only minor trace is the passing Eb4 at 30, a full bar earlier."
+ },
+ {
+  "name": "K050",
+  "verdict": "plausible",
+  "relation": "subdominant key, reached after the moment",
+  "confidence": "low",
+  "reason": "The Db chord F-Ab-Db leads through a C major chord and Eb-A-C-F (F7) to Db-F-Bb, a B-flat minor chord, by the judging point, so the moment can be reheard as III of B-flat minor starting that motion; the E natural/G natural of the C chord is the strain."
+ },
+ {
+  "name": "K051",
+  "verdict": "plausible",
+  "relation": "relative key",
+  "confidence": "high",
+  "reason": "The C major chord at the moment is prolonged with F-B neighbours, then G (616-618) with F-B-D leads to C-E-G at 618.75-619: a clear dominant to tonic in C."
+ },
+ {
+  "name": "K052",
+  "verdict": "doubtful",
+  "relation": "subdominant key",
+  "confidence": "medium",
+  "reason": "Everything stands on an F# bass with F#7 chords (A#, E natural) around the B chord; E major would make the B chord its dominant, and the E natural of the F#7 fits it, but A# is persistent and no E chord or A natural follows the moment."
+ },
+ {
+  "name": "K053",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "G natural sounds in the same bar just before the moment (172.25, 172.5) and the Bb7 resolves to Eb-G-Bb, arpeggiated for two bars; the Cb neighbours lie back in m84-85 and are only ornaments."
+ },
+ {
+  "name": "K054",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "high",
+  "reason": "Bb natural is in every G-flat chord before and after (988.5-990, 992.5-999) and the dominant resolves to Gb-Bb-Db; the single Ebb at 986 is a passing borrowed note, and no Bbb is ever heard."
+ },
+ {
+  "name": "K055",
+  "verdict": "doubtful",
+  "relation": "relative key",
+  "confidence": "medium",
+  "reason": "C#-E-G-B could be the leading-tone seventh of D, but it follows A#dim to B minor chords and resolves through F#-A#-C#-E to B minor at 39; nothing confirms D as tonic."
+ },
+ {
+  "name": "K056",
+  "verdict": "plausible",
+  "relation": "dominant key",
+  "confidence": "medium",
+  "reason": "The C major chord has been held alone since m65 with no Bb, and the octaves rise from C with B natural as leading note (205); the F in the bass arrives only at 208, so the moment can be heard with C as tonic as well as dominant of F."
+ },
+ {
+  "name": "K057",
+  "verdict": "doubtful",
+  "relation": "relative key",
+  "confidence": "medium",
+  "reason": "With F-Ab-C-Eb before it, the chord A-C-Eb-Gb could be the leading-tone seventh of the dominant of C minor (F# for Gb), but it resolves to Eb over Bb, Bb7 and Eb (15-21), with no G major chord or B natural."
+ },
+ {
+  "name": "K058",
+  "verdict": "doubtful",
+  "relation": "dominant key, just left",
+  "confidence": "medium",
+  "reason": "E major was cadenced at 88-89 and the A chord could be its IV, but D natural enters one beat later in E-D-B (92) and again at 95 and 99, making E the dominant of A."
+ },
+ {
+  "name": "K059",
+  "verdict": "plausible",
+  "relation": "supertonic key, reached after the moment",
+  "confidence": "medium",
+  "reason": "The diminished seventh over C (as B#) resolves by semitone to a C# bass with C#-E-G#, then A over C#, then E#-G#-B-D, the leading-tone seventh of F-sharp minor: the moment starts a motion that points to F-sharp minor by the judging point."
+ },
+ {
+  "name": "K060",
+  "verdict": "doubtful",
+  "relation": "submediant key",
+  "confidence": "medium",
+  "reason": "The Eb chord is held from 83 to 87 and could sound like a tonic with C minor as its vi, but F major chords with A natural precede it and a D major chord with F# follows (90-93); no Ab or Bb dominant is heard."
+ }
+]

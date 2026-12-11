@@ -10,6 +10,7 @@
 use crate::readers::tonicization::key_areas::{KeyArea, key_areas};
 use crate::score::frames::LabelRuns;
 use crate::theory::chord::Quality;
+use crate::theory::diatonic::is_diatonic;
 use crate::theory::key::{Key, Mode};
 use crate::theory::label::Label;
 use crate::theory::label::equivalence::is_secondary_function;
@@ -51,6 +52,24 @@ pub fn entered_areas(labels: &[Option<Label>], runs: &LabelRuns) -> Vec<bool> {
         entered[index] = same_area && (is_secondary_function(&before, key) || entered[index - 1]);
     }
     entered
+}
+
+/// Returns, for each run of labels, whether the music after it could go on in the key it is written relative to:
+/// the next run's chord is diatonic in that key, as G major after V/V in C is in G major, and G7 is not.
+/// For a modulation the music goes on in the new key (Kostka, Payne and Almén 2023, p. 256; Caplin 2024, p. 588).
+/// A run written relative to no key, or the last run, goes on where the next chord allows it or nothing follows.
+pub fn goes_on_in_tonicized_keys(
+    labels: &[Option<Label>],
+    runs: &LabelRuns,
+    tonicized: &[Option<Key>],
+) -> Vec<bool> {
+    let label_of = |index: usize| runs.spans.get(index).and_then(|&(start, _)| labels[start]);
+    let goes_on = |index: usize| match (tonicized[index], label_of(index + 1)) {
+        (Some(key), Some(next)) => is_diatonic(next.chord(), key),
+        (Some(_), None) => index + 1 >= runs.spans.len(),
+        (None, _) => true,
+    };
+    (0..runs.spans.len()).map(goes_on).collect()
 }
 
 /// Returns, for each frame, the key of the areas around it

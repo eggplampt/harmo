@@ -1,6 +1,6 @@
 //! Counts of frames by practical verdict, for the reading ranked first at the end and for the reading at several delays.
 
-use crate::practical::{CATEGORIES, Category, KINDS, Kind};
+use crate::practical::{ACCEPTABLE, CATEGORIES, Category, KINDS, Kind};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -46,10 +46,10 @@ pub struct PracticalCounts {
     /// The key alone of the reading ranked first at the end, by category, against every expert, each frame taking its best.
     #[serde(default)]
     pub key: CategoryCounts,
-    /// The frames where the reading ranked first at the end is written differently, by the name of the equivalence
-    /// that makes it so. Older runs lack them.
+    /// The frames where a relation on the whole label decides the verdict on the reading ranked first at the end,
+    /// by the relation's name.
     #[serde(default)]
-    pub rewritten: BTreeMap<String, u64>,
+    pub credited: BTreeMap<String, u64>,
 }
 
 impl PracticalCounts {
@@ -88,15 +88,15 @@ impl PracticalCounts {
         self.key[category as usize] += 1;
     }
 
-    /// Adds a frame of the reading ranked first at the end that is written differently, by the named equivalence.
-    pub fn add_rewritten(&mut self, equivalence: &str) {
-        *self.rewritten.entry(equivalence.to_string()).or_default() += 1;
+    /// Adds a frame of the reading ranked first at the end whose verdict the named relation on the whole label decides.
+    pub fn add_credited(&mut self, relation: &str) {
+        *self.credited.entry(relation.to_string()).or_default() += 1;
     }
 
     pub fn merge(&mut self, other: &PracticalCounts) {
         self.frames += other.frames;
-        for (name, frames) in &other.rewritten {
-            *self.rewritten.entry(name.clone()).or_default() += frames;
+        for (name, frames) in &other.credited {
+            *self.credited.entry(name.clone()).or_default() += frames;
         }
         for (count, extra) in self.key.iter_mut().zip(&other.key) {
             *count += extra;
@@ -115,7 +115,12 @@ impl PracticalCounts {
     }
 }
 
-/// Sums the frames of each kind into the four categories.
+/// Returns the frames of the categories that are not acceptable: a tendency or unexplained.
+pub fn not_acceptable(categories: &CategoryCounts) -> u64 {
+    categories[ACCEPTABLE..].iter().sum()
+}
+
+/// Sums the frames of each kind into the categories.
 pub fn by_category(kinds: &KindCounts) -> CategoryCounts {
     let mut categories = [0; CATEGORIES.len()];
     for (kind, frames) in KINDS.iter().zip(kinds) {
@@ -147,12 +152,12 @@ mod tests {
 
     #[test]
     fn the_main_expert_alone_leaves_the_frame_unexplained() {
-        assert_eq!(by_category(&counts().main), [0, 0, 0, 1]);
+        assert_eq!(by_category(&counts().main), [0, 0, 0, 0, 1]);
     }
 
     #[test]
     fn every_expert_together_counts_the_frame_as_right() {
-        assert_eq!(by_category(&counts().any), [1, 0, 0, 0]);
+        assert_eq!(by_category(&counts().any), [1, 0, 0, 0, 0]);
     }
 
     #[test]
@@ -164,21 +169,21 @@ mod tests {
     fn a_frame_takes_the_best_verdict_among_its_offered_readings() {
         let mut counts = PracticalCounts::default();
         counts.add_offered(&[Kind::UnexplainedChord, Kind::ChordBass, Kind::Equivalent]);
-        assert_eq!(by_category(&counts.offered_best), [0, 1, 0, 0]);
+        assert_eq!(by_category(&counts.offered_best), [0, 1, 0, 0, 0]);
     }
 
     #[test]
     fn the_readings_after_the_first_are_counted_as_alternatives() {
         let mut counts = PracticalCounts::default();
         counts.add_offered(&[Kind::Exact, Kind::ChordBass, Kind::UnexplainedKey]);
-        assert_eq!(by_category(&counts.alternatives), [0, 0, 1, 1]);
+        assert_eq!(by_category(&counts.alternatives), [0, 0, 1, 0, 1]);
     }
 
     #[test]
     fn a_frame_with_nothing_offered_is_unexplained() {
         let mut counts = PracticalCounts::default();
         counts.add_offered(&[]);
-        assert_eq!(by_category(&counts.offered_best), [0, 0, 0, 1]);
+        assert_eq!(by_category(&counts.offered_best), [0, 0, 0, 0, 1]);
     }
 
     #[test]
@@ -192,13 +197,13 @@ mod tests {
     fn a_second_experts_frame_is_counted_by_its_verdict_against_the_main_expert() {
         let mut counts = PracticalCounts::default();
         counts.add_peer(kinds(Kind::KeyPlacement, Kind::SecondExpert));
-        assert_eq!(by_category(&counts.peer), [0, 0, 1, 0]);
+        assert_eq!(by_category(&counts.peer), [0, 0, 1, 0, 0]);
     }
 
     #[test]
     fn a_frame_at_the_time_is_counted_at_its_delay() {
         let mut counts = PracticalCounts::default();
         counts.add_at_time(2, kinds(Kind::Exact, Kind::Exact));
-        assert_eq!(by_category(&counts.at_time[2]), [1, 0, 0, 0]);
+        assert_eq!(by_category(&counts.at_time[2]), [1, 0, 0, 0, 0]);
     }
 }

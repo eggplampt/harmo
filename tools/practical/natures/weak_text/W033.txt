@@ -1,0 +1,30 @@
+W033: openscore-liedercorpus-brahms-johannes-marienlieder-op-22-3-marias-wallfahrt, measure 8, time 29.125 (quarter notes from the start)
+judging point: time 37.125 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: I
+chord to judge: V/ii in Bb (B-flat major), as a Roman numeral
+
+=== openscore-liedercorpus-brahms-johannes-marienlieder-op-22-3-marias-wallfahrt around 29.125
+--- expert (main)
+m6         22.00   Bb: IV6 [EbM]
+m6         23.00   Bb: V [FM]
+m7         25.00   Bb: I [BbM]
+m7         26.00   g: IV [CM]
+m7         28.00   g: V [DM]
+m8         29.00   g: I [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m6 22: G3 Bb3 Bb4 Eb5
+  m6 23: F3 C4 A4 F5
+  m7 25: Bb2 Bb3 F4 D5
+  m7 26: C3 G3 E4 C5
+  m7 26.5: Bb4 [C3 G3 E4]
+  m7 27: C3 G3 E4 C5
+  m7 28: D3 F#3 D4 A4
+  m8 29: G2 G3 B3 G4   <== the moment, at time 29.125, while these notes sound
+  mX1 32: G3 Eb4 G4
+  mX1 32.5: D4 F4 [G3 G4]
+  m9 33: C3 C4 Eb4 C5
+  m9 34: G3 Bb3 Bb4 Eb5
+  m9 34.5: G3 Bb3 Bb4 Eb5 [G3 Bb3 Bb4 Eb5]
+  m9 35: Ab3 Eb4 Ab4 C5
+  m9 36: Bb3 D4 F4 Bb4
+  m10 37: Eb3 Eb4 G4   (last onset heard by the judging point)

@@ -1,0 +1,38 @@
+W022: quartets-beethoven-ludwig-van-op074-3, measure 22, time 65.625 (quarter notes from the start)
+judging point: time 73.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Db: V7
+chord to judge: ii6 in Db (D-flat major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op074-3 around 65.625
+--- expert (main)
+m20        58.50   Db: IV [GbM]
+m21        61.50   Db: V7 [AbMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m19 58: Bb4 [Bb4 Bb5]
+  m20 58.5: Gb2 Eb3 [Bb4 Bb5]
+  m20 59: Eb2 Ab5 [Eb3 Bb4]
+  m20 59.5: Gb2 Bb3 Gb5
+  m20 60: Bb2 F5 [Bb3]
+  m20 60.5: Eb3 Gb4 Eb5
+  m20 61: Eb3 Gb3 Db5 [Gb4]
+  m21 61.5: Ab2 Eb3 C5 [Gb4]
+  m21 62: Eb3 C4 Bb4 [Ab2]
+  m21 62.5: Eb3 C4 Ab4
+  m21 63: Eb3 C4 Gb4
+  m21 63.5: Eb3 C4 F4
+  m21 64: Eb3 C4 Eb4
+  m22 64.5: Ab2 Gb3 Db4 Eb4
+  m22 65: Gb3 C4 Eb4 [Ab2]
+  m22 65.5: Gb3 Eb4   <== the moment, at time 65.625, while these notes sound
+  m22 66: Gb3 C4 Eb4
+  m22 66.5: Gb3 Ab3 Eb4
+  m22 67: Gb3 C4 Eb4
+  m23 67.5: Db3 Ab3 Db4 F4
+  m23 69: Db4 F4 Ab4
+  m23 69.5: Db4 F4 Ab4
+  m23 70: Db4 F4 Ab4
+  m24 70.5: Db4 F4 Ab4
+  m24 72: Db3 F3 Ab3 Ab4
+  m24 72.5: Db3 F3 Ab3 Ab4
+  m24 73: Db3 F3 Ab3 Ab4
+  m25 73.5: Db3 F3 Ab3 F4   (last onset heard by the judging point)

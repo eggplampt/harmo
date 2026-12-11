@@ -52,9 +52,15 @@ function texts(unoffered: Unoffered): string[] {
   return unofferedSection(inputOf(), unoffered, CONTEXT).sentences.map((s) => s.text);
 }
 
-test("a held reading says where it stands and that it lies beyond the margin", () => {
+test("a held reading says where it stands and that it lies beyond the margin where the notes state no chord", () => {
   expect(texts(held([]))[0]).toBe(
-    "Heard as III in a, the chord stands third among the readings held, 2.40 below I in C. Only readings within 1.75 of the first are offered.",
+    "Heard as III in a, the chord stands third among the readings held, 2.40 below I in C. The notes here state no chord, and then only readings within 1.75 of the first are offered.",
+  );
+});
+
+test("a held reading whose chord the notes do not support says so", () => {
+  expect(texts(held([], { left_out_by: "evidence" }))[0]).toContain(
+    "The notes heard do not support its chord",
   );
 });
 

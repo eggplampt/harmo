@@ -1,0 +1,258 @@
+[
+ {
+  "name": "C001",
+  "verdict": "wrong",
+  "relation": "different chord (major, other bass)",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "The moment is a lone E5 in a scalar run C-D-E-F#-G after a C minor chord with C3 in the bass; no G bass and the E natural is passing, so not IV64. The run, the C#dim7 and the D chord that follow lead to G minor, so the key fits."
+ },
+ {
+  "name": "C002",
+  "verdict": "plausible",
+  "relation": "same chord",
+  "confidence": "high",
+  "key_verdict": "doubtful",
+  "reason": "A2 E3 A3 C#4 C#5 is an A major triad in root position. D rests only on the A7-to-D move just before; the moment returns to A after IV and E7-A cadences follow, so A is the key and D strains."
+ },
+ {
+  "name": "C003",
+  "verdict": "doubtful",
+  "relation": "seventh left out",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "G2 held under B2 D makes G root position, but F sounds throughout the arpeggio (F6, F5, F4), so leaving out the seventh strains. C minor is confirmed by the move to C minor in m97."
+ },
+ {
+  "name": "C004",
+  "verdict": "wrong",
+  "relation": "seventh added",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "C3 Eb3 C5 C6 then C Eb G; no Bb sounds anywhere over the span, so the seventh is not in the harmony. V7-i cadence in C minor with a C pedal."
+ },
+ {
+  "name": "C005",
+  "verdict": "doubtful",
+  "relation": "seventh added",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "Ab C Eb is held; the G5 at the moment is a lower neighbor between Ab5s in the melody, off the beat, so the seventh is a nonchord tone. Ab major I-V65-I alternation."
+ },
+ {
+  "name": "C006",
+  "verdict": "doubtful",
+  "relation": "different chord (ii7 vs vii6, shared tones)",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "G#4 B4 under a held F#5 that resolves to E#5 on the next beat; D# only in passing, so the F# seventh is a suspension and the span is E# G# B. F# major is just left and the moment can belong to it as pivot toward D# minor."
+ },
+ {
+  "name": "C007",
+  "verdict": "plausible",
+  "relation": "same chord",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "Bb3 Db4 with E5 around it: E G Bb Db diminished seventh over Bb, G omitted. With Db and Ab the passage is F major with mixture or F minor, both fitting."
+ },
+ {
+  "name": "C008",
+  "verdict": "plausible",
+  "relation": "same chord (as tonic of the tonicized key)",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "Bb3 F4 D5 is Bb major in root position, reached by F7 (Eb at 115.25) as V7 of Bb. Bb is the key tonicized there, though F returns with the C7 in m31."
+ },
+ {
+  "name": "C009",
+  "verdict": "plausible",
+  "relation": "cadential 64 read as V",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "C#3 under F# A# C# resolves to E# B C# over the same C# bass: a cadential 64, which may be heard as V with double appoggiatura. Cadence in F# major."
+ },
+ {
+  "name": "C010",
+  "verdict": "doubtful",
+  "relation": "seventh and suspension left out",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "G2 D3 G3 C4 F4: G bass with F seventh and C suspension, no B until m31; a plain V triad leaves out the F that sounds throughout. C major dominant pedal."
+ },
+ {
+  "name": "C011",
+  "verdict": "wrong",
+  "relation": "different position (seventh in bass)",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "Bass B3 with F#4 and then D#4; no A sounds at the moment (A3 was a passing bass before), so V2 is rejected. E minor after V7-i."
+ },
+ {
+  "name": "C012",
+  "verdict": "doubtful",
+  "relation": "seventh left out",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "Bb2 bass with F4 Ab4 Bb4: the Ab sounds on every off-beat of the bar, so it is part of the harmony, and V without seventh strains. Resolves to Eb."
+ },
+ {
+  "name": "C013",
+  "verdict": "doubtful",
+  "relation": "seventh added in bass (passing)",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "D3 is an eighth-note passing bass between Eb3 and C3 under held Bb Eb G; it is a nonchord tone, so I42 strains. Eb major chorale opening."
+ },
+ {
+  "name": "C014",
+  "verdict": "wrong",
+  "relation": "wrong mode",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "Bb1 Bb2 D3 F3 Bb3: D natural makes the chord major, not minor. Bb major cadence."
+ },
+ {
+  "name": "C015",
+  "verdict": "doubtful",
+  "relation": "seventh left out",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "A2 F3 under C6 with Eb5-F5-Eb5 figuration; the Eb sounds at the moment and on most sixteenths, so dropping the seventh strains. Bb major V65-I."
+ },
+ {
+  "name": "C016",
+  "verdict": "plausible",
+  "relation": "same chord (in the tonicized key)",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "A3 G4 C#5 with E then F#5 passing: A dominant seventh resolving to D at 454. D is tonicized by the chord though C natural soon turns back toward G."
+ },
+ {
+  "name": "C017",
+  "verdict": "wrong",
+  "relation": "different position",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "Bass C3 throughout the C major chord; no E in the bass. C major."
+ },
+ {
+  "name": "C018",
+  "verdict": "plausible",
+  "relation": "same chord (as V of another key)",
+  "confidence": "high",
+  "key_verdict": "doubtful",
+  "reason": "Eb3 Eb4 G4 Bb3 is Eb major in root position. Nothing by the judging point points to Ab: the Bb7-Eb cadence establishes Eb, so Ab rests only on this one chord."
+ },
+ {
+  "name": "C019",
+  "verdict": "doubtful",
+  "relation": "different chord (bass passing within IV7)",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "At the moment Ab2 C6 over held F5 forms F minor in first inversion, but Ab2 is the last of a descending sixteenth bass Db-C-Bb-Ab over a Db F Ab C harmony, returning to Db3; the bass is passing. Ab major."
+ },
+ {
+  "name": "C020",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "Bb3 D4 over F3 F4: a Bb triad over an F pedal, no A; D F A does not form. F major."
+ },
+ {
+  "name": "C021",
+  "verdict": "doubtful",
+  "relation": "different chord (shared tones)",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "C#3 bass with A#5, held G#3, then F##; no E sounds while F## is prominent, so the half-diminished ii lacks its third and fights the leading tone. G# minor."
+ },
+ {
+  "name": "C022",
+  "verdict": "wrong",
+  "relation": "different chord and bass",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "C3 E4 with a chromatic line over a C pedal; no G bass and no Bb at the moment. F minor dominant pedal."
+ },
+ {
+  "name": "C023",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "G3 bass with B4 and B3 within the E minor arpeggiation; no F# bass, no D# or A at the moment. E minor."
+ },
+ {
+  "name": "C024",
+  "verdict": "plausible",
+  "relation": "same chord (as V)",
+  "confidence": "high",
+  "key_verdict": "doubtful",
+  "reason": "A3 C#4 E4 A4 over A2 is A major root position. D as key rests on a single passing G4 in the run E-F#-G-A and the plagal alternations; the passage is in A."
+ },
+ {
+  "name": "C025",
+  "verdict": "doubtful",
+  "relation": "different chord over the same bass",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "E3 and C#5 held from the I64 while F#3 and D#4 move in; the beat sounds as viiø7/V over the E pedal leading to V, so I64 holds only through the held tones. A major."
+ },
+ {
+  "name": "C026",
+  "verdict": "doubtful",
+  "relation": "different chord (shared bass)",
+  "confidence": "medium",
+  "key_verdict": "plausible",
+  "reason": "G3 bass with E5 on the beat, then D G G D; no B, and F#5 passes between E and G, so the seventh is passing and the E strains the IV7 reading. D major."
+ },
+ {
+  "name": "C027",
+  "verdict": "plausible",
+  "relation": "another chord sharing tones",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "D3 F4 A4 B4 with E5 held: exactly B D F A over D, no G# at the moment. A minor."
+ },
+ {
+  "name": "C028",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "D3 A3 G4 F5 then E5: no C and no G in the bass; v2 does not form. D minor with F natural over the D-A drone."
+ },
+ {
+  "name": "C029",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "F3 D4 G5 C6 alternating with G3 Eb4 F5 and Eb3 C4 A5: F7 figuration with neighbors, no Ab. Bb major."
+ },
+ {
+  "name": "C030",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "high",
+  "key_verdict": "wrong",
+  "reason": "A3 E4 A4 C5 is A minor; no G or Eb, so viiø7 of Bb is rejected. E natural at the moment and in the preceding C7 clashes with the Bb scale; the music has left Bb for F and then heads to D7-G minor."
+ },
+ {
+  "name": "C031",
+  "verdict": "plausible",
+  "relation": "same chord (in another key)",
+  "confidence": "high",
+  "key_verdict": "wrong",
+  "reason": "C4 G4 Bb4 then E4: C dominant seventh. G minor is rejected: the C7 resolves to F major at m69 and the passage alternates F major I-ii6-V7; F# and C# are only neighbors."
+ },
+ {
+  "name": "C032",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "high",
+  "key_verdict": "plausible",
+  "reason": "B3 A4 F5 over B bass resolving to C G E: no D and no A in the bass, so ii64 of C is rejected. The repeated B-to-C resolutions tonicize C."
+ }
+]

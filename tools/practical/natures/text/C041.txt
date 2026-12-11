@@ -1,0 +1,44 @@
+C041: variations-and-grounds-beethoven-ludwig-van-op34, measure 89, time 241.25 (quarter notes from the start)
+judging point: time 249.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: I | G: I
+chord to judge: bVI6 in G (G major), as a Roman numeral
+
+=== variations-and-grounds-beethoven-ludwig-van-op34 around 241.25
+--- expert (main)
+m88       234.50   G: V7 [DMm7]
+m89       238.50   G: I [GM]
+--- expert (B)
+m88       234.50   G: V7 [DMm7]
+m89       238.50   G: I [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m87 233.5: B4 D6
+  m87 234: G4 B5
+  m88 234.5: D4 G5
+  m88 235: G4 B5
+  m88 235.5: B3 D5
+  m88 236: D4 G5
+  m88 236.5: G3 B4
+  m88 237: B3 D5
+  m88 237.5: D3 F#4
+  m88 238: A3 C5
+  m89 238.5: G2 D4
+  m89 239: G3 B4
+  m89 239.5: G2 B3 D4
+  m89 240: G3 G4
+  m89 240.5: G2   <== the moment, at time 241.25, while these notes sound
+  m89 241.5: Bb2 Bb3
+  m89 242.25: G2 G3
+  m90 242.5: Eb2 Eb3
+  m90 243: Eb3 G3 Eb4 Bb4
+  m90 243.5: Eb3 G3 Eb4 Bb4
+  m90 244: Eb3 G3 Eb4 Bb4
+  m90 244.5: Eb3 Ab3 Eb4 C5
+  m90 245: Eb3 G3 Eb4 Bb4
+  m91 245.5: Eb3 Ab3 Bb3 F4 D5
+  m91 246.5: G3 G4 Eb5 [Eb3 Bb3]
+  m91 248: G5
+  m91 248.25: F5
+  m92 248.5: F5
+  m92 248.75: Eb5
+  m92 249: D5
+  m92 249.25: Eb5   (last onset heard by the judging point)

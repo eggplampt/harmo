@@ -1,0 +1,642 @@
+[
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-126",
+  "time": 43.375,
+  "frame": 347,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "C: ii6",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R001"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op130-2",
+  "time": 483.375,
+  "frame": 3867,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Db: V",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R002"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-06-in-der-ferne",
+  "time": 162.25,
+  "frame": 1298,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "D: vi64",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R003"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-359",
+  "time": 4.0,
+  "frame": 32,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "D: I+6",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R004"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op010-no1-1",
+  "time": 316.625,
+  "frame": 2533,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "Eb: V/ii",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R005"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-11",
+  "time": 276.25,
+  "frame": 2210,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "G: V",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R006"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-12",
+  "time": 221.75,
+  "frame": 1774,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Bb: I",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R007"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-09",
+  "time": 32.125,
+  "frame": 257,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "F: V",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R008"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-5-04",
+  "time": 70.625,
+  "frame": 565,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "F: I",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R009"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-237",
+  "time": 44.25,
+  "frame": 354,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "Bb: ii6",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R010"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-283",
+  "time": 38.5,
+  "frame": 308,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "D: viiø65",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R011"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-100",
+  "time": 47.25,
+  "frame": 378,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Bb: viiø65",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R012"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-361",
+  "time": 28.0,
+  "frame": 224,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "G: viio7/iii",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R013"
+ },
+ {
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-5-lieder-op-10-5-bergeslust",
+  "time": 88.5,
+  "frame": 708,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "C: I+6",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R014"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no4-4",
+  "time": 230.75,
+  "frame": 1846,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "Eb: ii",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R015"
+ },
+ {
+  "piece": "variations-and-grounds-bach-johann-sebastian-partita-no2-bwv1004-5-chaconne",
+  "time": 160.375,
+  "frame": 1283,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "F: I6",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R016"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-292",
+  "time": 26.0,
+  "frame": 208,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "C: V/V",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R017"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-12",
+  "time": 226.75,
+  "frame": 1814,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Bb: I",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R018"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-205",
+  "time": 35.875,
+  "frame": 287,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "C: viiø7",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R019"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-13",
+  "time": 138.375,
+  "frame": 1107,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "Bb: V",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R020"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-06",
+  "time": 260.875,
+  "frame": 2087,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Bb: I",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R021"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-263",
+  "time": 42.625,
+  "frame": 341,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "G: vi",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R022"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-02",
+  "time": 86.875,
+  "frame": 695,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "a: I",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R023"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-clara-6-lieder-op-13-6-die-stille-lotosblume",
+  "time": 45.625,
+  "frame": 365,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Db: vi",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R024"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-10",
+  "time": 43.75,
+  "frame": 350,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "C: ii6",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R025"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-14",
+  "time": 10.75,
+  "frame": 86,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "Bb: I",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R026"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-13",
+  "time": 79.25,
+  "frame": 634,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Bb: V",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R027"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-116",
+  "time": 62.625,
+  "frame": 501,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "G: viiø65",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R028"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op053-1",
+  "time": 798.625,
+  "frame": 6389,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "a: v",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R029"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k457-2",
+  "time": 126.5,
+  "frame": 1012,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "eb: III",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R030"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-270",
+  "time": 16.0,
+  "frame": 128,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "a: i",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "R031"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-14",
+  "time": 54.375,
+  "frame": 435,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "F: V",
+  "group": "relative key: defensible to unexplained",
+  "before": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "R032"
+ }
+]

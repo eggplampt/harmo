@@ -68,7 +68,7 @@ pub const BRIEF_KEY_AREA: ReaderRule = ReaderRule {
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "p. 298 (a change of mode keeps the keynote and is not a modulation)",
+            locator: "p. 300 (a change of mode keeps the keynote and is not a modulation)",
         },
     ],
 };

@@ -1,0 +1,22 @@
+K025: quartets-haydn-franz-joseph-op20-no4-1, measure 115, time 342 (quarter notes from the start)
+judging point: time 350 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: V
+key to judge: d (D minor)
+
+=== quartets-haydn-franz-joseph-op20-no4-1 around 342
+--- expert (main)
+m113      336.00   A: viio7/IV [C#dd7]
+m113      338.00   A: viio/ii [A#d]
+m114      339.00   A: V [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m112 335: C#2 C#4
+  m113 336: A2 A3
+  m113 338: A#2 A#3
+  m114 339: B2 B3
+  m114 340: B2 B3
+  m114 341: B2 B3
+  m115 342: B2 B3   <== the moment
+  m116 345: D#4 F#4 A4 [B2]
+  m117 348: E4 G4 [B2]
+  m117 349: G4 B4 [B2 E4]
+  m117 350: G4 E5 [B2 E4]   (last onset heard by the judging point)

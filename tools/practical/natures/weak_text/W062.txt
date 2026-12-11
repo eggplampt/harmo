@@ -1,0 +1,38 @@
+W062: early-choral-monteverdi-claudio-madrigals-book-4-14, measure 49, time 194.625 (quarter notes from the start)
+judging point: time 202.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: v
+chord to judge: iii in Bb (B-flat major), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-4-14 around 194.625
+--- expert (main)
+m47       187.00   g: VII [FM]
+m48       188.00   g: III [BbM]
+m48       190.00   g: VII [FM]
+m49       192.00   g: VI [EbM]
+m49       194.00   g: v [Dm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m47 187: F4 A4 C5
+  m48 188: Bb3 Bb4 D5
+  m48 190: F4 A4 C5
+  m48 190.5: G4 Bb4 [F4]
+  m48 191: A4 C5 [F4]
+  m48 191.5: F4 A4 [F4]
+  m49 192: Eb4 G4 Bb4
+  m49 192.5: F4 A4 [Eb4]
+  m49 193: G4 Bb4 [Eb4]
+  m49 193.5: Eb4 G4 [Eb4]
+  m49 194: D4 F4 A4
+  m49 194.5: Eb4 G4 [D4]   <== the moment, at time 194.625, while these notes sound
+  m49 195: F4 A4 [D4]
+  m49 195.5: D4 F4 [D4]
+  m50 196: C4 E4 G4
+  m50 197: C4 [C4 E4]
+  m50 197.5: D4 [C4 E4]
+  m50 198: C4 E4 [C4]
+  m50 198.5: D4 F4 [C4]
+  m50 199: E4 G4 [C4]
+  m50 199.5: F4 A4 [C4]
+  m51 200: Bb3 G4 Bb4
+  m51 200.5: A4 C5 [Bb3]
+  m51 201: G3 Bb4 D5
+  m51 202: Bb3 [Bb4 D5]   (last onset heard by the judging point)

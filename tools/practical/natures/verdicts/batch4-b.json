@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C061",
+  "verdict": "another hearing",
+  "difference": "another chord on the same bass (G major instead of E minor over G)",
+  "confidence": "medium",
+  "reason": "Only G and B sound from m197 to m199 with G lowest; the dyad fits G major as well as E minor in first inversion, and nothing before the judging point settles the missing E or D."
+ },
+ {
+  "name": "C062",
+  "verdict": "another hearing",
+  "difference": "another chord over the same bass (six-four instead of the dominant)",
+  "confidence": "medium",
+  "reason": "Eb4 sounds over the held G3 after the G major chord; it can be a passing tone F-Eb-D inside V or a six-four over the dominant pedal, as the later G2 C4 Eb5 at 747 confirms the pedal six-fours."
+ },
+ {
+  "name": "C063",
+  "verdict": "less usual",
+  "difference": "another chord (passing note labelled as tonic)",
+  "confidence": "medium",
+  "reason": "The octave line Ab Gb Eb Db Cb Bb repeats the span of Ab-Cb-Eb-Gb with Bb and Db passing; taking the Bb octaves as I6 can be held from Bb-Gb-Db in the line but most would keep the ii7."
+ },
+ {
+  "name": "C064",
+  "verdict": "wrong",
+  "difference": "another chord and another key",
+  "confidence": "high",
+  "reason": "C3 C4 F#4 A4 Eb5 sound: a diminished seventh on F# over C resolving to G minor over Bb; a D major triad has neither the C bass nor the Eb, and F major is contradicted by the F#s and Eb throughout."
+ },
+ {
+  "name": "C065",
+  "verdict": "another hearing",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "F#3/E3 C#4 F#4 A4 is F# minor reached through E#-G#-B-D and C#7, which favours f#, but the phrase came from a cadence in A and moves on at once to B and E major, so vi of A can also be held."
+ },
+ {
+  "name": "C066",
+  "verdict": "another hearing",
+  "difference": "another inversion",
+  "confidence": "medium",
+  "reason": "An unaccompanied Eb arpeggio whose groups start from Bb (Bb3 at 614.5, Bb1 Bb2 at 616.5) and which ends circling Bb with Ab; root position or six-four over Bb are both tenable."
+ },
+ {
+  "name": "C067",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "After Bb3 Bb4 D5 the Bb2 and Bb4 sound and the line rises D5 Eb5 F5 G5 Ab5 into Bb7 over D; this is Bb harmony, with D and F, not an Eb chord over Bb."
+ },
+ {
+  "name": "C068",
+  "verdict": "expert questionable",
+  "difference": "another chord (Eb instead of C major)",
+  "confidence": "medium",
+  "reason": "Bare Eb2 Eb3 octaves sound, followed by Db and a turn to Ab major; they contradict a C major tonic with the E natural just heard, so the expert label is a carry-over, while Eb as a root is tenable though it works as dominant of Ab."
+ },
+ {
+  "name": "C069",
+  "verdict": "another hearing",
+  "difference": "another inversion",
+  "confidence": "medium",
+  "reason": "A unison arpeggio Gb-F-Ab-Db-F-Ab; Db3 is what sounds at the moment but F2 is the lowest note of the figure, so root position and first inversion are both defensible."
+ },
+ {
+  "name": "C070",
+  "verdict": "wrong",
+  "difference": "another inversion, seventh added",
+  "confidence": "medium",
+  "reason": "C#3 is in the bass with B3 E4 A4 above; G does not sound until 12 and A is not in the bass until 12.5, so root-position V7 anticipates what has not yet arrived."
+ },
+ {
+  "name": "C071",
+  "verdict": "less usual",
+  "difference": "another inversion (passing bass note labelled)",
+  "confidence": "high",
+  "reason": "The bass runs G2 A2 B2 C3 D3 C3 B2 A2 G2 under a held G4; B2 is a passing note of a scale over the tonic, not a change to first inversion."
+ },
+ {
+  "name": "C072",
+  "verdict": "another hearing",
+  "difference": "same chord, key in major instead of minor",
+  "confidence": "medium",
+  "reason": "D3 D4 A4 D5 F#5 after an A major chord with B natural and C#: the chord is D major either way; whether it is a major tonic in d or the tonic of D major is not settled by these notes."
+ },
+ {
+  "name": "C073",
+  "verdict": "another hearing",
+  "difference": "passing chord labelled instead of prolonged tonic",
+  "confidence": "medium",
+  "reason": "G#4 and E5 sound at the moment, an E major sixth with G# lowest, within a descending line A-G#-F#-E-D-C# in parallel intervals; it can be named V6 or absorbed into the tonic."
+ },
+ {
+  "name": "C074",
+  "verdict": "wrong",
+  "difference": "applied dominant instead of tonic, and its inversion",
+  "confidence": "medium",
+  "reason": "F3 Bb3 Eb4 Bb4 sound, moving to Eb major: a passing Bb seventh toward Eb is tenable, but its bass is F and no D sounds, so the six-five position does not fit."
+ },
+ {
+  "name": "C075",
+  "verdict": "less usual",
+  "difference": "another key, seventh added",
+  "confidence": "medium",
+  "reason": "Over the E3 pedal C#4 E4 C#6 sound between E7 sonorities (D4 F#4 G#5 before, B3 D4 D6 after) and the phrase lands on A major for six quarters; the E dominant is right but A is heard as tonic rather than as V of D."
+ },
+ {
+  "name": "C076",
+  "verdict": "wrong",
+  "difference": "another key",
+  "confidence": "high",
+  "reason": "B1 F#3 B3 B4 is the dominant of the E major so clearly set by the E-B pedal and G#, D# figures on both sides; nothing suggests A minor."
+ },
+ {
+  "name": "C077",
+  "verdict": "another hearing",
+  "difference": "another inversion",
+  "confidence": "medium",
+  "reason": "C#4 and E5 sound at the moment with C#4 lowest, and A3 follows only on the offbeat at 81.5 in a broken figure; first inversion or root position depends on how the broken bass is grouped."
+ },
+ {
+  "name": "C078",
+  "verdict": "another hearing",
+  "difference": "seventh omitted",
+  "confidence": "medium",
+  "reason": "E#3 and C#5 alone sound at the moment; G#, then B3 and D4 arrive over the held E#3 from 51.5, so the seventh belongs to the harmony as it unfolds but is not there yet."
+ },
+ {
+  "name": "C079",
+  "verdict": "another hearing",
+  "difference": "same chord, another key and function",
+  "confidence": "medium",
+  "reason": "A2 E3 A3 C#4 moves straight to D3 F3 A3 D4 and then to a long C major chord: A major works as dominant of D minor on the way to C as well as a major tonic of a."
+ },
+ {
+  "name": "C080",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "C5 sounds alone on the downbeat as the resolution of Db5 from the Eb7 bar, and Ab3 G3 Ab3 with C5 Eb5 Ab5 follow; C does not belong to Eb7 over G, the harmony is the Ab tonic (the expert's six-four is itself doubtful, the lowest note being Ab3)."
+ }
+]

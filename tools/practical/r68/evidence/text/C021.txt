@@ -1,0 +1,119 @@
+C021: openscore-liedercorpus-schubert-franz-winterreise-d-911-15-die-kraehe, measure 5, time 8.75 (quarter notes from the start)
+judging point: time 16.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c: i
+chord to judge: i6 in c (C minor), as a Roman numeral
+
+=== openscore-liedercorpus-schubert-franz-winterreise-d-911-15-die-kraehe around 8.75
+--- expert (main)
+m1          1.00   c: i6 [Cm]
+m1          1.50   c: I6 [CM]
+m2          2.00   c: iv [Fm]
+m2          2.50   c: iiø7 [Ddm7]
+m2          3.00   c: i6 [Cm]
+m3          4.00   c: bII [DbM]
+m3          4.50   c: VI6 [AbM]
+m3          5.00   c: V6 [GM]
+m3          5.50   c: V7 [GMm7]
+m4          6.00   c: VI [AbM]
+m4          6.50   c: bII6 [DbM]
+m4          7.00   c: i64 [Cm]
+m4          7.50   c: V7 [GMm7]
+m5          8.00   c: i [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m1 0.833333: G4 [B5]
+  m1 1: Eb4 [B5]
+  m1 1: C6 [Eb4]
+  m1 1.16667: G4 [C6]
+  m1 1.33333: C5 [C6]
+  m1 1.5: E4 G5
+  m1 1.66667: G4 [G5]
+  m1 1.83333: C5 [G5]
+  m2 2: F4 Bb5
+  m2 2.16667: Ab4 [Bb5]
+  m2 2.33333: C5 [Bb5]
+  m2 2.5: D4 Ab5
+  m2 2.66667: F4 [Ab5]
+  m2 2.83333: C5 [Ab5]
+  m2 3: Eb4 G5
+  m2 3.16667: G4 [G5]
+  m2 3.33333: C5 [G5]
+  m2 3.5: G4 [G5]
+  m2 3.66667: Eb4 [G5]
+  m2 3.83333: C4 [G5]
+  m3 4: Db4 F5
+  m3 4.16667: F4 [F5]
+  m3 4.33333: Ab4 [F4 F5]
+  m3 4.5: C4 Ab5
+  m3 4.66667: Eb4 [Ab5]
+  m3 4.83333: Ab4 [Eb4 Ab5]
+  m3 5: B3 G5
+  m3 5.16667: D4 [B3 G5]
+  m3 5.33333: G4 [G5]
+  m3 5.5: G3 F5
+  m3 5.66667: B3 [F5]
+  m3 5.83333: F4 [F5]
+  m4 6: Ab3 Eb5 [F4]
+  m4 6.16667: C4 [Eb5]
+  m4 6.33333: Eb4 [C4 Eb5]
+  m4 6.5: F3 Db5
+  m4 6.66667: Ab3 [Db5]
+  m4 6.83333: Db4 [Ab3 Db5]
+  m4 7: G3 C5
+  m4 7.16667: C4 [G3 C5]
+  m4 7.33333: Eb4 [C5]
+  m4 7.5: G3 B4
+  m4 7.66667: D4 [B4]
+  m4 7.83333: F4 [B4]
+  m5 8: C4 C5
+  m5 8.16667: Eb4 [C4 C5]
+  m5 8.33333: G4 [C4 C5]
+  m5 8.5: Eb4 [C5]
+  m5 8.66667: G4 [Eb4 C5]
+  m5 8.83333: C5 [Eb4 C5]   <== the moment
+  m5 9: G4
+  m5 9.16667: C5 [G4]
+  m5 9.33333: Eb5 [G4]
+  m5 9.5: C5
+  m5 9.66667: C5 [C5]
+  m5 9.83333: G5 [C5]
+  m6 10: C5
+  m6 10.1667: Eb5 [C5]
+  m6 10.3333: G5 [C5]
+  m6 10.5: B4
+  m6 10.6667: D5 [B4]
+  m6 10.8333: G5 [B4]
+  m6 11: C5
+  m6 11.1667: Eb5 [C5]
+  m6 11.3333: G5 [C5]
+  m6 11.5: G4
+  m6 11.6667: Eb5 [G4]
+  m6 11.8333: G5 [G4]
+  m7 12: Bb4
+  m7 12.1667: E5 G5 [Bb4]
+  m7 12.3333: C6 [Bb4]
+  m7 12.5: Ab4
+  m7 12.6667: F5 Ab5 [Ab4]
+  m7 12.8333: C6 [Ab4]
+  m7 13: G4
+  m7 13.1667: Eb5 [G4]
+  m7 13.3333: C6 [G4]
+  m7 13.5: Eb4 [G4]
+  m7 13.6667: Eb5 G5 [Eb4 G4]
+  m7 13.8333: C6 [Eb4 G4]
+  m8 14: F4
+  m8 14.1667: D5 Ab5 [F4]
+  m8 14.3333: C6 [F4]
+  m8 14.5: Ab4
+  m8 14.6667: D5 F5 [Ab4]
+  m8 14.8333: C6 [Ab4]
+  m8 15: G4
+  m8 15.1667: D5 G5 [G4]
+  m8 15.3333: B5 [G4]
+  m8 15.5: F4
+  m8 15.6667: D5 Ab5 [F4]
+  m8 15.8333: B5 [F4]
+  m9 16: Eb4
+  m9 16.1667: Eb5 G5 [Eb4]
+  m9 16.3333: C6 [Eb4 Eb5 G5]
+  m9 16.5: D4
+  m9 16.6667: F5 B5 [D4]   (last onset heard by the judging point)

@@ -2,8 +2,8 @@
 //! and between the two changes name chords common to both keys, each in its own key.
 //!
 //! A modulation usually passes through one or more chords common to both keys, which the analyst writes
-//! in both, and where the new key begins is "open to differing interpretations"
-//! (Kostka, Payne and Almén 2023, pp. 302–304; Burstein and Straus 2016, pp. 371–372).
+//! in both (Kostka, Payne and Almén 2023, pp. 302–304; Burstein and Straus 2016, pp. 371–372), and where
+//! the new key begins is "open to differing interpretations" (Kostka, Payne and Almén 2023, p. 304).
 //! A label names one key per frame, so two analysts may write the change at different common chords.
 
 use harmo::readers::tonicization::key_areas::{KeyArea, key_areas};

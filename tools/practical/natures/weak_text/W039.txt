@@ -1,0 +1,35 @@
+W039: piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1, measure 266, time 1062.25 (quarter notes from the start)
+judging point: time 1070.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Gb: V
+chord to judge: I64 in Gb (G-flat major), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1 around 1062.25
+--- expert (main)
+m265     1056.50   Gb: V [DbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m264 1054.5: F5
+  m264 1055: F3 [F5]
+  m264 1055.5: Db4
+  m264 1056: Db2 [Db4]
+  m265 1056.5: Ab5
+  m265 1057: Ab3 [Ab5]
+  m265 1057.5: Db4
+  m265 1058: Db2 [Db4]
+  m265 1058.5: Db6
+  m265 1059: Db4 [Db6]
+  m265 1059.5: Db4
+  m265 1060: Db2 [Db4]
+  m266 1060.5: Db6
+  m266 1061: Db4 [Db6]
+  m266 1061.5: Db4
+  m266 1062: Db2 [Db4]   <== the moment, at time 1062.25, while these notes sound
+  m266 1062.5: C#6
+  m266 1063: F#3 C#4 [C#6]
+  m266 1064: B1
+  m267 1064.5: F#3 B3 D4
+  m267 1066: F#3 B3 D4 D5 F#5 B5 D6
+  m267 1066.5: F#3 B3 D4 D5 F#5 B5 D6
+  m267 1067.5: F#3 B3 D4 D5 F#5 B5 E6
+  m267 1068: F#3 B3 D4 D5 F#5 B5 D6
+  m268 1068.5: F#3 B3 D4 D5 F#5 B5 D6
+  m268 1069.5: D3 F#3 B3 B4 D5 F#5 B5   (last onset heard by the judging point)

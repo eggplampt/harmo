@@ -21,18 +21,24 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize)]
 pub enum Stratum {
     Rewritten,
+    DefensibleWhole,
     DefensibleKey,
     DefensibleChord,
     DefensibleKeyAndChord,
+    Tendency,
+    Unsourced,
     UnexplainedKey,
     UnexplainedChord,
 }
 
-pub const STRATA: [Stratum; 6] = [
+pub const STRATA: [Stratum; 9] = [
     Stratum::Rewritten,
+    Stratum::DefensibleWhole,
     Stratum::DefensibleKey,
     Stratum::DefensibleChord,
     Stratum::DefensibleKeyAndChord,
+    Stratum::Tendency,
+    Stratum::Unsourced,
     Stratum::UnexplainedKey,
     Stratum::UnexplainedChord,
 ];
@@ -41,28 +47,36 @@ impl Stratum {
     pub fn name(self) -> &'static str {
         match self {
             Stratum::Rewritten => "written differently",
+            Stratum::DefensibleWhole => "defensible: whole label",
             Stratum::DefensibleKey => "defensible: key",
             Stratum::DefensibleChord => "defensible: chord",
             Stratum::DefensibleKeyAndChord => "defensible: key and chord",
+            Stratum::Tendency => "tendency",
+            Stratum::Unsourced => "unexplained: without a source",
             Stratum::UnexplainedKey => "unexplained: key",
             Stratum::UnexplainedChord => "unexplained: chord",
         }
     }
 
     /// Returns the group that a kind of verdict is drawn in, or `None` for an expert's own label.
-    /// An unexplained key counts as such whatever the chord.
+    /// An unexplained key counts as such whatever the chord, and so does a key and a chord that each differ.
     pub fn of(kind: Kind) -> Option<Stratum> {
         Some(match kind {
             Kind::Exact | Kind::SecondExpert => return None,
-            Kind::Equivalent | Kind::EquivalentSecond => Stratum::Rewritten,
-            Kind::KeyPlacement | Kind::KeyTonicization | Kind::KeyParallel | Kind::KeyRelated => {
-                Stratum::DefensibleKey
-            }
-            Kind::SameChord | Kind::ChordBass | Kind::ChordSeventh | Kind::ChordDominant | Kind::ChordFit => {
-                Stratum::DefensibleChord
-            }
+            Kind::Equivalent | Kind::EquivalentSecond | Kind::KeyRespelled => Stratum::Rewritten,
+            Kind::Open => Stratum::DefensibleWhole,
+            Kind::KeyPlacement | Kind::KeyTonicization | Kind::KeyRelative => Stratum::DefensibleKey,
+            Kind::ChordBass
+            | Kind::ChordSeventh
+            | Kind::ChordDominant
+            | Kind::ChordAddedSixth
+            | Kind::ChordImplied => Stratum::DefensibleChord,
             Kind::KeyAndChord => Stratum::DefensibleKeyAndChord,
-            Kind::UnexplainedKey | Kind::UnexplainedKeyAndChord => Stratum::UnexplainedKey,
+            Kind::SameChord | Kind::KeyParallel => Stratum::Tendency,
+            Kind::Unsourced | Kind::ChordFit => Stratum::Unsourced,
+            Kind::UnexplainedKey | Kind::UnexplainedKeyAndChord | Kind::KeyAndChordApart => {
+                Stratum::UnexplainedKey
+            }
             Kind::UnexplainedChord | Kind::Unread => Stratum::UnexplainedChord,
         })
     }
@@ -82,8 +96,8 @@ pub struct Place {
     pub engine: String,
     pub stratum: &'static str,
     pub kind: &'static str,
-    /// The rule that puts the label in its group: the equivalence that credits a label written
-    /// differently as an equivalent (as "equivalent: seventh"), and otherwise the kind.
+    /// The rule that puts the label in its group: the relation on the whole label that decides its verdict
+    /// (as "whole label: seventh"), and otherwise the kind.
     pub rule: String,
     /// The share of the set's labelled frames in the place's stratum, in percent.
     pub stratum_share: f64,
@@ -156,9 +170,10 @@ pub enum Draw {
 }
 
 /// The categories of offered alternatives that are drawn: all but an expert's own label.
-const ALTERNATIVES: [(&str, Category); 3] = [
+const ALTERNATIVES: [(&str, Category); 4] = [
     ("alternative: written differently", Category::Rewritten),
     ("alternative: defensible", Category::Defensible),
+    ("alternative: tendency", Category::Tendency),
     ("alternative: unexplained", Category::Unexplained),
 ];
 
@@ -304,10 +319,10 @@ fn alternatives(
     found
 }
 
-/// Names the rule that puts an alternative in its group: for an equivalent, the equivalence.
+/// Names the rule that puts an alternative in its group: for a relation on the whole label, the relation.
 fn rule_of(kind: Kind, credit: Option<Credit>) -> String {
     match (kind, credit) {
-        (Kind::Equivalent | Kind::EquivalentSecond, Some(credit)) => format!("equivalent: {}", credit.name()),
+        (kind, Some(credit)) if kind.is_credited() => format!("whole label: {}", credit.name()),
         _ => kind.name().to_string(),
     }
 }

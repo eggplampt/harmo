@@ -18,7 +18,7 @@ pub const RULES: &[Rule] = &[Rule {
     citations: &[
         Citation {
             source: TEMPERLEY_2001,
-            locator: "pp. 219–221 (the most common harmonic ambiguity is whether something is a chord or \
+            locator: "pp. 221–222 (the most common harmonic ambiguity is whether something is a chord or \
                       an ornamental event, as with passing chords; the compatibility rule favours the chord, \
                       the strong beat rule the ornament, and we may hear it both ways at once, as surface \
                       harmonies elaborating more prolonged ones)",
@@ -39,8 +39,9 @@ pub const RULES: &[Rule] = &[Rule {
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "pp. 119, 137 (passing chords and passing six-fours have a weak harmonic function; \
-                      some theorists give them no Roman numeral)",
+            locator: "p. 119 (parallel sixth chords as passing chords, not functioning in their usual \
+                      manner); p. 137 (passing six-fours have a weak harmonic function, and some theorists \
+                      give them no Roman numeral)",
         },
     ],
     principles: &[],

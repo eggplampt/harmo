@@ -195,6 +195,15 @@ fn a_leading_tone_triad_matches_the_same_chord_applied_to_the_other_mode() {
 }
 
 #[test]
+fn a_half_diminished_seventh_does_not_match_the_same_chord_applied_to_the_minor_mode() {
+    let half_diminished = ("F#", Quality::HalfDiminishedSeventh);
+    assert!(!is_leading_tone_chord_of_either_mode(
+        &label("C", Some("G"), half_diminished, "F#"),
+        &label("C", Some("g"), half_diminished, "F#")
+    ));
+}
+
+#[test]
 fn a_leading_tone_chord_needs_the_same_inversion_in_both_modes() {
     let viio7 = ("F#", Quality::DiminishedSeventh);
     assert!(!is_leading_tone_chord_of_either_mode(

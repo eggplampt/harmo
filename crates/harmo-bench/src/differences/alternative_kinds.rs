@@ -2,7 +2,7 @@
 //! an unexplained reading is listed ahead of an acceptable one, by how the two differ.
 
 use super::settled_offers::OfferedFrame;
-use crate::practical::Category;
+use crate::practical::ACCEPTABLE;
 use crate::practical::counts::CategoryCounts;
 use crate::practical::tally::OfferedVerdict;
 use harmo::offers::label_relation::label_relation;
@@ -34,11 +34,11 @@ impl KindCounts {
 
     /// The alternatives that are right, written differently or defensible.
     pub fn acceptable(&self) -> u64 {
-        self.whole[..Category::Unexplained as usize].iter().sum()
+        self.whole[..ACCEPTABLE].iter().sum()
     }
 
     pub fn unexplained(&self) -> u64 {
-        self.whole[Category::Unexplained as usize]
+        self.whole[ACCEPTABLE..].iter().sum()
     }
 }
 
@@ -58,8 +58,8 @@ impl AlternativeTally {
         for (label, verdict) in offered.iter().zip(verdicts).skip(1) {
             let kind = self.kind(label, first.unwrap_or(label));
             kind.whole[verdict.kind.category() as usize] += 1;
-            kind.key_unexplained += (verdict.key == Category::Unexplained) as u64;
-            kind.chord_unexplained += (verdict.chord == Category::Unexplained) as u64;
+            kind.key_unexplained += !verdict.key.is_acceptable() as u64;
+            kind.chord_unexplained += !verdict.chord.is_acceptable() as u64;
         }
         if let Some((unexplained, acceptable)) = misordered_pair(verdicts) {
             self.kind(&offered[unexplained], &offered[acceptable]).misordered += 1;
@@ -94,7 +94,7 @@ pub fn kind_name(label: &Label, against: &Label) -> String {
 /// Returns the places of the first unexplained reading and of the first acceptable reading after it,
 /// where there is one.
 fn misordered_pair(verdicts: &[OfferedVerdict]) -> Option<(usize, usize)> {
-    let is_unexplained = |v: &OfferedVerdict| v.kind.category() == Category::Unexplained;
+    let is_unexplained = |v: &OfferedVerdict| !v.kind.category().is_acceptable();
     let unexplained = verdicts.iter().position(is_unexplained)?;
     let after = verdicts[unexplained..].iter().position(|v| !is_unexplained(v))?;
     Some((unexplained, unexplained + after))

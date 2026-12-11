@@ -7,7 +7,6 @@ pub mod filter;
 pub mod pool;
 pub mod recalled;
 pub mod related_keys;
-pub mod remembered_bass;
 pub mod tonic_arrival;
 
 use crate::engine::model::KeyHypothesisId;
@@ -22,7 +21,6 @@ use pool::OfferPool;
 use recalled::chord::recalled_chord_reading;
 use recalled::key::recalled_key_reading;
 use related_keys::related_key_reading;
-use remembered_bass::remembered_bass_reading;
 use tonic_arrival::tonic_arrival_reading;
 
 /// The readings offered so far for a moment, best first, each with the best hypothesis holding it.
@@ -107,14 +105,6 @@ pub const OFFER_RULES: &[OfferRule] = &[
         add: bass_at_the_moment,
     },
     OfferRule {
-        id: "offer.root_remembered",
-        summary: "Where the list has room, offers the first reading in root position over its root, where the \
-                  listener remembers that root, struck on a strong beat, below the notes sounding.",
-        citations: &[Citation { source: KOSTKA_PAYNE_ALMEN_2023, locator: "pp. 115, 134" }],
-        provenance: "measured: acceptable twice as often as unexplained (round 51, efc5a1a)",
-        add: root_remembered,
-    },
-    OfferRule {
         id: "offer.tonic_arrival",
         summary: "Where the list has room, offers the first reading's chord as the tonic of its own key, where its \
                   interpretation heard the chord before it as a dominant applied to it.",
@@ -173,10 +163,6 @@ fn bass_at_the_moment(
     offered: &Offered,
 ) -> Option<Added> {
     moment_bass_reading(heard, offered).filter(|_| has_room(config, offered))
-}
-
-fn root_remembered(heard: &Heard, _: &OfferPool, config: &OfferConfig, offered: &Offered) -> Option<Added> {
-    remembered_bass_reading(heard, offered).filter(|_| has_room(config, offered))
 }
 
 fn tonic_arrival(heard: &Heard, pool: &OfferPool, config: &OfferConfig, offered: &Offered) -> Option<Added> {

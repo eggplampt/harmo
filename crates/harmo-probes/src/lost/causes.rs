@@ -12,7 +12,6 @@ use harmo::offers::offer::pool::OfferPool;
 use harmo::score::frames::{FRAME, frame_slices};
 use harmo::theory::label::Label;
 use harmo_bench::compare_runs::position::place_of;
-use harmo_bench::practical::Category;
 use harmo_bench::practical::tally::{OfferedVerdict, PieceExperts};
 use harmo_bench::runner::{BenchPiece, EvalConfig, offered_frames, top_frames};
 use rayon::prelude::*;
@@ -160,7 +159,7 @@ fn hears_later_alike(heard: &Heard, (first, holder): (KeyHypothesisId, KeyHypoth
 }
 
 fn is_acceptable(verdict: &OfferedVerdict) -> bool {
-    verdict.kind.category() != Category::Unexplained
+    verdict.kind.category().is_acceptable()
 }
 
 /// Prints the share of the labelled frames lost by cause, overall and by kind, then the largest losses of

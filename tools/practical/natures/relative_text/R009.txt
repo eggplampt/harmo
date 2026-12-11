@@ -1,0 +1,26 @@
+R009: early-choral-monteverdi-claudio-madrigals-book-5-04, measure 18, time 70.625 (quarter notes from the start)
+judging point: time 78.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: d: III
+chord to judge: I in F (F major), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-5-04 around 70.625
+--- expert (main)
+m17        64.00   d: iv [Gm]
+m17        66.00   d: VII [CM]
+m18        68.00   d: III [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m16 63: D3 D4 A4 F5 [D5]
+  m16 63.5: D5 [D3 D4 A4 F5]
+  m17 64: G3 D4 G4 Bb4 D5
+  m17 65: G3 D4 G4 D5 [Bb4]
+  m17 66: C3 C4 G4 C5 E5
+  m18 68: F3 C4 A4 F5 [C5]   <== the moment, at time 70.625, while these notes sound
+  m18 71: Bb3 D4 F4 Bb4 D5
+  m19 72: Bb3 D4 F4 Bb4 D5
+  m19 73.5: Bb3 D4 F4 Bb4 D5
+  m19 74: Bb3 D4 F4 Bb4 D5
+  m19 74.5: Bb3 D4 F4 Bb4 D5
+  m19 75: Eb3 Bb3 Bb4 Eb5 G5
+  m20 76: E3 G4 [Bb3 Bb4 G5]
+  m20 77: D3 D4 F4 Bb4
+  m20 78: F3 C4 F4 C5 [Bb4]   (last onset heard by the judging point)

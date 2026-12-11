@@ -1,0 +1,73 @@
+C023: piano-sonatas-beethoven-ludwig-van-op031-no1-1, measure 227, time 453.625 (quarter notes from the start)
+judging point: time 461.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: e: i
+chord to judge: i6 in e (E minor), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op031-no1-1 around 453.625
+--- expert (main)
+m224      446.25   E: V7 [BMm7]
+m225      448.25   E: I [EM]
+m225      448.50   e: i [Em]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m223 445.75: B3 E4 G#4 E5
+  m224 446.25: B2 D#5
+  m224 446.75: B3 F#4 A4 F#5
+  m224 447: E5 [B3 F#4 A4]
+  m224 447.25: B3 F#4 A4 D#5
+  m224 447.5: E5 [B3 F#4 A4]
+  m224 447.75: B3 F#4 A4 F#5
+  m224 448: D#5 [B3 F#4 A4]
+  m225 448.25: E3 E5
+  m225 448.5: E4 [E5]
+  m225 448.75: D4
+  m225 449: C4
+  m225 449.25: B3
+  m225 449.5: A3
+  m225 449.75: G3
+  m225 450: F#3
+  m226 450.25: E3 E4 G4
+  m226 450.5: B4 [E3]
+  m226 450.75: G3 E4 G4
+  m226 451: B4 [G3]
+  m226 451.25: E4 G4 [G3]
+  m226 451.5: B4 [G3]
+  m226 451.75: F#3 E4 G4
+  m226 452: B4 [F#3]
+  m227 452.25: E3 E4 G4
+  m227 452.5: B4 [E3]
+  m227 452.75: G3 E4 G4
+  m227 453: B4 [G3]
+  m227 453.25: E4 G4 [G3]
+  m227 453.5: B4 [G3]   <== the moment, at time 453.625, while these notes sound
+  m227 453.75: E3 E4 G4
+  m227 454: B4 [E3]
+  m228 454.25: D#3 F#4 A4
+  m228 454.5: B4 [D#3]
+  m228 454.75: B3 F#4 A4
+  m228 455: B4 [B3]
+  m228 455.25: D#4 F#4 [B3]
+  m228 455.5: B4 [B3]
+  m228 455.75: B3 D#4 F#4
+  m228 456: B4 [B3]
+  m229 456.25: D#4 F#4 [B3]
+  m229 456.5: B4 [B3]
+  m229 456.75: C4 D#4 F#4
+  m229 457: B3 B4
+  m229 457.25: A3 D#4 F#4
+  m229 457.5: G3 B4
+  m229 457.75: A3 D#4 F#4
+  m229 458: F#3 B4
+  m230 458.25: E3 E4 G4
+  m230 458.5: B4 [E3]
+  m230 458.75: G3 E4 G4
+  m230 459: B4 [G3]
+  m230 459.25: E4 G4 [G3]
+  m230 459.5: B4 [G3]
+  m230 459.75: F#3 E4 G4
+  m230 460: B4 [F#3]
+  m231 460.25: E3 E4 G4
+  m231 460.5: B4 [E3]
+  m231 460.75: G3 E4 G4
+  m231 461: B4 [G3]
+  m231 461.25: E4 G4 Bb4 [G3]
+  m231 461.5: C#5 [G3]   (last onset heard by the judging point)

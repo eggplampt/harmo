@@ -1,298 +1,268 @@
 {
   "agreement-tune": {
     "acceptable offered": [
-      0.1,
-      0.02,
-      0.08
+      0.09,
+      0.01,
+      0.07
     ],
     "acceptable offered where the notes state no chord": [
-      0.25,
+      0.22,
       0.02,
-      0.2
+      0.14
     ],
     "both views offered": [
-      0.44,
-      0.2,
-      0.19
+      0.36,
+      0.28,
+      0.31
     ],
     "experts' shared reading": [
-      0.07,
-      0.04,
-      0.08
+      0.11,
+      0.05,
+      0.1
     ],
-    "order": [
-      0.11
+    "poor layer offers per moment": [
+      0.004,
+      0.0043
     ],
-    "unexplained alternatives per moment": [
-      0.0024,
-      0.0016,
-      0.0024
-    ],
-    "unexplained layer offers per moment": [
-      0.0018,
-      0.003
+    "poor readings offered per moment": [
+      0.0041,
+      0.0041,
+      0.0032
     ]
   },
   "tune": {
     "acceptable offered": [
+      0.04,
       0.02,
-      0.01,
-      0.02
+      0.04
     ],
     "acceptable offered where the notes state no chord": [
-      0.17,
-      0.05,
-      0.17
+      0.14,
+      0.09,
+      0.12
     ],
     "both views offered": [
+      0.36,
       0.32,
-      0.27,
-      0.19
+      0.2
     ],
     "experts' shared reading": [
-      0.07,
+      0.11,
       0.04,
-      0.05
+      0.11
     ],
-    "order": [
-      0.1
-    ],
-    "unexplained alternatives per moment": [
+    "poor layer offers per moment": [
       0.0022,
-      0.0011,
-      0.0022
+      0.0037
     ],
-    "unexplained layer offers per moment": [
-      0.0014,
-      0.0033
+    "poor readings offered per moment": [
+      0.0026,
+      0.0022,
+      0.0027
     ]
   },
   "tune-abc_dcml": {
     "acceptable offered": [
+      0.07,
       0.03,
-      0.04,
-      0.03
+      0.07
     ],
     "acceptable offered where the notes state no chord": [
-      0.17,
-      0.12,
-      0.21
+      0.16,
+      0.27,
+      0.12
     ],
-    "order": [
-      0.14
+    "poor layer offers per moment": [
+      0.0023,
+      0.0048
     ],
-    "unexplained alternatives per moment": [
-      0.0043,
-      0.0021,
-      0.003
-    ],
-    "unexplained layer offers per moment": [
-      0.0022,
-      0.0047
+    "poor readings offered per moment": [
+      0.0055,
+      0.0041,
+      0.0031
     ]
   },
   "tune-bps": {
     "acceptable offered": [
-      0.09,
-      0.04,
+      0.16,
+      0.08,
       0.06
     ],
     "acceptable offered where the notes state no chord": [
-      0.45,
-      0.06,
-      0.28
+      0.37,
+      0.14,
+      0.27
     ],
-    "order": [
-      0.21
+    "poor layer offers per moment": [
+      0.0046,
+      0.0066
     ],
-    "unexplained alternatives per moment": [
-      0.005,
-      0.0004,
-      0.0049
-    ],
-    "unexplained layer offers per moment": [
-      0.0023,
-      0.0058
+    "poor readings offered per moment": [
+      0.0058,
+      0.0031,
+      0.0046
     ]
   },
   "tune-early_choral": {
     "acceptable offered": [
-      0.07,
-      0.03,
-      0.06
+      0.04,
+      0.04,
+      0.02
     ],
     "acceptable offered where the notes state no chord": [
-      0.24,
+      0.18,
       0.03,
-      0.26
+      0.35
     ],
     "both views offered": [
-      1.58,
+      3.15,
       0.33,
-      0.42
+      0.56
     ],
     "experts' shared reading": [
-      0.1,
+      0.14,
       0.12,
-      0.06
+      0.07
     ],
-    "order": [
-      0.09
+    "poor layer offers per moment": [
+      0.0011,
+      0.0037
     ],
-    "unexplained alternatives per moment": [
-      0.0018,
-      0.0022,
-      0.0014
-    ],
-    "unexplained layer offers per moment": [
-      0.0012,
-      0.0025
+    "poor readings offered per moment": [
+      0.0025,
+      0.0027,
+      0.0021
     ]
   },
   "tune-haydnsun": {
     "acceptable offered": [
-      0.09,
+      0.1,
       0.15,
-      0.08
+      0.11
     ],
     "acceptable offered where the notes state no chord": [
-      0.44,
-      0.0,
-      0.35
+      0.42,
+      0.02,
+      0.57
     ],
-    "order": [
-      0.23
+    "poor layer offers per moment": [
+      0.0036,
+      0.0058
     ],
-    "unexplained alternatives per moment": [
-      0.0092,
-      0.0021,
-      0.0062
-    ],
-    "unexplained layer offers per moment": [
-      0.0039,
-      0.0056
+    "poor readings offered per moment": [
+      0.0088,
+      0.0034,
+      0.0061
     ]
   },
   "tune-keyboard_other": {
     "acceptable offered": [
-      0.52,
+      0.22,
       0.0,
-      0.55
+      0.15
     ],
     "acceptable offered where the notes state no chord": [
       0.0,
       0.0,
       0.0
     ],
-    "order": [
-      2.21
+    "poor layer offers per moment": [
+      0.0072,
+      0.0316
     ],
-    "unexplained alternatives per moment": [
-      0.0285,
-      0.0032,
-      0.026
-    ],
-    "unexplained layer offers per moment": [
-      0.005,
-      0.026
+    "poor readings offered per moment": [
+      0.0366,
+      0.0128,
+      0.0352
     ]
   },
   "tune-mps": {
     "acceptable offered": [
       0.12,
-      0.03,
+      0.02,
       0.09
     ],
     "acceptable offered where the notes state no chord": [
-      0.22,
+      0.23,
       0.02,
-      0.18
-    ],
-    "both views offered": [
-      0.47,
-      0.21,
-      0.2
-    ],
-    "experts' shared reading": [
-      0.08,
-      0.04,
-      0.11
-    ],
-    "order": [
       0.14
     ],
-    "unexplained alternatives per moment": [
-      0.003,
-      0.0021,
-      0.0027
+    "both views offered": [
+      0.43,
+      0.32,
+      0.32
     ],
-    "unexplained layer offers per moment": [
-      0.0023,
-      0.0038
+    "experts' shared reading": [
+      0.12,
+      0.05,
+      0.13
+    ],
+    "poor layer offers per moment": [
+      0.0049,
+      0.0046
+    ],
+    "poor readings offered per moment": [
+      0.0045,
+      0.0044,
+      0.0039
     ]
   },
   "tune-openscore-liedercorpus": {
     "acceptable offered": [
-      0.08,
-      0.02,
-      0.05
+      0.06,
+      0.11,
+      0.06
     ],
     "acceptable offered where the notes state no chord": [
       0.09,
-      0.0,
+      0.09,
       0.09
     ],
-    "order": [
-      0.09
+    "poor layer offers per moment": [
+      0.0054,
+      0.0036
     ],
-    "unexplained alternatives per moment": [
-      0.0029,
-      0.0022,
-      0.001
-    ],
-    "unexplained layer offers per moment": [
-      0.0035,
-      0.0027
+    "poor readings offered per moment": [
+      0.0042,
+      0.005,
+      0.0019
     ]
   },
   "tune-tavern": {
     "acceptable offered": [
-      0.03,
-      0.01,
-      0.03
+      0.04,
+      0.02,
+      0.05
     ],
     "acceptable offered where the notes state no chord": [
-      0.35,
-      0.0,
-      0.35
+      0.28,
+      0.08,
+      0.26
     ],
     "both views offered": [
       7.02,
-      0.48,
-      0.3
+      0.52,
+      0.33
     ],
     "experts' shared reading": [
-      0.14,
+      0.18,
       0.05,
-      0.1
+      0.17
     ],
-    "order": [
-      0.12
+    "poor layer offers per moment": [
+      0.003,
+      0.0037
     ],
-    "unexplained alternatives per moment": [
-      0.0022,
-      0.0013,
-      0.0021
-    ],
-    "unexplained layer offers per moment": [
-      0.0015,
-      0.0033
+    "poor readings offered per moment": [
+      0.0027,
+      0.0025,
+      0.0027
     ]
   },
   "tune-textbooks": {
     "acceptable offered": [
-      0.05,
-      0.02,
+      0.12,
+      0.03,
       0.05
     ],
     "acceptable offered where the notes state no chord": [
@@ -300,53 +270,47 @@
       0.0,
       0.16
     ],
-    "order": [
-      0.28
+    "poor layer offers per moment": [
+      0.0119,
+      0.0105
     ],
-    "unexplained alternatives per moment": [
-      0.003,
-      0.0023,
-      0.0041
-    ],
-    "unexplained layer offers per moment": [
-      0.006,
-      0.0048
+    "poor readings offered per moment": [
+      0.0056,
+      0.0033,
+      0.005
     ]
   },
   "tune-variations_and_grounds": {
     "acceptable offered": [
-      0.3,
+      0.21,
       0.0,
-      0.3
+      0.21
     ],
     "acceptable offered where the notes state no chord": [
-      0.92,
+      1.22,
       0.0,
-      0.92
+      1.22
     ],
-    "order": [
-      0.96
+    "poor layer offers per moment": [
+      0.0035,
+      0.0098
     ],
-    "unexplained alternatives per moment": [
-      0.0111,
-      0.0013,
-      0.0111
-    ],
-    "unexplained layer offers per moment": [
-      0.002,
-      0.0117
+    "poor readings offered per moment": [
+      0.015,
+      0.0156,
+      0.0085
     ]
   },
   "tune-wir": {
     "acceptable offered": [
-      0.04,
-      0.03,
-      0.04
+      0.13,
+      0.05,
+      0.08
     ],
     "acceptable offered where the notes state no chord": [
-      0.61,
-      0.0,
-      0.47
+      1.01,
+      0.74,
+      0.81
     ],
     "both views offered": [
       0.0,
@@ -354,45 +318,39 @@
       0.78
     ],
     "experts' shared reading": [
-      0.19,
-      0.12,
-      0.13
+      0.13,
+      0.24,
+      0.25
     ],
-    "order": [
-      0.15
+    "poor layer offers per moment": [
+      0.005,
+      0.0041
     ],
-    "unexplained alternatives per moment": [
-      0.003,
-      0.0014,
-      0.004
-    ],
-    "unexplained layer offers per moment": [
-      0.0021,
-      0.0046
+    "poor readings offered per moment": [
+      0.0037,
+      0.0036,
+      0.0024
     ]
   },
   "tune-wirwtc": {
     "acceptable offered": [
-      0.25,
+      0.24,
       0.18,
-      0.22
+      0.23
     ],
     "acceptable offered where the notes state no chord": [
-      3.1,
-      0.0,
-      3.1
+      1.04,
+      2.07,
+      0.0
     ],
-    "order": [
-      0.24
+    "poor layer offers per moment": [
+      0.003,
+      0.0094
     ],
-    "unexplained alternatives per moment": [
-      0.0088,
-      0.0011,
-      0.0086
-    ],
-    "unexplained layer offers per moment": [
-      0.0024,
-      0.0051
+    "poor readings offered per moment": [
+      0.0112,
+      0.0067,
+      0.0103
     ]
   }
 }

@@ -1,0 +1,38 @@
+K044: piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1, measure 43, time 139.5 (quarter notes from the start)
+judging point: time 147.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: iiø7
+key to judge: bb (B-flat minor)
+
+=== piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1 around 139.5
+--- expert (main)
+m42       132.00   Bb: V [FM]
+m42       134.00   Bb: I64 [BbM]
+m43       136.00   Bb: iiø7 [Cdm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m41 131.5: Bb4
+  m42 132: F2 C3 F5
+  m42 133: Bb4
+  m42 133.5: A4
+  m42 134: F2 D3 F5
+  m42 135: C5
+  m42 135.5: Bb4
+  m43 136: F2 C3 Gb5
+  m43 137: Bb4
+  m43 137.5: A4
+  m43 138: Bb4
+  m43 138.5: A4
+  m43 139: Bb4
+  m43 139.5: A4   <== the moment
+  m44 140: F2 D3 F5
+  m44 141: Bb4
+  m44 141.5: A4
+  m44 142: Bb4
+  m44 142.5: A4
+  m44 143: Bb4
+  m44 143.5: A4
+  m45 144: F2 Eb3 F5
+  m45 145: D5
+  m45 145.5: C5
+  m45 146: F2 D3 F5
+  m45 147: C5
+  m45 147.5: B4   (last onset heard by the judging point)

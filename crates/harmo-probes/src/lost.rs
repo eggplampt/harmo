@@ -11,7 +11,6 @@ use harmo::engine::search::analyze;
 use harmo::offers::config::OfferConfig;
 use harmo::offers::offer::filter::OfferFilter;
 use harmo::theory::label::Label;
-use harmo_bench::practical::Category;
 use harmo_bench::practical::tally::{OfferedVerdict, PieceExperts};
 use harmo_bench::runner::{BenchPiece, EvalConfig, offered_frames, top_frames};
 use rayon::prelude::*;
@@ -91,5 +90,5 @@ fn piece_counts(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Los
 }
 
 fn is_acceptable(verdict: &OfferedVerdict) -> bool {
-    verdict.kind.category() != Category::Unexplained
+    verdict.kind.category().is_acceptable()
 }

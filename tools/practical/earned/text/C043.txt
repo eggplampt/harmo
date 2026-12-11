@@ -1,0 +1,30 @@
+C043: quartets-haydn-franz-joseph-op20-no5-4, measure 26, time 100.125 (quarter notes from the start)
+judging point: time 108.125 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: f: V7/III
+chord to judge: V in Ab (A-flat major), as a Roman numeral
+
+=== quartets-haydn-franz-joseph-op20-no5-4 around 100.125
+--- expert (main)
+m25        96.00   f: V7/VII [BbMm7]
+m26       100.00   f: V7/III [EbMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m24 93: C5 Eb5 A5 [F2]
+  m24 93.5: G5 [F2 C5 Eb5]
+  m24 94: C5 Eb5 A5 [F2]
+  m24 95: A4 Eb5 F5 [F2]
+  m25 96: Bb2 F4 Eb5
+  m25 97: D5 Ab5 [Bb2 F4]
+  m25 97.5: C5 [Bb2 F4 Ab5]
+  m25 98: D5 Ab5 [Bb2 F4]
+  m25 99: D4 Bb4 Ab5 [Bb2]
+  m26 100: Eb3 Bb3 Ab5   <== the moment, at time 100.125, while these notes sound
+  m26 101: Bb4 Db5 G5 [Eb3]
+  m26 101.5: F5 [Eb3 Bb4 Db5]
+  m26 102: Bb4 Db5 G5 [Eb3]
+  m26 103: Eb4 Db5 Eb5 [Eb3]
+  m27 104: Ab2 Eb4 Db5
+  m27 105: C5 Ab5 [Ab2 Eb4]
+  m27 105.5: Bb4 [Ab2 Eb4 Ab5]
+  m27 106: C5 Ab5 [Ab2 Eb4]
+  m27 107: Ab4 Ab5 [Ab2 Eb4]
+  m28 108: Bb4 Ab5   (last onset heard by the judging point)

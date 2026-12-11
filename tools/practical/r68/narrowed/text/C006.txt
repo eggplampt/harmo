@@ -1,0 +1,47 @@
+C006: piano-sonatas-beethoven-ludwig-van-op078-1, measure 17, time 56 (quarter notes from the start)
+judging point: time 64 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: d#: viio6
+chord to judge: iiø7 in F# (F-sharp major), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op078-1 around 56
+--- expert (main)
+m15        48.00   F#: V65 [C#Mm7]
+m15        50.00   F#: V7 [C#Mm7]
+m16        52.00   F#: I [F#M]
+m17        56.00   d#: viio6 [C##d]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m15 48: E#3 G#3 B3 C#4 G#4 B4
+  m15 50: C#3 E#3 G#3 B3 C#4 E#4 G#4 C#5
+  m16 52: F#3 A#3 C#4 F#4 A#4
+  m16 53: C#5
+  m16 53.25: D#5
+  m16 53.5: C#5
+  m16 53.75: A#4
+  m16 54: F#5
+  m16 55: F#4 A#4 [F#5]
+  m17 56: G#4 B4 [F#5]   <== the moment
+  m17 57: E#5 [G#4 B4]
+  m17 57.25: F#5 [G#4 B4 E#5]
+  m17 57.375: E#5 [G#4 B4 E#5]
+  m17 57.5: D#5 [G#4 B4 E#5]
+  m17 57.625: E#5 [G#4 B4 E#5]
+  m17 57.75: F#5 [G#4 B4]
+  m17 58: G#5 [G#4 B4]
+  m17 59: G#4 B4 E#5
+  m18 60: G#4 A#4 C##5
+  m18 60.25: B5 [G#4 A#4]
+  m18 60.5: A#5 [G#4 A#4]
+  m18 60.75: C##5 [G#4 A#4]
+  m18 61: C##5 [G#4 A#4]
+  m18 61.25: B5 [G#4 A#4]
+  m18 61.5: A#5 [G#4 A#4]
+  m18 61.75: C##5 [G#4 A#4]
+  m18 62: E#4 C##5 [G#4]
+  m18 62.25: B5 [E#4 G#4]
+  m18 62.5: A#5 [E#4 G#4]
+  m18 62.75: C##5 [E#4 G#4]
+  m18 63: A#3 E#4 G#4 C##5
+  m18 63.25: B5 [A#3 E#4 G#4]
+  m18 63.5: A#5 [A#3 E#4 G#4]
+  m18 63.75: C##5 [A#3 E#4 G#4]
+  m19 64: A#3 D#4 F#4 D#5   (last onset heard by the judging point)

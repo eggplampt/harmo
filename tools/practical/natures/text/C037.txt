@@ -1,0 +1,68 @@
+C037: piano-sonatas-mozart-wolfgang-amadeus-k457-1, measure 181, time 722.375 (quarter notes from the start)
+judging point: time 730.375 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c: V | c: V
+chord to judge: i64 in c (C minor), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k457-1 around 722.375
+--- expert (main)
+m179      715.00   c: V [GM]
+m180      716.00   c: VI [AbM]
+m180      717.00   c: III6 [EbM]
+m180      718.00   c: VI [AbM]
+m180      719.00   c: III [EbM]
+m181      720.00   c: iv [Fm]
+m181      721.00   c: viio/V [F#d]
+m181      722.00   c: V [GM]
+--- expert (DT)
+m180      716.00   c: VI [AbM]
+m181      720.00   c: iv [Fm]
+m181      722.00   c: V [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m179 714.667: C5 [C3 C4]
+  m179 715: G2
+  m179 715.333: G3 [G2]
+  m179 715.667: G4 [G2 G3]
+  m180 716: Ab2
+  m180 716.333: Ab3 [Ab2]
+  m180 716.667: Ab4 [Ab2 Ab3]
+  m180 717: G2
+  m180 717.333: G3 [G2]
+  m180 717.667: G4 [G2 G3]
+  m180 718: Ab2
+  m180 718.333: Ab3 [Ab2]
+  m180 718.667: Ab4 [Ab2 Ab3]
+  m180 719: Eb2
+  m180 719.333: Eb3 [Eb2]
+  m180 719.667: Eb4 [Eb2 Eb3]
+  m181 720: F2
+  m181 720.333: F3 [F2]
+  m181 720.667: F4 [F2 F3]
+  m181 721: F#2
+  m181 721.333: F#3 [F#2]
+  m181 721.667: F#4 [F#2 F#3]
+  m181 722: G2
+  m181 722.333: G3 [G2]   <== the moment, at time 722.375, while these notes sound
+  m181 722.667: G4 [G2 G3]
+  m181 723: G1
+  m181 723.333: G2 [G1]
+  m181 723.667: G3 [G1 G2]
+  m182 724: C2
+  m182 724.333: C3 [C2]
+  m182 724.667: Eb3 [C2 C3]
+  m182 725: G3 [C2]
+  m182 725.333: Eb3 [C2]
+  m182 725.667: C3 [C2 Eb3]
+  m182 726: G3 [C2]
+  m182 726.333: Eb3 [C2]
+  m182 726.667: C3 [C2 Eb3]
+  m182 727: G1 F3
+  m182 727.333: D3 [G1]
+  m182 727.667: B2 [G1 D3]
+  m183 728: C2
+  m183 728.333: G2 [C2]
+  m183 728.667: C3 [C2 G2]
+  m183 729: Eb3 [C2]
+  m183 729.333: C3 [C2]
+  m183 729.667: G2 [C2 C3]
+  m183 730: Eb3 [C2]
+  m183 730.333: C3 [C2]   (last onset heard by the judging point)

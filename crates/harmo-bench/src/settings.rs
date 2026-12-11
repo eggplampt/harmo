@@ -3,6 +3,7 @@
 //! beside the rule weights.
 
 use super::equivalence::{Credit, EQUIVALENCES};
+use super::report::VERDICT_SCHEME;
 use super::runner::EvalConfig;
 use harmo::engine::ruleset::Weights;
 use harmo::engine::setting::Setting;
@@ -48,11 +49,15 @@ pub fn apply_settings(config: &EvalConfig, overrides: &Weights) -> (EvalConfig, 
     (config, rest)
 }
 
-/// Returns every setting with its value, and each equivalence left out as a setting with the value 1.
+/// Returns every setting with its value, the scheme of verdicts the run is judged by,
+/// and each equivalence left out as a setting with the value 1.
 pub fn settings_of(config: &EvalConfig) -> BTreeMap<String, f64> {
     let judging = JUDGING_SETTINGS.iter().map(|setting| (setting.name, (setting.get)(config)));
-    let named =
-        offers::settings_of(&config.offers).chain(judging).map(|(name, value)| (name.to_string(), value));
+    let scheme = std::iter::once(("verdict_scheme", VERDICT_SCHEME));
+    let named = offers::settings_of(&config.offers)
+        .chain(judging)
+        .chain(scheme)
+        .map(|(name, value)| (name.to_string(), value));
     named.chain(without_equivalences(config)).collect()
 }
 

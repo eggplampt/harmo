@@ -3,7 +3,7 @@
 usage: uv run tools/practical/estimate_alternatives.py SAMPLE.json BENCH.json VERDICTS.json [...]
 
 SAMPLE.json is a draw of `harmo practical-sample --alternatives`: places drawn from the offered
-alternatives (every reading offered after the first) that are written differently, defensible or
+alternatives (every reading offered after the first) that are written differently, defensible, against a tendency or
 unexplained. BENCH.json is a run of `harmo bench --set tune` on the same version of the engine, which
 counts the alternatives of each category, those that are an expert's own label included. Each
 VERDICTS.json is one judge's list of verdicts, as for score.py.
@@ -22,7 +22,9 @@ import sys
 
 import score
 
-CATEGORY_OF_KIND = ["right"] * 2 + ["written differently"] * 3 + ["defensible"] * 9 + ["unexplained"] * 4
+CATEGORY_OF_KIND = (
+    ["right"] * 2 + ["written differently"] * 3 + ["defensible"] * 10 + ["tendency"] * 2 + ["unexplained"] * 7
+)
 STRATUM_PREFIX = "alternative: "
 
 

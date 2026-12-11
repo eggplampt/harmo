@@ -6,6 +6,8 @@ use crate::engine::model::{Function, KeyHypothesisId};
 use crate::engine::search::Analysis;
 use crate::heard::{Heard, lagged_slice};
 use crate::offers::config::OfferConfig;
+use crate::offers::evidence::notes::states_no_chord;
+use crate::offers::evidence::readings_by_evidence;
 use crate::offers::offer::OFFER_RULES;
 use crate::offers::offer::filter::{Candidate, is_left_out};
 use crate::offers::offer::pool::OfferPool;
@@ -27,11 +29,21 @@ pub fn offered_from(heard: &Heard, pool: &OfferPool, config: &OfferConfig) -> Ve
     offered_holders(heard, pool, config).into_iter().map(|(_, label)| label).collect()
 }
 
-/// Where the offered readings are chosen: within the offer margin, up to the offer count, past the offer filter.
+/// Where the offered readings are chosen: by their evidence in the music heard, or where the notes state no chord,
+/// within the offer margin, past the offer filter; in either case up to the offer count.
 pub const OFFER_CODE: &str = concat!(file!(), ":", line!());
 
-/// Returns the readings that `offered_from` gives, best first,
-/// each with the best hypothesis of `pool` holding it.
+/// The offer rule before which the chords that the notes of the moment support further from the best score are
+/// offered: after the readings that the rules before it add beside readings within the margin.
+pub const FURTHER_BEFORE: &str = "offer.chord_at_the_time";
+
+/// Returns the readings that `offered_from` gives, in order of score, each with the best hypothesis of `pool` holding
+/// it.
+///
+/// The readings held are offered by their evidence in the music heard (`offers::evidence`), except where the notes
+/// near the moment state no chord, as in a single line or two voices: the notes then leave several chords open, and
+/// the readings within the offer margin are offered as the scores rank them. The same holds where no reading within
+/// the margin has evidence.
 pub fn offered_holders(
     heard: &Heard,
     pool: &OfferPool,
@@ -43,8 +55,18 @@ pub fn offered_holders(
     let (merged_last, held): (Vec<_>, Vec<_>) = pool
         .within(heard, config.offer_margin)
         .partition(|&h| config.merged_offers.is_some() && pool.is_merged(h));
-    take_within(heard, config, &held, (&mut offered, &mut held_places), config.offer_count);
+    let by_evidence =
+        (!states_no_chord(heard)).then(|| readings_by_evidence(heard, pool, config.offer_margin));
+    let (near, further) = by_evidence.map_or((vec![], vec![]), |readings| (readings.near, readings.further));
+    offered.extend(near.into_iter().take(config.offer_count));
+    if offered.is_empty() {
+        take_within(heard, config, &held, (&mut offered, &mut held_places), config.offer_count);
+    }
+    let mut further = Some(further);
     for (index, rule) in OFFER_RULES.iter().enumerate() {
+        if rule.id == FURTHER_BEFORE {
+            add_new(&mut offered, further.take().unwrap_or_default(), config.offer_count);
+        }
         if config.offers_by(index)
             && let Some(added) = (rule.add)(heard, pool, config, &offered)
         {
@@ -56,6 +78,19 @@ pub fn offered_holders(
         take_within(heard, config, &merged_last, (&mut offered, &mut held_places), limit);
     }
     offered
+}
+
+/// Adds to `offered` those of `readings` it lacks, in order, while it holds fewer than `limit`.
+fn add_new(
+    offered: &mut Vec<(KeyHypothesisId, Label)>,
+    readings: Vec<(KeyHypothesisId, Label)>,
+    limit: usize,
+) {
+    for reading in readings {
+        if offered.len() < limit && !offered.iter().any(|(_, seen)| *seen == reading.1) {
+            offered.push(reading);
+        }
+    }
 }
 
 /// Adds to `offered` the distinct readings of `hypotheses`, in order, past the offer filter, until the list,

@@ -11,6 +11,7 @@ use harmo::engine::path::SegmentReading;
 use harmo::engine::search::KeptReading;
 use harmo::heard::Heard;
 use harmo::offers::config::OfferConfig;
+use harmo::offers::evidence::notes::{chord_has_evidence, states_no_chord};
 use harmo::offers::offer::filter::{Candidate, Unheard, left_out_for};
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_holders;
@@ -38,7 +39,8 @@ pub struct UnofferedOutput {
     /// `held` when the search holds it when the readings are offered, `dropped` when it held it for the
     /// moment and dropped it before then, `never_held` when no hypothesis held it after the moment.
     pub status: &'static str,
-    /// For a held reading, why it is left out: `margin`, `count` or `filter`.
+    /// For a held reading, why it is left out: `evidence` (the notes do not support its chord), `named` (its chord is
+    /// offered in another key, or only once), `margin` (where the notes state no chord), `count` or `filter`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub left_out_by: Option<&'static str>,
     /// For a reading the filter leaves out, the member of its chord not yet heard: `root` or `seventh`.
@@ -154,13 +156,19 @@ impl Moment<'_> {
         let config = &self.search.config;
         let gap = pool.best - heard.score(holder);
         let offered = offered_holders(&heard, &pool, &config.offers);
-        let left_out_by = if gap > config.offers.offer_margin {
-            "margin"
-        } else if offered.len() >= config.offers.offer_count {
-            "count"
-        } else {
-            "filter"
-        };
+        let by_evidence = !states_no_chord(&heard);
+        let near = gap <= config.offers.offer_margin;
+        let has_evidence = |label: Label| chord_has_evidence(&heard, holder, &label, near);
+        let left_out_by =
+            if by_evidence && heard.reading_at(holder, self.at).is_some_and(|l| !has_evidence(l)) {
+                "evidence"
+            } else if !near {
+                if by_evidence { "named" } else { "margin" }
+            } else if offered.len() >= config.offers.offer_count {
+                "count"
+            } else {
+                "filter"
+            };
         let unheard = heard.reading_at(holder, self.at).and_then(|label| {
             let candidate = Candidate { hypothesis: holder, label: &label, at: self.at };
             left_out_for(&heard, config.offers.offer_filter, &candidate, &offered)

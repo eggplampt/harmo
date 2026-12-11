@@ -1,0 +1,142 @@
+[
+ {
+  "name": "K021",
+  "verdict": "doubtful",
+  "relation": "dominant key, tonicized by the chord",
+  "confidence": "medium",
+  "reason": "The G7 (D F G B) at the moment is the dominant seventh of C, but it resolves to an F chord over C and then C7 with Bb back to F; C rests on this one chord amid F major with Bb on both sides."
+ },
+ {
+  "name": "K022",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "The G major chord closes a cadence that came through a G minor chord (Bb at 18) and D major, and is followed by F major and Bb major chords; it can be heard as a major-third close in G minor."
+ },
+ {
+  "name": "K023",
+  "verdict": "doubtful",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "The A7 chord is the dominant of D in either mode, but F#s fill the bar before (D major six-four) and return at 501.5 right after the resolution; only the passing F natural at 491.5 hints at minor."
+ },
+ {
+  "name": "K024",
+  "verdict": "doubtful",
+  "relation": "dominant key; key just left",
+  "confidence": "medium",
+  "reason": "Bars of G major chord precede, so the C minor chord could be a minor subdominant of G, but its Eb sounds at the moment and the music moves on to C major and then Bb major chords, never back to G."
+ },
+ {
+  "name": "K025",
+  "verdict": "wrong",
+  "relation": "unrelated (subdominant minor of the experts' key)",
+  "confidence": "high",
+  "reason": "The unison B is followed by B-D#-F#-A and then E minor (E G B); B natural, D# and F# with the earlier C# and A# contradict D minor, and nothing points to D as tonic."
+ },
+ {
+  "name": "K026",
+  "verdict": "plausible",
+  "relation": "key just left",
+  "confidence": "medium",
+  "reason": "The piece opened on a C major chord two quarters earlier, then G, then this D major chord: it can still be heard as the dominant of the dominant in C before the turn to the G# chord at 3."
+ },
+ {
+  "name": "K027",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "B major chords with D# sound at the moment and through the whole two bars after, following a I64-V7-I cadence with D# and A#; the earlier D and G naturals belong to the augmented sixth only."
+ },
+ {
+  "name": "K028",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "F natural and Bb natural sound at the moment and through the descending sequence after it; the Fb of bars 5-6 was gone by the Ab chord at 22 and even then Bb natural, not Bbb, was used."
+ },
+ {
+  "name": "K029",
+  "verdict": "doubtful",
+  "relation": "key just left",
+  "confidence": "medium",
+  "reason": "The Bb major chord ended only 3.5 quarters before and the Eb neighbour fits it, so the D7 could be a dominant of the sixth degree, but F# sounds throughout and it resolves to G with B natural by 199."
+ },
+ {
+  "name": "K030",
+  "verdict": "doubtful",
+  "relation": "key just left; submediant relation",
+  "confidence": "medium",
+  "reason": "The Ab chord (dominant of Db) came 7 quarters earlier and the F major chord leads on to A-C-Eb-Gb pointing at Bb minor, the sixth degree of Db, but the scale runs at 237-239 use D and E naturals and A natural, against Db."
+ },
+ {
+  "name": "K031",
+  "verdict": "plausible",
+  "relation": "dominant key, tonicized by the chord",
+  "confidence": "low",
+  "reason": "C#-E-G-Bb is the leading-note seventh of D, framed by D chords with F# at 59-60 and 64 and returning over a D bass at 68; the Bb, Eb and C naturals lean to G minor, so D major is a local tonic only."
+ },
+ {
+  "name": "K032",
+  "verdict": "wrong",
+  "relation": "parallel of the subdominant key",
+  "confidence": "high",
+  "reason": "The chord before is Ab minor (Cb, Eb) and the moment's D-F-Ab-Cb has D natural and Cb, both outside Ab major; it resolves to an Eb chord over Bb, not to Ab."
+ },
+ {
+  "name": "K033",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "The unison rises chromatically F-Gb-G-Ab-A-Bb-Cb-C-Db, with A as leading note to Bb, and settles on Db then Db-Eb-Db-Cb-Bb; the flats heard by the judging point suit the minor side of Bb."
+ },
+ {
+  "name": "K034",
+  "verdict": "plausible",
+  "relation": "dominant key; key reached after the moment",
+  "confidence": "high",
+  "reason": "The C chord at the moment goes straight to G major chords at 213 with F# at 213.75 and a D7-G cadence at 217-218.5, so it is heard as the subdominant of G on which the music turns."
+ },
+ {
+  "name": "K035",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "G major chords with B natural stand on both sides (190-191, 196) with a C major chord between; the F natural of the moment is a modal lowered seventh, and Eb arrives only at 198."
+ },
+ {
+  "name": "K036",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "B naturals sound at 155.5, 157.5 and again at 160.5 and after, with E natural at 156.5 and 164.5; no Bb or Eb is heard once the Bb major bar has ended at 153."
+ },
+ {
+  "name": "K037",
+  "verdict": "plausible",
+  "relation": "parallel key",
+  "confidence": "high",
+  "reason": "The unison trill D-C# has the C# of A major, and it leads through G# and E7 at 128 to an A major chord with C# at 128.5 and a D major chord with F#; the C natural of A minor was last heard at 118."
+ },
+ {
+  "name": "K038",
+  "verdict": "wrong",
+  "relation": "subdominant key (home key of the piece)",
+  "confidence": "high",
+  "reason": "The moment is the tonic arrival of a I64-V7-I cadence in G with F# before (65.5) and after (67.75), and C# and D7 following; C major has no dominant or F natural anywhere in the passage."
+ },
+ {
+  "name": "K039",
+  "verdict": "wrong",
+  "relation": "parallel key",
+  "confidence": "medium",
+  "reason": "F# sounds a quarter before the moment (128) and again at 131, 133 and 136 with B naturals throughout over the A pedal; the one F natural at 126 belongs to the diminished seventh on G#."
+ },
+ {
+  "name": "K040",
+  "verdict": "doubtful",
+  "relation": "subdominant key",
+  "confidence": "medium",
+  "reason": "The A7 over G resolves to D minor, which could be the sixth degree of F after the F chord at 19, but B natural sounds at 18.5 and from 24 on with a G major chord and C; no Bb is heard."
+ }
+]

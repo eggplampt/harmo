@@ -107,14 +107,16 @@ pub const RULES: &[Rule] = &[
             Citation {
                 source: KOSTKA_PAYNE_ALMEN_2023,
                 locator: "pp. 195–196 (a suspension is held after the other parts move to the next chord; \
-                          the only common bass suspension, 2–3, is held, not attacked); p. 211 (where the \
-                          notes of V recur over the tonic in the bass, the upper notes are suspensions \
+                          the only common bass suspension, 2–3, is held, not attacked); p. 198 (the I chord \
+                          begins as soon as the tonic is reached in the bass, under a suspension and a \
+                          retardation, not a vii° or V7 over a pedal point); p. 211 (where the notes of V \
+                          recur over the tonic in the bass, the upper notes are suspensions and retardations \
                           rather than the bass a pedal point or anticipation)",
             },
             Citation {
                 source: BURSTEIN_STRAUS_2016,
-                locator: "p. 285 (the change of harmony is heard where the bass arrives, and the upper notes \
-                          held over it are suspensions)",
+                locator: "p. 285 (an accented embellishing tone, such as a suspension, may delay the full \
+                          arrival of a harmony, which is complete only when it resolves)",
             },
             Citation {
                 source: BURSTEIN_STRAUS_2016,
@@ -159,9 +161,9 @@ pub const RULES: &[Rule] = &[
             },
             Principle {
                 about: "nonchord_tone.arrival_figure",
-                text: "Where the bass arrives on a strong beat, the change of harmony is heard there, and the upper notes held over it are suspensions.",
-                citation: 4,
-                pages: "p. 285",
+                text: "A new chord begins as soon as the bass reaches a note of it; an upper note still sounding from the chord before is a suspension or retardation, and resolves by step into the new chord.",
+                citation: 3,
+                pages: "pp. 198, 211",
             },
             Principle {
                 about: "nonchord_tone.struck_chord",
@@ -172,9 +174,9 @@ pub const RULES: &[Rule] = &[
             },
             Principle {
                 about: "nonchord_tone.strong_bass",
-                text: "A bass note struck on a strong beat is heard as the new harmony, not as decoration.",
-                citation: 4,
-                pages: "p. 285",
+                text: "A new bass note on a strong beat usually begins a new chord rather than decorating the old one: notes of the old chord held above it are suspensions or retardations, and the bass is not a pedal point or an anticipation.",
+                citation: 3,
+                pages: "pp. 198, 211",
             },
         ],
         explainers: &[Explainer::ChordSlice(assess_dissonance)],

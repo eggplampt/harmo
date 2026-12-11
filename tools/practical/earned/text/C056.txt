@@ -1,0 +1,57 @@
+C056: quartets-haydn-franz-joseph-op20-no1-1, measure 61, time 243.125 (quarter notes from the start)
+judging point: time 251.125 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Eb: vi
+chord to judge: i6 in c (C minor), as a Roman numeral
+
+=== quartets-haydn-franz-joseph-op20-no1-1 around 243.125
+--- expert (main)
+m60       236.00   Eb: bII6/vi [DbM]
+m60       238.00   Eb: viio7/III [F#dd7]
+m60       239.00   Eb: V7/vi [GMm7]
+m61       240.00   Eb: vi [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m59 235.25: Db5
+  m59 235.5: F5
+  m59 235.75: Db5
+  m60 236: Ab5
+  m60 237: G5
+  m60 237.25: F5
+  m60 237.5: Eb5
+  m60 237.75: D5
+  m60 238: C5
+  m60 238.5: F#3 A3 Eb4 [C5]
+  m60 239: G3 [C5]
+  m60 239.5: G2 G3 F4 D5
+  m61 240: C3 G3 Eb4
+  m61 240.25: C5 Eb5 [C3 G3]
+  m61 240.5: F5 Ab5 [C3 G3]
+  m61 240.75: Eb5 G5 [C3 G3]
+  m61 241: Eb5 G5
+  m61 241.25: C4 Eb4 [Eb5 G5]
+  m61 241.5: F4 Ab4
+  m61 241.75: Eb4 G4
+  m61 242: Eb4 G4
+  m61 242.25: C5 Eb5 [Eb4 G4]
+  m61 242.5: F5 Ab5
+  m61 242.75: Eb5 G5
+  m61 243: Eb5 G5   <== the moment, at time 243.125, while these notes sound
+  m61 243.25: C4 Eb4 [Eb5 G5]
+  m61 243.5: F4 Ab4
+  m61 243.75: Eb4 G4
+  m62 244: Eb4 G4
+  m62 244.25: C5 [Eb4 G4]
+  m62 244.5: B5 [Eb4 G4]
+  m62 244.75: C6 [Eb4 G4]
+  m62 245: C6
+  m62 245.5: C3 G4 Eb5
+  m62 246: F3 F4 Ab4 D5
+  m62 246.5: Ab5 [F3 F4 Ab4]
+  m62 247: G3 G5
+  m62 247.5: G3 D4 B4 [G3]
+  m63 248: C3 Eb4 G4 C5
+  m63 248.5: C3 [Eb4 G4 C5]
+  m63 249: C3 F4 Ab4
+  m63 249.5: C3 D4 F4
+  m63 250: C3 C4 Eb4
+  m63 250.5: C3 G4 [Eb4]
+  m63 251: C3 F4 Ab4   (last onset heard by the judging point)

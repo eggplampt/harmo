@@ -362,13 +362,13 @@ pub fn print_timing(results: &[PieceResult]) {
     );
 }
 
-/// Prints, for each set, the share of the music where the reading ranked first at the end is written differently,
-/// by the equivalence that makes it so.
+/// Prints, for each set, the share of the music where a relation on the whole label decides the verdict on the
+/// reading ranked first at the end, by the relation.
 pub fn print_equivalence_credits(sets: &[SetRecord]) {
     let names: Vec<&str> = EQUIVALENCES.iter().map(|e| e.name()).collect();
-    println!("\n{:<28} {}{:>9}", "written differently, by equivalence (%)", header(&names), "total");
+    println!("\n{:<28} {}{:>13}", "by whole-label relation (%)", header(&names), "total");
     for set in sets {
-        let Some(credits) = set.practical.as_ref().map(|p| &p.rewritten) else {
+        let Some(credits) = set.practical.as_ref().map(|p| &p.credited) else {
             continue;
         };
         let shares: Vec<f64> =
@@ -378,11 +378,11 @@ pub fn print_equivalence_credits(sets: &[SetRecord]) {
 }
 
 fn header(features: &[&str]) -> String {
-    features.iter().map(|f| format!("{f:>9}")).collect()
+    features.iter().map(|f| format!("{f:>13}")).collect()
 }
 
 fn percentages(values: &[f64]) -> String {
-    values.iter().map(|v| format!("{:>9.1}", v * 100.0)).collect()
+    values.iter().map(|v| format!("{:>13.1}", v * 100.0)).collect()
 }
 
 pub fn save(record: &RunRecord, path: &Path) -> Result<(), String> {
@@ -393,7 +393,22 @@ pub fn save(record: &RunRecord, path: &Path) -> Result<(), String> {
     std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
+/// The scheme of practical verdicts that a run is judged by, recorded in its settings as `verdict_scheme`.
+/// Scheme 2 judges each difference by its nature, in five categories (docs/measures.md); runs that record no
+/// scheme were judged in four, and their counts cannot be read by this one.
+pub const VERDICT_SCHEME: f64 = 3.0;
+
 pub fn load(path: &Path) -> Result<RunRecord, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
+    let value: serde_json::Value =
+        serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+    let scheme = value.pointer("/settings/verdict_scheme").and_then(serde_json::Value::as_f64).unwrap_or(1.0);
+    if scheme != VERDICT_SCHEME {
+        return Err(format!(
+            "{}: this run was judged by verdict scheme {scheme}, and this build judges by scheme {VERDICT_SCHEME}; \
+             run the bench again to compare with it",
+            path.display()
+        ));
+    }
+    serde_json::from_value(value).map_err(|e| format!("{}: {e}", path.display()))
 }

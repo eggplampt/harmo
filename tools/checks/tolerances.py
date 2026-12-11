@@ -14,8 +14,8 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).parent
-DEFAULT_OUT = HERE.parent.parent / "crates" / "harmo-bench" / "src" / "bench" / "tolerances.json"
-PER_MOMENT = {"unexplained alternatives per moment", "unexplained layer offers per moment"}
+DEFAULT_OUT = HERE.parent.parent / "crates" / "harmo-bench" / "src" / "tolerances.json"
+PER_MOMENT = {"poor readings offered per moment", "poor layer offers per moment"}
 
 
 def rounded_up(value, check):

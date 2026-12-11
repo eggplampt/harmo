@@ -121,9 +121,10 @@ fn described(difference: FrameDifference, (start, end): (usize, usize)) -> Diffe
     }
 }
 
+/// Names why the reading stands as it does: the relation on the whole label that decides it, or the kind.
 fn reason(kind: Kind, credit: Option<Credit>) -> &'static str {
-    match (kind.category(), credit) {
-        (Category::Rewritten, Some(credit)) => credit.name(),
+    match credit {
+        Some(credit) if kind.is_credited() => credit.name(),
         _ => kind.id(),
     }
 }
@@ -206,10 +207,10 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_seventh_beside_the_experts_triad_is_written_differently() {
+    fn a_seventh_beside_the_experts_triad_is_defensible() {
         let seventh = chord("C", "G", Quality::DominantSeventh);
         let found = compare(&[label("G"), seventh], &[&[seventh], &[seventh]]);
-        assert_eq!((found[0].verdict, found[0].reason), ("written differently", "seventh"));
+        assert_eq!((found[0].verdict, found[0].reason), ("defensible", "seventh"));
     }
 
     #[test]

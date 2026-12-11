@@ -1,0 +1,25 @@
+C073: orchestral-haydn-franz-joseph-symphony-104-1, measure 68, time 271.625 (quarter notes from the start)
+judging point: time 279.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: I
+chord to judge: V6 in A (A major), as a Roman numeral
+
+=== orchestral-haydn-franz-joseph-symphony-104-1 around 271.625
+--- expert (main)
+m67       264.00   A: V65 [EMm7]
+m68       268.00   A: I [AM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m67 264: G#4 D5 E5
+  m67 265: E5 [G#4 D5]
+  m67 266: E5 [G#4 D5]
+  m67 267: E5 [G#4 D5]
+  m68 268: A4 C#5 F#5
+  m68 270: E5 [A4 C#5]
+  m68 271: G#4 E5   <== the moment, at time 271.625, while these notes sound
+  m69 272: F#4 A5 [E5]
+  m69 273: D5 [F#4 A5]
+  m69 274: E4 G#5 [D5]
+  m69 275: C#5 [E4 G#5]
+  m70 276: D4 F#5 [C#5]
+  m70 277: B4 [D4 F#5]
+  m70 278: C#4 E5 [B4]
+  m70 279: A4 [C#4 E5]   (last onset heard by the judging point)

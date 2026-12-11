@@ -1,0 +1,27 @@
+W037: quartets-beethoven-ludwig-van-op135-2, measure 51, time 153.25 (quarter notes from the start)
+judging point: time 161.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: I6
+chord to judge: ii in F (F major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op135-2 around 153.25
+--- expert (main)
+m50       148.00   F: I [FM]
+m50       149.00   F: V2 [CMm7]
+m51       151.00   F: I6 [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m49 146: F4 F5
+  m49 147: G4 G5
+  m50 148: F4 F5
+  m50 149: Bb3 E4
+  m50 150: Bb3 F4
+  m51 151: A3 C4
+  m51 152: F4 F5
+  m51 153: G4 G5   <== the moment, at time 153.25, while these notes sound
+  m52 154: F4 F5
+  m52 155: C4 Eb4 F#4 F#5
+  m52 156: Bb3 D4 G4 G5
+  m53 157: Bb3 D4 G4 G5
+  m53 158: A3 C4 G4 G5
+  m53 159: G3 Bb3 C5 C6
+  m54 160: F3 A3 C5 C6
+  m54 161: G3 Bb3 C5 C6   (last onset heard by the judging point)

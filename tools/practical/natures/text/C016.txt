@@ -1,0 +1,73 @@
+C016: keyboard-other-chopin-frederic-etudes-op-10-12, measure 72, time 287.375 (quarter notes from the start)
+judging point: time 295.375 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c: bII6
+chord to judge: iv6 in c (C minor), as a Roman numeral
+
+=== keyboard-other-chopin-frederic-etudes-op-10-12 around 287.375
+--- expert (main)
+m71       280.00   c: i [Cm]
+m72       284.00   c: bII6 [DbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m70 279.5: D3 F5 [G4 D5]
+  m70 279.75: B2 [G4 D5 F5]
+  m71 280: C2 G4 C5 F5
+  m71 280.25: G2 [G4 C5 F5]
+  m71 280.5: C3 [G4 C5 F5]
+  m71 280.75: D3 [G4 C5 F5]
+  m71 281: Eb3 [G4 C5 F5]
+  m71 281.25: G3 [G4 C5 F5]
+  m71 281.5: C4 [G4 C5 F5]
+  m71 281.75: D4 [G4 C5 F5]
+  m71 282: Eb4 Eb5 [G4 C5]
+  m71 282.25: D4 [G4 C5 Eb5]
+  m71 282.5: C4 [G4 C5 Eb5]
+  m71 282.75: G3 [G4 C5 Eb5]
+  m71 283: Eb3 [G4 C5 Eb5]
+  m71 283.25: D3 [G4 C5 Eb5]
+  m71 283.5: C3 [G4 C5 Eb5]
+  m71 283.75: G2 [G4 C5 Eb5]
+  m72 284: F1 F4 Ab4 Eb5
+  m72 284.25: Db2 [F4 Ab4 Eb5]
+  m72 284.5: F2 F5 [F4 Ab4]
+  m72 284.75: G2 Eb5 [F4 Ab4]
+  m72 285: Ab2 Db5 [F4 Ab4]
+  m72 285.25: Db3 [F4 Ab4 Db5]
+  m72 285.5: F3 [F4 Ab4 Db5]
+  m72 285.75: G3 Eb5 [F4 Ab4]
+  m72 286: Ab3 F5 [F4 Ab4]
+  m72 286.25: G3 [F4 Ab4 F5]
+  m72 286.5: F3 [F4 Ab4 F5]
+  m72 286.75: Db3 [F4 Ab4 F5]
+  m72 287: Ab2 Ab4 [F4 Ab4]
+  m72 287.25: F2 [F4 Ab4]   <== the moment, at time 287.375, while these notes sound
+  m72 287.5: Db2 [F4 Ab4]
+  m72 287.75: Ab1 [F4 Ab4]
+  m73 288: G1 Eb4 C5
+  m73 288.5: E2 [Eb4 C5]
+  m73 288.75: D#2 [Eb4 C5]
+  m73 289: F2 [Eb4 C5]
+  m73 289.25: E2 [Eb4 C5]
+  m73 289.5: Gb2 [Eb4 C5]
+  m73 289.75: F2 [Eb4 C5]
+  m73 290: G2 [Eb4 C5]
+  m73 290.25: F#2 [Eb4 C5]
+  m73 290.5: Ab2 [Eb4 C5]
+  m73 290.75: G2 [Eb4 C5]
+  m73 291: A2 [Eb4 C5]
+  m73 291.25: G#2 [Eb4 C5]
+  m73 291.5: Bb2 [Eb4 C5]
+  m73 291.75: A2 [Eb4 C5]
+  m74 292: Cb3 [Eb4 C5]
+  m74 292.25: Bb2 [Eb4 C5]
+  m74 292.5: C3 [Eb4 C5]
+  m74 292.75: B2 [Eb4 C5]
+  m74 293: Db3 [Eb4 C5]
+  m74 293.25: C3 [Eb4 C5]
+  m74 293.5: D3 [Eb4 C5]
+  m74 293.75: C#3 [Eb4 C5]
+  m74 294: Eb3 [Eb4 C5]
+  m74 294.25: D3 [Eb4 C5]
+  m74 294.5: E3 [Eb4 C5]
+  m74 294.75: D#3 [Eb4 C5]
+  m74 295: F3 [Eb4 C5]
+  m74 295.25: E3 [Eb4 C5]   (last onset heard by the judging point)

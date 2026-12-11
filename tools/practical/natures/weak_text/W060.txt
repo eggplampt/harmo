@@ -1,0 +1,26 @@
+W060: quartets-beethoven-ludwig-van-op131-5, measure 86, time 347 (quarter notes from the start)
+judging point: time 355 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: E: I
+chord to judge: V65 in E (E major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op131-5 around 347
+--- expert (main)
+m85       340.00   E: I [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m84 339: B2 B3 F#4 F#5
+  m85 340: E2 E3 E4 E5
+  m85 341: E4 E5
+  m85 342: B3 B4
+  m85 343: B2 B3
+  m86 344: E2 E3
+  m86 345: G#3
+  m86 346: D#3
+  m86 347: F#3   <== the moment
+  m87 348: E3
+  m87 349: F#3
+  m87 350: C#3
+  m87 351: E3
+  m88 352: D#3
+  m88 353: E3
+  m88 354: B2
+  m88 355: D#3   (last onset heard by the judging point)

@@ -1,0 +1,25 @@
+W021: early-choral-monteverdi-claudio-madrigals-book-3-06, measure 119, time 472.5 (quarter notes from the start)
+judging point: time 480.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: v
+chord to judge: iii in Bb (B-flat major), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-3-06 around 472.5
+--- expert (main)
+m117      467.00   g: i [Gm]
+m118      469.00   g: VII [FM]
+m118      470.00   g: III [BbM]
+m118      471.00   g: ii [Am]
+m119      472.00   g: v [Dm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m117 466: D3 A3 D4 [F#3]
+  m117 467: G2 Bb3 D4 D5 [D4]
+  m118 468: G2 Bb3 D4 G4
+  m118 469: F2 A3 C4 F4 A4
+  m118 470: Bb2 F3 D4 F4 Bb4
+  m118 471: A2 C4 E4 A4 C5
+  m119 472: D3 A3 F4 A4 D5   <== the moment, at time 472.5, while these notes sound
+  m119 474: F3 C4 F4 A4 [A3]
+  m120 476: Eb3 G3 Eb4 G4 Bb4
+  m120 478: C3 Eb4 C5 [G3 G4]
+  m120 479: C4 A4 C5 [C3 Eb4]
+  m121 480: D3 C4 D4 F#4 A4   (last onset heard by the judging point)

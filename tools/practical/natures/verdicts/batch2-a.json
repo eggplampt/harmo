@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C021",
+  "verdict": "less usual",
+  "difference": "separate neighbour chord labelled over the tonic pedal, with a half-diminished quality",
+  "confidence": "low",
+  "reason": "A4 is held under D5 B5 D6, which return to C#5 A5 E6: a neighbour motion over tonic A. Hearing a ii2 there is possible, but no F natural sounds and F# is heard around, so the half-diminished quality is unsupported."
+ },
+ {
+  "name": "C022",
+  "verdict": "less usual",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "C E G then Bb in the bass leads to F major with A natural and on to Bb and F chords; nothing of C minor returns, and a V/iv would go to F minor, so the old key is a strained hearing of this new phrase."
+ },
+ {
+  "name": "C023",
+  "verdict": "wrong",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "F Ab C over a C pedal sits between C major/minor chords with E natural and a G major chord with B natural; E-flat major has no support in the notes."
+ },
+ {
+  "name": "C024",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "At the moment C#4 E4 sound over A2 A3, an A major triad; D4 F4 only come on the beats before and after."
+ },
+ {
+  "name": "C025",
+  "verdict": "less usual",
+  "difference": "same chord, another key (mode)",
+  "confidence": "medium",
+  "reason": "G#2 B2 E3 E4 is the dominant in first inversion either way, but C naturals at 450-451 and 454-455 and F4 at 453 make the surrounding mode minor."
+ },
+ {
+  "name": "C026",
+  "verdict": "less usual",
+  "difference": "another chord",
+  "confidence": "medium",
+  "reason": "The unaccompanied line E4 F#4 G#4 C#4 outlines the tonic with F#4 passing; giving the F# its own subdominant is possible but most would hear it as a passing note."
+ },
+ {
+  "name": "C027",
+  "verdict": "another hearing",
+  "difference": "same chord, another key",
+  "confidence": "high",
+  "reason": "B minor is approached by F#7 and confirmed by F#-B again at 229.5-230, so it can be heard as a brief key of its own; the A7 chords from 234 pull back to D, which supports the expert's vi equally."
+ },
+ {
+  "name": "C028",
+  "verdict": "another hearing",
+  "difference": "major instead of minor chord",
+  "confidence": "medium",
+  "reason": "Only D octaves sound at the moment; D minor precedes (F, Bb, C#) but the D chords that follow carry F# (136.5, 141), so the quality of the bare D is open."
+ },
+ {
+  "name": "C029",
+  "verdict": "less usual",
+  "difference": "same chord, another key (mode)",
+  "confidence": "medium",
+  "reason": "The A C E arpeggio is the same minor tonic; the C, F and G naturals of the following D minor, G, C and F chords make the minor key the natural frame rather than A major with a borrowed chord."
+ },
+ {
+  "name": "C030",
+  "verdict": "another hearing",
+  "difference": "another chord: tonic held through a passing dominant",
+  "confidence": "medium",
+  "reason": "D4 F4 G5 B5 is literally a V43, but it lasts a sixteenth within a stepwise descent of parallel chords from the C chord of 78 to the G7 at 81, so it can be heard as passing within the tonic."
+ },
+ {
+  "name": "C031",
+  "verdict": "another hearing",
+  "difference": "seventh left out",
+  "confidence": "medium",
+  "reason": "B3 E4 G#4 with E5 sound at the moment; the D5 struck at 99 has moved up to E5, so the seventh can be heard as still in force or as gone."
+ },
+ {
+  "name": "C032",
+  "verdict": "wrong",
+  "difference": "another inversion",
+  "confidence": "high",
+  "reason": "The lowest note is G2 under G3 Bb3 G4 Bb4: root position, not a six-four."
+ },
+ {
+  "name": "C033",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "Eb2 Db3 G3 Eb4 sound for the whole beat: a dominant seventh, with no Ab or C until 248."
+ },
+ {
+  "name": "C034",
+  "verdict": "same",
+  "difference": "same chord, another key (mode)",
+  "confidence": "medium",
+  "reason": "Bb D F G# resolves to the A major dominant in both; the tonic never arrives, so the mode of D is not settled and the augmented sixth works the same way in either."
+ },
+ {
+  "name": "C035",
+  "verdict": "wrong",
+  "difference": "same chord, another key and function",
+  "confidence": "medium",
+  "reason": "D A F# arpeggios follow an A7 chord and stay on D major for three bars with no G minor chord and no C natural; it is a stable major tonic, not a dominant of iv in D minor."
+ },
+ {
+  "name": "C036",
+  "verdict": "another hearing",
+  "difference": "another chord: passing notes not labelled",
+  "confidence": "medium",
+  "reason": "F#3 A3 move in thirds in eighths between E3 G3 and G3 B3 under held E4 C5; they can be heard as passing within the IV6 or as a viiø7 of their own."
+ },
+ {
+  "name": "C037",
+  "verdict": "less usual",
+  "difference": "another chord",
+  "confidence": "medium",
+  "reason": "Only G octaves sound, reached by F and F# and followed by a low G and then C; with no C or Eb over the G, a plain dominant is the usual reading and a six-four is only imaginable."
+ },
+ {
+  "name": "C038",
+  "verdict": "less usual",
+  "difference": "same chord, another key (mode)",
+  "confidence": "medium",
+  "reason": "G# B D F resolves to A C A at 552.5 and follows C and F naturals; the chord and function are the same but the mode around is minor."
+ },
+ {
+  "name": "C039",
+  "verdict": "another hearing",
+  "difference": "another inversion",
+  "confidence": "medium",
+  "reason": "C#2 is the lowest note struck at the moment, but it is one step in a running bass with A1 just before and A2 still held, so the bass can be taken as C# or as the bar's A."
+ },
+ {
+  "name": "C040",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "A3 A4 with F#5 F#6 and Eb sound at the moment; A natural and F# contradict a subdominant chord of Ab C Eb, which ended at 1068.5."
+ }
+]

@@ -1,0 +1,39 @@
+C035: openscore-liedercorpus-wolf-hugo-eichendorff-lieder-04-das-standchen, measure 7, time 18.5 (quarter notes from the start)
+judging point: time 26.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: I
+chord to judge: V/iv in d (D minor), as a Roman numeral
+
+=== openscore-liedercorpus-wolf-hugo-eichendorff-lieder-04-das-standchen around 18.5
+--- expert (main)
+m4         11.00   D: V [AM]
+m5         12.00   D: V? [Aother]
+m6         15.00   D: V7 [AMm7]
+m7         18.00   D: I [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m4 10.5: A4 E5 [G2 D3]
+  m4 11: A3 E4 [A4 E5]
+  m4 11.5: D4 A4 [A3 E4]
+  m5 12: A3 E4 [D4 A4]
+  m6 15: A3 C#4 E4 G4 A4 C#5 E5 A5
+  m7 18: D3
+  m7 18.5: A3   <== the moment
+  m7 19: F#4
+  m7 19.5: E4
+  m7 19.75: F#4
+  m7 20: D4 A4 D5 F#5 A5
+  m7 20.5: A3
+  m8 21: D3
+  m8 21.5: A3
+  m8 22: F#4
+  m8 22.5: E4
+  m8 22.75: F#4
+  m8 23: D4 A4 D5 F#5 A5
+  m8 23.5: A3
+  m9 24: D2
+  m9 24.5: A3
+  m9 24.75: A4 [A3]
+  m9 25: F#4 F#5
+  m9 25.5: E4 [F#5]
+  m9 25.75: F#4 [F#5]
+  m9 26: D4 A4 F#5
+  m9 26.5: A3 [A4 F#5]   (last onset heard by the judging point)

@@ -183,7 +183,8 @@ fn decisions(segment: &SegmentOutput, config: &EvalConfig) -> Vec<Decision> {
         Decision {
             name: "offer margin",
             detail: format!(
-                "readings within {} of the best are offered; here {}",
+                "readings whose chord the notes support are offered, those within {} of the best on the notes of \
+                 their segment so far, and all within it where the notes state no chord; here {}",
                 config.offers.offer_margin,
                 offered
                     .iter()

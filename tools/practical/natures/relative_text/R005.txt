@@ -1,0 +1,26 @@
+R005: piano-sonatas-beethoven-ludwig-van-op010-no1-1, measure 106, time 316.625 (quarter notes from the start)
+judging point: time 324.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c: I
+chord to judge: V/ii in Eb (E-flat major), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op010-no1-1 around 316.625
+--- expert (main)
+m104      309.00   Eb: I [EbM]
+m106      315.00   c: I [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m104 309: Eb2 Ab3 D4 F4
+  m104 310: G2 [Ab3 D4 F4]
+  m104 311: Bb2 [Ab3 D4 F4]
+  m105 312: Eb3 G3 Bb3 Eb4
+  m106 315: C3 E3 G3 C4 E4 G4 C5   <== the moment, at time 316.625, while these notes sound
+  m106 316.75: G4
+  m106 317: E5
+  m106 317.75: C5
+  m107 318: G5
+  m107 318.75: E5
+  m107 319: C6
+  m107 319.75: G5
+  m107 320: E6
+  m108 321: E6
+  m108 323: E4 G4 C5 E5
+  m109 324: E4 G4 C5 E5   (last onset heard by the judging point)

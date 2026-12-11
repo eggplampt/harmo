@@ -1,0 +1,27 @@
+K019: early-choral-monteverdi-claudio-madrigals-book-4-18, measure 37, time 146 (quarter notes from the start)
+judging point: time 154 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: d: III
+key to judge: C (C major)
+
+=== early-choral-monteverdi-claudio-madrigals-book-4-18 around 146
+--- expert (main)
+m35       139.00   d: i [Dm]
+m36       141.50   d: v [Am]
+m36       142.00   d: i [Dm]
+m36       143.00   d: VII [CM]
+m37       144.00   d: III [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m35 139: D3 D4 F4 A4 [D4]
+  m36 140: D3 D4 F4 A4
+  m36 141.5: A2 C4 E4 A4
+  m36 142: D3 D4 F4 A4
+  m36 143: C3 E4 G4 C5
+  m37 144: F3 F4 A4 C5
+  m37 146: F3 F4 A4 C5   <== the moment
+  m37 147: A3 F4 A4 C5 [F3]
+  m38 148: A3 E4 A4 C5
+  m38 149.5: E3 E4 G4 B4
+  m38 150: A3 E4 A4 C5
+  m38 151: G3 G4 B4 D5
+  m39 152: C4 G4 C5 E5
+  m39 154: C4 G4 C5 E5   (last onset heard by the judging point)

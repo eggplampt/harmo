@@ -1,0 +1,78 @@
+C058: quartets-beethoven-ludwig-van-op018-no2-3, measure 22, time 193.875 (quarter notes from the start)
+judging point: time 201.875 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: V7/IV
+chord to judge: V7 in F (F major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op018-no2-3 around 193.875
+--- expert (main)
+m19       186.00   C: V7 [GMm7]
+m20       187.00   C: I [CM]
+m21       190.00   C: V [GM]
+m22       193.00   C: V7/IV [CMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m19 186: F5
+  m19 186.333: D5
+  m19 186.667: B4 [D5]
+  m20 187: C3 C4 E4 C5
+  m20 187.333: C5 [C3 C4 C5]
+  m20 187.5: G3 [C3 C5]
+  m20 187.667: B4 [C3 G3 C5]
+  m20 188: C4 C5 [C5]
+  m20 188.333: G4 [C4 C5]
+  m20 188.5: G3 [G4 C5]
+  m20 188.667: F4 [G3 G4 C5]
+  m20 189: C4 E4 [C5]
+  m20 189.333: D4 [C4 C5]
+  m20 189.5: G3 [D4 C5]
+  m20 189.667: C4 [G3 D4 C5]
+  m21 190: G2 B3 D5
+  m21 190.333: G3 [B3 D5]
+  m21 190.5: G3 [G3 B3 D5]
+  m21 190.667: F#3 [G3 B3 D5]
+  m21 191: G3 B3 D5
+  m21 191.333: D3 [B3 D5]
+  m21 191.5: G3 [D3 D5]
+  m21 191.667: C3 [D3 G3 D5]
+  m21 192: B2 B3 D5
+  m21 192.333: A2 [B3 D5]
+  m21 192.5: G3 C5 [A2]
+  m21 192.667: G2 [A2 G3 C5]
+  m21 192.75: D5 [G2 G3]
+  m22 193: C3 Bb3 C4 E5
+  m22 193.333: Bb4 [C3 C4 E5]
+  m22 193.5: G3 [C3 Bb4 E5]
+  m22 193.667: A4 [C3 G3 Bb4 E5]   <== the moment, at time 193.875, while these notes sound
+  m22 194: C4 Bb4 E5
+  m22 194.333: G4 [C4 E5]
+  m22 194.5: G3 [G4 E5]
+  m22 194.667: E4 [G3 G4 E5]
+  m22 195: C4 E5
+  m22 195.333: D4 [C4 E5]
+  m22 195.5: G3 D5 [D4]
+  m22 195.667: Bb3 [G3 D4 D5]
+  m22 195.75: E5 [G3 Bb3]
+  m23 196: F2 A3 C4 F5
+  m23 196.333: F3 [A3 C4 F5]
+  m23 196.5: A3 [F3 A3 F5]
+  m23 196.667: G3 [F3 A3 F5]
+  m23 197: A3 C4
+  m23 197.333: G3 [C4]
+  m23 197.5: A3 [G3]
+  m23 197.667: F3 [G3 A3]
+  m23 198: E3 C4
+  m23 198.333: D3 [C4]
+  m23 198.5: A3 [D3]
+  m23 198.667: C3 [D3 A3]
+  m24 199: B2 D4 F5
+  m24 199.333: D5 [B2 D4 F5]
+  m24 199.5: G3 [B2 D5 F5]
+  m24 199.667: C#5 [B2 G3 D5 F5]
+  m24 200: D4 D5 F5
+  m24 200.333: C5 [D4 F5]
+  m24 200.5: G3 [C5 F5]
+  m24 200.667: B4 [G3 C5 F5]
+  m24 201: D4 A4 F5
+  m24 201.333: G4 [D4 F5]
+  m24 201.5: G3 E5 [G4]
+  m24 201.667: F4 [G3 G4 E5]
+  m24 201.75: F5 [G3 F4]   (last onset heard by the judging point)

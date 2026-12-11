@@ -1,0 +1,19 @@
+R008: early-choral-monteverdi-claudio-madrigals-book-3-09, measure 9, time 32.125 (quarter notes from the start)
+judging point: time 40.125 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: d: VII
+chord to judge: V in F (F major), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-3-09 around 32.125
+--- expert (main)
+m8         28.00   d: VII [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m8 28: C3 G3 C4 E4 G4
+  m8 31: C5 [C3 G3 E4 G4]
+  m9 32: C5   <== the moment, at time 32.125, while these notes sound
+  m9 33: C5 E5 G5
+  m9 34: C5 E5 G5
+  m9 35: C5 E5 G5
+  m10 36: C5 E5 G5
+  m10 37: E5 G5 [C5]
+  m10 38: C5 F5 A5
+  m11 40: C5 F5 A5   (last onset heard by the judging point)

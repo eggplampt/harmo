@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C001",
+  "verdict": "doubtful",
+  "relation": "seventh added",
+  "confidence": "medium",
+  "reason": "The moment's bar holds only C# octaves; the seventh B (with E# and G#) enters only in the next bar at 369 over the same C#3, so the seventh is heard in retrospect rather than at the moment."
+ },
+ {
+  "name": "C002",
+  "verdict": "plausible",
+  "relation": "seventh left out",
+  "confidence": "high",
+  "reason": "Over the held F#2 the bar sounds A#3, C#5 and F#4, with G#3/B4 passing; no E sounds anywhere in the bar, so the plain F# triad in root position fits the notes."
+ },
+ {
+  "name": "C003",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "low",
+  "reason": "The unison A2 at the moment can be taken as a neighbour between the long B2s of bars 5 and 6, giving a B-rooted harmony, but A is not in B diminished and no D or F sounds nearby to support the quality."
+ },
+ {
+  "name": "C004",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "high",
+  "reason": "Over the F1/F2 bass the moment sounds A3 D4 F4 D5 then A4: the E5 of the previous beat has resolved to D, so there is no seventh E and the notes are D minor over F."
+ },
+ {
+  "name": "C005",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "high",
+  "reason": "The notes sounding are E3 G#3 E4 C5 E5 C6, an augmented C chord over E; none of G, B, D, F# is present and the bass is E, not D."
+ },
+ {
+  "name": "C006",
+  "verdict": "doubtful",
+  "relation": "seventh left out",
+  "confidence": "medium",
+  "reason": "G#2 in the bass with E3, B3, E4 and E5 gives E major in first inversion, but D4 is struck as an arpeggio member at 317.5 and again at 318, so the seventh belongs to the harmony."
+ },
+ {
+  "name": "C007",
+  "verdict": "plausible",
+  "relation": "different chord",
+  "confidence": "high",
+  "reason": "C3 Eb3 G3 Eb4 are struck at 223 and C3/Eb3/Eb4 are held; the B3 at the moment is a lower neighbour leading to C4 in a rising line, so C minor in root position is what sounds."
+ },
+ {
+  "name": "C008",
+  "verdict": "doubtful",
+  "relation": "seventh left out",
+  "confidence": "medium",
+  "reason": "A#2 in the bass with C#4 and F#4 gives F# major in first inversion, but E4 is struck with the chord for the whole beat and resolves to D4, a true chord seventh."
+ },
+ {
+  "name": "C009",
+  "verdict": "plausible",
+  "relation": "same root and position, minor instead of diminished",
+  "confidence": "medium",
+  "reason": "E4 G#4 C#6 are struck together after Bm over D, giving C# minor over E in a chain of sixth chords; the G# is in the notes, though C#6 may also be heard as leaning on the B5 of an E chord."
+ },
+ {
+  "name": "C010",
+  "verdict": "plausible",
+  "relation": "same root, minor instead of major",
+  "confidence": "high",
+  "reason": "The notes struck are D#3 A#3 F#4 A#4 F#5, a D# minor triad with D# lowest; F# rather than F## sounds."
+ },
+ {
+  "name": "C011",
+  "verdict": "plausible",
+  "relation": "seventh left out",
+  "confidence": "medium",
+  "reason": "The moment strikes A2 E4 C#5 as do the two eighths before it; G4 sounds on the downbeat at 18 and returns from 20, so the triad without the seventh is a fair reading of these repeated chords."
+ },
+ {
+  "name": "C012",
+  "verdict": "doubtful",
+  "relation": "seventh added, another inversion",
+  "confidence": "medium",
+  "reason": "E3 Db4 G4 Bb4 are held for two quarters: E, G and Bb fit C7 over E, but no C sounds in the chord and Db is a chord member, so it reads more readily as a diminished seventh on E; C is only the melody note at 452."
+ },
+ {
+  "name": "C013",
+  "verdict": "doubtful",
+  "relation": "different chord",
+  "confidence": "low",
+  "reason": "Bb2 is the lowest note, heard as the fifth alternating with the Eb2/Eb3 bass of 210, and D5 is held with G and Eb from 211; but C5 also sounds at 211 and the A4/A5 at the moment passes to Bb, so Eb major seventh in root position strains."
+ },
+ {
+  "name": "C014",
+  "verdict": "doubtful",
+  "relation": "seventh left out, another inversion",
+  "confidence": "medium",
+  "reason": "Only C5 Eb5 sound at the moment, with Eb3 G3 entering at 389.25 as the lowest notes, so Eb is the bass rather than G; Db5 at 388.5 and 389.5 makes the seventh part of the harmony leading to Ab at 390."
+ },
+ {
+  "name": "C015",
+  "verdict": "plausible",
+  "relation": "seventh left out",
+  "confidence": "medium",
+  "reason": "The left hand runs D3 F#3 A3 under F#4, then A5, F#5 and D5; the seventh C5 first arrives at 334, two quarters later, so the first half of the bar is a D major triad on D."
+ },
+ {
+  "name": "C016",
+  "verdict": "wrong",
+  "relation": "another inversion",
+  "confidence": "high",
+  "reason": "G#2 is struck at 176 and still sounds under the B#3 of the moment, so the bass is G#, not B#; the B# is the upper voice."
+ },
+ {
+  "name": "C017",
+  "verdict": "doubtful",
+  "relation": "seventh added",
+  "confidence": "medium",
+  "reason": "Eb2 G3 Bb3 D4 are struck together, but D4 lasts one eighth as a lower neighbour between the Eb4s at 114.5 and 115.5 in the melody F-Eb-D-Eb."
+ },
+ {
+  "name": "C018",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "confidence": "medium",
+  "reason": "The bare line runs F6 D6 B5 to C6, and the note at the moment is B5, the leading note to C; F, D and B outline B diminished, and no A or D bass supports D minor."
+ },
+ {
+  "name": "C019",
+  "verdict": "plausible",
+  "relation": "seventh left out",
+  "confidence": "medium",
+  "reason": "The bare line gives A4, then F#4 at the moment, then D#4 and F#4; F# is the only and lowest note at the moment and the bars after it outline the B major triad, the A having sounded two bars before."
+ },
+ {
+  "name": "C020",
+  "verdict": "wrong",
+  "relation": "seventh added",
+  "confidence": "high",
+  "reason": "Only E in four octaves sounds at the moment, and the line around it is E, B, A, G, F#; no D natural is heard anywhere up to the judging point."
+ }
+]

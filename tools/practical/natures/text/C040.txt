@@ -1,0 +1,138 @@
+C040: quartets-beethoven-ludwig-van-op127-4, measure 272, time 1068.75 (quarter notes from the start)
+judging point: time 1076.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Eb: viio6/iii
+chord to judge: IV in Eb (E-flat major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op127-4 around 1068.75
+--- expert (main)
+m269     1061.00   Eb: V7 [BbMm7]
+m270     1062.00   Eb: I [EbM]
+m270     1063.50   Eb: V65/V [FMm7]
+m271     1065.00   Eb: I6 [EbM]
+m271     1065.50   Eb: I+6 [Eba]
+m271     1067.00   Eb: IV6 [AbM]
+m272     1068.50   Eb: viio6/iii [F#d]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m269 1060.75: Ab4 [Bb3 Eb6 G6]
+  m269 1060.83: Bb4 D6 [Bb3 Ab4 Eb6 G6]
+  m269 1061: Bb3 C6 Ab6 [Ab4]
+  m269 1061.17: Bb4 Bb5 [Ab4 Ab6]
+  m269 1061.33: Bb3 Ab5 [Ab4 Bb4 Bb5 Ab6]
+  m269 1061.5: Bb4 G5 [Ab4 Ab6]
+  m269 1061.67: Bb3 Ab5 [Ab4 Ab6]
+  m269 1061.83: Bb4 F5 [Bb3 Ab4 Ab5 Ab6]
+  m270 1062: Bb3 Eb4 G5 G6
+  m270 1062.17: Bb4 Eb5 [Eb4 G6]
+  m270 1062.33: Bb3 F5 [Eb4 Bb4 Eb5 G6]
+  m270 1062.5: Bb4 G5 [G6]
+  m270 1062.67: Bb3 Ab5 [Bb4 G6]
+  m270 1062.83: Bb4 Bb5 [Bb3 Bb4 Ab5 G6]
+  m270 1063: Bb3 G4 C6 [G6]
+  m270 1063.17: Bb4 D6 [G4 G6]
+  m270 1063.25: Eb4 [Bb4 D6 G6]
+  m270 1063.33: Bb3 Eb6 [Eb4 Bb4 D6 G6]
+  m270 1063.5: A3 C5 F6
+  m270 1063.67: C4 Eb6 [A3 F6]
+  m270 1063.75: A4 [C4 Eb6 F6]
+  m270 1063.83: C5 D6 [C4 A4 Eb6 F6]
+  m270 1064: C4 C6 [A4 F6]
+  m270 1064.17: C5 Bb5 [A4 F6]
+  m270 1064.33: C4 A5 [A4 C5 Bb5 F6]
+  m270 1064.5: C5 G5 Eb6 [A4]
+  m270 1064.67: C4 F5 F6 [A4]
+  m270 1064.83: C5 Eb5 G6 [C4 A4 F5 F6]
+  m271 1065: G3 Bb3 Eb5 G5
+  m271 1065.17: Eb6 [G3 Bb3 G5]
+  m271 1065.25: Bb4 G6 [G3 Eb6]
+  m271 1065.33: Eb5 [G3 Bb4 Eb6 G6]
+  m271 1065.5: B3 G5 Eb6
+  m271 1065.67: Eb5 [B3 G5]
+  m271 1065.75: B4 G6 [Eb5]
+  m271 1065.83: Eb6 [B4 Eb5 G6]
+  m271 1066: G4 Eb5
+  m271 1066.17: Eb6 [G4]
+  m271 1066.25: G5 [Eb6]
+  m271 1066.33: Eb5 [G5 Eb6]
+  m271 1066.5: B3 Ab5 Eb6
+  m271 1066.67: Eb5 [B3 Ab5]
+  m271 1066.75: B4 Ab6 [Eb5]
+  m271 1066.83: Eb6 [B4 Eb5 Ab6]
+  m271 1067: C4 Eb5 Ab5
+  m271 1067.17: Eb6 [C4 Ab5]
+  m271 1067.25: C5 Ab6 [Eb6]
+  m271 1067.33: Eb5 [C5 Eb6 Ab6]
+  m271 1067.5: Ab4 Eb6
+  m271 1067.67: Eb5 [Ab4]
+  m271 1067.75: Ab5 [Eb5]
+  m271 1067.83: Eb6 [Eb5 Ab5]
+  m272 1068: Ab3 Eb5 F5
+  m272 1068.17: Eb6 [Ab3 F5]
+  m272 1068.25: Ab4 F6 [Eb6]
+  m272 1068.33: Eb5 [Ab4 Eb6 F6]
+  m272 1068.5: A3 F#5 Eb6
+  m272 1068.67: Eb5 [A3 F#5]
+  m272 1068.75: A4 F#6 [Eb5]   <== the moment
+  m272 1068.83: Eb6 [A4 Eb5 F#6]
+  m272 1069: F#4 Eb5
+  m272 1069.17: Eb6 [F#4]
+  m272 1069.25: F#5 [Eb6]
+  m272 1069.33: Eb5 [F#5 Eb6]
+  m272 1069.5: A3 F#5 Eb6
+  m272 1069.67: Eb5 [A3 F#5]
+  m272 1069.75: A4 F#6 [Eb5]
+  m272 1069.83: Eb6 [A4 Eb5 F#6]
+  m272 1070: Bb3 Eb5 G5
+  m272 1070.17: Eb6 [Bb3 G5]
+  m272 1070.25: Bb4 G6 [Eb6]
+  m272 1070.33: Eb5 [Bb4 Eb6 G6]
+  m272 1070.5: G4 Eb6
+  m272 1070.67: Eb5 [G4]
+  m272 1070.75: G5 [Eb5]
+  m272 1070.83: Eb6 [Eb5 G5]
+  m273 1071: Bb2 Eb3 G4 Eb5
+  m273 1071.17: Eb4 [Bb2 G4 Eb5]
+  m273 1071.25: Bb3 G5 [Eb4 Eb5]
+  m273 1071.33: Eb3 [Bb3 Eb4 Eb5 G5]
+  m273 1071.5: B2 Eb4 G4 Eb6
+  m273 1071.67: Eb3 [B2 G4 Eb6]
+  m273 1071.75: B3 G5 [Eb3 Eb6]
+  m273 1071.83: Eb4 [Eb3 B3 G5 Eb6]
+  m273 1072: Eb3 Bb5
+  m273 1072.17: Eb4 [Bb5]
+  m273 1072.25: G5 [Eb4]
+  m273 1072.33: Eb3 [Eb4 G5]
+  m273 1072.5: B2 Eb4 G4
+  m273 1072.67: Eb3 [B2 Eb4 G4]
+  m273 1072.75: B3 G5 [Eb3 Eb4]
+  m273 1072.83: Eb4 [Eb3 B3 Eb4 G5]
+  m273 1073: C3 Eb3 Ab4 Eb5
+  m273 1073.17: Eb4 [C3 Ab4 Eb5]
+  m273 1073.25: C4 Ab5 [Eb4 Eb5]
+  m273 1073.33: Eb3 [C4 Eb4 Eb5 Ab5]
+  m273 1073.5: Eb4 C5
+  m273 1073.67: Eb3 [C5]
+  m273 1073.75: Ab4 [Eb3]
+  m273 1073.83: Eb4 [Eb3 Ab4]
+  m274 1074: Ab2 Eb3 F4 Eb5
+  m274 1074.17: Eb4 [Ab2 F4 Eb5]
+  m274 1074.25: Ab3 F5 [Eb4 Eb5]
+  m274 1074.33: Eb3 [Ab3 Eb4 Eb5 F5]
+  m274 1074.5: A2 Eb4 F#4 Eb6
+  m274 1074.67: Eb3 [A2 F#4 Eb6]
+  m274 1074.75: A3 F#5 [Eb3 Eb6]
+  m274 1074.83: Eb4 [Eb3 A3 F#5 Eb6]
+  m274 1075: Eb3 C6
+  m274 1075.17: Eb4 [C6]
+  m274 1075.25: F#5 [Eb4]
+  m274 1075.33: Eb3 [Eb4 F#5]
+  m274 1075.5: A2 Eb4 F#4
+  m274 1075.67: Eb3 [A2 Eb4 F#4]
+  m274 1075.75: A3 F#5 [Eb3 Eb4]
+  m274 1075.83: Eb4 [Eb3 A3 Eb4 F#5]
+  m274 1076: Bb2 Eb3 G4 Eb5
+  m274 1076.17: Eb4 [Bb2 G4 Eb5]
+  m274 1076.25: Bb3 G5 [Eb4 Eb5]
+  m274 1076.33: Eb3 [Bb3 Eb4 Eb5 G5]
+  m274 1076.5: Eb4 Bb4
+  m274 1076.67: Eb3 [Bb4]
+  m274 1076.75: G4 [Eb3]   (last onset heard by the judging point)

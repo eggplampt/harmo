@@ -1,0 +1,26 @@
+W058: piano-sonatas-beethoven-ludwig-van-op031-no3-1, measure 36, time 107.75 (quarter notes from the start)
+judging point: time 115.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: eb: viio65
+chord to judge: iiø7 in eb (E-flat minor), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op031-no3-1 around 107.75
+--- expert (main)
+m35       102.00   eb: iiø65 [Fdm7]
+m35       104.00   eb: VI64 [CbM]
+m36       105.00   eb: iiø7 [Fdm7]
+m36       107.00   eb: viio65 [Ddd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m34 99.75: F4 [Ab2 Eb3 F3 Ab3 Cb4 Eb4]
+  m34 100: F4 [Ab2 Eb3 F3 Ab3 Cb4 Eb4]
+  m35 102: Ab3 Cb4 Eb4 F4
+  m35 103: Ab3 Cb4 Eb4 F4
+  m35 104: Gb3 Cb4 Eb4 Gb4
+  m36 105: F3 Cb4 Eb4 Ab4
+  m36 107: D4 [F3 Cb4 Ab4]   <== the moment, at time 107.75, while these notes sound
+  m37 108: Ab4 Cb5 Eb5 F5
+  m37 109: Ab4 Cb5 Eb5 F5
+  m37 110: Gb4 Cb5 Eb5 Gb5
+  m38 111: F4 Cb5 Eb5 Ab5
+  m38 113: D5 [F4 Cb5 Ab5]
+  m39 114: Bb3 Db4 F4 G4
+  m39 115: Bb3 Db4 F4 G4   (last onset heard by the judging point)

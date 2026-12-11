@@ -174,10 +174,27 @@ fn the_timing_tolerance_applies_the_other_equivalences_nearby() {
 }
 
 #[test]
-fn an_applied_chord_counts_against_the_same_chord_in_its_target_key() {
+fn an_applied_chord_that_the_music_follows_into_its_key_counts_against_the_same_chord_in_that_key() {
     let applied = in_key("C", Some("G"), ("D", Quality::Major), "D");
-    let fixture = Fixture::new(&[(applied, 4)], "D", &["D", "F#", "A"]);
-    assert_eq!(fixture.credit(in_key("G", None, ("D", Quality::Major), "D"), 1, 0), Some(Credit::Applied));
+    let tonicized = in_key("C", Some("G"), ("G", Quality::Major), "D");
+    let fixture = Fixture::new(&[(applied, 4), (tonicized, 4)], "D", &["D", "F#", "A"]);
+    let in_g = in_key("G", None, ("D", Quality::Major), "D");
+    assert_eq!(fixture.credit(in_g, 1, 0), Some(Credit::Tonicization));
+}
+
+#[test]
+fn an_applied_chord_followed_by_a_chord_outside_its_key_does_not_count_against_the_same_chord_in_its_key() {
+    let applied = in_key("C", Some("G"), ("D", Quality::Major), "D");
+    let fixture = Fixture::new(&[(applied, 4), (label(V7, "G"), 4)], "D", &["D", "F#", "A"]);
+    assert_eq!(fixture.credit(in_key("G", None, ("D", Quality::Major), "D"), 1, 0), None);
+}
+
+#[test]
+fn a_chord_applied_to_the_experts_new_key_counts_against_its_chord_there() {
+    let in_g = in_key("G", None, ("D", Quality::Major), "D");
+    let fixture = Fixture::new(&[(in_g, 4)], "D", &["D", "F#", "A"]);
+    let applied = in_key("C", Some("G"), ("D", Quality::Major), "D");
+    assert_eq!(fixture.credit(applied, 1, 0), Some(Credit::Tonicization));
 }
 
 #[test]
@@ -211,7 +228,7 @@ fn tonic_pedal() -> Fixture {
 
 #[test]
 fn the_pedal_chord_counts_over_the_chords_above_the_pedal() {
-    assert_eq!(tonic_pedal().credit(label(I, "C"), 5, 0), Some(Credit::Pedal));
+    assert_eq!(tonic_pedal().credit(label(I, "C"), 5, 0), Some(Credit::PedalChord));
 }
 
 #[test]
@@ -285,7 +302,7 @@ fn pedal_six_four() -> Fixture {
 
 #[test]
 fn the_outer_chord_counts_over_a_pedal_six_four() {
-    assert_eq!(pedal_six_four().credit(label(I, "C"), 5, 0), Some(Credit::Pedal));
+    assert_eq!(pedal_six_four().credit(label(I, "C"), 5, 0), Some(Credit::PedalChord));
 }
 
 #[test]
@@ -347,8 +364,8 @@ fn unmarked_pedal_six_four() -> Fixture {
 }
 
 #[test]
-fn the_chord_over_the_held_bass_counts_against_its_unmarked_root_position() {
-    assert_eq!(unmarked_pedal_six_four().credit(label(IV, "C"), 5, 0), Some(Credit::Pedal));
+fn the_chord_over_the_held_bass_counts_against_its_unmarked_root_position_without_a_source() {
+    assert_eq!(unmarked_pedal_six_four().credit(label(IV, "C"), 5, 0), Some(Credit::HeldBass));
 }
 
 #[test]
@@ -368,8 +385,8 @@ fn tonic_over_dominant_pedal() -> Fixture {
 }
 
 #[test]
-fn a_tonic_six_four_counts_against_the_tonic_written_over_a_held_dominant() {
-    assert_eq!(tonic_over_dominant_pedal().credit(label(I, "G"), 5, 0), Some(Credit::Pedal));
+fn a_tonic_six_four_counts_against_the_tonic_written_over_a_held_dominant_without_a_source() {
+    assert_eq!(tonic_over_dominant_pedal().credit(label(I, "G"), 5, 0), Some(Credit::HeldBass));
 }
 
 #[test]
@@ -393,6 +410,15 @@ fn passing_six_four() -> Fixture {
 #[test]
 fn the_surrounding_chord_counts_over_a_brief_chord_the_expert_labels() {
     assert_eq!(passing_six_four().credit(label(I, "E"), 9, 0), Some(Credit::Detail));
+}
+
+#[test]
+fn the_surrounding_chord_does_not_count_over_a_brief_chord_whose_bass_leaps() {
+    let spans = [(label(I, "C"), 8), (label(V, "G"), 2), (label(I, "C"), 8)];
+    let fixture = Fixture::new(&spans, "C", &["C", "E", "G"])
+        .sounding_at(8..10, &["G", "B", "D"])
+        .lowest_at(8..10, "G");
+    assert_eq!(fixture.credit(label(I, "C"), 9, 0), None);
 }
 
 #[test]
@@ -589,13 +615,25 @@ fn dominant_then_leading_tone_seventh() -> Fixture {
 }
 
 #[test]
-fn the_dominant_counts_over_the_leading_tone_chord_after_it() {
-    assert_eq!(dominant_then_leading_tone_seventh().credit(label(V7, "G"), 5, 0), Some(Credit::Dominant));
+fn the_dominant_counts_over_the_leading_tone_chord_after_it_where_its_bass_is_lowest() {
+    let fixture = dominant_then_leading_tone_seventh().lowest_at(0..4, "D").lowest_at(4..8, "G");
+    assert_eq!(fixture.credit(label(V7, "G"), 5, 0), Some(Credit::Dominant));
 }
 
 #[test]
-fn the_leading_tone_chord_counts_over_the_dominant_before_it() {
-    assert_eq!(dominant_then_leading_tone_seventh().credit(label(VIIO7, "B"), 1, 0), Some(Credit::Dominant));
+fn the_dominant_over_a_bass_that_is_not_lowest_does_not_count_over_the_leading_tone_chord() {
+    assert_eq!(dominant_then_leading_tone_seventh().credit(label(V7, "G"), 5, 0), None);
+}
+
+#[test]
+fn the_leading_tone_chord_counts_over_the_dominant_before_it_where_its_bass_is_lowest() {
+    let fixture = dominant_then_leading_tone_seventh().lowest_at(0..4, "B");
+    assert_eq!(fixture.credit(label(VIIO7, "B"), 1, 0), Some(Credit::Dominant));
+}
+
+#[test]
+fn the_leading_tone_chord_does_not_count_over_the_dominant_whose_root_is_lowest() {
+    assert_eq!(dominant_then_leading_tone_seventh().credit(label(VIIO7, "B"), 1, 0), None);
 }
 
 #[test]

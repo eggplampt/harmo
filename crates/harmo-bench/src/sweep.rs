@@ -1,6 +1,6 @@
 //! Weight sweeps: evaluate many weight settings on pieces that are loaded only once.
 
-use super::practical::Category;
+use super::practical::ACCEPTABLE;
 use super::report::{SetRecord, summarize};
 use super::runner::{BenchPiece, EvalConfig, evaluate};
 use super::settings::apply_settings;
@@ -100,5 +100,5 @@ fn objective(sets: &[SetRecord], spec: &SweepSpec) -> Result<f64, String> {
     };
     let categories = categories.ok_or_else(|| format!("{} has no verdicts", set.name))?;
     let total: u64 = categories.iter().sum();
-    Ok(1.0 - categories[Category::Unexplained as usize] as f64 / total.max(1) as f64)
+    Ok(categories[..ACCEPTABLE].iter().sum::<u64>() as f64 / total.max(1) as f64)
 }

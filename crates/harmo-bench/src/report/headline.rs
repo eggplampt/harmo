@@ -27,17 +27,20 @@ const ACCEPTABLE: &str = "1. Is a good reading offered? The share of the music w
 right, written differently or defensible, judging the whole reading, the key alone and the chord alone. The moments \
 whose notes state no chord (a single line, bare octaves or two voices that hold no complete triad within a quarter \
 note) are left out and judged apart (below).";
-const UNEXPLAINED: &str = "2. Fewer poor extra readings: the unexplained readings offered after the first, per moment, \
-judging the whole reading, the key alone and the chord alone. A rise is allowed where that layer's extra readings are \
-earned (below).";
-const EARNED: &str = "Are extra readings earned? Per moment, the alternatives that are right, written differently \
-or defensible, less twice the unexplained ones. Where the interval of its change is not wholly below zero, a rise in \
-that layer's unexplained alternatives does not count against the change, in the set or collection concerned.";
-const LAYER_UNEXPLAINED: &str = "2b. Fewer poor keys and chords offered by layer: the keys and chords offered one layer \
-at a time after the first of each, judged by the key alone and the chord alone, that are unexplained, per moment. A \
-rise is allowed where that layer's offers are earned (below).";
-const LAYER_EARNED: &str = "Are the offers by layer earned? Per moment, the keys and chords offered by layer after the \
-first of each that are right, written differently or defensible, less twice the unexplained ones.";
+const POOR: &str = "2. Fewer poor readings offered: the readings offered that are not acceptable (against a tendency \
+or unexplained), whatever their rank, per moment, judging the whole reading, the key alone and the chord alone. A rise \
+is allowed where that layer's readings are earned (below).";
+const EARNED: &str = "Are the readings offered earned? Per moment, the readings offered that are right, written \
+differently or defensible, less those that are not times the weight of a poor one, as measured by blind judging: \
+0.9 for whole readings, 0 for the key alone, 0.8 for the chord alone. Where the interval of its change is not \
+wholly below zero, a rise in that layer's poor readings does not count against the change, in the set or collection \
+concerned.";
+const LAYER_POOR: &str = "2b. Fewer poor keys and chords offered by layer: the keys and chords offered one layer at a \
+time, whatever their rank, judged by the key alone and the chord alone, that are not acceptable, per moment. A rise is \
+allowed where that layer's offers are earned (below).";
+const LAYER_EARNED: &str = "Are the offers by layer earned? Per moment, the keys and chords offered by layer that are \
+right, written differently or defensible, less those that are not times the weight of a poor one: 0 for keys, 0.8 for \
+chords.";
 const BOTH: &str = "3. When experts disagree, are both views offered? Where two experts give different readings, \
 the share of the music where the engine offers both two bars after the moment, each layer offered on its own.";
 const SHARED: &str = "4. Where experts agree, is their reading offered? Where two experts give the same reading, the \
@@ -46,17 +49,18 @@ the chord alone. On tune it includes TAVERN, whose labels carry errors at many c
 pieces without TAVERN, and only a gain there counts toward keeping a change.";
 const THIN: &str = "Where the notes state no chord, is a good reading offered? The share of the moments left out \
 of 1 where at least one reading offered is right, written differently or defensible.";
-const ORDER: &str = "Order: the share of the music where the engine lists an unexplained reading ahead of one \
-that is right, written differently or defensible.";
-const ORDER_PAIRED: &str = "Order, moment by moment: the share of the music where a run places an unexplained reading \
-ahead of one that is right, written differently or defensible where the other run did not: an acceptable reading that \
-both offer moved behind an unexplained one, or an unexplained reading newly placed ahead of an acceptable one. An \
-acceptable reading added behind an unexplained one already offered does not count, nor does a moment where the other \
-run offers nothing acceptable.";
+const ORDER: &str = "Order, for information: the share of the music where the engine lists a reading that is not \
+acceptable ahead of one that is right, written differently or defensible. It depends on the ranking, so it decides \
+nothing.";
+const ORDER_PAIRED: &str = "Order, moment by moment, for information: the share of the music where a run places a \
+reading that is not acceptable ahead of one that is right, written differently or defensible where the other run did \
+not: an acceptable reading that both offer moved behind one that is not, or such a reading newly placed ahead of an \
+acceptable one. An acceptable reading added behind one that is not, already offered, does not count, nor does a moment \
+where the other run offers nothing acceptable.";
 const ORDER_UNPAIRED: &str = "The run compared with does not record the order at each moment, so the order \
 of every moment is compared, including those where only this run offers an acceptable reading.";
-const ORDER_SHARE: &str = "Order, not paired by moment: the share of the music where the engine lists an unexplained \
-reading ahead of one that is right, written differently or defensible.";
+const ORDER_SHARE: &str = "Order, not paired by moment: the share of the music where the engine lists a reading that is \
+not acceptable ahead of one that is right, written differently or defensible.";
 const BEST: &str = "The best group that any reading offered at each moment falls in.";
 const ALTERNATIVES: &str = "Every reading offered beside the one ranked first, judged on its own, by group; and the \
 mean number of readings offered at each moment.";
@@ -170,15 +174,14 @@ pub fn print_headline(headline: &Headline) {
     println!("\n{JUDGED}");
     heading("What a change should improve");
     check_section(headline, ACCEPTABLE, &CHECKS[0]);
-    check_section(headline, UNEXPLAINED, &CHECKS[1]);
+    check_section(headline, POOR, &CHECKS[1]);
     section(headline, EARNED, &[(Figure::Earned, &["whole", "key", "chord"])]);
-    check_section(headline, LAYER_UNEXPLAINED, &CHECKS[5]);
+    check_section(headline, LAYER_POOR, &CHECKS[4]);
     section(headline, LAYER_EARNED, &[(Figure::LayerEarned, &["key", "chord"])]);
     check_section(headline, BOTH, &CHECKS[2]);
     check_section(headline, SHARED, &CHECKS[3]);
     heading("What it must not harm");
-    check_section(headline, THIN, &CHECKS[6]);
-    print_order(headline);
+    check_section(headline, THIN, &CHECKS[5]);
     if headline.is_judged() {
         print_collection_checks(headline);
     }
@@ -186,6 +189,7 @@ pub fn print_headline(headline: &Headline) {
         print_decision(headline);
     }
     heading("For information only");
+    print_order(headline);
     let groups: Vec<&str> = CATEGORIES.iter().map(|c| c.name()).collect();
     section(headline, BEST, &[(Figure::Best(Layer::Whole), &groups)]);
     let mean: &[&str] = &["readings offered"];
@@ -202,7 +206,7 @@ pub fn print_headline(headline: &Headline) {
 fn print_order(headline: &Headline) {
     let unpaired = unpaired_order(headline);
     let is_paired = headline.has_previous() && unpaired.len() < headline.sets.len();
-    check_section(headline, if is_paired { ORDER_PAIRED } else { ORDER }, &CHECKS[4]);
+    section(headline, if is_paired { ORDER_PAIRED } else { ORDER }, &[(Figure::Order, &["share"])]);
     if headline.has_previous() && !unpaired.is_empty() {
         println!("\n{ORDER_UNPAIRED} ({})", unpaired.join(", "));
     }
@@ -306,8 +310,8 @@ fn decimals(figure: Figure) -> Vec<usize> {
     let decimals = match figure {
         Figure::AlternativesPerMoment(_)
         | Figure::Earned
-        | Figure::UnexplainedPerMoment
-        | Figure::LayerUnexplained
+        | Figure::PoorPerMoment
+        | Figure::LayerPoor
         | Figure::LayerEarned => 4,
         Figure::MeanOffered => 2,
         _ => 1,

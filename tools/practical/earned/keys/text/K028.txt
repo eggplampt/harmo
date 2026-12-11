@@ -1,0 +1,45 @@
+K028: openscore-liedercorpus-schumann-clara-lieder-op-12-04-liebst-du-um-schonheit, measure 7, time 26.5 (quarter notes from the start)
+judging point: time 34.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Db: viiø7
+key to judge: db (D-flat minor)
+
+=== openscore-liedercorpus-schumann-clara-lieder-op-12-04-liebst-du-um-schonheit around 26.5
+--- expert (main)
+m6         20.00   Db: viio7/V [Gdd7]
+m6         22.00   Db: V [AbM]
+m7         24.00   Db: IV [GbM]
+m7         26.00   Db: viiø7 [Cdm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m5 18.5: Ab3 [Db4 Fb4 Ab4 C5]
+  m5 19: Db4 [Db4 Fb4 Ab4 C5]
+  m5 19.5: Fb4 Bb4 [Db4 Ab4]
+  m6 20: Db4 Fb4 Bb4
+  m6 20.5: Ab2 [Db4 Fb4 Bb4]
+  m6 21: Fb3 [Db4 Fb4 Bb4]
+  m6 21.5: G3 [Db4 Fb4 Bb4]
+  m6 22: Ab3 C4 Eb4 Ab4
+  m6 22.5: C4 [Ab4]
+  m6 23: Eb4 [Ab4]
+  m6 23.5: Ab4 [Ab4]
+  m7 24: Gb2 Bb4
+  m7 24.5: Ab3 Bb3 Ab4 [Bb4]
+  m7 25: Gb3 Gb4 [Bb3 Bb4]
+  m7 25.5: F3 Ab3 F4 Ab4 [Bb3 Bb4]
+  m7 26: Eb3 Gb3 Bb3 Eb4 Gb4 Bb4
+  m7 26.5: Db3 F3 Db4 F4 [Bb3 Bb4]   <== the moment
+  m7 27: C3 Eb3 C4 Eb4 Bb4 [Bb3 Bb4]
+  m7 27.5: Gb3 Bb3 Gb4 Bb4 [Bb4]
+  m8 28: F2 Ab3 Ab4
+  m8 28.5: Gb3 Gb4 [Ab3 Ab4]
+  m8 29: F3 F4 [Ab3 Ab4]
+  m8 29.5: Eb3 Gb3 Eb4 Gb4 [Ab3 Ab4]
+  m8 30: Db3 F3 Ab3 Db4 F4 Ab4
+  m8 30.5: C3 Eb3 C4 Eb4 [Ab3 Ab4]
+  m8 31: Bb2 Db3 Bb3 Db4 Ab4 [Ab3 Ab4]
+  m8 31.5: F3 Ab3 F4 Ab4 [Ab4]
+  m9 32: Eb2 Gb3 Gb4
+  m9 32.5: Db3 F3 Db4 F4 [Eb2 Gb3 Gb4]
+  m9 33: C3 Eb3 C4 Eb4 [Eb2 Gb3 Gb4]
+  m9 33.5: Bb2 Db3 Gb3 Bb3 Db4 Gb4 [Eb2]
+  m9 34: F2 A2 C3 F3 A3 C4 F4
+  m9 34.5: Bb2 Db3 Bb3 Db4 [F2 F3 F4]   (last onset heard by the judging point)

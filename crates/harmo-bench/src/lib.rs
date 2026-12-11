@@ -34,4 +34,3 @@ pub mod shared_reading;
 pub mod stability;
 pub mod surface;
 pub mod sweep;
-pub mod thin_texture;

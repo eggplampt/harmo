@@ -1,0 +1,28 @@
+C034: openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-1-oh-what-comes-over-the-sea, measure 22, time 96.875 (quarter notes from the start)
+judging point: time 104.875 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: Ger65
+chord to judge: Ger65 in d (D minor), as a Roman numeral
+
+=== openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-1-oh-what-comes-over-the-sea around 96.875
+--- expert (main)
+m21        90.00   e: iiø43 [F#dm7]
+m21        93.00   e: V [BM]
+m22        94.50   D: Ger65 [G#Ger+6]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m20 89.25: C#3 F#3 A3 C#4 [F#5]
+  m21 90: C2 C3 F#3 A3 E4
+  m21 91.5: E5 [C2 C3 F#3 A3 E4]
+  m21 92.5: E5 [C2 C3 F#3 A3 E4]
+  m21 93: B1 B2 F#3 B3 D#4 F#4 D#5
+  m21 93.5: F#1 F#2 [F#3 B3 D#4 F#4 D#5]
+  m21 94: G1 G2 [F#3 B3 D#4 F#4 D#5]
+  m22 94.5: Bb1 Bb2 G#3 D4 F4 G#4
+  m22 96: D5 [Bb1 Bb2 G#3 D4 F4 G#4]   <== the moment, at time 96.875, while these notes sound
+  m22 97: D5 [Bb1 Bb2 G#3 D4 F4 G#4]
+  m22 97.5: A1 A2 A3 C#4 E4 A4 C#5
+  m22 98: E1 E2 [A3 C#4 E4 A4 C#5]
+  m22 98.5: F1 F2 [A3 C#4 E4 A4 C#5]
+  m23 99: G1 G2 E4 Bb4 C5 E5
+  m23 100.5: C5 [G1 G2 E4 Bb4 C5 E5]
+  m23 103: C5 [G1 G2 E4 Bb4 C5 E5]
+  m24 103.5: F#1 F#2 D#4 A4 B4 D#5   (last onset heard by the judging point)

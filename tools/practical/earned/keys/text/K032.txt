@@ -1,0 +1,75 @@
+K032: keyboard-other-chopin-frederic-etudes-op-10-12, measure 68, time 270.5 (quarter notes from the start)
+judging point: time 278.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: eb: viio2
+key to judge: Ab (A-flat major)
+
+=== keyboard-other-chopin-frederic-etudes-op-10-12 around 270.5
+--- expert (main)
+m67       264.00   Fb: I64 [FbM]
+m68       268.00   eb: iv6 [Abm]
+m68       270.00   eb: viio2 [Ddd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m66 262.75: Db3 [E4 Bb4 E5]
+  m66 263: C3
+  m66 263.25: Bb2
+  m66 263.5: Ab2
+  m66 263.75: G2
+  m67 264: Cb2 Ab4 Cb5 Fb5 Ab5
+  m67 264.25: Cb3 [Ab4 Cb5 Fb5 Ab5]
+  m67 264.5: Fb3 [Ab4 Cb5 Fb5 Ab5]
+  m67 264.75: Gb3 [Ab4 Cb5 Fb5 Ab5]
+  m67 265: Ab3 [Ab4 Cb5 Fb5 Ab5]
+  m67 265.25: Gb3 [Ab4 Cb5 Fb5 Ab5]
+  m67 265.5: Fb3 [Ab4 Cb5 Fb5 Ab5]
+  m67 265.75: Cb3 [Ab4 Cb5 Fb5 Ab5]
+  m67 266: Cb2 Gb4 Ab4 Cb5 Gb5
+  m67 266.25: Cb3 [Gb4 Ab4 Cb5 Gb5]
+  m67 266.5: Fb3 [Gb4 Ab4 Cb5 Gb5]
+  m67 266.75: Gb3 [Gb4 Ab4 Cb5 Gb5]
+  m67 267: Ab3 Fb4 Ab4 Cb5 Fb5
+  m67 267.25: Gb3 [Fb4 Ab4 Cb5 Fb5]
+  m67 267.5: Fb3 [Fb4 Ab4 Cb5 Fb5]
+  m67 267.75: Cb3 Eb4 Ab4 Cb5 Eb5
+  m68 268: Cb2 Eb4 Ab4 Cb5 Eb5
+  m68 268.25: Cb3 [Eb4 Ab4 Cb5 Eb5]
+  m68 268.5: F3 [Eb4 Ab4 Cb5 Eb5]
+  m68 268.75: Ab3 [Eb4 Ab4 Cb5 Eb5]
+  m68 269: Cb4 [Eb4 Ab4 Cb5 Eb5]
+  m68 269.25: Bb3 [Eb4 Ab4 Cb5 Eb5]
+  m68 269.5: Ab3 [Eb4 Ab4 Cb5 Eb5]
+  m68 269.75: Gb3 [Eb4 Ab4 Cb5 Eb5]
+  m68 270: F3 D4 D5 [Ab4]
+  m68 270.25: Eb3 [D4 Ab4 D5]
+  m68 270.5: D3 [D4 Ab4 D5]   <== the moment
+  m68 270.75: Cb3 [D4 Ab4 D5]
+  m68 271: Bb2
+  m68 271.25: Ab2
+  m68 271.5: Gb2
+  m68 271.75: F2
+  m69 272: Bb1 G4 Eb5 G5
+  m69 272.25: Bb2 [G4 Eb5 G5]
+  m69 272.5: Eb3 [G4 Eb5 G5]
+  m69 272.75: F3 [G4 Eb5 G5]
+  m69 273: G3 [G4 Eb5 G5]
+  m69 273.25: F3 [G4 Eb5 G5]
+  m69 273.5: Eb3 [G4 Eb5 G5]
+  m69 273.75: Bb2 [G4 Eb5 G5]
+  m69 274: Bb1 [G4 Eb5 G5]
+  m69 274.25: Bb2 [G4 Eb5 G5]
+  m69 274.5: Eb3 [G4 Eb5 G5]
+  m69 274.75: F3 [G4 Eb5 G5]
+  m69 275: G3 [G4 Eb5 G5]
+  m69 275.25: F3 [G4 Eb5 G5]
+  m69 275.5: Eb3 [G4 Eb5 G5]
+  m69 275.75: Bb2 [G4 Eb5 G5]
+  m70 276: B1 G4 D5 G5
+  m70 276.25: B2 [G4 D5 G5]
+  m70 276.5: D3 [G4 D5 G5]
+  m70 276.75: G3 [G4 D5 G5]
+  m70 277: D4 [G4 D5 G5]
+  m70 277.25: G3 [G4 D5 G5]
+  m70 277.5: D3 [G4 D5 G5]
+  m70 277.75: B2 [G4 D5 G5]
+  m70 278: B1 G4 [D5 G5]
+  m70 278.25: B2 [G4 D5 G5]
+  m70 278.5: D3 [G4 D5 G5]   (last onset heard by the judging point)

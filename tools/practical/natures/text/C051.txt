@@ -1,0 +1,48 @@
+C051: quartets-haydn-franz-joseph-op20-no3-1, measure 216, time 430.75 (quarter notes from the start)
+judging point: time 438.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: iv
+chord to judge: viio64 in g (G minor), as a Roman numeral
+
+=== quartets-haydn-franz-joseph-op20-no3-1 around 430.75
+--- expert (main)
+m213      424.50   g: viio43 [F#dd7]
+m214      426.50   g: iv [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m212 423: C3 F#4 A4 Eb5
+  m212 423.25: C3 F#4 A4 Eb5
+  m212 423.5: C3 F#4 A4 Eb5
+  m212 424: C3 F#4 A4 Eb5
+  m213 424.5: C3 F#4 A4 Eb5
+  m214 426.5: C5
+  m214 426.75: B4
+  m214 427: C5
+  m214 427.25: B4
+  m214 427.5: C5
+  m214 428: Eb5
+  m215 428.5: C5
+  m215 428.75: B4
+  m215 429: C5
+  m215 429.25: B4
+  m215 429.5: C5
+  m215 430: Eb5
+  m216 430.5: C5
+  m216 430.75: B4   <== the moment
+  m216 431: C5
+  m216 431.25: B4
+  m216 431.5: C5
+  m216 432: Eb5
+  m217 432.5: C3 A3 Eb4 F#4
+  m218 434.5: Bb2 Bb3 D4 G4
+  m218 434.75: D5 [Bb2 Bb3 D4]
+  m218 435.25: C5 [Bb2 Bb3 D4]
+  m218 435.5: C5
+  m218 435.75: Bb4
+  m218 436.25: A4
+  m219 436.5: A4
+  m219 436.75: G4
+  m219 437.25: G4
+  m219 437.5: G4
+  m219 437.75: Eb5
+  m219 438.25: D5
+  m220 438.5: D5
+  m220 438.75: C5   (last onset heard by the judging point)

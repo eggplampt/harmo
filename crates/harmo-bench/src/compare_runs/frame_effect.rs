@@ -119,8 +119,8 @@ pub fn effects(before: &[Offer], after: &[Offer]) -> Vec<Effect> {
     {
         push_change(&mut effects, best(before, layer).cmp(&best(after, layer)), (*better, *worse));
     }
-    let unexplained = |offers: &[Offer]| alternatives(offers).filter(|c| *c == Category::Unexplained).count();
-    let acceptable = |offers: &[Offer]| alternatives(offers).filter(|c| *c != Category::Unexplained).count();
+    let unexplained = |offers: &[Offer]| alternatives(offers).filter(|c| !c.is_acceptable()).count();
+    let acceptable = |offers: &[Offer]| alternatives(offers).filter(|c| c.is_acceptable()).count();
     let fewer_unexplained = unexplained(after).cmp(&unexplained(before));
     push_change(
         &mut effects,
@@ -158,11 +158,11 @@ fn alternatives(offers: &[Offer]) -> impl Iterator<Item = Category> + '_ {
 }
 
 fn has_acceptable(offers: &[Offer]) -> bool {
-    offers.iter().any(|offer| offer.verdicts[0] != Category::Unexplained)
+    offers.iter().any(|offer| offer.verdicts[0].is_acceptable())
 }
 
 /// Reports whether an unexplained reading is listed ahead of an acceptable one, as the bench counts misordered frames.
 fn is_misordered(offers: &[Offer]) -> bool {
-    let first_unexplained = offers.iter().position(|offer| offer.verdicts[0] == Category::Unexplained);
+    let first_unexplained = offers.iter().position(|offer| !offer.verdicts[0].is_acceptable());
     first_unexplained.is_some_and(|first| has_acceptable(&offers[first..]))
 }

@@ -1,0 +1,42 @@
+K056: variations-and-grounds-mozart-wolfgang-amadeus-k613, measure 68, time 202 (quarter notes from the start)
+judging point: time 210 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: V | F: V
+key to judge: C (C major)
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k613 around 202
+--- expert (main)
+m66       196.00   F: V [CM]
+--- expert (B)
+m66       196.00   F: V [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m65 194: C4
+  m65 194.5: E5 G5 [C4]
+  m65 195: E5 G5
+  m65 195.5: E5 G5
+  m66 196: C3 E5 C6
+  m66 196.5: G5 [C3 E5]
+  m66 197: C4
+  m66 197.5: E5 G5 [C4]
+  m66 198: E5 G5
+  m66 198.5: E5 G5
+  m67 199: C3 C5 E5
+  m67 199.5: E5 G5 [C3]
+  m67 200: C4
+  m67 200.5: E5 G5 [C4]
+  m67 201: E5 G5
+  m67 201.5: E5 G5
+  m68 202: C3 E5 C6   <== the moment
+  m68 203: C4
+  m68 204: C4
+  m68 204.5: C4
+  m69 205: C2 C3 B3
+  m69 205.5: C4 [C2 C3]
+  m69 206: D2 D3 C#4
+  m69 206.5: D4 [D2 D3]
+  m69 207: E2 E3 D#4
+  m69 207.5: E4 [E2 E3]
+  m70 208: F2 F3 G4
+  m70 208.5: F4 [F2 F3]
+  m70 209: E2 E3 [F4]
+  m70 209.5: E4 [E2 E3]
+  m70 210: F2 F3 [E4]   (last onset heard by the judging point)

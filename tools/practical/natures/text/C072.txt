@@ -1,0 +1,16 @@
+C072: early-choral-monteverdi-claudio-madrigals-book-3-10, measure 82, time 327.25 (quarter notes from the start)
+judging point: time 335.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: d: I
+chord to judge: I in D (D major), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-3-10 around 327.25
+--- expert (main)
+m81       320.00   d: V [AM]
+m82       324.00   d: I [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m81 320: A3 E4 A4 D5 E5
+  m81 321: C#5 [A3 E4 A4 E5]
+  m81 321.5: B4 [A3 E4 A4 E5]
+  m81 322: C#5 [A3 E4 A4 E5]
+  m82 324: D3 D4 A4 D5 F#5   <== the moment, at time 327.25, while these notes sound
+  m83 328: D3 D4 A4 D5 F#5   (last onset heard by the judging point)

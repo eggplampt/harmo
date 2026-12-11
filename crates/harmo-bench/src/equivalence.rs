@@ -1,17 +1,19 @@
-//! The equivalences: the conventions by which a label that is not the expert's says the same thing, so that it is
-//! written differently, one of the four practical verdicts.
+//! The relations on the whole label: the ways in which a label that is not the expert's can still say what the
+//! expert's says, or answer otherwise a question that the sources leave open. Each has a nature: a convention of
+//! notation makes the label written differently, an open question makes it defensible, and a relation that no
+//! source supports leaves it unexplained, named so that the report can say so.
 //!
-//! Each equivalence is applied against the expert's label as given,
+//! Each relation is applied against the expert's label as given,
 //! without chaining one onto another,
-//! except that the timing tolerance also applies the other equivalences to nearby frames.
+//! except that the timing tolerance also applies the other relations to nearby frames.
 //!
-//! This is the full list of what counts as written differently; `Credit` describes each equivalence
-//! and the `equivalence_*` modules hold their conditions.
+//! `Credit` describes each relation and the `equivalence_*` modules hold their conditions.
 //! Genuinely different readings never count: a pedal or passing six-four read as the chord around it,
 //! a leading-tone seventh chord read as V7 outside the expert's own succession of the two,
 //! an applied chord read from another key, relative or parallel keys,
 //! a tonicized area read as a modulation beyond the chords `Tonicization` allows,
-//! a change of key written at a chord that belongs to only one of the keys, or roots a third apart.
+//! a change of key written at a chord that belongs to only one of the keys, or roots a third apart
+//! other than V against vii°.
 
 pub mod bass;
 pub mod detail;
@@ -20,11 +22,12 @@ pub mod pivot;
 pub(crate) mod six_four;
 
 use crate::differences::key::split::is_identical_chord;
+use crate::practical::Nature;
 use bass::{SILENT, TwoBasses};
 use detail::{Embellishment, JudgedReading, embellishments, is_supported};
 use harmo::pitch::pitch_class;
 use harmo::readers::tonicization::tonicized_keys::{
-    brief_area_homes, entered_areas, is_same_chord_in, tonicized_keys,
+    brief_area_homes, entered_areas, goes_on_in_tonicized_keys, is_same_chord_in, tonicized_keys,
 };
 use harmo::score::frames::LabelRuns;
 use harmo::score::slicing::Slice;
@@ -40,84 +43,97 @@ use pivot::{KeyChanges, shared_change};
 use serde::Serialize;
 use six_four::{cadential_resolutions, is_dominant_of, is_over_dominant};
 
-/// How a frame's label came to match, the equivalences in the order they are tried.
+/// How a frame's label came to match, the relations in the order they are listed.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize)]
 pub enum Credit {
     Exact,
-    /// The expert labels a triad and then its seventh chord, or the reverse,
+    /// Open: the expert labels a triad and then its seventh chord, or the reverse,
     /// and the engine gives either label anywhere in the pair;
     /// or the chord's seventh sounds in only part of one expert label,
     /// and the engine gives the triad or the seventh chord anywhere in it.
     /// A seventh that occupies only part of a chord may be labeled as a seventh
-    /// or as a nonchord tone (Kostka, Payne and Almén 2023, pp. 219, 247).
+    /// or as a nonchord tone: "either analysis is correct" (Kostka, Payne and Almén 2023, pp. 219, 247).
     Seventh,
-    /// The expert relabels one chord with another inversion as its bass moves, such as I6 then I,
-    /// and the engine gives either label anywhere over the pair. The two labels name the same chord.
+    /// Open: the expert relabels one chord with another inversion as its bass moves, such as I6 then I,
+    /// and the engine gives either label anywhere over the pair, naming as its bass the lowest note sounding
+    /// at the moment under another. Which note is the "real" bass depends on "metric placement, duration, and
+    /// register" (Kostka, Payne and Almén 2023, p. 134).
     Inversion,
-    /// An applied chord X/Y against X in the key that Y stands for (Kostka, Payne and Almén 2023,
-    /// ch. 16, on tonicization against modulation),
-    /// or a leading-tone chord applied to the same root in the other mode, such as viio7/V against viio7/v
-    /// (p. 297),
-    /// or, after a dominant or leading-tone chord applied to a key, that key's tonic triad written relative to it
-    /// against the same chord as a diatonic chord of the main key, such as V7/V then I/V against V in C
-    /// (pp. 256, 288–289: the chord a secondary function tonicizes keeps its own numeral in the key);
-    /// not its six-four, nor a chord with a note outside the main key,
+    /// Notation: a leading-tone triad or diminished seventh chord applied to the same root in the other mode,
+    /// such as viio7/V against viio7/v, which name the same notes; these chords tonicize major and minor triads
+    /// alike, though a half-diminished seventh tonicizes only a major one (p. 297).
+    /// Or, after a dominant or leading-tone chord applied to a key, that key's tonic triad written relative to it
+    /// against the same chord as a diatonic chord of the main key, such as V7/V then I/V against V in C:
+    /// the chord a secondary function tonicizes keeps its own numeral in the key, and Kostka, Payne and Almén
+    /// write the two as "equally correct" (pp. 256, 288–289);
+    /// not its six-four, which may be a cadential six-four (p. 135), nor a chord with a note outside the main key,
     /// nor another chord of the tonicized key, such as IV/V against I, which says what the chord does there.
     Applied,
-    /// A chord that one reading writes relative to a key it tonicizes without leaving its own key,
+    /// Open: an applied chord X/Y against X in the key that Y stands for, such as V/V in C against V in G, where
+    /// the expert's applied chord goes on to a chord of Y's own (the music goes on in the new key);
+    /// or a chord that one reading writes relative to a key it tonicizes without leaving its own key,
     /// applied to that key or as its tonic reached by an authentic cadential progression,
     /// against the same chord in that key read as a short modulation;
     /// or the reverse, unless the modulation is confirmed by a cadence followed by more music in the new key.
     /// The line between tonicization and modulation is not clearly drawn
-    /// (Kostka, Payne and Almén 2023, pp. 298–299; Caplin, *Cadence*, pp. 121–122, 588, 591).
+    /// (Kostka, Payne and Almén 2023, pp. 298–299, 312; Caplin, *Cadence*, pp. 121–122, 588, 591).
     Tonicization,
-    /// The same change of key written at different chords: one reading names a chord in the new key
+    /// Open: the same change of key written at different chords: one reading names a chord in the new key
     /// where the other still names it in the old one, and every chord between the two changes
     /// is diatonic to both keys, so that either could be the pivot
     /// (Kostka, Payne and Almén 2023, pp. 302–304; Burstein and Straus 2016, pp. 371, 384).
     /// The two changes lie at most `--pivot-limit` quarter notes apart (8 by default, measured on `tune`:
     /// between experts the credit stops growing there).
     Pivot,
-    /// A dominant seventh without its root against the leading-tone chord (Burstein
-    /// and Straus 2016, ch. 13; Kostka, Payne and Almén 2023, ch. 7).
+    /// Open: a dominant seventh without its root against the leading-tone triad over the same bass.
+    /// Analysts differ on whether V, V7 and vii° are told apart, since they "share many pitch classes and have
+    /// similar musical function" (Condit-Schultz et al. 2018, p. 67; Kostka, Payne and Almén 2023, p. 102).
     Rootless,
-    /// Over a pedal, the chord above it regardless of inversion,
-    /// or the chord the bass belongs to; over any held bass,
-    /// the expert's root-position chord named over that bass (Kostka, Payne and Almén 2023, ch. 13).
+    /// Notation: over a pedal point, the expert's chord above it in another inversion, since "inversions above
+    /// the pedal point are not indicated" (Kostka, Payne and Almén 2023, p. 210).
     Pedal,
-    /// The same chord with another bass, where one label takes the lowest sounding chord tone
-    /// and the other the chord tone struck at the chord's onset
+    /// Open: over a pedal point, the chord of the pedal note where it begins or ends, named over the whole pedal:
+    /// the chords above it heard as embellishing it rather than as harmonies of their own, a level of detail
+    /// (Burstein and Straus 2016, p. 331). A pedal begins and ends as a chord tone (Kostka, Payne and Almén 2023,
+    /// p. 210).
+    PedalChord,
+    /// No source: over a held bass that every chord above contains, the expert's root-position chord named over
+    /// that bass. The pedal's convention concerns a bass that becomes a nonchord tone (p. 210).
+    HeldBass,
+    /// Open: the same chord with another bass, where one label takes the lowest sounding chord tone
+    /// and the other the chord tone struck at the chord's onset, each under another note
     /// (Kostka, Payne and Almén 2023, p. 134).
     Bass,
-    /// The same chord in root position and with its third in the bass, where the lowest note moves between the
-    /// root and the third under the expert's label, each the lowest for an eighth note or more,
+    /// Open: the same chord in root position and with its third in the bass, where the lowest note moves between
+    /// the root and the third under the expert's label, each the lowest for an eighth note or more,
     /// and the bass the label names is the lowest note within a quarter note of the moment,
     /// counting only moments where another note sounds above it, so that a line alone is not a bass:
-    /// the bass arpeggiates the chord, and either note may be taken as its primary bass
-    /// (Kostka, Payne and Almén 2023, pp. 115, 134).
+    /// the bass arpeggiates the chord, and which note is the real bass depends on the context
+    /// (Kostka, Payne and Almén 2023, p. 134). Of one such bass, p. 115 names the root as the primary one.
     Arpeggio,
-    /// A brief chord between two statements of another, labelled by one reading
-    /// and left inside the chord it embellishes by the other (Burstein and Straus 2016, p. 331).
-    /// A brief chord lasts at most `--detail-limit` quarter notes (one by default, measured on `tune`:
-    /// beyond it the brief chords credited begin to fill whole bars).
+    /// Open: a brief passing or neighbour chord between two statements of another, its bass held or moving by
+    /// step on either side, labelled by one reading and left inside the chord it embellishes by the other
+    /// (Burstein and Straus 2016, pp. 330–331; Temperley 2001, pp. 221–222). A brief chord lasts at most `--detail-limit` quarter notes (one by default,
+    /// measured on `tune`: beyond it the brief chords credited begin to fill whole bars).
     Detail,
-    /// A cadential six-four, over the dominant in the bass and resolving to the dominant over the same bass,
-    /// labelled as the tonic six-four by one reading and as the dominant by the other
-    /// (Kostka, Payne and Almén 2023, p. 135; Caplin, Cadence, pp. 23, 59).
+    /// Notation: a cadential six-four, over the dominant in the bass and resolving to the dominant over the same
+    /// bass, labelled as the tonic six-four by one reading and as the dominant by the other. It "does not
+    /// represent a tonic triad", and the two labels are two symbols for it
+    /// (Kostka, Payne and Almén 2023, p. 135; Caplin, Cadence, pp. 23, 59; Temperley 2001, pp. 220–221).
     SixFour,
-    /// The expert labels the dominant (V or V7) and then a leading-tone chord (viio, viio7 or viiø7)
+    /// Open: the expert labels the dominant (V or V7) and then a leading-tone chord (viio, viio7 or viiø7)
     /// of the same key and tonicization, or the reverse,
-    /// and the engine gives either label anywhere over the pair.
-    /// The two spell one dominant function (Kostka, Payne and Almén 2023, p. 102).
+    /// and the engine gives either label anywhere over the pair, over the expert's bass or the lowest note
+    /// sounding. Analysts differ on whether V, V7 and vii° are told apart (Condit-Schultz et al. 2018, p. 67),
+    /// which share the dominant function (Kostka, Payne and Almén 2023, p. 102).
     Dominant,
-    /// The expert's label, or an equivalent of it, a little earlier or later.
-    /// No source gives the tolerance; it is a measurement convention, `--timing-tolerance` quarter notes
-    /// (an eighth note by default, measured on `tune`: beyond it each further frame of reach credits less).
+    /// No source: the expert's label, or a relation to it, a little earlier or later,
+    /// up to `--timing-tolerance` quarter notes (an eighth note by default, measured on `tune`).
     Timing,
 }
 
-/// The equivalences that credit a frame the exact measure does not, in the order they are tried.
-pub const EQUIVALENCES: [Credit; 13] = [
+/// The relations that credit a frame the exact measure does not, in the order they are listed.
+pub const EQUIVALENCES: [Credit; 15] = [
     Credit::Seventh,
     Credit::Inversion,
     Credit::Applied,
@@ -125,6 +141,8 @@ pub const EQUIVALENCES: [Credit; 13] = [
     Credit::Pivot,
     Credit::Rootless,
     Credit::Pedal,
+    Credit::PedalChord,
+    Credit::HeldBass,
     Credit::Bass,
     Credit::Arpeggio,
     Credit::Detail,
@@ -133,7 +151,7 @@ pub const EQUIVALENCES: [Credit; 13] = [
     Credit::Timing,
 ];
 
-/// The equivalences whose share of the analysts' own disagreement is reported:
+/// The relations whose share of the analysts' own disagreement is reported:
 /// how much detail they label, which note they take as the bass,
 /// whether they write a cadential six-four as the tonic six-four or as the dominant,
 /// whether they write one dominant in succession as V and as a leading-tone chord,
@@ -153,12 +171,23 @@ impl Credit {
             Credit::Pivot => "pivot",
             Credit::Rootless => "rootless",
             Credit::Pedal => "pedal",
+            Credit::PedalChord => "pedal-chord",
+            Credit::HeldBass => "held-bass",
             Credit::Bass => "bass",
             Credit::Arpeggio => "arpeggio",
             Credit::Detail => "detail",
             Credit::SixFour => "six-four",
             Credit::Dominant => "dominant",
             Credit::Timing => "timing",
+        }
+    }
+
+    /// Returns what the sources say of the relation: notation, an open question, or nothing.
+    pub fn nature(self) -> Nature {
+        match self {
+            Credit::Exact | Credit::Applied | Credit::Pedal | Credit::SixFour => Nature::Notation,
+            Credit::HeldBass | Credit::Timing => Nature::Unsourced,
+            _ => Nature::Open,
         }
     }
 
@@ -205,7 +234,7 @@ pub struct Judging {
     pub equivalences: Equivalences,
     /// Whether the inversion equivalence credits a label only where the bass it names is the lowest note
     /// sounding at the moment, since a chord's inversion is named by the bass that sounds
-    /// (Kostka, Payne and Almén 2023, p. 134). The verdicts ask it.
+    /// (Kostka, Payne and Almén 2023, p. 43). The verdicts ask it.
     pub inversion_heard: bool,
 }
 
@@ -273,6 +302,8 @@ pub struct ExpertEquivalents {
     tonicized: Vec<Option<Key>>,
     /// For each run, whether it is a chord of a tonicized key that a chord leading into that key led into.
     entered: Vec<bool>,
+    /// For each run written relative to a key, whether the next run's chord is diatonic in that key.
+    goes_on: Vec<bool>,
     /// For each frame, the key around it where it lies in a brief, unconfirmed key area.
     brief_homes: Vec<Option<Key>>,
     key_changes: KeyChanges,
@@ -282,6 +313,7 @@ impl ExpertEquivalents {
     pub fn new(labels: &[Option<Label>], sounds: &FrameSounds) -> ExpertEquivalents {
         let runs = LabelRuns::new(labels);
         let (pedal_of, pedals) = find_pedals(labels, &sounds.lowest);
+        let tonicized = tonicized_keys(labels, &runs);
         let two_basses =
             |&(start, end): &(usize, usize)| TwoBasses::new(&labels[start]?, &sounds.lowest_midi[start..end]);
         ExpertEquivalents {
@@ -299,7 +331,8 @@ impl ExpertEquivalents {
             lowest_notes: runs.spans.iter().map(|&(start, end)| lowest_notes(sounds, start..end)).collect(),
             embellishments: embellishments(labels, &runs),
             resolutions: cadential_resolutions(labels, &runs),
-            tonicized: tonicized_keys(labels, &runs),
+            goes_on: goes_on_in_tonicized_keys(labels, &runs, &tonicized),
+            tonicized,
             entered: entered_areas(labels, &runs),
             brief_homes: brief_area_homes(labels),
             key_changes: KeyChanges::new(labels),
@@ -317,17 +350,42 @@ pub struct ExpertView<'a> {
 }
 
 impl ExpertView<'_> {
-    /// Returns how the label matches the expert's at the frame, or `None` if it does not.
+    /// Returns how the label matches the expert's at the frame, or `None` if it does not:
+    /// the relation of the best nature that holds, and the expert's label nearby only where none does.
     pub fn credit(&self, label: &Label, frame: usize) -> Option<Credit> {
         let truth = self.labels.get(frame).copied().flatten()?;
         if is_exact_match(label, &truth) {
             return Some(Credit::Exact);
         }
-        if let Some(credit) = self.equivalent_at(label, frame, frame) {
-            return Some(credit);
+        self.equivalent_at(label, frame, frame)
+            .or_else(|| self.is_nearby(label, frame).then_some(Credit::Timing))
+    }
+
+    /// Returns how the reading's label at the frame matches the expert's there, or `None` if it does not:
+    /// the relation of the best nature that holds, the first listed among equals.
+    /// Besides what `credit` accepts, the reading may label a brief chord
+    /// that the expert leaves inside the chord it embellishes.
+    pub fn credit_in(&self, reading: &JudgedReading, frame: usize) -> Option<Credit> {
+        let label = reading.labels.get(frame).copied().flatten()?;
+        let truth = self.labels.get(frame).copied().flatten()?;
+        if is_exact_match(&label, &truth) {
+            return Some(Credit::Exact);
         }
+        let found = [
+            self.equivalent_at(&label, frame, frame),
+            self.is_finer_detail(reading, frame).then_some(Credit::Detail),
+            self.is_cadential_six_four(reading, frame).then_some(Credit::SixFour),
+            self.is_tonicized_brief_area(reading, frame, true).then_some(Credit::Tonicization),
+            self.is_pivot_placement(reading, frame).then_some(Credit::Pivot),
+        ];
+        let best = found.into_iter().flatten().min_by_key(|credit| credit.nature());
+        best.or_else(|| self.is_nearby(&label, frame).then_some(Credit::Timing))
+    }
+
+    /// Reports whether the expert's label, or a relation to it, lies within the timing tolerance of the frame.
+    fn is_nearby(&self, label: &Label, frame: usize) -> bool {
         if !self.applies(Credit::Timing) {
-            return None;
+            return false;
         }
         let reach = self.judging.reach;
         let nearby = frame.saturating_sub(reach)..(frame + reach + 1).min(self.labels.len());
@@ -335,20 +393,7 @@ impl ExpertView<'_> {
             self.labels[near].is_some_and(|t| is_exact_match(label, &t))
                 || self.equivalent_at(label, near, frame).is_some()
         };
-        nearby.filter(|&near| near != frame).any(|near| matches(&near)).then_some(Credit::Timing)
-    }
-
-    /// Returns how the reading's label at the frame matches the expert's there, or `None` if it does not.
-    /// Besides what `credit` accepts, the reading may label a brief chord
-    /// that the expert leaves inside the chord it embellishes.
-    pub fn credit_in(&self, reading: &JudgedReading, frame: usize) -> Option<Credit> {
-        let label = reading.labels.get(frame).copied().flatten()?;
-        let credit = self.credit(&label, frame);
-        credit
-            .or_else(|| self.is_finer_detail(reading, frame).then_some(Credit::Detail))
-            .or_else(|| self.is_cadential_six_four(reading, frame).then_some(Credit::SixFour))
-            .or_else(|| self.is_tonicized_brief_area(reading, frame, true).then_some(Credit::Tonicization))
-            .or_else(|| self.is_pivot_placement(reading, frame).then_some(Credit::Pivot))
+        nearby.filter(|&near| near != frame).any(|near| matches(&near))
     }
 
     /// Reports whether the reading names the expert's chord at the frame in the other key of a change of key
@@ -369,20 +414,30 @@ impl ExpertView<'_> {
             && is_near_common_run()
     }
 
-    /// Reports whether the reading's key at the frame counts as the expert's under the equivalences:
-    /// it is the same key, or an equivalence credits the frame, or the two keys are those of a tonicization
-    /// and a short modulation that the tonicization equivalence allows, whatever chords they name.
-    pub fn is_key_credited_in(&self, reading: &JudgedReading, frame: usize) -> bool {
+    /// Returns the relation on the whole label by which the reading's key at the frame counts as the expert's, or
+    /// as another answer to an open question about it, where the keys differ: a relation that credits the frame,
+    /// or a tonicization and a short modulation that the tonicization relation allows, whatever chords they name.
+    /// A relation that no source supports does not count.
+    pub fn key_credit_in(&self, reading: &JudgedReading, frame: usize) -> Option<Credit> {
         let (Some(label), Some(truth)) = (reading.labels[frame], self.labels[frame]) else {
-            return false;
+            return None;
         };
         let run = self.equivalents.runs.of[frame] as usize;
         let tonicizes =
             self.applies(Credit::Tonicization) && self.equivalents.tonicized[run] == Some(label.key);
-        label.key == truth.key
-            || tonicizes
-            || self.is_tonicized_brief_area(reading, frame, false)
-            || self.credit_in(reading, frame).is_some()
+        let is_tonicization = tonicizes || self.is_tonicized_brief_area(reading, frame, false);
+        let credit = self.credit_in(reading, frame).filter(|credit| credit.nature() != Nature::Unsourced);
+        credit.or(is_tonicization.then_some(Credit::Tonicization)).filter(|_| label.key != truth.key)
+    }
+
+    /// Reports whether the reading's key at the frame counts as the expert's under the relations on the whole
+    /// label, or as another answer to an open question about it: it is the same key, or `key_credit_in` names a
+    /// relation.
+    pub fn is_key_credited_in(&self, reading: &JudgedReading, frame: usize) -> bool {
+        let (Some(label), Some(truth)) = (reading.labels[frame], self.labels[frame]) else {
+            return false;
+        };
+        label.key == truth.key || self.key_credit_in(reading, frame).is_some()
     }
 
     /// Reports whether the expert's label at the frame lies in a brief key area that the expert does not
@@ -443,57 +498,105 @@ impl ExpertView<'_> {
         self.judging.equivalences.contains(credit)
     }
 
-    /// Returns the equivalence, other than timing,
-    /// between the label and the expert's label at frame `expert`,
-    /// judging what sounds from frame `heard`.
+    /// Returns the relation on the whole label, other than timing, between the label and the expert's label at
+    /// frame `expert`, judging what sounds from frame `heard`: the one of the best nature that holds,
+    /// the first listed among equals.
     fn equivalent_at(&self, label: &Label, expert: usize, heard: usize) -> Option<Credit> {
-        let truth = self.labels[expert]?;
+        let mut best: Option<Credit> = None;
+        for credit in self.relations_at(label, expert, heard) {
+            if best.is_none_or(|b| credit.nature() < b.nature()) {
+                best = Some(credit);
+            }
+            if credit.nature() == Nature::Notation {
+                break;
+            }
+        }
+        best
+    }
+
+    /// Returns the relations on the whole label, other than timing, that hold between the label and the expert's
+    /// label at frame `expert`, judging what sounds from frame `heard`, in the order they are listed.
+    fn relations_at<'b>(
+        &'b self,
+        label: &'b Label,
+        expert: usize,
+        heard: usize,
+    ) -> impl Iterator<Item = Credit> + 'b {
+        let truth = self.labels[expert];
         let equivalents = self.equivalents;
         let run = equivalents.runs.of[expert] as usize;
-        let is_partner =
-            |partners: &[Option<Label>; 2]| partners.iter().flatten().any(|p| is_exact_match(label, p));
-        let has_partial_seventh = || {
-            let sounds = &equivalents.run_sounds[run];
-            is_triad_and_its_seventh(label, &truth)
-                && seventh_of(label, &truth).is_some_and(|pc| sounds.is_partial(pc))
-        };
-        let pedal = || equivalents.pedals.get(equivalents.pedal_of[expert] as usize);
-        let embellishment =
-            || equivalents.embellishments[run].filter(|e| e.end - e.start <= self.judging.detail_frames);
-        let is_cadential = || {
-            let resolution = equivalents.resolutions[run];
-            resolution.is_some_and(|r| {
-                is_dominant_of(label, &truth) && is_over_dominant(&truth, &self.sounds.lowest, heard, r)
-            })
-        };
-        let tonicizes = || equivalents.tonicized[run].is_some_and(|key| is_same_chord_in(label, key, &truth));
-        let tests: [(Credit, &dyn Fn() -> bool); 11] = [
-            (Credit::Seventh, &|| is_partner(&equivalents.partners[run]) || has_partial_seventh()),
-            (Credit::Inversion, &|| {
-                is_partner(&equivalents.inversions[run])
-                    && (!self.judging.inversion_heard
-                        || self.sounds.lowest[heard] == Some(pitch_class(label.bass())))
-            }),
-            (Credit::Applied, &|| {
-                is_applied_in_other_key(label, &truth)
-                    || is_leading_tone_chord_of_either_mode(label, &truth)
-                    || (equivalents.entered[run] && is_tonicized_chord_in_its_key(label, &truth))
-            }),
-            (Credit::Tonicization, &tonicizes),
-            (Credit::Rootless, &|| is_rootless_dominant(label, &truth, self.sounds.sounding[heard])),
-            (Credit::Pedal, &|| pedal().is_some_and(|p| p.credits(label, &truth))),
-            (Credit::Bass, &|| equivalents.basses[run].is_some_and(|b| b.credits(label, &truth))),
-            (Credit::Arpeggio, &|| {
-                is_arpeggiated_bass(label, &truth, equivalents.lowest_notes[run])
-                    && self.is_lowest_near(pitch_class(label.bass()), heard)
-            }),
-            (Credit::Detail, &|| {
-                embellishment().is_some_and(|e| e.around.iter().any(|a| is_exact_match(label, a)))
-            }),
-            (Credit::SixFour, &is_cadential),
-            (Credit::Dominant, &|| is_partner(&equivalents.dominants[run])),
+        let tests: [Credit; 13] = [
+            Credit::Seventh,
+            Credit::Inversion,
+            Credit::Applied,
+            Credit::Tonicization,
+            Credit::Rootless,
+            Credit::Pedal,
+            Credit::PedalChord,
+            Credit::HeldBass,
+            Credit::Bass,
+            Credit::Arpeggio,
+            Credit::Detail,
+            Credit::SixFour,
+            Credit::Dominant,
         ];
-        tests.into_iter().find(|&(credit, test)| self.applies(credit) && test()).map(|(credit, _)| credit)
+        let relation = move |credit: Credit| {
+            let truth = truth?;
+            let is_partner =
+                |partners: &[Option<Label>; 2]| partners.iter().flatten().any(|p| is_exact_match(label, p));
+            let lowest_is_bass = || {
+                self.sounds.lowest[heard] == Some(pitch_class(label.bass()))
+                    && is_under_another(self.sounds, heard)
+            };
+            let holds = match credit {
+                Credit::Seventh => {
+                    let sounds = &equivalents.run_sounds[run];
+                    is_partner(&equivalents.partners[run])
+                        || is_triad_and_its_seventh(label, &truth)
+                            && seventh_of(label, &truth).is_some_and(|pc| sounds.is_partial(pc))
+                }
+                Credit::Inversion => {
+                    is_partner(&equivalents.inversions[run])
+                        && (!self.judging.inversion_heard || lowest_is_bass())
+                }
+                Credit::Applied => {
+                    is_leading_tone_chord_of_either_mode(label, &truth)
+                        || (equivalents.entered[run] && is_tonicized_chord_in_its_key(label, &truth))
+                }
+                Credit::Tonicization => {
+                    let reading_applies = label.tonicized.is_some_and(|t| t.tonic != label.key.tonic);
+                    let goes_on = reading_applies || equivalents.goes_on[run];
+                    let tonicizes =
+                        equivalents.tonicized[run].is_some_and(|key| is_same_chord_in(label, key, &truth));
+                    goes_on && (is_applied_in_other_key(label, &truth) || tonicizes)
+                }
+                Credit::Rootless => is_rootless_dominant(label, &truth, self.sounds.sounding[heard]),
+                Credit::Pedal | Credit::PedalChord | Credit::HeldBass => {
+                    let pedal = equivalents.pedals.get(equivalents.pedal_of[expert] as usize);
+                    pedal.and_then(|p| p.credit(label, &truth)) == Some(credit)
+                }
+                Credit::Bass => equivalents.basses[run].is_some_and(|b| b.credits(label, &truth)),
+                Credit::Arpeggio => {
+                    is_arpeggiated_bass(label, &truth, equivalents.lowest_notes[run])
+                        && self.is_lowest_near(pitch_class(label.bass()), heard)
+                }
+                Credit::Detail => {
+                    let embellishment = equivalents.embellishments[run]
+                        .filter(|e| e.end - e.start <= self.judging.detail_frames);
+                    embellishment.is_some_and(|e| e.around.iter().any(|a| is_exact_match(label, a)))
+                }
+                Credit::SixFour => equivalents.resolutions[run].is_some_and(|r| {
+                    is_dominant_of(label, &truth) && is_over_dominant(&truth, &self.sounds.lowest, heard, r)
+                }),
+                Credit::Dominant => {
+                    let same_bass = pitch_class(label.bass()) == pitch_class(truth.bass());
+                    is_partner(&equivalents.dominants[run]) && (same_bass || lowest_is_bass())
+                }
+                _ => false,
+            };
+            holds.then_some(credit)
+        };
+        tests.into_iter().filter(|&credit| self.applies(credit)).filter_map(relation)
     }
 }
 

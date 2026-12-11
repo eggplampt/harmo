@@ -1,0 +1,94 @@
+W001: piano-sonatas-mozart-wolfgang-amadeus-k331-1, measure 80, time 238 (quarter notes from the start)
+judging point: time 246 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: V | A: V
+chord to judge: I64 in A (A major), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k331-1 around 238
+--- expert (main)
+m78       231.00   A: V [EM]
+m78       232.50   A: V7 [EMm7]
+m79       234.00   A: I [AM]
+m79       235.00   A: V [EM]
+m79       235.50   A: I [AM]
+m79       236.00   A: vi [F#m]
+m79       236.50   A: ii6 [Bm]
+m80       237.00   A: I64 [AM]
+m80       238.00   A: V [EM]
+--- expert (DT)
+m78       231.00   A: V [EM]
+m78       232.50   A: V7 [EMm7]
+m79       234.00   A: I [AM]
+m79       235.00   A: V [EM]
+m79       235.50   A: I [AM]
+m79       236.00   A: vi [F#m]
+m79       236.50   A: ii6 [Bm]
+m80       237.00   A: I64 [AM]
+m80       238.00   A: V [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m77 230: B4 D5 B5 D6
+  m77 230.25: E4 [B5 D6]
+  m77 230.5: A4 C#5 A5 C#6
+  m77 230.75: E4 [A5 C#6]
+  m78 231: E2 E3 G#4 B4
+  m78 231.25: E4 [E2 E3]
+  m78 231.5: G#4 B4 G#5 B5
+  m78 231.75: E4 [G#5 B5]
+  m78 232: A4 C#5 A5 C#6
+  m78 232.25: E4 [A5 C#6]
+  m78 232.5: B4 D5 B5 D6
+  m78 232.75: E4 [B5 D6]
+  m78 233: A4 C#5 A5 C#6
+  m78 233.25: E4 [A5 C#6]
+  m78 233.5: G#4 B4 G#5 B5
+  m78 233.75: E4 [G#5 B5]
+  m79 234: A2 A3 E4 A4
+  m79 234.25: C#4 [A2 A3]
+  m79 234.5: E4 A4 C#5 A5
+  m79 234.75: C#4 [C#5 A5]
+  m79 235: G#4 B4 E5 B5
+  m79 235.25: E4 [E5 B5]
+  m79 235.5: A4 C#5 A5 C#6
+  m79 235.75: E4 [A5 C#6]
+  m79 236: F#2 F#3 A4 C#5
+  m79 236.25: F#4 [F#2 F#3]
+  m79 236.5: D2 D3 B4 D5
+  m79 236.75: F#4 [D2 D3]
+  m80 237: E2 E3 A4 C#5
+  m80 237.25: E4 [E2 E3]
+  m80 237.5: A4 C#5 A5 C#6
+  m80 237.75: E4 [A5 C#6]
+  m80 238: G#4 B4 G#5 B5   <== the moment
+  m80 238.25: E4 [G#5 B5]
+  m80 238.5: A4 A5
+  m80 238.75: E4 [A5]
+  m80 239: A3 C#4
+  m80 239.25: E4 [A3]
+  m80 239.5: A2 A4
+  m81 240: A3 E5
+  m81 240.25: C#4 [E5]
+  m81 240.5: E4 [E5]
+  m81 240.75: C#4 F#5
+  m81 240.875: E5 [C#4]
+  m81 241: E4 D5
+  m81 241.125: C#5 [E4]
+  m81 241.25: C#4 B4
+  m81 241.375: A4 [C#4]
+  m81 241.5: A3 E#5
+  m81 241.75: D4 F#5
+  m81 242: F#4 F#5
+  m81 242.25: D4 [F#5]
+  m81 242.5: F#4
+  m81 242.75: D4
+  m82 243: A3 A5
+  m82 243.25: D4 G#5
+  m82 243.5: F#4 B5
+  m82 243.75: D4 A5
+  m82 244: F#4 G#5
+  m82 244.25: D4 F#5
+  m82 244.5: A3 D#5
+  m82 244.75: C#4 E5
+  m82 245: E4 E5
+  m82 245.25: C#4 [E5]
+  m82 245.5: E4
+  m82 245.75: C#4
+  m83 246: A2 C#3 E5   (last onset heard by the judging point)

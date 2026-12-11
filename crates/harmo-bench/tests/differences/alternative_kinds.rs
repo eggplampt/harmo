@@ -4,9 +4,9 @@ use harmo::theory::key::Key;
 use harmo::theory::label::Label;
 use harmo_bench::differences::alternative_kinds::*;
 use harmo_bench::offered::counts::OfferedCounts;
-use harmo_bench::practical::Category;
-use harmo_bench::practical::Kind;
+use harmo_bench::practical::counts::not_acceptable;
 use harmo_bench::practical::tally::OfferedVerdict;
+use harmo_bench::practical::{Category, Kind};
 
 fn label(key: &str, mode: &str, root: &str) -> Label {
     let root = tpc_from_name(root).unwrap();
@@ -14,7 +14,7 @@ fn label(key: &str, mode: &str, root: &str) -> Label {
 }
 
 const ACCEPTABLE: OfferedVerdict =
-    OfferedVerdict { kind: Kind::ChordFit, key: Category::Right, chord: Category::Defensible };
+    OfferedVerdict { kind: Kind::ChordBass, key: Category::Right, chord: Category::Defensible };
 const UNEXPLAINED: OfferedVerdict =
     OfferedVerdict { kind: Kind::UnexplainedChord, key: Category::Right, chord: Category::Unexplained };
 
@@ -50,5 +50,5 @@ fn the_kinds_add_up_to_the_bench_counts() {
     frames.iter().for_each(|(_, verdicts)| bench.add_frame(verdicts, false));
     let total = tally(&frames).total();
     let ours = (total.whole, total.chord_unexplained, total.misordered);
-    assert_eq!(ours, (bench.alternatives.whole, bench.alternatives.chord[3], bench.misordered));
+    assert_eq!(ours, (bench.alternatives.whole, not_acceptable(&bench.alternatives.chord), bench.misordered));
 }

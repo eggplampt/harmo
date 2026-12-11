@@ -45,6 +45,7 @@ function expertEntries(): HTMLElement[] {
   return [
     entry("rewritten", "≈", "the best reading harmo offers is the expert's, written differently"),
     entry("defensible", "~", "the best differs from the expert's in a way the sources leave open"),
+    entry("tendency", "≁", "the best differs in a way the sources call less usual, not wrong"),
     entry("unexplained", "≠", "every reading offered differs in a way no rule accounts for"),
   ];
 }

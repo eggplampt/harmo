@@ -105,7 +105,7 @@ fn probe_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
             frames,
             label: name(&label),
             first: first_label.as_ref().map_or("-".into(), name),
-            offered_acceptable: best != Category::Unexplained,
+            offered_acceptable: best.is_acceptable(),
             offered_best: best,
             held: holder.is_some(),
             rank,

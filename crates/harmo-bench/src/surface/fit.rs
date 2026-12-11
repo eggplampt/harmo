@@ -2,39 +2,13 @@
 //!
 //! The classification is for reports only: it splits the music so that accuracy can be read
 //! separately where the notes favour the expert's root and where they do not.
-//! No rule of the engine uses it.
+//! No rule of the engine uses it, though the offers use the measure of fit it builds on.
 
-/// The charge for each tone of a pitch-class set that does not sound,
-/// as a share of the span's total sounding duration spread over the set's tones.
-/// This and the two constants below come from the advisory review of round 20;
-/// they define a report-only classification, not a rule.
-pub const MISSING_TONE_CHARGE: f64 = 0.3;
-
-/// The charge for a four-note set, as a share of the span's total sounding duration.
-pub const FOUR_NOTE_CHARGE: f64 = 0.1;
+pub use harmo::theory::pitch_class_fit::{PcSet, PcWeights, fit, transpose};
+use harmo::theory::pitch_class_fit::{TEMPLATES, members};
 
 /// The share of the sounding duration above which tones outside the expert's chord make it "foreign".
 pub const FOREIGN_SHARE: f64 = 0.25;
-
-/// The candidate chord shapes in semitones above the root: major, minor, diminished, augmented,
-/// dominant seventh, major seventh, minor seventh, half-diminished seventh and diminished seventh.
-const TEMPLATES: [&[u8]; 9] = [
-    &[0, 4, 7],
-    &[0, 3, 7],
-    &[0, 3, 6],
-    &[0, 4, 8],
-    &[0, 4, 7, 10],
-    &[0, 4, 7, 11],
-    &[0, 3, 7, 10],
-    &[0, 3, 6, 10],
-    &[0, 3, 6, 9],
-];
-
-/// A set of pitch classes, one bit per pitch class with C as bit 0.
-pub type PcSet = u16;
-
-/// How long each pitch class sounds within a span, in quarter notes, with C first.
-pub type PcWeights = [f64; 12];
 
 /// Whether the notes of a span spell the expert's chord.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -57,22 +31,6 @@ pub enum HardShape {
     /// The best-fitting chord on another root lies a third (3 or 4 semitones) above or below.
     Third,
     Other,
-}
-
-/// Returns how well a pitch-class set fits the sounding notes: the duration of sounding tones
-/// in the set, less the duration of those outside it, less the charges for missing tones
-/// and for a four-note set.
-pub fn fit(set: PcSet, weights: &PcWeights) -> f64 {
-    let total: f64 = weights.iter().sum();
-    let (mut inside, mut missing) = (0.0, 0);
-    for pc in members(set) {
-        inside += weights[pc];
-        missing += (weights[pc] <= 0.0) as usize;
-    }
-    let size = set.count_ones() as f64;
-    let missing_charge = MISSING_TONE_CHARGE * total * missing as f64 / size;
-    let four_note_charge = if size == 4.0 { FOUR_NOTE_CHARGE * total } else { 0.0 };
-    2.0 * inside - total - missing_charge - four_note_charge
 }
 
 /// Classifies a span, given the expert chord's root and pitch classes and the sounding weights.
@@ -112,13 +70,4 @@ pub fn best_rival(root: u8, weights: &PcWeights) -> (u8, f64) {
         }
     }
     best
-}
-
-/// Returns the set of a template's pitch classes above a root.
-pub fn transpose(template: &[u8], root: u8) -> PcSet {
-    template.iter().fold(0, |set, interval| set | 1 << ((root + interval) % 12))
-}
-
-fn members(set: PcSet) -> impl Iterator<Item = usize> {
-    (0..12).filter(move |pc| set & (1 << pc) != 0)
 }

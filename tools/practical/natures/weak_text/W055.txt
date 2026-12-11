@@ -1,0 +1,75 @@
+W055: variations-and-grounds-bach-johann-sebastian-partita-no2-bwv1004-5-chaconne, measure 233, time 700.5 (quarter notes from the start)
+judging point: time 708.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: d: v6
+chord to judge: iii6 in F (F major), as a Roman numeral
+
+=== variations-and-grounds-bach-johann-sebastian-partita-no2-bwv1004-5-chaconne around 700.5
+--- expert (main)
+m232      695.00   d: i [Dm]
+m233      698.00   d: v6 [Am]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m231 692.5: F4
+  m231 692.75: A4
+  m231 693: G4
+  m231 693.25: A4
+  m231 693.5: Bb4
+  m231 693.75: A4
+  m231 694: A4
+  m231 694.25: A4
+  m231 694.5: G4
+  m231 694.75: A4
+  m232 695: D4 F4
+  m232 695.25: A4
+  m232 695.5: A4
+  m232 695.75: A4
+  m232 696: G#4
+  m232 696.25: A4
+  m232 696.5: G4
+  m232 696.75: A4
+  m232 697: F#4
+  m232 697.25: A4
+  m232 697.5: F4
+  m232 697.75: A4
+  m233 698: C4 E4
+  m233 698.25: A4
+  m233 698.5: G4
+  m233 698.75: A4
+  m233 699: F#4
+  m233 699.25: A4
+  m233 699.5: F4
+  m233 699.75: A4
+  m233 700: E4
+  m233 700.25: A4
+  m233 700.5: Eb4   <== the moment
+  m233 700.75: A4
+  m234 701: Bb3 D4
+  m234 701.25: A4
+  m234 701.5: E4
+  m234 701.75: A4
+  m234 702: F4
+  m234 702.25: A4
+  m234 702.5: F#4
+  m234 702.75: A4
+  m234 703: G4
+  m234 703.25: A4
+  m234 703.5: G#4
+  m234 703.75: A4
+  m235 704: A3 A4
+  m235 704.25: A4
+  m235 704.5: B3 A4
+  m235 704.75: A4
+  m235 705: C4 A4
+  m235 705.25: A4
+  m235 705.5: C#4 A4
+  m235 705.75: A4
+  m235 706: D4 B4
+  m235 706.25: A4
+  m235 706.5: E4 C#5
+  m235 706.75: A4
+  m236 707: F4 D5
+  m236 707.25: A4
+  m236 707.5: D4 C5
+  m236 707.75: A4
+  m236 708: G4 Bb4
+  m236 708.25: A4
+  m236 708.5: F4 Bb4   (last onset heard by the judging point)

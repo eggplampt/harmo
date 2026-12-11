@@ -47,8 +47,8 @@ pub fn is_applied_in_other_key(a: &Label, b: &Label) -> bool {
 /// the deceptive resolution (pp. 286–287).
 /// Left out too are a chord with a note outside the key, which a plain numeral would name as another chord,
 /// a label applied to its own tonic in the other mode, which is how some analysts write mixture,
-/// and the tonic six-four, which in a tonicized area is most often its cadential six-four,
-/// decorating the area's dominant (p. 278).
+/// and the tonic six-four, which may be a cadential six-four decorating the area's dominant (p. 135),
+/// as in the tonicized area of p. 278.
 pub fn is_tonicized_chord_in_its_key(a: &Label, b: &Label) -> bool {
     let (area, plain) = match (a.tonicized, b.tonicized) {
         (Some(_), None) => (a, b),
@@ -78,16 +78,15 @@ pub fn is_secondary_function(label: &Label, tonicized: Key) -> bool {
 /// Reports whether two labels apply the same leading-tone chord to the same target root in one key,
 /// differing only in the target's mode, such as viio7/V and viio7/v.
 /// The two name the same pitches, and Kostka, Payne and Almén (2023, p. 297) use these chords
-/// to tonicize major or minor triads alike.
+/// to tonicize major or minor triads alike; a half-diminished seventh is left out, since "the viiø7/ may
+/// tonicize only major triads" (p. 297).
 pub fn is_leading_tone_chord_of_either_mode(a: &Label, b: &Label) -> bool {
     let (Some(target), Some(other)) = (a.tonicized, b.tonicized) else {
         return false;
     };
     let same_chord = a.root == b.root && a.quality == b.quality && a.inversion == b.inversion;
-    let is_leading_tone = matches!(
-        a.quality,
-        Quality::Diminished | Quality::DiminishedSeventh | Quality::HalfDiminishedSeventh
-    ) && a.root == target.tonic + 5;
+    let is_leading_tone =
+        matches!(a.quality, Quality::Diminished | Quality::DiminishedSeventh) && a.root == target.tonic + 5;
     a.key == b.key
         && target.tonic == other.tonic
         && target.mode != other.mode

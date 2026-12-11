@@ -1,0 +1,23 @@
+C013: quartets-beethoven-ludwig-van-op018-no6-1, measure 51, time 201.25 (quarter notes from the start)
+judging point: time 209.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: f: viio6
+chord to judge: viio6 in F (F major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op018-no6-1 around 201.25
+--- expert (main)
+m50       196.00   f: i [Fm]
+m51       200.00   f: viio6 [Ed]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m49 194: F4 Ab4 C5
+  m49 195.5: F4 Ab4 C5
+  m50 196: F4 Ab4 C5
+  m50 199.5: F4 Ab4 C5
+  m51 200: G4 Bb4 E5   <== the moment, at time 201.25, while these notes sound
+  m51 201.5: F4 Ab4 F5
+  m51 202: G4 Bb4 E5
+  m51 203.5: F4 Ab4 F5
+  m52 204: C4 E4 G4 C5
+  m52 205: Db4 [E4 G4 C5]
+  m52 206: C4 [E4 G4 C5]
+  m52 207: C3 Bb3 E4 [C5]
+  m53 208: F3 Ab3 F4 C5   (last onset heard by the judging point)

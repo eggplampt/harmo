@@ -5,7 +5,7 @@ use crate::equivalence::{Credit, ExpertView, Judging};
 use crate::practical::chord::ChordPlace;
 use crate::practical::counts::{DELAYS, FrameKinds, PracticalCounts};
 use crate::practical::key::{Judged, KeyVerdict, key_category, key_relation};
-use crate::practical::{Category, ExpertRuns, Kind, ReadingRuns, Refinements, kind_against};
+use crate::practical::{Category, ExpertRuns, Kind, ReadingRuns, Refinements, credited_kind, kind_against};
 use crate::runner::{BenchPiece, EvalConfig, now_frames};
 use harmo::engine::search::Analysis;
 use harmo::offers::config::OfferConfig;
@@ -61,7 +61,8 @@ impl<'a> PieceExperts<'a> {
 
     fn kind_against(&self, index: usize, judged: &ReadingRuns, frame: usize) -> Option<Kind> {
         let fit_at_frame = self.refinements.fit_at_frame;
-        let place = ChordPlace { sounds: &self.piece.sounds, frame, fit_at_frame };
+        let place =
+            ChordPlace { sounds: &self.piece.sounds, frame, fit_at_frame, thin: self.piece.thin[frame] };
         let expert = ExpertRuns { view: &self.views[index], runs: &self.runs[index] };
         kind_against(&expert, judged, &place, self.refinements)
     }
@@ -96,15 +97,18 @@ impl<'a> PieceExperts<'a> {
         kinds
     }
 
-    /// Returns the equivalence that credits the reading at each frame, against any expert,
-    /// or `None` where no equivalence credits it. A label credited on its own counts, as in `offered_kinds`.
+    /// Returns the relation on the whole label that credits the reading at each frame, against any expert, the best
+    /// by its nature, or `None` where none does. A label credited on its own counts, as in `offered_kinds`.
     pub fn credits_of(&self, labels: &[Option<Label>]) -> Vec<Option<Credit>> {
         let reading = JudgedReading::new(labels);
         let credit = |(frame, label): (usize, &Option<Label>)| {
             let label = label.as_ref()?;
             let in_reading = self.views.iter().filter_map(|view| view.credit_in(&reading, frame));
             let alone = self.views.iter().filter_map(|view| view.credit(label, frame));
-            in_reading.chain(alone).find(|credit| *credit != Credit::Exact)
+            in_reading
+                .chain(alone)
+                .filter(|credit| *credit != Credit::Exact)
+                .min_by_key(|credit| credit.nature())
         };
         labels.iter().enumerate().map(credit).collect()
     }
@@ -128,8 +132,7 @@ impl<'a> PieceExperts<'a> {
     /// Returns the verdict of a label that is credited on its own at the frame, where that is better.
     fn better(&self, kind: Kind, label: &Label, frame: usize) -> Kind {
         let credits = self.views.iter().filter_map(|view| view.credit(label, frame));
-        let alone =
-            credits.map(|credit| if credit == Credit::Exact { Kind::Exact } else { Kind::Equivalent });
+        let alone = credits.map(credited_kind);
         alone.chain([kind]).min_by_key(|kind| kind.category()).unwrap_or(kind)
     }
 
@@ -209,8 +212,8 @@ pub fn practical_counts(
     for (frame, kinds) in experts.kinds_of(top).into_iter().enumerate() {
         if let Some(kinds) = kinds {
             counts.add_final(kinds, experts.is_offered(&offered[frame], frame));
-            if let Some(credit) = credits[frame].filter(|_| kinds.any.category() == Category::Rewritten) {
-                counts.add_rewritten(credit.name());
+            if let Some(credit) = credits[frame].filter(|_| kinds.any.is_credited()) {
+                counts.add_credited(credit.name());
             }
         }
     }

@@ -1,0 +1,21 @@
+K020: quartets-beethoven-ludwig-van-op074-1, measure 47, time 184 (quarter notes from the start)
+judging point: time 192 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: viio/V
+key to judge: g (G minor)
+
+=== quartets-beethoven-ludwig-van-op074-1 around 184
+--- expert (main)
+m45       176.00   Bb: V [FM]
+m46       180.00   Bb: viio43 [Add7]
+m47       184.00   Bb: viio/V [Ed]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m45 176: F2 F3 A3 A4 F5 F6
+  m45 177: A4 F5
+  m45 178: Gb4
+  m46 180: Eb4 A4 C5 [Gb4]
+  m47 184: E4 G4 Bb4 Db5   <== the moment
+  m48 188: Eb4 F4 A4 C5 G5
+  m48 190.5: Eb4 F4 A4 C5 F5
+  m48 191: Eb4 F4 A4 C5
+  m48 191.5: D4 F4 Bb4 D5
+  m49 192: C4 Eb4 C5 Eb5   (last onset heard by the judging point)

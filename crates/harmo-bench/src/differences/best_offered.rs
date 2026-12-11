@@ -42,7 +42,7 @@ pub fn tally_best_offered(context: &PieceContext, offers: &SettledOffers) -> Bes
         let best = verdicts.iter().map(|v| v.kind.category()).min().unwrap_or(Category::Unexplained);
         tally.frames += 1;
         tally.best[best as usize] += 1;
-        unacceptable[frame] = best == Category::Unexplained;
+        unacceptable[frame] = !best.is_acceptable();
     }
     let first: Vec<Option<Label>> = offers.offered.iter().map(|labels| labels.first().copied()).collect();
     tally.kinds = tally_reading_kinds(context, &first, &unacceptable);

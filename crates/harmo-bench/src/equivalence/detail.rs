@@ -1,7 +1,7 @@
 //! The level-of-detail equivalence: a brief chord that embellishes a chord stated on both sides of it,
 //! labelled by one reading and left inside the surrounding chord by the other.
 //!
-//! Burstein and Straus (2016, p. 331) let an analyst label every chord, passing and neighbor chords
+//! Burstein and Straus (2016, pp. 330–331) let an analyst label every chord, passing and neighbor chords
 //! included, "or just the underlying harmonies, depending on the level of detail desired".
 //! Kostka, Payne and Almén (2023, p. 137) note that some theorists give passing six-four chords
 //! no Roman numeral, and Schultz et al. (2018, pp. 67–68) find analysts of the same chorale
@@ -9,6 +9,7 @@
 
 use crate::equivalence::pivot::KeyChanges;
 use crate::equivalence::six_four::cadential_resolutions;
+use harmo::pitch::pitch_class;
 use harmo::readers::tonicization::tonicized_keys::tonicized_keys;
 use harmo::score::frames::LabelRuns;
 use harmo::theory::key::Key;
@@ -34,6 +35,10 @@ pub struct Embellishment {
 /// analysts also write that six-four as a root-position tonic over the held dominant.
 /// So is a chord followed by a tonic six-four, as in I–ii6–I64: there the six-four may be cadential
 /// and the chord before it a pre-dominant rather than an embellishment of the tonic.
+/// The brief chord must be a passing or neighbour chord, its bass held or moving by step from the bass before it
+/// and to the bass after it: the embellishing chords that may be left unlabelled are those that "involve a
+/// passing or neighbor tone in the bass" (Burstein and Straus 2016, p. 330), as against a chord of its own such
+/// as the V7 of I–V7–I in root position.
 pub fn is_embellishing(inner: &Label, before: &Label, after: &Label) -> bool {
     let is_tonic = inner.root == inner.reference_key().tonic;
     let is_on_dominant = before.root == before.reference_key().tonic + 1;
@@ -41,6 +46,14 @@ pub fn is_embellishing(inner: &Label, before: &Label, after: &Label) -> bool {
         && !is_same_but_inversion(inner, before)
         && !(is_tonic && is_on_dominant)
         && !is_tonic_six_four(after)
+        && is_step_or_held(before, inner)
+        && is_step_or_held(inner, after)
+}
+
+/// Reports whether the bass moves from one label to the next by at most a whole tone, or stays.
+fn is_step_or_held(from: &Label, to: &Label) -> bool {
+    let interval = (12 + pitch_class(to.bass()) - pitch_class(from.bass())) % 12;
+    interval <= 2 || interval >= 10
 }
 
 /// Returns, for each run, the run's labels with the labels on either side,

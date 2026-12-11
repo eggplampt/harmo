@@ -92,7 +92,7 @@ pub fn turns(labels: &[Option<Label>]) -> Vec<Option<(Key, Key, Notation)>> {
 /// The key around an area is one the listener keeps, so an area that follows a nested one is not nested itself:
 /// in C–G–C–G–C the G areas lie within C, and the C area between them is not within G.
 /// An area on the tonic of the key around it is a change of mode, which keeps the tonic
-/// (Kostka, Payne and Almén 2023, p. 298), so it tonicizes nothing.
+/// (Kostka, Payne and Almén 2023, p. 300), so it tonicizes nothing.
 fn nested_area_homes(labels: &[Option<Label>]) -> Vec<Option<Key>> {
     let brief = brief_area_homes(labels);
     let mut homes = vec![None; labels.len()];

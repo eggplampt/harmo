@@ -1,0 +1,25 @@
+C030: piano-sonatas-beethoven-ludwig-van-op090-1, measure 213, time 637 (quarter notes from the start)
+judging point: time 645 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: e: V7
+chord to judge: V in e (E minor), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op090-1 around 637
+--- expert (main)
+m211      631.00   e: iv [Am]
+m212      634.00   e: bII6 [FM]
+m213      637.00   e: V7 [BMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m210 629: G2 G3
+  m210 629.5: A2 A3
+  m210 630: B2 B3
+  m211 631: C4 E4 [B2 B3]
+  m212 634: A2 A3 C4 F4
+  m212 636: C5 [A2 A3 C4]
+  m213 637: B2 B3 D#4 F#4 A4 [C5]   <== the moment
+  m213 639: B4 [B2 B3 D#4 F#4 A4]
+  m214 640: E1 E2 E4 G4 B4
+  m214 640.5: F#1 F#2 [E4 G4 B4]
+  m214 641: G1 G2
+  m214 641.5: A1 A2
+  m214 642: B1 B2
+  m215 643: C3 E3 [B1 B2]   (last onset heard by the judging point)

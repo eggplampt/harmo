@@ -1,0 +1,52 @@
+K037: quartets-haydn-franz-joseph-op20-no4-4, measure 31, time 124 (quarter notes from the start)
+judging point: time 132 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: a: IV
+key to judge: A (A major)
+
+=== quartets-haydn-franz-joseph-op20-no4-4 around 124
+--- expert (main)
+m30       116.50   a: V [EM]
+m31       120.50   a: IV [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m30 116.5: E2 B3 E4 G#4
+  m30 117: A4 [E2 B3 E4]
+  m30 117.5: B4
+  m30 118: C5
+  m30 118.5: B4
+  m30 120: E3 E4
+  m31 120.5: D3 D4
+  m31 120.75: C#3 C#4
+  m31 121: D3 D4
+  m31 121.25: C#3 C#4
+  m31 121.5: D3 D4
+  m31 121.75: C#3 C#4
+  m31 122: D3 D4
+  m31 122.25: C#3 C#4
+  m31 122.5: D3 D4
+  m31 122.75: C#3 C#4
+  m31 123: D3 D4
+  m31 123.25: C#3 C#4
+  m31 123.5: D3 D4
+  m31 123.75: C#3 C#4
+  m31 124: D3 D4   <== the moment
+  m31 124.25: C#3 C#4
+  m32 124.5: D3 D4
+  m32 125.5: G#2 G#3
+  m32 126.25: G#2 G#3
+  m32 126.5: G#2 G#3
+  m32 128: E4 B4 D5 [G#2]
+  m33 128.5: A2 E4 A4 C#5
+  m33 128.75: D5 [A2 E4 A4]
+  m33 129: E5 [A2 E4 A4]
+  m33 129.25: C#5 [A2 E4 A4]
+  m33 129.5: C#3 A4 [E4]
+  m33 129.75: B4 [C#3 E4]
+  m33 130: C#5 [C#3 E4]
+  m33 130.25: A4 [C#3 E4]
+  m33 130.5: D3 A3 F#4
+  m33 130.75: G#4 [D3 A3 F#4]
+  m33 131: A4 [D3 A3 F#4]
+  m33 131.25: F#4 [D3 A3 F#4]
+  m33 131.5: A#3 D4 [D3]
+  m33 131.75: E4 [D3 A#3]
+  m33 132: F#4 [D3 A#3]   (last onset heard by the judging point)

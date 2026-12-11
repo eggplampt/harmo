@@ -90,7 +90,7 @@ mod tests {
     #[test]
     fn a_piece_pairs_its_change_in_frames_of_each_category() {
         let paired = paired_piece(&piece(1), &piece(3)).unwrap();
-        assert_eq!(paired.weighted_changes, vec![2.0, 0.0, 0.0, -2.0]);
+        assert_eq!(paired.weighted_changes, vec![2.0, 0.0, 0.0, 0.0, -2.0]);
     }
 
     #[test]

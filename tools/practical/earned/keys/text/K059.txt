@@ -1,0 +1,24 @@
+K059: quartets-beethoven-ludwig-van-op059-no2-2, measure 139, time 552 (quarter notes from the start)
+judging point: time 560 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: E: viio2
+key to judge: f# (F-sharp minor)
+
+=== quartets-beethoven-ludwig-van-op059-no2-2 around 552
+--- expert (main)
+m137      545.00   E: I6 [EM]
+m137      546.00   E: ii6 [F#m]
+m137      547.00   E: viio7/V [A#dd7]
+m138      548.00   E: I64 [EM]
+m138      550.00   E: viio2 [D#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m137 545: G#2 B3 E4 G#5
+  m137 546: A2 C#4 F#4 F#5
+  m137 547: A#2 C#4 G4 E5
+  m138 548: B2 B3 E4 G#4 E5
+  m138 550: C3 A3 F#4 A4 D#5
+  m139 552: F#5 [C3 A3 F#4 A4]   <== the moment
+  m139 554: C#3 C#4 E4 G#4 E5
+  m140 556: E4 C#5 A5 [C#3 C#4]
+  m140 558: E#3 D4 B4 G#5
+  m140 559.75: A5 [E#3 D4 B4]
+  m141 560: G#5 [E#3 D4 B4]   (last onset heard by the judging point)

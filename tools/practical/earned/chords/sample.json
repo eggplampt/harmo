@@ -1,0 +1,362 @@
+[
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 366.0000000000016,
+  "frame": 2928,
+  "layer": "chord",
+  "judged": "C# Mm7 7",
+  "group": "unexplained",
+  "name": "C001"
+ },
+ {
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-12-3-abermals-am-see",
+  "time": 20.0,
+  "frame": 160,
+  "layer": "chord",
+  "judged": "F# M",
+  "group": "defensible",
+  "name": "C002"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-02-die-wetterfahne",
+  "time": 11.25,
+  "frame": 90,
+  "layer": "chord",
+  "judged": "B d",
+  "group": "unexplained",
+  "name": "C003"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-12-am-meer",
+  "time": 165.0,
+  "frame": 1320,
+  "layer": "chord",
+  "judged": "F MM7 7",
+  "group": "unexplained",
+  "name": "C004"
+ },
+ {
+  "piece": "openscore-liedercorpus-wolf-hugo-eichendorff-lieder-20-waldmadchen",
+  "time": 111.33333333333358,
+  "frame": 891,
+  "layer": "chord",
+  "judged": "G MM7 43",
+  "group": "unexplained",
+  "name": "C005"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-02-kriegers-ahnung",
+  "time": 317.7500000000009,
+  "frame": 2542,
+  "layer": "chord",
+  "judged": "E M 6",
+  "group": "defensible",
+  "name": "C006"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-3",
+  "time": 223.5,
+  "frame": 1788,
+  "layer": "chord",
+  "judged": "C m",
+  "group": "unexplained",
+  "name": "C007"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-056",
+  "time": 51.0,
+  "frame": 408,
+  "layer": "chord",
+  "judged": "F# M 6",
+  "group": "defensible",
+  "name": "C008"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-2",
+  "time": 290.0,
+  "frame": 2320,
+  "layer": "chord",
+  "judged": "C# m 6",
+  "group": "unexplained",
+  "name": "C009"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op101-1",
+  "time": 159.0,
+  "frame": 1272,
+  "layer": "chord",
+  "judged": "D# m",
+  "group": "unexplained",
+  "name": "C010"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-op76",
+  "time": 19.5,
+  "frame": 156,
+  "layer": "chord",
+  "judged": "A M",
+  "group": "defensible",
+  "name": "C011"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-3",
+  "time": 452.9999999999999,
+  "frame": 3624,
+  "layer": "chord",
+  "judged": "C Mm7 65",
+  "group": "defensible",
+  "name": "C012"
+ },
+ {
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-6-too-late-for-love",
+  "time": 211.5,
+  "frame": 1692,
+  "layer": "chord",
+  "judged": "Eb MM7 7",
+  "group": "unexplained",
+  "name": "C013"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no1-1",
+  "time": 389.0000000000001,
+  "frame": 3112,
+  "layer": "chord",
+  "judged": "Eb M 6",
+  "group": "defensible",
+  "name": "C014"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op049-no2-1",
+  "time": 332.33333333333394,
+  "frame": 2659,
+  "layer": "chord",
+  "judged": "D M",
+  "group": "defensible",
+  "name": "C015"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-04",
+  "time": 176.5,
+  "frame": 1412,
+  "layer": "chord",
+  "judged": "G# M 6",
+  "group": "unexplained",
+  "name": "C016"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-07-abschied",
+  "time": 115.0,
+  "frame": 920,
+  "layer": "chord",
+  "judged": "Eb MM7 7",
+  "group": "defensible",
+  "name": "C017"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-3",
+  "time": 319.4999999999998,
+  "frame": 2556,
+  "layer": "chord",
+  "judged": "D m",
+  "group": "unexplained",
+  "name": "C018"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 1318.0,
+  "frame": 10544,
+  "layer": "chord",
+  "judged": "B M 64",
+  "group": "defensible",
+  "name": "C019"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k331-2",
+  "time": 205.0,
+  "frame": 1640,
+  "layer": "chord",
+  "judged": "E mm7 7",
+  "group": "defensible",
+  "name": "C020"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 1366.7500000000034,
+  "frame": 10934,
+  "layer": "chord",
+  "judged": "Bb M",
+  "group": "unexplained",
+  "name": "C021"
+ },
+ {
+  "piece": "openscore-liedercorpus-wolf-hugo-eichendorff-lieder-15-unfall",
+  "time": 56.87500000000006,
+  "frame": 455,
+  "layer": "chord",
+  "judged": "Bb MM7 65",
+  "group": "unexplained",
+  "name": "C022"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-089",
+  "time": 25.0,
+  "frame": 200,
+  "layer": "chord",
+  "judged": "G MM7 7",
+  "group": "unexplained",
+  "name": "C023"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-05",
+  "time": 51.75,
+  "frame": 414,
+  "layer": "chord",
+  "judged": "G M 64",
+  "group": "unexplained",
+  "name": "C024"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no1-1",
+  "time": 74.75,
+  "frame": 598,
+  "layer": "chord",
+  "judged": "G MM7 7",
+  "group": "defensible",
+  "name": "C025"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-290",
+  "time": 10.5,
+  "frame": 84,
+  "layer": "chord",
+  "judged": "E MM7 7",
+  "group": "defensible",
+  "name": "C026"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+  "time": 380.5,
+  "frame": 3044,
+  "layer": "chord",
+  "judged": "B m",
+  "group": "unexplained",
+  "name": "C027"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-3",
+  "time": 798.5000000000026,
+  "frame": 6388,
+  "layer": "chord",
+  "judged": "F M 64",
+  "group": "defensible",
+  "name": "C028"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k457-1",
+  "time": 55.5,
+  "frame": 444,
+  "layer": "chord",
+  "judged": "B d",
+  "group": "defensible",
+  "name": "C029"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k025",
+  "time": 340.0,
+  "frame": 2720,
+  "layer": "chord",
+  "judged": "D MM7 7",
+  "group": "defensible",
+  "name": "C030"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no1-2",
+  "time": 491.0,
+  "frame": 3928,
+  "layer": "chord",
+  "judged": "A M",
+  "group": "unexplained",
+  "name": "C031"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-142",
+  "time": 17.5,
+  "frame": 140,
+  "layer": "chord",
+  "judged": "F# d",
+  "group": "defensible",
+  "name": "C032"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k311-3",
+  "time": 552.2499999999991,
+  "frame": 4418,
+  "layer": "chord",
+  "judged": "D M",
+  "group": "unexplained",
+  "name": "C033"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-2",
+  "time": 309.0,
+  "frame": 2472,
+  "layer": "chord",
+  "judged": "B d",
+  "group": "defensible",
+  "name": "C034"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-65",
+  "time": 144.0,
+  "frame": 1152,
+  "layer": "chord",
+  "judged": "A M",
+  "group": "defensible",
+  "name": "C035"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k279-2",
+  "time": 10.583333333333336,
+  "frame": 85,
+  "layer": "chord",
+  "judged": "E d",
+  "group": "defensible",
+  "name": "C036"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-177",
+  "time": 16.5,
+  "frame": 132,
+  "layer": "chord",
+  "judged": "E M",
+  "group": "defensible",
+  "name": "C037"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op007-1",
+  "time": 399.00208333333353,
+  "frame": 3193,
+  "layer": "chord",
+  "judged": "Bb M 64",
+  "group": "unexplained",
+  "name": "C038"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no1-4",
+  "time": 673.000000000006,
+  "frame": 5384,
+  "layer": "chord",
+  "judged": "F# d 64",
+  "group": "unexplained",
+  "name": "C039"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-315",
+  "time": 42.0,
+  "frame": 336,
+  "layer": "chord",
+  "judged": "C MM7 2",
+  "group": "unexplained",
+  "name": "C040"
+ }
+]
