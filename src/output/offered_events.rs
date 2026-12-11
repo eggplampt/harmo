@@ -1,6 +1,8 @@
 //! The events that the readings offered at a moment hear there: cadences, phrase endings, key changes and
-//! tonicizations, each listed once with every offered reading that hears it.
+//! tonicizations, each listed once with every offered reading that hears it, and marked open to interpretation
+//! where the readings offered there differ on it.
 
+use super::analysis::Status;
 use super::offered_moments::{HeardThere, OfferedMoment};
 use super::phrases::PlaceOutput;
 use serde::Serialize;
@@ -30,6 +32,9 @@ pub struct OfferedEvent<T> {
     pub heard_by: Vec<OfferedHearer>,
     /// The slice after which the offered readings are judged, from which a listener knows of it.
     pub heard: PlaceOutput,
+    /// Interpretive where some reading offered at the moment does not hear it, so that the readings offered there
+    /// differ on it; Determined where every one does.
+    pub status: Status,
     /// Whether the reading ranked first at the end has it too, which only a view of the whole piece may read.
     pub in_top: bool,
 }
@@ -55,8 +60,14 @@ pub fn offered_events<T: Clone>(
                         event,
                         heard_by: vec![reading.hearer.clone()],
                         heard: moment.heard.clone(),
+                        status: Status::Determined,
                     }),
                 }
+            }
+        }
+        for event in &mut listed[first..] {
+            if event.heard_by.len() < moment.readings.len() {
+                event.status = Status::Interpretive;
             }
         }
     }

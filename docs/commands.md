@@ -32,46 +32,27 @@ key open, tonicization or modulation: V7/IV in G, or V7 in C (0.1 apart since m1
 
 It names the key of the span's reading first and, for each key, up to three of the rules that favour it most.
 
-After the spans comes a list of the cadences of that reading, one line each, then the cadences that later music revised. From Mozart's K. 279/i:
+After the spans come the cadences, phrase endings, key changes and tonicizations that the readings offered hear, as `bench --cadences` judges them: each reading offered at a moment, as it stands two bars after it, with what its own reading hears there (see [what the offered readings hear](#what-the-offered-readings-hear) below). They are reported as a set, as the readings are, one line for each thing heard at each moment, with the readings that hear it. From Mozart's K. 279/i:
 
 ```
-cadences:
-m12      46.00 ? PAC in C: IV I64 V7 I; or no cadence (-0.1, cadence.authentic_arrival)
-m15      56.00 ? IAC in C: viio6 I64 V I; or HC in C at 55.00 (same reading)
-m46     182.00   IAC in g: iv6 V7 i; or no cadence (-1.1, cadence.half_arrival)
+cadences offered:
+m10      39.00   DC in C; heard by 1. vi in C
+m12      46.00   PAC in C; heard by 1. I in C
+m17      64.00 ? HC in a; heard by 1. V in a
 ...
-m23      88.00   HC in C: heard at the time, revised away
-```
-
-Each cadence line gives the arrival's measure and time, a `?` when the cadence is interpretive, its type and key, and the chords the detector read, as Roman numerals in the cadence's key (a chord in another key is followed by `in` and its key). The first chord is the one before the dominant (or before a half cadence's arrival or six-four), which the detector reads but does not require to be a pre-dominant. After `or` come the cadence's alternatives. First come those of its own key reading, marked `same reading`: where a root-position dominant triad arrives on a strong enough beat and then goes on to its tonic, it may have ended a phrase with a half cadence, the tonic beginning the next phrase, so the half cadence on the dominant is listed with the time it arrives (here at 55.00, a quarter note before the tonic). The rules rank it below the authentic cadence, and its presence makes the cadence interpretive. Then come the readings that other hypotheses imply for the same arrival, each with its score gap; for no cadence, the gap is followed by the rule that rejected a cadence in that hypothesis's reading. The last lines list the cadences that the reading ranked first at the time heard but the reading ranked first at the end does not (revised away), and the reverse (revised in). The **reading ranked first at the time** is the one ranked first for a moment as the music is heard, before what follows: how the best hypothesis two quarter notes after the moment reads it.
-
-Then come the phrase endings of the same reading, one line each, then those that later music revised:
-
-```
-phrase endings:
-m5       19.00 ? gap; or no ending (-0.5), m4 12.00 (-0.5), m4 15.75 (-0.7)
-m12      46.00   PAC in C
+phrase endings offered:
+m5       19.00   phrase ending; heard by 1. V6 in C, 2. V6/V in F, recalled
 ...
-m58     228.00   PAC in C, gap
-m78     310.00 ? length and parallelism; or m79 314.00 (-0.3), no ending (-0.3), m77 306.75 (-0.9)
-m100    398.00   gap, end of piece
+key changes offered:
+m5       16.00 ? C to F: pivot chord C: I = F: V; F from m5 18.00; heard by 2. V6/V in F, recalled
 ...
-m10      39.00   heard at the time, revised away
-m78     310.00   not heard at the time, revised in
+tonicizations offered:
+m7       25.00 ? toward F, IV of C; last chord at 25.00; heard by 2. V7/IV in C
 ```
 
-Each line gives the measure and time of the note or chord that ends the phrase, a `?` when the ending is interpretive, and what favors an ending there: the cadence that arrives on it, a fermata, a gap after the melody note, or the end of the piece; an ending favored by none of these is placed by the lengths and metrical placement of the phrases around it. After `or` come other placements of the same ending, or none, each with how far the division with it falls below the best.
+Each line gives the measure and time, a `?` where the readings offered at that moment differ on it (some reading offered there does not hear it), what is heard, and after `heard by` each reading that hears it: its place in the offer list, its Roman numeral and its key, and `recalled` for the key in which the chord was heard at the time. A cadence gives its type and key; a key change, the two keys and, where it passes through a pivot chord, the chord's Roman numeral in each key as textbooks write it (`C: I = F: V`) and where the new key begins, the line then being placed at the pivot chord; a tonicization, the key turned toward, its degree in the key around, and where its last chord begins. The order of the readings decides nothing here: a thing heard only by a reading offered after the first is offered all the same. The cadences, phrase endings and key changes of the reading ranked first at the end, with the chords each cadence read and what each rule found, are in the `--json` document (`top`).
 
-Last come the places where that reading changes key, one line each. From Mozart's K. 545/i:
-
-```
-key changes:
-m14      52.00   C to G: pivot chord C: V6 = G: I6; G from m15 57.00; first heard as the pivot at m17 65.00
-m29     112.00   G to g: change of mode
-m32     124.00   g to D: no pivot chord (no diatonic common chord before the point of modulation)
-```
-
-Most modulations pass through a pivot chord: a chord that belongs to both keys, which is first heard in the old key and then understood in the new one. A line with a pivot chord gives the measure and time at which that chord begins, the chord's Roman numeral in each key as textbooks write it (`C: V6 = G: I6`), where the reading begins the new key, and when the listener first heard the chord as that pivot. The other lines give the measure and time at which the new key begins. A change between the major and the minor key on one tonic is a change of mode, which is not a modulation and has no pivot. Any other change without a pivot is reported as such, and no chord is named. [How the pivot chord is found](#how-the-pivot-chord-is-found) is described below.
+Most modulations pass through a pivot chord: a chord that belongs to both keys, which is first heard in the old key and then understood in the new one. A change between the major and the minor key on one tonic is a change of mode, which is not a modulation and has no pivot. Any other change without a pivot is reported as such, and no chord is named. [How the pivot chord is found](#how-the-pivot-chord-is-found) is described below.
 
 The `--json` document records the offer settings once at the top, under `offer_settings`, with `lag` and `settled_lag`, the delays at which readings are offered at the time and once settled, and the rule catalog under `rules`: the search's rules, each with its `weight`, then the cadence detector's rules (topic `Cadence`), the phrase reader's (topic `Phrase`) and those that find pivot chords (topic `Modulation`), which score nothing in the search and have no weight, and last the kinds of memory (topic `Memory`), with their summaries and citations, which explanations cite like rules. Then it gives for each span:
 
@@ -107,7 +88,7 @@ Last, under `cadences`, the document gives the cadences that the cadence detecto
   - `status`: `Interpretive` when an alternative lies within the interpretive margin, otherwise `Determined`.
 - **`only_held_at_moment`** and **`only_in_top`:** the cadences that later music revised, each with its kind, key and arrival. The first lists those that the reading ranked first at the time heard and the reading ranked first at the end does not; the second, the reverse.
 - **`held`:** every cadence that the reading after some slice has (see `moments` below), in order of arrival, each with its kind, key and arrival and its `moments`: the runs of slices after which that reading has it, each run given by the indices of its first and last slice. For example, `"moments": [[315, 319]]` is a cadence that the reading has after slices 315 to 319 and no longer has from slice 320 on. A cadence of the reading ranked first at the end has a run that ends with the last slice. The cadences of each reading are found as those of the reading ranked first at the end are, and a cadence counts only from the last slice that begins within `--offer-lag` of its arrival, so that it is judged on as much music as the lists above judge it on. A cadence of `only_held_at_moment` therefore has, as a rule, a run that begins with that slice. The two can differ in one way: no cadence is heard within two bars of the one before (`cadence.goal_of_passage`), and here the one before is that of the same reading, where the lists above take the one last heard at its own moment.
-- **`offered`:** the cadences that the readings offered at a slice hear arriving there (see [what the offered readings hear](#what-the-offered-readings-hear) below), in time order. Each has its kind, key and arrival, as under `held`, and `heard_by`, `heard` and `in_top`.
+- **`offered`:** the cadences that the readings offered at a slice hear arriving there (see [what the offered readings hear](#what-the-offered-readings-hear) below), in time order. Each has its kind, key and arrival, as under `held`, and `heard_by`, `heard`, `status` and `in_top`.
 
 **How alternatives are found.** Cadences are read from the same beams as offered readings. Each hypothesis of the beam `--offer-lag` quarter notes after the arrival (with those held beside it at another level of detail) implies its own cadence reading there: the detector judges that hypothesis's reading exactly as it judges the reading ranked first at the end, and the reading is no cadence when it finds none arriving on that slice. Each reading is listed once, at the gap of its best hypothesis below the best of the beam, smallest gap first, and at most `--offer-count` readings are listed counting the cadence's own. Only hypotheses within the key margin (`--key-offer-margin`) are read. Cadence readings differ mainly by how a hypothesis reads the key and the chords around the arrival: a half cadence in the home key against an authentic cadence in the dominant key, or a cadence against none when the dominant is read in another key. Key readings are offered within the key margin, so it is the margin that fits; the margin of the joint list is meant for whole readings of a single slice and is narrower.
 
@@ -124,7 +105,7 @@ Under `phrases`, the document gives the phrase endings that the phrase reader pl
   - Its last ending is the best of the endings that have been heard for two quarter notes by the end of the slice, or it has no ending yet. The phrase since that ending is still open, and costs only what it has grown beyond the typical length.
   - An ending therefore first appears in the division two quarter notes after it at the earliest. It may appear later, once the phrase after it has grown long or a later ending is best reached through it, and it may be dropped again, when the reading loses its cadence or later music makes a better division without it.
   - Before the last slice the last note of the piece counts as any other note, since the listener does not know that the piece is about to end. After the last slice the division is that of the reading ranked first at the end, so each ending of `top` has a run that ends with the last slice.
-- **`offered`:** the endings that the readings offered at a slice place there, each with its `slice`, `time` and `measure`, and `heard_by`, `heard` and `in_top`.
+- **`offered`:** the endings that the readings offered at a slice place there, each with its `slice`, `time` and `measure`, and `heard_by`, `heard`, `status` and `in_top`.
 
 Under `key_changes`, the document gives the places where a reading changes key:
 
@@ -135,7 +116,7 @@ Under `key_changes`, the document gives the places where a reading changes key:
   - `trace`: each `modulation.*` rule that decided the passage with what it `found`, as for a cadence. The rules' summaries and citations are in `rules`;
   - `heard`: the first slice after which the reading after that slice has this key change, with its `slice`, `time` and `measure`. For a pivot chord it is the moment at which the listener first hears the chord as that pivot: before it, the reading has the chord in one key and no change to the new key through it.
 - **`held`:** every key change that the reading after some slice has (see `moments` below), in time order, each with its `time`, `measure`, `from`, `to`, `passage` and `pivot` and its `moments`: the runs of slices after which that reading has it, as under `cadences.held`. A key change found again where a later reading begins the new key at another chord is listed again. The key changes of the reading after a slice are found as those of the reading ranked first at the end are, from that reading alone.
-- **`offered`:** the key changes whose first chord in the new key the readings offered at a slice begin there, each with its `time`, `measure`, `from`, `to`, `passage` and `pivot`, and `heard_by`, `heard` and `in_top`. The way into or out of a stretch that the same reading hears as a tonicization written in another key (`brief_key_area`) is left out, since the key around it stays.
+- **`offered`:** the key changes whose first chord in the new key the readings offered at a slice begin there, each with its `time`, `measure`, `from`, `to`, `passage` and `pivot`, and `heard_by`, `heard`, `status` and `in_top`. The way into or out of a stretch that the same reading hears as a tonicization written in another key (`brief_key_area`) is left out, since the key around it stays.
 
 <a id="how-the-pivot-chord-is-found"></a>**How the pivot chord is found.** A chord can be a pivot between two keys on different tonics when every note of it belongs to both keys' scales: the major scale or, in minor, the ascending or descending melodic minor scale (Burstein and Straus 2016, pp. 371, 384; Kostka, Payne and Almén 2023, pp. 302–303). This is the test by which a change of key written at another shared chord is defensible (`Credit::Pivot` in `src/bench/equivalence.rs`, and the key relation `Placement`). Chords with altered notes, which can also join two keys (Kostka, Payne and Almén, pp. 313–314), do not count.
 
@@ -152,7 +133,7 @@ Under `tonicizations`, the document gives the stretches where a reading turns to
   - `trace`: each `tonicization.*` rule that decided it with what it `found`, as for a cadence. The rules' summaries and citations are in `rules`;
   - `heard`: the first slice after which the reading ranked first at the time has a tonicization of the same key within the same key from the same place.
 - **`held`:** every tonicization that the reading after some slice has (see `moments` below), in time order, each with its `start`, `last`, `measure`, `home`, `key`, `degree` and `notation` and its `moments`, as under `cadences.held`. It has no `end`: the stretch ends where the chord that begins at `last` ends in the reading at that moment, which grows while the chord sounds.
-- **`offered`:** the tonicizations whose first chord the readings offered at a slice begin there, each with its `start`, `last`, `measure`, `home`, `key`, `degree` and `notation`, and `heard_by`, `heard` and `in_top`.
+- **`offered`:** the tonicizations whose first chord the readings offered at a slice begin there, each with its `start`, `last`, `measure`, `home`, `key`, `degree` and `notation`, and `heard_by`, `heard`, `status` and `in_top`.
 
 <a id="how-a-tonicization-is-told-from-a-modulation"></a>**How a tonicization is told from a modulation.** A tonicization treats a chord other than the tonic "as though it were the tonic" for a moment (Burstein and Straus 2016, p. 341), most often by an applied chord, and "a change of tonic has not taken place" (Kostka, Payne and Almén 2023, p. 256). A modulation is a change of key. The sources draw no sharp line between the two: it "is not clearly defined in tonal music, nor is it meant to be" (Kostka, Payne and Almén, p. 298), and "there is no strict dividing line" (Burstein and Straus, p. 374). They agree on what tells them apart: a modulation is "confirmed with a cadence" and the music goes on in the new key, and a tonicization is brief and has no such cadence (Burstein and Straus, p. 374; Caplin, *Cadence*, pp. 588, 591; Kostka, Payne and Almén, pp. 256, 315). The document decides by the conditions of the tonicization relation (`Credit::Tonicization` in `src/bench/equivalence.rs`), with the same code, so that the stretches listed here are those that the bench would accept as either a tonicization or a short modulation:
 
@@ -166,6 +147,7 @@ A reading held partway through the piece is judged as it stands, so a stretch in
 
 - `heard_by`: those readings, in offer order, each with its `rank` in the offer list (from 1), its `key` and `figure` at the slice, and its `score_gap` below the best of the beam, or, marked `recalled`, of the beam that offered it at the time. A reading held at another level of detail can score above the beam's best, so the gap can be negative.
 - `heard`: the `slice`, `time` and `measure` of the last slice heard when the readings are judged, after which a listener knows of the event.
+- `status`: `Interpretive` where some reading offered at the slice does not hear the event, so that the readings offered there differ on it, and otherwise `Determined`. It rests on what the readings offered hear, not on their scores.
 - `in_top`: whether the reading ranked first at the end has the same event (for key changes, the same passage, and for tonicizations, the same turn from the same place). This is hindsight; the lists keep these events so that a view of what the listener knew at a moment does not depend on it.
 
 Last come two lists that place the rest of the document in time and say what the engine held as the piece went on:

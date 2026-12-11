@@ -1,10 +1,8 @@
 //! The `analyze` and `rules` commands.
 
 use crate::bench::runner::EvalConfig;
-use crate::cli_analyze_cadences::cadence_lines;
-use crate::cli_analyze_key_changes::key_change_lines;
 use crate::cli_analyze_key_status::key_status_line;
-use crate::cli_analyze_phrases::phrase_lines;
+use crate::cli_analyze_offered::offered_sections;
 use crate::cli_args::Args;
 use crate::cli_config::eval_config;
 use crate::cli_overrides::load_overrides;
@@ -35,15 +33,7 @@ pub fn run(args: &Args) -> Result<(), String> {
         }
     }
     println!();
-    for line in cadence_lines(&output.cadences) {
-        println!("{line}");
-    }
-    println!();
-    for line in phrase_lines(&output.phrases) {
-        println!("{line}");
-    }
-    println!();
-    for line in key_change_lines(&output.key_changes) {
+    for line in offered_sections(&output) {
         println!("{line}");
     }
     Ok(())
