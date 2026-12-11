@@ -27,7 +27,6 @@ use super::offer_pool::OfferPool;
 use super::offer_recalled_chord::recalled_chord_reading;
 use super::offer_recalled_key::recalled_key_reading;
 use super::offer_related_keys::{KeyHeld, RelatedKeyOffers, places_change_elsewhere};
-use super::offer_remembered_bass::remembered_bass_reading;
 use super::offered_closure::hear_offered;
 use super::offered_counts::{OfferedCounts, offered_counts};
 use super::offered_lists::OfferedLists;
@@ -167,14 +166,13 @@ pub struct EvalConfig {
 pub const PIVOT_RULE: u8 = 2;
 
 /// The offer rules that `EvalConfig::offer_rules` switches, by bit.
-pub const OFFER_RULES: [&str; 9] = [
+pub const OFFER_RULES: [&str; 8] = [
     "related key",
     "figure at the beat",
     "key held near",
     "key at the time",
     "chord at the time",
     "bass struck",
-    "root remembered",
     "tonic arrival",
     "bass at the moment",
 ];
@@ -244,7 +242,7 @@ impl Default for EvalConfig {
             offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
             recall_lag: None,
-            offer_rules: 0x1ff,
+            offer_rules: 0xff,
             merged_offers: Some(1),
         }
     }
@@ -702,23 +700,15 @@ pub fn offered_holders(
     // Then the first reading as heard over the bass sounding at the moment: judged blind, such readings were
     // plausible at 23 of 40 judgements and wrong at 7 (round 66).
     if offered.len() < config.offer_count
-        && rule(8)
+        && rule(7)
         && let Some(reading) = moment_bass_reading(heard, &offered)
     {
         offered.push(reading);
     }
-    // Last, the first reading over the root remembered as the bass below the notes sounding, where it was struck on
-    // a strong beat: such readings are acceptable about twice as often as unexplained (round 51).
-    if offered.len() < config.offer_count
-        && rule(6)
-        && let Some(remembered) = remembered_bass_reading(heard, &offered)
-    {
-        offered.push(remembered);
-    }
     // Then the first reading's chord as the tonic of its own key, where the first reading heard the chord before
     // it as applied to this one: the same arrival heard as a change of key (round 61).
     if offered.len() < config.offer_count
-        && rule(7)
+        && rule(6)
         && let Some(arrival) = super::offer_tonic_arrival::tonic_arrival_reading(heard, pool, &offered)
     {
         offered.push(arrival);

@@ -92,10 +92,6 @@ pub struct JointOfferOutput {
     /// with the chord of the first reading; the trace and findings are then those of the holder's reading.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub named_by_evidence: bool,
-    /// Whether the reading is its holder's reading in root position over the root remembered as the bass below the
-    /// notes sounding (`memory.bass`); the trace and findings are then those of the holder's reading.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub remembered_bass: bool,
     /// Whether the reading is its holder's harmony as heard over the bass at the moment itself, the lowest note of
     /// the beat so far; the trace and findings are then those of the holder's reading.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -269,18 +265,14 @@ fn labelled_offer(
     let held = &segment.label;
     let named_by_evidence =
         differs && (label.key != held.key || label.tonicized != held.tonicized || label.root != held.root);
-    let remembered_bass = differs && !named_by_evidence && is_over_remembered_root(heard, label);
-    let bass_at_moment = differs
-        && !named_by_evidence
-        && !remembered_bass
-        && moment_bass(heard, hypothesis) == Some(ChordName::of(label));
+    let bass_at_moment =
+        differs && !named_by_evidence && moment_bass(heard, hypothesis) == Some(ChordName::of(label));
     let pool = OfferPool::heard(heard);
     JointOfferOutput {
         reading: reading_output(label, segment.reading.function.category),
         score_gap: best - pool.as_ref().map_or(heard.score(hypothesis), |p| p.score(heard, hypothesis)),
-        heard_at_beat: differs && !named_by_evidence && !remembered_bass && !bass_at_moment,
+        heard_at_beat: differs && !named_by_evidence && !bass_at_moment,
         named_by_evidence,
-        remembered_bass,
         bass_at_moment,
         recalled: false,
         merged: pool.is_some_and(|p| p.is_merged(hypothesis)),
@@ -292,12 +284,6 @@ fn labelled_offer(
         detail: detail_output(heard, hypothesis),
         remembered: remembered_output(heard, context.rules, &segment),
     }
-}
-
-/// Reports whether a reading is in root position over the root remembered as the bass at the moment.
-fn is_over_remembered_root(heard: &Heard, label: &Label) -> bool {
-    let remembered = heard.bass_memory(heard.now()).and_then(|memory| memory.remembered);
-    label.inversion == 0 && remembered.is_some_and(|bass| bass.tpc == label.root)
 }
 
 /// Describes the segments of a hypothesis heard after `segment`.

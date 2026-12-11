@@ -235,8 +235,6 @@ export interface JointOffer {
   heard_at_beat?: boolean;
   /** True for a reading that names another chord or key than its holder hears, chosen by its evidence in the notes. */
   named_by_evidence?: boolean;
-  /** True for its holder's reading in root position over the root remembered as the bass below the notes sounding. */
-  remembered_bass?: boolean;
   /** True for its holder's harmony as heard over the bass at the moment itself, the lowest note of the beat so far. */
   bass_at_moment?: boolean;
   /** True for a reading recalled from those offered at the time: the chord in the key it was heard in then, or its harmony as heard then. */

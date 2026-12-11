@@ -59,7 +59,6 @@ pub mod offer_pool;
 pub mod offer_recalled_chord;
 pub mod offer_recalled_key;
 pub mod offer_related_keys;
-pub mod offer_remembered_bass;
 pub mod offer_tonic_arrival;
 pub mod offered_closure;
 pub mod offered_counts;
