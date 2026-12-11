@@ -1,0 +1,40 @@
+C012: openscore-liedercorpus-chausson-ernest-7-melodies-op-2-7-le-colibri, measure 17, time 80.875 (quarter notes from the start)
+judging point: time 88.875 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: ab: i
+chord to judge: i in Ab (A-flat major), as a Roman numeral
+
+=== openscore-liedercorpus-chausson-ernest-7-melodies-op-2-7-le-colibri around 80.875
+--- expert (main)
+m16        75.00   ab: V7 [EbMm7]
+m17        80.00   ab: i [Abm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m15 73: Bb2 Ab3 Db4 F4 G4 Ab4
+  m15 73.5: Ab4 [Bb2 Ab3 Db4 F4 Ab4]
+  m15 74: Bb2 Ab3 Db4 F4 Ab4
+  m15 74.3333: G4 [Bb2 Ab3 Db4 F4 Ab4]
+  m15 74.6667: Ab4 [Bb2 Ab3 Db4 F4 Ab4]
+  m16 75: Eb3 G3 Db4 Eb4 Bb4
+  m16 76: Eb3 G3 Db4 Eb4 Ab4 [Bb4]
+  m16 76.5: Bb4 [Eb3 G3 Db4 Eb4 Bb4]
+  m16 77: G4 [Eb3 G3 Db4 Eb4 Bb4]
+  m16 78: Eb3 G3 Db4 Eb4 Ab4 [Bb4]
+  m16 78.5: Bb4 [Eb3 G3 Db4 Eb4 Bb4]
+  m16 79: Eb3 G3 Db4 Eb4 G4 [Bb4]
+  m16 79.3333: Ab4 [Eb3 G3 Db4 Eb4 Bb4]
+  m16 79.6667: Bb4 [Eb3 G3 Db4 Eb4]
+  m17 80: Ab2 Ab3 Cb4 Eb4 Cb5
+  m17 80.5: Cb5 [Ab2 Ab3 Cb4 Eb4 Cb5]   <== the moment, at time 80.875, while these notes sound
+  m17 81: Ab2 Ab3 Cb4 Eb4 Bb4 Cb5
+  m17 81.5: Cb5 [Ab2 Ab3 Cb4 Eb4 Cb5]
+  m17 82: Ab4 [Ab2 Ab3 Cb4 Eb4 Cb5]
+  m17 83: Ab2 Ab3 Cb4 Fb4 Bb4 Cb5
+  m17 83.5: Cb5 [Ab2 Ab3 Cb4 Fb4 Cb5]
+  m17 84: Ab2 Ab3 Cb4 Fb4 Ab4 Cb5
+  m17 84.3333: Bb4 [Ab2 Ab3 Cb4 Fb4 Cb5]
+  m17 84.6667: Cb5 [Ab2 Ab3 Cb4 Fb4 Cb5]
+  m18 85: Gb3 Bb3 E4 Db5
+  m18 86: Gb3 Bb3 E4 Cb5 [Db5]
+  m18 86.5: Db5 [Gb3 Bb3 E4 Db5]
+  m18 87: Bb4 Db5 [Gb3 Bb3 E4]
+  m18 88: Gb3 Bb3 E4 Cb5 [Db5]
+  m18 88.5: Db5 [Gb3 Bb3 E4]   (last onset heard by the judging point)

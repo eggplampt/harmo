@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C021",
+  "verdict": "same",
+  "difference": "same chord and numeral, parallel mode of the key",
+  "confidence": "medium",
+  "reason": "Eb4 Gb4 Bb4 sounds for bars on end after one bar of Eb4 G4 Bb4; both labels name the E-flat minor tonic triad, differing only in whether the key is written major or minor."
+ },
+ {
+  "name": "C022",
+  "verdict": "same",
+  "difference": "same chord and numeral, parallel mode of the key",
+  "confidence": "medium",
+  "reason": "A2 A3 C#4 E4 A4 is the dominant of D either way; Dm (F4) precedes it and D major (F#4) follows at 236, so the mode of the key is only a matter of writing."
+ },
+ {
+  "name": "C023",
+  "verdict": "another hearing",
+  "difference": "another inversion",
+  "confidence": "medium",
+  "reason": "E4 G4 B4 over G3, which holds from 452.75 to 453.75 between E3s; the bass G3 is real for half the bar, so i6 can be held, while the expert takes the bar as one root-position tonic with an arpeggiating bass."
+ },
+ {
+  "name": "C024",
+  "verdict": "less usual",
+  "difference": "same chord and bass, another key",
+  "confidence": "medium",
+  "reason": "F4 D5 Bb5 is the B-flat triad over F in both; the C7 (E4 G4 Bb C5) neighbours briefly point at F, but Eb3/Eb4 before and Eb5 at 518.5 after keep the passage in B-flat, where the expert's I64 is the usual reading."
+ },
+ {
+  "name": "C025",
+  "verdict": "wrong",
+  "difference": "another chord, another key",
+  "confidence": "high",
+  "reason": "Only C#5 E5 sound, right after A2 A3 C#4 A4 and with G#s all around (295.667, 296.333, 305); there is no G natural to make C#-E-G, and the music is plainly on the A major tonic."
+ },
+ {
+  "name": "C026",
+  "verdict": "less usual",
+  "difference": "another chord, another key",
+  "confidence": "low",
+  "reason": "The lone Ab4 closes a line G4-Ab4-Bb4-Db5-C5-G4-Ab4 that resolves the dominant of F minor, so it is heard as the third of f: i; the C#/Db major chord over E#1 that follows lets Ab be reheard as its fifth, but a 64 on a single note in Db is not how most would label it."
+ },
+ {
+  "name": "C027",
+  "verdict": "same",
+  "difference": "same chord and target, relative key",
+  "confidence": "medium",
+  "reason": "F#3 A3 Eb4 (then the chord G3 Bb3 D4) is the leading-tone seventh of G minor in both labels; G minor is ii of F and iv of d, and the surrounding A7 and Dm chords and the C#3 E3 G4 Bb4 at 324 make d at least as natural as F."
+ },
+ {
+  "name": "C028",
+  "verdict": "same",
+  "difference": "same chord, relative key",
+  "confidence": "medium",
+  "reason": "D3 F4 A4 D5 is the D minor triad reached from C#3 A3 E4 G (A7) twice; calling it vi of F or i of the tonicised d is the same hearing written two ways."
+ },
+ {
+  "name": "C029",
+  "verdict": "same",
+  "difference": "same chord and numeral, parallel mode of the key",
+  "confidence": "high",
+  "reason": "E2 B3 D4 G#4 is the dominant seventh on E in either mode; no C or C# sounds before the E#2 chord at 376 to separate A major from A minor."
+ },
+ {
+  "name": "C030",
+  "verdict": "same",
+  "difference": "same chord and numeral, parallel mode of the key",
+  "confidence": "medium",
+  "reason": "C#3 E4 G4 A4 is A7 over C# going to D3 D4 F#4; both labels call it V65 of V on G, though the Bb and Eb around it and the G minor chord at 49 fit the expert's minor spelling better (G major only arrives at 51)."
+ },
+ {
+  "name": "C031",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "medium",
+  "reason": "B3 D4 are struck under held E4 A4: there is no F to make B-D-F-A and the E sounds against it; the B and D move in passing between the A minor chords at 396 and 398."
+ },
+ {
+  "name": "C032",
+  "verdict": "less usual",
+  "difference": "same chord, relative key and another target numeral",
+  "confidence": "medium",
+  "reason": "G2 D3 F4 B4 G5 is G7 going to C2 C3 E4 Bb4 Db5, the dominant ninth of F minor; hearing it as V7 of iii in A-flat names the same chord, but the E natural and B natural and the dominant on C give no support to A-flat major."
+ },
+ {
+  "name": "C033",
+  "verdict": "less usual",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "A2 E4 G4 C5 is the A minor chord in both, but it sits between D minor 64s over A2 (222-224, 228) and leads to A major with C#4 at 234, so it is the minor dominant of d; nothing establishes C major."
+ },
+ {
+  "name": "C034",
+  "verdict": "same",
+  "difference": "same chord and numeral, parallel mode of the key",
+  "confidence": "high",
+  "reason": "E3 E4 G4 B3 B4 is the E minor tonic triad after B major chords; G#4 arrives only at 44, so both labels say the minor tonic on E."
+ },
+ {
+  "name": "C035",
+  "verdict": "another hearing",
+  "difference": "same chord, another key",
+  "confidence": "low",
+  "reason": "D3 D4 F#4 B4 is B minor over D; it follows a D major chord reached through A7 (G4 at 34.5) and held from 35, which supports vi6 of D, while the G#4 and C#5 at 37.5 and the move toward E support ii6 of A."
+ },
+ {
+  "name": "C036",
+  "verdict": "same",
+  "difference": "same chord and numeral, parallel mode of the key",
+  "confidence": "high",
+  "reason": "E2 G#3 G#4 B with A5 passing is the E major dominant either way; A minor (C4 C5 C6) precedes it and A major (C#4 C#5) follows at 57."
+ },
+ {
+  "name": "C037",
+  "verdict": "wrong",
+  "difference": "another chord: minor ii6 for the major secondary dominant, another bass",
+  "confidence": "high",
+  "reason": "C#3 A3 E4 sounds, A major over C# leading to D3 D4 F#4; ii6 (C3 C4 E4 A4) was the chord of the previous beat at 36, and neither its C natural nor its bass is sounding now."
+ },
+ {
+  "name": "C038",
+  "verdict": "another hearing",
+  "difference": "same chord, another key",
+  "confidence": "low",
+  "reason": "Db2 Db3 F3 Ab3 Bb3 is Bbm7 over Db in both; D2 F3 Ab3 Cb4 then rises toward Eb as in a ii65 - viio7/V - 64 approach in A-flat, but the arrival Eb4 Gb4 Ab4 C5 is A-flat seventh with Gb, the dominant of D-flat, which lets the chord be heard as vi65 there."
+ },
+ {
+  "name": "C039",
+  "verdict": "another hearing",
+  "difference": "another inversion, bar taken as one chord",
+  "confidence": "medium",
+  "reason": "Only B2 B5 sound at the moment, giving the expert's 64, but the bar is one E harmony begun on G#2 E4 B4 D6 with the bass walking G#2-A2-B2-E3 to A minor at 1236, so holding G# as the governing bass is defensible (it does drop the seventh D6)."
+ },
+ {
+  "name": "C040",
+  "verdict": "less usual",
+  "difference": "another chord",
+  "confidence": "low",
+  "reason": "At the moment A1 A2 C4 E4 C5 sound, a plain A minor triad, which is the expert's iv; the D#4 over A at 80 and the resolution to G#1 with B and E (I6) give V2 some footing, but B and F# never sound and C and E would both be non-chord tones."
+ }
+]

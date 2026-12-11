@@ -1,0 +1,86 @@
+C046: variations-and-grounds-beethoven-ludwig-van-woo-65, measure 540, time 1119.38 (quarter notes from the start)
+judging point: time 1127.38 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: I6 | D: I6
+chord to judge: I in D (D major), as a Roman numeral
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-65 around 1119.38
+--- expert (main)
+m537     1112.00   D: I [DM]
+m537     1113.00   D: V [AM]
+m538     1114.00   D: I6 [DM]
+m539     1116.00   D: IV [GM]
+m540     1118.00   D: I6 [DM]
+--- expert (B)
+m537     1112.00   D: I [DM]
+m537     1113.00   D: V [AM]
+m538     1114.00   D: I6 [DM]
+m539     1116.00   D: IV [GM]
+m540     1118.00   D: I6 [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m536 1111.38: C#5
+  m536 1111.5: D5
+  m536 1111.62: E5
+  m536 1111.75: F#5
+  m536 1111.88: G5
+  m537 1112: D4 F#4 A5
+  m537 1112.25: A4 [D4 F#4]
+  m537 1112.5: B4
+  m537 1112.75: A4
+  m537 1113: A3 E4 A5
+  m537 1113.25: A4 [A3 E4]
+  m537 1113.5: B4
+  m537 1113.75: A4
+  m538 1114: F#3 D4 A5
+  m538 1114.25: A4 [F#3 D4]
+  m538 1114.5: B4 [F#3 D4]
+  m538 1114.75: A4 [F#3 D4]
+  m538 1115: A5 [F#3 D4]
+  m538 1115.25: A4 [F#3 D4]
+  m538 1115.5: B4 [F#3 D4]
+  m538 1115.75: A3 C#4 A4
+  m539 1116: G3 B3 D6
+  m539 1116.25: D5 [G3 B3]
+  m539 1116.5: E5 [G3 B3]
+  m539 1116.75: D5 [G3 B3]
+  m539 1117: G3 B3 D6
+  m539 1117.25: D5 [G3 B3]
+  m539 1117.5: D4 E5
+  m539 1117.75: D5 [D4]
+  m540 1118: F#3 A3 D6
+  m540 1118.25: D5 [F#3 A3]
+  m540 1118.5: E5 [F#3 A3]
+  m540 1118.75: D5 [F#3 A3]
+  m540 1119: D6
+  m540 1119.25: D5   <== the moment, at time 1119.38, while these notes sound
+  m540 1119.5: E5
+  m540 1119.75: E3 G3 D5
+  m541 1120: D3 F#3 A5
+  m541 1120.25: D5 [D3 F#3]
+  m541 1120.5: E5
+  m541 1120.75: D5
+  m541 1121: D3 F#3 A5
+  m541 1121.25: D5 [D3 F#3]
+  m541 1121.5: E5 [D3 F#3]
+  m541 1121.75: D5 [D3 F#3]
+  m542 1122: G2 E3 G5
+  m542 1122.25: B4 [G2 E3]
+  m542 1122.5: C#5
+  m542 1122.75: B4
+  m542 1123: G2 E3 G5
+  m542 1123.25: B4 [G2 E3]
+  m542 1123.5: C#5 [G2 E3]
+  m542 1123.75: B4 [G2 E3]
+  m543 1124: A2 C#3 E5
+  m543 1124.25: A4 [A2 C#3]
+  m543 1124.5: B4
+  m543 1124.75: A4
+  m543 1125: A2 C#3 E5
+  m543 1125.25: A4 [A2 C#3]
+  m543 1125.5: B4 [A2 C#3]
+  m543 1125.75: A4 [A2 C#3]
+  m544 1126: D2 D3 F#5
+  m544 1126.25: A4 [D2 D3]
+  m544 1126.5: B4
+  m544 1126.75: A4
+  m544 1127: F#5
+  m544 1127.25: A4   (last onset heard by the judging point)

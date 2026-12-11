@@ -1,0 +1,74 @@
+C008: piano-sonatas-beethoven-ludwig-van-op022-1, measure 119, time 475.75 (quarter notes from the start)
+judging point: time 483.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: V7
+chord to judge: V43 in Bb (B-flat major), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op022-1 around 475.75
+--- expert (main)
+m118      469.00   Bb: V7 [FMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m117 467.75: F3 [Bb1]
+  m117 468: A1 Eb4
+  m117 468.25: C4 [A1]
+  m117 468.5: G1 A3
+  m117 468.75: F3 [G1]
+  m118 469: F1 Eb4
+  m118 469.25: C4 [F1]
+  m118 469.5: A3 [F1]
+  m118 469.75: F3 [F1]
+  m118 470: Eb4 [F1]
+  m118 470.25: C4 [F1]
+  m118 470.5: A3 [F1]
+  m118 470.75: F3 [F1]
+  m118 471: Eb4 [F1]
+  m118 471.25: C4 [F1]
+  m118 471.5: A3 [F1]
+  m118 471.75: F3 [F1]
+  m118 472: Eb4 [F1]
+  m118 472.25: C4 [F1]
+  m118 472.5: A3 [F1]
+  m118 472.75: F3 [F1]
+  m119 473: Eb4 [F1]
+  m119 473.25: C4 [F1]
+  m119 473.5: A3 [F1]
+  m119 473.75: F3 [F1]
+  m119 474: Eb4 [F1]
+  m119 474.25: C4 [F1]
+  m119 474.5: A3 [F1]
+  m119 474.75: F3 [F1]
+  m119 475: C2 Eb4
+  m119 475.25: C4 [C2]
+  m119 475.5: Bb1 A3
+  m119 475.75: F3 [Bb1]   <== the moment
+  m119 476: A1 Eb4
+  m119 476.25: C4 [A1]
+  m119 476.5: G1 A3
+  m119 476.75: F3 [G1]
+  m120 477: F1 Eb4
+  m120 477.25: C4 [F1]
+  m120 477.5: A3 [F1]
+  m120 477.75: F3 [F1]
+  m120 478: Eb4 [F1]
+  m120 478.25: C4 [F1]
+  m120 478.5: A3 [F1]
+  m120 478.75: F3 [F1]
+  m120 479: C2 Eb4
+  m120 479.25: C4 [C2]
+  m120 479.5: Bb1 A3
+  m120 479.75: F3 [Bb1]
+  m120 480: A1 Eb4
+  m120 480.25: C4 [A1]
+  m120 480.5: G1 A3
+  m120 480.75: F3 [G1]
+  m121 481: F1 Eb4
+  m121 481.25: C4 [F1]
+  m121 481.5: A3 [F1]
+  m121 481.75: F3 [F1]
+  m121 482: Eb4 [F1]
+  m121 482.25: C4 [F1]
+  m121 482.5: A3 [F1]
+  m121 482.75: F3 [F1]
+  m121 483: C2 Eb4
+  m121 483.25: C4 [C2]
+  m121 483.5: Bb1 A3
+  m121 483.75: F3 [Bb1]   (last onset heard by the judging point)

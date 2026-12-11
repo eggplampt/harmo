@@ -1,0 +1,29 @@
+C054: quartets-beethoven-ludwig-van-op132-5, measure 310, time 929.5 (quarter notes from the start)
+judging point: time 937.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: V64
+chord to judge: V64 in a (A minor), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op132-5 around 929.5
+--- expert (main)
+m308      923.00   A: V6 [EM]
+m309      924.00   A: viio6/ii [A#d]
+m309      926.00   A: V64/V [BM]
+m310      927.00   A: V [EM]
+m310      929.00   A: V64 [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m308 922: A3 C#4 [C#6]
+  m308 923: G#3 E4 B5
+  m309 924: F#3 A5 [E4]
+  m309 925: D#4 [F#3 A5]
+  m309 926: F#3 B5 [D#4]
+  m310 927: E3 A5 [D#4]
+  m310 928: E4 [E3 A5]
+  m310 929: B3 E4 G#5   <== the moment, at time 929.5, while these notes sound
+  m311 930: E3 G5 [B3]
+  m311 931: D4 [E3 G5]
+  m311 932: E3 C#4 A5
+  m312 933: C#4 G5 [E3]
+  m312 934: D3 D4 [G5]
+  m312 935: D3 A3 F#5
+  m313 936: F#6 [D3 A3]
+  m313 937: C#3 [A3 F#6]   (last onset heard by the judging point)

@@ -1,0 +1,667 @@
+[
+ {
+  "name": "C001",
+  "piece": "early-choral-bach-johann-sebastian-chorales-092",
+  "time": 40.5,
+  "measure": "11",
+  "judging_point": 48.5,
+  "experts": [
+   "b: V7",
+   "b: V7"
+  ],
+  "chord": "V7 in B (B major), as a Roman numeral"
+ },
+ {
+  "name": "C002",
+  "piece": "early-choral-bach-johann-sebastian-chorales-169",
+  "time": 47.125,
+  "measure": "12",
+  "judging_point": 55.125,
+  "experts": [
+   "A: V"
+  ],
+  "chord": "I in E (E major), as a Roman numeral"
+ },
+ {
+  "name": "C003",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-17",
+  "time": 166.75,
+  "measure": "42",
+  "judging_point": 174.75,
+  "experts": [
+   "d: viio6"
+  ],
+  "chord": "iio in d (D minor), as a Roman numeral"
+ },
+ {
+  "name": "C004",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-2",
+  "time": 102.375,
+  "measure": "34",
+  "judging_point": 110.375,
+  "experts": [
+   "A: vi"
+  ],
+  "chord": "I7 in A (A major), as a Roman numeral"
+ },
+ {
+  "name": "C005",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-20",
+  "time": 328.125,
+  "measure": "83",
+  "judging_point": 336.125,
+  "experts": [
+   "g: V"
+  ],
+  "chord": "V in G (G major), as a Roman numeral"
+ },
+ {
+  "name": "C006",
+  "piece": "early-choral-bach-johann-sebastian-chorales-138",
+  "time": 12.875,
+  "measure": "4",
+  "judging_point": 20.875,
+  "experts": [
+   "e: IV6/V"
+  ],
+  "chord": "V6/iv in e (E minor), as a Roman numeral"
+ },
+ {
+  "name": "C007",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-01",
+  "time": 204.25,
+  "measure": "52",
+  "judging_point": 212.25,
+  "experts": [
+   "Bb: I"
+  ],
+  "chord": "III in g (G minor), as a Roman numeral"
+ },
+ {
+  "name": "C008",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op022-1",
+  "time": 475.75,
+  "measure": "119",
+  "judging_point": 483.75,
+  "experts": [
+   "Bb: V7"
+  ],
+  "chord": "V43 in Bb (B-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C009",
+  "piece": "quartets-beethoven-ludwig-van-op131-1",
+  "time": 234.125,
+  "measure": "59",
+  "judging_point": 242.125,
+  "experts": [
+   "B: V43/bVII"
+  ],
+  "chord": "I6 in E (E major), as a Roman numeral"
+ },
+ {
+  "name": "C010",
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+  "time": 1537.25,
+  "measure": "385",
+  "judging_point": 1545.25,
+  "experts": [
+   "e: i"
+  ],
+  "chord": "vi in G (G major), as a Roman numeral"
+ },
+ {
+  "name": "C011",
+  "piece": "early-choral-bach-johann-sebastian-chorales-273",
+  "time": 45.5,
+  "measure": "13",
+  "judging_point": 53.5,
+  "experts": [
+   "D: IV7"
+  ],
+  "chord": "IV6 in D (D major), as a Roman numeral"
+ },
+ {
+  "name": "C012",
+  "piece": "openscore-liedercorpus-chausson-ernest-7-melodies-op-2-7-le-colibri",
+  "time": 80.875,
+  "measure": "17",
+  "judging_point": 88.875,
+  "experts": [
+   "ab: i"
+  ],
+  "chord": "i in Ab (A-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C013",
+  "piece": "quartets-beethoven-ludwig-van-op018-no6-1",
+  "time": 201.25,
+  "measure": "51",
+  "judging_point": 209.25,
+  "experts": [
+   "f: viio6"
+  ],
+  "chord": "viio6 in F (F major), as a Roman numeral"
+ },
+ {
+  "name": "C014",
+  "piece": "quartets-beethoven-ludwig-van-op059-no3-4",
+  "time": 744.75,
+  "measure": "186",
+  "judging_point": 752.75,
+  "experts": [
+   "c: V7/iv"
+  ],
+  "chord": "V7/IV in C (C major), as a Roman numeral"
+ },
+ {
+  "name": "C015",
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-17-im-dorfe",
+  "time": 92.125,
+  "measure": "16",
+  "judging_point": 100.125,
+  "experts": [
+   "D: i64"
+  ],
+  "chord": "i64 in d (D minor), as a Roman numeral"
+ },
+ {
+  "name": "C016",
+  "piece": "early-choral-bach-johann-sebastian-chorales-037",
+  "time": 5.5,
+  "measure": "2",
+  "judging_point": 13.5,
+  "experts": [
+   "a: i",
+   "a: i"
+  ],
+  "chord": "iiø2 in a (A minor), as a Roman numeral"
+ },
+ {
+  "name": "C017",
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 1434.75,
+  "measure": "358",
+  "judging_point": 1442.75,
+  "experts": [
+   "E: V"
+  ],
+  "chord": "V64 in E (E major), as a Roman numeral"
+ },
+ {
+  "name": "C018",
+  "piece": "early-choral-bach-johann-sebastian-chorales-172",
+  "time": 27.625,
+  "measure": "7",
+  "judging_point": 35.625,
+  "experts": [
+   "c: V65"
+  ],
+  "chord": "V65/ii in Bb (B-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C019",
+  "piece": "quartets-beethoven-ludwig-van-op130-1",
+  "time": 60.875,
+  "measure": "19",
+  "judging_point": 68.875,
+  "experts": [
+   "Bb: I"
+  ],
+  "chord": "V7 in Bb (B-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C020",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k332-3",
+  "time": 417.875,
+  "measure": "140",
+  "judging_point": 425.875,
+  "experts": [
+   "F: V7",
+   "F: V7"
+  ],
+  "chord": "V7 in f (F minor), as a Roman numeral"
+ },
+ {
+  "name": "C021",
+  "piece": "quartets-beethoven-ludwig-van-op127-3",
+  "time": 427.0,
+  "measure": "143",
+  "judging_point": 435.0,
+  "experts": [
+   "Eb: i"
+  ],
+  "chord": "i in eb (E-flat minor), as a Roman numeral"
+ },
+ {
+  "name": "C022",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-09",
+  "time": 235.625,
+  "measure": "59",
+  "judging_point": 243.625,
+  "experts": [
+   "d: V"
+  ],
+  "chord": "V in D (D major), as a Roman numeral"
+ },
+ {
+  "name": "C023",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no1-1",
+  "time": 453.625,
+  "measure": "227",
+  "judging_point": 461.625,
+  "experts": [
+   "e: i"
+  ],
+  "chord": "i6 in e (E minor), as a Roman numeral"
+ },
+ {
+  "name": "C024",
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-1",
+  "time": 516.75,
+  "measure": "129",
+  "judging_point": 524.75,
+  "experts": [
+   "Bb: I64",
+   "Bb: I64"
+  ],
+  "chord": "IV64 in F (F major), as a Roman numeral"
+ },
+ {
+  "name": "C025",
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 297.875,
+  "measure": "100",
+  "judging_point": 305.875,
+  "experts": [
+   "A: I"
+  ],
+  "chord": "viio in D (D major), as a Roman numeral"
+ },
+ {
+  "name": "C026",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no2-1",
+  "time": 630.875,
+  "measure": "158",
+  "judging_point": 638.875,
+  "experts": [
+   "f: i"
+  ],
+  "chord": "I64 in Db (D-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C027",
+  "piece": "quartets-haydn-franz-joseph-op20-no2-4",
+  "time": 316.625,
+  "measure": "106",
+  "judging_point": 324.625,
+  "experts": [
+   "F: viio7/ii"
+  ],
+  "chord": "viio7/iv in d (D minor), as a Roman numeral"
+ },
+ {
+  "name": "C028",
+  "piece": "quartets-beethoven-ludwig-van-op018-no6-1",
+  "time": 282.625,
+  "measure": "71",
+  "judging_point": 290.625,
+  "experts": [
+   "F: vi"
+  ],
+  "chord": "i in d (D minor), as a Roman numeral"
+ },
+ {
+  "name": "C029",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-4",
+  "time": 373.0,
+  "measure": "93",
+  "judging_point": 381.0,
+  "experts": [
+   "A: V7"
+  ],
+  "chord": "V7 in a (A minor), as a Roman numeral"
+ },
+ {
+  "name": "C030",
+  "piece": "early-choral-bach-johann-sebastian-chorales-166",
+  "time": 46.375,
+  "measure": "13",
+  "judging_point": 54.375,
+  "experts": [
+   "g: V65/V"
+  ],
+  "chord": "V65/V in G (G major), as a Roman numeral"
+ },
+ {
+  "name": "C031",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-13",
+  "time": 397.0,
+  "measure": "100",
+  "judging_point": 405.0,
+  "experts": [
+   "a: i"
+  ],
+  "chord": "iiø7 in a (A minor), as a Roman numeral"
+ },
+ {
+  "name": "C032",
+  "piece": "quartets-beethoven-ludwig-van-op095-1",
+  "time": 288.375,
+  "measure": "73",
+  "judging_point": 296.375,
+  "experts": [
+   "f: V7/V"
+  ],
+  "chord": "V7/iii in Ab (A-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C033",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-09",
+  "time": 227.125,
+  "measure": "57",
+  "judging_point": 235.125,
+  "experts": [
+   "d: v"
+  ],
+  "chord": "vi in C (C major), as a Roman numeral"
+ },
+ {
+  "name": "C034",
+  "piece": "openscore-liedercorpus-reichardt-louise-zwolf-gesange-op-3-10-der-mond",
+  "time": 43.625,
+  "measure": "22",
+  "judging_point": 51.625,
+  "experts": [
+   "E: i"
+  ],
+  "chord": "i in e (E minor), as a Roman numeral"
+ },
+ {
+  "name": "C035",
+  "piece": "early-choral-bach-johann-sebastian-chorales-084",
+  "time": 37.125,
+  "measure": "10",
+  "judging_point": 45.125,
+  "experts": [
+   "A: ii6",
+   "A: ii6"
+  ],
+  "chord": "vi6 in D (D major), as a Roman numeral"
+ },
+ {
+  "name": "C036",
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-6-lieder-op-1-6-gondellied",
+  "time": 49.25,
+  "measure": "17",
+  "judging_point": 57.25,
+  "experts": [
+   "A: V"
+  ],
+  "chord": "V in a (A minor), as a Roman numeral"
+ },
+ {
+  "name": "C037",
+  "piece": "early-choral-bach-johann-sebastian-chorales-354",
+  "time": 37.75,
+  "measure": "11",
+  "judging_point": 45.75,
+  "experts": [
+   "G: V6/V"
+  ],
+  "chord": "ii6 in G (G major), as a Roman numeral"
+ },
+ {
+  "name": "C038",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "time": 664.625,
+  "measure": "222",
+  "judging_point": 672.625,
+  "experts": [
+   "Ab: ii65"
+  ],
+  "chord": "vi65 in Db (D-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C039",
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+  "time": 1234.75,
+  "measure": "309",
+  "judging_point": 1242.75,
+  "experts": [
+   "e: V64/iv"
+  ],
+  "chord": "V6/iv in e (E minor), as a Roman numeral"
+ },
+ {
+  "name": "C040",
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-5-unmindful-of-the-roses",
+  "time": 80.5,
+  "measure": "27",
+  "judging_point": 88.5,
+  "experts": [
+   "E: iv"
+  ],
+  "chord": "V2 in E (E major), as a Roman numeral"
+ },
+ {
+  "name": "C041",
+  "piece": "early-choral-bach-johann-sebastian-chorales-371",
+  "time": 46.875,
+  "measure": "13",
+  "judging_point": 54.875,
+  "experts": [
+   "e: I"
+  ],
+  "chord": "I in E (E major), as a Roman numeral"
+ },
+ {
+  "name": "C042",
+  "piece": "quartets-beethoven-ludwig-van-op131-4",
+  "time": 72.25,
+  "measure": "36",
+  "judging_point": 80.25,
+  "experts": [
+   "A: I6"
+  ],
+  "chord": "V6/IV in A (A major), as a Roman numeral"
+ },
+ {
+  "name": "C043",
+  "piece": "quartets-haydn-franz-joseph-op20-no5-4",
+  "time": 100.125,
+  "measure": "26",
+  "judging_point": 108.125,
+  "experts": [
+   "f: V7/III"
+  ],
+  "chord": "V in Ab (A-flat major), as a Roman numeral"
+ },
+ {
+  "name": "C044",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op090-1",
+  "time": 314.875,
+  "measure": "105",
+  "judging_point": 322.875,
+  "experts": [
+   "C: V7"
+  ],
+  "chord": "It6 in G (G major), as a Roman numeral"
+ },
+ {
+  "name": "C045",
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-1",
+  "time": 640.125,
+  "measure": "213",
+  "judging_point": 648.125,
+  "experts": [],
+  "chord": "V6 in eb (E-flat minor), as a Roman numeral"
+ },
+ {
+  "name": "C046",
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-65",
+  "time": 1119.375,
+  "measure": "540",
+  "judging_point": 1127.375,
+  "experts": [
+   "D: I6",
+   "D: I6"
+  ],
+  "chord": "I in D (D major), as a Roman numeral"
+ },
+ {
+  "name": "C047",
+  "piece": "quartets-beethoven-ludwig-van-op074-1",
+  "time": 433.0,
+  "measure": "109",
+  "judging_point": 441.0,
+  "experts": [
+   "C: I"
+  ],
+  "chord": "I6 in C (C major), as a Roman numeral"
+ },
+ {
+  "name": "C048",
+  "piece": "early-choral-bach-johann-sebastian-chorales-274",
+  "time": 43.75,
+  "measure": "11",
+  "judging_point": 51.75,
+  "experts": [
+   "F: V65/IV"
+  ],
+  "chord": "I65 in F (F major), as a Roman numeral"
+ },
+ {
+  "name": "C049",
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-4",
+  "time": 458.375,
+  "measure": "115",
+  "judging_point": 466.375,
+  "experts": [
+   "d: V2"
+  ],
+  "chord": "V2/vi in F (F major), as a Roman numeral"
+ },
+ {
+  "name": "C050",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-08",
+  "time": 303.25,
+  "measure": "76",
+  "judging_point": 311.25,
+  "experts": [
+   "d: V/IV"
+  ],
+  "chord": "I in d (D minor), as a Roman numeral"
+ },
+ {
+  "name": "C051",
+  "piece": "quartets-beethoven-ludwig-van-op131-4",
+  "time": 852.125,
+  "measure": "221",
+  "judging_point": 860.125,
+  "experts": [
+   "A: V65"
+  ],
+  "chord": "V6 in A (A major), as a Roman numeral"
+ },
+ {
+  "name": "C052",
+  "piece": "early-choral-bach-johann-sebastian-chorales-078",
+  "time": 40.875,
+  "measure": "10",
+  "judging_point": 48.875,
+  "experts": [
+   "b: V7",
+   "b: V7"
+  ],
+  "chord": "V7 in B (B major), as a Roman numeral"
+ },
+ {
+  "name": "C053",
+  "piece": "openscore-liedercorpus-wolf-hugo-eichendorff-lieder-08-nachtzauber",
+  "time": 137.125,
+  "measure": "46",
+  "judging_point": 145.125,
+  "experts": [
+   "B: V7"
+  ],
+  "chord": "V7 in b (B minor), as a Roman numeral"
+ },
+ {
+  "name": "C054",
+  "piece": "quartets-beethoven-ludwig-van-op132-5",
+  "time": 929.5,
+  "measure": "310",
+  "judging_point": 937.5,
+  "experts": [
+   "A: V64"
+  ],
+  "chord": "V64 in a (A minor), as a Roman numeral"
+ },
+ {
+  "name": "C055",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no2-1",
+  "time": 150.125,
+  "measure": "75",
+  "judging_point": 158.125,
+  "experts": [
+   "e: viio65"
+  ],
+  "chord": "viio65/vi in G (G major), as a Roman numeral"
+ },
+ {
+  "name": "C056",
+  "piece": "quartets-haydn-franz-joseph-op20-no1-1",
+  "time": 243.125,
+  "measure": "61",
+  "judging_point": 251.125,
+  "experts": [
+   "Eb: vi"
+  ],
+  "chord": "i6 in c (C minor), as a Roman numeral"
+ },
+ {
+  "name": "C057",
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-02",
+  "time": 199.875,
+  "measure": "50",
+  "judging_point": 207.875,
+  "experts": [
+   "a: i"
+  ],
+  "chord": "v in d (D minor), as a Roman numeral"
+ },
+ {
+  "name": "C058",
+  "piece": "early-choral-bach-johann-sebastian-chorales-360",
+  "time": 36.875,
+  "measure": "9",
+  "judging_point": 44.875,
+  "experts": [
+   "f#: V/III"
+  ],
+  "chord": "V in A (A major), as a Roman numeral"
+ },
+ {
+  "name": "C059",
+  "piece": "early-choral-bach-johann-sebastian-chorales-262",
+  "time": 2.75,
+  "measure": "1",
+  "judging_point": 10.75,
+  "experts": [
+   "g: viio6"
+  ],
+  "chord": "viio6/ii in F (F major), as a Roman numeral"
+ },
+ {
+  "name": "C060",
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no3-1",
+  "time": 350.25,
+  "measure": "88",
+  "judging_point": 358.25,
+  "experts": [
+   "G: V7"
+  ],
+  "chord": "V in G (G major), as a Roman numeral"
+ }
+]

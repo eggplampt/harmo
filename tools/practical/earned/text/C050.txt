@@ -1,0 +1,31 @@
+C050: early-choral-monteverdi-claudio-madrigals-book-4-08, measure 76, time 303.25 (quarter notes from the start)
+judging point: time 311.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: d: V/IV
+chord to judge: I in d (D minor), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-4-08 around 303.25
+--- expert (main)
+m74       295.50   d: iio6 [Ed]
+m75       296.00   d: V [AM]
+m75       297.00   d: i64 [Dm]
+m75       298.00   d: V [AM]
+m76       300.00   d: V/iv [DM]
+m76       301.00   d: iv64 [Gm]
+m76       303.00   d: V/IV [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m74 295.5: G3 B3 E4
+  m75 296: A3 C#4 F4
+  m75 296.5: E4 [A3 C#4]
+  m75 297: D4 F4 [A3]
+  m75 297.5: D4 [A3 D4]
+  m75 298: E4 [A3 D4]
+  m75 299: C#4 [A3 E4]
+  m76 300: D3 D4 F#4 A4
+  m76 301: G4 Bb4 [D3 D4]
+  m76 303: F#4 A4 [D3 D4]   <== the moment, at time 303.25, while these notes sound
+  m77 304: D3 F#4 A4
+  m77 305: G4 Bb4 [D3]
+  m77 307: F#4 A4 [D3]
+  m78 308: B3 G4
+  m78 309: C4 G4 [G4]
+  m78 311: B3 D4 [G4]   (last onset heard by the judging point)

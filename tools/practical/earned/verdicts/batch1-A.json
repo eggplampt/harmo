@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C001",
+  "verdict": "less usual",
+  "difference": "same chord, key major instead of minor",
+  "confidence": "medium",
+  "reason": "F#3 A#3 C#5 E4 is F#7 either way, and it resolves to a B major chord (D#4) at 41, but the phrase before has D5, G3 and a C#-E-G-B chord, so B minor with a major final chord is the usual reading."
+ },
+ {
+  "name": "C002",
+  "verdict": "another hearing",
+  "difference": "another key: tonic of E rather than dominant of A",
+  "confidence": "medium",
+  "reason": "E3 G#3 B3 E4 is reached twice through B major/B7 with D#, so it can be heard as a local tonic; the A major chord at 48 equally supports the expert's dominant ending in A."
+ },
+ {
+  "name": "C003",
+  "verdict": "wrong",
+  "difference": "another chord: E-G-Bb instead of C#-E-G",
+  "confidence": "medium",
+  "reason": "Over E3 the upper voices have E5 G5 and then C#5 E5 at 167, resolving to D; there is no Bb anywhere, so the chord is the leading-note triad over E, not ii diminished."
+ },
+ {
+  "name": "C004",
+  "verdict": "wrong",
+  "difference": "another chord: A major seventh instead of F# minor",
+  "confidence": "high",
+  "reason": "The bar is an arpeggio from bass F#3 through C#4 A4 F#5 to A4 C#5; there is no E or G#, and F# is the root, so I7 does not fit."
+ },
+ {
+  "name": "C005",
+  "verdict": "less usual",
+  "difference": "same chord, key major instead of minor",
+  "confidence": "medium",
+  "reason": "D3 F#3 A3 D4 A4 is the dominant either way, but Bb3 D4 G4 and Bb4 follow at 334-335, which points to G minor as the expert has it."
+ },
+ {
+  "name": "C006",
+  "verdict": "another hearing",
+  "difference": "same chord and bass, another numeral (dominant of iv rather than IV of V)",
+  "confidence": "medium",
+  "reason": "G#3 B3 E4 E5 is an E major sixth chord; it moves to A#3 C#4 F#4 E5 and B major, which favours the expert's approach to B, but naming an E major chord in E minor as dominant of A is the ordinary spelling and can be held."
+ },
+ {
+  "name": "C007",
+  "verdict": "less usual",
+  "difference": "same chord, another key: III of G minor rather than I of B-flat",
+  "confidence": "medium",
+  "reason": "The Bb chord is approached by F major (F3 A3 C4) and followed by Eb, F and Bb again at 210-212, a cadence in B-flat, so hearing it still in G minor is possible but not preferred."
+ },
+ {
+  "name": "C008",
+  "verdict": "less usual",
+  "difference": "another inversion",
+  "confidence": "low",
+  "reason": "The bass runs C2 Bb1 A1 G1 down to the pedal F1 under F3 A3 C4 Eb4; Bb1 sounds at the moment, not C, and most would call the whole thing V7 with a passing bass rather than a 43."
+ },
+ {
+  "name": "C009",
+  "verdict": "wrong",
+  "difference": "another chord and bass, another key",
+  "confidence": "high",
+  "reason": "The bass is B2 with F#4 C#5 A5 moving to E4 D5 G#5, an E seventh chord over B with D natural that resolves to A major at 235; the bass is not G# and the D natural rules out a plain tonic of E."
+ },
+ {
+  "name": "C010",
+  "verdict": "wrong",
+  "difference": "same chord, another key: vi of G rather than i of E minor",
+  "confidence": "medium",
+  "reason": "E3 G3 B3 E5 follows B2 F#4 A4 D#5 resolving to E and sits on an E pedal that returns at 1540 and 1544; nothing establishes G major."
+ },
+ {
+  "name": "C011",
+  "verdict": "another hearing",
+  "difference": "another inversion, seventh left out",
+  "confidence": "low",
+  "reason": "At the moment the bass has leapt from B2 to G2 under B3 D4 with F#4 passing from G4 to E4; the reading keeps the beat's G major sixth chord and treats the F# as passing, where the expert labels the eighth note with its seventh."
+ },
+ {
+  "name": "C012",
+  "verdict": "same",
+  "difference": "same chord, key written as major with a minor tonic",
+  "confidence": "medium",
+  "reason": "Ab2 Ab3 Cb4 Eb4 Cb5 is the A-flat minor tonic in both; the lowercase numeral in A-flat major says the same minor tonic, and the F naturals in the Bb-Db-F-Ab chord before even favour a major-key frame."
+ },
+ {
+  "name": "C013",
+  "verdict": "wrong",
+  "difference": "same chord, key major instead of minor",
+  "confidence": "medium",
+  "reason": "G4 Bb4 E5 alternates with F4 Ab4 F5 and follows F4 Ab4 C5, with Db4 at 205 and F3 Ab3 at 208; the key is plainly F minor, not F major."
+ },
+ {
+  "name": "C014",
+  "verdict": "wrong",
+  "difference": "same chord, major key and major target instead of minor",
+  "confidence": "medium",
+  "reason": "C2 C3 G3 Bb3 E4 carries Ab4 and Db5 neighbours and resolves to F2 Ab3 C4 F4 Ab4, an F minor chord, then Eb3 C4 G4; the target is iv in C minor, not IV in C major."
+ },
+ {
+  "name": "C015",
+  "verdict": "same",
+  "difference": "same chord and numeral, key written as minor",
+  "confidence": "medium",
+  "reason": "A2 D3 F3 F5 with E5 is the D minor six-four in both; the bar before has F#, the cadential A chord after has C#, so calling the key D major with a minor tonic or D minor is a matter of writing."
+ },
+ {
+  "name": "C016",
+  "verdict": "another hearing",
+  "difference": "another chord: passing eighth labelled as ii half-diminished over A",
+  "confidence": "medium",
+  "reason": "D4 and B4 move over held A3 A4, giving A-D-A-B that leads to E3 E4 A4 B4 and G#4; it can be heard as a supertonic seventh over A preparing the dominant, or as passing notes within the A minor chord struck at 5."
+ },
+ {
+  "name": "C017",
+  "verdict": "less usual",
+  "difference": "another inversion",
+  "confidence": "low",
+  "reason": "Only the single line F#5 then B5 sounds, repeated in lower octaves; B is the root and nothing gives an F# bass under it, though the line does outline F#-B."
+ },
+ {
+  "name": "C018",
+  "verdict": "another hearing",
+  "difference": "same chord, another key: dominant of ii in B-flat rather than V of C minor",
+  "confidence": "medium",
+  "reason": "B2 F4 G4 D5 resolves to C3 Eb4 G4 Eb5 right after an F major half cadence in B-flat; the following phrase stays in C minor with Ab and cadences G to C at 33-34, so the expert's key is the stronger but the tonicisation can be held."
+ },
+ {
+  "name": "C019",
+  "verdict": "less usual",
+  "difference": "another chord: a sixteenth of the scale run labelled V7",
+  "confidence": "medium",
+  "reason": "F3 A3 Eb5 G5 is one step in a run of parallel thirds down from Bb3 D4 to Bb2 D3 over a B-flat tonic bar; the notes fit F7 but most would hear passing motion within I."
+ },
+ {
+  "name": "C020",
+  "verdict": "less usual",
+  "difference": "same chord, key minor instead of major",
+  "confidence": "medium",
+  "reason": "C3 C4 G4 Bb4 E5 resolves to A4 C5 F5 with A natural at 418 and again at 421, so F major is preferred, though the Db chord and augmented sixth just before give the minor colouring some ground."
+ }
+]

@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C041",
+  "verdict": "less usual",
+  "difference": "same chord, major key instead of minor with raised third",
+  "confidence": "medium",
+  "reason": "E G# B closes a phrase that ran in E minor (Em, C, F#ø65, B7 just before), so the major tonic is a Picardy third rather than E major as key."
+ },
+ {
+  "name": "C042",
+  "verdict": "another hearing",
+  "difference": "same chord and bass, heard as dominant of IV",
+  "confidence": "medium",
+  "reason": "C#4 E4 A4 is a plain A triad at the moment, but G4 joins at 73 and it resolves to D F# at 74, so hearing it as V6/IV is tenable beside I6."
+ },
+ {
+  "name": "C043",
+  "verdict": "another hearing",
+  "difference": "another key (relative major), seventh left out",
+  "confidence": "medium",
+  "reason": "Eb3 Bb3 with Ab5 suspended sounds at the moment; Db comes only at 101 and the chord resolves to Ab at 104, so plain V of Ab is tenable beside V7/III in f."
+ },
+ {
+  "name": "C044",
+  "verdict": "less usual",
+  "difference": "another chord and key: passing augmented sixth instead of prolonged V7",
+  "confidence": "low",
+  "reason": "C#2/C#3 against Eb4 do close onto D at 315, but they are one step in a chromatic wedge (G-A-B-C-C#-D-Eb... against G-F#-F-E-Eb-D...) out of G7, and C# not Eb is in the bass."
+ },
+ {
+  "name": "C045",
+  "verdict": "less usual",
+  "difference": "expert gives no label; reading labels it, in the minor mode",
+  "confidence": "low",
+  "reason": "D3 F3 F4 Bb4 Bb5 is a Bb triad over D, fitting V6 on Eb, but the tonic just heard at 636 was Eb G Bb with G natural, so E-flat minor is not supported."
+ },
+ {
+  "name": "C046",
+  "verdict": "less usual",
+  "difference": "another inversion",
+  "confidence": "medium",
+  "reason": "Only D5/D6 sound at the moment, but the bass of the bar is F#3 A3 from 1118 and the line goes F#3-E3-D3, so the root arrives only at 1120."
+ },
+ {
+  "name": "C047",
+  "verdict": "less usual",
+  "difference": "another inversion",
+  "confidence": "medium",
+  "reason": "E3 is the lowest note struck at 433, but it alternates with C3 as a figuration of the tonic set on C2 at 432 and C3 returns at 433.5."
+ },
+ {
+  "name": "C048",
+  "verdict": "wrong",
+  "difference": "same notes but numeral gives the wrong seventh; not heard as dominant of IV",
+  "confidence": "medium",
+  "reason": "Eb4 over A2 F4 C5 makes a dominant seventh on F that resolves to Bb2 D4 F4 at 44; I65 in F major would mean E natural, which does not sound."
+ },
+ {
+  "name": "C049",
+  "verdict": "less usual",
+  "difference": "same chord, another key (relative major)",
+  "confidence": "medium",
+  "reason": "G3 C#4 with E4 A5 resolves to F3 D4 D6 after Am6, Gm6 and a D minor six-four; F major is never sounded around it."
+ },
+ {
+  "name": "C050",
+  "verdict": "another hearing",
+  "difference": "same chord, tonic with raised third instead of dominant of IV",
+  "confidence": "medium",
+  "reason": "D3 D4 F#4 A4 arrives from the cadence A C# E at 298 and holds a D pedal with neighbouring G Bb, so a major tonic is tenable; it also moves to G B at 308, supporting V/IV."
+ },
+ {
+  "name": "C051",
+  "verdict": "less usual",
+  "difference": "seventh left out",
+  "confidence": "medium",
+  "reason": "D5 sounds with G#3 B3 E4 through the whole chord and is taken up again at 854, so the seventh belongs to the chord."
+ },
+ {
+  "name": "C052",
+  "verdict": "less usual",
+  "difference": "same chord, major key instead of minor",
+  "confidence": "medium",
+  "reason": "F#2 A#3 C#5 E4 follows Em, C#ø7, A#o7 and Bm6 in B minor; the D#4 at 41 is a final major third, not a B major key."
+ },
+ {
+  "name": "C053",
+  "verdict": "less usual",
+  "difference": "same chord, minor key instead of major",
+  "confidence": "low",
+  "reason": "F# A# with E4 resolves at 138 to D#2 B2 A3 B3 and the following bars keep D# and G#, though G and D naturals in m44 give the minor reading some ground."
+ },
+ {
+  "name": "C054",
+  "verdict": "less usual",
+  "difference": "same chord, minor key instead of major",
+  "confidence": "medium",
+  "reason": "B3 E4 G#5 stands between A3 C#4 at 922 and E3 C#4 A5 at 932; C# sounds on both sides and no C natural appears."
+ },
+ {
+  "name": "C055",
+  "verdict": "less usual",
+  "difference": "same chord, another key (relative major)",
+  "confidence": "medium",
+  "reason": "F#4 A4 C5 D#5 is the diminished seventh of E, approached through E7 and F#ø7 and left by the bass run C-B-A-G-F# to E; no G major harmony is heard."
+ },
+ {
+  "name": "C056",
+  "verdict": "another hearing",
+  "difference": "another key (C minor as key), another inversion",
+  "confidence": "medium",
+  "reason": "Db, F#o7, G7 then C3 G3 Eb4 and the cadence F3-G3 B4-C3 at 246-248 make C minor a key, as the reading says; but the bass is C3, not Eb, so i would be better than i6."
+ },
+ {
+  "name": "C057",
+  "verdict": "another hearing",
+  "difference": "same chord, another key and numeral",
+  "confidence": "medium",
+  "reason": "A4 C5 E5 follows Dm and A major with C#4 in D minor, then the music stays on A C E, F and E without C#, G# or Bb, so minor v of D and i of A are both tenable."
+ },
+ {
+  "name": "C058",
+  "verdict": "another hearing",
+  "difference": "same chord, relative major taken as key",
+  "confidence": "medium",
+  "reason": "E3 G#4 E4 B4 resolves to A3 E4 A4 C#5 at 37, so V of A is what is heard; whether A is a key or III of F# minor (cadence C# to F#m at 42-43) is open."
+ },
+ {
+  "name": "C059",
+  "verdict": "less usual",
+  "difference": "same chord, another key",
+  "confidence": "high",
+  "reason": "A3 C4 F#4 A4 lies between Gm chords after an opening D major to Gm, with F#, Eb and C# around; F major is never heard."
+ },
+ {
+  "name": "C060",
+  "verdict": "another hearing",
+  "difference": "seventh left out",
+  "confidence": "medium",
+  "reason": "Only D2 D4 sound at the moment; C natural at 350.5 is a step in the descending scale D-C-B-A-G, and the full D7 with C5 comes only at 354."
+ }
+]

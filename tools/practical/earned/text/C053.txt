@@ -1,0 +1,74 @@
+C053: openscore-liedercorpus-wolf-hugo-eichendorff-lieder-08-nachtzauber, measure 46, time 137.125 (quarter notes from the start)
+judging point: time 145.125 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: B: V7
+chord to judge: V7 in b (B minor), as a Roman numeral
+
+=== openscore-liedercorpus-wolf-hugo-eichendorff-lieder-08-nachtzauber around 137.125
+--- expert (main)
+m45       132.00   B: V7/V [C#Mm7]
+m46       135.00   B: V7 [F#Mm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m44 129.25: D#5 [G2 D5]
+  m44 129.5: D5 E5 [G2]
+  m44 129.75: A2 E4 [D5]
+  m44 130: G2 A#4 C#5
+  m44 130.25: B4 [G2 C#5]
+  m44 130.5: B3 [G2 C#5]
+  m44 130.75: F#4 [G2 C#5]
+  m44 131: G1 G4 [C#5]
+  m44 131.25: G3 [G1 C#5]
+  m44 131.5: E4 B4 [G1]
+  m44 131.75: E#4 [G1 B4]
+  m45 132: F#1 E#5 [E#4]
+  m45 132.25: D#5 [F#1 E#4 E#5]
+  m45 132.5: C#5 [F#1 E#4 E#5]
+  m45 132.75: B#4 [F#1 E#4 E#5]
+  m45 133: C#3 E#3 B3 C#4 B4 [F#1 E#5]
+  m45 133.25: G#4 [F#1 C#3 E#3 B3 C#4 E#5]
+  m45 133.5: E#4 [F#1 C#3 E#3 B3 C#4 E#5]
+  m45 133.75: D#4 [F#1 C#3 E#3 B3 E#5]
+  m45 134: C#4 [F#1 C#3 E#3 B3 E#5]
+  m45 134.25: B#3 [F#1 C#3 E#3 B3 C#4 E#5]
+  m45 134.5: B3 [F#1 C#3 E#3 B3 C#4 E#5]
+  m45 134.75: G#3 [F#1 C#3 E#3 B3 C#4 E#5]
+  m46 135: F#2 E4 E5 F#5 [F#1]
+  m46 135.25: D#5 [F#1 F#2 E4 F#5]
+  m46 135.5: C#5 [F#1 F#2 E4 F#5]
+  m46 135.75: G4 [F#1 F#2 E4 F#5]
+  m46 136: F#3 A#3 F#4 E5 [F#1 F#2 F#5]
+  m46 136.25: D#5 [F#1 F#2 F#3 A#3 F#4 F#5]
+  m46 136.5: C#5 [F#1 F#2 F#3 A#3 F#4 F#5]
+  m46 136.75: G#4 [F#1 F#2 F#3 A#3 F#5]
+  m46 137: F#4 [F#1 F#2 F#3 A#3]   <== the moment, at time 137.125, while these notes sound
+  m46 137.25: E#4 [F#1 F#2 F#3 A#3 F#4]
+  m46 137.5: E4 [F#1 F#2 F#3 A#3 F#4]
+  m46 137.75: C#4 [F#1 F#2 F#3 A#3 F#4]
+  m47 138: D#2 B2 A3 B3
+  m47 138.25: G#4 [D#2 B2]
+  m47 138.5: D#2 B2 A4 B4
+  m47 138.75: A3 B3 [D#2 B2 B4]
+  m47 139: E2 G#4 [B2 B4]
+  m47 139.25: A4 [E2 B2 B4]
+  m47 139.5: E2 B2 A3 B3 B4
+  m47 139.75: G#4 [E2 B2 B4]
+  m47 140: E#2 A4 B4 [B2]
+  m47 140.25: A3 B3 [E#2 B2 B4]
+  m47 140.5: E#2 B2 G#4 [B4]
+  m47 140.75: A4 B4 [E#2 B2]
+  m48 141: F#2 A3 B3 B4 [B2]
+  m48 141.25: G#4 [F#2 B2 B4]
+  m48 141.5: F#2 D#3 A4 C#5
+  m48 141.75: A#3 [F#2 D#3 C#5]
+  m48 142: F##2 G##4 C#5 [D#3]
+  m48 142.25: A#4 [F##2 D#3 C#5]
+  m48 142.5: G#2 D#3 B3 B4
+  m48 142.75: A#4 [G#2 D#3 B4]
+  m48 143: E3 B4 [G#2 B4]
+  m48 143.25: B3 [G#2 E3 B4]
+  m48 143.5: G#2 E3 A#4 D5
+  m48 143.75: B4 [G#2 E3 D5]
+  m49 144: E#3 B3 [G#2]
+  m49 144.25: B#3 [G#2 E#3]
+  m49 144.5: G#2 E#3 C#4 C#5
+  m49 144.75: B#4 [G#2 E#3 C#5]
+  m49 145: A2 C#5 [E#3 C#5]   (last onset heard by the judging point)

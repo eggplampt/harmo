@@ -1,0 +1,20 @@
+C033: early-choral-monteverdi-claudio-madrigals-book-4-09, measure 57, time 227.125 (quarter notes from the start)
+judging point: time 235.125 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: d: v
+chord to judge: vi in C (C major), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-4-09 around 227.125
+--- expert (main)
+m56       220.00   a: VI6 [FM]
+m56       222.00   d: i64 [Dm]
+m57       224.00   d: v [Am]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m56 220: A3 B3 C4 D4 G4
+  m56 221: A3 C4 F4 [A3 C4]
+  m56 222: D4 F4 A4 D5 [A3]
+  m57 224: A2 E4 F4 A4 D5
+  m57 226: E4 G4 C5 [A2 E4]   <== the moment, at time 227.125, while these notes sound
+  m58 228: A2 A3 E4 F4 A4
+  m58 230: D4 [A2 A3 F4 A4]
+  m59 232: A2 A3 D4 E4 A4
+  m59 234: C#4 [A2 A3 E4 A4]   (last onset heard by the judging point)
