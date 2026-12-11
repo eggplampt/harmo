@@ -32,7 +32,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "p. 316 (short modulations that return at once to the first key are better called tonicizations)",
+            locator: "p. 315 (short modulations that return at once to the first key are better called tonicizations)",
         },
         Citation {
             source: CAPLIN_2024,
@@ -49,7 +49,7 @@ pub const RULES: &[Rule] = &[Rule {
             about: "unconfirmed_area",
             text: "A new key is confirmed by a cadence in it; a brief turn to a key that no cadence confirms is better heard as a tonicization within the first key.",
             citation: 1,
-            pages: "p. 316",
+            pages: "p. 315",
         },
         Principle {
             about: "area_confirmed",

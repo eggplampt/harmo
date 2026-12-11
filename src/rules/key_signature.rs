@@ -42,7 +42,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
         Citation {
             source: TEMPERLEY_2001,
-            locator: "p. 169 (Vos and Van Geenen's key-finder gives the first pitch extra weight for the key of which it is the tonic); p. 192 (a primacy factor plausibly operates in key-finding at the beginnings of pieces)",
+            locator: "p. 170 (Vos and Van Geenen's key-finder gives the first pitch extra weight for the key of which it is the tonic); p. 193 (a primacy factor plausibly operates in key-finding at the beginnings of pieces)",
         },
         Citation {
             source: CAPLIN_2024,

@@ -197,7 +197,7 @@ pub struct Judging {
     pub equivalences: Equivalences,
     /// Whether the inversion equivalence credits a label only where the bass it names is the lowest note
     /// sounding at the moment, since a chord's inversion is named by the bass that sounds
-    /// (Kostka, Payne and Almén 2023, p. 134). The verdicts ask it.
+    /// (Kostka, Payne and Almén 2023, p. 43). The verdicts ask it.
     pub inversion_heard: bool,
 }
 

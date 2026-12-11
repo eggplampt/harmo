@@ -27,7 +27,7 @@ pub const BASS_HELD: MemoryKind = MemoryKind {
         },
         Citation {
             source: TEMPERLEY_2001,
-            locator: "pp. 99–100, 103 (a large leap separates two streams; a stream is heard on through a \
+            locator: "pp. 99–100, 102–104 (a large leap separates two streams; a stream is heard on through a \
                       short silence, but not through a long one)",
         },
     ],
@@ -52,7 +52,7 @@ pub const SPAN: Param = Param {
     default: 2.0,
     unit: "quarter notes",
     provenance: "chosen: round 51 (about a second at a moderate tempo, after which Temperley's stream \
-                 model begins a new stream rather than continue one through silence, 2001, p. 103); measured: \
+                 model begins a new stream rather than continue one through silence, 2001, pp. 102, 104); measured: \
                  round 51, with the remembered root offered (1 / 4: tune experts' shared reading +0.03 / +0.08 \
                  against +0.05 at 2; at 4 unexplained alternatives rise beyond what they earn in Mozart and \
                  Beethoven variations)",

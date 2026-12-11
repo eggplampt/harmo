@@ -21,7 +21,7 @@ pub enum KeyVerdict {
     /// or the reading applies one to the tonic of the expert's key:
     /// one tonicizes where the other modulates (Kostka, Payne and Almén 2023, pp. 298, 312).
     Tonicization,
-    /// The expert's tonic in the other mode. Kostka, Payne and Almén (2023, p. 298)
+    /// The expert's tonic in the other mode. Kostka, Payne and Almén (2023, p. 300)
     /// do not count a change of mode as a change of key.
     Parallel,
     /// The relative key of the expert's, which has the same key signature and so the same chords.

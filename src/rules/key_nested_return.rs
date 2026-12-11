@@ -18,7 +18,7 @@ pub const RULES: &[Rule] = &[Rule {
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "p. 316 (short modulations that return at once to the first key are better called tonicizations)",
+            locator: "p. 315 (short modulations that return at once to the first key are better called tonicizations)",
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,

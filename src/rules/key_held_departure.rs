@@ -29,7 +29,7 @@ pub const RULES: &[Rule] = &[Rule {
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "pp. 303, 312 (the point of modulation is the first chord that functions more convincingly in the second key)",
+            locator: "pp. 304, 312 (the point of modulation is the first chord that functions more convincingly in the second key)",
         },
     ],
     principles: &[
@@ -37,7 +37,7 @@ pub const RULES: &[Rule] = &[Rule {
             about: "held_departure",
             text: "A change of key is heard at the first chord that works better in the new key than in the old; a chord that belongs wholly to the old key does not yet show that the key has changed.",
             citation: 1,
-            pages: "pp. 303, 312",
+            pages: "pp. 304, 312",
         },
         Principle {
             about: "borne_out",

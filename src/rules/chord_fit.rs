@@ -113,8 +113,8 @@ pub const RULES: &[Rule] = &[
             },
             Citation {
                 source: BURSTEIN_STRAUS_2016,
-                locator: "p. 285 (the change of harmony is heard where the bass arrives, and the upper notes \
-                          held over it are suspensions)",
+                locator: "p. 285 (an accented embellishing tone, such as a suspension, may delay the full \
+                          arrival of a harmony, which is complete only when it resolves)",
             },
             Citation {
                 source: BURSTEIN_STRAUS_2016,
@@ -159,7 +159,7 @@ pub const RULES: &[Rule] = &[
             },
             Principle {
                 about: "nonchord_tone.arrival_figure",
-                text: "Where the bass arrives on a strong beat, the change of harmony is heard there, and the upper notes held over it are suspensions.",
+                text: "A note on the beat that decorates a chord, such as a suspension, may delay the chord's full arrival: the chord is complete only when that note resolves.",
                 citation: 4,
                 pages: "p. 285",
             },
@@ -172,7 +172,7 @@ pub const RULES: &[Rule] = &[
             },
             Principle {
                 about: "nonchord_tone.strong_bass",
-                text: "A bass note struck on a strong beat is heard as the new harmony, not as decoration.",
+                text: "A chord may arrive on the beat before it is complete, with a decorating note above it that then resolves into it.",
                 citation: 4,
                 pages: "p. 285",
             },

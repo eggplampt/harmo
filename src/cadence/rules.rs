@@ -267,7 +267,7 @@ pub const ARRIVAL_METER: CadenceRule = CadenceRule {
         },
         Citation {
             source: TEMPERLEY_2001,
-            locator: "p. 335 (the V of a perfect cadence usually begins on a weaker beat than the I, though it need not)",
+            locator: "p. 336 (the V of a perfect cadence usually begins on a weaker beat than the I, though it need not)",
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,

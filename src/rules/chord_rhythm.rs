@@ -54,7 +54,7 @@ pub const RULES: &[Rule] = &[
                   subdivision costs half as much as one on a weaker position.",
         citations: &[Citation {
             source: TEMPERLEY_2001,
-            locator: "pp. 158–159 (in an unaccompanied melody the strong beat rule keeps the harmonic \
+            locator: "p. 160 (in an unaccompanied melody the strong beat rule keeps the harmonic \
                       rhythm slow, so that single notes do not become chord spans of their own)",
         }],
         principles: &[],

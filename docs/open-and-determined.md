@@ -199,10 +199,7 @@ These are places in the code where a question is treated as open or as settled w
 - **"A V in the new key is evidence of a modulation"** (`src/bench/offer_tonic_arrival.rs`, `src/memory/key_memory.rs`, `key.unconfirmed_departure`): p. 299 names "a cadential I64–V or V/V in the new key".
 - **The equivalence `Applied`, case (c)**, says a six-four in a tonicized area is "most often its cadential six-four", citing p. 278, which shows one such case.
 
-### Citations on the wrong page or not supporting their claim
+### Supporting passages not cited
 
-- Kostka, Payne and Almén 2023: p. 316 should be p. 315 (`key.brief_return`, `key.nested_return`, `key.unconfirmed_departure`); pp. 303, 312 for the point of modulation should be pp. 304, 312 (`key.held_departure`, `key.late_change`); p. 298 for a change of mode should be p. 300 (`src/theory/pivot.rs`, `KeyVerdict::Parallel`); the inversion test in `Judging` (`src/bench/equivalence.rs`) cites p. 134 where measures.md rightly cites p. 43; pp. 95–98 (`src/memory/key_memory.rs`) do not cover cadences or the six-four, which are at pp. 135 and 145–147; p. 119 does not contain "some theorists", which is on p. 137 (`chord.segmentation_rival`).
-- Temperley 2001: pp. 219–221 should be pp. 221–222 (`chord.segmentation_rival`); pp. 158–159 should be p. 160 (`chord.thin_texture_rhythm`); p. 169 should be p. 170 and p. 192 should be p. 193 (`key.signature`); p. 335 should be p. 336 (`src/cadence/rules.rs`); p. 103 for the length of a remembered bass should be pp. 102 and 104 (`src/memory/bass.rs`).
-- Burstein and Straus 2016: pp. 371–372 do not say the point of modulation is open, which is Kostka, Payne and Almén p. 304 (`src/bench/equivalence_pivot.rs`); p. 285 says an accented tone may delay a harmony, not that the harmony changes where the bass arrives (`chord.ornamental_dissonance`).
-- measures.md groups three quotations about thin textures under pp. 131, 153 and 213; "arbitrary" and "are possible" are on p. 213 and "necessarily incomplete" on p. 153.
-- Supporting passages not cited: Condit-Schultz et al. 2018, p. 67, on sevenths, on V, V7 and vii°, and on passing chords; Temperley 2001, p. 221, on the cadential six-four; and p. 222, on tonicization.
+- Condit-Schultz et al. 2018, p. 67, on sevenths, on V, V7 and vii°, and on passing chords.
+- Temperley 2001, p. 221, on the cadential six-four, and p. 222, on tonicization.

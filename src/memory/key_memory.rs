@@ -47,7 +47,7 @@ pub const OPEN_ITEMS: MemoryKind = MemoryKind {
     citations: &[
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "pp. 95–98 (V–I as an authentic cadence; the cadential six-four resolving to V)",
+            locator: "p. 135 (the cadential six-four resolving to V); pp. 145–147 (V–I as an authentic cadence)",
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
@@ -70,7 +70,7 @@ pub const CADENCES_HEARD: MemoryKind = MemoryKind {
         },
         Citation {
             source: KOSTKA_PAYNE_ALMEN_2023,
-            locator: "pp. 95–98 (V–I as an authentic cadence; the cadential six-four resolving to V)",
+            locator: "p. 135 (the cadential six-four resolving to V); pp. 145–147 (V–I as an authentic cadence)",
         },
     ],
     params: &[],
