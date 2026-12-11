@@ -1,0 +1,45 @@
+K022: early-choral-bach-johann-sebastian-chorales-286, measure 2, time 7.0
+expert's cadence label: a phrase ending (the analyst marks phrase endings, not cadence types), at time 7.0
+cadence to judge: HC in b, arriving at time 7.0
+
+=== early-choral-bach-johann-sebastian-chorales-286 around 7
+--- expert (main)
+m0          0.00   b: i [Bm]
+m1          1.00   D: IV [GM]
+m1          1.50   D: viiø43 [C#dm7]
+m1          2.00   D: I6 [DM]
+m1          3.00   D: ii7 [Emm7]
+m1          3.50   D: viio6 [C#d]
+m1          4.00   D: vi6 [Bm]
+m2          5.00   D: ii65 [Emm7]
+m2          7.00   b: V [F#M]
+m3          9.00   b: i [Bm]
+m3         10.00   b: i6 [Bm]
+m3         11.00   b: V [F#M]
+m3         12.50   b: V7 [F#Mm7]
+m689       13.00   b: i [Bm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m0 0: B3 D4 F#4
+  m0 0.5: A3 [B3 D4 F#4]
+  m1 1: G3 B3 D4 B4
+  m1 1.5: C#4 E4 [G3 B4]
+  m1 2: F#3 D4 F#4 A4
+  m1 3: E3 B3 D4 G4
+  m1 3.5: C#4 [E3 G4]
+  m1 4: D3 C#4 D4 F#4
+  m1 4.5: B3 [D3 D4 F#4]
+  m2 5: G3 B3 D4 E4
+  m2 5.5: A#3 [G3 D4 E4]
+  m2 6: B3 C#4 [G3 E4]
+  m2 6.5: B3 [G3 B3 E4]
+  m2 7: F#3 A#3 C#4 F#4
+  m2 8: F#3 A#3 F#4 C#5
+  m3 9: B2 B3 F#4 D5
+  m3 9.5: C#3 [B3 F#4 D5]
+  m3 10: D3 B3 F#4 D5
+  m3 10.5: E3 [B3 F#4 D5]
+  m3 11: F#3 B3 F#4 C#5
+  m3 11.5: B4 [F#3 B3 F#4]
+  m3 12: F#3 A#3 C#5 [F#4]
+  m3 12.5: E4 [F#3 A#3 C#5]
+  m4 13: B2 F#3 D4 B4

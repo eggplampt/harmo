@@ -32,7 +32,9 @@ pub struct OfferedMoment {
 #[derive(Debug)]
 pub struct HeardThere {
     pub hearer: OfferedHearer,
-    pub cadence: Option<CadencePlaceOutput>,
+    /// The cadences arriving at the moment: the one the reading hears, then those it may be heard to make in its
+    /// place.
+    pub cadences: Vec<CadencePlaceOutput>,
     pub ends_phrase: bool,
     /// The key changes whose first chord in the new key begins at the moment.
     pub key_changes: Vec<KeyChangeReading>,
@@ -94,7 +96,7 @@ fn heard_there(
                     .map_or(heard.score(hearing.hypothesis), |pool| pool.score(heard, hearing.hypothesis)),
             recalled: hearing.recalled,
         },
-        cadence: hearing.cadence.as_ref().map(|cadence| place(context, cadence)),
+        cadences: hearing.cadences_now().map(|cadence| place(context, &cadence)).collect(),
         ends_phrase: hearing.ends_phrase,
         key_changes: changes
             .iter()

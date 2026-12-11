@@ -28,6 +28,7 @@ fn hearing(cadence: Option<(usize, CadenceKind)>, ends_phrase: bool) -> OfferedH
         label,
         recalled: false,
         cadence,
+        alternatives: vec![],
         ends_phrase,
         cadences: vec![],
     }
@@ -96,4 +97,18 @@ fn a_phrase_ending_that_an_alternative_hears_offers_the_label() {
     let at_label = vec![hearing(None, false), hearing(None, true)];
     let phrases = counted(&[vec![], vec![], at_label, vec![]]).phrases.unwrap();
     assert_eq!((phrases.labels_offered, phrases.offered), (1, 1));
+}
+
+#[test]
+fn a_half_cadence_that_a_reading_may_be_heard_to_make_in_place_of_a_later_one_is_offered() {
+    let key = Key::new(0, Mode::Major);
+    let half = Cadence { slice: 2, kind: CadenceKind::Half, key };
+    let at_label = vec![OfferedHearing { alternatives: vec![half], ..hearing(None, false) }];
+    let closure = count_offered(
+        &[vec![], vec![], at_label, vec![]],
+        &slices(4),
+        Some(&labels(&[(8.0, CadenceKind::Half)])),
+        None,
+    );
+    assert_eq!(closure.by_type[CadenceKind::Half as usize].labels_offered, 1);
 }

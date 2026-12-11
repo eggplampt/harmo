@@ -1,0 +1,85 @@
+K010: piano-sonatas-mozart-wolfgang-amadeus-k330-2, measure 53, time 142.5
+expert's cadence label: PAC in C, at time 142.5
+cadence to judge: HC in F, arriving at time 142.5
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k330-2 around 142.5
+--- expert (main)
+m45       130.50   F: I64 [FM]
+m45       131.50   F: V [CM]
+m46       133.50   C: V65 [GMm7]
+m46       135.50   C: I [CM]
+m47       136.50   C: V43 [GMm7]
+m47       137.50   C: I6 [CM]
+m48       139.50   C: ii6 [Dm]
+m48       140.50   C: I64 [CM]
+m48       141.50   C: V7 [GMm7]
+m49       142.50   C: I [CM]
+m49       144.00   F: V [CM]
+m50       145.50   F: viio43/ii [F#dd7]
+m50       147.50   F: ii6 [Gm]
+m50       148.00   F: V43/ii [DMm7]
+m51       148.50   F: ii [Gm]
+m51       150.00   F: viio43 [Edd7]
+m51       150.50   F: I6 [FM]
+--- expert (DT)
+m45       130.50   F: I64 [FM]
+m45       131.50   F: V [CM]
+m46       133.50   C: V65 [GMm7]
+m46       135.50   C: I [CM]
+m47       136.50   C: V43 [GMm7]
+m47       137.50   C: I6 [CM]
+m48       139.50   C: ii6 [Dm]
+m48       140.50   C: I64 [CM]
+m48       141.50   C: V7 [GMm7]
+m49       142.50   C: I [CM]
+m50       145.50   F: viio43/ii [F#dd7]
+m50       147.50   F: ii6 [Gm]
+m50       148.00   F: V43/ii [DMm7]
+m51       148.50   F: ii [Gm]
+m51       150.00   F: viio43 [Edd7]
+m51       150.50   F: I6 [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m45 130.5: C3 C4 F4 A4
+  m45 131.5: E4 G4 [C3 C4]
+  m45 132: G4 [C3 C4]
+  m45 132.5: C4 E4 G4
+  m45 133: G4 [C4 E4]
+  m46 133.5: B3 D4 F4 G5
+  m46 134.25: D5 [B3 D4 F4]
+  m46 134.375: B4 [B3 D4 F4]
+  m46 134.5: G4 [B3 D4 F4]
+  m46 135: G4 [B3 D4 F4]
+  m46 135.5: C4 E4 G4
+  m46 136: G4 [C4 E4]
+  m47 136.5: D3 F3 B3 G5
+  m47 137.5: E3 G3 C4 [G5]
+  m47 137.875: A5 [E3 G3 C4]
+  m47 137.938: B5 [E3 G3 C4]
+  m47 138: C6 [E3 G3 C4]
+  m47 138.25: B5 [E3 G3 C4]
+  m47 138.5: A5
+  m47 138.75: G5
+  m47 139: F5
+  m47 139.25: E5
+  m48 139.5: C#5
+  m48 139.75: D5
+  m48 140: F3 A3 D4 F5
+  m48 140.25: A5 [F3 A3 D4]
+  m48 140.5: G3 C4 E4 C5
+  m48 141.5: D4 F4 [G3 C5]
+  m48 142: B4 E5 [G3 D4 F4]
+  m48 142.25: D5 [G3 D4 F4 B4]
+  m49 142.5: C4 E4 C5
+  m49 143.5: C3
+  m49 144: C5
+  m49 144.5: C5
+  m49 145: A4
+  m50 145.5: C4 Eb4 G4
+  m50 146.5: F#4 [C4 Eb4]
+  m50 147: C4 Eb4 F#4
+  m50 147.5: Bb3 D4 G4
+  m50 148: A3 C4 D4 F#4 A4
+  m51 148.5: G3 C4 D4 F#4 A4
+  m51 149.5: Bb3 G4 Bb4 [G3 D4]
+  m51 150: Bb3 Db4 E4
+  m51 150.5: A3 C4 F4

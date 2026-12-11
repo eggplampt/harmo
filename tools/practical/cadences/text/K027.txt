@@ -1,0 +1,68 @@
+K027: early-choral-bach-johann-sebastian-chorales-299, measure 4, time 16.0
+expert's cadence label: a phrase ending (the analyst marks phrase endings, not cadence types), at time 16.0
+cadence to judge: HC in Eb, arriving at time 16.0
+
+=== early-choral-bach-johann-sebastian-chorales-299 around 16
+--- expert (main)
+m2          4.00   Eb: V7 [BbMm7]
+m2          6.00   Eb: I [EbM]
+m3          8.00   Eb: V [BbM]
+m3          9.00   Eb: V6 [BbM]
+m3          9.50   Eb: V7 [BbMm7]
+m3         10.00   Eb: vi [Cm]
+m3         11.00   Bb: ii6 [Cm]
+m3         11.50   Bb: V7 [FMm7]
+m4         12.00   Bb: vi [Gm]
+m4         13.00   Bb: ii65 [Cmm7]
+m4         13.50   Bb: ii7 [Cmm7]
+m4         14.00   Bb: V [FM]
+m4         15.50   Bb: V7 [FMm7]
+m5         16.00   Bb: I [BbM]
+m5         18.00   Eb: I [EbM]
+m5         19.00   Eb: I6 [EbM]
+m5         19.50   Eb: I [EbM]
+m6         20.00   Eb: IV [AbM]
+m6         21.00   Eb: ii [Fm]
+m6         22.00   Eb: V65 [BbMm7]
+m6         22.50   f: viio [Ed]
+m6         23.00   f: i [Fm]
+m7         24.00   f: V [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m2 4: Bb3 F4 Ab4 D5
+  m2 4.5: Eb4 G4 [Bb3 D5]
+  m2 5: Bb2 F4 Ab4 D5
+  m2 5.5: D4 Eb5 [Bb2 Ab4]
+  m2 5.75: F5 [Bb2 D4 Ab4]
+  m2 6: Eb3 Bb3 G4 Eb5
+  m3 8: Bb2 D4 Bb4 F5
+  m3 8.5: C3 Eb4 [Bb4 F5]
+  m3 9: D3 F4 Bb4 F5
+  m3 9.5: Bb2 D4 Ab4 [F5]
+  m3 10: C3 D4 G4 Eb5
+  m3 10.5: D3 C4 [G4 Eb5]
+  m3 10.75: B3 [D3 G4 Eb5]
+  m3 11: Eb3 C4 G4 Eb5
+  m3 11.5: F3 A4 [C4 Eb5]
+  m4 12: G3 Bb3 Bb4 D5
+  m4 12.5: F3 A4 [Bb3 D5]
+  m4 13: Eb3 Bb3 G4 C5
+  m4 13.5: C3 Eb4 D5 [Bb3]
+  m4 13.75: Eb5 [C3 Bb3 Eb4]
+  m4 14: F3 Bb3 F4 C5
+  m4 14.5: G3 [F3 F4 C5]
+  m4 15: F2 A3 [F4 C5]
+  m4 15.5: Eb4 [F2 A3 C5]
+  m5 16: Bb2 F3 D4 Bb4
+  m5 18: Eb3 G3 Eb4 Bb4
+  m5 18.5: F3 Ab3 [Eb4 Bb4]
+  m5 19: G3 Bb3 Eb4 Bb4
+  m5 19.5: Eb3 G3 [Eb4 Bb4]
+  m6 20: Ab3 Eb4 C5
+  m6 20.5: G3 Bb3 [Eb4 C5]
+  m6 21: F3 C4 Ab4 C5
+  m6 21.5: Eb3 [C4 Ab4 C5]
+  m6 22: D3 F3 Ab4 Bb4
+  m6 22.5: E3 G3 G4 [Bb4]
+  m6 23: F3 Ab3 F4 Ab4
+  m6 23.5: Bb3 G4 [F3 F4]
+  m7 24: C3 C4 E4 G4

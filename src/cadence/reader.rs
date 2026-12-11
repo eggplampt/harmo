@@ -84,9 +84,15 @@ pub fn cadences_top(analysis: &Analysis, slices: &[Slice], lag: f64) -> Vec<Cade
 /// Returns the cadences in the reading of a hypothesis heard, judged as `cadences_top` judges the reading
 /// ranked first at the end, on the music heard.
 pub fn cadences_heard(heard: &Heard, hypothesis: KeyHypothesisId, lag: f64) -> Vec<Cadence> {
+    judgments_heard(heard, hypothesis, lag).iter().map(Judgment::cadence).collect()
+}
+
+/// Returns the judgments behind `cadences_heard`, in time order, each with the cadences that the same reading
+/// may be heard to make in place of it.
+pub fn judgments_heard(heard: &Heard, hypothesis: KeyHypothesisId, lag: f64) -> Vec<Judgment> {
     let segments: Vec<KeySegment> =
         heard.segments_of(hypothesis).iter().map(|s| heard.segment(s.hypothesis)).collect();
-    judgments_in(&segments, heard.slices(), lag).iter().map(Judgment::cadence).collect()
+    judgments_in(&segments, heard.slices(), lag)
 }
 
 /// Returns the judgments behind `cadences_top`, in time order.

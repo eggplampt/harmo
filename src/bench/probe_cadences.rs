@@ -174,7 +174,10 @@ fn offers_of(hearings: &[Vec<OfferedHearing>]) -> Vec<Offer> {
     let mut offers = Vec::new();
     for (at, heard) in hearings.iter().enumerate() {
         for cadence in distinct_cadences(heard) {
-            let rank = heard.iter().position(|h| h.cadence == Some(cadence)).expect("heard by some reading");
+            let rank = heard
+                .iter()
+                .position(|h| h.cadences_now().any(|c| c == cadence))
+                .expect("heard by some reading");
             offers.push(Offer { at, cadence, rank });
         }
     }

@@ -15,7 +15,7 @@ fn moment(at: usize, endings: &[bool]) -> OfferedMoment {
         .enumerate()
         .map(|(index, &ends_phrase)| HeardThere {
             hearer: hearer(index + 1),
-            cadence: None,
+            cadences: vec![],
             ends_phrase,
             key_changes: vec![],
             tonicizations: vec![],

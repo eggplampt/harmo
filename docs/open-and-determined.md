@@ -133,7 +133,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **An imperfect authentic cadence with the fifth degree in the melody.** It may be better heard as a perfect cadence whose melody lies in an inner part, and "the topic requires further research" (Caplin 2024, pp. 92–93).
 - **A held dominant.** Hepokoski and Darcy hear a dominant that first ends a half cadence go on to become the penultimate chord of an authentic cadence; Caplin "cannot rule it out as a theoretical possibility" (2024, p. 52, note 216).
 - **A cadence in the dominant's key followed at once by the home key**, heard both as a perfect cadence in the new key and as a half cadence in the old (Caplin 2024, pp. 121–122).
-- **In the engine:** each interpretation has its own cadences, so different readings can hear different cadences at a moment, and a half cadence held inside an authentic cadence marks the cadence open to interpretation. The cadence rules settle the first four questions one way, as the developer list below records.
+- **In the engine:** each interpretation has its own cadences, so different readings can hear different cadences at a moment, and a half cadence held inside an authentic cadence marks the cadence open to interpretation. That half cadence is offered where the reading's division into phrases ends a phrase on its dominant. The cadence rules settle the first four questions one way, as the developer list below records.
 
 ### Where phrases end
 
@@ -180,7 +180,7 @@ These are places in the code where a question is treated as open or as settled w
 - **The point of modulation** (`src/modulation/`): the first chord that is not diatonic in both keys, though Kostka, Payne and Almén call the point open and also name a tonic six-four in the new key (2023, p. 304).
 - **A tonic six-four is excluded** from the relations `Bass` and `Detail` on the reasoning that it may be cadential, without a page.
 - **Turned off by measurement where the sources leave the question open:** `chord.added_sixth_rival` (Kostka, Payne and Almén 2023, pp. 240, 419). `chord.seventh_rival` covers only major triads and dominant sevenths, while p. 247 speaks of seventh chords of all types.
-- **The cadences offered are judged against one label of one type** (`src/bench/cadence_labels.rs`, `cadence_offered.rs`), and the half cadence held inside an authentic cadence is not passed to the bench (`src/cadence/reader.rs`, `cadences_heard`), so none of the cadence questions above can be credited either way.
+- **The cadences offered are judged against one label of one type** (`src/bench/cadence_labels.rs`, `cadence_offered.rs`), so a cadence offered that answers one of the cadence questions above otherwise than the label counts as unexplained. The half cadence held inside an authentic cadence is offered only where the reading ends a phrase on its dominant (`src/bench/offered_closure.rs`); offered wherever the detector holds it, it was mostly where no analyst marks a cadence.
 - **Chorale conventions applied to all music:** a fermata ends a phrase in `key.phrase_close`, `function.picardy_third` and `memory.pitch` (Condit-Schultz et al. 2018, p. 69, on chorales).
 - **`key.opening_tonic`** favours only the tonic, where its source allows "a tonic or a dominant triad", and that page is a guideline for writing, not for analysis (Kostka, Payne and Almén 2023, p. 180).
 - **`key.signature`**: "a major-mode piece seldom turns to its relative minor" has no source.

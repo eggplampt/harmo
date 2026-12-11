@@ -1,0 +1,140 @@
+K025: piano-sonatas-mozart-wolfgang-amadeus-k310-2, measure 68, time 200.0
+expert's cadence label: HC, at time 200.0
+cadence to judge: HC in F, arriving at time 200.0
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k310-2 around 200
+--- expert (main)
+m64       190.00   F: V2/ii [DMm7]
+m65       193.00   F: ii6 [Gm]
+m67       199.00   F: I64 [FM]
+m67       200.00   F: V [CM]
+m68       202.00   F: I [FM]
+m68       203.50   F: V43 [CMm7]
+m68       204.00   F: I6 [FM]
+m68       204.50   F: I [FM]
+m69       205.00   F: ii [Gm]
+m69       206.00   F: viio [Ed]
+m69       206.50   F: IV6 [BbM]
+m69       207.00   F: V7 [CMm7]
+m69       207.50   F: V2 [CMm7]
+m70       208.00   F: I6 [FM]
+--- expert (DT)
+m64       190.00   F: V2/ii [DMm7]
+m65       193.00   F: ii6 [Gm]
+m67       199.00   F: I64 [FM]
+m67       200.00   F: V [CM]
+m68       202.00   F: I [FM]
+m68       203.50   F: V43 [CMm7]
+m68       204.00   F: I6 [FM]
+m68       204.50   F: I [FM]
+m69       205.00   F: ii [Gm]
+m69       206.00   F: viio [Ed]
+m69       206.50   F: IV6 [BbM]
+m69       207.00   F: V7 [CMm7]
+m69       207.50   F: V2 [CMm7]
+m70       208.00   F: I6 [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m63 188: D3
+  m63 188.125: F4 [D3]
+  m63 188.25: F3 G4
+  m63 188.375: A4 [F3]
+  m63 188.5: Bb3 Bb4
+  m63 188.625: C5 [Bb3]
+  m63 188.75: F3 D5
+  m63 188.875: Eb5 [F3]
+  m63 189: D3 F5
+  m63 189.125: D5 [D3]
+  m63 189.25: F3 Bb5
+  m63 189.375: F5 [F3]
+  m63 189.5: Bb3 D6
+  m63 189.75: F3 D6
+  m64 190: C3 D6
+  m64 190.25: F#3 [D6]
+  m64 190.5: A3 F#5
+  m64 190.75: F#3 [F#5]
+  m64 191: C3
+  m64 191.25: F#3 D6
+  m64 191.5: A3 D6
+  m64 191.75: F#3 D6
+  m64 192: C3 D6
+  m64 192.25: F#3 D6
+  m64 192.5: A3 D6
+  m64 192.75: F#3 D6
+  m65 193: Bb2 D6
+  m65 193.25: D3 [D6]
+  m65 193.5: G3 G5
+  m65 193.75: D3 [G5]
+  m65 194: Bb2
+  m65 194.25: D3 D4
+  m65 194.375: F#4 [D3]
+  m65 194.5: G3 E4
+  m65 194.625: G4 [G3]
+  m65 194.75: D3 F#4
+  m65 194.875: A4 [D3]
+  m65 195: Bb2 G4
+  m65 195.125: Bb4 [Bb2]
+  m65 195.25: D3 A4
+  m65 195.375: C5 [D3]
+  m65 195.5: G3 Bb4
+  m65 195.625: D5 [G3]
+  m65 195.75: D3 C5
+  m65 195.875: Eb5 [D3]
+  m66 196: Bb2 D5
+  m66 196.25: E5 [Bb2]
+  m66 196.375: F#5 [Bb2]
+  m66 196.5: G5 [Bb2]
+  m66 196.625: A5 [Bb2]
+  m66 196.75: Bb5 [Bb2]
+  m66 196.875: C6 [Bb2]
+  m66 197: D6
+  m66 197.25: A5
+  m66 197.5: Bb5
+  m66 197.75: F#5
+  m66 198: G5
+  m66 198.25: Bb5
+  m66 198.5: Bb3 D5
+  m66 198.75: Bb4 G5 [Bb3]
+  m67 199: C4 A4 F5
+  m67 199.75: E5 [C4 A4]
+  m67 199.812: F5 [C4 A4]
+  m67 199.875: G5 [C4 A4]
+  m67 199.938: F5 [C4 A4]
+  m67 200: G4 E5 [C4]
+  m67 200.25: B3 [E5]
+  m67 200.5: C4
+  m67 200.75: B3
+  m67 201: C4
+  m67 201.25: Bb3
+  m67 201.5: A3
+  m67 201.75: G3
+  m68 202: F3
+  m68 202.25: C5 [F3]
+  m68 202.5: C5
+  m68 202.75: C5
+  m68 203: F3 A3 C5
+  m68 203.25: C5 [F3 A3]
+  m68 203.5: G3 Bb3 C5
+  m68 203.75: C5 [G3 Bb3]
+  m68 204: A3 C4 C5
+  m68 204.25: D5 [A3 C4]
+  m68 204.375: E5 [A3 C4]
+  m68 204.5: F3 A3 F5
+  m68 204.625: E5 [F3 A3]
+  m68 204.75: D5 [F3 A3]
+  m68 204.875: C5 [F3 A3]
+  m69 205: G3 Bb3 Bb4
+  m69 205.25: Bb4 [G3 Bb3]
+  m69 205.5: Bb4
+  m69 205.75: Bb4
+  m69 206: E3 G3 Bb4
+  m69 206.25: Bb4 [E3 G3]
+  m69 206.5: D3 F3 Bb4
+  m69 206.75: Bb4 [D3 F3]
+  m69 207: C3 E3 Bb4
+  m69 207.25: A4 [C3 E3]
+  m69 207.375: Bb4 [C3 E3]
+  m69 207.5: Bb2 E3 C5
+  m69 207.625: Bb4 [Bb2 E3]
+  m69 207.75: A4 [Bb2 E3]
+  m69 207.875: G4 [Bb2 E3]
+  m70 208: A2 F3 F5

@@ -1,0 +1,54 @@
+K015: piano-sonatas-beethoven-ludwig-van-op002-no3-1, measure 53, time 212.0
+expert's cadence label: HC in G, at time 211.99999999999997
+cadence to judge: PAC in D, arriving at time 212.0
+
+=== piano-sonatas-beethoven-ludwig-van-op002-no3-1 around 212
+--- expert (main)
+m51       200.00   G: I6 [GM]
+m52       204.00   G: vi65 [Emm7]
+m53       208.00   G: V7/V [AMm7]
+m54       212.00   G: V7 [DMm7]
+m55       216.00   G: I [GM]
+m56       220.00   G: I6 [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m51 200: B2 B3 G4
+  m51 200.5: D4 [B2 B3]
+  m51 201: C#4 [B2 B3]
+  m51 201.5: D4 [B2 B3]
+  m51 202: G4 [B2 B3]
+  m51 202.5: D4 [B2 B3]
+  m51 203: B4 [B2 B3]
+  m51 203.5: G4 [B2 B3]
+  m52 204: G2 D3 E3 G3 D5
+  m52 204.5: B4 [G2 D3 E3 G3]
+  m52 205: G5 [G2 D3 E3 G3]
+  m52 205.5: D5 [G2 D3 E3 G3]
+  m52 206: B5 [G2 D3 E3 G3]
+  m52 206.5: A5 [G2 D3 E3 G3]
+  m52 207: G5 [G2 D3 E3 G3]
+  m52 207.5: F#5 [G2 D3 E3 G3]
+  m53 208: A2 C#3 E3 G3 E5
+  m53 208.5: D5 [A2 C#3 E3 G3]
+  m53 209: C#5 [A2 C#3 E3 G3]
+  m53 209.5: B4 [A2 C#3 E3 G3]
+  m53 210: A4 [A2 C#3 E3 G3]
+  m53 210.5: G4 [A2 C#3 E3 G3]
+  m53 211: F#4 [A2 C#3 E3 G3]
+  m53 211.5: E4 [A2 C#3 E3 G3]
+  m54 212: D3 F#3 D4
+  m54 212.5: C#4 [D3 F#3]
+  m54 213: D4
+  m54 213.5: E4
+  m54 214: D4
+  m54 214.5: C4
+  m54 215: B3
+  m54 215.5: A3
+  m55 216: G2 G3
+  m55 216.5: D3 [G3]
+  m55 217: C#3
+  m55 217.5: D3
+  m55 218: G3
+  m55 218.5: D3
+  m55 219: B3
+  m55 219.5: D3
+  m56 220: B2 D4
