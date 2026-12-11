@@ -49,6 +49,7 @@ export type ExpertLook =
   | "expert-numeral"
   | "rewritten"
   | "defensible"
+  | "tendency"
   | "unexplained";
 
 export type LaneId = "phrases" | "cadences" | "key" | "chords" | "numerals" | "expert";

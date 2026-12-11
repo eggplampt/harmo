@@ -4,7 +4,6 @@
 //! drops out of the search altogether, so that no hypothesis held two bars on reads the moment so.
 
 use super::offer_filter::OfferFilter;
-use super::practical::Category;
 use super::practical_tally::{OfferedVerdict, PieceExperts};
 use super::runner::{BenchPiece, EvalConfig, offered_frames, top_frames};
 use crate::engine::ruleset::RuleSet;
@@ -84,5 +83,5 @@ fn piece_counts(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Los
 }
 
 fn is_acceptable(verdict: &OfferedVerdict) -> bool {
-    verdict.kind.category() != Category::Unexplained
+    verdict.kind.category().is_acceptable()
 }

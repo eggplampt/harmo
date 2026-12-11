@@ -1,0 +1,28 @@
+C033: quartets-beethoven-ludwig-van-op074-2, measure 165, time 247.75 (quarter notes from the start)
+judging point: time 255.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Ab: V7
+chord to judge: I in Ab (A-flat major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op074-2 around 247.75
+--- expert (main)
+m161      240.00   Ab: i [Abm]
+m162      241.50   Ab: V43/V [BbMm7]
+m163      243.00   Ab: V7 [EbMm7]
+m164      244.50   Ab: I [AbM]
+m164      245.50   Ab: V7 [EbMm7]
+m165      246.00   Ab: I [AbM]
+m165      247.00   Ab: V7 [EbMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m161 240: Ab2 Eb3 Ab3 Cb4
+  m161 240.5: Ab2 Eb3 Ab3 Cb4
+  m162 241.5: F2 D3 Ab3 Bb3
+  m163 243: Eb2 Db3 G3 Eb4
+  m164 244.5: Ab2 C3 Ab3 Eb4
+  m164 245.5: Eb2 Db3 G3 Eb4
+  m165 246: Ab2 C3 Ab3 Eb4
+  m165 247: Eb2 Db3 G3 Eb4   <== the moment, at time 247.75, while these notes sound
+  m166 248: Ab2 C3 Ab3 Eb4
+  m167 249.5: Ab2 Eb3 C4 Ab4
+  m168 251: Ab2 Eb3 C4 Ab4
+  m168 251.5: Ab2 Eb3 C4 Ab4
+  m169 252: Ab2 Eb3 C4 Ab4   (last onset heard by the judging point)

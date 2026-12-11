@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C021",
+  "verdict": "less usual",
+  "difference": "labels the neighbour chord over the tonic pedal; half-diminished quality",
+  "confidence": "low",
+  "reason": "Over the held A4 the upper voices move to D5 B5 D6 and fall back to C#5 A5 E6, a neighbour motion inside tonic; A-B-D can be called ii2 over the pedal, but no F natural sounds and F#5 follows at 267, so the half-diminished quality has no support."
+ },
+ {
+  "name": "C022",
+  "verdict": "less usual",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "C4 E4 G4 C5 then Bb3 in the bass resolves to F major (A3 C4 F4), not F minor, and the music goes on with A and E naturals toward Bb and F; hearing it as dominant of F is shared, but keeping C minor as the key is not what follows supports."
+ },
+ {
+  "name": "C023",
+  "verdict": "wrong",
+  "difference": "same chord, another key",
+  "confidence": "high",
+  "reason": "C3 F3 Ab3 C4 is F minor over a C pedal, but it sits between C major/minor chords with E natural and a G major chord with B natural; nothing supports E-flat major as the key."
+ },
+ {
+  "name": "C024",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "At the moment C#4 E4 sound over A2 A3, an A major triad; the D4 F4 of the six-four sound only at 25 and 27, not here."
+ },
+ {
+  "name": "C025",
+  "verdict": "less usual",
+  "difference": "same chord, parallel major key",
+  "confidence": "medium",
+  "reason": "G#2 E3 E4 is the same first-inversion dominant, but C3 and C4 naturals on either side (450-451, 454-455) and F4 at 453 make the key A minor, not A major."
+ },
+ {
+  "name": "C026",
+  "verdict": "less usual",
+  "difference": "another chord",
+  "confidence": "medium",
+  "reason": "The unaccompanied line goes E4 F#4 G#4 by step; the F#4 is most naturally a passing tone within the tonic outlined by E and G#, though a subdominant on that single note cannot be excluded."
+ },
+ {
+  "name": "C027",
+  "verdict": "another hearing",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "B2 B3 B4 D5 B5 is approached by F#7 and alternates with F# major (A#) through 233.5 before A7 leads back; B minor as a brief local tonic or as vi of D are both tenable."
+ },
+ {
+  "name": "C028",
+  "verdict": "another hearing",
+  "difference": "major instead of minor tonic on a bare octave",
+  "confidence": "medium",
+  "reason": "Only D3 D4 sound; the preceding scales have F natural and Bb, favouring minor, but F#4 appears at 136.5 and D major chords with F#5 at 141, so the octave can be heard either way."
+ },
+ {
+  "name": "C029",
+  "verdict": "less usual",
+  "difference": "same chord, parallel major key",
+  "confidence": "medium",
+  "reason": "E4 belongs to the A3 C4 E4 arpeggio, an A minor triad either way; the following Dm, G, C, F chords with C, F and G naturals make A minor the key rather than a borrowed minor tonic in A major."
+ },
+ {
+  "name": "C030",
+  "verdict": "less usual",
+  "difference": "another chord",
+  "confidence": "medium",
+  "reason": "D4 F4 G5 B5 struck at 80 is a complete G7 over D; it is a sixteenth-long passing chord in a descent from the C major of 78-79 to G7 at 81, so tonic prolongation can be argued, but none of the sounding notes belongs to I."
+ },
+ {
+  "name": "C031",
+  "verdict": "another hearing",
+  "difference": "seventh omitted",
+  "confidence": "medium",
+  "reason": "At the moment B3 E4 G#4 E5 sound: the D5 of 99 has moved up to E5, so literally an E major six-four over B; the seventh is still in the ear and the chord resolves to A major, so both labels are tenable."
+ },
+ {
+  "name": "C032",
+  "verdict": "wrong",
+  "difference": "another inversion",
+  "confidence": "high",
+  "reason": "The bass is G2 with G3 Bb3 G4 Bb4 above, a root-position G minor triad; D is not the lowest note."
+ },
+ {
+  "name": "C033",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "Eb2 Db3 G3 Eb4 sound through the moment, an E-flat dominant seventh; the Ab chord returns only at 248."
+ },
+ {
+  "name": "C034",
+  "verdict": "same",
+  "difference": "same chord, parallel minor key",
+  "confidence": "medium",
+  "reason": "Bb1 Bb2 G#3 D4 F4 G#4 resolves to A major at 97.5 as dominant of D; no tonic chord follows to fix the mode, so the augmented sixth is the same hearing in D major or D minor."
+ },
+ {
+  "name": "C035",
+  "verdict": "wrong",
+  "difference": "same chord, another function and key",
+  "confidence": "medium",
+  "reason": "D3 A3 F#4 D4 A4 D5 F#5 after A7 with C# is a resolved D major tonic repeated for three bars; no C natural, G minor or F natural appears to make it a dominant of iv in D minor."
+ },
+ {
+  "name": "C036",
+  "verdict": "another hearing",
+  "difference": "labels less: passing eighth taken into the previous chord",
+  "confidence": "medium",
+  "reason": "F#3 A3 against held E4 C5 spells F#-A-C-E, but the bass and tenor move in parallel thirds E-F#-G and G-A-B as passing tones from the C major sixth chord to G major, so the eighth can be left as IV6 with passing notes."
+ },
+ {
+  "name": "C037",
+  "verdict": "less usual",
+  "difference": "another chord on a bare octave",
+  "confidence": "medium",
+  "reason": "Only G2 G3 G4 sound, reached from F and F# and followed by G1 and then C minor; a bare dominant note is normally read as V, and no C or Eb sounds to make a six-four."
+ },
+ {
+  "name": "C038",
+  "verdict": "less usual",
+  "difference": "same chord, parallel major key",
+  "confidence": "medium",
+  "reason": "G#3 B3 D4 F4 is the same diminished seventh, but C4 and F4 naturals precede it and it resolves to A3 C4 A4, so the key is A minor."
+ },
+ {
+  "name": "C039",
+  "verdict": "another hearing",
+  "difference": "another inversion",
+  "confidence": "medium",
+  "reason": "At the moment C#2 is the lowest note under E G with A2 held, literally a six-five; but the bass is a running octave line that touches A1 at 863.25 and returns to it, so the bar is also heard as root-position V7."
+ },
+ {
+  "name": "C040",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "A3 A4 with F#5 F#6 and Eb sound at the moment, a diminished chord moving to Bb3 Eb5 G5; the Ab major chord ended at 1068.5 and no Ab or C sounds."
+ }
+]

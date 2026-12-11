@@ -101,7 +101,7 @@ fn key_at_time(main: &ExpertView, labels: &[Option<Label>]) -> KeyAtTime {
         counts.right += (label.key == truth.key) as u64;
         let category =
             key_category(main, &reading, frame, (Refinements::ADOPTED.related_keys, Judged::Alone));
-        counts.acceptable += category.is_some_and(|c| c != Category::Unexplained) as u64;
+        counts.acceptable += category.is_some_and(Category::is_acceptable) as u64;
     }
     let keys: Vec<Option<Key>> =
         main.labels.iter().zip(labels).map(|(e, l)| e.and(*l).map(|l| l.key)).collect();

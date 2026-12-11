@@ -1,0 +1,29 @@
+C011: quartets-beethoven-ludwig-van-op127-1, measure 136, time 392.625 (quarter notes from the start)
+judging point: time 400.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: V43
+chord to judge: V43/V in F (F major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op127-1 around 392.625
+--- expert (main)
+m134      387.00   f: V [CM]
+m134      389.00   f: V6 [CM]
+m135      390.00   C: I [CM]
+m136      392.50   C: V43 [GMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m133 385: C3 C4 C5 E5
+  m133 385.5: C4 [C3 C4 C5]
+  m133 386: G2 G3 G4 C5
+  m134 387: C2 C3 C4
+  m134 387.5: E6 [C2 C3 C4]
+  m134 388: G3 G4 G5 E6
+  m134 388.5: C5 [G3 G4 G5]
+  m134 389: E3 E4 E5 C6
+  m135 390: C2 G2 C3 G3 C5 E5 C6
+  m136 392: C2 G2 C3 G3 C4 E4 G4 C5 E5 C6
+  m136 392.5: D2 G2 D3 G3 F4 B4 G5   <== the moment, at time 392.625, while these notes sound
+  m136 393.5: D2 G2 D3 G3 F4 B4 G5
+  m137 394: C2 G2 C3 G3 E4 E5 E6
+  m138 396: C2 G2 C3 G3 C5 E5 E6
+  m138 396.5: F2 G2 D3 B3 B4 G5 D6
+  m138 397.5: F2 G2 D3 B3 B4 G5 D6
+  m139 398: E2 G2 C3 G3 C5 G5 G6   (last onset heard by the judging point)

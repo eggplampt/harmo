@@ -1,0 +1,26 @@
+C043: quartets-beethoven-ludwig-van-op131-5, measure 182, time 730.875 (quarter notes from the start)
+judging point: time 738.875 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: E: I
+chord to judge: ii2 in E (E major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op131-5 around 730.875
+--- expert (main)
+m181      724.00   E: V7 [BMm7]
+m182      728.00   E: I [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m180 723: C#4 E4 G#6
+  m181 724: B3 D#4 A6
+  m181 725: B3 B4 D#5
+  m181 726: C#4 B4 E5
+  m181 727: D#4 B4 F#5
+  m182 728: E4 B4 G#5 G#6
+  m182 729: E4 E5 G#5 F#6
+  m182 730: F#4 E5 A5 E6   <== the moment, at time 730.875, while these notes sound
+  m182 731: G#4 B4 B5 D#6
+  m183 732: A4 C#5 E5 C#6
+  m183 733: A4 C#5 F#5 [C#6]
+  m183 734: A4 C#5 F#5 F#6
+  m183 735: A4 C#5 F#5 [F#6]
+  m184 736: G#4 B#4 D#5 G#6
+  m184 737: G#4 B#4 D#5 G#6
+  m184 738: G#4 B#4 D#5 G#6   (last onset heard by the judging point)

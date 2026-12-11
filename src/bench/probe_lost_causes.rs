@@ -5,7 +5,6 @@
 
 use super::frames::{FRAME, frame_slices};
 use super::offer_pool::OfferPool;
-use super::practical::Category;
 use super::practical_tally::{OfferedVerdict, PieceExperts};
 use super::probe_offers_relation::label_relation;
 use super::runner::{BenchPiece, EvalConfig, offered_frames, top_frames};
@@ -160,7 +159,7 @@ fn hears_later_alike(heard: &Heard, (first, holder): (KeyHypothesisId, KeyHypoth
 }
 
 fn is_acceptable(verdict: &OfferedVerdict) -> bool {
-    verdict.kind.category() != Category::Unexplained
+    verdict.kind.category().is_acceptable()
 }
 
 /// Prints the share of the labelled frames lost by cause, overall and by kind, then the largest losses of

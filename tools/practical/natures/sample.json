@@ -1,0 +1,1602 @@
+[
+ {
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-2-when-i-am-dead-my-dearest",
+  "time": 153.625,
+  "frame": 1229,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "G: iiø2",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-parallel",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-parallel",
+   "-"
+  ],
+  "name": "C001"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-1",
+  "time": 590.125,
+  "frame": 4721,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "A: I",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-fit",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "chord-fit",
+   "-"
+  ],
+  "name": "C002"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-schwanengesang-d-957-09-ihr-bild",
+  "time": 18.5,
+  "frame": 148,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "bb: iio64",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C003"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-2",
+  "time": 82.625,
+  "frame": 661,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "g: viio43",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "applied"
+  ],
+  "after": [
+   "defensible",
+   "key-tonicization",
+   "-"
+  ],
+  "name": "C004"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k613",
+  "time": 226.125,
+  "frame": 1809,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "C: I+",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-fit",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "key-and-chord-apart",
+   "-"
+  ],
+  "name": "C005"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-051",
+  "time": 10.125,
+  "frame": 81,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "a: iio6",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-related",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "name": "C006"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k330-3",
+  "time": 67.125,
+  "frame": 537,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "G: V",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "seventh"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "seventh"
+  ],
+  "name": "C007"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-300",
+  "time": 35.75,
+  "frame": 286,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "a: ii6",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C008"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-14",
+  "time": 140.125,
+  "frame": 1121,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "F: I",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-related",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "name": "C009"
+ },
+ {
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-3-lieder-1-sehnsucht",
+  "time": 7.125,
+  "frame": 57,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "b: III",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-related",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "name": "C010"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op127-1",
+  "time": 392.625,
+  "frame": 3141,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "F: V43/V",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "applied"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "tonicization"
+  ],
+  "name": "C011"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-08",
+  "time": 26.75,
+  "frame": 214,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "d: V",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "detail"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "name": "C012"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no2-1",
+  "time": 187.5,
+  "frame": 1500,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "g: I",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-parallel",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-parallel",
+   "-"
+  ],
+  "name": "C013"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k455",
+  "time": 487.75,
+  "frame": 3902,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "G: iii",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C014"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no3-1",
+  "time": 755.5,
+  "frame": 6044,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "C: V",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C015"
+ },
+ {
+  "piece": "keyboard-other-chopin-frederic-etudes-op-10-12",
+  "time": 287.375,
+  "frame": 2299,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "c: iv6",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-fit",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "chord-fit",
+   "-"
+  ],
+  "name": "C016"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-clara-6-lieder-op-13-3-liebeszauber",
+  "time": 149.0,
+  "frame": 1192,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Eb: iiø7",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-fit",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "chord-fit",
+   "-"
+  ],
+  "name": "C017"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no5-3",
+  "time": 67.625,
+  "frame": 541,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "D: V65",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "inversion"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "C018"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op130-2",
+  "time": 283.75,
+  "frame": 2270,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Bb: V",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C019"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-088",
+  "time": 36.25,
+  "frame": 290,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "a: i",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-placement",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "name": "C020"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-1",
+  "time": 264.625,
+  "frame": 2117,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "A: iiø2",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-fit",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "chord-fit",
+   "-"
+  ],
+  "name": "C021"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-337",
+  "time": 40.0,
+  "frame": 320,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "c: V/iv",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "key-placement",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "C022"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-10-rast-spatere-fassung",
+  "time": 67.875,
+  "frame": 543,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Eb: ii64",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-related",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "name": "C023"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-19",
+  "time": 26.875,
+  "frame": 215,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "d: i64",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C024"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 452.625,
+  "frame": 3621,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "A: V6",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-placement",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-parallel",
+   "-"
+  ],
+  "name": "C025"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-1",
+  "time": 14.875,
+  "frame": 119,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "c#: iv",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C026"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-op76",
+  "time": 229.0,
+  "frame": 1832,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "b: i",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "tonicization"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "tonicization"
+  ],
+  "name": "C027"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no1-2",
+  "time": 135.125,
+  "frame": 1081,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "d: I",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C028"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no6-1",
+  "time": 338.75,
+  "frame": 2710,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "A: i",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-placement",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-parallel",
+   "-"
+  ],
+  "name": "C029"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no3-3",
+  "time": 80.125,
+  "frame": 641,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "C: I",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C030"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 101.25,
+  "frame": 810,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "D: V64/V",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "seventh"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "seventh"
+  ],
+  "name": "C031"
+ },
+ {
+  "piece": "openscore-liedercorpus-reichardt-louise-zwolf-gesange-04-vaters-klage",
+  "time": 0.625,
+  "frame": 5,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "g: i64",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-bass",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "C032"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op074-2",
+  "time": 247.75,
+  "frame": 1982,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Ab: I",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "detail"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "name": "C033"
+ },
+ {
+  "piece": "openscore-liedercorpus-coleridge-taylor-samuel-6-sorrow-songs-op-57-1-oh-what-comes-over-the-sea",
+  "time": 96.875,
+  "frame": 775,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "d: Ger65",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-parallel",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-parallel",
+   "-"
+  ],
+  "name": "C034"
+ },
+ {
+  "piece": "openscore-liedercorpus-wolf-hugo-eichendorff-lieder-04-das-standchen",
+  "time": 18.5,
+  "frame": 148,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "d: V/iv",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-parallel",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-parallel",
+   "-"
+  ],
+  "name": "C035"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-293",
+  "time": 10.625,
+  "frame": 85,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "G: IV6",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C036"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k457-1",
+  "time": 722.375,
+  "frame": 5779,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "c: i64",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C037"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op002-no2-1",
+  "time": 544.875,
+  "frame": 4359,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "A: viio7",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-parallel",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-parallel",
+   "-"
+  ],
+  "name": "C038"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-65",
+  "time": 863.5,
+  "frame": 6908,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "D: V65",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "arpeggio"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "arpeggio"
+  ],
+  "name": "C039"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op127-4",
+  "time": 1068.75,
+  "frame": 8550,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Eb: IV",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C040"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-op34",
+  "time": 241.25,
+  "frame": 1930,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "G: bVI6",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C041"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op127-4",
+  "time": 869.0,
+  "frame": 6952,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Eb: I64",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "detail"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "name": "C042"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 730.875,
+  "frame": 5847,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "E: ii2",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-fit",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "chord-fit",
+   "-"
+  ],
+  "name": "C043"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op053-1",
+  "time": 563.25,
+  "frame": 4506,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "G: viio64",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-seventh",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "key-and-chord-apart",
+   "-"
+  ],
+  "name": "C044"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-01",
+  "time": 0.125,
+  "frame": 1,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "a: V",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C045"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-17",
+  "time": 157.125,
+  "frame": 1257,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "C: V/ii",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "applied"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "tonicization"
+  ],
+  "name": "C046"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k279-1",
+  "time": 164.5,
+  "frame": 1316,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "C: iii7",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-fit",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "chord-fit",
+   "-"
+  ],
+  "name": "C047"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-025",
+  "time": 41.625,
+  "frame": 333,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "f: V",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C048"
+ },
+ {
+  "piece": "variations-and-grounds-bach-johann-sebastian-partita-no2-bwv1004-5-chaconne",
+  "time": 601.0,
+  "frame": 4808,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "D: I",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C049"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no2-4",
+  "time": 232.375,
+  "frame": 1859,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "G: iiø2",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-fit",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "chord-fit",
+   "-"
+  ],
+  "name": "C050"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no3-1",
+  "time": 430.75,
+  "frame": 3446,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "g: viio64",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C051"
+ },
+ {
+  "piece": "openscore-liedercorpus-lang-josephine-6-lieder-op-25-4-lied-immer-sich-rein-kindlich-erfreun",
+  "time": 173.5,
+  "frame": 1388,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "E: I6",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "arpeggio"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "arpeggio"
+  ],
+  "name": "C052"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op090-1",
+  "time": 572.75,
+  "frame": 4582,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "a: V43",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-dominant",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "key-and-chord-apart",
+   "-"
+  ],
+  "name": "C053"
+ },
+ {
+  "piece": "textbooks-reger-max-modulation-85",
+  "time": 2.75,
+  "frame": 22,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "F: bII6",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "key-placement",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "C054"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op135-1",
+  "time": 123.75,
+  "frame": 990,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "C: ii",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C055"
+ },
+ {
+  "piece": "keyboard-other-chopin-frederic-etudes-op-10-12",
+  "time": 125.875,
+  "frame": 1007,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "C#: i",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-parallel",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-parallel",
+   "-"
+  ],
+  "name": "C056"
+ },
+ {
+  "piece": "variations-and-grounds-beethoven-ludwig-van-woo-66",
+  "time": 845.25,
+  "frame": 6762,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "A: V65",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C057"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-3",
+  "time": 193.875,
+  "frame": 1551,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "F: V7",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "applied"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "tonicization"
+  ],
+  "name": "C058"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+  "time": 294.5,
+  "frame": 2356,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "b: bII",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C059"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k025",
+  "time": 474.625,
+  "frame": 3797,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "D: viio/IV",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C060"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 793.875,
+  "frame": 6351,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "E: bIII",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C061"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-4",
+  "time": 742.75,
+  "frame": 5942,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "c: i64",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C062"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 1037.75,
+  "frame": 8302,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "Gb: I6",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C063"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k281-1",
+  "time": 106.875,
+  "frame": 855,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "F: V/ii",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C064"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-259",
+  "time": 20.75,
+  "frame": 166,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "A: vi",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-placement",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "name": "C065"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "time": 615.375,
+  "frame": 4923,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Eb: I64",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-bass",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "C066"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-3",
+  "time": 521.625,
+  "frame": 4173,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "Bb: IV64",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C067"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op054-1",
+  "time": 114.0,
+  "frame": 912,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "C: bIII",
+  "group": "unexplained to open question",
+  "before": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "name": "C068"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op130-1",
+  "time": 607.75,
+  "frame": 4862,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Db: I",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-bass",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "C069"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-104",
+  "time": 11.875,
+  "frame": 95,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "D: V7",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C070"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-4",
+  "time": 715.625,
+  "frame": 5725,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "G: I6",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "arpeggio"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "arpeggio"
+  ],
+  "name": "C071"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-10",
+  "time": 327.25,
+  "frame": 2618,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "D: I",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-parallel",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-parallel",
+   "-"
+  ],
+  "name": "C072"
+ },
+ {
+  "piece": "orchestral-haydn-franz-joseph-symphony-104-1",
+  "time": 271.625,
+  "frame": 2173,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "A: V6",
+  "group": "open question to unexplained",
+  "before": [
+   "defensible",
+   "chord-fit",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "chord-fit",
+   "-"
+  ],
+  "name": "C073"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-252",
+  "time": 21.5,
+  "frame": 172,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "g: V65/VI",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C074"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-1",
+  "time": 322.5,
+  "frame": 2580,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "D: V7/V",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C075"
+ },
+ {
+  "piece": "openscore-liedercorpus-schubert-franz-winterreise-d-911-05-der-lindenbaum",
+  "time": 4.75,
+  "frame": 38,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "a: V/V",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "applied"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "tonicization"
+  ],
+  "name": "C076"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k283-3",
+  "time": 81.375,
+  "frame": 651,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "D: V6",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "bass"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "bass"
+  ],
+  "name": "C077"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-09",
+  "time": 51.375,
+  "frame": 411,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "f#: V6",
+  "group": "notation to open question",
+  "before": [
+   "written differently",
+   "equivalent",
+   "seventh"
+  ],
+  "after": [
+   "defensible",
+   "open",
+   "seventh"
+  ],
+  "name": "C078"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-13",
+  "time": 60.375,
+  "frame": 483,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "C: V/ii",
+  "group": "open question to tendency",
+  "before": [
+   "defensible",
+   "key-related",
+   "-"
+  ],
+  "after": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "name": "C079"
+ },
+ {
+  "piece": "keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-17",
+  "time": 6.375,
+  "frame": 51,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "Ab: V65",
+  "group": "notation to no source",
+  "before": [
+   "written differently",
+   "equivalent",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "C080"
+ }
+]

@@ -27,17 +27,17 @@ const ACCEPTABLE: &str = "1. Is a good reading offered? The share of the music w
 right, written differently or defensible, judging the whole reading, the key alone and the chord alone. The moments \
 whose notes state no chord (a single line, bare octaves or two voices that hold no complete triad within a quarter \
 note) are left out and judged apart (below).";
-const UNEXPLAINED: &str = "2. Fewer poor extra readings: the unexplained readings offered after the first, per moment, \
-judging the whole reading, the key alone and the chord alone. A rise is allowed where that layer's extra readings are \
-earned (below).";
+const UNEXPLAINED: &str = "2. Fewer poor extra readings: the readings offered after the first that are not acceptable (against \
+a tendency or unexplained), per moment, judging the whole reading, the key alone and the chord alone. A rise is \
+allowed where that layer's extra readings are earned (below).";
 const EARNED: &str = "Are extra readings earned? Per moment, the alternatives that are right, written differently \
-or defensible, less twice the unexplained ones. Where the interval of its change is not wholly below zero, a rise in \
-that layer's unexplained alternatives does not count against the change, in the set or collection concerned.";
+or defensible, less twice those that are not. Where the interval of its change is not wholly below zero, a rise in \
+that layer's alternatives that are not acceptable does not count against the change, in the set or collection concerned.";
 const LAYER_UNEXPLAINED: &str = "2b. Fewer poor keys and chords offered by layer: the keys and chords offered one layer \
-at a time after the first of each, judged by the key alone and the chord alone, that are unexplained, per moment. A \
+at a time after the first of each, judged by the key alone and the chord alone, that are not acceptable, per moment. A \
 rise is allowed where that layer's offers are earned (below).";
 const LAYER_EARNED: &str = "Are the offers by layer earned? Per moment, the keys and chords offered by layer after the \
-first of each that are right, written differently or defensible, less twice the unexplained ones.";
+first of each that are right, written differently or defensible, less twice those that are not.";
 const BOTH: &str = "3. When experts disagree, are both views offered? Where two experts give different readings, \
 the share of the music where the engine offers both two bars after the moment, each layer offered on its own.";
 const SHARED: &str = "4. Where experts agree, is their reading offered? Where two experts give the same reading, the \
@@ -46,17 +46,17 @@ the chord alone. On tune it includes TAVERN, whose labels carry errors at many c
 pieces without TAVERN, and only a gain there counts toward keeping a change.";
 const THIN: &str = "Where the notes state no chord, is a good reading offered? The share of the moments left out \
 of 1 where at least one reading offered is right, written differently or defensible.";
-const ORDER: &str = "Order: the share of the music where the engine lists an unexplained reading ahead of one \
+const ORDER: &str = "Order: the share of the music where the engine lists a reading that is not acceptable ahead of one \
 that is right, written differently or defensible.";
-const ORDER_PAIRED: &str = "Order, moment by moment: the share of the music where a run places an unexplained reading \
-ahead of one that is right, written differently or defensible where the other run did not: an acceptable reading that \
-both offer moved behind an unexplained one, or an unexplained reading newly placed ahead of an acceptable one. An \
-acceptable reading added behind an unexplained one already offered does not count, nor does a moment where the other \
+const ORDER_PAIRED: &str = "Order, moment by moment: the share of the music where a run places a reading that is not \
+acceptable ahead of one that is right, written differently or defensible where the other run did not: an acceptable reading that \
+both offer moved behind one that is not, or such a reading newly placed ahead of an acceptable one. An \
+acceptable reading added behind one that is not, already offered, does not count, nor does a moment where the other \
 run offers nothing acceptable.";
 const ORDER_UNPAIRED: &str = "The run compared with does not record the order at each moment, so the order \
 of every moment is compared, including those where only this run offers an acceptable reading.";
-const ORDER_SHARE: &str = "Order, not paired by moment: the share of the music where the engine lists an unexplained \
-reading ahead of one that is right, written differently or defensible.";
+const ORDER_SHARE: &str = "Order, not paired by moment: the share of the music where the engine lists a reading that is \
+not acceptable ahead of one that is right, written differently or defensible.";
 const BEST: &str = "The best group that any reading offered at each moment falls in.";
 const ALTERNATIVES: &str = "Every reading offered beside the one ranked first, judged on its own, by group; and the \
 mean number of readings offered at each moment.";

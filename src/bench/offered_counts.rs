@@ -80,7 +80,7 @@ impl MomentOrder {
     fn of(verdicts: &[OfferedVerdict]) -> MomentOrder {
         if is_misordered(verdicts) {
             MomentOrder::Misordered
-        } else if verdicts.iter().any(|v| v.kind.category() != Category::Unexplained) {
+        } else if verdicts.iter().any(|v| v.kind.category().is_acceptable()) {
             MomentOrder::InOrder
         } else {
             MomentOrder::NoneAcceptable
@@ -196,7 +196,7 @@ fn moments(runs: &str) -> Option<Vec<MomentOrder>> {
 
 /// Reports whether an unexplained reading comes before one that is right, written differently or defensible.
 fn is_misordered(verdicts: &[OfferedVerdict]) -> bool {
-    let is_unexplained = |v: &OfferedVerdict| v.kind.category() == Category::Unexplained;
+    let is_unexplained = |v: &OfferedVerdict| !v.kind.category().is_acceptable();
     let first_unexplained = verdicts.iter().position(is_unexplained);
     first_unexplained.is_some_and(|first| verdicts[first..].iter().any(|v| !is_unexplained(v)))
 }
@@ -230,7 +230,7 @@ mod tests {
     const UNEXPLAINED: OfferedVerdict =
         OfferedVerdict { kind: Kind::UnexplainedChord, key: Category::Right, chord: Category::Unexplained };
     const DEFENSIBLE: OfferedVerdict =
-        OfferedVerdict { kind: Kind::ChordFit, key: Category::Right, chord: Category::Defensible };
+        OfferedVerdict { kind: Kind::ChordBass, key: Category::Right, chord: Category::Defensible };
 
     #[test]
     fn each_layer_takes_its_own_best_reading() {
@@ -239,28 +239,31 @@ mod tests {
             &[verdict(Kind::UnexplainedKey, Category::Unexplained, Category::Right), DEFENSIBLE],
             false,
         );
-        assert_eq!(counts.best, LayerCounts { whole: [0, 0, 1, 0], key: [1, 0, 0, 0], chord: [1, 0, 0, 0] });
+        assert_eq!(
+            counts.best,
+            LayerCounts { whole: [0, 0, 1, 0, 0], key: [1, 0, 0, 0, 0], chord: [1, 0, 0, 0, 0] }
+        );
     }
 
     #[test]
     fn the_readings_after_the_first_are_alternatives() {
         let mut counts = OfferedCounts::default();
         counts.add_frame(&[DEFENSIBLE, UNEXPLAINED], false);
-        assert_eq!(counts.alternatives.whole, [0, 0, 0, 1]);
+        assert_eq!(counts.alternatives.whole, [0, 0, 0, 0, 1]);
     }
 
     #[test]
     fn every_reading_counts_whatever_its_rank() {
         let mut counts = OfferedCounts::default();
         counts.add_frame(&[DEFENSIBLE, UNEXPLAINED], false);
-        assert_eq!(counts.every.whole, [0, 0, 1, 1]);
+        assert_eq!(counts.every.whole, [0, 0, 1, 0, 1]);
     }
 
     #[test]
     fn a_frame_with_nothing_offered_is_unexplained() {
         let mut counts = OfferedCounts::default();
         counts.add_frame(&[], false);
-        assert_eq!(counts.best.whole, [0, 0, 0, 1]);
+        assert_eq!(counts.best.whole, [0, 0, 0, 0, 1]);
     }
 
     #[test]

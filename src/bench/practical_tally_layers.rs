@@ -63,7 +63,8 @@ impl PieceExperts<'_> {
         let judged = ReadingRuns { reading: &reading, runs: &runs };
         let fit_at_frame = self.refinements.fit_at_frame;
         let at = |frame: usize| {
-            let place = ChordPlace { sounds: &self.piece.sounds, frame, fit_at_frame };
+            let place =
+                ChordPlace { sounds: &self.piece.sounds, frame, fit_at_frame, thin: self.piece.thin[frame] };
             let against = |index: usize| {
                 let expert = ExpertRuns { view: &self.views[index], runs: &self.runs[index] };
                 chord_category(&expert, &judged, &place)

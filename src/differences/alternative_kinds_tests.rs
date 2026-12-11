@@ -1,6 +1,7 @@
 use super::*;
 use crate::bench::offered_counts::OfferedCounts;
-use crate::bench::practical::Kind;
+use crate::bench::practical::{Category, Kind};
+use crate::bench::practical_counts::not_acceptable;
 use crate::pitch::tpc_from_name;
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::key::Key;
@@ -11,7 +12,7 @@ fn label(key: &str, mode: &str, root: &str) -> Label {
 }
 
 const ACCEPTABLE: OfferedVerdict =
-    OfferedVerdict { kind: Kind::ChordFit, key: Category::Right, chord: Category::Defensible };
+    OfferedVerdict { kind: Kind::ChordBass, key: Category::Right, chord: Category::Defensible };
 const UNEXPLAINED: OfferedVerdict =
     OfferedVerdict { kind: Kind::UnexplainedChord, key: Category::Right, chord: Category::Unexplained };
 
@@ -47,5 +48,5 @@ fn the_kinds_add_up_to_the_bench_counts() {
     frames.iter().for_each(|(_, verdicts)| bench.add_frame(verdicts, false));
     let total = tally(&frames).total();
     let ours = (total.whole, total.chord_unexplained, total.misordered);
-    assert_eq!(ours, (bench.alternatives.whole, bench.alternatives.chord[3], bench.misordered));
+    assert_eq!(ours, (bench.alternatives.whole, not_acceptable(&bench.alternatives.chord), bench.misordered));
 }

@@ -3,7 +3,7 @@
 
 use harmo::bench::equivalence::{Credit, EQUIVALENCES};
 use harmo::bench::manifest::Manifest;
-use harmo::bench::report::{self, RunRecord};
+use harmo::bench::report::{self, RunRecord, VERDICT_SCHEME};
 use harmo::bench::report_checks::check_changes;
 use harmo::bench::report_headline::{DETAIL, Headline, print_headline, print_order_share};
 use harmo::bench::report_summary::print_summary;
@@ -661,6 +661,7 @@ fn settings_of(config: &EvalConfig) -> std::collections::BTreeMap<String, f64> {
         ("detail_limit", config.detail_limit),
         ("pivot_limit", config.pivot_limit),
         ("defer_change", config.engine.deferred_charge.horizon),
+        ("verdict_scheme", VERDICT_SCHEME),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))

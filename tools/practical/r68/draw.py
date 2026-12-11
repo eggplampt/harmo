@@ -19,7 +19,7 @@ import random
 import sys
 
 SMALL = {"tune-keyboard_other", "tune-variations_and_grounds"}
-VERDICTS = {"r": "right", "w": "written differently", "d": "defensible", "u": "unexplained"}
+VERDICTS = {"r": "right", "w": "written differently", "d": "defensible", "t": "tendency", "u": "unexplained"}
 
 
 def rows_of(path):

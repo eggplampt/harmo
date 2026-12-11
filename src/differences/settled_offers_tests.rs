@@ -2,6 +2,7 @@ use crate::bench::equivalence::{ExpertEquivalents, FrameSounds};
 use crate::bench::frames::{FRAME, frame_slices};
 use crate::bench::offered_counts::OfferedCounts;
 use crate::bench::practical::Category;
+use crate::bench::practical_counts::not_acceptable;
 use crate::bench::runner::{BenchPiece, EvalConfig, evaluate_piece, now_frames};
 use crate::differences::summary::{PieceDifferences, find_differences};
 use crate::engine::ruleset::{RuleSet, Weights};
@@ -59,7 +60,9 @@ fn the_alternatives_by_kind_add_up_to_the_bench_alternatives() {
         let (bench, found) = bench_and_differences(path);
         let total = found.alternatives.total();
         let ours = (total.whole, total.key_unexplained, total.chord_unexplained);
-        let theirs = (bench.alternatives.whole, bench.alternatives.key[3], bench.alternatives.chord[3]);
+        let (key, chord) =
+            (not_acceptable(&bench.alternatives.key), not_acceptable(&bench.alternatives.chord));
+        let theirs = (bench.alternatives.whole, key, chord);
         assert_eq!(ours, theirs, "{path}");
     }
 }

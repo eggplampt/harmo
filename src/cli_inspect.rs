@@ -66,12 +66,14 @@ pub fn run(args: &Args, weights: &Weights, config: &EvalConfig) -> Result<(), St
 }
 
 /// Marks a moment by the best verdict among the readings offered there, as the viewer marks a difference:
-/// nothing for right, `≈` written differently, `~` defensible, `≠` unexplained and `?` where nothing is judged.
+/// nothing for right, `≈` written differently, `~` defensible, `≁` a tendency, `≠` unexplained and `?` where
+/// nothing is judged.
 fn mark(verdicts: Option<&[OfferedVerdict]>) -> &'static str {
     match verdicts.and_then(|v| v.iter().map(|v| v.kind.category()).min()) {
         Some(Category::Right) => " ",
         Some(Category::Rewritten) => "≈",
         Some(Category::Defensible) => "~",
+        Some(Category::Tendency) => "≁",
         Some(Category::Unexplained) => "≠",
         None => "?",
     }

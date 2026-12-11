@@ -2,12 +2,14 @@
 //! `Figures`; every sentence whose wording depends on the numbers is checked by `Figures::check` first.
 
 use super::figures::{Figures, whole};
+use crate::bench::practical::CATEGORIES;
 
 /// Renders RESULTS.md from figures that have passed their checks.
 pub fn document(f: &Figures) -> String {
     let [early, settled, every] = &f.rows;
-    let row = |name: &str, r: &[f64; 4]| {
-        format!("| {name} | {}% | {}% | {}% | {}% |", whole(r[0]), whole(r[1]), whole(r[2]), whole(r[3]))
+    let row = |name: &str, r: &[f64; CATEGORIES.len()]| {
+        let cells: Vec<String> = r.iter().map(|&share| format!(" {}% |", whole(share))).collect();
+        format!("| {name} |{}", cells.concat())
     };
     let comparison: Vec<String> = f
         .comparison
@@ -27,15 +29,18 @@ We check the readings against analyses written by music experts. Most figures be
 
 ## How good the readings are
 
-We sort each reading into four groups:
+We sort each reading into five groups, by what the textbooks say of the way it differs from the expert's:
 
 - **Right:** the label an expert wrote.
-- **Same reading, written differently:** for example V7 where the expert wrote V for a chord whose seventh sounds only briefly.
-- **A defensible alternative:** a different reading that the textbooks accept, such as placing a key change a chord earlier.
-- **Unexplained:** a difference that none of our rules accounts for. Not all of these are mistakes; many are readings a musician would also accept.
+- **Same reading, written differently:** the expert's reading in another notation, for example a cadential six-four written as the tonic six-four, I64, where the expert wrote V64.
+- **A defensible alternative:** another answer to a question the textbooks leave open, where the notes allow it, such as placing a key change a chord earlier, or V7 where the expert wrote V for a chord whose seventh sounds only briefly.
+- **Against a tendency:** a reading the textbooks call less usual rather than wrong, such as a whole passage in the parallel minor where a single borrowed chord is more usual.
+- **Unexplained:** a difference that no source accounts for, or one against what the sources fix. Not all of these are mistakes; many are readings a musician would also accept.
 
-| | Right | Written differently | Defensible | Unexplained |
-|---|---:|---:|---:|---:|
+The first three groups are acceptable.
+
+| | Right | Written differently | Defensible | Tendency | Unexplained |
+|---|---:|---:|---:|---:|---:|
 {}
 {}
 {}
@@ -84,7 +89,7 @@ All figures on this page are produced by `harmo results`; the numbers change eac
         whole(f.test_unexplained),
         f.no_chord_text(),
         f.no_key_text(),
-        whole(every[3]),
+        whole(every[4]),
         f.early_offered_word(),
         f.settled_offered_text(),
         f.agreement_pieces,

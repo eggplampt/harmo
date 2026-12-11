@@ -75,6 +75,7 @@ pub mod practical;
 pub mod practical_chord;
 pub mod practical_counts;
 pub mod practical_key;
+pub mod practical_kind;
 pub mod practical_layers;
 pub mod practical_sample;
 pub mod practical_tally;

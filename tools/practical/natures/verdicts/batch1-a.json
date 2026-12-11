@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C001",
+  "verdict": "another hearing",
+  "difference": "same chord, major instead of minor key",
+  "confidence": "medium",
+  "reason": "Both read A-C-Eb over G as ii half-diminished in third inversion on G; the B naturals at 154.5, 157 and in the G7 at 159 make G major with a borrowed Eb as tenable as G minor."
+ },
+ {
+  "name": "C002",
+  "verdict": "another hearing",
+  "difference": "another chord: the passing tonic labelled",
+  "confidence": "medium",
+  "reason": "At 590 the notes are A3 C#4 A4 under E6, an A major triad passing in thirds between G#-B and B-D; the expert keeps the dominant through it, the reading names the triad that sounds."
+ },
+ {
+  "name": "C003",
+  "verdict": "less usual",
+  "difference": "another chord",
+  "confidence": "medium",
+  "reason": "Only a unison Gb sounds, as upper neighbour to F; taking it as the root of VI is the usual reading, while a second-inversion diminished ii on C has no support until the C enters much later at 23-24."
+ },
+ {
+  "name": "C004",
+  "verdict": "same",
+  "difference": "tonicization written as a key",
+  "confidence": "medium",
+  "reason": "Both name F#-A-C-Eb over C as the diminished seventh of G minor in second inversion; G minor is the ii of F, and neither spelling is confirmed since Eb minor over Bb follows."
+ },
+ {
+  "name": "C005",
+  "verdict": "wrong",
+  "difference": "another chord quality and another key",
+  "confidence": "high",
+  "reason": "Only C and E sound (C2 C3 E4 C5) and no G# appears up to the judging point, so nothing is augmented; G7 before and Bb5 at 233 keep C as dominant of F."
+ },
+ {
+  "name": "C006",
+  "verdict": "less usual",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "D3 F4 B4 D5 is the same diminished triad over D, but it resolves straight to a C major chord at 11 after C major was established, so leading-tone chord of C is preferred over ii of A minor."
+ },
+ {
+  "name": "C007",
+  "verdict": "another hearing",
+  "difference": "root position, no seventh",
+  "confidence": "medium",
+  "reason": "F#3 is lowest at the moment and D3 with C5 follow at 67.5 in a broken D harmony; the experts themselves split between first inversion triad and root-position seventh, and plain V sits between them."
+ },
+ {
+  "name": "C008",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "At 35.5 the bass moves to E3 with G#4 over D4 and B4, an E dominant seventh; the B minor chord over D ended at 35.5 and its F# is gone."
+ },
+ {
+  "name": "C009",
+  "verdict": "another hearing",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "F-A-C sounds and is followed by C major chords at 144 and 148 with no C# or Bb; F as a tonic is as tenable as III of D minor after the D chords before."
+ },
+ {
+  "name": "C010",
+  "verdict": "less usual",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "D3 F#4 A4 alternates with G major chords and A7 at 11 cadences on D at 12, with no A#; only the opening B minor chord supports B minor."
+ },
+ {
+  "name": "C011",
+  "verdict": "another hearing",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "D-G-F-B is G7 over D either way; C major alternates with it as a local tonic, but the F minor context just before leaves C as a dominant and G7 as its applied dominant tenable."
+ },
+ {
+  "name": "C012",
+  "verdict": "less usual",
+  "difference": "another chord",
+  "confidence": "medium",
+  "reason": "Only A4 sounds at 26, between D-A-F at 24 and D-F-A at 27, with no C# or E anywhere; the lone A is most naturally the fifth of the D minor chord."
+ },
+ {
+  "name": "C013",
+  "verdict": "less usual",
+  "difference": "same chord, minor key instead of major",
+  "confidence": "medium",
+  "reason": "G2 G4 B4 closes a phrase with B naturals and V7-I in G major; the Bb enters only at 188.5, so hearing this major triad as tonic of G minor is possible in hindsight but not the usual reading."
+ },
+ {
+  "name": "C014",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "G#3 B4 E5 sounds, an E major triad over G# leading to A minor at 488; the B minor chord with D and F# ended before 487.5."
+ },
+ {
+  "name": "C015",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "The G3 is a repeated inner note of a broken C major figure (C3 C4, C4, E4) and E3 G4 C6 E6 follow in bar 190; no B or D sounds until 760."
+ },
+ {
+  "name": "C016",
+  "verdict": "wrong",
+  "difference": "another chord and bass",
+  "confidence": "high",
+  "reason": "The bar arpeggiates Db-F-Ab over a bass F1 with Db in both hands and no C; F minor over Ab is not what sounds."
+ },
+ {
+  "name": "C017",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "Bb1 Bb2 in the bass carry F Ab Bb Eb, a dominant seventh with a suspended fourth that resolves Eb to D at 150.5; there is no Cb or C for a ii seventh and the root is Bb."
+ },
+ {
+  "name": "C018",
+  "verdict": "less usual",
+  "difference": "another inversion",
+  "confidence": "medium",
+  "reason": "Only the melody C#5 sounds at the instant, but E3 A3 G4 have just been struck twice in the bar as the supporting A7 over E; C# becomes the real bass only at 68.5."
+ },
+ {
+  "name": "C019",
+  "verdict": "another hearing",
+  "difference": "another chord",
+  "confidence": "low",
+  "reason": "A bare unison F in a rising line D Eb F G A; F can be the fifth of Bb or the root of the dominant, and the notes do not decide."
+ },
+ {
+  "name": "C020",
+  "verdict": "another hearing",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "E4 A4 C5 over a bass B2 passing to A2 is A minor after C major chords; the music then cadences on G at 39 and reaches A minor through E major at 40-41 and 44, so both keys can be held."
+ }
+]

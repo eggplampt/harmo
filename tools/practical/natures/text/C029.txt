@@ -1,0 +1,56 @@
+C029: quartets-haydn-franz-joseph-op20-no6-1, measure 113, time 338.75 (quarter notes from the start)
+judging point: time 346.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: a: i
+chord to judge: i in A (A major), as a Roman numeral
+
+=== quartets-haydn-franz-joseph-op20-no6-1 around 338.75
+--- expert (main)
+m111      331.50   A: I [AM]
+m112      333.00   A: V65 [EMm7]
+m112      334.50   A: I [AM]
+m113      336.00   a: i [Am]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m111 331: E3 G#4 B4
+  m111 331.5: A4 C#5
+  m111 332: A2 A4 C#5
+  m111 332.5: A2 A4 C#5
+  m112 333: D5
+  m112 333.5: G#2 E4 B4 D5
+  m112 333.75: C#5 [G#2 E4 B4]
+  m112 334: G#2 E4 B4 D5
+  m112 334.5: A2 E4 A4 C#5
+  m113 336: A4
+  m113 336.5: A3 C4 E4 [A4]
+  m113 337: A3 C4 E4 [A4]
+  m113 337.5: A3 C4 E4 C5
+  m113 337.75: A4 [A3 C4 E4]
+  m113 338: E5 [A3 C4 E4]
+  m113 338.25: C5 [A3 C4 E4]
+  m113 338.5: A4
+  m113 338.75: E4   <== the moment
+  m114 339: C4
+  m114 339.5: A3
+  m114 340: E3 G#3 B3
+  m114 340.5: E3 A3 C4
+  m114 341: A3 [E3 A3]
+  m114 341.5: C4 E5
+  m115 342: D4 F5
+  m115 342.25: A5 [D4]
+  m115 342.5: F5 [D4]
+  m115 342.75: A5 [D4]
+  m115 343: F4 A4 F5
+  m115 343.25: D5 [F4 A4]
+  m115 343.5: G4 B4
+  m115 343.75: D5 [G4 B4]
+  m115 344: B4 [G4]
+  m115 344.25: D5 [G4]
+  m115 344.5: B3 B4 D5
+  m115 344.75: G4 [B3 D5]
+  m116 345: C4 E4 E5
+  m116 345.25: G5 [C4 E4]
+  m116 345.5: E5 [C4]
+  m116 345.75: G5 [C4]
+  m116 346: E4 G4 E5
+  m116 346.25: C5 [E4 G4]
+  m116 346.5: F4 A4
+  m116 346.75: C5 [F4 A4]   (last onset heard by the judging point)

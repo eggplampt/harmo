@@ -4,7 +4,8 @@
 use super::layer_coverage::LayerCoverage;
 use super::layer_judged::LayerAlternatives;
 use super::offered_counts::{LayerCounts, OfferedCounts};
-use super::practical_counts::{CategoryCounts, PracticalCounts, by_category};
+use super::practical::ACCEPTABLE;
+use super::practical_counts::{CategoryCounts, PracticalCounts, by_category, not_acceptable};
 use super::report::PieceRecord;
 use super::report_practical::STANDARD_DELAY;
 use super::runner::PieceResult;
@@ -123,20 +124,20 @@ impl Figure {
                 let offered = piece.offered?;
                 let thin = offered.thin.as_ref()?;
                 let acceptable = |layer| -> u64 {
-                    let all: u64 = of_layer(&offered.best, layer)[..3].iter().sum();
-                    all - of_layer(&thin.best, layer)[..3].iter().sum::<u64>()
+                    let all: u64 = of_layer(&offered.best, layer)[..ACCEPTABLE].iter().sum();
+                    all - of_layer(&thin.best, layer)[..ACCEPTABLE].iter().sum::<u64>()
                 };
                 let frames = offered.frames - thin.frames;
                 LAYERS.map(|layer| Ratio::percent(acceptable(layer), frames)).to_vec()
             }
             Figure::ThinAcceptable => {
                 let thin = piece.offered?.thin.as_ref()?;
-                let acceptable = |layer| of_layer(&thin.best, layer)[..3].iter().sum();
+                let acceptable = |layer| of_layer(&thin.best, layer)[..ACCEPTABLE].iter().sum();
                 LAYERS.map(|layer| Ratio::percent(acceptable(layer), thin.frames)).to_vec()
             }
             Figure::UnexplainedPerMoment => {
                 let offered = piece.offered?;
-                let unexplained = |layer| of_layer(&offered.alternatives, layer)[3];
+                let unexplained = |layer| of_layer(&offered.alternatives, layer)[ACCEPTABLE..].iter().sum();
                 LAYERS.map(|layer| Ratio::per(unexplained(layer), offered.frames)).to_vec()
             }
             Figure::Alternatives(layer) => {
@@ -154,7 +155,9 @@ impl Figure {
             }
             Figure::LayerUnexplained => {
                 let layers = piece.layer_alternatives?;
-                [&layers.key, &layers.chord].map(|counts| Ratio::per(counts[3], layers.frames)).to_vec()
+                [&layers.key, &layers.chord]
+                    .map(|counts| Ratio::per(not_acceptable(counts), layers.frames))
+                    .to_vec()
             }
             Figure::LayerEarned => {
                 let layers = piece.layer_alternatives?;
@@ -201,8 +204,8 @@ fn of_layer(counts: &LayerCounts, layer: Layer) -> &CategoryCounts {
 /// in the counts, so its change is the change in acceptable alternatives per moment less twice the change in
 /// unexplained ones.
 fn earned(counts: &CategoryCounts, frames: u64) -> Ratio {
-    let acceptable: u64 = counts[..3].iter().sum();
-    Ratio { part: acceptable as f64 - 2.0 * counts[3] as f64, whole: frames as f64, scale: 1.0 }
+    let acceptable: u64 = counts[..ACCEPTABLE].iter().sum();
+    Ratio { part: acceptable as f64 - 2.0 * not_acceptable(counts) as f64, whole: frames as f64, scale: 1.0 }
 }
 
 fn shares(counts: &CategoryCounts, whole: u64) -> Vec<Ratio> {
@@ -230,7 +233,7 @@ mod tests {
     fn the_alternatives_are_shares_of_the_alternatives() {
         let offered = OfferedCounts {
             frames: 4,
-            alternatives: LayerCounts { whole: [1, 0, 0, 1], ..LayerCounts::default() },
+            alternatives: LayerCounts { whole: [1, 0, 0, 0, 1], ..LayerCounts::default() },
             ..OfferedCounts::default()
         };
         let piece = PieceCounts {
@@ -248,7 +251,7 @@ mod tests {
     fn the_alternatives_per_moment_divide_by_the_moments() {
         let offered = OfferedCounts {
             frames: 4,
-            alternatives: LayerCounts { key: [1, 0, 0, 2], ..LayerCounts::default() },
+            alternatives: LayerCounts { key: [1, 0, 0, 0, 2], ..LayerCounts::default() },
             ..OfferedCounts::default()
         };
         let piece = PieceCounts {
@@ -259,14 +262,14 @@ mod tests {
             layer_alternatives: None,
         };
         let ratios = Figure::AlternativesPerMoment(Layer::Key).ratios(&piece).unwrap();
-        assert_eq!((ratios[3].part, ratios[3].whole, ratios[3].scale), (2.0, 4.0, 1.0));
+        assert_eq!((ratios[4].part, ratios[4].whole, ratios[4].scale), (2.0, 4.0, 1.0));
     }
 
     #[test]
     fn the_acceptable_share_counts_the_moments_whose_best_offered_is_not_unexplained() {
         let offered = OfferedCounts {
             frames: 4,
-            best: LayerCounts { whole: [1, 1, 0, 2], ..LayerCounts::default() },
+            best: LayerCounts { whole: [1, 1, 0, 0, 2], ..LayerCounts::default() },
             thin: Some(Default::default()),
             ..OfferedCounts::default()
         };
@@ -283,10 +286,10 @@ mod tests {
     #[test]
     fn the_acceptable_share_leaves_out_the_moments_whose_notes_state_no_chord() {
         let thin =
-            ThinCounts { frames: 2, best: LayerCounts { whole: [1, 0, 0, 1], ..LayerCounts::default() } };
+            ThinCounts { frames: 2, best: LayerCounts { whole: [1, 0, 0, 0, 1], ..LayerCounts::default() } };
         let offered = OfferedCounts {
             frames: 4,
-            best: LayerCounts { whole: [1, 1, 0, 2], ..LayerCounts::default() },
+            best: LayerCounts { whole: [1, 1, 0, 0, 2], ..LayerCounts::default() },
             thin: Some(thin),
             ..OfferedCounts::default()
         };
@@ -305,7 +308,11 @@ mod tests {
     fn the_earned_figure_takes_twice_the_unexplained_alternatives_from_the_acceptable_ones() {
         let offered = OfferedCounts {
             frames: 4,
-            alternatives: LayerCounts { whole: [1, 1, 1, 1], key: [0, 0, 0, 1], chord: [2, 0, 0, 0] },
+            alternatives: LayerCounts {
+                whole: [1, 1, 1, 0, 1],
+                key: [0, 0, 0, 0, 1],
+                chord: [2, 0, 0, 0, 0],
+            },
             ..OfferedCounts::default()
         };
         let piece = PieceCounts {

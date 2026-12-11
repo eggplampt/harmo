@@ -1,0 +1,30 @@
+C075: quartets-beethoven-ludwig-van-op018-no3-1, measure 81, time 322.5 (quarter notes from the start)
+judging point: time 330.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: V
+chord to judge: V7/V in D (D major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op018-no3-1 around 322.5
+--- expert (main)
+m80       316.00   A: V [EM]
+m81       321.00   A: V7 [EMm7]
+m81       322.00   A: V [EM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m80 316: E4 B4 [F#4 A4]
+  m80 317: E4 [E4 A4 B4]
+  m80 318: G#4 B4 [E4 B4]
+  m80 319: F#4 A4 C#5 [E4]
+  m80 319.5: D5 [E4 F#4 A4]
+  m81 320: E3 E4 G#4 E5
+  m81 320.5: F#5 [E3 E4 G#4]
+  m81 321: D4 F#4 G#5 [E3]
+  m81 321.5: A5 [E3 D4 F#4]
+  m81 322: C#4 E4 B5 [E3]
+  m81 322.5: C#6 [E3 C#4 E4]   <== the moment
+  m81 323: B3 D4 D6 [E3]
+  m81 323.5: D#6 [E3 B3 D4]
+  m82 324: A2 A3 C#4 E6
+  m82 325: C#3 E3 A5 E6
+  m82 326: E3 A3 A5 C#6
+  m82 327: A3 C#4 E5 A5
+  m83 328: C#4 E4 C#5 E5
+  m83 330: D4 F#4 B4 D5   (last onset heard by the judging point)

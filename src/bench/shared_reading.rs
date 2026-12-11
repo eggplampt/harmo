@@ -64,7 +64,7 @@ mod tests {
     }
 
     const DEFENSIBLE_KEY_RIGHT: OfferedVerdict =
-        OfferedVerdict { kind: Kind::ChordFit, key: Category::Right, chord: Category::Defensible };
+        OfferedVerdict { kind: Kind::ChordBass, key: Category::Right, chord: Category::Defensible };
 
     fn shared(verdicts: &[OfferedVerdict], labels: (&str, &str)) -> SharedReading {
         let mut shared = SharedReading::default();

@@ -1,0 +1,142 @@
+[
+ {
+  "name": "C001",
+  "verdict": "same",
+  "difference": "same chord, numeral and bass; G major instead of G minor",
+  "confidence": "medium",
+  "reason": "G3 under A C Eb is the same half-diminished ii over the same tonic; the G chord that follows (F3 B3 D4 G4) has B natural, so the mode of G is not fixed as minor."
+ },
+ {
+  "name": "C002",
+  "verdict": "another hearing",
+  "difference": "passing tonic chord labelled instead of the prolonged dominant",
+  "confidence": "medium",
+  "reason": "A3 C#4 A4 under E6 is literally an A major chord, but it is one step in parallel tenths (E-G#, F#-A, G#-B, A-C#, B-D) filling out V7; the expert labels the span, the reading the passing chord."
+ },
+ {
+  "name": "C003",
+  "verdict": "less usual",
+  "difference": "another chord on a bare unison",
+  "confidence": "medium",
+  "reason": "Only Gb sounds in octaves, a neighbour to F; taking it as the fifth of C-Eb-Gb has nothing sounding to support it at this point, though C and Bb over Gb appear later at m7."
+ },
+ {
+  "name": "C004",
+  "verdict": "same",
+  "difference": "same chord and inversion; key of G minor instead of applied to ii in F",
+  "confidence": "medium",
+  "reason": "C3 Eb3 F#3 A3 is F# diminished seventh over C either way; G minor is the same target as ii of F, and neither resolution arrives (Eb minor 6-4 follows)."
+ },
+ {
+  "name": "C005",
+  "verdict": "wrong",
+  "difference": "another key and an augmented chord",
+  "confidence": "high",
+  "reason": "Only C and E sound (C2 C3 E4 C5) and no G# appears up to the judging point, so an augmented triad is not in the notes; it is a plain C major chord."
+ },
+ {
+  "name": "C006",
+  "verdict": "wrong",
+  "difference": "same chord, another key and numeral",
+  "confidence": "medium",
+  "reason": "D3 F4 B4 D5 is B diminished over D, but it resolves straight to C major (C3 G4 C5 E5) and on to G; there is no G# or E major chord to make it ii of A minor."
+ },
+ {
+  "name": "C007",
+  "verdict": "another hearing",
+  "difference": "root position without seventh, against V6 and V7",
+  "confidence": "medium",
+  "reason": "F#3 under D5 is struck at the moment, but D3 and C5 follow within the beat in a broken D chord; the two experts themselves split between V6 and V7, and plain V sits between them."
+ },
+ {
+  "name": "C008",
+  "verdict": "wrong",
+  "difference": "another chord: the previous one",
+  "confidence": "high",
+  "reason": "At the moment E3 and G#4 sound with D4 and B4, an E dominant seventh; the B minor chord over D (D3 D4 F#4 B4) ended when the bass moved to E."
+ },
+ {
+  "name": "C009",
+  "verdict": "another hearing",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "F A C F is F major either way; it is followed by C major chords (C4 G4 C5 E5), which fits F: I-V as well as a modal D minor III."
+ },
+ {
+  "name": "C010",
+  "verdict": "less usual",
+  "difference": "same chord, relative minor key",
+  "confidence": "medium",
+  "reason": "D3 F#4 A4 is D major; although the piece opens on B minor, the music alternates G and D chords and closes A7 to D over a D pedal with no A#, so D is the tonic."
+ },
+ {
+  "name": "C011",
+  "verdict": "same",
+  "difference": "same chord and inversion; applied to V in F instead of in C",
+  "confidence": "medium",
+  "reason": "D2 G2 D3 G3 F4 B4 G5 is G7 over D either way, resolving to C major; the reading only keeps C as the dominant of the preceding F rather than as a key."
+ },
+ {
+  "name": "C012",
+  "verdict": "less usual",
+  "difference": "another chord on a bare note",
+  "confidence": "medium",
+  "reason": "Only A4 sounds, but it is the fifth held out of D-F-A chords before (m7) and after (27: D4 F4 A4); there is no C# or E to make it a dominant."
+ },
+ {
+  "name": "C013",
+  "verdict": "less usual",
+  "difference": "same chord, minor key instead of major",
+  "confidence": "medium",
+  "reason": "G2 G4 B4 closes a passage with B and E naturals throughout (V7-I in G major); the Bb only arrives in the next bar, so the major chord belongs to G major rather than being a major tonic in G minor."
+ },
+ {
+  "name": "C014",
+  "verdict": "wrong",
+  "difference": "another chord: the previous one",
+  "confidence": "high",
+  "reason": "G#3 B4 E5 sound at the moment, an E major chord in first inversion leading to A3; B minor (F#3 D5) was the beat before and G# contradicts it."
+ },
+ {
+  "name": "C015",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "high",
+  "reason": "The lone G3 is one note of a broken C major chord (C3 C4 G3 C4 E4 around it, E3 G4 next); nothing of a G chord (B, D) sounds until m191."
+ },
+ {
+  "name": "C016",
+  "verdict": "wrong",
+  "difference": "another chord and another bass",
+  "confidence": "high",
+  "reason": "The bar has F1 in the bass with Db2, Db3, Db5, F and Ab: D-flat major over F; there is no C in the harmony and Ab is not the bass."
+ },
+ {
+  "name": "C017",
+  "verdict": "wrong",
+  "difference": "another chord",
+  "confidence": "medium",
+  "reason": "F3 Ab3 Bb3 Eb4 over the Bb1 Bb2 just struck is a B-flat seventh with Eb suspended, resolving to D at 150.5; there is no Cb for a half-diminished chord on F and the Bb is left out."
+ },
+ {
+  "name": "C018",
+  "verdict": "less usual",
+  "difference": "same chord, another inversion",
+  "confidence": "medium",
+  "reason": "C#5 sounds alone in the melody run, but the chord of the bar was struck with E3 in the bass (E3 A3 G4); the C# is a melody note, not the bass, though C#3 does become the bass in the next bar."
+ },
+ {
+  "name": "C019",
+  "verdict": "another hearing",
+  "difference": "another chord on a bare unison",
+  "confidence": "low",
+  "reason": "Only F sounds in octaves within a rising unison line D-Eb-F-G-A; F can be the fifth of the tonic or the root of the dominant, and the notes give no third to choose."
+ },
+ {
+  "name": "C020",
+  "verdict": "another hearing",
+  "difference": "same chord, another key",
+  "confidence": "medium",
+  "reason": "E4 A4 C5 over the passing bass C3-B2-A2 is A minor either way; it comes from C major but A minor is later confirmed by G#3 B3 E4 to A3 E4 C5 and the E major chord at 44."
+ }
+]

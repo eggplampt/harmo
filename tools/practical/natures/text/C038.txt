@@ -1,0 +1,44 @@
+C038: piano-sonatas-beethoven-ludwig-van-op002-no2-1, measure 273, time 544.875 (quarter notes from the start)
+judging point: time 552.875 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: a: viio7
+chord to judge: viio7 in A (A major), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op002-no2-1 around 544.875
+--- expert (main)
+m270      538.50   a: V2 [EMm7]
+m271      540.50   a: i6 [Am]
+m273      544.50   a: viio7 [G#dd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m269 537: C#4
+  m269 537.5: D4
+  m269 538: E4
+  m270 538.5: F4
+  m270 539: E4
+  m270 539.5: B4
+  m270 540: G#4
+  m271 540.5: C4
+  m271 541: B3
+  m271 541.5: C4
+  m271 542: E4
+  m272 542.5: F4
+  m272 543: E4
+  m272 543.5: C5
+  m272 544: A4
+  m273 544.5: G#3   <== the moment, at time 544.875, while these notes sound
+  m273 545: B3 [G#3]
+  m273 545.5: D4 [G#3 B3]
+  m273 546: E4 [G#3 B3 D4]
+  m274 546.5: F4 G#4 [G#3 B3 D4]
+  m274 547: B4 [G#3 B3 D4 F4]
+  m274 547.5: D5 [G#3 B3 D4 F4]
+  m274 548: E5 [G#3 B3 D4 F4]
+  m275 548.5: F5 [G#3 B3 D4 F4]
+  m275 549: E5 [G#3 B3 D4 F4]
+  m275 549.5: G5 [G#3 B3 D4 F4]
+  m275 550: F5 [G#3 B3 D4 F4]
+  m276 550.5: E4 E5 [G#3 B3]
+  m276 551: D5 [G#3 B3 E4]
+  m276 551.5: D4 C5 [G#3 B3]
+  m276 552: B4 [G#3 B3 D4]
+  m277 552.5: A3 C4 A4
+  m277 552.75: E4 [A4]   (last onset heard by the judging point)

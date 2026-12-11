@@ -22,6 +22,22 @@ const READINGS =
 
 const CREDITS: [string, string][] = [
   [
+    "applied",
+    "they write the same chord in two ways that name the same notes, as vii°7/V and vii°7/v, or as I/V and V after V/V in C",
+  ],
+  [
+    "pedal",
+    "they differ only in how they mark the inversions of the chords above a held bass note (a pedal)",
+  ],
+  [
+    "six-four",
+    "one names a cadential six-four, which decorates the dominant, as I64 and the other as V",
+  ],
+  ["unheard-of", "no rule accounts for the difference"],
+];
+
+const OPEN: [string, string][] = [
+  [
     "seventh",
     "they differ only in whether they name the chord's seventh, which sounds for only part of the chord",
   ],
@@ -30,18 +46,18 @@ const CREDITS: [string, string][] = [
     "they name the same chord with a different note of it in the bass, as the bass moves",
   ],
   [
-    "applied",
-    "one writes the chord relative to another key it turns toward, as V/V or I/V in C, and the other writes it in that key, as V in G, or, for a chord of the key itself, as V in C",
-  ],
-  [
     "tonicization",
     "one hears a brief turn toward another key (a tonicization), and the other a short change into it (a modulation)",
   ],
+  ["pivot", "they place the same change of key at different chords that belong to both keys"],
   [
     "rootless",
     "one names a dominant seventh chord whose root is silent, and the other the leading-tone chord that its sounding notes form",
   ],
-  ["pedal", "they differ only in how they name the chords above a held bass note (a pedal)"],
+  [
+    "pedal-chord",
+    "one names each chord above a held bass note (a pedal), and the other only the chord of the held note",
+  ],
   [
     "bass",
     "they name the same chord with different bass notes, since the lowest note changes while the chord lasts",
@@ -55,15 +71,17 @@ const CREDITS: [string, string][] = [
     "one names a brief passing or neighbouring chord, and the other only the chord around it",
   ],
   [
-    "six-four",
-    "one names a cadential six-four, which decorates the dominant, as I64 and the other as V",
-  ],
-  [
     "dominant",
-    "one names the dominant chord V and the other the leading-tone chord vii°, which do the same job",
+    "one names the dominant chord V and the other the leading-tone chord vii°, which share most of their notes and their job",
   ],
+];
+
+const UNSOURCED: [string, string][] = [
   ["timing", "harmo gives the expert's label within an eighth note of where the expert places it"],
-  ["unheard-of", "they differ only in how they are written"],
+  [
+    "held-bass",
+    "one names the chord over the held bass note and the other in root position, though the bass belongs to every chord above it",
+  ],
 ];
 
 const rewritten = (reason: string): Partial<Difference> => ({
@@ -82,6 +100,26 @@ test.each(CREDITS)("the hover text of the %s equivalence is well formed", (reaso
   expect(sentenceFaults(hintOf(rewritten(reason)))).toEqual([]);
 });
 
+test.each(OPEN)(
+  "a label that answers an open question by the %s relation is defensible",
+  (reason, words) => {
+    expect(hintOf({ verdict: "defensible", reason })).toBe(
+      `${READINGS} It is defensible: ${words}.`,
+    );
+  },
+);
+
+test.each(UNSOURCED)(
+  "a label related by %s, which has no source, is unexplained",
+  (reason, words) => {
+    expect(hintOf({ reason })).toBe(`${READINGS} It is unexplained: ${words}.`);
+  },
+);
+
+test.each([...OPEN, ...UNSOURCED])("the hover text of the %s relation is well formed", (reason) => {
+  expect(sentenceFaults(hintOf({ verdict: "defensible", reason }))).toEqual([]);
+});
+
 const REASONS: [string, Partial<Difference>, string][] = [
   [
     "a chord that differs unexplained",
@@ -96,12 +134,17 @@ const REASONS: [string, Partial<Difference>, string][] = [
   [
     "a change of key placed elsewhere",
     { verdict: "defensible", reason: "key-placement" },
-    "It is defensible: it names the expert's chord in a key that the expert changes to or from nearby, so that the two place the change of key at different chords.",
+    "It is defensible: it names the expert's chord in a key that the expert changes to or from nearby, with only chords of both keys between, so that the two place the change of key at different chords.",
   ],
   [
     "another bass",
     { verdict: "defensible", reason: "chord-bass" },
     "It is defensible: it names the expert's chord over another bass, the lowest note sounding.",
+  ],
+  [
+    "the other mode",
+    { verdict: "tendency", reason: "key-parallel" },
+    "It goes against a tendency that the textbooks describe: it names the expert's chord in the other mode of the expert's key, where the textbooks find a chord borrowed from that mode more usual than a passage in it.",
   ],
 ];
 

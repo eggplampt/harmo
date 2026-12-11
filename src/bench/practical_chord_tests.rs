@@ -31,7 +31,7 @@ fn sounds(lowest: &str, frames: [&[&str]; 4]) -> FrameSounds {
 
 /// Returns the verdict at the first of four frames that both labels span.
 fn verdict(expert: &Label, reading: &Label, sounds: &FrameSounds) -> ChordVerdict {
-    let place = ChordPlace { sounds, frame: 0, fit_at_frame: true };
+    let place = ChordPlace { sounds, frame: 0, fit_at_frame: true, thin: false };
     chord_verdict(expert, reading, &place, [(0, 4), (0, 4)])
 }
 
@@ -86,9 +86,37 @@ fn the_leading_tone_chord_is_defensible_against_the_dominant_over_the_same_bass(
 }
 
 #[test]
-fn another_chord_is_defensible_when_the_notes_fit_it_as_well() {
+fn another_chord_that_fits_as_well_where_the_notes_state_a_chord_has_no_source() {
     let heard = sounds("F", [&["F", "A", "D"]; 4]);
     assert_eq!(verdict(&label(IV, "F"), &label(II, "F"), &heard), ChordVerdict::Fit);
+}
+
+#[test]
+fn another_chord_that_fits_a_single_line_as_well_is_an_implied_harmony() {
+    let heard = sounds("F", [&["F"], &["A"], &["D"], &["F"]]);
+    let place = ChordPlace { sounds: &heard, frame: 0, fit_at_frame: false, thin: true };
+    let verdict = chord_verdict(&label(IV, "F"), &label(II, "F"), &place, [(0, 4), (0, 4)]);
+    assert_eq!(verdict, ChordVerdict::Implied);
+}
+
+const II65: (&str, Quality) = ("D", Quality::MinorSeventh);
+
+#[test]
+fn the_subdominant_with_its_added_sixth_sounding_answers_the_seventh_chord_on_the_supertonic() {
+    let heard = sounds("F", [&["F", "A", "C", "D"]; 4]);
+    assert_eq!(verdict(&label(II65, "F"), &label(IV, "F"), &heard), ChordVerdict::AddedSixth);
+}
+
+#[test]
+fn the_subdominant_without_its_sixth_does_not_answer_the_seventh_chord_on_the_supertonic() {
+    let heard = sounds("F", [&["F", "A", "C"]; 4]);
+    assert_eq!(verdict(&label(II65, "F"), &label(IV, "F"), &heard), ChordVerdict::Unexplained);
+}
+
+#[test]
+fn another_inversion_over_a_lone_note_is_unexplained_where_the_notes_state_a_chord() {
+    let heard = sounds("C", [&["C"], TONIC, TONIC, TONIC]);
+    assert_eq!(verdict(&label(I, "E"), &label(I, "C"), &heard), ChordVerdict::Unexplained);
 }
 
 #[test]

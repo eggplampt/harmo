@@ -64,7 +64,7 @@ pub fn print_alternative_kinds(set: &SetDifferences) {
 
 fn print_row(name: &str, counts: &KindCounts, frames: u64) {
     let per_moment = |n: u64| n as f64 / frames.max(1) as f64;
-    let [right, rewritten, defensible, _] = counts.whole.map(per_moment);
+    let [right, rewritten, defensible, _, _] = counts.whole.map(per_moment);
     println!(
         "  {name:<46} {:>11.4} {:>10.4} {right:>7.4} {rewritten:>11.4} {defensible:>10.4} {:>11.4} {:>11.4} {:>11.2}",
         per_moment(counts.unexplained()),

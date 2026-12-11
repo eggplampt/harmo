@@ -119,6 +119,7 @@ pub fn letter(category: Category) -> char {
         Category::Right => 'r',
         Category::Rewritten => 'w',
         Category::Defensible => 'd',
+        Category::Tendency => 't',
         Category::Unexplained => 'u',
     }
 }
@@ -128,6 +129,7 @@ fn category_of(letter: char) -> Option<Category> {
         'r' => Some(Category::Right),
         'w' => Some(Category::Rewritten),
         'd' => Some(Category::Defensible),
+        't' => Some(Category::Tendency),
         'u' => Some(Category::Unexplained),
         _ => None,
     }

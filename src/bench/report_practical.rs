@@ -1,7 +1,7 @@
 //! Prints the practical verdicts: how much of the music each reading has right,
-//! right but written differently, as a defensible alternative, and unexplained.
+//! right but written differently, as a defensible alternative, against a tendency, and unexplained.
 
-use super::practical::{CATEGORIES, Category, KINDS};
+use super::practical::{CATEGORIES, Category, KINDS, Kind};
 use super::practical_counts::{DELAYS, KindCounts, PracticalCounts, by_category};
 use super::report::SetRecord;
 
@@ -29,7 +29,10 @@ pub fn print_practical(sets: &[SetRecord]) {
         let alternatives: u64 = counts.alternatives.iter().sum();
         let row = shares(&counts.alternatives, alternatives);
         println!("{:<28} {:<34}{row}", set.name, "offered alternatives, of them");
-        println!("{:<28} {:<34}{}", "", "  unexplained by kind", unexplained_kinds(counts));
+        for category in &CATEGORIES[1..] {
+            let name = format!("  {} by kind", category.name());
+            println!("{:<28} {name:<34}{}", "", kinds_of(counts, *category));
+        }
         if let Some(row) = peer_row(counts) {
             println!("{:<28} {:<34}{row}", "", "  second expert against the main");
         }
@@ -69,14 +72,12 @@ fn unexplained_offered(counts: &PracticalCounts) -> String {
     )
 }
 
-fn unexplained_kinds(counts: &PracticalCounts) -> String {
-    let unexplained = KINDS.iter().filter(|kind| kind.category() == Category::Unexplained);
-    let cell = |kind| format!("{} {:.1}", kind_name(kind), percent(counts.any[kind as usize], counts.frames));
-    unexplained.map(|&kind| cell(kind)).collect::<Vec<_>>().join(", ")
-}
-
-fn kind_name(kind: super::practical::Kind) -> &'static str {
-    kind.name()
+/// Lists the kinds of the category with the share of the music where the reading ranked first at the end is of each.
+fn kinds_of(counts: &PracticalCounts, category: Category) -> String {
+    let kinds = KINDS.iter().filter(|kind| kind.category() == category);
+    let cell =
+        |kind: Kind| format!("{} {:.1}", kind.name(), percent(counts.any[kind.index()], counts.frames));
+    kinds.map(|&kind| cell(kind)).collect::<Vec<_>>().join(", ")
 }
 
 /// Returns the mean number of readings offered at a labelled frame.

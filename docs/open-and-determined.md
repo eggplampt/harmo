@@ -52,7 +52,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **The readings:** in C major, a D major chord followed by G major can be V/V and V, staying in C, or V and I in G.
 - **What must hold:** for a modulation, the music goes on in the new key and, in Caplin's view, a cadence confirms it there (Caplin 2024, p. 588; Kostka, Payne and Almén 2023, p. 256). Signs that make a modulation more convincing are a cadential six-four and dominant, or V/V, in the new key, time spent there, and its accidentals used consistently (Kostka, Payne and Almén 2023, pp. 298–299). These are tendencies, not conditions.
 - **The sources:** the line "is not clearly defined in tonal music, nor is it meant to be" (Kostka, Payne and Almén 2023, p. 298); "listeners frequently will disagree as to whether a particular passage really modulates" (p. 312); many short modulations "might more properly be called tonicizations" (p. 315); "there is no strict dividing line", and a passage "might be characterized either way" (Burstein and Straus 2016, p. 374); "it is unclear whether to consider it a modulation or not" (Temperley 2001, p. 222). Caplin hears a cadence in the dominant's key followed at once by the home key both ways: as a cadence in the new key and as a half cadence of the old, both "entirely operative in our listening experience" (2024, pp. 121–122).
-- **In the engine:** both readings are kept in the search, and the other is offered beside the first even when its score is far below (`offer_related_keys.rs`, `offer_tonic_arrival.rs`, `tonicized_key_offers.rs`). The key status of a span names the rivalry as tonicization or modulation. The experts' labels count either way (the equivalence `Tonicization` and the defensible relation of the same name).
+- **In the engine:** both readings are kept in the search, and the other is offered beside the first even when its score is far below (`offer_related_keys.rs`, `offer_tonic_arrival.rs`, `tonicized_key_offers.rs`). The key status of a span names the rivalry as tonicization or modulation. A reading that answers the question otherwise than the expert is defensible (the relation `Tonicization` on the whole label, and the key relation of the same name); an applied chord against the same chord read in its key counts so where the music after the expert's applied chord goes on with a chord of that key.
 
 ### Where a change of key happens
 
@@ -60,7 +60,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **The readings:** going from C major to G major through a C major chord, that chord as I in C or as IV in G; more generally, the change written at any of the chords common to both keys before the first chord that belongs only to the new key.
 - **What must hold:** the chords between the two places are diatonic in both keys (Burstein and Straus 2016, p. 371).
 - **The sources:** finding the point of modulation "is open to differing interpretations, but often, this chord contains an accidental not found in the first key", or is a tonic six-four in the new key (Kostka, Payne and Almén 2023, p. 304).
-- **In the engine:** the same chord in a key that the first reading's interpretation holds shortly before or after the moment is offered beside it (`offer_related_keys.rs`). The experts' labels count where the change is placed at another common chord up to 8 quarter notes away (the equivalence `Pivot`), and, as defensible, at any chord within that distance.
+- **In the engine:** the same chord in a key that the first reading's interpretation holds shortly before or after the moment is offered beside it (`offer_related_keys.rs`). A reading that places the change at another chord up to 8 quarter notes away is defensible where every chord between is common to both keys (the relation `Pivot` on the whole label, and the key relation `Placement`).
 
 ### A seventh that sounds for only part of a chord
 
@@ -68,7 +68,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **The readings:** V7 or V with a passing tone.
 - **What must hold:** the seventh sounds for part of the chord's duration. How long it sounds, and whether it is held into the next chord, decides which reading is more natural (Kostka, Payne and Almén 2023, p. 247).
 - **The sources:** where the seventh occupies only a portion of the chord, "the chord may be labeled either as a 7th chord or as a triad with an NCT; either analysis is correct" (Kostka, Payne and Almén 2023, p. 219); "the chord 7th could be analyzed as an NCT, as is frequently the case with seventh chords of all types" (p. 247). Condit-Schultz et al. list "are sevenths chords true harmonies, or are they always decorative?" first among the questions on which analysts differ (2018, p. 67).
-- **In the engine:** the triad and the seventh chord are kept as rivals in the search (`chord.seventh_rival`, and the seventh parents of [search.md](search.md#what-happens-at-each-slice)); a seventh chord whose seventh does not sound at the moment is also offered as the triad. The experts' labels count either way (the equivalence `Seventh`).
+- **In the engine:** the triad and the seventh chord are kept as rivals in the search (`chord.seventh_rival`, and the seventh parents of [search.md](search.md#what-happens-at-each-slice)); a seventh chord whose seventh does not sound at the moment is also offered as the triad. The other answer is defensible (the relation `Seventh`, and the chord relation of the same name).
 
 ### A brief chord, or part of the chord around it
 
@@ -76,7 +76,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **The readings:** I–V4/3–I6, or I throughout with passing tones.
 - **What must hold:** the brief chord lies between the same chord on either side. Accented, complete chords favour a harmony of its own; weak, stepwise motion favours the embellishment.
 - **The sources:** one may label "all the chords", "or … just the underlying harmonies, depending on the level of detail desired" (Burstein and Straus 2016, p. 331); "perhaps the most common source of uncertainty is whether something constitutes a chord, or is just an ornamental event", and of one passing chord, "we hear it both ways at once" (Temperley 2001, pp. 221–222); "some theorists prefer not to assign a roman numeral to passing six-fours" (Kostka, Payne and Almén 2023, p. 137). Condit-Schultz et al. list consonant passing tones and passing chords among the questions on which analysts differ (2018, p. 67).
-- **In the engine:** a chord that began within the last two quarter notes and a chord held longer are kept side by side at two levels of detail (`chord.segmentation_rival`). The experts' labels count either way where the brief chord lasts a quarter note or less (the equivalence `Detail`).
+- **In the engine:** a chord that began within the last two quarter notes and a chord held longer are kept side by side at two levels of detail (`chord.segmentation_rival`). The other answer is defensible where the brief chord lasts a quarter note or less (the relation `Detail`).
 
 ### The cadential six-four written as I64 or as V
 
@@ -84,7 +84,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **The readings:** I64–V, or V64–53, the dominant delayed by its sixth and fourth.
 - **What must hold:** the tonic six-four over the dominant in the bass, followed by the dominant. Its function is not open: it is dominant either way (see [What the sources fix](#what-the-sources-fix)).
 - **The sources:** the matter "has led to much debate over the years as to what symbols to use", and "your instructor may prefer" V64–53 (Kostka, Payne and Almén 2023, p. 135); it is "sometimes called either a I 6/4 or a V 6/4, to reflect these two interpretations" (Temperley 2001, p. 221).
-- **In the engine:** both are kept as rival candidates wherever a slice sounds only a six-four over the fifth degree (`function.cadential_rival`). The experts' labels count either way (the equivalence `SixFour`).
+- **In the engine:** both are kept as rival candidates wherever a slice sounds only a six-four over the fifth degree (`function.cadential_rival`). The two labels count as one reading written differently (the relation `SixFour`).
 
 ### Which note is the bass
 
@@ -92,7 +92,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **The readings:** I or I6, where C and E both take turns as the lowest note under one C major chord.
 - **What must hold:** each candidate sounds as the lowest note under the chord, with other notes above it. Metric placement, duration and register favour one or the other.
 - **The sources:** "your analysis of the 'real' bass note will depend on the context, taking into account such factors as metric placement, duration, and register" (Kostka, Payne and Almén 2023, p. 134). Caplin describes one bass as an arpeggiated embellishment of the real bass and then gives the other perspective (2024, p. 60). The line between this question and the fact that the bass names the inversion is discussed [below](#where-the-line-is-unclear).
-- **In the engine:** the note struck with the chord is kept as a rival bass (`chord.bass_rivals`), and the chord as heard at the beat, over the bass sounding at the moment, over the other note of an arpeggiated bass, or over a bass the listener remembers, is offered beside the first reading. The experts' labels count either way (the equivalences `Bass` and `Arpeggio`, and the defensible relation `Bass`).
+- **In the engine:** the note struck with the chord is kept as a rival bass (`chord.bass_rivals`), and the chord as heard at the beat, over the bass sounding at the moment, over the other note of an arpeggiated bass, or over a bass the listener remembers, is offered beside the first reading. The other answer is defensible where the bass it names is the lowest note sounding under another (the relations `Inversion`, `Bass` and `Arpeggio` on the whole label, and the chord relation `Bass`).
 
 ### Chords over a pedal point
 
@@ -100,7 +100,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **The readings:** IV over a held tonic, or IV64.
 - **What must hold:** the bass is held, or restruck, under two or more chords, beginning and ending as a chord tone.
 - **The sources:** "inversions above the pedal point are not indicated", which "is generally a good practice to follow" (Kostka, Payne and Almén 2023, p. 210).
-- **In the engine:** the experts' labels count either way (the equivalence `Pedal`).
+- **In the engine:** another inversion of the chord above a pedal point counts as written differently (the relation `Pedal`), and the chord of the pedal note named over the whole pedal as defensible, a level of detail (the relation `PedalChord`).
 
 ### The harmony of a single line or two voices
 
@@ -108,7 +108,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **The readings:** several, each consistent with the notes heard.
 - **What must hold:** the notes nearby state no complete chord.
 - **The sources:** analyses of nonchord tones in "melodies alone are arbitrary", and an analysis given is "one interpretation (others are possible)" (Kostka, Payne and Almén 2023, p. 213); with two lines, "the chords are necessarily incomplete" (p. 153); for implied harmonies, "more than one good solution is possible" (p. 131); the harmonies of a melody "are not uniquely identified by the pitches present" (Temperley 2001, p. 160).
-- **In the engine:** a slice with a single pitch class counts for less in a chord's fit, so the harmony already heard tends to continue under it (`chord.compatibility`). Moments whose notes state no chord are measured apart from the rest ([measures.md](measures.md#thin-textures)).
+- **In the engine:** a slice with a single pitch class counts for less in a chord's fit, so the harmony already heard tends to continue under it (`chord.compatibility`). Moments whose notes state no chord are measured apart from the rest ([measures.md](measures.md#thin-textures)), and there another chord that fits the notes as well as the expert's is defensible (the chord relation `Implied`).
 
 ### A chord with an added sixth
 
@@ -116,7 +116,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **The readings:** IV with an added sixth, or ii65; iv with an added sixth, or iiø65.
 - **What must hold:** the sixth sounds with the triad.
 - **The sources:** "perhaps a better explanation" of a iiø65 "is that it is a ivadd6" (Kostka, Payne and Almén 2023, p. 240); "whichever analysis you choose, the cadence is plagal" (p. 419).
-- **In the engine:** a rule that keeps both readings exists (`chord.added_sixth_rival`) but is switched off, and the experts' labels do not count either way.
+- **In the engine:** a rule that keeps both readings exists (`chord.added_sixth_rival`) but is switched off. The other reading is defensible where the sixth sounds (the chord relation `AddedSixth`).
 
 ### The dominant and the leading-tone chord
 
@@ -124,7 +124,7 @@ Each question below is one the sources leave to the analyst. For each, the page 
 - **The readings:** V65 or vii°6 over the leading tone, where the dominant's root does not sound; V7 or vii°7 written in turn over one harmony.
 - **What must hold:** the two chords share their bass and most of their notes.
 - **The sources:** Condit-Schultz et al. list the V, V7 and vii° chords, which "share many pitch classes and have similar musical function", as a question on which analysts differ (2018, p. 67). Kostka, Payne and Almén say the two share the dominant function (2023, p. 102), and Burstein and Straus that V43 and vii°6 are "extremely similar" (2016, p. 198). Neither textbook says that a dominant seventh without its root is the leading-tone chord.
-- **In the engine:** the dominant named the other way is offered beside a reading whose dominant's root does not sound. The experts' labels count either way where the dominant's root is silent (the equivalence `Rootless`), where the expert writes the two in turn (the equivalence `Dominant`), and as defensible otherwise.
+- **In the engine:** the dominant named the other way is offered beside a reading whose dominant's root does not sound. The other reading is defensible where the dominant's root is silent (the relation `Rootless`), where the expert writes the two in turn and the reading names the expert's bass or the lowest note sounding (the relation `Dominant`), and otherwise over either of those basses (the chord relation `Dominant`).
 
 ### Whether a passage ends with a cadence, and which
 
@@ -163,11 +163,9 @@ These are places in the code where a question is treated as open or as settled w
 
 ### Treated as open without a source
 
-- **Margins and windows.** The offer margin, the margins of the readings offered by layer and the interpretive margin are calibration figures (see [search.md](search.md#settings)). The equivalences' tolerances, an eighth note for `Timing`, a quarter note for `Detail`, 8 quarter notes for `Pivot` and the defensible `Placement` (`src/bench/runner.rs`), and the eighth note and quarter note of `Arpeggio` (`src/bench/equivalence.rs`), are measured. `Timing` has no source at all.
-- **Rootless dominant against the leading-tone chord** (`src/bench/equivalence_rules.rs`, `src/bench/rootless_offers.rs`): the sources say the two are similar and share a function (Burstein and Straus 2016, p. 198; Kostka, Payne and Almén 2023, p. 102), not that one is the other. Burstein and Straus compare V43 with vii°6 only; the code applies the equivalence to every inversion. Condit-Schultz et al. (2018, p. 67), which supports treating the question as open, is not cited.
-- **The pedal equivalence over any held bass** (`src/bench/equivalence_pedal.rs`): Kostka, Payne and Almén p. 210 concerns a pedal that becomes a nonchord tone; extending it to a held bass that every chord above contains has no source.
-- **Any other chord that fits the notes as well** (`ChordVerdict::Fit`, `src/bench/practical_chord.rs`): the fit test follows Pardo and Birmingham (2002), which is not among the sources, and no cited page says that the analyst may pick another root. The condition that the chord's third sound has no source.
-- **The relative key as defensible** (`src/bench/practical_key.rs`): its citation (Kostka, Payne and Almén 2023, p. 105) states a tendency; p. 300 calls a move between relative keys a modulation.
+- **Margins and windows.** The offer margin, the margins of the readings offered by layer and the interpretive margin are calibration figures (see [search.md](search.md#settings)). The equivalences' tolerances, an eighth note for `Timing`, a quarter note for `Detail`, 8 quarter notes for `Pivot` and the defensible `Placement` (`src/bench/runner.rs`), and the eighth note and quarter note of `Arpeggio` (`src/bench/equivalence.rs`), are measured. `Timing` has no source at all, and the bench names it and counts it as unexplained.
+- **Rootless dominant against the leading-tone chord** (`src/bench/equivalence_rules.rs`, `src/bench/rootless_offers.rs`): the sources say the two are similar and share a function (Burstein and Straus 2016, p. 198; Kostka, Payne and Almén 2023, p. 102), not that one is the other. Burstein and Straus compare V43 with vii°6 only; the code applies the relation to every inversion. Condit-Schultz et al. (2018, p. 67) support treating the question as open.
+- **Another chord that fits the notes as well where the notes state no chord** (`ChordVerdict::Implied`, `src/bench/practical_chord.rs`): the sources leave the harmony of a single line or two voices open, but the fit test that decides which chords count follows Pardo and Birmingham (2002), which is not among the sources.
 - **The supertonic beside the subdominant** (`src/bench/sixth_offers.rs`): ii6 is offered beside IV citing only how inversions are named (p. 43). Kostka, Payne and Almén leave IV with an added sixth against ii65 open (p. 419), but call the sister reading of a dominant with a sixth for its fifth as iii6 "an error" (p. 420).
 - **Search parents and offers with no source:** the parent in another key and the parents that hear where a key area began (`src/engine/search.rs`), the merged-hearing offer (`src/bench/offer_pool.rs`), and the beat figure among the chords offered by layer (`src/bench/figure_offers.rs`).
 - **`key.tonic_rival`** (`src/rules/key_tonic_rival.rs`) keeps every major or minor triad also as the tonic of its own key, including applied chords and V in minor. Its source defines the closely related keys as those of the diatonic triads "(only)", with minor taken from the natural minor (Kostka, Payne and Almén 2023, pp. 300–301), and does not say the key is open.
@@ -180,7 +178,7 @@ These are places in the code where a question is treated as open or as settled w
 - **The cadence rules settle open questions one way** (`src/cadence/rules.rs`): `prolonged_tonic` rejects I–V–I as a cadence except under a fermata, where Caplin leaves it to formal context (2024, p. 24); `goal_of_passage` takes the first of two cadences in a row, where Caplin says no one view settles it (p. 45); `standing_on_dominant` rules out the held dominant that becomes penultimate (p. 52, note 216); `lone_arrival` and `half_arrival` reject a cadence in a single voice, where Caplin allows one in the bass or with the harmony clearly implied (pp. 114, 139); `deceptive_arrival` accepts only a root-position VI, where Caplin also gives VII6/V and I6 (p. 60).
 - **Unsourced thresholds that decide a cadence or a key:** `GOAL_BARS = 2` (`src/cadence/reader.rs`), where Kostka, Payne and Almén say only "usually at least a few measures" (2023, p. 147); the bar counts and window of `restated_beginning`; the exception in `lone_arrival` after a dominant seventh; and the test for a confirmed key in `tonicization.brief_key_area` and the equivalence `Tonicization`, a root-position V–I followed by a chord on another root, which is a second definition of a confirming cadence apart from the cadence detector.
 - **The point of modulation** (`src/modulation/`): the first chord that is not diatonic in both keys, though Kostka, Payne and Almén call the point open and also name a tonic six-four in the new key (2023, p. 304).
-- **Never counted as written differently:** an enharmonically respelled key counts only as defensible, though Kostka, Payne and Almén say it is the same key (2023, p. 300); a tonic six-four is excluded from the equivalences `Bass` and `Detail` on the reasoning that it may be cadential, without a page.
+- **A tonic six-four is excluded** from the relations `Bass` and `Detail` on the reasoning that it may be cadential, without a page.
 - **Turned off by measurement where the sources leave the question open:** `chord.added_sixth_rival` (Kostka, Payne and Almén 2023, pp. 240, 419). `chord.seventh_rival` covers only major triads and dominant sevenths, while p. 247 speaks of seventh chords of all types.
 - **The cadences offered are judged against one label of one type** (`src/bench/cadence_labels.rs`, `cadence_offered.rs`), and the half cadence held inside an authentic cadence is not passed to the bench (`src/cadence/reader.rs`, `cadences_heard`), so none of the cadence questions above can be credited either way.
 - **Chorale conventions applied to all music:** a fermata ends a phrase in `key.phrase_close`, `function.picardy_third` and `memory.pitch` (Condit-Schultz et al. 2018, p. 69, on chorales).
@@ -189,17 +187,14 @@ These are places in the code where a question is treated as open or as settled w
 
 ### Contrary to the cited source
 
-- **The equivalence `Applied`** includes viiø7 applied to a minor key (`src/bench/equivalence_rules.rs`); "the viiø7/ may tonicize only major triads" (Kostka, Payne and Almén 2023, p. 297).
-- **The equivalence `Arpeggio`** credits root position and first inversion alike, citing p. 115, which names the root "the primary bass" in its example; only p. 134 supports the openness.
-- **"Roots a third apart never count"** (`src/bench/equivalence.rs`, measures.md) is contradicted by the equivalences `Rootless` and `Dominant`, which pair V with vii°.
 - **`phrase.cadence`** cites Caplin 2024, p. 17, for "phrases close with a cadence"; that page says a presentation phrase never does, and its note 27 that there is no consensus.
 - **`cadence.prolonged_tonic`** cites Condit-Schultz et al. 2018, p. 69, for I–V–I under a fermata as a cadence; the page supports only the fermata as a phrase ending.
 - **`chord.seventh_delay`** says itself that its limit follows the annotators rather than the book it cites.
 - **`offer_filter.rs`** cites Kostka, Payne and Almén 2023, p. 219, for naming a seventh chord only where its seventh sounds; the page says a partial seventh may be read either way.
 - **"A V in the new key is evidence of a modulation"** (`src/bench/offer_tonic_arrival.rs`, `src/memory/key_memory.rs`, `key.unconfirmed_departure`): p. 299 names "a cadential I64–V or V/V in the new key".
-- **The equivalence `Applied`, case (c)**, says a six-four in a tonicized area is "most often its cadential six-four", citing p. 278, which shows one such case.
+
 
 ### Supporting passages not cited
 
-- Condit-Schultz et al. 2018, p. 67, on sevenths, on V, V7 and vii°, and on passing chords.
-- Temperley 2001, p. 221, on the cadential six-four, and p. 222, on tonicization.
+- Condit-Schultz et al. 2018, p. 67, on sevenths and on passing chords.
+- Temperley 2001, p. 222, on tonicization.

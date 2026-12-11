@@ -1,0 +1,26 @@
+C003: openscore-liedercorpus-schubert-franz-schwanengesang-d-957-09-ihr-bild, measure 5, time 18.5 (quarter notes from the start)
+judging point: time 26.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: bb: VI
+chord to judge: iio64 in bb (B-flat minor), as a Roman numeral
+
+=== openscore-liedercorpus-schubert-franz-schwanengesang-d-957-09-ihr-bild around 18.5
+--- expert (main)
+m3         11.00   bb: i [Bbm]
+m4         12.00   bb: viio [Ad]
+m4         14.00   bb: i [Bbm]
+m4         15.00   bb: viio6 [Ad]
+m5         16.00   bb: VI [GbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m3 11: Bb2 Bb3 Bb4
+  m4 12: A2 A3 A4
+  m4 14: Bb2 Bb3 Bb4
+  m4 15: C3 C4 C5
+  m5 16: Gb2 Gb3 Gb4
+  m5 17.75: F2 F3 F4
+  m5 18: Gb2 Gb3 Gb4   <== the moment, at time 18.5, while these notes sound
+  m5 19.75: Ab2 Ab3 Ab4
+  m6 20: F2 F3 F4
+  m6 23: F1 F2 C4 A4 C5
+  m7 24: Gb1 Gb2 C4 Bb4 C5
+  m7 25.75: F1 F2 [C4 Bb4 C5]
+  m7 26: Gb1 Gb2 [C4 Bb4 C5]   (last onset heard by the judging point)

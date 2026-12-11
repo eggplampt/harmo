@@ -1,0 +1,27 @@
+C026: quartets-beethoven-ludwig-van-op131-1, measure 4, time 14.875 (quarter notes from the start)
+judging point: time 22.875 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c#: i6
+chord to judge: iv in c# (C-sharp minor), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op131-1 around 14.875
+--- expert (main)
+m2          8.00   c#: i64 [C#m]
+m3          9.00   c#: iv [F#m]
+m3         11.00   c#: V7 [G#Mm7]
+m4         13.00   c#: i6 [C#m]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m2 8: G#4
+  m3 9: F#4
+  m3 10: A4
+  m3 11: G#4
+  m3 12: F#4
+  m4 13: E4
+  m4 14: F#4   <== the moment, at time 14.875, while these notes sound
+  m4 15: G#4
+  m4 16: C#4 [G#4]
+  m5 17: E#4 [G#4]
+  m5 18: B4 [E#4]
+  m5 19: F#4 [B4]
+  m5 20: A4 [F#4]
+  m6 21: D4 [A4]
+  m6 22: E#4 [D4]   (last onset heard by the judging point)

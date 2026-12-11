@@ -1,0 +1,65 @@
+C049: variations-and-grounds-bach-johann-sebastian-partita-no2-bwv1004-5-chaconne, measure 200, time 601 (quarter notes from the start)
+judging point: time 609 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: I2
+chord to judge: I in D (D major), as a Roman numeral
+
+=== variations-and-grounds-bach-johann-sebastian-partita-no2-bwv1004-5-chaconne around 601
+--- expert (main)
+m198      593.00   D: IV [GM]
+m198      594.00   D: V65/V [EMm7]
+m199      596.00   D: I64 [DM]
+m199      597.00   D: V7 [AMm7]
+m200      599.00   D: I [DM]
+m200      601.00   D: I2 [DMM7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m198 593: G4 G5 B5
+  m198 593.5: D5 [G4 B5]
+  m198 594: G#4 D5 E5
+  m198 595.5: G#4 D5 E5
+  m199 596: A4 D5 E5
+  m199 596.5: F#5 [A4 D5]
+  m199 597: A3 E4 C#5 G5
+  m199 597.5: B5 [A3 E4 C#5]
+  m199 598: A5 [A3 E4 C#5]
+  m199 598.5: A3 E4 C#5 G5
+  m200 599: D4 D5
+  m200 599.25: D5 F#5
+  m200 599.5: D5 F#5
+  m200 599.75: D4 D5
+  m200 600: D4 A4
+  m200 600.25: A4 F#5
+  m200 600.5: A4 F#5
+  m200 600.75: D4 A4
+  m200 601: C#4 D4   <== the moment
+  m200 601.25: A4 F#5
+  m200 601.5: A4 F#5
+  m200 601.75: C#4 D4
+  m201 602: B3 D4
+  m201 602.25: B4 F#5
+  m201 602.5: B4 F#5
+  m201 602.75: B3 D4
+  m201 603: B3 D4
+  m201 603.25: B4 F#5
+  m201 603.5: B4 F#5
+  m201 603.75: B3 D4
+  m201 604: A3 D4
+  m201 604.25: B4 F#5
+  m201 604.5: B4 F#5
+  m201 604.75: A3 D4
+  m202 605: G3 D4
+  m202 605.25: B4 E5
+  m202 605.5: B4 E5
+  m202 605.75: G3 D4
+  m202 606: G3 E4
+  m202 606.25: C#5 A5
+  m202 606.5: C#5 A5
+  m202 606.75: G3 E4
+  m202 607: G3 E4
+  m202 607.25: E4 C#5
+  m202 607.5: E4 C#5
+  m202 607.75: G3 E4
+  m203 608: G#3 E4
+  m203 608.25: D5 B5
+  m203 608.5: D5 B5
+  m203 608.75: G#3 E4
+  m203 609: A3 E4   (last onset heard by the judging point)

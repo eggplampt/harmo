@@ -55,9 +55,22 @@ fn the_experts_key_is_the_same_whatever_the_chord() {
 }
 
 #[test]
-fn a_key_that_the_expert_takes_within_the_reach_is_a_change_placed_elsewhere() {
+fn a_key_that_the_expert_takes_within_the_reach_over_common_chords_is_a_change_placed_elsewhere() {
+    let expert = [(chord_in("C", None, "C"), 3), (chord_in("G", None, "D"), 5)];
+    assert_eq!(verdict(&expert, &[(chord_in("G", None, "C"), 8)]), KeyVerdict::Placement);
+}
+
+#[test]
+fn a_key_that_the_expert_takes_after_a_chord_of_only_one_key_is_unexplained() {
+    let expert =
+        [(chord_in("C", None, "F"), 1), (chord_in("C", None, "Bb"), 2), (chord_in("G", None, "D"), 5)];
+    assert_eq!(verdict(&expert, &[(chord_in("G", None, "C"), 8)]), KeyVerdict::Unexplained);
+}
+
+#[test]
+fn a_chord_of_only_one_key_is_no_change_placed_elsewhere() {
     let expert = [(chord_in("C", None, "A"), 3), (chord_in("G", None, "D"), 5)];
-    assert_eq!(verdict(&expert, &[(chord_in("G", None, "A"), 8)]), KeyVerdict::Placement);
+    assert_eq!(verdict(&expert, &[(chord_in("G", None, "A"), 8)]), KeyVerdict::Unexplained);
 }
 
 #[test]
@@ -91,11 +104,11 @@ fn the_relative_key_is_relative() {
 }
 
 #[test]
-fn the_same_key_spelled_another_way_is_enharmonic() {
+fn the_same_key_spelled_another_way_is_respelled() {
     let root = tpc_from_name("Db").unwrap();
     let flat = Key::parse("Db", "major").unwrap();
     let in_flat = Label::new(flat, None, Chord::new(root, Quality::Major), root);
-    assert_eq!(verdict(&[(in_flat, 8)], &[(chord_in("C#", None, "C#"), 8)]), KeyVerdict::Enharmonic);
+    assert_eq!(verdict(&[(in_flat, 8)], &[(chord_in("C#", None, "C#"), 8)]), KeyVerdict::Respelled);
 }
 
 #[test]
@@ -106,8 +119,8 @@ fn an_unrelated_key_is_unexplained() {
 
 #[test]
 fn a_bare_key_that_the_expert_took_before_the_moment_is_a_change_placed_elsewhere() {
-    let expert = [(chord_in("G", None, "D"), 2), (chord_in("C", None, "A"), 6)];
-    assert_eq!(judge(&expert, &[(chord_in("G", None, "A"), 8)], (4, Judged::Bare)), KeyVerdict::Placement);
+    let expert = [(chord_in("G", None, "D"), 2), (chord_in("C", None, "C"), 6)];
+    assert_eq!(judge(&expert, &[(chord_in("G", None, "C"), 8)], (4, Judged::Bare)), KeyVerdict::Placement);
 }
 
 #[test]
@@ -124,8 +137,8 @@ fn a_bare_key_that_the_expert_tonicizes_only_after_the_moment_is_unexplained() {
 
 #[test]
 fn a_key_alone_with_a_reading_that_the_expert_takes_after_the_moment_is_a_change_placed_elsewhere() {
-    let expert = [(chord_in("C", None, "A"), 3), (chord_in("G", None, "D"), 5)];
-    assert_eq!(judge(&expert, &[(chord_in("G", None, "A"), 8)], (0, Judged::Alone)), KeyVerdict::Placement);
+    let expert = [(chord_in("C", None, "C"), 3), (chord_in("G", None, "D"), 5)];
+    assert_eq!(judge(&expert, &[(chord_in("G", None, "C"), 8)], (0, Judged::Alone)), KeyVerdict::Placement);
 }
 
 #[test]
