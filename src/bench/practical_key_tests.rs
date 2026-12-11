@@ -14,6 +14,12 @@ fn chord_in(key_name: &str, tonicized: Option<&str>, root: &str) -> Label {
     Label::new(key(key_name), tonicized.map(key), Chord::new(root, Quality::Major), root)
 }
 
+/// A root-position minor triad on `root`, in `key_name`.
+fn minor_in(key_name: &str, root: &str) -> Label {
+    let root = tpc_from_name(root).unwrap();
+    Label::new(key(key_name), None, Chord::new(root, Quality::Minor), root)
+}
+
 fn frames_of(spans: &[(Label, usize)]) -> Vec<Option<Label>> {
     spans.iter().flat_map(|&(label, frames)| std::iter::repeat_n(Some(label), frames)).collect()
 }
@@ -98,9 +104,37 @@ fn the_other_mode_of_the_experts_tonic_is_parallel() {
 }
 
 #[test]
-fn the_relative_key_is_relative() {
-    let verdict = verdict(&[(chord_in("C", None, "C"), 8)], &[(chord_in("a", None, "C"), 8)]);
-    assert_eq!(verdict, KeyVerdict::Relative);
+fn the_relative_key_with_a_cadence_in_it_nearby_is_relative() {
+    let expert =
+        [(chord_in("a", None, "C"), 2), (chord_in("a", None, "G"), 2), (chord_in("a", None, "C"), 4)];
+    let reading = [(chord_in("C", None, "C"), 8)];
+    assert_eq!(verdict(&expert, &reading), KeyVerdict::Relative);
+}
+
+#[test]
+fn the_relative_key_without_a_cadence_in_it_is_unexplained() {
+    let verdict = verdict(&[(chord_in("a", None, "C"), 8)], &[(chord_in("C", None, "C"), 8)]);
+    assert_eq!(verdict, KeyVerdict::Unexplained);
+}
+
+#[test]
+fn the_relative_key_is_unexplained_where_the_experts_key_has_a_cadence_nearby_too() {
+    let expert = [
+        (chord_in("a", None, "E"), 1),
+        (minor_in("a", "A"), 1),
+        (chord_in("a", None, "G"), 2),
+        (chord_in("a", None, "C"), 4),
+    ];
+    let reading = [(chord_in("C", None, "C"), 8)];
+    assert_eq!(judge(&expert, &reading, (4, Judged::Whole)), KeyVerdict::Unexplained);
+}
+
+#[test]
+fn a_cadence_in_the_relative_key_beyond_the_reach_does_not_count() {
+    let expert =
+        [(chord_in("a", None, "C"), 6), (chord_in("a", None, "G"), 2), (chord_in("a", None, "C"), 2)];
+    let reading = [(chord_in("C", None, "C"), 10)];
+    assert_eq!(verdict(&expert, &reading), KeyVerdict::Unexplained);
 }
 
 #[test]

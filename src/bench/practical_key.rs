@@ -5,6 +5,7 @@ use super::equivalence::{Credit, ExpertView};
 use super::equivalence_detail::JudgedReading;
 use super::practical::{Category, Kind, Nature};
 use crate::pitch::pitch_class;
+use crate::theory::chord::Quality;
 use crate::theory::key::{Key, Mode};
 use crate::theory::label::Label;
 use crate::theory::pivot::can_pivot;
@@ -27,13 +28,19 @@ pub enum KeyVerdict {
     /// two keys as a tonicization and a modulation: one tonicizes where the other modulates, which is not clearly
     /// defined (Kostka, Payne and Almén 2023, pp. 298, 312).
     Tonicization,
+    /// The relative key of the expert's, where the expert's labels within the reach hold an authentic cadence in
+    /// it, the dominant followed by the tonic, and none in the expert's key. Relative keys share their signature (Kostka, Payne and Almén 2023,
+    /// p. 11) and the chords of the natural minor, so the notes do not tell the two keys apart; a cadence is what
+    /// confirms a modulation (Burstein and Straus 2016, p. 374; Caplin 2024, p. 588; Kostka, Payne and Almén,
+    /// p. 299), and whether the music has modulated or only tonicized is "not clearly defined" (p. 298). Where the
+    /// expert's key is confirmed nearby as well, the cadences do not leave the key open. Without such a cadence no
+    /// source accounts for the other key: minor music's "decided tendency to drift" toward
+    /// its relative major (p. 105) concerns where the music goes, not how a passage is labelled.
+    Relative,
     /// The expert's tonic in the other mode. The sources settle this only by a tendency: borrowed chords come
     /// mostly singly in a major key, and the minor tonic "more often in longer passages in the parallel minor"
     /// (Kostka, Payne and Almén 2023, p. 362). A change of mode is not a modulation (p. 300).
     Parallel,
-    /// The relative key of the expert's. The source states only a tendency: minor-mode music has "a decided
-    /// tendency to drift" toward its relative major (Kostka, Payne and Almén 2023, p. 105).
-    Relative,
     Unexplained,
 }
 
@@ -43,8 +50,8 @@ impl KeyVerdict {
         match self {
             KeyVerdict::Same | KeyVerdict::Unexplained => None,
             KeyVerdict::Respelled => Some(Nature::Notation),
-            KeyVerdict::Placement | KeyVerdict::Tonicization => Some(Nature::Open),
-            KeyVerdict::Parallel | KeyVerdict::Relative => Some(Nature::Tendency),
+            KeyVerdict::Placement | KeyVerdict::Tonicization | KeyVerdict::Relative => Some(Nature::Open),
+            KeyVerdict::Parallel => Some(Nature::Tendency),
         }
     }
 
@@ -111,10 +118,13 @@ pub fn key_relation(
         || is_tonicized_near(reading.labels, truth.key, span)
     {
         KeyVerdict::Tonicization
+    } else if related
+        && is_relative(label.key, truth.key)
+        && is_confirmed_alone(view.labels, label.key, truth.key, span)
+    {
+        KeyVerdict::Relative
     } else if is_other_mode(label.key, truth.key, judged) {
         KeyVerdict::Parallel
-    } else if related && is_relative(label.key, truth.key) {
-        KeyVerdict::Relative
     } else {
         KeyVerdict::Unexplained
     }
@@ -166,6 +176,34 @@ fn is_relative(a: Key, b: Key) -> bool {
         minor.mode == Mode::Minor && major.mode == Mode::Major && minor.tonic == major.tonic + 3
     };
     is_minor_of(a, b) || is_minor_of(b, a)
+}
+
+/// Reports whether the labels within the span hold an authentic cadence in `key` and none in `other`, so that
+/// only `key` is confirmed nearby.
+fn is_confirmed_alone(labels: &[Option<Label>], key: Key, other: Key, span: (usize, usize, usize)) -> bool {
+    has_cadence_near(labels, key, span) && !has_cadence_near(labels, other, span)
+}
+
+/// Reports whether the labels within the span hold an authentic cadence in `key`: a major triad or dominant
+/// seventh chord on its dominant, in any inversion, followed by its tonic triad, which in minor may be major, the
+/// Picardy third. Kostka, Payne and Almén admit inverted chords in an imperfect authentic cadence (2023, p. 146).
+fn has_cadence_near(
+    labels: &[Option<Label>],
+    key: Key,
+    (frame, before, after): (usize, usize, usize),
+) -> bool {
+    let tonic = pitch_class(key.tonic);
+    let is_dominant = |l: &Label| {
+        pitch_class(l.root) == pitch_class(key.tonic + 1)
+            && matches!(l.quality, Quality::Major | Quality::DominantSeventh)
+    };
+    let is_tonic = |l: &Label| {
+        pitch_class(l.root) == tonic
+            && (l.quality == Quality::Major || key.mode == Mode::Minor && l.quality == Quality::Minor)
+    };
+    let end = (frame + after + 1).min(labels.len());
+    (frame.saturating_sub(before).max(1)..end)
+        .any(|at| labels[at].is_some_and(|l| is_tonic(&l)) && labels[at - 1].is_some_and(|l| is_dominant(&l)))
 }
 
 /// Reports whether the two keys sound the same and are spelled differently.

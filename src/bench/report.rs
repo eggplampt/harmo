@@ -388,7 +388,7 @@ pub fn save(record: &RunRecord, path: &Path) -> Result<(), String> {
 /// The scheme of practical verdicts that a run is judged by, recorded in its settings as `verdict_scheme`.
 /// Scheme 2 judges each difference by its nature, in five categories (docs/measures.md); runs that record no
 /// scheme were judged in four, and their counts cannot be read by this one.
-pub const VERDICT_SCHEME: f64 = 2.0;
+pub const VERDICT_SCHEME: f64 = 3.0;
 
 pub fn load(path: &Path) -> Result<RunRecord, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;

@@ -1,0 +1,36 @@
+W009: early-choral-monteverdi-claudio-madrigals-book-4-08, measure 73, time 291.375 (quarter notes from the start)
+judging point: time 299.375 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: viio6
+chord to judge: iio6 in a (A minor), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-4-08 around 291.375
+--- expert (main)
+m72       284.00   C: I64 [CM]
+m72       286.00   C: V7 [GMm7]
+m73       288.00   C: I64 [CM]
+m73       290.00   C: viio6 [Bd]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m72 284: G3 E5 G5
+  m72 286: D5 F5 [G3]
+  m72 286.5: C5 E5 [G3]
+  m72 287: D5 F5 [G3]
+  m72 287.5: B4 D5 [G3]
+  m73 288: G3 C5 E5
+  m73 288.5: B4 D5 [G3]
+  m73 289: C5 E5 [G3]
+  m73 289.5: A4 C5 [G3]
+  m73 290: D4 F4 B4 D5   <== the moment, at time 291.375, while these notes sound
+  m74 292: C4 E4 A4 C5 E5
+  m74 292.5: B3 D4 [A4 C5 E5]
+  m74 293: C4 E4 [A4 C5 E5]
+  m74 293.5: A3 C4 [A4 C5 E5]
+  m74 294: Bb3 D4 G4
+  m74 294.5: A3 C4 F4
+  m74 295: Bb3 D4 A4
+  m74 295.5: G3 B3 E4
+  m75 296: A3 C#4 F4
+  m75 296.5: E4 [A3 C#4]
+  m75 297: D4 F4 [A3]
+  m75 297.5: D4 [A3 D4]
+  m75 298: E4 [A3 D4]
+  m75 299: C#4 [A3 E4]   (last onset heard by the judging point)

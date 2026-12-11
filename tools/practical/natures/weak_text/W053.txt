@@ -1,0 +1,42 @@
+W053: quartets-beethoven-ludwig-van-op095-3, measure 71, time 212.5 (quarter notes from the start)
+judging point: time 220.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: ii6
+chord to judge: iv6 in b (B minor), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op095-3 around 212.5
+--- expert (main)
+m70       207.00   D: viio65/ii [D#dd7]
+m71       210.00   D: ii6 [Em]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m69 204.5: B4 [B2 G3 D4 B5]
+  m69 205: B4 [B2 G3 D4 B5]
+  m69 205.5: G4 [B2 G3 D4 B5]
+  m69 206: D4 [B2 G3 D4 B5]
+  m69 206.5: B4 [B2 G3 D4 B5]
+  m70 207: F#2 D#3 A4 C6
+  m70 207.5: C5 [F#2 D#3 A4 C6]
+  m70 208: C5 [F#2 D#3 A4 C6]
+  m70 208.5: A4 [F#2 D#3 A4 C6]
+  m70 209: D#4 [F#2 D#3 A4 C6]
+  m70 209.5: C5 [F#2 D#3 A4 C6]
+  m71 210: G2 E3 G3 B5
+  m71 210.5: B4 [G2 E3 G3 B5]
+  m71 211: B4 [G2 E3 G3 B5]
+  m71 211.5: E4 [G2 E3 G3 B5]
+  m71 212: G3 [G2 E3 G3 B5]
+  m71 212.5: B4 [G2 E3 G3 B5]   <== the moment
+  m72 213: A2 F#3 A5
+  m72 213.5: A4 [A2 F#3 A5]
+  m72 214: A4 [A2 F#3 A5]
+  m72 214.5: F#4 [A2 F#3 A5]
+  m72 215: D4 D6 [A2 F#3]
+  m72 215.5: A4 [A2 F#3 D6]
+  m73 216: A2 E3 C#6
+  m73 216.5: A4 [A2 E3 C#6]
+  m73 217: G3 A4 E6 [A2]
+  m73 217.5: G4 [A2 G3 E6]
+  m73 218: A3 E4 G5 [A2]
+  m73 218.5: A4 [A2 A3 G5]
+  m74 219: D2 A3 A4 F#5
+  m74 220: A5
+  m74 220.5: F#5   (last onset heard by the judging point)

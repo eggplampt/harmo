@@ -1,0 +1,29 @@
+W026: early-choral-bach-johann-sebastian-chorales-187, measure 8, time 31.25 (quarter notes from the start)
+judging point: time 39.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: V
+chord to judge: VII in a (A minor), as a Roman numeral
+
+=== early-choral-bach-johann-sebastian-chorales-187 around 31.25
+--- expert (main)
+m6         24.00   d: ii [Em]
+m7         25.00   d: v [Am]
+m7         26.00   d: v6 [Am]
+m7         27.00   d: i [Dm]
+m7         28.00   C: IV6 [FM]
+m8         29.00   C: V65 [GMm7]
+m8         30.00   C: I [CM]
+m8         31.00   C: V [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m6 24: E3 B3 E4 G4
+  m7 25: A2 A3 E4 C5
+  m7 25.5: B2 D4 [A3 C5]
+  m7 26: C3 A3 E4 A4
+  m7 27: D3 A3 E4 F4
+  m7 27.5: Bb3 D4 [D3 F4]
+  m7 27.75: E4 [D3 Bb3 F4]
+  m7 28: A2 C4 F4 A4
+  m8 29: B2 D4 F4 G4
+  m8 30: C3 D4 E4 [G4]
+  m8 30.5: C4 [C3 E4 G4]
+  m8 31: G2 C4 D4 G4   <== the moment, at time 31.25, while these notes sound
+  m8 31.5: B3 [G2 D4 G4]   (last onset heard by the judging point)

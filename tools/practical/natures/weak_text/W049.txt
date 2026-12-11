@@ -1,0 +1,40 @@
+W049: piano-sonatas-mozart-wolfgang-amadeus-k333-3, measure X3, time 813.875 (quarter notes from the start)
+judging point: time 821.875 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: 
+chord to judge: I6 in Bb (B-flat major), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k333-3 around 813.875
+--- expert (main)
+--- expert (DT)
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  mX3 806: D6
+  mX3 806.25: C6
+  mX3 806.5: Bb5
+  mX3 806.75: A5
+  mX3 807: C6
+  mX3 807.25: Bb5
+  mX3 807.5: A5
+  mX3 807.75: G5
+  mX3 808: Bb5
+  mX3 808.5: A5
+  mX3 809: G5
+  mX3 809.5: F5
+  mX3 810: A5
+  mX3 810.5: G5
+  mX3 811: F5
+  mX3 811.5: Eb5
+  mX3 812: G5
+  mX3 812.5: F5
+  mX3 813: Eb5
+  mX3 813.5: D5   <== the moment, at time 813.875, while these notes sound
+  mX3 814: F5
+  mX3 815: Eb5
+  mX3 816: D5
+  mX3 817: C5
+  mX3 818: B4
+  mX3 818.5: C5
+  mX3 819: Db5
+  mX3 819.5: D5
+  mX3 820: Eb5
+  mX3 820.5: E5
+  m199 821: F5   (last onset heard by the judging point)

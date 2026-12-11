@@ -406,6 +406,15 @@ fn the_surrounding_chord_counts_over_a_brief_chord_the_expert_labels() {
 }
 
 #[test]
+fn the_surrounding_chord_does_not_count_over_a_brief_chord_whose_bass_leaps() {
+    let spans = [(label(I, "C"), 8), (label(V, "G"), 2), (label(I, "C"), 8)];
+    let fixture = Fixture::new(&spans, "C", &["C", "E", "G"])
+        .sounding_at(8..10, &["G", "B", "D"])
+        .lowest_at(8..10, "G");
+    assert_eq!(fixture.credit(label(I, "C"), 9, 0), None);
+}
+
+#[test]
 fn another_chord_does_not_count_over_a_brief_chord_the_expert_labels() {
     assert_eq!(passing_six_four().credit(label(IV, "F"), 9, 0), None);
 }

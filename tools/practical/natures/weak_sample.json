@@ -1,0 +1,1282 @@
+[
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k331-1",
+  "time": 238.0,
+  "frame": 1904,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "A: I64",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "W001"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-133",
+  "time": 60.0,
+  "frame": 480,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "C: vi64",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W002"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-186",
+  "time": 40.375,
+  "frame": 323,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "F: vi",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W003"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op095-4",
+  "time": 122.625,
+  "frame": 981,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "c: III",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W004"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k533-3",
+  "time": 472.125,
+  "frame": 3777,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "F: vi6",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W005"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-5-08",
+  "time": 171.5,
+  "frame": 1372,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "g: VII",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W006"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-059",
+  "time": 19.125,
+  "frame": 153,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "g: III64",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W007"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-4",
+  "time": 525.625,
+  "frame": 4205,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "e: V7/VI",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W008"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-08",
+  "time": 291.375,
+  "frame": 2331,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "a: iio6",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W009"
+ },
+ {
+  "piece": "textbooks-reger-max-modulation-78",
+  "time": 1.875,
+  "frame": 15,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "d: i",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W010"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no4-1",
+  "time": 878.75,
+  "frame": 7030,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "D: I6",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "W011"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k310-3",
+  "time": 267.875,
+  "frame": 2143,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "a: V",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W012"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-robert-dichterliebe-op-48-02-aus-meinen-tranen-sprieen",
+  "time": 2.75,
+  "frame": 22,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "f#: VI",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W013"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op022-1",
+  "time": 285.125,
+  "frame": 2281,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "F: V",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W014"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op078-1",
+  "time": 22.25,
+  "frame": 178,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "B: V",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W015"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-1",
+  "time": 374.5,
+  "frame": 2996,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "c: V/iv",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W016"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-15",
+  "time": 71.5,
+  "frame": 572,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "F: vi",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W017"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op010-no3-1",
+  "time": 973.25,
+  "frame": 7786,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "d: i",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W018"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-287",
+  "time": 35.125,
+  "frame": 281,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "C: vi",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W019"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no2-3",
+  "time": 331.375,
+  "frame": 2651,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "E: IV2",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W020"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-06",
+  "time": 472.5,
+  "frame": 3780,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Bb: iii",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W021"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op074-3",
+  "time": 65.625,
+  "frame": 525,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Db: ii6",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "chord-fit",
+   "-"
+  ],
+  "name": "W022"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no4-4",
+  "time": 670.0,
+  "frame": 5360,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "c: i",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "W023"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-168",
+  "time": 30.625,
+  "frame": 245,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "Bb: ii6",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W024"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no2-1",
+  "time": 119.375,
+  "frame": 955,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "b: III64",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W025"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-187",
+  "time": 31.25,
+  "frame": 250,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "a: VII",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W026"
+ },
+ {
+  "piece": "openscore-liedercorpus-hensel-fanny-mendelssohn-3-lieder-2-verlust",
+  "time": 32.625,
+  "frame": 261,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "d: III64",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W027"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no5-2",
+  "time": 195.0,
+  "frame": 1560,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "F: vi",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W028"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op013-pathetique-1",
+  "time": 1100.0,
+  "frame": 8800,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "c: v7",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W029"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op127-2",
+  "time": 644.875,
+  "frame": 5159,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Ab: ii2",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W030"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k283-3",
+  "time": 390.625,
+  "frame": 3125,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "C: I",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W031"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op074-4",
+  "time": 130.5,
+  "frame": 1044,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "Eb: V6",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W032"
+ },
+ {
+  "piece": "openscore-liedercorpus-brahms-johannes-marienlieder-op-22-3-marias-wallfahrt",
+  "time": 29.125,
+  "frame": 233,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Bb: V/ii",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W033"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-322",
+  "time": 26.0,
+  "frame": 208,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "C: V6/V",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W034"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-154",
+  "time": 16.375,
+  "frame": 131,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "a: VI",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W035"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "time": 49.375,
+  "frame": 395,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "Eb: IV64",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W036"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op135-2",
+  "time": 153.25,
+  "frame": 1226,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "F: ii",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W037"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-14",
+  "time": 105.875,
+  "frame": 847,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "g: i",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W038"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op106-hammerklavier-1",
+  "time": 1062.25,
+  "frame": 8498,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "Gb: I64",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "timing"
+  ],
+  "after": [
+   "unexplained",
+   "unsourced",
+   "timing"
+  ],
+  "name": "W039"
+ },
+ {
+  "piece": "openscore-liedercorpus-schumann-robert-dichterliebe-op-48-13-ich-hab-im-traum-geweinet",
+  "time": 54.25,
+  "frame": 434,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Cb: V",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W040"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-04",
+  "time": 105.625,
+  "frame": 845,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "G: IV64",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W041"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-07",
+  "time": 166.875,
+  "frame": 1335,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Bb: ii6",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W042"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k311-3",
+  "time": 78.875,
+  "frame": 631,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "D: vi6",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W043"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-100",
+  "time": 44.625,
+  "frame": 357,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "Bb: vi6",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W044"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op018-no3-3",
+  "time": 417.625,
+  "frame": 3341,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "D: IV2",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W045"
+ },
+ {
+  "piece": "variations-and-grounds-mozart-wolfgang-amadeus-k613",
+  "time": 714.0,
+  "frame": 5712,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "F: IV",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W046"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-16",
+  "time": 187.125,
+  "frame": 1497,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "C: V",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W047"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op109-1",
+  "time": 33.875,
+  "frame": 271,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "F#: ii43",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key-and-chord",
+   "-"
+  ],
+  "name": "W048"
+ },
+ {
+  "piece": "piano-sonatas-mozart-wolfgang-amadeus-k333-3",
+  "time": 813.875,
+  "frame": 6511,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "Bb: I6",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W049"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op081a-les-adieux-1",
+  "time": 273.875,
+  "frame": 2191,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "bb: III+",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W050"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op132-1",
+  "time": 446.0,
+  "frame": 3568,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "G: vi6",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W051"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op013-pathetique-1",
+  "time": 888.125,
+  "frame": 7105,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "f: III6",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "chord-fit",
+   "-"
+  ],
+  "name": "W052"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op095-3",
+  "time": 212.5,
+  "frame": 1700,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "b: iv6",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W053"
+ },
+ {
+  "piece": "variations-and-grounds-purcell-henry-sonata-z807",
+  "time": 62.5,
+  "frame": 500,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "Bb: IV6",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W054"
+ },
+ {
+  "piece": "variations-and-grounds-bach-johann-sebastian-partita-no2-bwv1004-5-chaconne",
+  "time": 700.5,
+  "frame": 5604,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "F: iii6",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W055"
+ },
+ {
+  "piece": "quartets-haydn-franz-joseph-op20-no6-1",
+  "time": 346.75,
+  "frame": 2774,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "C: IV",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W056"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op059-no3-1",
+  "time": 117.375,
+  "frame": 939,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "C: ii",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W057"
+ },
+ {
+  "piece": "piano-sonatas-beethoven-ludwig-van-op031-no3-1",
+  "time": 107.75,
+  "frame": 862,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "eb: iiø7",
+  "group": "level of detail: defensible to unexplained",
+  "before": [
+   "defensible",
+   "open",
+   "detail"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W058"
+ },
+ {
+  "piece": "early-choral-bach-johann-sebastian-chorales-259",
+  "time": 25.125,
+  "frame": 201,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "A: vi",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W059"
+ },
+ {
+  "piece": "quartets-beethoven-ludwig-van-op131-5",
+  "time": 347.0,
+  "frame": 2776,
+  "rank": 2,
+  "layer": "chord",
+  "judged": "E: V65",
+  "group": "implied harmony: defensible to unexplained",
+  "before": [
+   "defensible",
+   "chord-implied",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-chord",
+   "-"
+  ],
+  "name": "W060"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-14",
+  "time": 54.0,
+  "frame": 432,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "F: V",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W061"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-14",
+  "time": 194.625,
+  "frame": 1557,
+  "rank": 3,
+  "layer": "chord",
+  "judged": "Bb: iii",
+  "group": "relative key: tendency to defensible",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "defensible",
+   "key-relative",
+   "-"
+  ],
+  "name": "W062"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-4-16",
+  "time": 271.125,
+  "frame": 2169,
+  "rank": 0,
+  "layer": "chord",
+  "judged": "C: V",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W063"
+ },
+ {
+  "piece": "early-choral-monteverdi-claudio-madrigals-book-3-07",
+  "time": 311.75,
+  "frame": 2494,
+  "rank": 1,
+  "layer": "chord",
+  "judged": "F: vi6",
+  "group": "relative key: tendency to unexplained",
+  "before": [
+   "tendency",
+   "key-relative",
+   "-"
+  ],
+  "after": [
+   "unexplained",
+   "unexplained-key",
+   "-"
+  ],
+  "name": "W064"
+ }
+]

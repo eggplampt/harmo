@@ -1,0 +1,29 @@
+W041: early-choral-monteverdi-claudio-madrigals-book-3-04, measure 27, time 105.625 (quarter notes from the start)
+judging point: time 113.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: I
+chord to judge: IV64 in G (G major), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-3-04 around 105.625
+--- expert (main)
+m25        98.00   G: I [GM]
+m25        99.00   G: IV6 [CM]
+m26       100.00   G: V7 [DMm7]
+m26       101.00   G: I64 [GM]
+m26       102.00   G: V [DM]
+m27       104.00   G: I [GM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m25 98: G4 B4
+  m25 99: E4 A4 C5 [G4]
+  m25 99.5: G4 [E4 G4 C5]
+  m26 100: D4 A4 C5
+  m26 101: G4 B4 [D4]
+  m26 102: D4 A4 [G4]
+  m26 103: F#4 [D4 A4]
+  m27 104: G4   <== the moment, at time 105.625, while these notes sound
+  m27 107: G3 B3 D4
+  m28 108: G3 B3 D4
+  m28 109: G3 B3 E4
+  m28 110: A3 C4 F4
+  m28 111.5: G3 B3 E4
+  m29 112: A3 C4 F4
+  m29 113: G3 B3 E4   (last onset heard by the judging point)

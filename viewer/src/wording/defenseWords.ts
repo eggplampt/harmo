@@ -18,14 +18,14 @@ const DEFENSE_WORDS: Record<string, string> = {
   "chord-added-sixth":
     "one names the subdominant with an added sixth and the other the seventh chord on the second degree over the same bass, which have the same notes",
   "chord-implied":
-    "the notes here state no full chord, and it names another chord that they imply as well as the expert's",
+    "the notes here state no full chord, and it names another chord that they imply as well as the expert's, over the whole of the expert's chord",
   "key-and-chord": "its key and its chord each differ in a way that the sources leave open",
   "same-chord":
     "it names the expert's chord in the expert's key under another Roman numeral, as V/IV against I, where the textbooks write the plain numeral",
   "key-parallel":
     "it names the expert's chord in the other mode of the expert's key, where the textbooks find a chord borrowed from that mode more usual than a passage in it",
   "key-relative":
-    "it names the expert's chord in the relative key of the expert's, toward which the textbooks say music in minor tends to drift",
+    "it names the expert's chord in the relative key of the expert's, and a cadence in that key is heard nearby and none in the expert's, so the music may be heard as having moved there",
   "chord-fit":
     "it names another chord that fits the notes as well as the expert's, though the notes state the expert's chord",
   "key-and-chord-apart": "its key and its chord each differ, in two separate ways",

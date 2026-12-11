@@ -1,0 +1,41 @@
+W046: variations-and-grounds-mozart-wolfgang-amadeus-k613, measure 238, time 714 (quarter notes from the start)
+judging point: time 722 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: F: V | F: V
+chord to judge: IV in F (F major), as a Roman numeral
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k613 around 714
+--- expert (main)
+m236      706.00   F: I6 [FM]
+m236      708.00   F: I [FM]
+m237      709.00   F: V [CM]
+--- expert (B)
+m236      706.00   F: I6 [FM]
+m237      709.00   F: V [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m236 706: A2 F4
+  m236 707: F4
+  m236 707.5: E4
+  m236 708: A2 C4 F4
+  m236 708.5: F2 F4 A4
+  m237 709: C3 F4 A4
+  m237 710: E4 G4 [C3]
+  m237 711: C4
+  m238 712: B3
+  m238 712.5: C4 C5
+  m238 713: D4 B4
+  m238 713.5: C4 C5
+  m238 714: Bb3 D5   <== the moment
+  m238 714.5: A3 C5
+  m239 715: G3 Bb4
+  m239 715.5: F3 A4
+  m239 716: E3 G4
+  m239 716.5: D3 F4
+  m239 717: C3 E4
+  m239 717.5: Bb2 G4
+  m240 718: A2 C5
+  m240 719: C3 C4 A4
+  m240 719.5: F4 [C3 C4]
+  m240 720: C2 Bb3 G4
+  m240 720.5: E4 [C2 Bb3]
+  m241 721: F2 A3 F4
+  m241 722: F3   (last onset heard by the judging point)

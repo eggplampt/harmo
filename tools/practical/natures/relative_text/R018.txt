@@ -1,0 +1,26 @@
+R018: early-choral-monteverdi-claudio-madrigals-book-4-12, measure 57, time 226.75 (quarter notes from the start)
+judging point: time 234.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: g: III
+chord to judge: I in Bb (B-flat major), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-4-12 around 226.75
+--- expert (main)
+m55       219.00   g: viio6 [F#d]
+m56       220.00   g: V [DM]
+m56       221.00   g: III [BbM]
+m56       222.00   g: VII [FM]
+m57       224.00   g: III [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m55 219: A3 C4 [G2]
+  m56 220: D3 F#3 A3
+  m56 221: Bb2 Bb3 D4 Bb4 F5
+  m56 222: F3 C4 F4 A4 C5
+  m57 224: Bb2 D4 F4 Bb4   <== the moment, at time 226.75, while these notes sound
+  m57 227: D3 D4 F4
+  m58 228: D3 D4 F4
+  m58 229: D3 D4 F4
+  m58 230: D3 D4 F4
+  m58 231: D3 D4 F4
+  m59 232: D3 D4 F4
+  m59 233: D3 D4 F4
+  m59 234: A3 C4 E4   (last onset heard by the judging point)

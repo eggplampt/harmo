@@ -65,14 +65,14 @@ impl Stratum {
             Kind::Exact | Kind::SecondExpert => return None,
             Kind::Equivalent | Kind::EquivalentSecond | Kind::KeyRespelled => Stratum::Rewritten,
             Kind::Open => Stratum::DefensibleWhole,
-            Kind::KeyPlacement | Kind::KeyTonicization => Stratum::DefensibleKey,
+            Kind::KeyPlacement | Kind::KeyTonicization | Kind::KeyRelative => Stratum::DefensibleKey,
             Kind::ChordBass
             | Kind::ChordSeventh
             | Kind::ChordDominant
             | Kind::ChordAddedSixth
             | Kind::ChordImplied => Stratum::DefensibleChord,
             Kind::KeyAndChord => Stratum::DefensibleKeyAndChord,
-            Kind::SameChord | Kind::KeyParallel | Kind::KeyRelative => Stratum::Tendency,
+            Kind::SameChord | Kind::KeyParallel => Stratum::Tendency,
             Kind::Unsourced | Kind::ChordFit => Stratum::Unsourced,
             Kind::UnexplainedKey | Kind::UnexplainedKeyAndChord | Kind::KeyAndChordApart => {
                 Stratum::UnexplainedKey

@@ -1,0 +1,25 @@
+R029: piano-sonatas-beethoven-ludwig-van-op053-1, measure 200, time 798.625 (quarter notes from the start)
+judging point: time 806.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: iii
+chord to judge: v in a (A minor), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op053-1 around 798.625
+--- expert (main)
+m198      791.00   A: ii65 [Bmm7]
+m199      792.00   A: I64 [AM]
+m199      794.00   A: V7 [EMm7]
+m200      796.00   C: vi [Am]
+m200      798.00   C: iii [Em]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m198 791: D3 F#3 B3 D4 B4 F#5 A5 B5
+  m199 792: E3 A3 C#4 E4 C#5 E5 A5 C#6
+  m199 794: G#3 B3 E4 B4 G#5 B5 [E3 E5]
+  m199 795: D5 [E3 G#3 B3 E4 B4 G#5 B5]
+  m200 796: A3 C4 E4 A4 C5
+  m200 798: E3 G3 B3 E4 G4 B4   <== the moment, at time 798.625, while these notes sound
+  m200 799: F3 A3 C4 F4 A4
+  m201 800: C3 E3 G3 C4 E4 G4
+  m201 802: D3 F3 A3 D4 F4
+  m202 804: G2 C3 E3 C4 E4 G4
+  m202 805: D3 F3 D4 F4 [G2 G4]
+  m202 806: A4 [G2 D3 F3 D4 F4]   (last onset heard by the judging point)

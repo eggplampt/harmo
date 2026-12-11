@@ -23,7 +23,7 @@ import sys
 import score
 
 CATEGORY_OF_KIND = (
-    ["right"] * 2 + ["written differently"] * 3 + ["defensible"] * 9 + ["tendency"] * 3 + ["unexplained"] * 7
+    ["right"] * 2 + ["written differently"] * 3 + ["defensible"] * 10 + ["tendency"] * 2 + ["unexplained"] * 7
 )
 STRATUM_PREFIX = "alternative: "
 

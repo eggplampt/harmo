@@ -99,6 +99,17 @@ fn another_chord_that_fits_a_single_line_as_well_is_an_implied_harmony() {
     assert_eq!(verdict, ChordVerdict::Implied);
 }
 
+#[test]
+fn one_note_of_the_experts_arpeggio_taken_as_another_chord_is_unexplained() {
+    let mut heard = sounds("C", [&["C"], &["E"], &["G"], &["C"]]);
+    heard.lowest[2] = Some(pitch_class(tpc("G")));
+    let place = ChordPlace { sounds: &heard, frame: 2, fit_at_frame: true, thin: true };
+    let alone = chord_verdict(&label(I, "C"), &label(V, "G"), &place, [(2, 3), (2, 3)]);
+    assert_eq!(alone, ChordVerdict::Implied);
+    let verdict = chord_verdict(&label(I, "C"), &label(V, "G"), &place, [(2, 3), (0, 4)]);
+    assert_eq!(verdict, ChordVerdict::Unexplained);
+}
+
 const II65: (&str, Quality) = ("D", Quality::MinorSeventh);
 
 #[test]

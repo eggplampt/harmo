@@ -21,8 +21,8 @@ fn a_key_and_a_chord_that_each_differ_were_defensible_together_before_the_refine
 }
 
 #[test]
-fn the_relative_key_with_the_experts_chord_differs_by_a_tendency() {
-    assert_eq!(combine(KeyVerdict::Relative, ChordVerdict::Same, true).category(), Category::Tendency);
+fn the_relative_key_confirmed_by_a_cadence_with_the_experts_chord_is_defensible() {
+    assert_eq!(combine(KeyVerdict::Relative, ChordVerdict::Same, true).category(), Category::Defensible);
 }
 
 #[test]

@@ -68,7 +68,7 @@ const OPEN: [string, string][] = [
   ],
   [
     "detail",
-    "one names a brief passing or neighbouring chord, and the other only the chord around it",
+    "one names a brief passing or neighbouring chord, whose bass moves by step or stays, and the other only the chord around it",
   ],
   [
     "dominant",

@@ -87,4 +87,5 @@ def main():
     print(collections.Counter(place["group"] for place in places))
 
 
-main()
+if __name__ == "__main__":
+    main()

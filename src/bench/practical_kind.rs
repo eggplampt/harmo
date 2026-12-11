@@ -23,6 +23,8 @@ pub enum Kind {
     KeyPlacement,
     /// The expert's chord in a key that one reading tonicizes nearby where the other modulates.
     KeyTonicization,
+    /// The expert's chord in the relative key of the expert's, where a cadence in that key is heard nearby.
+    KeyRelative,
     /// The expert's chord over another bass, which is the lowest note sounding under another.
     ChordBass,
     /// The expert's chord with or without its seventh, as the notes allow.
@@ -42,8 +44,6 @@ pub enum Kind {
     SameChord,
     /// The expert's chord in the other mode of the expert's tonic.
     KeyParallel,
-    /// The expert's chord in the relative key of the expert's.
-    KeyRelative,
     /// A relation on the whole label that no source supports, such as the expert's label a little earlier.
     Unsourced,
     /// Another chord that fits the notes as well as the expert's, where the notes state one: no source.
@@ -69,6 +69,7 @@ pub const KINDS: [Kind; 24] = [
     Kind::Open,
     Kind::KeyPlacement,
     Kind::KeyTonicization,
+    Kind::KeyRelative,
     Kind::ChordBass,
     Kind::ChordSeventh,
     Kind::ChordDominant,
@@ -77,7 +78,6 @@ pub const KINDS: [Kind; 24] = [
     Kind::KeyAndChord,
     Kind::SameChord,
     Kind::KeyParallel,
-    Kind::KeyRelative,
     Kind::Unsourced,
     Kind::ChordFit,
     Kind::KeyAndChordApart,
@@ -92,7 +92,7 @@ impl Kind {
         match self {
             Kind::Exact | Kind::SecondExpert => Category::Right,
             Kind::Equivalent | Kind::EquivalentSecond | Kind::KeyRespelled => Category::Rewritten,
-            Kind::SameChord | Kind::KeyParallel | Kind::KeyRelative => Category::Tendency,
+            Kind::SameChord | Kind::KeyParallel => Category::Tendency,
             Kind::Unsourced
             | Kind::ChordFit
             | Kind::KeyAndChordApart
@@ -122,7 +122,7 @@ impl Kind {
             Kind::KeyAndChord => "key and chord, each defensible",
             Kind::SameChord => "same key and chord, another numeral",
             Kind::KeyParallel => "key: the other mode of the same tonic",
-            Kind::KeyRelative => "key: the relative key",
+            Kind::KeyRelative => "key: the relative key, confirmed by a cadence",
             Kind::Unsourced => "a relation on the whole label without a source",
             Kind::ChordFit => "chord: another chord that fits the notes as well, without a source",
             Kind::KeyAndChordApart => "key and chord, each by another relation",

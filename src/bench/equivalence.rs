@@ -105,9 +105,9 @@ pub enum Credit {
     /// the bass arpeggiates the chord, and which note is the real bass depends on the context
     /// (Kostka, Payne and Almén 2023, p. 134). Of one such bass, p. 115 names the root as the primary one.
     Arpeggio,
-    /// Open: a brief chord between two statements of another, labelled by one reading
-    /// and left inside the chord it embellishes by the other (Burstein and Straus 2016, p. 331;
-    /// Temperley 2001, pp. 221–222). A brief chord lasts at most `--detail-limit` quarter notes (one by default,
+    /// Open: a brief passing or neighbour chord between two statements of another, its bass held or moving by
+    /// step on either side, labelled by one reading and left inside the chord it embellishes by the other
+    /// (Burstein and Straus 2016, pp. 330–331; Temperley 2001, pp. 221–222). A brief chord lasts at most `--detail-limit` quarter notes (one by default,
     /// measured on `tune`: beyond it the brief chords credited begin to fill whole bars).
     Detail,
     /// Notation: a cadential six-four, over the dominant in the bass and resolving to the dominant over the same

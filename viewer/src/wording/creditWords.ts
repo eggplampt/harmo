@@ -23,7 +23,8 @@ const CREDIT_WORDS: Record<string, string> = {
   bass: "they name the same chord with different bass notes, since the lowest note changes while the chord lasts",
   arpeggio:
     "they name the same chord with its root or its third in the bass, while the bass moves between the two",
-  detail: "one names a brief passing or neighbouring chord, and the other only the chord around it",
+  detail:
+    "one names a brief passing or neighbouring chord, whose bass moves by step or stays, and the other only the chord around it",
   "six-four":
     "one names a cadential six-four, which decorates the dominant, as I64 and the other as V",
   dominant:

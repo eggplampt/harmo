@@ -1,0 +1,67 @@
+W031: piano-sonatas-mozart-wolfgang-amadeus-k283-3, measure 261, time 390.625 (quarter notes from the start)
+judging point: time 398.625 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: IV | G: IV
+chord to judge: I in C (C major), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k283-3 around 390.625
+--- expert (main)
+m256      383.50   G: V7/V [AMm7]
+m257      384.00   G: V7 [DMm7]
+m257      385.00   G: I [GM]
+m258      385.50   G: IV [CM]
+m259      387.00   G: V7 [DMm7]
+m260      388.50   G: I6 [GM]
+m261      390.00   G: IV [CM]
+--- expert (DT)
+m256      383.50   G: V7/V [AMm7]
+m257      384.00   G: V7 [DMm7]
+m257      385.00   G: I [GM]
+m258      385.50   G: IV [CM]
+m259      387.00   G: V7 [DMm7]
+m260      388.50   G: I6 [GM]
+m261      390.00   G: IV [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m256 383: G#4 D5 [E4]
+  m256 383.5: A3 G4 C#5
+  m257 384: D4
+  m257 384.5: F#4 C5 [D4]
+  m257 385: G3 G4 B4
+  m258 385.5: C4 G4 E5
+  m259 387: D4 F#4 C5
+  m260 388.5: B4
+  m260 388.75: D5
+  m260 389: G5
+  m260 389.25: B5
+  m260 389.5: B3 D4 G4 D6
+  m261 390: C5
+  m261 390.25: E5
+  m261 390.5: G5   <== the moment, at time 390.625, while these notes sound
+  m261 390.75: C6
+  m261 391: C4 E4 G4 E6
+  m262 391.5: G2
+  m262 391.75: B2
+  m262 392: D3
+  m262 392.25: G3
+  m262 392.5: B3 D5 G5 D6
+  m263 393: C3
+  m263 393.25: E3
+  m263 393.5: G3
+  m263 393.75: C4
+  m263 394: E4 C5 E5 G5 C6
+  m264 394.5: D2 D3 B4 D5 G5
+  m264 394.75: B5 [D2 D3 B4]
+  m264 395: B4 D5 G5 [D2 D3]
+  m264 395.25: B5 [D2 D3 B4]
+  m264 395.5: G2 G3 B4 D5 G5
+  m264 395.75: B5 [G2 G3 B4]
+  m265 396: B2 B3 B4 D5 G5
+  m265 396.25: B5 [B2 B3 B4]
+  m265 396.5: B4 D5 G5 [B2 B3]
+  m265 396.75: B5 [B2 B3 B4]
+  m265 397: D3 D4 B4 D5 G5
+  m265 397.25: B5 [D3 D4 B4]
+  m266 397.5: C3 C4 A4 D5 F#5
+  m266 397.75: A5 [C3 C4 A4]
+  m266 398: C3 C4 A4 D5 F#5
+  m266 398.25: A5 [C3 C4 A4]
+  m266 398.5: A2 A3 A4 D5 F#5   (last onset heard by the judging point)

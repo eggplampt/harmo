@@ -40,6 +40,9 @@ pub enum ChordVerdict {
     /// Another chord that fits the notes sounding under the two labels at least as well as the expert's, where
     /// the notes around the frame state no chord: there the harmony is implied, and "more than one good solution"
     /// may exist (Kostka, Payne and Almén 2023, pp. 131, 213; Temperley 2001, p. 160).
+    /// It must also fit the notes of the expert's whole chord at least as well: a line implies a harmony over a
+    /// span, not note by note, and taking one note of an arpeggio or a passing note as a chord of its own is what
+    /// Temperley's strong beat rule exists to prevent (2001, p. 160).
     /// Where the place asks for it, the chord must fit the notes sounding at the frame itself as well.
     Implied,
     /// Another chord that fits the notes as well, where the notes state a chord. No source accounts for it:
@@ -119,7 +122,7 @@ pub fn chord_verdict(
         let fits_now = !place.fit_at_frame || place.fits_as_well(label, expert, at_frame);
         let fits = fits_now && place.fits_as_well(label, expert, shared);
         if place.thin {
-            verdict_if(fits, ChordVerdict::Implied)
+            verdict_if(fits && place.fits_as_well(label, expert, expert_run), ChordVerdict::Implied)
         } else {
             verdict_if(fits && place.sounds_root_and_third(label), ChordVerdict::Fit)
         }
