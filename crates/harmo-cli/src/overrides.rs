@@ -2,11 +2,20 @@
 
 use crate::args::Args;
 use harmo::engine::ruleset::Weights;
+use harmo_bench::settings::is_setting;
 
-/// Reads `--weights FILE` and `--params FILE`, each a JSON object of rule ids (for weights)
-/// and `<rule id>.<parameter name>` keys (for parameters), into one set of overrides.
-/// Either file may hold either kind of key; where both files set a key, `--params` wins.
+/// Reads the rule weights and parameter values that `--weights FILE` and `--params FILE` give,
+/// leaving out the settings they name, which `config::eval_config` reads.
 pub fn load_overrides(args: &Args) -> Result<Weights, String> {
+    let mut overrides = load_files(args)?;
+    overrides.retain(|name, _| !is_setting(name));
+    Ok(overrides)
+}
+
+/// Reads `--weights FILE` and `--params FILE`, each a JSON object of rule ids (for weights),
+/// `<rule id>.<parameter name>` keys (for parameters) and setting names, into one set of overrides.
+/// Either file may hold any kind of key; where both files set a key, `--params` wins.
+pub fn load_files(args: &Args) -> Result<Weights, String> {
     let mut overrides = load_file(args.value("weights"))?;
     overrides.extend(load_file(args.value("params"))?);
     Ok(overrides)

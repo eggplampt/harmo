@@ -29,6 +29,7 @@ pub mod results;
 pub mod revision_window;
 pub mod run_comparison;
 pub mod runner;
+pub mod settings;
 pub mod shared_reading;
 pub mod stability;
 pub mod surface;

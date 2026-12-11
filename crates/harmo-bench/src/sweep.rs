@@ -3,6 +3,7 @@
 use super::practical::Category;
 use super::report::{SetRecord, summarize};
 use super::runner::{BenchPiece, EvalConfig, evaluate};
+use super::settings::apply_settings;
 use harmo::engine::rule::Rule;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use serde::{Deserialize, Serialize};
@@ -18,10 +19,10 @@ pub struct SweepSpec {
     pub objective_set: String,
     #[serde(alias = "objective_feature")]
     pub objective: String,
-    /// Weights shared by every setting.
+    /// Weights, parameter values and settings shared by every point of the sweep.
     #[serde(default)]
     pub base: BTreeMap<String, f32>,
-    /// Values to try for each rule id.
+    /// Values to try for each rule id, rule parameter or setting.
     pub grid: BTreeMap<String, Vec<f32>>,
     /// Varies one rule at a time from the base instead of trying every combination.
     #[serde(default)]
@@ -78,8 +79,9 @@ pub fn run_sweep(
     let mut results = Vec::with_capacity(all.len());
     for (index, weights) in all.iter().enumerate() {
         let overrides: Weights = weights.iter().map(|(k, v)| (k.clone(), *v)).collect();
+        let (config, overrides) = apply_settings(config, &overrides);
         let ruleset = RuleSet::new(rules.to_vec(), &overrides)?;
-        let sets = summarize(&evaluate(pieces, &ruleset, config), &spec.sets);
+        let sets = summarize(&evaluate(pieces, &ruleset, &config), &spec.sets);
         let objective = objective(&sets, spec)?;
         let result = SweepResult { weights: weights.clone(), objective, sets };
         on_result(index + 1, all.len(), &result);

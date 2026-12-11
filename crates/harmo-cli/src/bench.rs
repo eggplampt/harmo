@@ -1,7 +1,6 @@
 //! `harmo bench`: evaluates the rules on the benchmark sets, compares the run with the previous one, and saves it.
 
 mod detail;
-mod settings;
 
 use crate::args::Args;
 use crate::config::eval_config;
@@ -15,6 +14,7 @@ use harmo_bench::report::summary::print_summary;
 use harmo_bench::report::{self, RunRecord};
 use harmo_bench::run_comparison::{RunComparison, ThisRun, print_comparison};
 use harmo_bench::runner::{EvalConfig, evaluate};
+use harmo_bench::settings::settings_of;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -31,7 +31,7 @@ pub fn run(args: &Args) -> Result<(), String> {
         args.value("compare").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("runs/latest.json"));
     let previous =
         report::load(&previous_path).inspect_err(|e| println!("nothing to compare with: {e}")).ok();
-    let settings = settings::settings_of(&config);
+    let settings = settings_of(&config);
     let weights = rules.rules.iter().zip(&rules.weights).map(|(r, w)| (r.id.to_string(), *w)).collect();
     let params = rules.overridden_params().into_iter().collect();
     let mut headline = Headline::new(&results, previous.as_ref(), headline_sets(&args.values("set"), &sets));

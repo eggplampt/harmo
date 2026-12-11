@@ -54,7 +54,7 @@ The readings reported are these:
 
 ## Settings
 
-The settings with a flag can be changed on the command line of `bench`, `differences`, `results` and `sweep`; the others are fixed. `analyze` takes the offer settings and the interpretive margin and uses the defaults for the rest, and `inspect` uses the defaults.
+The settings with a flag can be changed on the command line of `bench`, `differences`, `results` and `sweep`, or by name in a `--weights` or `--params` file or a sweep's `grid` and `base`, with underscores for dashes, as `{"beam_margin": 3}`; the others are fixed. `crates/harmo/src/offers/settings.rs` lists them by name. `analyze`, `view`, `explain` and `inspect` take them too.
 
 | setting | default | flag | what it decides | why this value |
 |---|---|---|---|---|

@@ -22,6 +22,7 @@ mod quantiles;
 mod report;
 mod revision_window;
 mod run_comparison;
+mod settings;
 mod shared_reading;
 mod surface;
 mod sweep;

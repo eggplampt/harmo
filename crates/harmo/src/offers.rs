@@ -12,3 +12,4 @@ pub mod label_relation;
 pub mod layer;
 pub mod offer;
 pub mod offered;
+pub mod settings;

@@ -16,6 +16,7 @@ pub mod provisional;
 pub mod rule;
 pub mod ruleset;
 pub mod search;
+pub mod setting;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_layers;
 pub mod trace;
