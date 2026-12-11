@@ -4,7 +4,8 @@
 //! A chord has evidence where its root, third and any seventh sound, its bass sounds lowest, and it fits the notes
 //! nearly as well as any chord on a note sounding there (`evidence_notes`): a chord is identified by the notes that
 //! sound, and without its root a chord "might be heard" as another (Kostka, Payne and Almén 2023, p. 121); its
-//! inversion is "determined only by what member of the chord is in the bass" (p. 43). A key has evidence where the
+//! inversion is "determined only by what member of the chord is in the bass" (p. 43); and a note outside the chord
+//! at the moment, such as a suspension or appoggiatura, is heard as decoration once it resolves (pp. 185–216). A key has evidence where the
 //! notes heard recently lie in its scale as much as in any key's: the notes of a passage favour the keys whose
 //! scales hold them (Temperley 2001, p. 188).
 
@@ -19,22 +20,24 @@ use crate::theory::label::Label;
 
 /// The readings chosen by their evidence, each with the hypothesis that holds it.
 pub struct EvidenceReadings {
-    /// The readings of the hypotheses within the offer margin whose chord has evidence, in order of score, then
-    /// each other key they hear, named with the chord of the first.
+    /// The reading ranked first and those of the other hypotheses within the offer margin whose chord has evidence,
+    /// in order of score, then each other key they hear, named with the chord of the first.
     pub near: Vec<(KeyHypothesisId, Label)>,
-    /// The chords held further from the best score that the notes of the moment support, each once, in order of
-    /// score, then those that the notes spell and no hypothesis hears.
+    /// The chords held further from the best score that the moment's slice states, each once, in order of score,
+    /// then those that the slice states and no hypothesis hears.
     pub further: Vec<(KeyHypothesisId, Label)>,
 }
 
 /// Returns the readings of the moment that the music heard supports.
 ///
-/// A hypothesis within `margin` of the best may take the evidence for its chord from all it has heard of that chord
-/// since its segment began, as a seventh sounded earlier or a bass struck at its start; one further from the best
-/// needs evidence at the moment itself, since the notes of a segment held only far from the best support too many
-/// chords. Where a reading within the margin has no evidence for its chord, its key is still offered, with the
-/// chord of the first reading chosen. A chord held further from the best is named in the first key chosen that
-/// reads it, or failing that in its own key where the notes heard recently support that key.
+/// The reading ranked first is always chosen. Another hypothesis within `margin` of the best may take the evidence
+/// for its chord from all it has heard of that chord since its segment began, as a seventh sounded earlier, a bass
+/// struck at its start, or a suspension resolved just after the moment (`support_so_far`). One further from the best
+/// needs the moment's slice to state its chord as clearly as any (`states`), since the notes of a beat or a segment,
+/// with their passing notes and suspensions, support too many chords. Where a reading within the margin has no
+/// evidence for its chord, its key is still offered, with the chord of the first reading chosen. A chord held
+/// further from the best is named in the first key chosen that reads it, or failing that in its own key where the
+/// notes heard recently support that key.
 pub fn readings_by_evidence(heard: &Heard, pool: &OfferPool, margin: f32) -> EvidenceReadings {
     let notes = MomentNotes::of(heard);
     let is_near = |h: KeyHypothesisId| pool.best - pool.score(heard, h) <= margin;
@@ -42,8 +45,8 @@ pub fn readings_by_evidence(heard: &Heard, pool: &OfferPool, margin: f32) -> Evi
     let (near, further): (Vec<_>, Vec<_>) =
         held.filter_map(|&h| Some((h, heard.reading_at(h, heard.now())?))).partition(|&(h, _)| is_near(h));
     let mut chosen: Vec<(KeyHypothesisId, Label)> = Vec::new();
-    for &(hypothesis, label) in &near {
-        if !is_chosen(&chosen, &label) && notes.support_so_far(heard, hypothesis, &label) {
+    for (index, &(hypothesis, label)) in near.iter().enumerate() {
+        if !is_chosen(&chosen, &label) && (index == 0 || notes.support_so_far(heard, hypothesis, &label)) {
             chosen.push((hypothesis, label));
         }
     }
@@ -52,7 +55,7 @@ pub fn readings_by_evidence(heard: &Heard, pool: &OfferPool, margin: f32) -> Evi
     let keys: Vec<Label> = chosen.iter().map(|(_, label)| *label).collect();
     let key_evidence = KeyEvidence::of(heard);
     for &(hypothesis, label) in &further {
-        if has_chord_and_bass(&chosen, &label) || !notes.support(&label) {
+        if has_chord_and_bass(&chosen, &label) || !notes.states(label.chord(), label.bass()) {
             continue;
         }
         let in_chosen_key = keys.iter().find_map(|key| named_in(*key, label.chord(), label.bass()));

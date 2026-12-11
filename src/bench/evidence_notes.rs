@@ -4,7 +4,7 @@
 use super::figure_offers::BEAT_LEVEL;
 use super::surface_fit::{PcSet, PcWeights, fit};
 use super::thin_texture::{MOST_SOUNDING_TOGETHER, states_chord};
-use crate::engine::model::KeyHypothesisId;
+use crate::engine::model::{KeyHypothesisId, KeySegment};
 use crate::heard::Heard;
 use crate::pitch::{Tpc, pitch_class};
 use crate::score::slicing::Slice;
@@ -14,6 +14,11 @@ use crate::theory::label::Label;
 
 /// How far below the best-fitting chord a chord with evidence may fit the notes, per unit of sounding duration.
 const FIT_TOLERANCE: f64 = 0.25;
+
+/// How far after the moment, in quarter notes, the notes of a reading's segment count as evidence for its chord:
+/// time for a suspension or appoggiatura on the beat to resolve, and the lag at which `analyze` and the viewer show
+/// the readings offered.
+const LOOK_AHEAD: f64 = 2.0;
 
 /// How many quarter notes before the moment the notes heard count as evidence for a key.
 const KEY_WINDOW: f64 = 8.0;
@@ -52,34 +57,44 @@ impl MomentNotes {
         MomentNotes { windows: [span_notes(slices, now, now), span_notes(slices, onset, end - 1)], lowest }
     }
 
-    /// Reports whether the notes of the moment's slice or of its beat support the reading's chord: its root, third
-    /// and any seventh sound, it fits them nearly as well as the best chord on a note sounding there, and its bass
-    /// sounds lowest at some point of the beat so far.
-    pub fn support(&self, label: &Label) -> bool {
-        self.is_bass_lowest(label)
-            && self.windows.iter().any(|window| fits_nearly_best(label.chord(), window))
+    /// Reports whether the notes of the moment's slice state the reading's chord as clearly as any chord: its root,
+    /// third and any seventh sound there spelled as the chord spells them, its bass is the lowest note sounding, and
+    /// no chord on a note sounding there fits the slice's notes better. A reading held far from the best score needs
+    /// this much, since the notes of a beat or a segment, with their passing notes and suspensions, support too many
+    /// chords.
+    pub fn states(&self, chord: Chord, bass: Tpc) -> bool {
+        let slice = &self.windows[0];
+        let is_spelled =
+            chord.members().enumerate().filter(|&(i, _)| i != 2).all(|(_, m)| slice.1.contains(&m));
+        self.lowest.last() == Some(&pitch_class(bass)) && is_spelled && fits_within(chord, slice, 0.0)
     }
 
-    /// As `support`, where the notes heard of the reading's chord so far, from the start of its segment to the
-    /// moment, count as a third window, and a bass struck as the lowest note where the segment began, or remembered
-    /// below the notes sounding, counts as heard.
+    /// Reports whether the notes heard of a reading's chord support it: its root, third and any seventh sound, it
+    /// fits them nearly as well as the best chord on a note sounding there, and its bass sounds lowest. The notes are
+    /// those of the moment's slice, of its beat, or of the reading's segment from its start up to the report point,
+    /// at most `LOOK_AHEAD` after the moment, so that a suspension or appoggiatura at the moment is heard with its
+    /// resolution, as the bench's listener hears it; the bass counts as heard where it sounds lowest in any of them,
+    /// where it was struck as the lowest note when the segment began, or where it is remembered below the notes
+    /// sounding.
     pub fn support_so_far(&self, heard: &Heard, hypothesis: KeyHypothesisId, label: &Label) -> bool {
         let Some(segment) = heard.segment_at(hypothesis, heard.now()) else { return false };
         let (slices, now) = (heard.slices(), heard.now());
         let start = (segment.heard.start as usize).min(now);
+        let end = segment_end(heard, &segment, now);
         let class = pitch_class(label.bass());
+        let is_lowest = |i: usize| slices[i].bass().is_some_and(|b| pitch_class(b.tpc) == class);
         let remembered = heard.bass_memory(now).and_then(|m| m.held).map(|b| pitch_class(b.tpc));
-        let is_bass_heard = self.is_bass_lowest(label)
-            || slices[start].bass().is_some_and(|b| pitch_class(b.tpc) == class)
-            || remembered == Some(class);
+        let is_bass_heard =
+            self.is_bass_lowest(label) || (start..=end).any(is_lowest) || remembered == Some(class);
         let chord = label.chord();
         is_bass_heard
             && (self.windows.iter().any(|window| fits_nearly_best(chord, window))
-                || fits_nearly_best(chord, &span_notes(slices, start, now)))
+                || fits_nearly_best(chord, &span_notes(slices, start, end)))
     }
 
     /// Returns the chords on the notes sounding in the slice, each over the lowest of its members there, that
-    /// sound at least three members in the slice and fit nearly as well as the best chord in both windows.
+    /// sound at least three members in the slice, fit nearly as well as the best chord in both windows, and that the
+    /// slice states (`states`).
     pub fn spelled_chords(&self, heard: &Heard) -> Vec<(Chord, Tpc)> {
         let slice = &heard.slices()[heard.now()];
         let classes: PcSet = slice.notes.iter().fold(0, |set, n| set | 1 << pitch_class(n.tpc));
@@ -93,6 +108,7 @@ impl MomentNotes {
             .filter(|&chord| members_sounding(chord) >= 3)
             .filter(|&chord| self.windows.iter().all(|window| fits_nearly_best(chord, window)))
             .filter_map(|chord| Some((chord, bass_of(chord)?)))
+            .filter(|&(chord, bass)| self.states(chord, bass))
             .collect()
     }
 
@@ -101,11 +117,15 @@ impl MomentNotes {
     }
 }
 
-/// Reports whether the notes heard support the chord of a reading held at the moment, from the moment and its beat,
-/// and, for a reading `near` the best score, also from its segment so far.
+/// Reports whether the notes heard support the chord of a reading held at the moment: for a reading `near` the best
+/// score, from its segment so far (`support_so_far`); for one further from it, as the moment's slice states it.
 pub fn chord_has_evidence(heard: &Heard, hypothesis: KeyHypothesisId, label: &Label, near: bool) -> bool {
     let notes = MomentNotes::of(heard);
-    if near { notes.support_so_far(heard, hypothesis, label) } else { notes.support(label) }
+    if near {
+        notes.support_so_far(heard, hypothesis, label)
+    } else {
+        notes.states(label.chord(), label.bass())
+    }
 }
 
 /// Reports whether, at some point of the moment's slice, the notes within a quarter note on either side, up to the
@@ -165,6 +185,14 @@ impl KeyEvidence {
     }
 }
 
+/// Returns the last slice of a segment heard by the report point, at most `LOOK_AHEAD` after the moment.
+fn segment_end(heard: &Heard, segment: &KeySegment, now: usize) -> usize {
+    let slices = heard.slices();
+    let start = segment.heard.start as usize;
+    let end_time = (slices[start].start + segment.heard.duration).min(slices[now].start + LOOK_AHEAD);
+    (now..=heard.last()).take_while(|&i| slices[i].start < end_time - 1e-9).last().unwrap_or(now)
+}
+
 fn beat_onset(slices: &[Slice], now: usize) -> usize {
     (0..=now).rev().find(|&i| slices[i].metric_level >= BEAT_LEVEL).unwrap_or(now)
 }
@@ -199,7 +227,13 @@ fn set_of(chord: Chord) -> PcSet {
 
 /// Reports whether the chord's root, third and any seventh sound in the window, and it fits the window's notes
 /// within `FIT_TOLERANCE` of the best chord on a note sounding there, per unit of sounding duration.
-fn fits_nearly_best(chord: Chord, (weights, spelled): &Window) -> bool {
+fn fits_nearly_best(chord: Chord, window: &Window) -> bool {
+    fits_within(chord, window, FIT_TOLERANCE)
+}
+
+/// Reports whether the root, third and any seventh of a chord sound in a window, and it fits the window's notes
+/// within `tolerance` per unit of sounding duration of the best-fitting chord on a note sounding there.
+fn fits_within(chord: Chord, (weights, spelled): &Window, tolerance: f64) -> bool {
     let total: f64 = weights.iter().sum();
     let sounds = |tpc: Tpc| weights[pitch_class(tpc) as usize] > 0.0;
     let mut defining = chord.members().enumerate().filter(|&(i, _)| i != 2).map(|(_, m)| m);
@@ -207,7 +241,7 @@ fn fits_nearly_best(chord: Chord, (weights, spelled): &Window) -> bool {
         return false;
     }
     let best = chords_on(spelled).map(|c| fit(set_of(c), weights)).fold(f64::NEG_INFINITY, f64::max);
-    fit(set_of(chord), weights) / total >= best / total - FIT_TOLERANCE
+    fit(set_of(chord), weights) / total >= best / total - tolerance - 1e-9
 }
 
 #[cfg(test)]

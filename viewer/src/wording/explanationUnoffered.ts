@@ -128,7 +128,7 @@ function standingSentence(unoffered: Unoffered, context: UnofferedContext): Sent
   }
   const why =
     unoffered.left_out_by === "evidence"
-      ? "The notes heard do not support its chord: its root, third or seventh does not sound, the bass it names does not sound lowest, or another chord fits the notes clearly better."
+      ? "The notes heard do not support its chord: its root, third or seventh does not sound, the bass it names does not sound lowest, or another chord fits the notes better."
       : unoffered.left_out_by === "named"
         ? `The notes support its chord, but it lies more than ${margin} below the first, and such a chord is offered once, named in a key already offered or in a key that the recent notes favour as much as any.`
         : unoffered.left_out_by === "margin"
