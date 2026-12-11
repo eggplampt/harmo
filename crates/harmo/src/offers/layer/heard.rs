@@ -42,8 +42,6 @@ pub fn layer_offers_heard(heard: &Heard, config: &OfferConfig) -> LayerOffers {
     add_arpeggio(&mut offers, (heard, &pool), config);
     add_moment_bass(&mut offers, (heard, &pool), config);
     add_sixth(&mut offers, (heard, &pool), config);
-    add_moment_bass(&mut offers, (heard, &pool), config);
-    add_sixth(&mut offers, (heard, &pool), config);
     add_parallel_key(&mut offers, (heard, &pool));
     add_tonicized_key(&mut offers, (heard, &pool));
     add_whole_readings(&mut offers, &offered_from(heard, &pool, config));
