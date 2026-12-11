@@ -1,0 +1,69 @@
+C032: openscore-liedercorpus-schubert-franz-die-schone-mullerin-d-795-01-das-wandern, measure 4, time 6.75 (quarter notes from the start)
+judging point: time 14.75 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: I
+chord to judge: V in Bb (B-flat major), as a Roman numeral
+
+=== openscore-liedercorpus-schubert-franz-die-schone-mullerin-d-795-01-das-wandern around 6.75
+--- expert (main)
+m1          0.00   Bb: I [BbM]
+m2          2.00   Bb: V7 [FMm7]
+m2          3.00   Bb: I [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m1 0: Bb1 D3
+  m1 0.25: F3 [Bb1]
+  m1 0.5: Bb2 Bb3
+  m1 0.75: F3 [Bb2]
+  m1 1: Bb1 D3
+  m1 1.25: F3 [Bb1]
+  m1 1.5: Bb2 Bb3 D4
+  m1 1.75: F3 [Bb2]
+  m2 2: F1 Eb3
+  m2 2.25: F3 [F1]
+  m2 2.5: F2 A3 F4
+  m2 2.75: F3 [F2]
+  m2 3: Bb1 Bb3 D4
+  m2 3.25: F3 [Bb1]
+  m2 3.5: Bb2 D3
+  m2 3.75: F3 [Bb2]
+  m3 4: Bb1 D3
+  m3 4.25: F3 [Bb1]
+  m3 4.5: Bb2 Bb3
+  m3 4.75: F3 [Bb2]
+  m3 5: Bb1 D3
+  m3 5.25: F3 [Bb1]
+  m3 5.5: Bb2 Bb3 D4
+  m3 5.75: F3 [Bb2]
+  m4 6: F1 Eb3
+  m4 6.25: F3 [F1]
+  m4 6.5: F2 A3 F4
+  m4 6.75: F3 [F2]   <== the moment
+  m4 7: Bb1 D3 Bb3
+  m4 7.5: F4
+  m5 8: Bb1 D3 F4
+  m5 8.25: F3 [Bb1 F4]
+  m5 8.5: Bb2 Bb3 Bb4
+  m5 8.75: F3 [Bb2 Bb4]
+  m5 9: Bb1 C3 A4
+  m5 9.25: F3 [Bb1 A4]
+  m5 9.5: Bb2 A3 Eb5
+  m5 9.75: F3 [Bb2 Eb5]
+  m6 10: Bb1 D3 D5
+  m6 10.25: F3 F5 [Bb1]
+  m6 10.5: Bb2 Bb3 D5
+  m6 10.75: F3 Bb4 [Bb2]
+  m6 11: Bb1 D3 F4
+  m6 11.25: F3 [Bb1 F4]
+  m6 11.5: Bb2 Bb3 D5
+  m6 11.75: F3 [Bb2 D5]
+  m7 12: F1 Eb3 C5
+  m7 12.25: F3 [F1 C5]
+  m7 12.5: F2 A3 [C5]
+  m7 12.75: F3 A4 [F2]
+  m7 13: Bb1 D3 Bb4
+  m7 13.25: F3 [Bb1 Bb4]
+  m7 13.5: Bb2 Bb3 D4
+  m7 13.75: F3 [Bb2]
+  m8 14: F1 Eb3
+  m8 14.25: F3 [F1]
+  m8 14.5: F2 A3 F4
+  m8 14.75: F3 [F2]   (last onset heard by the judging point)

@@ -1,0 +1,68 @@
+C003: piano-sonatas-beethoven-ludwig-van-op022-1, measure 96, time 382 (quarter notes from the start)
+judging point: time 390 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: c: V7
+chord to judge: V in c (C minor), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op022-1 around 382
+--- expert (main)
+m95       377.00   c: V7 [GMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m94 374: C3 C6 [Ab2]
+  m94 374.25: Ab5 [Ab2 C3]
+  m94 374.5: F5 [Ab2 C3]
+  m94 374.75: C5 [Ab2 C3]
+  m94 375: F3 Ab5 [Ab2 C3]
+  m94 375.25: F5 [Ab2 C3 F3]
+  m94 375.5: C5 [Ab2 C3 F3]
+  m94 375.75: Ab4 [Ab2 C3 F3]
+  m94 376: Ab3 F5 [Ab2 C3 F3]
+  m94 376.25: C5 [Ab2 C3 F3 Ab3]
+  m94 376.5: Ab4 [Ab2 C3 F3 Ab3]
+  m94 376.75: F4 [Ab2 C3 F3 Ab3]
+  m95 377: G2
+  m95 378: D3 F5 [G2]
+  m95 378.25: E5 [G2 D3]
+  m95 378.5: F5 [G2 D3]
+  m95 378.75: D5 [G2 D3]
+  m95 379: F3 B5 [G2 D3]
+  m95 379.25: A#5 [G2 D3 F3]
+  m95 379.5: B5 [G2 D3 F3]
+  m95 379.75: F5 [G2 D3 F3]
+  m95 380: G3 D6 [G2 D3 F3]
+  m95 380.25: C#6 [G2 D3 F3 G3]
+  m95 380.5: D6 [G2 D3 F3 G3]
+  m95 380.75: B5 [G2 D3 F3 G3]
+  m96 381: G2 F6
+  m96 381.25: D6 [G2]
+  m96 381.5: B5 [G2]
+  m96 381.75: F5 [G2]
+  m96 382: B2 D6 [G2]   <== the moment
+  m96 382.25: B5 [G2 B2]
+  m96 382.5: F5 [G2 B2]
+  m96 382.75: D5 [G2 B2]
+  m96 383: D3 B5 [G2 B2]
+  m96 383.25: F5 [G2 B2 D3]
+  m96 383.5: D5 [G2 B2 D3]
+  m96 383.75: B4 [G2 B2 D3]
+  m96 384: G3 F5 [G2 B2 D3]
+  m96 384.25: D5 [G2 B2 D3 G3]
+  m96 384.5: B4 [G2 B2 D3 G3]
+  m96 384.75: F4 [G2 B2 D3 G3]
+  m97 385: G2
+  m97 386: C3 Eb5 [G2]
+  m97 386.25: D5 [G2 C3]
+  m97 386.5: Eb5 [G2 C3]
+  m97 386.75: C5 [G2 C3]
+  m97 387: Eb3 G5 [G2 C3]
+  m97 387.25: F#5 [G2 C3 Eb3]
+  m97 387.5: G5 [G2 C3 Eb3]
+  m97 387.75: Eb5 [G2 C3 Eb3]
+  m97 388: G3 C6 [G2 C3 Eb3]
+  m97 388.25: B5 [G2 C3 Eb3 G3]
+  m97 388.5: C6 [G2 C3 Eb3 G3]
+  m97 388.75: G5 [G2 C3 Eb3 G3]
+  m98 389: Gb2 Eb6
+  m98 389.25: C6 [Gb2]
+  m98 389.5: A5 [Gb2]
+  m98 389.75: Eb5 [Gb2]
+  m98 390: C3 C6 [Gb2]   (last onset heard by the judging point)

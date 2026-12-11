@@ -1,0 +1,54 @@
+C014: piano-sonatas-mozart-wolfgang-amadeus-k533-2, measure 122, time 364 (quarter notes from the start)
+judging point: time 372 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: I
+chord to judge: i in Bb (B-flat major), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k533-2 around 364
+--- expert (main)
+m119      356.00   Bb: V7 [FMm7]
+m120      357.00   Bb: I [BbM]
+m120      359.00   Bb: V7 [FMm7]
+m121      360.00   Bb: I [BbM]
+m121      362.00   Bb: V7 [FMm7]
+m122      363.00   Bb: I [BbM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m119 356: Eb4 A4 D5 [F3]
+  m119 356.5: C5 [F3 Eb4 A4]
+  m120 357: Bb3 D4 Bb4
+  m120 357.167: F6 [Bb3 D4]
+  m120 357.333: D6 [Bb3 D4 F6]
+  m120 357.5: Bb5
+  m120 357.667: F5
+  m120 357.833: D5 [F5]
+  m120 358: Bb4
+  m120 358.167: Bb2 [Bb4]
+  m120 358.333: D3 [Bb2 Bb4]
+  m120 358.5: F3
+  m120 358.667: Bb3
+  m120 358.833: D4 [Bb3]
+  m120 359: F4
+  m120 359.167: A4 [F4]
+  m120 359.333: C5 [F4 A4]
+  m120 359.5: Eb5
+  m120 359.667: C5
+  m120 359.833: A4 [C5]
+  m121 360: Bb3 Bb4
+  m121 360.167: F5 [Bb3]
+  m121 360.333: D5 [Bb3 F5]
+  m121 360.5: Bb4
+  m121 360.667: F4
+  m121 360.833: D4 [F4]
+  m121 361: Bb3
+  m121 361.167: Bb1 [Bb3]
+  m121 361.333: D2 [Bb1 Bb3]
+  m121 361.5: F2
+  m121 361.667: Bb2
+  m121 361.833: D3 [Bb2]
+  m121 362: F3
+  m121 362.167: A3 [F3]
+  m121 362.333: C4 [F3 A3]
+  m121 362.5: Eb4
+  m121 362.667: C4
+  m121 362.833: A3 [C4]
+  m122 363: Bb1 Bb2 Eb3 F3 A3 C4
+  m122 364: Bb1 Bb2 D3 F3 Bb3   <== the moment

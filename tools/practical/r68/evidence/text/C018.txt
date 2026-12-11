@@ -1,0 +1,59 @@
+C018: quartets-beethoven-ludwig-van-op095-1, measure 64, time 252.5 (quarter notes from the start)
+judging point: time 260.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: f: viio43
+chord to judge: viio7 in f (F minor), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op095-1 around 252.5
+--- expert (main)
+m63       248.00   f: viio43/iv [Add7]
+m64       252.00   f: viio43 [Edd7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m62 244.5: Gb3 [A3 C4 Eb4 Gb4 Eb5 Gb6]
+  m62 244.75: F3 [A3 C4 Eb4 Gb4 Eb5 Gb6]
+  m62 245: Eb3 [A3 C4 Eb4 Gb4 Eb5 Gb6]
+  m62 245.5: Db3 [A3 C4 Eb4 Gb4 Eb5 Gb6]
+  m62 246: C3 [A3 C4 Eb4 Gb4 Eb5 Gb6]
+  m62 246.5: Bb2 [A3 C4 Eb4 Gb4 Eb5 Gb6]
+  m62 247: C3 Eb5 [C4 Eb4 Gb6]
+  m62 247.25: F5 [C3 C4 Eb4 Gb6]
+  m62 247.5: Db3 Eb5 [C4 Eb4 Gb6]
+  m62 247.75: Db5 [Db3 C4 Eb4 Gb6]
+  m63 248: Eb3 A4 C5 Gb5
+  m63 248.25: Bb4 Db5 [Eb3 Gb5]
+  m63 248.5: C5 Eb5 [Eb3 Gb5]
+  m63 248.75: Bb4 Db5 [Eb3 Gb5]
+  m63 249: A4 C5 C6
+  m63 250: A4 C5 Eb6
+  m63 250.25: Bb4 Db5 [Eb6]
+  m63 250.5: C5 Eb5 [Eb6]
+  m63 250.75: Bb4 Db5 [Eb6]
+  m63 251: A4 C5 Gb6
+  m64 252: Bb3 E4 Bb4 Db5 G5 G6
+  m64 252.25: C4 [E4 Bb4 Db5 G5 G6]
+  m64 252.5: Db4 [E4 Bb4 Db5 G5 G6]   <== the moment
+  m64 252.75: C4 [E4 Bb4 Db5 G5 G6]
+  m64 253: Bb3 [E4 Bb4 Db5 G5 G6]
+  m64 253.5: Ab3 [E4 Bb4 Db5 G5 G6]
+  m64 254: G3 [E4 Bb4 Db5 G5 G6]
+  m64 254.5: F3 [E4 Bb4 Db5 G5 G6]
+  m64 255: G3 Db5 [E4 Bb4 G5 G6]
+  m64 255.25: Eb5 [G3 E4 Bb4 G5 G6]
+  m64 255.5: Ab3 Db5 [E4 Bb4 G5 G6]
+  m64 255.75: C5 [Ab3 E4 Bb4 G5 G6]
+  m65 256: Bb3 G4 Bb4 G5
+  m65 256.25: Ab4 C5 [Bb3 G5]
+  m65 256.5: Bb4 Db5 [Bb3 G5]
+  m65 256.75: Ab4 C5 [Bb3 G5]
+  m65 257: Bb2 G4 Bb4 Bb5
+  m65 257.25: C3 [G4 Bb4 Bb5]
+  m65 257.5: Bb2 [Bb5]
+  m65 257.75: Ab2 [Bb5]
+  m65 258: G2 G3 Bb3 E6
+  m65 258.25: Ab2 Ab3 C4 [E6]
+  m65 258.5: Bb2 Bb3 Db4 [E6]
+  m65 258.75: Ab2 Ab3 C4 [E6]
+  m65 259: G2 G3 Bb3 G6
+  m65 259.25: Ab2 Ab3 C4 [G6]
+  m65 259.5: G2 G3 Bb3 [G6]
+  m65 259.75: F2 F3 Ab3 [G6]
+  m66 260: E2 E3 G3 [G6]   (last onset heard by the judging point)

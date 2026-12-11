@@ -1,0 +1,66 @@
+C010: piano-sonatas-mozart-wolfgang-amadeus-k333-2, measure 47, time 140.25 (quarter notes from the start)
+judging point: time 148.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Eb: iv6 | db: v6
+chord to judge: i in db (D-flat minor), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k333-2 around 140.25
+--- expert (main)
+m46       135.00   Ab: V43/iv [AbMm7]
+m47       138.00   Ab: iv [Dbm]
+m47       140.00   Eb: iv6 [Abm]
+--- expert (DT)
+m46       135.00   db: V43 [AbMm7]
+m47       138.00   db: i [Dbm]
+m47       140.00   db: v6 [Abm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m45 132.25: Ab3 [Ab4 C5 G5]
+  m45 132.5: C4 F5 [Ab4 C5]
+  m45 132.75: Ab3 [Ab4 C5 F5]
+  m45 133: F3 [Ab4 C5 F5]
+  m45 133.25: Ab3 [Ab4 C5 F5]
+  m45 133.5: C4 Ab4 C5
+  m45 133.75: Ab3 [Ab4 C5]
+  m45 134: F3 Ab4 C5
+  m45 134.25: Ab3 [Ab4 C5]
+  m45 134.5: C4 Ab4 C5
+  m45 134.75: Ab3 [Ab4 C5]
+  m46 135: Eb3 Ab4 C5 Ab5
+  m46 135.25: Gb3 [Ab4 C5 Ab5]
+  m46 135.5: Ab3 Gb5 [Ab4 C5]
+  m46 135.75: Gb3 [Ab4 C5 Gb5]
+  m46 136: Eb3 [Ab4 C5 Gb5]
+  m46 136.25: Gb3 [Ab4 C5 Gb5]
+  m46 136.5: Ab3 Ab4 C5 [Ab4 C5]
+  m46 136.75: Gb3 [Ab4 C5]
+  m46 137: Eb3 Ab4 C5
+  m46 137.25: Gb3 [Ab4 C5]
+  m46 137.5: Ab3 Ab4 C5
+  m46 137.75: Gb3 [Ab4 C5]
+  m47 138: Db3 Ab4 Db5 Gb5
+  m47 138.25: Fb3 [Ab4 Db5 Gb5]
+  m47 138.5: Ab3 Fb5 [Ab4 Db5]
+  m47 138.75: Fb3 [Ab4 Db5 Fb5]
+  m47 139: Db3 [Ab4 Db5 Fb5]
+  m47 139.25: Fb3 [Ab4 Db5 Fb5]
+  m47 139.5: Ab3 Ab4 Fb5
+  m47 139.75: Fb3 [Ab4 Fb5]
+  m47 140: Cb3 Ab4 Fb5
+  m47 140.25: Eb3 [Ab4 Fb5]   <== the moment
+  m47 140.5: Ab3 Ab4 Eb5
+  m47 140.75: Eb3 [Ab4 Eb5]
+  m48 141: Bb2 F3 Ab4 Eb5
+  m48 141.75: F5 [Bb2 F3 Ab4]
+  m48 141.875: Eb5 [Bb2 F3 Ab4]
+  m48 142: D5 [Bb2 F3 Ab4]
+  m48 142.5: Bb2 F3 D4 Ab4
+  m48 143: Bb2 F3 D4 Ab4
+  m48 143.5: Bb2 F3 D4 Ab4
+  m49 144: Bb2 F3 D4 Ab4
+  m49 145.5: Bb3 F4 D5 Ab5
+  m49 146: Bb3 F4 D5 Ab5
+  m49 146.5: Bb3 F4 D5 Ab5
+  m50 147: Bb3 F4 D5 Ab5
+  m50 147.75: Bb5 [Bb3 F4 D5]
+  m50 147.875: C6 [Bb3 F4 D5]
+  m50 148: Bb5
+  m50 148.25: Ab5   (last onset heard by the judging point)

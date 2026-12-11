@@ -1,0 +1,33 @@
+C011: quartets-haydn-franz-joseph-op20-no5-4, measure 101, time 402 (quarter notes from the start)
+judging point: time 410 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: f: V7
+chord to judge: viio in f (F minor), as a Roman numeral
+
+=== quartets-haydn-franz-joseph-op20-no5-4 around 402
+--- expert (main)
+m100      396.00   f: ii [Gm]
+m101      400.00   f: V7 [CMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m99 394: F3 [F4 Ab4 C5]
+  m99 395: Eb3 [F4 Ab4 C5]
+  m99 395.5: F3 [F4 Ab4 C5]
+  m100 396: G3 Bb4 [F4 Ab4]
+  m100 397: G2 [F4 Ab4 Bb4]
+  m100 397.5: Ab2 [F4 Ab4 Bb4]
+  m100 398: Bb2 [F4 Ab4 Bb4]
+  m100 399: Ab2 [F4 Ab4 Bb4]
+  m100 399.5: Bb2 [F4 Ab4 Bb4]
+  m101 400: C3 E4 G4 [Bb4]
+  m101 401: C3 [E4 G4 Bb4]
+  m101 401.5: D3 [E4 G4 Bb4]
+  m101 402: E3 G4 [G4 Bb4]   <== the moment
+  m101 403: D3 [G4 Bb4]
+  m101 403.5: E3 [G4 Bb4]
+  m102 404: F3 C4 Ab4 [G4]
+  m102 405: F2 [C4 G4 Ab4]
+  m102 405.5: G2 [C4 G4 Ab4]
+  m102 406: Ab2 F4 [Ab4]
+  m102 407: Bb2 [F4 Ab4]
+  m103 408: C3 C4 E4 G4
+  m103 409: Bb4 [C3 C4 E4]
+  m103 410: Bb4 [C3 C4 E4]   (last onset heard by the judging point)

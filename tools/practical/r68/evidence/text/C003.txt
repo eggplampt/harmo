@@ -1,0 +1,32 @@
+C003: early-choral-monteverdi-claudio-madrigals-book-4-08, measure 11, time 40 (quarter notes from the start)
+judging point: time 48 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: vi
+chord to judge: v7 in a (A minor), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-4-08 around 40
+--- expert (main)
+m9         32.00   F: IV [BbM]
+m9         33.00   F: I6 [FM]
+m9         34.00   F: V [CM]
+m10        36.00   F: I [FM]
+m10        39.00   F: vi6 [Dm]
+m11        40.00   G: vi [Em]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m9 32: Bb2 F3 D4 F4 C5
+  m9 32.5: D4 [Bb2 F3 F4 C5]
+  m9 33: A2 A3 C4 F4
+  m9 33.5: C4 F4 [A2 A3 F4]
+  m9 34: C3 G3 C4 G4 [F4]
+  m9 35: E4 [C3 G3 C4 G4]
+  m10 36: F3 A3 C4 F4
+  m10 39: D5 [F3 A3 F4]
+  m11 40: E3 B3 G4 D5   <== the moment
+  m11 41: E4 E5 [E3 B3 G4]
+  m11 42: E3 G4 [E4 E5]
+  m11 42.5: G4 [E3 E4 E5]
+  m11 43: E3 B3 G4
+  m11 43.5: B3 G4 [E3 G4]
+  m12 44: D3 A3 D4 G4 A4
+  m12 45: D3 F#4 [D3 D4 A4]
+  m12 45.5: D3 D4 B4 [D3 F#4]
+  m12 46: G2 G3 D4 G4   (last onset heard by the judging point)

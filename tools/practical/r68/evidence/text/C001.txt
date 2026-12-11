@@ -1,0 +1,125 @@
+C001: variations-and-grounds-beethoven-ludwig-van-woo-71, measure 154, time 307 (quarter notes from the start)
+judging point: time 315 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: a: V7/iv | a: V7/iv
+chord to judge: V7/iv in a (A minor), as a Roman numeral
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-71 around 307
+--- expert (main)
+m150      299.49   a: V65 [EMm7]
+m150      300.49   a: i [Am]
+m151      300.99   a: iv7 [Dmm7]
+m151      301.49   a: iio6 [Bd]
+m151      301.99   a: V7 [EMm7]
+m152      302.99   a: i [Am]
+mX15      303.99   a: VI [FM]
+mX15      304.49   a: viio/VI [Ed]
+m153      304.99   a: VI [FM]
+m153      305.49   a: viio65/iv [C#dd7]
+m153      305.99   a: iv [Dm]
+m154      306.99   a: V7/iv [AMm7]
+--- expert (B)
+m150      299.49   a: V65 [EMm7]
+m150      300.49   a: i [Am]
+m151      300.99   a: iv7 [Dmm7]
+m151      301.49   a: iio6 [Bd]
+m151      301.99   a: V7 [EMm7]
+m152      302.99   a: i [Am]
+mX15      303.99   a: i6 [Am]
+mX15      304.49   a: viio/VI [Ed]
+m153      304.99   a: iv6 [Dm]
+m153      305.49   a: viio65/iv [C#dd7]
+m153      305.99   a: iv [Dm]
+m154      306.99   a: V7/iv [AMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m150 299.154: C4 C5
+  m150 299.321: D#4 A4 [C4 C5]
+  m150 299.488: G#3 D5
+  m150 299.654: B3 B4
+  m150 299.821: D4 E4 [B3 B4]
+  m150 299.988: G#3 D5
+  m150 300.154: B3 B4
+  m150 300.321: D4 E4 [B3 B4]
+  m150 300.488: A3 C5
+  m150 300.654: B3 A4
+  m150 300.821: C4 E4 [B3 A4]
+  m151 300.988: D3 C5
+  m151 301.154: F3 F4
+  m151 301.321: C4 D4 [F3 F4]
+  m151 301.488: D3 B4
+  m151 301.654: F3 F4
+  m151 301.821: B3 D4 [F3 F4]
+  m151 301.988: E3 A4
+  m151 302.154: E4 [E3]
+  m151 302.321: C4 [E3 E4]
+  m151 302.488: E2 G#4
+  m151 302.654: D4 [E2]
+  m151 302.821: B3 [E2 D4]
+  m152 302.988: A2 C4 E4 A4
+  m152 303.488: A1
+  mX15 303.988: A5
+  mX15 304.154: G5
+  mX15 304.321: F5 [G5]
+  mX15 304.488: Bb5
+  mX15 304.654: G5
+  mX15 304.821: E5 [G5]
+  m153 304.988: A4 F5
+  m153 305.154: G4 E5
+  m153 305.321: F4 D5 [G4 E5]
+  m153 305.488: Bb4 G5
+  m153 305.654: G4 E5
+  m153 305.821: E4 C#5 [G4 E5]
+  m153 305.988: F4 D5
+  m153 306.154: C#5 [F4]
+  m153 306.321: D5 [F4 C#5]
+  m153 306.488: D4 F5
+  m153 306.654: E5 [D4]
+  m153 306.821: D5 [D4 E5]
+  m154 306.988: A3 C#5 A5
+  m154 307.154: C#4 [C#5 A5]   <== the moment
+  m154 307.321: D4 [C#4 C#5 A5]
+  m154 307.488: E4
+  m154 307.654: F#4
+  m154 307.821: G#4 [F#4]
+  m154 307.988: A4
+  m154 308.154: G4
+  m154 308.321: F4 [G4]
+  m154 308.488: Bb4
+  m154 308.654: G4
+  m154 308.821: E4 [G4]
+  m155 308.988: F4 A5
+  m155 309.154: E4 G5
+  m155 309.321: D4 F5 [E4 G5]
+  m155 309.488: G4 Bb5
+  m155 309.654: E4 G5
+  m155 309.821: C#4 E5 [E4 G5]
+  m155 309.988: D4 F5
+  m155 310.154: A5 [D4]
+  m155 310.321: D6 [D4 A5]
+  m155 310.488: D3 D4 F6
+  m155 310.654: E6 [D3 D4]
+  m155 310.821: D6 [D3 D4 E6]
+  m156 310.988: A3 A4 C#6
+  m156 311.154: E6 [A3 A4]
+  m156 311.321: D6 [A3 A4 E6]
+  m156 311.488: C#6
+  m156 311.654: B5
+  m156 311.821: A5 [B5]
+  m156 311.988: A4 C6
+  m156 312.154: C5 B5
+  m156 312.321: E5 A5 [C5 B5]
+  m156 312.488: A4 E6
+  m156 312.654: C5 C6
+  m156 312.821: E5 A5 [C5 C6]
+  m157 312.988: A4 C6
+  m157 313.154: C5 B5
+  m157 313.321: F5 A5 [C5 B5]
+  m157 313.488: A4 F6
+  m157 313.654: C5 C6
+  m157 313.821: F5 A5 [C5 C6]
+  m157 313.988: A4 C6
+  m157 314.154: C5 B5
+  m157 314.321: E5 A5 [C5 B5]
+  m157 314.488: A4 E6
+  m157 314.654: C5 C6
+  m157 314.821: E5 A5 [C5 C6]
+  m158 314.988: A4 C6   (last onset heard by the judging point)

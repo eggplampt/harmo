@@ -1,0 +1,47 @@
+C016: variations-and-grounds-mozart-wolfgang-amadeus-k455, measure 114, time 453.5 (quarter notes from the start)
+judging point: time 461.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: V7/V | G: V7/V
+chord to judge: V7 in D (D major), as a Roman numeral
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k455 around 453.5
+--- expert (main)
+m112      446.00   G: I [GM]
+m113      449.00   G: viio7/iii [A#dd7]
+m113      450.00   G: iii [Bm]
+m113      451.00   G: viio43/vi [D#dd7]
+m114      452.00   G: vi6 [Em]
+m114      453.00   G: V7/V [AMm7]
+--- expert (B)
+m112      446.00   G: I [GM]
+m113      449.00   G: viio7/iii [A#dd7]
+m113      450.00   G: iii [Bm]
+m113      451.00   G: viio43/vi [D#dd7]
+m114      452.00   G: vi6 [Em]
+m114      453.00   G: V7/V [AMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m112 445.5: D5 [D3 F#3 C4]
+  m112 446: G3 B3 D5
+  m112 446.5: G4 [G3 B3]
+  m112 447: G2
+  m113 448: G5
+  m113 449: A#3 E4 C#5 G5
+  m113 450: B3 D4 D5 F#5
+  m113 451: A3 D#4 C5 F#5
+  m114 452: G3 E4 B4 E5
+  m114 453: A3 G4 C#5 E5
+  m114 453.5: F#5 [A3 G4 C#5]   <== the moment
+  m114 454: D4 F#4 D5
+  m114 455: F#5 [D5]
+  m114 455.5: B4 [D5 F#5]
+  m115 456: B4 G5 [D5]
+  m115 456.5: E4 [D5 G5]
+  m115 457: C5 A5
+  m115 457.5: A4 [C5 A5]
+  m115 458: A4 F#5 [C5]
+  m115 458.5: D4 [C5 F#5]
+  m115 459: E4 B4 G5
+  m115 459.5: E5 [E4 G5]
+  m116 460: C3 E5 [G5]
+  m116 460.5: A4 [C3 G5]
+  m116 461: D3 C4 F#5
+  m116 461.5: D5 [D3 C4 F#5]   (last onset heard by the judging point)

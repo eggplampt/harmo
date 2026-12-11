@@ -1,0 +1,75 @@
+C010: keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-01, measure 30, time 117.5 (quarter notes from the start)
+judging point: time 125.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: V7
+chord to judge: V in C (C major), as a Roman numeral
+
+=== keyboard-other-bach-johann-sebastian-the-well-tempered-clavier-i-01 around 117.5
+--- expert (main)
+m29       112.00   C: I64 [CM]
+m30       116.00   C: V7 [GMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m28 109.5: C4 [G2 Eb3]
+  m28 109.75: F#4 [G2 Eb3]
+  m28 110: G2
+  m28 110.25: Eb3 [G2]
+  m28 110.5: A3 [G2 Eb3]
+  m28 110.75: C4 [G2 Eb3]
+  m28 111: F#4 [G2 Eb3]
+  m28 111.25: A3 [G2 Eb3]
+  m28 111.5: C4 [G2 Eb3]
+  m28 111.75: F#4 [G2 Eb3]
+  m29 112: G2
+  m29 112.25: E3 [G2]
+  m29 112.5: G3 [G2 E3]
+  m29 112.75: C4 [G2 E3]
+  m29 113: G4 [G2 E3]
+  m29 113.25: G3 [G2 E3]
+  m29 113.5: C4 [G2 E3]
+  m29 113.75: G4 [G2 E3]
+  m29 114: G2
+  m29 114.25: E3 [G2]
+  m29 114.5: G3 [G2 E3]
+  m29 114.75: C4 [G2 E3]
+  m29 115: G4 [G2 E3]
+  m29 115.25: G3 [G2 E3]
+  m29 115.5: C4 [G2 E3]
+  m29 115.75: G4 [G2 E3]
+  m30 116: G2
+  m30 116.25: D3 [G2]
+  m30 116.5: G3 [G2 D3]
+  m30 116.75: C4 [G2 D3]
+  m30 117: F4 [G2 D3]
+  m30 117.25: G3 [G2 D3]
+  m30 117.5: C4 [G2 D3]   <== the moment
+  m30 117.75: F4 [G2 D3]
+  m30 118: G2
+  m30 118.25: D3 [G2]
+  m30 118.5: G3 [G2 D3]
+  m30 118.75: C4 [G2 D3]
+  m30 119: F4 [G2 D3]
+  m30 119.25: G3 [G2 D3]
+  m30 119.5: C4 [G2 D3]
+  m30 119.75: F4 [G2 D3]
+  m31 120: G2
+  m31 120.25: D3 [G2]
+  m31 120.5: G3 [G2 D3]
+  m31 120.75: B3 [G2 D3]
+  m31 121: F4 [G2 D3]
+  m31 121.25: G3 [G2 D3]
+  m31 121.5: B3 [G2 D3]
+  m31 121.75: F4 [G2 D3]
+  m31 122: G2
+  m31 122.25: D3 [G2]
+  m31 122.5: G3 [G2 D3]
+  m31 122.75: B3 [G2 D3]
+  m31 123: F4 [G2 D3]
+  m31 123.25: G3 [G2 D3]
+  m31 123.5: B3 [G2 D3]
+  m31 123.75: F4 [G2 D3]
+  m32 124: C2
+  m32 124.25: C3 [C2]
+  m32 124.5: G3 [C2 C3]
+  m32 124.75: Bb3 [C2 C3]
+  m32 125: E4 [C2 C3]
+  m32 125.25: G3 [C2 C3]
+  m32 125.5: Bb3 [C2 C3]   (last onset heard by the judging point)

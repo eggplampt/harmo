@@ -1,0 +1,142 @@
+C026: openscore-liedercorpus-schubert-franz-schwanengesang-d-957-01-liebesbotschaft, measure 7, time 12.5 (quarter notes from the start)
+judging point: time 20.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: G: V7/ii
+chord to judge: V7 in a (A minor), as a Roman numeral
+
+=== openscore-liedercorpus-schubert-franz-schwanengesang-d-957-01-liebesbotschaft around 12.5
+--- expert (main)
+m3          5.75   G: viio64/ii [G#d]
+m4          6.00   G: V [DM]
+m5          8.00   G: I [GM]
+m7         12.00   G: IV [CM]
+m7         12.50   G: V7/ii [EMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m3 4.5: B3 D4 [G2 D3]
+  m3 4.625: G4 [G2 D3]
+  m3 4.75: B3 D4 [G2 D3]
+  m3 4.875: G3 [G2 D3]
+  m3 5: D4 G4 [G2 D3]
+  m3 5.125: B4 [G2 D3]
+  m3 5.25: D4 G4 [G2 D3]
+  m3 5.375: B3 [G2 D3]
+  m3 5.5: G4 B4 [G2 D3]
+  m3 5.625: D5 [G2 D3]
+  m3 5.75: G#4 B4 [G2 D3]
+  m3 5.875: D4 [G2 D3]
+  m4 6: G2 D3 A4 C5
+  m4 6.125: D5 [G2 D3]
+  m4 6.25: A4 C5 [G2 D3]
+  m4 6.375: D4 [G2 D3]
+  m4 6.5: A4 C5 [G2 D3]
+  m4 6.625: D5 [G2 D3]
+  m4 6.75: A4 C5 [G2 D3]
+  m4 6.875: D4 [G2 D3]
+  m4 7: F#4 A4 [G2 D3]
+  m4 7.125: D5 [G2 D3]
+  m4 7.25: F#4 A4 [G2 D3]
+  m4 7.375: D4 [G2 D3]
+  m4 7.5: D4 F#4 [G2 D3]
+  m4 7.625: A4 [G2 D3]
+  m4 7.75: D4 F#4 [G2 D3]
+  m4 7.875: C4 [G2 D3]
+  m5 8: G2 D3 B3 D4
+  m5 8.125: G4 [G2 D3]
+  m5 8.25: B3 D4 [G2 D3]
+  m5 8.375: G3 [G2 D3]
+  m5 8.5: B3 D4 [G2 D3]
+  m5 8.625: G4 [G2 D3]
+  m5 8.75: B3 D4 [G2 D3]
+  m5 8.875: G3 [G2 D3]
+  m5 9: B3 D4 [G2 D3]
+  m5 9.125: G4 [G2 D3]
+  m5 9.25: B3 D4 [G2 D3]
+  m5 9.375: G3 [G2 D3]
+  m5 9.5: B3 D4 [G2 D3]
+  m5 9.625: G4 [G2 D3]
+  m5 9.75: B3 D4 [G2 D3]
+  m5 9.875: G3 [G2 D3]
+  m6 10: G2 D3 G4 B4
+  m6 10.125: D5 [G2 D3 B4]
+  m6 10.25: G4 [G2 D3 B4]
+  m6 10.375: D4 [G2 D3 B4]
+  m6 10.5: A4 C5 [G2 D3]
+  m6 10.625: D5 [G2 D3 C5]
+  m6 10.75: A4 C5 [G2 D3]
+  m6 10.875: D4 [G2 D3 C5]
+  m6 11: B4 D5
+  m6 11.125: D5 [D5]
+  m6 11.25: B4 [D5]
+  m6 11.375: D4 [D5]
+  m6 11.5: G4 B4
+  m6 11.625: D5 [B4]
+  m6 11.75: G2 G4 B4
+  m6 11.875: D4 [G2 B4]
+  m7 12: C3 G4 E5
+  m7 12.125: E5 [C3 E5]
+  m7 12.25: G4 [C3 E5]
+  m7 12.375: E4 [C3 E5]
+  m7 12.5: E3 G#4 D5   <== the moment
+  m7 12.625: D5 [E3 D5]
+  m7 12.75: G#4 D5 [E3]
+  m7 12.875: E4 [E3 D5]
+  m7 13: A2 A4 C5
+  m7 13.125: C5 [A2 C5]
+  m7 13.25: A4 [A2 C5]
+  m7 13.375: E4 [A2 C5]
+  m7 13.5: A4
+  m7 13.625: C5
+  m7 13.75: A4
+  m7 13.875: E4
+  m8 14: C3 A3 A4
+  m8 14.125: E5 [C3 A3]
+  m8 14.25: A4 [C3 A3]
+  m8 14.375: E4 [C3 A3]
+  m8 14.5: E3 B3 G#4
+  m8 14.625: D5 [E3 B3]
+  m8 14.75: G#4 [E3 B3]
+  m8 14.875: E4 [E3 B3]
+  m8 15: A3 C4 A4
+  m8 15.125: C5 [A3 C4]
+  m8 15.25: A4 [A3 C4]
+  m8 15.375: E4 [A3 C4]
+  m8 15.5: A4
+  m8 15.625: C5
+  m8 15.75: A4
+  m8 15.875: E4
+  m9 16: D3 F#4 A4
+  m9 16.125: D5 [D3 A4]
+  m9 16.25: F#4 [D3 A4]
+  m9 16.375: D4 [D3 A4]
+  m9 16.5: G4 B4 [D3]
+  m9 16.625: D5 [D3 B4]
+  m9 16.75: G4 B4 [D3]
+  m9 16.875: D4 [D3 B4]
+  m9 17: A4 C5
+  m9 17.125: D5 [C5]
+  m9 17.25: A4 [C5]
+  m9 17.375: D4 [C5]
+  m9 17.5: F#4 A4
+  m9 17.625: D5 [A4]
+  m9 17.75: D3 F#4 A4
+  m9 17.875: D4 [D3 A4]
+  m10 18: B2 G4 D5
+  m10 18.125: D5 [B2 D5]
+  m10 18.25: G4 [B2 D5]
+  m10 18.375: D4 [B2 D5]
+  m10 18.5: D3 F#4 A4 C5
+  m10 18.625: D5 [D3 C5]
+  m10 18.75: F#4 A4 C5 [D3]
+  m10 18.875: D4 [D3 C5]
+  m10 19: G3 G4 B4
+  m10 19.125: D5 [G3 B4]
+  m10 19.25: G4 B4 [G3 B4]
+  m10 19.375: D4 [G3 B4]
+  m10 19.5: G4 B4
+  m10 19.625: D5
+  m10 19.75: G4 B4
+  m10 19.875: D4
+  m11 20: B2 G3 G4
+  m11 20.125: D5 [B2 G3]
+  m11 20.25: G4 [B2 G3]
+  m11 20.375: D4 [B2 G3]
+  m11 20.5: D3 C4 F#4 A4   (last onset heard by the judging point)

@@ -1,0 +1,74 @@
+C023: piano-sonatas-beethoven-ludwig-van-op090-1, measure 200, time 600.25 (quarter notes from the start)
+judging point: time 608.25 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: e: i
+chord to judge: V43 in e (E minor), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op090-1 around 600.25
+--- expert (main)
+m199      595.00   e: i [Em]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m198 592.25: G4 [C6 C7]
+  m198 592.5: B3 [C6 C7]
+  m198 592.75: G4 [C6 C7]
+  m198 593: F#3 B5 B6
+  m198 593.25: A4 [B5 B6]
+  m198 593.5: B3 [B5 B6]
+  m198 593.75: A4 [B5 B6]
+  m198 594: G3 [B5 B6]
+  m198 594.25: B4 [B5 B6]
+  m198 594.5: B3 [B5 B6]
+  m198 594.75: B4 [B5 B6]
+  m199 595: E3 [B5 B6]
+  m199 595.25: G4 [B5 B6]
+  m199 595.5: B3 [B5 B6]
+  m199 595.75: G4 [B5 B6]
+  m199 596: F#3 E5 E6
+  m199 596.25: A4 [E5 E6]
+  m199 596.5: B3 [E5 E6]
+  m199 596.75: A4 [E5 E6]
+  m199 597: G3 [E5 E6]
+  m199 597.25: B4 [E5 E6]
+  m199 597.5: B3 [E5 E6]
+  m199 597.75: B4 [E5 E6]
+  m200 598: E3 [E5 E6]
+  m200 598.25: G4 [E5 E6]
+  m200 598.5: B3 [E5 E6]
+  m200 598.75: G4 [E5 E6]
+  m200 599: F#3 B4 B5
+  m200 599.25: A4 [B4 B5]
+  m200 599.5: B3 [B4 B5]
+  m200 599.75: A4 [B4 B5]
+  m200 600: G3 [B4 B5]
+  m200 600.25: B4 [B4 B5]   <== the moment
+  m200 600.5: B3 [B4 B5]
+  m200 600.75: B4 [B4 B5]
+  m201 601: E3 [B4 B5]
+  m201 601.25: G4 [B4 B5]
+  m201 601.5: B3 [B4 B5]
+  m201 601.75: G4 [B4 B5]
+  m201 602: F#3 E5
+  m201 602.25: A4 [E5]
+  m201 602.5: B3 [E5]
+  m201 602.75: A4 [E5]
+  m201 603: G3 [E5]
+  m201 603.25: B4 [E5]
+  m201 603.5: B3 [E5]
+  m201 603.75: B4 [E5]
+  m202 604: B3 [E5]
+  m202 604.25: G4 [E5]
+  m202 604.5: E4 [E5]
+  m202 604.75: G4 [E5]
+  m202 605: A#3 C5
+  m202 605.25: G4 [C5]
+  m202 605.5: E4 [C5]
+  m202 605.75: G4 [C5]
+  m202 606: B3 B4
+  m202 606.25: G4 [B4]
+  m202 606.5: E4 [B4]
+  m202 606.75: G4 [B4]
+  m203 607: B3 B4
+  m203 607.25: G4 [B4]
+  m203 607.5: E4 [B4]
+  m203 607.75: G4 [B4]
+  m203 608: B3 [B4]
+  m203 608.25: G4 [B4]   (last onset heard by the judging point)

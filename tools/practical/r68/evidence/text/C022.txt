@@ -1,0 +1,28 @@
+C022: quartets-haydn-franz-joseph-op20-no4-1, measure 274, time 820 (quarter notes from the start)
+judging point: time 828 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: V/IV
+chord to judge: V65/IV in D (D major), as a Roman numeral
+
+=== quartets-haydn-franz-joseph-op20-no4-1 around 820
+--- expert (main)
+m271      812.00   D: ii [Em]
+m272      813.00   D: V43/IV [DMm7]
+m273      816.00   D: V/IV [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m271 812: E5 G5
+  m272 813: A3 F#4 A4 D5
+  m272 815: E4 G4 E5 [A3]
+  m272 815.5: C#5 [A3 E4 G4]
+  m273 816: D3 D4 F#4 D5
+  m273 817: D5 F#5
+  m273 818: E5 G5
+  m274 819: F#5 A5
+  m274 820: B5 D6   <== the moment
+  m274 821: A5 C6
+  m275 822: G5 B5
+  m275 823: G3 B3
+  m275 824: G4 B4
+  m276 825: D#4 F#4
+  m276 826: C5 A5 [D#4 F#4]
+  m276 827: E4 G4 B4 G5
+  m277 828: C#4 E4   (last onset heard by the judging point)
