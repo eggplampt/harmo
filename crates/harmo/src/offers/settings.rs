@@ -2,6 +2,7 @@
 //! runs record them and sweeps vary them. What each setting does is documented on its field.
 
 use super::config::OfferConfig;
+use super::offer::OFFER_RULES;
 use crate::engine::chord::hooks::RivalKind;
 use crate::engine::setting::Setting;
 
@@ -156,7 +157,6 @@ pub const SETTINGS: &[Setting<OfferConfig>] = &[
         get: |c| f64::from(c.interpretive_margin),
         set: |c, v| c.interpretive_margin = v as f32,
     },
-    Setting { name: "offer_rules", get: |c| f64::from(c.offer_rules), set: |c, v| c.offer_rules = v as u16 },
     // A negative value leaves the setting unset.
     Setting {
         name: "merged_offers",
@@ -165,9 +165,28 @@ pub const SETTINGS: &[Setting<OfferConfig>] = &[
     },
 ];
 
-/// Returns the setting that `name` names, if any.
-pub fn setting_named(name: &str) -> Option<&'static Setting<OfferConfig>> {
-    SETTINGS.iter().find(|setting| setting.name == name)
+/// Returns the name of every setting, the offer rules' switches last.
+pub fn setting_names() -> impl Iterator<Item = &'static str> {
+    SETTINGS.iter().map(|setting| setting.name).chain(OFFER_RULES.iter().map(|rule| rule.id))
+}
+
+/// Returns every setting with its value, each offer rule as 1 when it is switched on and 0 when off.
+pub fn settings_of(config: &OfferConfig) -> impl Iterator<Item = (&'static str, f64)> + '_ {
+    let settings = SETTINGS.iter().map(|setting| (setting.name, (setting.get)(config)));
+    let switches =
+        OFFER_RULES.iter().enumerate().map(|(index, rule)| (rule.id, switch(config.offers_by(index))));
+    settings.chain(switches)
+}
+
+/// Sets the setting that `name` names, an offer rule being switched off by 0 and on by any other value,
+/// and reports whether there is one.
+pub fn set_setting(config: &mut OfferConfig, name: &str, value: f64) -> bool {
+    if let Some(setting) = SETTINGS.iter().find(|setting| setting.name == name) {
+        (setting.set)(config, value);
+        return true;
+    }
+    let index = OFFER_RULES.iter().position(|rule| rule.id == name);
+    index.map(|index| config.switch_offer_rule(index, value != 0.0)).is_some()
 }
 
 fn switch(on: bool) -> f64 {

@@ -7,7 +7,9 @@
 
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
+use crate::offers::config::OfferConfig;
 use crate::offers::label_relation::label_relation;
+use crate::offers::offer::pool::OfferPool;
 use crate::theory::label::Label;
 
 /// Whether readings in a related key are offered beyond the offer margin.
@@ -75,4 +77,39 @@ pub fn places_change_elsewhere(
 pub fn is_held(span: std::ops::Range<f64>, moment: f64, held: KeyHeld) -> bool {
     let is_near = span.end > moment - PIVOT_WINDOW && span.start < moment + PIVOT_WINDOW;
     is_near && (held == KeyHeld::Near || span.start > moment + 1e-6)
+}
+
+/// Returns, where no reading but the first is offered within the offer margin, the best-scoring reading of the
+/// first reading's chord in a related key that `related_key_offers` admits, whatever its score gap; or, with
+/// `pivot`, in another key that the first reading's interpretation holds near the moment (`places_change_elsewhere`):
+/// beside other readings, before the moment or in the music heard since; beside the first alone, only a key the
+/// music has moved into since the moment, since a key it has left was mostly judged wrong there.
+pub fn related_key_reading(
+    heard: &Heard,
+    pool: &OfferPool,
+    config: &OfferConfig,
+    offered: &[(KeyHypothesisId, Label)],
+    pivot: bool,
+) -> Option<(KeyHypothesisId, Label)> {
+    let (first_holder, first) = match offered {
+        [only] => only,
+        [first, ..] if pivot => first,
+        _ => return None,
+    };
+    if config.offer_count < 2 || config.related_key_offers == RelatedKeyOffers::Off {
+        return None;
+    }
+    let reading =
+        |hypothesis: KeyHypothesisId| Some((hypothesis, heard.reading_at(hypothesis, heard.now())?));
+    let is_beyond = |n: KeyHypothesisId| pool.best - pool.score(heard, n) > config.offer_margin;
+    let beyond = pool.hypotheses.iter().filter(|&&n| is_beyond(n) && !pool.is_merged(n));
+    let admits = |(_, label): &(KeyHypothesisId, Label)| {
+        if pivot {
+            let held = if offered.len() == 1 { KeyHeld::Since } else { KeyHeld::Near };
+            places_change_elsewhere(heard, (*first_holder, first), label, held)
+        } else {
+            config.related_key_offers.admits(label, first)
+        }
+    };
+    beyond.filter_map(|&n| reading(n)).find(admits)
 }

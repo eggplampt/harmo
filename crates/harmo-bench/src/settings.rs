@@ -6,7 +6,7 @@ use super::equivalence::{Credit, EQUIVALENCES};
 use super::runner::EvalConfig;
 use harmo::engine::ruleset::Weights;
 use harmo::engine::setting::Setting;
-use harmo::offers::settings::{SETTINGS, setting_named};
+use harmo::offers::settings as offers;
 use std::collections::BTreeMap;
 
 /// The settings of how the readings offered are judged.
@@ -18,8 +18,7 @@ pub const JUDGING_SETTINGS: &[Setting<EvalConfig>] = &[
 
 /// Returns the name of every setting, those of the search and the offers first.
 pub fn setting_names() -> impl Iterator<Item = &'static str> {
-    let offers = SETTINGS.iter().map(|setting| setting.name);
-    offers.chain(JUDGING_SETTINGS.iter().map(|setting| setting.name))
+    offers::setting_names().chain(JUDGING_SETTINGS.iter().map(|setting| setting.name))
 }
 
 /// Reports whether a name is a setting's rather than a rule's or a parameter's.
@@ -29,8 +28,7 @@ pub fn is_setting(name: &str) -> bool {
 
 /// Sets the setting that `name` names, and reports whether there is one.
 pub fn set_setting(config: &mut EvalConfig, name: &str, value: f64) -> bool {
-    if let Some(setting) = setting_named(name) {
-        (setting.set)(&mut config.offers, value);
+    if offers::set_setting(&mut config.offers, name, value) {
         return true;
     }
     let judging = JUDGING_SETTINGS.iter().find(|setting| setting.name == name);
@@ -52,9 +50,9 @@ pub fn apply_settings(config: &EvalConfig, overrides: &Weights) -> (EvalConfig, 
 
 /// Returns every setting with its value, and each equivalence left out as a setting with the value 1.
 pub fn settings_of(config: &EvalConfig) -> BTreeMap<String, f64> {
-    let offers = SETTINGS.iter().map(|setting| (setting.name, (setting.get)(&config.offers)));
     let judging = JUDGING_SETTINGS.iter().map(|setting| (setting.name, (setting.get)(config)));
-    let named = offers.chain(judging).map(|(name, value)| (name.to_string(), value));
+    let named =
+        offers::settings_of(&config.offers).chain(judging).map(|(name, value)| (name.to_string(), value));
     named.chain(without_equivalences(config)).collect()
 }
 

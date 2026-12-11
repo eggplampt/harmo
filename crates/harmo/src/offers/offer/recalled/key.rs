@@ -11,7 +11,7 @@
 
 use crate::engine::model::KeyHypothesisId;
 use crate::heard::Heard;
-use crate::offers::config::{OfferConfig, PIVOT_RULE};
+use crate::offers::config::OfferConfig;
 use crate::offers::label_relation::label_relation;
 use crate::offers::offer::pool::OfferPool;
 use crate::offers::offered::holders::offered_holders;
@@ -26,8 +26,7 @@ pub fn recalled_key_reading(
     config: &OfferConfig,
     first: &Label,
 ) -> Option<(KeyHypothesisId, Label)> {
-    let without_pivot =
-        OfferConfig { offer_rules: config.offer_rules & !(1 << PIVOT_RULE), ..config.clone() };
+    let without_pivot = config.without_pivot_rules();
     offered_at_the_time(heard, &without_pivot)?
         .into_iter()
         .find(|(_, label)| is_same_chord_in_another_key(label, first))

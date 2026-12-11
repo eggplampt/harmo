@@ -11,8 +11,6 @@ use harmo::engine::search::analyze;
 use harmo::heard::Heard;
 use harmo::offers::added::parallel_key::parallel_key;
 use harmo::offers::added::tonicized_key::tonicized_key;
-use harmo::offers::config::OfferConfig;
-use harmo::offers::config::PIVOT_RULE;
 use harmo::offers::layer::heard::{layer_candidates, layer_offers_from, layer_offers_heard};
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_from;
@@ -121,8 +119,7 @@ fn slice_keys(heard: &Heard, config: &EvalConfig) -> SliceKeys {
     };
     let held: Vec<Label> = candidates.into_iter().filter_map(|n| heard.reading_at(n, heard.now())).collect();
     let whole = offered_from(heard, &pool, &config.offers);
-    let without_pivot =
-        OfferConfig { offer_rules: config.offers.offer_rules & !(1 << PIVOT_RULE), ..config.offers.clone() };
+    let without_pivot = config.offers.without_pivot_rules();
     let before = offered_from(heard, &pool, &without_pivot);
     let pivot = if before.len() == 1 { "pivot_alone" } else { "pivot_beside" };
     let base: Vec<Key> = layer_offers_from(heard, &pool, &config.offers).keys;

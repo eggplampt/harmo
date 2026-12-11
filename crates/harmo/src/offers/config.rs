@@ -3,6 +3,7 @@
 use super::layer::LayerLimits;
 use super::offer::filter::OfferFilter;
 use super::offer::related_keys::RelatedKeyOffers;
+use super::offer::{OFFER_RULES, PIVOT_RULES};
 use crate::engine::search::Config;
 
 #[derive(Clone, Debug)]
@@ -36,29 +37,13 @@ pub struct OfferConfig {
     /// whose readings of the first reading's chord in another key, or of its harmony at another level of detail,
     /// are recalled (see `offer::recalled::key` and `offer::recalled::chord`).
     pub recall_lag: Option<f64>,
-    /// Which offer rules add readings beyond the offer margin, one bit each, in the order of `OFFER_RULES`.
-    pub offer_rules: u16,
+    /// The offer rules switched off, one bit each, by their place in `OFFER_RULES`.
+    pub offer_rules_off: u16,
     /// Where set, the most hearings merged away at a new chord that are offered, at the end of the list, after
     /// the readings held in the beam or beside it and those the offer rules add; where unset, they are ranked
     /// among the held readings by their standing.
     pub merged_offers: Option<usize>,
 }
-
-/// The bit of `OfferConfig::offer_rules` that switches the change of key placed at another chord.
-pub const PIVOT_RULE: u8 = 2;
-
-/// The offer rules that `OfferConfig::offer_rules` switches, by bit.
-pub const OFFER_RULES: [&str; 9] = [
-    "related key",
-    "figure at the beat",
-    "key held near",
-    "key at the time",
-    "chord at the time",
-    "bass struck",
-    "root remembered",
-    "tonic arrival",
-    "bass at the moment",
-];
 
 /// The default delay, in quarter notes, at which the readings offered are judged once settled: two bars of 4/4.
 pub const SETTLED_LAG: f64 = 8.0;
@@ -68,6 +53,28 @@ impl OfferConfig {
     /// after the moment, recalling those offered `offer_lag` quarter notes after it.
     pub fn settled(&self) -> OfferConfig {
         OfferConfig { offer_lag: self.settled_lag, recall_lag: Some(self.offer_lag), ..self.clone() }
+    }
+
+    /// Reports whether the offer rule at `index` in `OFFER_RULES` is switched on.
+    pub fn offers_by(&self, index: usize) -> bool {
+        self.offer_rules_off & (1 << index) == 0
+    }
+
+    /// Switches the offer rule at `index` in `OFFER_RULES` on or off.
+    pub fn switch_offer_rule(&mut self, index: usize, on: bool) {
+        let bit = 1 << index;
+        self.offer_rules_off = if on { self.offer_rules_off & !bit } else { self.offer_rules_off | bit };
+    }
+
+    /// Returns the configuration with the offer rules that place a change of key at another chord switched off.
+    pub fn without_pivot_rules(&self) -> OfferConfig {
+        let mut config = self.clone();
+        for (index, rule) in OFFER_RULES.iter().enumerate() {
+            if PIVOT_RULES.contains(&rule.id) {
+                config.switch_offer_rule(index, false);
+            }
+        }
+        config
     }
 
     pub fn layer_limits(&self) -> LayerLimits {
@@ -99,7 +106,7 @@ impl Default for OfferConfig {
             offer_filter: OfferFilter::UnheardRootOrSeventhInPlace,
             related_key_offers: RelatedKeyOffers::Tonicization,
             recall_lag: None,
-            offer_rules: 0x1ff,
+            offer_rules_off: 0,
             merged_offers: Some(1),
         }
     }

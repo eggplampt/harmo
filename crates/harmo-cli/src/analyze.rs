@@ -179,6 +179,17 @@ pub fn print_rules() {
             }
         }
     }
+    println!(
+        "\noffer rules (add readings to those offered within the offer margin; a setting of 0 switches one off):"
+    );
+    for rule in harmo::offers::offer::OFFER_RULES {
+        println!("{}", rule.id);
+        println!("    {}", rule.summary);
+        for citation in rule.citations {
+            println!("    - {} {}", citation.source, citation.locator);
+        }
+        println!("    {}", rule.provenance);
+    }
     println!("\nsources:");
     for source in SOURCES {
         println!("  {}: {}", source.id, source.reference);
