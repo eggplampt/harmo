@@ -73,9 +73,15 @@ impl MomentNotes {
             || slices[start].bass().is_some_and(|b| pitch_class(b.tpc) == class)
             || remembered == Some(class);
         let chord = label.chord();
+        let so_far = span_notes(slices, start, now);
+        let seventh_heard = chord.members().nth(3).is_none_or(|m| so_far.0[pitch_class(m) as usize] > 0.0);
+        // Trial: where any seventh has sounded by the moment, the notes of the segment up to the report point
+        // count, so that an appoggiatura or suspension at the moment is heard with its resolution.
+        let window =
+            if seventh_heard { span_notes(slices, start, segment_end(heard, &segment, now)) } else { so_far };
         is_bass_heard
             && (self.windows.iter().any(|window| fits_nearly_best(chord, window))
-                || fits_nearly_best(chord, &span_notes(slices, start, now)))
+                || fits_nearly_best(chord, &window))
     }
 
     /// Returns the chords on the notes sounding in the slice, each over the lowest of its members there, that
@@ -163,6 +169,14 @@ impl KeyEvidence {
         let inside: f64 = self.notes.iter().filter(|n| key.is_scale_tone(n.0)).map(|n| n.1).sum();
         if total > 0.0 { inside / total } else { 0.0 }
     }
+}
+
+/// Returns the last slice of the segment heard by the report point.
+fn segment_end(heard: &Heard, segment: &crate::engine::model::KeySegment, now: usize) -> usize {
+    let slices = heard.slices();
+    let start = segment.heard.start as usize;
+    let end_time = slices[start].start + segment.heard.duration;
+    (now..=heard.last()).take_while(|&i| slices[i].start < end_time - 1e-9).last().unwrap_or(now)
 }
 
 fn beat_onset(slices: &[Slice], now: usize) -> usize {
