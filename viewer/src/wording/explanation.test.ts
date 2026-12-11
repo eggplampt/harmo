@@ -218,22 +218,27 @@ test("each moment's questions are headed as a teacher would ask them", () => {
     ]),
   );
   expect(titles).toEqual({
-    k545: ["Is the C a seventh?", "C major or G major?"],
+    k545: [
+      "Dominant six-four of the dominant or dominant?",
+      "Does the chord change at m. 15, beat 2?",
+      "C major or G major?",
+    ],
     chorale003: ["Is the D a seventh?"],
-    chorale007: ["Tonic six-four or dominant seventh?", "Is the D a seventh?"],
+    chorale007: [],
     pivot: ["C major or A minor?"],
-    suspension: ["Supertonic seventh or dominant seventh?"],
+    suspension: [],
     applied: ["C major or G major?"],
     change: ["Does the chord change at m. 14, beat 1?"],
   });
 });
 
-test("the readings of K. 545/i, m. 15 are laid out as the answers to two questions", () => {
-  const table = explanation(inputFor(MOMENTS.k545!)).find((section) => section.table)?.table;
-  expect(table?.rows.map((row) => row.cells)).toEqual([
-    ["V⁴₃/V", "V⁶₄/V"],
-    ["V⁴₃", "V⁶₄"],
-  ]);
+test("the readings of K. 545/i, m. 15 are named as the answers to its three questions", () => {
+  const sentence = sentencesOf(inputFor(MOMENTS.k545!)).find((s) =>
+    s.text.includes("questions give"),
+  );
+  expect(sentence?.text).toBe(
+    "The three questions give four readings: V⁶₄/V in C, V⁶₄ in G, V/V in C and V in C.",
+  );
 });
 
 test("figures are set as a theory text sets them", () => {

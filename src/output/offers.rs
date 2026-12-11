@@ -87,6 +87,11 @@ pub struct JointOfferOutput {
     /// holder's own reading; the trace and findings are then those of the holder's reading.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub heard_at_beat: bool,
+    /// Whether the reading names another chord or key than its holder hears, as the readings chosen by their
+    /// evidence in the notes may: a chord that the notes support named in a key already offered, or a key offered
+    /// with the chord of the first reading; the trace and findings are then those of the holder's reading.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub named_by_evidence: bool,
     /// Whether the reading is its holder's reading in root position over the root remembered as the bass below the
     /// notes sounding (`memory.bass`); the trace and findings are then those of the holder's reading.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -261,14 +266,20 @@ fn labelled_offer(
     let heard = context.heard;
     let segment = covering(context, hypothesis);
     let differs = *label != segment.label;
-    let remembered_bass = differs && is_over_remembered_root(heard, label);
-    let bass_at_moment =
-        differs && !remembered_bass && moment_bass(heard, hypothesis) == Some(ChordName::of(label));
+    let held = &segment.label;
+    let named_by_evidence =
+        differs && (label.key != held.key || label.tonicized != held.tonicized || label.root != held.root);
+    let remembered_bass = differs && !named_by_evidence && is_over_remembered_root(heard, label);
+    let bass_at_moment = differs
+        && !named_by_evidence
+        && !remembered_bass
+        && moment_bass(heard, hypothesis) == Some(ChordName::of(label));
     let pool = OfferPool::heard(heard);
     JointOfferOutput {
         reading: reading_output(label, segment.reading.function.category),
         score_gap: best - pool.as_ref().map_or(heard.score(hypothesis), |p| p.score(heard, hypothesis)),
-        heard_at_beat: differs && !remembered_bass && !bass_at_moment,
+        heard_at_beat: differs && !named_by_evidence && !remembered_bass && !bass_at_moment,
+        named_by_evidence,
         remembered_bass,
         bass_at_moment,
         recalled: false,
