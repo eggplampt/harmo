@@ -82,8 +82,6 @@ pub struct OfferedTable {
     pub totals: Vec<f64>,
     /// The rates, as `rates` orders them, with their intervals.
     pub rates: Vec<Interval>,
-    /// For each figure, the cadences offered that answer an open question otherwise than a label near them.
-    pub defensible: Vec<u64>,
 }
 
 /// Returns a table for each split and labeled corpus whose pieces among the results have the offered counts.
@@ -143,11 +141,7 @@ fn table(
     let rates = bootstrap_statistic(&counts, (RESAMPLES, SEED), rates);
     let mut totals = vec![0.0; counts[0].len()];
     counts.iter().for_each(|c| totals.iter_mut().zip(c).for_each(|(t, v)| *t += v));
-    let defensible = figures
-        .iter()
-        .map(|figure| pieces.iter().map(|r| figure.matches(offered_of(r).unwrap()).defensible).sum())
-        .collect();
-    OfferedTable { split, corpus, pieces: pieces.len(), figures, totals, rates, defensible }
+    OfferedTable { split, corpus, pieces: pieces.len(), figures, totals, rates }
 }
 
 /// Prints every table: for each figure the labels, the share offered, what is offered and the share of it
@@ -157,7 +151,7 @@ pub fn print_offered(tables: &[OfferedTable]) {
         "\ncadences and phrase endings offered, judged two bars on (decides); 95% intervals from resampling pieces"
     );
     println!(
-        "  labels offered: labels that a reading offered hears within a quarter note; unexplained: what is offered that no label, nor an open question answered otherwise, accounts for"
+        "  labels offered: labels that a reading offered hears within a quarter note; unexplained: what is offered that no label accounts for"
     );
     for table in tables {
         println!("{} {} ({} pieces)", table.split, table.corpus, table.pieces);
@@ -174,12 +168,6 @@ pub fn print_offered(tables: &[OfferedTable]) {
                 t[2],
                 format_rate(&table.rates[2 * i + 1]),
             );
-            if table.defensible[i] > 0 {
-                println!(
-                    "  {:<22} {} of those found answer an open question otherwise than a label (defensible)",
-                    "", table.defensible[i]
-                );
-            }
         }
         let order = &table.totals[table.totals.len() - 2..];
         if order[0] > 0.0 && has_types(table) {

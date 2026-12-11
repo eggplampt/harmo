@@ -85,7 +85,7 @@ pub fn second_analyst(
 /// Counts detected phrase endings against labeled ones, paired one to one within the cadence tolerance.
 pub fn count_phrases(labels: &[f64], detected: &[f64]) -> PhraseCounts {
     let labeled: Vec<CadenceLabel> =
-        labels.iter().map(|&time| CadenceLabel { time, kind: None, key: None, key_after: None }).collect();
+        labels.iter().map(|&time| CadenceLabel { time, kind: None, key: None }).collect();
     PhraseCounts {
         labels: labels.len() as u64,
         detections: detected.len() as u64,

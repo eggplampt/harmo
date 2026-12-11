@@ -118,9 +118,10 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
     let fermatas = fermata_slices(slices, &piece.melody);
     let top_segments: Vec<KeySegment> =
         settled_segments(&analysis, slices).iter().map(|s| analysis.layers.segment(s.hypothesis)).collect();
-    let phrase_labels: Option<Vec<CadenceLabel>> = piece.phrase_ends.as_ref().map(|ends| {
-        ends.iter().map(|&time| CadenceLabel { time, kind: None, key: None, key_after: None }).collect()
-    });
+    let phrase_labels: Option<Vec<CadenceLabel>> = piece
+        .phrase_ends
+        .as_ref()
+        .map(|ends| ends.iter().map(|&time| CadenceLabel { time, kind: None, key: None }).collect());
     let fermata_times: Vec<f64> = fermatas.iter().map(|&s| slices[s].start).collect();
     for (&slice, matched) in fermatas.iter().zip(matches(phrase_labels.as_deref(), &fermata_times)) {
         let chord = top_segments.iter().rev().find(|s| s.heard.start as usize <= slice).map(describe);

@@ -4,11 +4,9 @@
 
 use super::cadence_labels::CadenceLabels;
 use super::cadence_match::CADENCE_TOLERANCE;
-use super::cadence_open::is_reinterpreted_half;
 use super::offered_closure::OfferedHearing;
 use crate::cadence::{Cadence, CadenceKind};
 use crate::score::slicing::Slice;
-use crate::theory::key::Key;
 use serde::{Deserialize, Serialize};
 
 const KINDS: usize = CadenceKind::ALL.len();
@@ -22,13 +20,8 @@ pub struct OfferedMatches {
     /// Cadences or endings offered: each distinct cadence offered at a moment, or each moment at which an
     /// offered reading ends a phrase.
     pub offered: u64,
-    /// Those offered that no label within the tolerance accounts for, nor an open question answered otherwise
-    /// than a label within the tolerance (see `cadence_open`).
+    /// Those offered that no label within the tolerance accounts for.
     pub unexplained: u64,
-    /// Those offered that no label of their type within the tolerance accounts for but that answer an open
-    /// question otherwise than one, so that they are defensible.
-    #[serde(default)]
-    pub defensible: u64,
 }
 
 /// How often the readings offered at a moment list a cadence that matches no label ahead of one that does.
@@ -57,7 +50,6 @@ pub struct OfferedClosure {
 struct Offer {
     time: f64,
     kind: CadenceKind,
-    key: Key,
 }
 
 /// Judges what the offered readings hear at each moment against the piece's cadence labels and labeled
@@ -76,16 +68,11 @@ pub fn count_offered(
             .iter()
             .any(|l| near(l.time, offer.time) && (kind.is_none() || l.kind.is_none_or(|k| Some(k) == kind)))
     };
-    // A cadence that answers an open question otherwise than a label near it is defensible.
-    let answers = |offer: &Offer| {
-        let cadence = Cadence { slice: 0, kind: offer.kind, key: offer.key };
-        labels.iter().any(|l| near(l.time, offer.time) && is_reinterpreted_half(&cadence, l))
-    };
     let offers: Vec<Offer> = hearings
         .iter()
         .enumerate()
         .flat_map(|(at, heard)| distinct_cadences(heard).into_iter().map(move |c| (at, c)))
-        .map(|(at, cadence)| Offer { time: slices[at].start, kind: cadence.kind, key: cadence.key })
+        .map(|(at, cadence)| Offer { time: slices[at].start, kind: cadence.kind })
         .collect();
     let mut closure = OfferedClosure::default();
     for kind in CadenceKind::ALL {
@@ -95,8 +82,7 @@ pub fn count_offered(
             labels: typed.clone().count() as u64,
             labels_offered: typed.filter(|l| of_kind.iter().any(|o| near(o.time, l.time))).count() as u64,
             offered: of_kind.len() as u64,
-            unexplained: of_kind.iter().filter(|o| !matches(o, Some(kind)) && !answers(o)).count() as u64,
-            defensible: of_kind.iter().filter(|o| !matches(o, Some(kind)) && answers(o)).count() as u64,
+            unexplained: of_kind.iter().filter(|o| !matches(o, Some(kind))).count() as u64,
         };
     }
     closure.any = OfferedMatches {
@@ -104,23 +90,17 @@ pub fn count_offered(
         labels_offered: labels.iter().filter(|l| offers.iter().any(|o| near(o.time, l.time))).count() as u64,
         offered: offers.len() as u64,
         unexplained: offers.iter().filter(|o| !matches(o, None)).count() as u64,
-        defensible: 0,
     };
     closure.phrases = phrase_ends.map(|ends| offered_endings(hearings, slices, ends));
-    // Whether a cadence matches a label of its type, or else is unexplained; `None` for one that is defensible.
-    let verdict = |cadence: &Cadence, at: usize| {
-        let offer = Offer { time: slices[at].start, kind: cadence.kind, key: cadence.key };
-        match matches(&offer, Some(cadence.kind)) {
-            true => Some(true),
-            false => (!answers(&offer)).then_some(false),
-        }
+    let acceptable = |cadence: &Cadence, at: usize| {
+        matches(&Offer { time: slices[at].start, kind: cadence.kind }, Some(cadence.kind))
     };
     for (at, heard) in hearings.iter().enumerate() {
-        let verdicts: Vec<Option<bool>> =
-            heard.iter().flat_map(OfferedHearing::cadences_now).map(|c| verdict(&c, at)).collect();
-        let Some(first) = verdicts.iter().position(|&is| is == Some(true)) else { continue };
+        let verdicts: Vec<bool> =
+            heard.iter().flat_map(OfferedHearing::cadences_now).map(|c| acceptable(&c, at)).collect();
+        let Some(first) = verdicts.iter().position(|&is| is) else { continue };
         closure.order.moments += 1;
-        closure.order.out_of_order += u64::from(verdicts[..first].contains(&Some(false)));
+        closure.order.out_of_order += u64::from(first > 0);
     }
     closure
 }
@@ -148,7 +128,6 @@ fn offered_endings(hearings: &[Vec<OfferedHearing>], slices: &[Slice], ends: &[f
         labels_offered: ends.iter().filter(|&&end| times.iter().any(|&t| near(t, end))).count() as u64,
         offered: times.len() as u64,
         unexplained: times.iter().filter(|&&t| !ends.iter().any(|&end| near(t, end))).count() as u64,
-        defensible: 0,
     }
 }
 

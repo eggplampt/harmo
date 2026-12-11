@@ -11,7 +11,6 @@ pub mod bootstrap_stability;
 pub mod cadence_labels;
 pub mod cadence_match;
 pub mod cadence_offered;
-pub mod cadence_open;
 pub mod cadence_summary;
 pub mod calibration;
 pub mod checks;

@@ -30,8 +30,6 @@ pub struct CadenceSite {
     pub metric_level: u8,
     pub label: Option<String>,
     pub label_key: Option<String>,
-    /// For a label, the key of the analyst's next label, which says where the music goes at once.
-    pub label_key_after: Option<String>,
     /// For a label, the cadence offered within the tolerance that has its type, or else the one heard by the
     /// best-placed reading within the tolerance; for a false site, the cadence offered.
     pub detected: Option<String>,
@@ -132,7 +130,6 @@ fn piece_sites(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> Vec<
             site: "label",
             label: Some(label.kind.map_or("phrase end", |k| k.abbreviation()).into()),
             label_key: label.key.map(|k| k.name()),
-            label_key_after: label.key_after.map(|k| k.name()),
             detected: detected.map(|o| o.cadence.kind.abbreviation().into()),
             detected_key: detected.map(|o| o.cadence.key.name()),
             rank: detected.map(|o| o.rank),
@@ -225,7 +222,6 @@ fn site_at(piece: &BenchPiece, time: f64) -> CadenceSite {
         metric_level: piece.slices[slice].metric_level,
         label: None,
         label_key: None,
-        label_key_after: None,
         detected: None,
         detected_key: None,
         rank: None,

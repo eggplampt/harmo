@@ -24,8 +24,6 @@ pub struct CadenceLabel {
     pub kind: Option<CadenceKind>,
     /// The key of the chord on which it arrives: the key it tonicizes, if any, or else its key.
     pub key: Option<Key>,
-    /// The key of the analyst's next label after the one it arrives on, which says where the music goes at once.
-    pub key_after: Option<Key>,
 }
 
 /// The cadence labels of a piece, from the first file that carries them:
@@ -45,17 +43,15 @@ pub fn load_cadence_labels(
         return Ok(None);
     };
     let harmonies = load_harmonies(&root.join(path), score)?;
-    let label = |(at, h): (usize, &super::groundtruth::PlacedHarmony)| {
+    let label = |h: &super::groundtruth::PlacedHarmony| {
         let kind = h.cadence.as_deref().and_then(CadenceKind::parse);
-        let next = harmonies[at + 1..].iter().find(|later| later.time > h.time + 1e-6);
         (kind.is_some() || h.is_phrase_end).then(|| CadenceLabel {
             time: h.time,
             kind,
             key: h.label.map(|l| l.reference_key()),
-            key_after: next.and_then(|later| later.label).map(|l| l.key),
         })
     };
-    let labels = without_repeats(harmonies.iter().enumerate().filter_map(label).collect());
+    let labels = without_repeats(harmonies.iter().filter_map(label).collect());
     let source =
         if labels.iter().any(|l| l.kind.is_some()) { CadenceSource::Dcml } else { CadenceSource::PhraseEnds };
     Ok(Some(CadenceLabels { source, labels }))
@@ -78,7 +74,7 @@ mod tests {
     use super::*;
 
     fn pac(time: Offset) -> CadenceLabel {
-        CadenceLabel { time, kind: Some(CadenceKind::Pac), key: None, key_after: None }
+        CadenceLabel { time, kind: Some(CadenceKind::Pac), key: None }
     }
 
     #[test]
@@ -88,7 +84,7 @@ mod tests {
 
     #[test]
     fn labels_of_another_type_at_the_same_time_stay() {
-        let phrase_end = CadenceLabel { time: 4.0, kind: None, key: None, key_after: None };
+        let phrase_end = CadenceLabel { time: 4.0, kind: None, key: None };
         assert_eq!(without_repeats(vec![pac(4.0), phrase_end]), vec![pac(4.0), phrase_end]);
     }
 }

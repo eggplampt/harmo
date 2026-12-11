@@ -116,7 +116,7 @@ mod tests {
     use crate::cadence::CadenceKind;
 
     fn label(kind: Option<CadenceKind>) -> CadenceLabel {
-        CadenceLabel { time: 4.0, kind, key: None, key_after: None }
+        CadenceLabel { time: 4.0, kind, key: None }
     }
 
     fn moment(time: f64, kinds: &[Option<&'static str>], endings: &[bool]) -> MomentHeard {

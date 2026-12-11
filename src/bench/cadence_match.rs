@@ -131,7 +131,7 @@ mod tests {
     use super::*;
 
     fn label(time: f64) -> CadenceLabel {
-        CadenceLabel { time, kind: Some(CadenceKind::Pac), key: None, key_after: None }
+        CadenceLabel { time, kind: Some(CadenceKind::Pac), key: None }
     }
 
     #[test]

@@ -35,12 +35,7 @@ fn hearing(cadence: Option<(usize, CadenceKind)>, ends_phrase: bool) -> OfferedH
 }
 
 fn labels(cadences: &[(f64, CadenceKind)]) -> CadenceLabels {
-    let label = |&(time, kind): &(f64, CadenceKind)| CadenceLabel {
-        time,
-        kind: Some(kind),
-        key: None,
-        key_after: None,
-    };
+    let label = |&(time, kind): &(f64, CadenceKind)| CadenceLabel { time, kind: Some(kind), key: None };
     CadenceLabels { source: CadenceSource::Dcml, labels: cadences.iter().map(label).collect() }
 }
 
@@ -116,18 +111,4 @@ fn a_half_cadence_that_a_reading_may_be_heard_to_make_in_place_of_a_later_one_is
         None,
     );
     assert_eq!(closure.by_type[CadenceKind::Half as usize].labels_offered, 1);
-}
-
-#[test]
-fn a_half_cadence_that_hears_a_perfect_cadence_in_the_dominant_as_reinterpreted_is_defensible() {
-    let (c, g) = (Key::new(0, Mode::Major), Key::new(1, Mode::Major));
-    let pac_in_g = CadenceLabel { time: 8.0, kind: Some(CadenceKind::Pac), key: Some(g), key_after: Some(c) };
-    let labels = CadenceLabels { source: CadenceSource::Dcml, labels: vec![pac_in_g] };
-    let half = OfferedHearing {
-        cadence: Some(Cadence { slice: 2, kind: CadenceKind::Half, key: c }),
-        ..hearing(None, false)
-    };
-    let closure = count_offered(&[vec![], vec![], vec![half], vec![]], &slices(4), Some(&labels), None);
-    let halves = closure.by_type[CadenceKind::Half as usize];
-    assert_eq!((halves.unexplained, halves.defensible), (0, 1));
 }
