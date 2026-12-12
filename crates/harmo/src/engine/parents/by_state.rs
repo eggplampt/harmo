@@ -31,11 +31,11 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 /// The exits grouped by all that `Exits::has_sign` reads of them, so that each test is made once for a group
-/// rather than once for each exit: first by the key held and the last reading, all that `sign_of` reads, then
-/// within those by the keys in play and, outside the search that holds a listener state, what tells whether a
-/// chord goes back to the key before.
+/// rather than once for each exit: first by every key read as held and the last reading, all that `sign_of`
+/// reads, then within those by the keys in play and, outside the search that holds a listener state, what tells
+/// whether a chord goes back to the key before.
 pub struct SignClasses {
-    /// For each key held and last reading, the positions in `Exits::keys` of the exits in each finer group,
+    /// For each set of keys read as held and last reading, the positions in `Exits::keys` of the exits in each finer group,
     /// in order.
     groups: Vec<Vec<Vec<usize>>>,
 }
@@ -46,16 +46,13 @@ impl SignClasses {
         let mut outer: HashMap<_, usize> = HashMap::new();
         let mut inner: HashMap<_, (usize, usize)> = HashMap::new();
         for (position, exit) in exits.keys.iter().enumerate() {
-            let mut held = [None; 3];
-            for (slot, key) in held.iter_mut().zip(exit.keys_read()) {
-                *slot = Some(key.map(|key| key.key));
-            }
+            let held: Vec<Option<Key>> = exit.keys_read().map(|key| key.map(|key| key.key)).collect();
             let read_by_sign = (held, exit.segment.map(|s| s.reading()));
             let read_before = exit.memory.map(|memory| {
                 let held = memory.held;
                 (memory.play, (!listener).then(|| (held.before, is_borne_out(&held))))
             });
-            let (group, members) = *inner.entry((read_by_sign, read_before)).or_insert_with(|| {
+            let (group, members) = *inner.entry((read_by_sign.clone(), read_before)).or_insert_with(|| {
                 let group = *outer.entry(read_by_sign).or_insert_with(|| {
                     groups.push(Vec::new());
                     groups.len() - 1
