@@ -18,8 +18,8 @@ use crate::engine::model::KeySegment;
 use crate::engine::search::listener::alternative::{Alternative, is_on};
 use crate::rules::key::group_boundary::begins_group;
 use crate::rules::key::in_play::{
-    Heard, Lead, Sign, cadence, goes_on_in, is_local_tonic, is_tonic_after_lead, is_tonic_triad, lead_of,
-    settle_mode, sign_of_new_key,
+    Heard, Lead, Sign, cadence, goes_on_in, is_local_tonic, is_tonic_triad, lead_of, settle_mode,
+    sign_of_new_key,
 };
 use crate::rules::key::opening::holds_notes_so_far;
 use crate::rules::key::sign::has_accidental_ahead;
@@ -309,14 +309,7 @@ impl One {
                 Tonicized::AtResolution
             }
             Some((_, Sign::Subtonic)) if lapses => Tonicized::AtResolution,
-            Some((_, Sign::RelativeSubtonic)) if lapses => Tonicized::AtApplied,
             Some(_) => Tonicized::No,
-            None if kept.is_some_and(|key| {
-                is_relative_major(key, held) && is_tonic_after_lead(key, before.lead, &heard)
-            }) =>
-            {
-                Tonicized::No
-            }
             None if kept.is_some() => before.tonicized,
             None => Tonicized::No,
         };

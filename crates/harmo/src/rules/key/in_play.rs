@@ -107,8 +107,6 @@ pub enum Sign {
     RelativeDominant,
     /// The major key on a minor key's lowered seventh, at its leading tone, the minor key's raised sixth.
     Subtonic,
-    /// The relative major of a minor key, at the subtonic chord that sounds the minor key's lowered seventh.
-    RelativeSubtonic,
 }
 
 /// Returns the key that a sign brings into play beside `held` and `local`, if one does.
@@ -131,7 +129,6 @@ pub fn sign_of_new_key(
         (direct(held, heard), Sign::Direct),
         (relative_dominant(held, heard), Sign::RelativeDominant),
         (subtonic(held, local, lead, heard), Sign::Subtonic),
-        (relative_subtonic(held, local, heard), Sign::RelativeSubtonic),
     ];
     signs.into_iter().find_map(|(key, sign)| key.filter(|&key| is_new(key)).map(|key| (key, sign)))
 }
@@ -229,25 +226,6 @@ fn raised_sixth_rises_to(from: Tpc, to: Tpc, slices: &[Slice], index: usize) -> 
                 && prior.midi + 1 == note.midi
         })
     })
-}
-
-/// Returns the relative major of the minor key held or in play, at a major triad or dominant seventh on the minor
-/// key's lowered seventh, its root and third heard (docs/design/listener-state.md, "The relative major, from a
-/// lowered seventh"): "the prominent and repeated use of 7̂ that is not raised usually indicates a modulation to the
-/// relative major" (Burstein and Straus 2016, p. 382), and the subtonic triad sounds "like the V in the key of the
-/// relative major—that is, a V of III" (Kostka, Payne and Almén 2023, p. 105). A lowered seventh in a descending
-/// line, which "will move to ↓6̂, usually as part of a iv6 chord" (p. 105), is no sign of it.
-fn relative_subtonic(held: Key, local: Option<Key>, heard: &Heard) -> Option<Key> {
-    let dominant = matches!(heard.chord.quality, Quality::Major | Quality::DominantSeventh)
-        && heard.members & 0b11 == 0b11;
-    let minors = [Some(held), local].into_iter().flatten().filter(|key| key.mode == Mode::Minor);
-    let relative = minors.map(|minor| Key::new(minor.tonic - 3, Mode::Major));
-    relative.filter(|relative| dominant && heard.chord.root == relative.tonic + 1).next()
-}
-
-/// Reports whether the chord is the key's tonic triad after the dominant before it leads to that tonic.
-pub fn is_tonic_after_lead(key: Key, lead: Option<Lead>, heard: &Heard) -> bool {
-    tonic_triad_key(heard) == Some(key) && lead.is_some_and(|lead| lead.goal == key.tonic)
 }
 
 /// Reports whether the trial of decision 8's alternative waives, for this key, the notes foreign to the key held
