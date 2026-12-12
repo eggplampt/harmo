@@ -3,11 +3,11 @@
 //! are reached without the search's configuration, so the search sets them for the whole process as it starts
 //! (`set`); every piece of a run is analysed with the same configuration.
 
-use std::sync::atomic::{AtomicU16, Ordering};
+use std::sync::atomic::{AtomicU32, Ordering};
 
 /// The alternative to a decision, as a bit of `Config::listener_alternatives`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[repr(u16)]
+#[repr(u32)]
 pub enum Alternative {
     /// Decision 9: the chord before stays held through another chord the notes state wherever that chord shares
     /// two notes with it.
@@ -54,16 +54,19 @@ pub enum Alternative {
     NameInKeyEnded = 16384,
     /// The dominant awaited keeps its quality and whether it is a major triad, as the chord before was heard.
     AwaitedWhole = 32768,
+    /// Decision 18: the local tonic a tonic six-four brings in stays in play until the music goes on in the key held,
+    /// a cadence in it, or a sign of a third key, as before decision 18.
+    SixFourLasts = 65536,
 }
 
-static ON: AtomicU16 = AtomicU16::new(0);
+static ON: AtomicU32 = AtomicU32::new(0);
 
 /// Sets the alternatives switched on, one bit for each.
-pub fn set(bits: u16) {
+pub fn set(bits: u32) {
     ON.store(bits, Ordering::Relaxed);
 }
 
 /// Reports whether an alternative is switched on.
 pub fn is_on(alternative: Alternative) -> bool {
-    ON.load(Ordering::Relaxed) & alternative as u16 != 0
+    ON.load(Ordering::Relaxed) & alternative as u32 != 0
 }

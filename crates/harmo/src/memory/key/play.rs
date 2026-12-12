@@ -55,11 +55,12 @@ pub struct KeyPlay {
 pub struct Locals {
     /// Whether no local tonic is one of the possibilities.
     none: bool,
-    /// The keys possible, one bit per key (`bit`), for each of `Tonicized::No`, `AtApplied` and `AtResolution`.
-    keys: [u128; 3],
+    /// The keys possible, one bit per key (`bit`), for each stage of `Tonicized`, in `STAGES` order.
+    keys: [u128; 4],
 }
 
-const STAGES: [Tonicized; 3] = [Tonicized::No, Tonicized::AtApplied, Tonicized::AtResolution];
+const STAGES: [Tonicized; 4] =
+    [Tonicized::No, Tonicized::AtApplied, Tonicized::AtResolution, Tonicized::AtSixFour];
 
 /// The lowest tonic a local key may have on the line of fifths; the keys reach 64 fifths above it.
 const LOWEST_TONIC: i32 = -32;
@@ -78,13 +79,13 @@ fn key_of(index: u32) -> Key {
 impl Locals {
     /// No local tonic.
     pub fn none() -> Locals {
-        Locals { none: true, keys: [0; 3] }
+        Locals { none: true, keys: [0; 4] }
     }
 
     /// One possibility: the local tonic, or none, and how far the music has gone past its applied chord.
     pub fn one(local: Option<Key>, tonicized: Tonicized) -> Locals {
         let Some(key) = local else { return Locals::none() };
-        let mut keys = [0; 3];
+        let mut keys = [0; 4];
         keys[tonicized as usize] = bit(key);
         Locals { none: false, keys }
     }
@@ -101,13 +102,13 @@ impl Locals {
 
     /// The keys possible, each once.
     pub fn keys(self) -> impl Iterator<Item = Key> {
-        let mask = self.keys[0] | self.keys[1] | self.keys[2];
+        let mask = self.keys.iter().fold(0, |mask, keys| mask | keys);
         (0..128).filter(move |i| mask & (1 << i) != 0).map(key_of)
     }
 
     /// The possibilities of either.
     pub fn union(self, other: Locals) -> Locals {
-        let keys = [0, 1, 2].map(|i| self.keys[i] | other.keys[i]);
+        let keys = [0, 1, 2, 3].map(|i| self.keys[i] | other.keys[i]);
         Locals { none: self.none || other.none, keys }
     }
 
@@ -160,10 +161,14 @@ struct One {
 pub enum Tonicized {
     /// The key in play came in by another sign, or no key is in play.
     No,
-    /// The applied chord still sounds.
+    /// The applied chord, or the dominant after a tonic six-four, still sounds.
     AtApplied,
     /// The chord after the applied chord sounds.
     AtResolution,
+    /// The tonic six-four that brought the key in still sounds; the dominant it delays comes next and stands, with
+    /// it, as the key's applied dominant: "the cadential I64 stands for the V that it is delaying" (Kostka, Payne
+    /// and Almén 2023, p. 286).
+    AtSixFour,
 }
 
 /// The keys in play at a slice of a chord, with the dominant heard before the chord while the chord may still be
@@ -297,6 +302,9 @@ impl One {
         let lapses = !is_on(Alternative::LocalUntilReturn);
         play.tonicized = match sign {
             Some((_, Sign::Applied)) if lapses => Tonicized::AtApplied,
+            Some((_, Sign::TonicSixFour)) if lapses && !is_on(Alternative::SixFourLasts) => {
+                Tonicized::AtSixFour
+            }
             Some((key, Sign::TonicAfterDominant)) if lapses && !is_relative_major(key, held) => {
                 Tonicized::AtResolution
             }
@@ -345,13 +353,15 @@ impl One {
 
     /// Returns the keys in play as a chord begins, where `begins`, after an applied chord: the chord after it is
     /// its resolution, and the local tonic it brought in lapses as the chord after that begins, unless a cadence in
-    /// that key is open. A further sign of the key brings it in again (`rules::key::in_play`).
+    /// that key is open. After a tonic six-four the chord after it is the dominant it delays, heard as the applied
+    /// chord. A further sign of the key brings it in again (`rules::key::in_play`).
     fn past_applied(self, begins: bool) -> One {
         if !begins || self.cadence_open {
             return self;
         }
         match self.tonicized {
             Tonicized::No => self,
+            Tonicized::AtSixFour => One { tonicized: Tonicized::AtApplied, ..self },
             Tonicized::AtApplied => One { tonicized: Tonicized::AtResolution, ..self },
             Tonicized::AtResolution => One { in_play: None, tonicized: Tonicized::No, ..self },
         }

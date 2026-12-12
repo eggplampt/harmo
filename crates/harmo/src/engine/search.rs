@@ -153,7 +153,7 @@ pub struct Config {
     pub listener_state: bool,
     /// The alternatives to decisions of the listener state switched on for a trial, one bit for each
     /// (`listener::alternative`).
-    pub listener_alternatives: u16,
+    pub listener_alternatives: u32,
     /// Holds the local tonics possible as one set in a listener state, where histories leave the same state but
     /// for their local tonic (`listener::merge`, docs/design/listener-state.md, decision 18).
     pub listener_key_set: bool,
