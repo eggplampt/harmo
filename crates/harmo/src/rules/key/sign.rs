@@ -82,7 +82,7 @@ pub fn sign_of(
     if !sounds_foreign_members(chord, held, slices, index) {
         return None;
     }
-    if (diatonic_new || is_own_dominant(chord, key)) && points_from(chord, held, key) {
+    if diatonic_new && points_from(chord, held, key) {
         return Some(Sign::PointOfModulation);
     }
     let is_tonic = chord.root == key.tonic && next.function.tonicized.is_none() && diatonic_new;
@@ -111,14 +111,6 @@ fn points_from(chord: Chord, held: Key, new: Key) -> bool {
     };
     readings.is_empty() && is_opening_chord(chord, new)
         || readings.iter().any(toward) && !readings.iter().any(|f| f.category == Category::Diatonic)
-}
-
-/// Reports whether the vocabulary reads the chord, diatonic or borrowed, as the key's own dominant or leading-tone
-/// chord, tonicizing nothing: the leading-tone seventh borrowed from minor names the major key's tonic as its
-/// goal as the diatonic one does, and "serves as a vii°" there "but only as a secondary leading-tone chord" in the
-/// key held (Kostka, Payne and Almén 2023, p. 304).
-fn is_own_dominant(chord: Chord, key: Key) -> bool {
-    is_dominant_of(chord, key) && interpret(key, chord).iter().any(|function| function.tonicized.is_none())
 }
 
 /// Reports whether the vocabulary reads the chord as a diatonic chord of the key.
