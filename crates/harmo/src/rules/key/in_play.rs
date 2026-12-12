@@ -22,7 +22,7 @@
 
 use crate::engine::model::Category;
 use crate::engine::search::listener::alternative::{Alternative, is_on};
-use crate::pitch::Tpc;
+use crate::pitch::{Tpc, pitch_class};
 use crate::rules::function::vocabulary::interpret;
 use crate::rules::key::sign::{resolves_to_dominant, sounds_foreign_members};
 use crate::score::slicing::Slice;
@@ -107,6 +107,8 @@ pub enum Sign {
     RelativeDominant,
     /// The major key on a minor key's lowered seventh, at its leading tone, the minor key's raised sixth.
     Subtonic,
+    /// An authentic cadence in a key not in play.
+    Cadence,
 }
 
 /// Returns the key that a sign brings into play beside `held` and `local`, if one does.
@@ -121,7 +123,8 @@ pub fn sign_of_new_key(
     lead: Option<Lead>,
     heard: &Heard,
 ) -> Option<(Key, Sign)> {
-    let is_new = |key: Key| key.tonic != held.tonic && local.is_none_or(|local| local.tonic != key.tonic);
+    let same = |a: Key, b: Key| pitch_class(a.tonic) == pitch_class(b.tonic);
+    let is_new = |key: Key| !same(key, held) && local.is_none_or(|local| !same(local, key));
     let signs = [
         (applied_goal(held, local, heard), Sign::Applied),
         (tonic_six_four(held, heard), Sign::TonicSixFour),
@@ -129,6 +132,7 @@ pub fn sign_of_new_key(
         (direct(held, heard), Sign::Direct),
         (relative_dominant(held, heard), Sign::RelativeDominant),
         (subtonic(held, local, lead, heard), Sign::Subtonic),
+        (cadence_out_of_play(held, local, lead, heard), Sign::Cadence),
     ];
     signs.into_iter().find_map(|(key, sign)| key.filter(|&key| is_new(key)).map(|key| (key, sign)))
 }
@@ -150,13 +154,13 @@ fn applied_goal(held: Key, local: Option<Key>, heard: &Heard) -> Option<Key> {
 }
 
 /// Returns the key whose tonic triad the chord is, with its fifth in the bass, where the key's dominant follows
-/// over that bass within the look-ahead and the key held lacks its leading tone (Kostka, Payne and Almén 2023,
-/// p. 304).
-fn tonic_six_four(held: Key, heard: &Heard) -> Option<Key> {
+/// over that bass within the look-ahead (Kostka, Payne and Almén 2023, p. 304), whatever key in play also names the
+/// chord: "the cadential I64 does not represent a tonic triad" (p. 135), so its function is fixed whatever key names
+/// it, and a cadential I64–V in the new key is among the signs of a modulation (p. 299).
+fn tonic_six_four(_held: Key, heard: &Heard) -> Option<Key> {
     let key = tonic_triad_key(heard)?;
-    let foreign_leading_tone = !held.is_scale_tone(key.tonic + 5) || relative_unmarked(held, key);
     let resolves = resolves_to_dominant(key, heard.slices, heard.index);
-    (heard.bass == key.tonic + 1 && foreign_leading_tone && resolves).then_some(key)
+    (heard.bass == key.tonic + 1 && resolves).then_some(key)
 }
 
 /// Returns the key whose tonic triad the chord is, after a dominant of it whose root is the tonic of neither key in
@@ -182,6 +186,19 @@ fn direct(held: Key, heard: &Heard) -> Option<Key> {
     let key = tonic_triad_key(heard)?;
     let unmarked = relative_unmarked(held, key);
     (starts_phrase && (unmarked || foreign && interpret(held, heard.chord).is_empty())).then_some(key)
+}
+
+/// Returns the key of an authentic cadence where no earlier sign brought it into play: "a modulation to any key
+/// requires a cadence" (Burstein and Straus 2016, p. 380), and a modulation's tonic is "confirmed as such by cadential
+/// function" (Caplin 2024, p. 588). The dominant is in root position, its root the tonic of neither key in play, and
+/// the tonic arrives in root position on a strong beat, stronger than the slice before it.
+fn cadence_out_of_play(held: Key, local: Option<Key>, lead: Option<Lead>, heard: &Heard) -> Option<Key> {
+    let key = cadence(lead, heard)?;
+    let root = lead?.root;
+    let off_tonic = root != held.tonic && local.is_none_or(|local| root != local.tonic);
+    let level = |index: usize| heard.slices.get(index).map_or(0, |slice| slice.metric_level);
+    let stronger = heard.index > 0 && level(heard.index) > level(heard.index - 1);
+    (off_tonic && stronger).then_some(key)
 }
 
 /// Returns the relative major of a minor key held, where the trial of decision 8's alternative brings it in at its
