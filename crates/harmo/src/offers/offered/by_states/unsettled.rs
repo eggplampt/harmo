@@ -6,7 +6,9 @@
 //! chords with the same members heard over the same bass: "a chord on D, third not yet heard" (D major or D
 //! minor, ii or V/V in C); "A and C, root not yet clear" (A minor or F major); "D major, triad or seventh". So are
 //! the chords a line implies where the notes state no chord, "the harmony these notes imply", which "stays
-//! unsettled until a note contradicts every chord it leaves open, or a full chord sounds" (decision 13). Once a
+//! unsettled until a note contradicts every chord it leaves open, or a full chord sounds" (decision 13): the
+//! chords that hold every note sounding. A chord that takes a note sounding as outside it is no option of that
+//! reading but a reading of its own, judged alone. Once a
 //! note tells the options apart, their holders hold different members, or all but one have been ruled out, and
 //! the reading has sharpened.
 

@@ -6,7 +6,8 @@
 //! question of the bass, with a bass held under it, the notes outside
 //! the chord whose kind is not yet shown, and a change of chord in play;
 //! how the chord functions, the answer the hypothesis gives to the open question of the key the chord is named in,
-//! which two histories may differ in and still be one state (`without_answers`, `search::listener::answers`);
+//! which two histories may differ in and still be one state (`without_answers`, `search::listener::answers`), as
+//! they may in which chord holding the notes of a line is the harmony it implies;
 //! the keys in play (`memory::key::play`), which name the key a return goes back to while another is in play;
 //! the dominant heard before the chord while the chord may be its goal (an expectation the design names: "a
 //! dominant whose goal has not yet been heard"); and the expectations the chord leaves open. The keys in play at
@@ -15,7 +16,8 @@
 
 use crate::engine::chord::listening::ChordListening;
 use crate::engine::layers::Layers;
-use crate::engine::model::{Function, HeldBass, KeyHypothesisId, KeySegment};
+use crate::engine::model::{ChordSegment, Function, HeldBass, KeyHypothesisId, KeySegment};
+use crate::engine::search::listener::chord_kind::{ChordKind, kind_of};
 use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
 use crate::memory::key::KeyMemory;
 use crate::memory::key::play::{KeyPlay, KeysNow};
@@ -46,6 +48,9 @@ pub struct ListenerState {
     /// they read it.
     pub awaited: Option<Lead>,
     pub expectations: Expectations,
+    /// The pitch classes sounding, where the notes state no chord and the chord is one they imply, holding them
+    /// all (`chord_kind::ChordKind::Implied`): which of those chords is held is an open question (decision 13).
+    pub implied: Option<u16>,
 }
 
 /// What the chord leaves expected, as the notes show it, whatever key the chord is named in: the tonic a
@@ -83,8 +88,26 @@ pub fn state_of(segment: &KeySegment, before: KeysNow, slices: &[Slice]) -> (Lis
         play: now.play,
         awaited: now.awaited,
         expectations,
+        implied: implied_notes(&heard, slices),
     };
     (state, before.play)
+}
+
+/// Returns the pitch classes sounding at the last slice the segment has reached, where its chord is held there as
+/// one the notes imply.
+fn implied_notes(segment: &ChordSegment, slices: &[Slice]) -> Option<u16> {
+    let at = slice_reached(segment, slices);
+    let notes = slices.get(at)?.notes.iter();
+    let classes = notes.fold(0u16, |set, note| set | 1 << note.midi.rem_euclid(12));
+    (kind_of(segment, slices, at) == ChordKind::Implied).then_some(classes)
+}
+
+/// Returns the slice the segment has reached: the last slice that begins within it.
+fn slice_reached(segment: &ChordSegment, slices: &[Slice]) -> usize {
+    let start = segment.start as usize;
+    let Some(first) = slices.get(start) else { return start };
+    let end = first.start + segment.duration;
+    start + slices[start..].partition_point(|slice| slice.start < end - 1e-6).saturating_sub(1)
 }
 
 /// Reports whether a major or minor triad is heard over its fifth.
@@ -99,14 +122,30 @@ impl ListenerState {
     /// function is set to the key established, diatonic, in its place. The bass is another, "chord X, bass C or
     /// E" (`search::listener::bass`): the bass held, the members that may be the bass, and what the bass leaves
     /// expected (a root-position dominant's tonic, a six-four's dominant) are left out, the bass set to the root.
+    /// The chord a line implies is a third, where the notes state no chord (decision 13): the chords that hold the
+    /// notes sounding are its answers. The state keeps the notes sounding and the keys in play; the chord, what
+    /// is held of it and what it leaves expected are left out, as is what a dominant before it awaits of it.
     pub fn without_answers(&self) -> ListenerState {
         let expectations = Expectations { tonic: false, dominant: false, ..self.expectations };
-        ListenerState {
+        let state = ListenerState {
             function: Function::diatonic(self.play.established),
             bass: self.chord.root,
             basses: 0,
             expectations,
             ..*self
+        };
+        match self.implied {
+            Some(_) => ListenerState {
+                chord: Chord { root: 0, quality: Quality::Major },
+                members_heard: 0,
+                bass: 0,
+                held_bass: None,
+                listening: ChordListening::default(),
+                awaited: None,
+                expectations: Expectations { tonic: false, dominant: false, goal: None },
+                ..state
+            },
+            None => state,
         }
     }
 

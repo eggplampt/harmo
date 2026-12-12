@@ -124,7 +124,7 @@ Where the dominant's root does not sound, the reading "dominant, V or vii° not 
 
 ### The harmony of a single line or two voices
 
-Where the notes state no chord, the reading is "the harmony these notes imply", unsettled among the chords they fit and narrowed by the chord heard before. "The harmonies implied are not fully stated" (Temperley 2001, p. 159), are "not uniquely identified by the pitches present" (p. 160), and "more than one good solution is possible" (KPA p. 131). Which of the chords it fits is open (KPA p. 213). **Decision:** the reading stays unsettled until a note contradicts every chord it leaves open, which brings a change into play, or a full chord sounds.
+Where the notes state no chord, the reading is "the harmony these notes imply", unsettled among the chords they fit and narrowed by the chord heard before. "The harmonies implied are not fully stated" (Temperley 2001, p. 159), are "not uniquely identified by the pitches present" (p. 160), and "more than one good solution is possible" (KPA p. 131). Which of the chords it fits is open (KPA p. 213). The chords it fits are those that hold the notes sounding: "NCT analyses based on melodies alone are arbitrary and uninformative" (KPA p. 213), so a chord that takes a note of the line as outside it is no option of "the harmony these notes imply". It is a reading of its own, the line heard as decorating the chord, which "the experienced musician can sometimes recognize ... on the basis of implied harmonies" (p. 213). **Decision:** the chords that hold the notes sounding are one reading, held as one state whose answers they are (decision 1), offered with its options and judged as one; the reading stays unsettled until a note contradicts every chord it leaves open, which brings a change into play, or a full chord sounds. A chord heard over the line with a note of it outside the chord is held, offered and judged alone.
 
 ## Keys
 
@@ -329,10 +329,10 @@ Explanations of the readings offered are for learners: they start with the music
 7. **The key before** is held while another key is in play and unconfirmed, and dropped once a cadence confirms the new key or its span ends.
 8. **Minor to its relative major** enters only on the relative major's own dominant–tonic or a cadence in it, since no accidental marks it.
 9. **The chord before stays held through a chord the notes state** only where the new chord is a passing or neighbor chord over a passing or neighbor bass, or lies over a pedal point.
-10. **A note whose leaving fits no kind** contradicts the chord in all music, not only in chorales; a note whose leaving lies beyond the report point is reported as of a kind not yet shown. So does a nonchord tone that moves, while the chord goes on, to a note outside it, unless a passing tone moves on to another in the same direction; the chorales' metric and no-sustain rules for nonchord tones are not conditions.
+10. **A note whose leaving fits no kind** contradicts the chord in all music, not only in chorales; a note whose leaving lies beyond the report point is reported as of a kind not yet shown. So does a nonchord tone that moves, while the chord goes on, to a note outside it that is no nonchord tone of any kind; the chorales' metric and no-sustain rules for nonchord tones are not conditions.
 11. **V and vii° in turn** are no change of chord.
 12. **Temperley's beats-only harmonic changes** and the chorales' unsyncopated harmonic rhythm are not conditions.
-13. **The implied harmony of a line** stays unsettled until a note contradicts every chord it leaves open, or a full chord sounds.
+13. **The implied harmony of a line** is the chords that hold the notes sounding, one state with those chords as its answers, and stays unsettled until a note contradicts every chord it leaves open, or a full chord sounds; a chord that takes a note of the line as outside it is a reading of its own.
 14. **The cadential six-four's metric position** is a sign, not a condition.
 15. **Questions that turn on grouping** (half cadence or evaded, deceptive or evaded, I–V–I as cadence or prolongation) stay open unless a phrase boundary is heard.
 16. **An abandoned cadence with no dominant** lapses when a chord after the pre-dominant is not a root-position dominant and the progression goes on as a prolongation.

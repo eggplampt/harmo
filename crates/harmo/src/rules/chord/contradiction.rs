@@ -87,8 +87,9 @@ pub fn contradiction(
 /// necessarily incomplete" (Kostka, Payne and Almén 2023, pp. 213, 153), so there the notes contradict no chord.
 pub fn states_no_chord(slices: &[Slice], index: usize) -> bool {
     let at = slices[index].start;
-    let near =
-        slices.iter().filter(|slice| slice.start < at + 1.0 && slice.start + slice.duration > at - 1.0);
+    let is_near = |slice: &&Slice| slice.start < at + 1.0 && slice.start + slice.duration > at - 1.0;
+    let (before, from) = slices.split_at(index);
+    let near = before.iter().rev().take_while(is_near).chain(from.iter().take_while(is_near));
     let (mut union, mut is_sparse, mut sounds) = (0u16, true, false);
     for slice in near {
         let classes = pitch_classes(slice, |_| true);

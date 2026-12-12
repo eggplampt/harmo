@@ -12,7 +12,8 @@ use crate::score::slicing::Slice;
 pub enum ChordKind {
     /// Another chord stated by the notes is in play over a passing, neighbor or held bass (decision 9).
     Kept,
-    /// The notes around the slice state no chord, so the chord is one the line may imply (decision 13).
+    /// The notes around the slice state no chord, so the chord is one the line may imply (decision 13), and it
+    /// holds every note sounding.
     Implied,
     /// Every note sounding is a member: the notes state the chord now.
     Stated,
@@ -27,11 +28,10 @@ pub fn kind_of(segment: &ChordSegment, slices: &[Slice], index: usize) -> ChordK
     if segment.listening.change.is_some() {
         return ChordKind::Kept;
     }
-    if states_no_chord(slices, index) {
-        return ChordKind::Implied;
-    }
     let is_member = |tpc| segment.chord.member_index_enharmonic(tpc).is_some();
-    match (slices[index].notes.iter().all(|note| is_member(note.tpc)), segment.start as usize == index) {
+    let holds_all = slices[index].notes.iter().all(|note| is_member(note.tpc));
+    match (holds_all, segment.start as usize == index) {
+        (true, _) if states_no_chord(slices, index) => ChordKind::Implied,
         (true, _) => ChordKind::Stated,
         (false, true) => ChordKind::Entered,
         (false, false) => ChordKind::Carried,

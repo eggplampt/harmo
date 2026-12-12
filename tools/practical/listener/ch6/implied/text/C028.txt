@@ -1,0 +1,35 @@
+C028: quartets-beethoven-ludwig-van-op059-no2-4, measure 268, time 1068 (quarter notes from the start)
+judging point: time 1076 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: ii6
+chord to judge: iio in C (C major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op059-no2-4 around 1068
+--- expert (main)
+m266     1060.00   C: I6 [CM]
+m267     1064.00   C: ii6 [Dm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m266 1060: E3
+  m266 1061: C4
+  m266 1061.5: D4
+  m266 1062: E4
+  m266 1063: D3
+  m266 1063.5: E3
+  m267 1064: F3
+  m267 1065: D4
+  m267 1065.5: E4
+  m267 1066: F4
+  m267 1067: D2
+  m267 1067.5: E2
+  m268 1068: F2   <== the moment
+  m268 1069: D3
+  m268 1069.5: E3
+  m268 1070: F3
+  m268 1071: D2
+  m268 1071.5: E2
+  m269 1072: F2
+  m269 1073: D3
+  m269 1073.5: E3
+  m269 1074: F3
+  m269 1075: D2
+  m269 1075.5: E2
+  m270 1076: F2   (last onset heard by the judging point)

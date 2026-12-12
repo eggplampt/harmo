@@ -1,0 +1,37 @@
+C025: variations-and-grounds-mozart-wolfgang-amadeus-k265, measure 13, time 24 (quarter notes from the start)
+judging point: time 32 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: I64 | C: I64
+chord to judge: viio6/IV in C (C major), as a Roman numeral
+
+=== variations-and-grounds-mozart-wolfgang-amadeus-k265 around 24
+--- expert (main)
+m9         16.00   C: I64 [CM]
+m10        18.00   C: V7 [GMm7]
+m11        20.00   C: I64 [CM]
+m12        22.00   C: V [GM]
+m13        24.00   C: I64 [CM]
+--- expert (B)
+m9         16.00   C: I64 [CM]
+m10        18.00   C: V7 [GMm7]
+m11        20.00   C: I64 [CM]
+m12        22.00   C: V [GM]
+m13        24.00   C: I64 [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m9 16: E4 G5
+  m9 17: G3 G5
+  m10 18: D4 F5
+  m10 19: G3 F5
+  m11 20: C4 E5
+  m11 21: G3 E5
+  m12 22: B3 D5
+  m12 23: G3 D5
+  m13 24: E4 G5   <== the moment
+  m13 25: G3 G5
+  m14 26: D4 F5
+  m14 27: G3 F5
+  m15 28: C4 E5
+  m15 29: C4 E5
+  m15 29.75: D4 F5
+  m16 30: G3 C4 E5
+  m16 31: B3 D5 [G3]
+  m17 32: C3 C5   (last onset heard by the judging point)
