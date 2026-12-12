@@ -16,7 +16,6 @@
 
 use crate::engine::model::KeySegment;
 use crate::engine::search::listener::alternative::{Alternative, is_on};
-use crate::pitch::pitch_class;
 use crate::rules::key::group_boundary::begins_group;
 use crate::rules::key::in_play::{
     Heard, Lead, Sign, cadence, goes_on_in, is_local_tonic, is_tonic_triad, lead_of, settle_mode,
@@ -116,10 +115,9 @@ impl Locals {
         Locals { none: self.none || other.none, keys }
     }
 
-    /// Whether a key on the tonic is possible, in any spelling: "if a composer for some reason respells C♯ as D♭, no
-    /// modulation has occurred because the keynote is unchanged" (Kostka, Payne and Almén 2023, p. 300).
+    /// Whether a key on the tonic is possible.
     pub fn has_tonic(self, tonic: crate::pitch::Tpc) -> bool {
-        self.keys().any(|key| pitch_class(key.tonic) == pitch_class(tonic))
+        self.keys().any(|key| key.tonic == tonic)
     }
 
     /// Whether no local tonic is possible.
@@ -280,9 +278,9 @@ impl KeyPlay {
         each.fold(first, |play, other| KeyPlay { locals: play.locals.union(other.locals), ..play })
     }
 
-    /// Reports whether the key's tonic is the tonic of a key in play, in any spelling.
+    /// Reports whether the key's tonic is the tonic of a key in play.
     pub fn holds(&self, key: Key) -> bool {
-        pitch_class(self.established.tonic) == pitch_class(key.tonic) || self.locals.has_tonic(key.tonic)
+        self.established.tonic == key.tonic || self.locals.has_tonic(key.tonic)
     }
 }
 
