@@ -289,12 +289,16 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     let mut cloud_marks: Vec<u8> = Vec::new();
     let mut cloud_carriers: Vec<usize> = Vec::new();
     let mut passengers: Vec<passengers::Passenger> = Vec::new();
+    let (mut states_held, mut beside, mut carried_answers) =
+        (0, Vec::new(), listener::answers::Carried::default());
     let pitch_params = rules.memory.of(&PITCH);
     let bass_params = rules.memory.of(&BASS_HELD);
     for index in 0..slices.len() {
         layers.pitch.push(PitchMemory::after(layers.pitch.last(), slices, index, pitch_params));
         layers.bass.push(BassMemory::after(layers.bass.last(), slices, index, bass_params));
-        let (mut pending, cut) = search.step(&Moment { slices, index, layers: &layers }, &beam, &detail);
+        let (held, carried_beside) = beam.split_at(states_held);
+        let (mut pending, cut) =
+            search.step(&Moment { slices, index, layers: &layers }, (held, &detail, carried_beside));
         if config.each_key && config.hearings_per_key > 1 {
             pending.remember_area_starts(&layers);
         }
@@ -307,6 +311,7 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
         };
         let mut pasts: Vec<Vec<crate::engine::merged::Merged>> = Vec::new();
         let mut keys_now = Vec::new();
+        let mut answers_before = Vec::new();
         let (kept, dropped, kept_detail) = if config.hold_by_evidence {
             let moment = Moment { slices, index, layers: &layers };
             let clouds = config.cloud_keys || config.cloud_chords || config.cloud_changes;
@@ -314,6 +319,7 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
             let heard = config.listener_state.then(|| listener::chord::hear_all(&mut pending, &moment));
             let (mut kept, _, ruled) =
                 evidence::hold_by_evidence(&pending, &moment, (&unstopped, rules), heard.as_ref());
+            let mut listener_stop = None;
             if listener::watch::is_on() {
                 let fate = |h: &crate::engine::search::pending::PendingKeyHypothesis| {
                     let reason = heard.as_ref().and_then(|heard| heard.ruled[h.reads.0 as usize]);
@@ -323,8 +329,15 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
             }
             if config.listener_state {
                 let record = search.audit.as_mut().map(|audit| audit.listener.insert(Default::default()));
-                (kept, pasts, keys_now) =
-                    listener::hold(&pending, &moment, (kept, &mut settled_keys), record);
+                let mut holding =
+                    listener::hold(&pending, &moment, (kept, &mut settled_keys, &carried_answers), record);
+                if config.safety_stop > 0 && holding.states > config.safety_stop {
+                    listener_stop = Some(evidence::SafetyStop { slice: index, held: holding.states });
+                    holding.cut(config.safety_stop);
+                }
+                (kept, pasts, keys_now) = (holding.kept, holding.pasts, holding.keys);
+                answers_before = holding.answers_before;
+                (states_held, beside) = (holding.states, holding.beside);
             }
             let tested = kept.len();
             if clouds {
@@ -335,7 +348,7 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
                 }
             }
             let held = kept.len();
-            let stop = (config.safety_stop > 0 && held > config.safety_stop)
+            let stop = (config.safety_stop > 0 && held > config.safety_stop && !config.listener_state)
                 .then_some(evidence::SafetyStop { slice: index, held });
             if stop.is_some() {
                 if listener::watch::is_on() {
@@ -349,6 +362,7 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
                 cloud_marks.truncate(config.safety_stop);
                 cloud_carriers.truncate(config.safety_stop);
             }
+            let stop = stop.or(listener_stop);
             safety_stops.extend(stop);
             if let Some(mut audit) = search.audit.take() {
                 let counts = [(tested, held), (held, kept.len())];
@@ -369,6 +383,10 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
         let extended: Vec<Option<KeyHypothesisId>> =
             kept.iter().map(|h| (h.parent != h.previous).then_some(h.parent)).collect();
         (beam, detail) = commit(&mut layers, &pending.chord, kept, kept_detail);
+        if !config.listener_state {
+            states_held = beam.len();
+        }
+        carried_answers = listener::holding::carried(&beam, states_held, &beside);
         if let Some(&first) = beam.first().filter(|_| !keys_now.is_empty()) {
             layers.key_memory.record_keys_now(first, keys_now);
         }
@@ -409,6 +427,7 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
             carried.extend(joining);
             passengers = carried;
             beam = beam.iter().zip(&dormant).filter(|(_, d)| !**d).map(|(b, _)| *b).chain(released).collect();
+            (states_held, carried_answers) = (beam.len(), Default::default());
             if std::env::var_os("HARMO_CLOUD_COUNT").is_some() {
                 eprintln!("cloudcarry carried {} held {}", passengers.len(), beam.len());
             }
@@ -423,6 +442,9 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
             .and_then(|a| a.listener.as_mut())
         {
             record.stored = beam.clone();
+        }
+        for (pasts, answers) in pasts.iter_mut().zip(answers_before) {
+            pasts.extend(answers);
         }
         layers.merged.record_pasts(&beam, pasts);
         layers.remember(slices);

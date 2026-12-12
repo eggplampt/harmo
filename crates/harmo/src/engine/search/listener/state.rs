@@ -2,9 +2,11 @@
 //! hypotheses that leave the same state are one, whatever their pasts.
 //!
 //! The state holds what the design's conditions test: the chord with the members heard, the members that may be
-//! its bass and the one held as its bass (`search::listener::bass`), with a bass held under it, the notes outside
+//! its bass and the one held as its bass (`search::listener::bass`), the answer the hypothesis gives to the open
+//! question of the bass, with a bass held under it, the notes outside
 //! the chord whose kind is not yet shown, and a change of chord in play;
-//! how the chord functions, so that a span heard as a modulation and as a tonicization stay two hypotheses;
+//! how the chord functions, the answer the hypothesis gives to the open question of the key the chord is named in,
+//! which two histories may differ in and still be one state (`without_answers`, `search::listener::answers`);
 //! the keys in play (`memory::key::play`), which name the key a return goes back to while another is in play;
 //! the dominant heard before the chord while the chord may be its goal (an expectation the design names: "a
 //! dominant whose goal has not yet been heard"); and the expectations the chord leaves open. The keys in play at
@@ -15,13 +17,12 @@ use crate::engine::chord::listening::ChordListening;
 use crate::engine::layers::Layers;
 use crate::engine::model::{Function, HeldBass, KeyHypothesisId, KeySegment};
 use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
+use crate::memory::key::KeyMemory;
 use crate::memory::key::play::{KeyPlay, KeysNow};
-use crate::memory::key::{KeyMemory, OpenItems};
 use crate::pitch::Tpc;
-use crate::rules::key::in_play::Lead;
+use crate::rules::key::in_play::{Lead, lead_of};
 use crate::score::slicing::Slice;
-use crate::theory::chord::Chord;
-use crate::theory::key::Key;
+use crate::theory::chord::{Chord, Quality};
 use std::collections::HashMap;
 
 /// A listener's state at a moment.
@@ -47,26 +48,30 @@ pub struct ListenerState {
     pub expectations: Expectations,
 }
 
-/// What the chord leaves expected: a root-position dominant's tonic, a tonic six-four's dominant, and the key
-/// a dominant points to.
+/// What the chord leaves expected, as the notes show it, whatever key the chord is named in: the tonic a
+/// root-position dominant leads to, the chord on the bass of a triad heard over its fifth (a six-four, whose
+/// dominant is expected), and the tonic any dominant leads to. Every answer to the key a chord is named in leaves the
+/// same expectations: a span heard as a tonicization of G within C or as a modulation to G leaves "the same
+/// expectations for the music after it" (principle 3 of docs/design/listener-state.md), so they are read from the
+/// chord, not from the key it is named in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Expectations {
     pub tonic: bool,
     pub dominant: bool,
-    pub goal: Option<Key>,
+    pub goal: Option<Tpc>,
 }
 
 /// Returns the state of a listener who hears `segment` now, with the keys in play at the slice before, and those
 /// keys.
 pub fn state_of(segment: &KeySegment, before: KeysNow, slices: &[Slice]) -> (ListenerState, KeyPlay) {
     let now = before.after(segment, slices);
-    let open = OpenItems::left_by(segment, None);
-    let expectations = Expectations {
-        tonic: open.dominant.is_some(),
-        dominant: open.six_four.is_some(),
-        goal: open.goal.map(|goal| goal.key),
-    };
     let heard = segment.heard;
+    let lead = lead_of(heard.chord, heard.bass_tpc(), heard.members_heard);
+    let expectations = Expectations {
+        tonic: lead.is_some_and(|lead| lead.cadential),
+        dominant: is_six_four(heard.chord, heard.bass_tpc()),
+        goal: lead.map(|lead| lead.goal),
+    };
     let state = ListenerState {
         chord: heard.chord,
         members_heard: heard.members_heard,
@@ -82,7 +87,29 @@ pub fn state_of(segment: &KeySegment, before: KeysNow, slices: &[Slice]) -> (Lis
     (state, before.play)
 }
 
+/// Reports whether a major or minor triad is heard over its fifth.
+fn is_six_four(chord: Chord, bass: Tpc) -> bool {
+    matches!(chord.quality, Quality::Major | Quality::Minor) && bass == chord.root + 1
+}
+
 impl ListenerState {
+    /// Returns the state with the answers to its open questions left out, which is what keeps two histories apart
+    /// (decision 1 of docs/design/listener-state.md). The key a chord is named in is one: a local tonic X heard
+    /// within K, as modulated to or tonicized (decision 5), and the other keys in play that name the chord; the
+    /// function is set to the key established, diatonic, in its place. The bass is another, "chord X, bass C or
+    /// E" (`search::listener::bass`): the bass held, the members that may be the bass, and what the bass leaves
+    /// expected (a root-position dominant's tonic, a six-four's dominant) are left out, the bass set to the root.
+    pub fn without_answers(&self) -> ListenerState {
+        let expectations = Expectations { tonic: false, dominant: false, ..self.expectations };
+        ListenerState {
+            function: Function::diatonic(self.play.established),
+            bass: self.chord.root,
+            basses: 0,
+            expectations,
+            ..*self
+        }
+    }
+
     /// The keys in play in the state, which the next slice's keys follow from.
     pub fn keys_now(&self) -> KeysNow {
         KeysNow { play: self.play, awaited: self.awaited }
