@@ -13,7 +13,7 @@ use crate::runner::{BenchPiece, EvalConfig};
 use harmo::engine::search::Analysis;
 use harmo::heard::Heard;
 use harmo::offers::layer::LayerOffers;
-use harmo::offers::layer::heard::layer_offers_heard;
+use harmo::offers::layer::heard::{layer_offers_heard, layer_offers_of_whole};
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_from;
 use harmo::score::frames::{FRAME, frame_slices, label_runs_by};
@@ -173,11 +173,17 @@ impl DelaySearch<'_> {
         })
     }
 
+    /// The offers by layer; in the search that holds a listener state, those of the joint list (`layer_offers_heard`).
     fn by_layer(&mut self, heard: usize, at: usize) -> &LayerOffers {
-        let (analysis, config, slices) = (self.analysis, self.config, self.slices);
-        self.by_layer.entry((heard, at)).or_insert_with(|| {
-            layer_offers_heard(&Heard::through(analysis, slices, at, heard), &config.offers)
-        })
+        if !self.by_layer.contains_key(&(heard, at)) {
+            let moment = Heard::through(self.analysis, self.slices, at, heard);
+            let offers = match self.config.offers.offers_by_states(&moment) {
+                true => layer_offers_of_whole(self.joint(heard, at)),
+                false => layer_offers_heard(&moment, &self.config.offers),
+            };
+            self.by_layer.insert((heard, at), offers);
+        }
+        &self.by_layer[&(heard, at)]
     }
 }
 

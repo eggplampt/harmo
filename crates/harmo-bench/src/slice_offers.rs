@@ -1,13 +1,13 @@
 //! What is offered at each slice of a piece, read one moment at a time so that the readers of a moment share the
 //! pools the readings are offered from (`OfferPool::for_offers`), each built once.
 
-use crate::layer::judged::{LayerKey, layer_readings};
+use crate::layer::judged::{LayerKey, layer_readings_of};
 use crate::runner::EvalConfig;
 use harmo::engine::search::Analysis;
 use harmo::heard::Heard;
 use harmo::offers::key_status::{KeyStatus, key_status_with};
 use harmo::offers::layer::LayerOffers;
-use harmo::offers::layer::heard::layer_offers_at;
+use harmo::offers::layer::heard::{layer_offers_heard, layer_offers_of_whole};
 use harmo::offers::offered::holders::{offered_at, offered_readings_at};
 use harmo::score::slicing::Slice;
 use harmo::theory::label::Label;
@@ -43,14 +43,17 @@ impl SliceOffers {
                 &Heard::at(analysis, slices, at, config.offers.offer_lag),
                 &config.offers,
             ));
-            let (labels, places) =
+            let (labels, places): (Vec<Label>, Vec<usize>) =
                 offered_readings_at(analysis, slices, at, &settled.offers).into_iter().unzip();
+            let heard_settled = Heard::at(analysis, slices, at, settled.offers.offer_lag);
+            let layers = match settled.offers.offers_by_states(&heard_settled) {
+                true => layer_offers_of_whole(&labels),
+                false => layer_offers_heard(&heard_settled, &settled.offers),
+            };
+            offers.layer_readings.push(layer_readings_of(&heard_settled, settled, (&labels, &layers)));
+            offers.layers.push(layers);
             offers.offered_settled.push(labels);
             offers.offered_settled_places.push(places);
-            offers.layers.push(layer_offers_at(analysis, slices, at, &settled.offers));
-            offers
-                .layer_readings
-                .push(layer_readings(&Heard::at(analysis, slices, at, settled.offers.offer_lag), settled));
         }
         offers
     }

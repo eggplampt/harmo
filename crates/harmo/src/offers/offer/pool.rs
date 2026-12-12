@@ -27,6 +27,8 @@ pub struct OfferPool {
     pub best: f32,
     /// The hypotheses, best first; ties keep the beam's first.
     pub hypotheses: Vec<KeyHypothesisId>,
+    /// The reading that each of `hypotheses`, in the same order, gives the moment.
+    pub readings: Vec<Option<Label>>,
     /// The standing of each merged hearing in `hypotheses`: the score of the hypothesis it was merged into,
     /// less how far below that one it stood where merged, at each merge since the moment; with the hypothesis
     /// it was merged into (the one that opened the new segment, where hearings are merged only there).
@@ -36,8 +38,21 @@ pub struct OfferPool {
 impl OfferPool {
     /// Returns the pool of a beam heard alone, or `None` if the beam is empty.
     pub fn of_beam(heard: &Heard, beam: Ranking<Function>) -> Option<OfferPool> {
+        let mut pool = OfferPool::unread(heard, beam)?;
+        pool.read(heard);
+        Some(pool)
+    }
+
+    /// Returns the pool of a beam heard alone without its readings, or `None` if the beam is empty.
+    fn unread(heard: &Heard, beam: Ranking<Function>) -> Option<OfferPool> {
         let best = heard.score(beam.first()?);
-        Some(OfferPool { best, hypotheses: beam.iter().collect(), merged: FastHashMap::default() })
+        let (hypotheses, readings) = (beam.iter().collect(), Vec::new());
+        Some(OfferPool { best, hypotheses, readings, merged: FastHashMap::default() })
+    }
+
+    /// Reads the reading that each hypothesis of the pool gives the moment.
+    fn read(&mut self, heard: &Heard) {
+        self.readings = self.hypotheses.iter().map(|&h| heard.reading_at(h, heard.now())).collect();
     }
 
     /// Returns the pool of the beam after the last slice heard, the hypotheses held beside it,
@@ -61,31 +76,38 @@ impl OfferPool {
     }
 
     fn gathered(heard: &Heard, keeps_every_past: bool) -> Option<OfferPool> {
-        let mut pool = OfferPool::of_beam(heard, heard.latest_beam()?)?;
+        let mut pool = OfferPool::unread(heard, heard.latest_beam()?)?;
         let detail = heard.detail(heard.last()).unwrap_or(Ranking::EMPTY);
         pool.hypotheses.extend(detail.iter());
         match keeps_every_past && heard.merged().at_every_slice {
             true => pool.add_every_past(heard),
             false => pool.add_merged(heard, keeps_every_past),
         }
+        pool.read(heard);
         if heard.merged().at_every_slice {
             pool.leave_out_pasts_sharpened(heard);
         }
         let score = |hypothesis: &KeyHypothesisId| pool.score(heard, *hypothesis);
-        let mut scored: Vec<(KeyHypothesisId, f32)> =
-            pool.hypotheses.iter().map(|&h| (h, score(&h))).collect();
+        let mut scored: Vec<(KeyHypothesisId, f32, Option<Label>)> =
+            (pool.hypotheses.iter().zip(&pool.readings)).map(|(&h, &label)| (h, score(&h), label)).collect();
         scored.sort_by(|a, b| b.1.total_cmp(&a.1));
-        pool.hypotheses = scored.into_iter().map(|(h, _)| h).collect();
+        (pool.hypotheses, pool.readings) = scored.into_iter().map(|(h, _, label)| (h, label)).unzip();
         Some(pool)
     }
 
     /// Returns the pool as `heard` does, but keeping the pasts that the notes do not bear out: for diagnosis.
     pub fn heard_with_every_past(heard: &Heard) -> Option<OfferPool> {
-        let mut pool = OfferPool::of_beam(heard, heard.latest_beam()?)?;
+        let mut pool = OfferPool::unread(heard, heard.latest_beam()?)?;
         let detail = heard.detail(heard.last()).unwrap_or(Ranking::EMPTY);
         pool.hypotheses.extend(detail.iter());
         pool.add_merged(heard, false);
+        pool.read(heard);
         Some(pool)
+    }
+
+    /// Returns each hypothesis of the pool, best first, with the reading it gives the moment.
+    pub fn read_hypotheses(&self) -> impl Iterator<Item = (KeyHypothesisId, Option<Label>)> + '_ {
+        self.hypotheses.iter().copied().zip(self.readings.iter().copied())
     }
 
     /// The score of a hypothesis in the pool: its own, or for a merged hearing, its standing.
@@ -116,20 +138,23 @@ impl OfferPool {
     /// reading is, and differs from it only in its key.
     fn leave_out_pasts_sharpened(&mut self, heard: &Heard) {
         let notes = MomentNotes::of(heard);
-        let reading = |h: KeyHypothesisId| heard.reading_at(h, heard.now());
-        let first = (self.hypotheses.iter().copied())
-            .find(|h| !self.merged.contains_key(h))
-            .and_then(reading)
+        let first = (self.read_hypotheses())
+            .find(|(h, _)| !self.merged.contains_key(h))
+            .and_then(|(_, label)| label)
             .map(|label| (label.chord(), label.bass()));
         let is_borne_out =
             |label: Label| first == Some((label.chord(), label.bass())) || notes.bear_out_past(heard, &label);
         let mut judged: FastHashMap<Label, bool> = FastHashMap::default();
-        let mut is_kept = |h: KeyHypothesisId| {
-            reading(h).is_some_and(|label| *judged.entry(label).or_insert_with(|| is_borne_out(label)))
+        let mut is_kept = |reading: Option<Label>| {
+            reading.is_some_and(|label| *judged.entry(label).or_insert_with(|| is_borne_out(label)))
         };
-        let left_out: FastHashSet<KeyHypothesisId> =
-            self.merged.keys().copied().filter(|&h| !is_kept(h)).collect();
-        self.hypotheses.retain(|h| !left_out.contains(h));
+        let left_out: FastHashSet<KeyHypothesisId> = (self.read_hypotheses())
+            .filter(|&(h, reading)| self.merged.contains_key(&h) && !is_kept(reading))
+            .map(|(h, _)| h)
+            .collect();
+        let kept: (Vec<KeyHypothesisId>, Vec<Option<Label>>) =
+            self.read_hypotheses().filter(|(h, _)| !left_out.contains(h)).unzip();
+        (self.hypotheses, self.readings) = kept;
         self.merged.retain(|h, _| !left_out.contains(h));
     }
 
