@@ -305,6 +305,11 @@ fn following(
 
 fn key_offers(context: &OfferContext) -> Vec<KeyOfferOutput> {
     let keys = layer_offers_heard(context.heard, context.config).keys;
+    // The search that holds hypotheses by evidence empties its beam where the notes rule out every reading
+    // proposed; no key is offered there.
+    if keys.is_empty() {
+        return Vec::new();
+    }
     let pool = OfferPool::for_offers(context.heard, context.config).expect("an offered key has a beam");
     let parallel = parallel_key(context.heard, &pool);
     let applied = tonicized_key(context.heard, &pool);
