@@ -291,12 +291,18 @@ impl One {
             (segment.heard.chord, segment.heard.bass_tpc(), segment.heard.members_heard);
         let (start, at) = (segment.heard.start as usize, slice_reached(segment, slices));
         let heard = Heard { chord, members, bass, slices, index: at };
-        let before = self.settle(slices, at, start).past_applied(at == start);
+        let before = self.settle(slices, at, start).past_applied(at == start, slices, at);
         let mut play = One { lead: lead_of(chord, bass, members), ..before };
         play.opening &= !settles(before.lead, &heard, before.established);
         let (held, local) = (before.established, before.in_play);
         let own_tonic = local.is_some_and(|local| is_local_tonic(&heard, local));
         let sign = sign_of_new_key(held, local, before.lead, &heard).filter(|_| !own_tonic);
+        let sign = match (sign, local) {
+            (Some((goal, Sign::Applied)), Some(local)) if keeps_dominant_key(held, local, goal) => {
+                Some((local, Sign::Applied))
+            }
+            _ => sign,
+        };
         let kept = local.filter(|&local| own_tonic || !goes_on_in(held, local, before.lead, &heard));
         play.in_play = sign.map(|(key, _)| key).or(kept).map(|local| settle_mode(local, &heard));
         let lapses = !is_on(Alternative::LocalUntilReturn);
@@ -356,8 +362,19 @@ impl One {
     /// its resolution, and the local tonic it brought in lapses as the chord after that begins, unless a cadence in
     /// that key is open. After a tonic six-four the chord after it is the dominant it delays, heard as the applied
     /// chord. A further sign of the key brings it in again (`rules::key::in_play`).
-    fn past_applied(self, begins: bool) -> One {
+    ///
+    /// On trial (`Alternative::DominantKeyStays`), the dominant's key stays in play past that point while the last
+    /// form of the key held's fourth degree heard is the raised one: "the consistent use of accidentals that
+    /// distinguish the second key from the first key" is among what may convince a listener of a modulation (Kostka,
+    /// Payne and Almén 2023, p. 299).
+    fn past_applied(self, begins: bool, slices: &[Slice], at: usize) -> One {
         if !begins || self.cadence_open {
+            return self;
+        }
+        let stays = self.tonicized == Tonicized::AtResolution
+            && self.in_play.is_some_and(|local| is_dominant_key(local, self.established))
+            && raised_fourth_last(self.established, slices, at);
+        if stays {
             return self;
         }
         match self.tonicized {
@@ -382,6 +399,33 @@ impl One {
             _ => One { cadence_open: false, ..self },
         }
     }
+}
+
+/// Reports whether, on trial, the key in play is the dominant's key of the key held and an applied chord's goal is
+/// its dominant: "a cadential I64–V or V/V in the new key" is among the signs of a modulation (Kostka, Payne and
+/// Almén 2023, p. 299), so V/V in the dominant's key keeps that key in play, not only its dominant chord.
+fn keeps_dominant_key(held: Key, local: Key, goal: Key) -> bool {
+    is_on(Alternative::DominantKeyStays) && is_dominant_key(local, held) && goal.tonic == local.tonic + 1
+}
+
+/// Reports whether, on trial, the key is the dominant's key of the key held.
+fn is_dominant_key(key: Key, held: Key) -> bool {
+    is_on(Alternative::DominantKeyStays) && key.tonic == held.tonic + 1
+}
+
+/// Reports whether the last form of the key's fourth degree heard up to slice `at` is the raised one, the
+/// accidental that distinguishes its dominant's key from it.
+fn raised_fourth_last(key: Key, slices: &[Slice], at: usize) -> bool {
+    let (raised, own) = (key.tonic + 6, key.tonic - 1);
+    let form = slices[..=at.min(slices.len().saturating_sub(1))].iter().rev().find_map(|slice| {
+        let has = |tpc| slice.notes.iter().any(|note| note.tpc == tpc);
+        match (has(own), has(raised)) {
+            (true, _) => Some(false),
+            (false, true) => Some(true),
+            _ => None,
+        }
+    });
+    form == Some(true)
 }
 
 /// Reports whether the key is the relative major of the minor key held, which its dominant and tonic bring in as a

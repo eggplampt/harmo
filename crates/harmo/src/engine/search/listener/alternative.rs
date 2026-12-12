@@ -1,5 +1,5 @@
-//! Trial settings that each put back the alternative to one decision of docs/design/listener-state.md, so that
-//! the decision can be judged against it by a blind sample. All are off by default. The rules that read them
+//! Trial settings that each put back the alternative to one decision of docs/design/listener-state.md, or try a
+//! proposed revision of one, so that the decision can be judged against it by a blind sample. All are off by default. The rules that read them
 //! are reached without the search's configuration, so the search sets them for the whole process as it starts
 //! (`set`); every piece of a run is analysed with the same configuration.
 
@@ -57,6 +57,10 @@ pub enum Alternative {
     /// Decision 18: the local tonic a tonic six-four brings in stays in play until the music goes on in the key held,
     /// a cadence in it, or a sign of a third key, as before decision 18.
     SixFourLasts = 65536,
+    /// Decision 17, proposed revision ("The dominant key over the home key"): the dominant's key, brought in by an
+    /// applied chord, stays in play while the last form of the key held's fourth degree heard is the raised one,
+    /// and an applied chord to its own dominant keeps it in play.
+    DominantKeyStays = 131072,
 }
 
 static ON: AtomicU32 = AtomicU32::new(0);
