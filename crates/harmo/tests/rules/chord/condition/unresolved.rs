@@ -115,6 +115,11 @@ fn two_passing_tones_filling_a_fourth_leave_the_chord_going_on() {
 }
 
 #[test]
-fn a_passing_tone_that_resolves_to_a_neighbor_tone_rules_the_chord_out() {
-    assert_eq!(heard_over_line(&[("A", 69), ("Bb", 70), ("A", 69), ("G", 67)]), Err(Ruled::NoKind));
+fn a_passing_tone_that_moves_to_a_neighbor_tone_leaves_the_chord_going_on() {
+    assert!(heard_over_line(&[("A", 69), ("Bb", 70), ("A", 69), ("G", 67)]).is_ok());
+}
+
+#[test]
+fn a_nonchord_tone_that_moves_to_a_note_of_no_kind_rules_the_chord_out() {
+    assert_eq!(heard_over_line(&[("A", 69), ("D", 74), ("G", 67)]), Err(Ruled::NoKind));
 }
