@@ -264,3 +264,14 @@ fn a_chord_borrowed_from_the_parallel_minor_brings_no_key() {
     let steps = vec![step("C", Quality::Major, diatonic(c)), step("F", Quality::Minor, mixture)];
     assert_eq!(play_through(c, &steps, 1).in_play(), None);
 }
+
+#[test]
+fn the_major_chord_on_the_fourth_degree_of_a_minor_key_brings_in_the_key_on_its_lowered_seventh() {
+    let d = minor("D");
+    let steps = vec![
+        step("D", Quality::Minor, diatonic(d)),
+        step("G", Quality::Major, diatonic(d)),
+        step("C", Quality::Major, diatonic(d)),
+    ];
+    assert_eq!(play_through(d, &steps, 1).in_play(), Some(major("C")));
+}

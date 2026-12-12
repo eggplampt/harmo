@@ -105,6 +105,8 @@ pub enum Sign {
     TonicAfterDominant,
     Direct,
     RelativeDominant,
+    /// The major key on a minor key's lowered seventh, at its leading tone, the minor key's raised sixth.
+    Subtonic,
 }
 
 /// Returns the key that a sign brings into play beside `held` and `local`, if one does.
@@ -126,6 +128,7 @@ pub fn sign_of_new_key(
         (tonic_after_dominant(held, local, lead, heard), Sign::TonicAfterDominant),
         (direct(held, heard), Sign::Direct),
         (relative_dominant(held, heard), Sign::RelativeDominant),
+        (subtonic(held, local, lead, heard), Sign::Subtonic),
     ];
     signs.into_iter().find_map(|(key, sign)| key.filter(|&key| is_new(key)).map(|key| (key, sign)))
 }
@@ -190,6 +193,39 @@ fn relative_dominant(held: Key, heard: &Heard) -> Option<Key> {
         && heard.chord.root == relative.tonic + 1
         && heard.members & 0b11 == 0b11;
     (dominant && relative_unmarked(held, relative)).then_some(relative)
+}
+
+/// Returns the major key on the lowered seventh of the minor key held or in play, where the notes use the minor
+/// key's raised sixth, that key's leading tone, otherwise than the minor key does (docs/design/listener-state.md,
+/// "A minor key's scale, as the signs read it"): a raised sixth that moves up by step to the lowered seventh, or the
+/// major chord on the fourth degree followed by the major triad on the lowered seventh. "In minor, use the natural
+/// minor scale in determining the closely related keys" (Kostka, Payne and Almén 2023, p. 300), and "the most
+/// graceful thing for ↑6̂ and ↑7̂ to do is to ascend by step" (p. 55).
+fn subtonic(held: Key, local: Option<Key>, lead: Option<Lead>, heard: &Heard) -> Option<Key> {
+    let minors = [Some(held), local].into_iter().flatten().filter(|key| key.mode == Mode::Minor);
+    minors.map(|minor| (minor, Key::new(minor.tonic - 2, Mode::Major))).find_map(|(minor, key)| {
+        let from_subdominant = lead
+            .is_some_and(|lead| lead.root == minor.tonic - 1 && lead.goal == key.tonic)
+            && tonic_triad_key(heard) == Some(key);
+        let stepped = raised_sixth_rises_to(minor.tonic + 3, key.tonic, heard.slices, heard.index);
+        (from_subdominant || stepped).then_some(key)
+    })
+}
+
+/// Reports whether a note `to` struck on slice `index` follows `from` a semitone below in its own line.
+fn raised_sixth_rises_to(from: Tpc, to: Tpc, slices: &[Slice], index: usize) -> bool {
+    let (Some(slice), Some(before)) = (slices.get(index), index.checked_sub(1).and_then(|i| slices.get(i)))
+    else {
+        return false;
+    };
+    slice.notes.iter().filter(|note| note.attacked && note.tpc == to).any(|note| {
+        before.notes.iter().any(|prior| {
+            prior.part == note.part
+                && prior.voice == note.voice
+                && prior.tpc == from
+                && prior.midi + 1 == note.midi
+        })
+    })
 }
 
 /// Reports whether the trial of decision 8's alternative waives, for this key, the notes foreign to the key held

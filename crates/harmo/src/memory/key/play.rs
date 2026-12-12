@@ -308,6 +308,7 @@ impl One {
             Some((key, Sign::TonicAfterDominant)) if lapses && !is_relative_major(key, held) => {
                 Tonicized::AtResolution
             }
+            Some((_, Sign::Subtonic)) if lapses => Tonicized::AtResolution,
             Some(_) => Tonicized::No,
             None if kept.is_some() => before.tonicized,
             None => Tonicized::No,

@@ -1,0 +1,46 @@
+C015: variations-and-grounds-beethoven-ludwig-van-woo-73, measure 159, time 634.5 (quarter notes from the start)
+judging point: time 642.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: V | Bb: V
+chord to judge: IV in c (C minor), as a Roman numeral
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-73 around 634.5
+--- expert (main)
+m158      628.00   Bb: V [FM]
+m158      629.00   Bb: I64 [BbM]
+m158      630.00   Bb: V [FM]
+m158      631.00   Bb: I64 [BbM]
+m159      632.00   Bb: V [FM]
+--- expert (B)
+m158      628.00   Bb: V7 [FMm7]
+m158      629.00   Bb: I64 [BbM]
+m158      630.00   Bb: V7 [FMm7]
+m158      631.00   Bb: I64 [BbM]
+m159      632.00   Bb: V [FM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m158 628: F2 F5 A5 C6 F6
+  m158 629: F5 Bb5 D6 F6 [F2]
+  m158 630: F5 A5 C6 F6 [F2]
+  m158 631: F5 Bb5 D6 F6 [F2]
+  m159 632: F5 A5 C6 F6 [F2]
+  m159 633.5: E2
+  m159 633.75: F2
+  m159 634: A2
+  m159 634.5: F2   <== the moment
+  m159 635: C2
+  m159 635.5: A1
+  m160 636: F4
+  m160 636.25: F1 [F4]
+  m160 636.5: A1 [F4]
+  m160 636.75: C2 [F4]
+  m160 637: F2 F3 A3
+  m160 638: F4
+  m160 638.25: F2 [F4]
+  m160 638.5: A2 [F4]
+  m160 638.75: C3 [F4]
+  m160 639: F3 A3
+  m161 640: F4
+  m161 640.5: F2 E3 G3 Bb3 [F4]
+  m161 641: F4
+  m161 641.5: F2 Eb3 A3 C4 [F4]
+  m161 642: F4
+  m161 642.5: F2 D3 Bb3 D4 [F4]   (last onset heard by the judging point)

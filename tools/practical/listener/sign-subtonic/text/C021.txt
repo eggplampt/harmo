@@ -1,0 +1,49 @@
+C021: variations-and-grounds-beethoven-ludwig-van-woo-73, measure 115, time 456.125 (quarter notes from the start)
+judging point: time 464.125 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: I | Bb: ii
+chord to judge: V6 in Bb (B-flat major), as a Roman numeral
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-73 around 456.125
+--- expert (main)
+m114      452.00   Bb: I [BbM]
+--- expert (B)
+m114      452.00   Bb: I [BbM]
+m115      456.00   Bb: ii [Cm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m113 449: Bb4
+  m113 450: Bb1
+  m114 452: Bb1 Bb2
+  m114 452.5: C3 [Bb1]
+  m114 452.75: D3 [Bb1]
+  m114 453: Eb3
+  m114 453.25: F3
+  m114 453.5: G3
+  m114 453.75: A3
+  m114 454: Bb3
+  m114 454.25: C4
+  m114 454.5: D4
+  m114 454.75: Eb4
+  m114 455: F4
+  m114 455.25: G4
+  m114 455.5: A4
+  m114 455.75: Bb4
+  m115 456: C5
+  m115 456.5: D5   <== the moment
+  m115 457: Eb5
+  m115 457.5: E5
+  m115 458: F5
+  m115 458.5: F#5
+  m115 459: G5
+  m115 459.5: A5
+  m116 460: F2 C5 Eb5 Bb5
+  m116 460.5: G2 [C5 Eb5 Bb5]
+  m116 460.75: A2 [C5 Eb5 Bb5]
+  m116 461: Bb2 A5 [C5 Eb5]
+  m116 461.25: C3 [C5 Eb5 A5]
+  m116 461.5: D3 [C5 Eb5 A5]
+  m116 461.75: E3 [C5 Eb5 A5]
+  m116 462: F3 [C5 Eb5 A5]
+  m116 462.5: G3 [C5 Eb5 A5]
+  m116 463: A3 C6
+  m116 463.5: Bb3 [C6]
+  m117 464: C4 [C6]   (last onset heard by the judging point)
