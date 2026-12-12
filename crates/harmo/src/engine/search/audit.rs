@@ -195,6 +195,9 @@ impl View<'_> {
         }
         let marks = self.moment.layers.cloud.get(exit.hypothesis.0 as usize).copied().unwrap_or(0);
         let own = exit.segment.map(|s| s.function.key);
+        if may_open(marks, own, opening.reading.function.key) && !self.exits.may_begin(p, opening) {
+            return Some(Outcome::NotAdmitted);
+        }
         (!may_open(marks, own, opening.reading.function.key)).then_some(Outcome::GroupBarred)
     }
 

@@ -19,7 +19,7 @@ use crate::engine::search::listener::state::{ListenerState, state_of};
 use crate::engine::search::onward::{Readers, onward_state};
 use crate::engine::search::proposals::{LayerScores, Opening};
 use crate::engine::search::segment_extension::{
-    held_bass_after, held_bass_by_pitch_class, held_bass_into_another_chord,
+    held_bass_after, held_bass_by_pitch_class, held_bass_into_another_chord, members_carried,
 };
 use crate::memory::key::KeyMemory;
 use crate::memory::key::play::{KeyPlay, KeysNow};
@@ -32,10 +32,10 @@ use std::sync::Mutex;
 
 /// The exits grouped by all that `Exits::has_sign` reads of them, so that each test is made once for a group
 /// rather than once for each exit: first by every key read as held and the last reading, all that `sign_of`
-/// reads, then within those by the keys in play and, outside the search that holds a listener state, what tells
-/// whether a chord goes back to the key before.
+/// reads, then within those by the keys in play and, outside the search that holds a listener state, what tells whether a
+/// chord goes back to the key before.
 pub struct SignClasses {
-    /// For each set of keys read as held and last reading, the positions in `Exits::keys` of the exits in each finer group,
+    /// For each key held and last reading, the positions in `Exits::keys` of the exits in each finer group,
     /// in order.
     groups: Vec<Vec<Vec<usize>>>,
 }
@@ -109,21 +109,22 @@ pub struct MergeClasses {
     /// For each exit, its class.
     of: Vec<u32>,
     /// For each class, the chord its exits' histories last heard, with the bass they hold into a segment of
-    /// another chord (`held_bass_into_another_chord`); `None` at the start of the piece.
-    basses: Vec<Option<(Chord, Option<HeldBass>)>>,
+    /// another chord (`held_bass_into_another_chord`) and the chord's members heard, which a segment of the same
+    /// chord goes on hearing (`members_carried`); `None` at the start of the piece.
+    basses: Vec<Option<Before>>,
 }
 
 impl MergeClasses {
     fn of(exits: &Exits, entries: Option<&[EntryRead]>, moment: &Moment) -> MergeClasses {
         let mut basses = Vec::new();
         let mut index: FastHashMap<_, u32> = FastHashMap::default();
-        let mut found: FastHashMap<ChordHypothesisId, Option<(Chord, Option<HeldBass>)>> =
-            FastHashMap::default();
+        let mut found: FastHashMap<ChordHypothesisId, Option<Before>> = FastHashMap::default();
         let mut bass_of = |chord_hypothesis: ChordHypothesisId| {
             *found.entry(chord_hypothesis).or_insert_with(|| {
                 (chord_hypothesis != ChordHypothesisId::NONE).then(|| {
                     let previous = &moment.layers.chord.get(chord_hypothesis).unit;
-                    (previous.chord, held_bass_into_another_chord(previous, moment))
+                    let held = held_bass_into_another_chord(previous, moment);
+                    (previous.chord, held, previous.members_heard)
                 })
             })
         };
@@ -139,16 +140,36 @@ impl MergeClasses {
         MergeClasses { of, basses }
     }
 
+    /// Reports whether the histories of a class last heard `chord`, which the test of a new chord's entry reads
+    /// where the chord is named in a key out of play (`ChordsHeard::enters`).
+    fn holds_chord(&self, class: usize, chord: Chord) -> bool {
+        self.basses[class].is_some_and(|(previous, ..)| previous == chord)
+    }
+
+    /// Returns the members of the chord the histories of a class last heard that a segment opened after them goes
+    /// on hearing (`members_carried`).
+    fn members_carried(&self, class: usize, opened: &ChordSegment) -> u8 {
+        let carried = |(chord, _, members): Before| match chord == opened.chord {
+            true => members,
+            false => 0,
+        };
+        self.basses[class].map_or(0, carried)
+    }
+
     /// Returns the bass that the histories of a class hold into a segment of `chord` (`held_bass_by_pitch_class`).
     fn held_bass_into(&self, class: usize, chord: Chord) -> Option<HeldBass> {
-        self.basses[class].and_then(|(previous, held)| (previous != chord).then_some(held).flatten())
+        self.basses[class].and_then(|(previous, held, ..)| (previous != chord).then_some(held).flatten())
     }
 }
 
+/// What the merge at an opening reads of the chord a history last heard: the chord, the bass held into a segment
+/// of another chord, and the chord's members heard.
+type Before = (Chord, Option<HeldBass>, u8);
+
 /// What histories must share to be merged at an opening in the search that holds a listener state: the state
-/// they leave, what the test of a new chord's entry reads of them, and what the tests of keys read of the keys in
-/// play before the opening (`Exits::keys_before_read`).
-type MergedBy = (Option<ListenerState>, Option<EntryRead>, Option<(Option<Key>, bool)>);
+/// they leave, what the test of a new chord's entry reads of them, what the tests of keys read of the keys in
+/// play before the opening (`Exits::keys_before_read`), and whether their last chord is the one that opens.
+type MergedBy = (Option<ListenerState>, Option<EntryRead>, Option<(Option<Key>, bool)>, bool);
 
 /// The listener states that the exits leave once one opening's reading opens after them, each found once for
 /// the keys in play and the held bass that make it: within one opening, those are all that `state_of` reads that
@@ -159,22 +180,23 @@ struct StatesAfter<'a> {
     opening: &'a Opening,
     opened: &'a ChordSegment,
     moment: &'a Moment<'a>,
-    found: FastHashMap<(KeyPlay, Option<HeldBass>), ListenerState>,
+    found: FastHashMap<(KeyPlay, Option<HeldBass>, u8), ListenerState>,
 }
 
 impl StatesAfter<'_> {
     /// Returns the listener state that the history of one exit leaves, given the bass it holds into the opened
-    /// segment, or `None` at the start of the piece.
-    fn of(&mut self, position: usize, held_bass: Option<HeldBass>) -> Option<ListenerState> {
+    /// segment and the members of its last chord that the segment goes on hearing, or `None` at the start of the
+    /// piece.
+    fn of(&mut self, position: usize, (held_bass, carried): (Option<HeldBass>, u8)) -> Option<ListenerState> {
         let (exits, opening, opened, moment) = (self.exits, self.opening, self.opened, self.moment);
         debug_assert_eq!(held_bass, exits.held_bass_after(position, opened, moment));
         let play = exits.keys[position].memory.as_ref()?.play;
-        let made_of = (play, held_bass);
+        let made_of = (play, held_bass, carried);
         if let Some(&state) = self.found.get(&made_of) {
             debug_assert_eq!(Some(state), exits.listener_state_after(position, opening, opened, moment));
             return Some(state);
         }
-        let state = exits.state_with_held_bass(position, opening, opened, held_bass, moment)?;
+        let state = exits.state_with_held_bass(position, opening, opened, (held_bass, carried), moment)?;
         self.found.insert(made_of, state);
         Some(state)
     }
@@ -196,6 +218,7 @@ impl Exits {
             let exit = &self.keys[p];
             let marks = moment.layers.cloud.get(exit.hypothesis.0 as usize).copied().unwrap_or(0);
             may_open(marks, exit.segment.map(|s| s.function.key), opening.reading.function.key)
+                && self.may_begin(p, opening)
         };
         let barred = |p: usize| Predecessor { exit: p, score: LayerScores::BARRED, level: Level::Beam };
         let mut scored: Vec<Predecessor> = (0..self.keys.len()).map(barred).collect();
@@ -231,8 +254,13 @@ impl Exits {
                     if group_of_class[class] == usize::MAX {
                         let entry = entries.map(|entries| entries[position]);
                         let read = self.keys_before_read(position, opening);
-                        let state = states.of(position, classes.held_bass_into(class, opened.chord));
-                        group_of_class[class] = *by_state.entry((state, entry, read)).or_insert(fresh);
+                        let before = (
+                            classes.held_bass_into(class, opened.chord),
+                            classes.members_carried(class, opened),
+                        );
+                        let state = states.of(position, before);
+                        let again = classes.holds_chord(class, opened.chord);
+                        group_of_class[class] = *by_state.entry((state, entry, read, again)).or_insert(fresh);
                     }
                     group_of_class[class]
                 }
@@ -261,6 +289,19 @@ impl Exits {
             (Predecessor { level: Level::Beam, ..scored[best] }, merged)
         };
         groups.into_iter().map(branches).collect()
+    }
+
+    /// Reports whether the opening's chord may open after the history of one exit as the notes or the history
+    /// propose it: a chord proposed only because a history holds it (`Exits::held_only`) begins again only after a
+    /// history that holds it, named in a key out of play there.
+    pub(crate) fn may_begin(&self, position: usize, opening: &Opening) -> bool {
+        let chord = opening.reading.chord;
+        if !self.held_only.contains(&chord) {
+            return true;
+        }
+        let exit = &self.keys[position];
+        let holds_chord = exit.segment.is_some_and(|segment| segment.heard.chord == chord);
+        holds_chord && exit.memory.is_some_and(|memory| !memory.play.holds(opening.reading.function.key))
     }
 
     /// Returns what the tests of a chord named in a key out of play and of the opening reading
@@ -377,21 +418,26 @@ impl Exits {
         moment: &Moment,
     ) -> Option<ListenerState> {
         let held_bass = self.held_bass_after(position, opened, moment);
-        self.state_with_held_bass(position, opening, opened, held_bass, moment)
+        let chord_hypothesis = self.chords[self.keys[position].chord_exit].chord_hypothesis;
+        let carried = (chord_hypothesis != ChordHypothesisId::NONE)
+            .then(|| members_carried(&moment.layers.chord.get(chord_hypothesis).unit, opened.chord));
+        self.state_with_held_bass(position, opening, opened, (held_bass, carried.unwrap_or(0)), moment)
     }
 
-    /// Returns what `listener_state_after` returns, given the bass the history holds into the opened segment.
+    /// Returns what `listener_state_after` returns, given the bass the history holds into the opened segment and
+    /// the members of its last chord that the segment goes on hearing.
     fn state_with_held_bass(
         &self,
         position: usize,
         opening: &Opening,
         opened: &ChordSegment,
-        held_bass: Option<HeldBass>,
+        (held_bass, carried): (Option<HeldBass>, u8),
         moment: &Moment,
     ) -> Option<ListenerState> {
         let memory = self.keys[position].memory.as_ref()?;
         let mut segment = KeySegment { heard: *opened, function: opening.reading.function };
         segment.heard.held_bass = held_bass;
+        segment.heard.members_heard |= carried;
         let before = KeysNow::opening(memory.play, opened.chord);
         Some(state_of(&segment, before, moment.slices).0)
     }
