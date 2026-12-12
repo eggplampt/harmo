@@ -60,7 +60,8 @@ impl Exits {
     /// Finds the parents as `predecessors` does, each with the hearings merged into the new segment opened
     /// after it: for the best parent at each level, with `Config::merged_margin`, the best hypothesis at that
     /// level for each other hearing of the recent music that no parent holds, whose lead-in falls within the
-    /// margin of the best parent's (see `merged`); none for the other parents.
+    /// margin of the best parent's, or at any standing in the search that holds a listener state (see `merged`);
+    /// none for the other parents.
     pub fn predecessors_merging(
         &self,
         opening: &Opening,
@@ -76,8 +77,11 @@ impl Exits {
         hearing.add(&scored, beam.clone(), &mut found);
         let mut beside = self.parents_among(&scored, detail.clone(), Level::Detail, config);
         hearing.add(&scored, detail.clone(), &mut beside);
-        let merged_beam = self.merged_into(&scored, beam, &found, config.merged_margin);
-        let merged_detail = self.merged_into(&scored, detail, &beside, config.merged_margin);
+        // In the search that holds a listener state, every hearing merged is kept as a past, whatever its standing:
+        // score orders the pasts but decides none of them (docs/design/listener-state.md, principle 5).
+        let margin = if config.listener_state { f32::INFINITY } else { config.merged_margin };
+        let merged_beam = self.merged_into(&scored, beam, &found, margin);
+        let merged_detail = self.merged_into(&scored, detail, &beside, margin);
         let mut merged: Vec<Vec<Merged>> = vec![Vec::new(); found.len() + beside.len()];
         if !found.is_empty() {
             merged[0] = merged_beam;

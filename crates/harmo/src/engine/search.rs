@@ -84,7 +84,8 @@ pub struct Config {
     pub hearing_parent_margin: f32,
     /// Off at zero: records, for each new segment, the hearings of the recent music merged into it there, each
     /// the best of its kind among those whose lead-in falls no more than this margin below the best parent's,
-    /// so that readings offered later count them at their standing (see `merged`).
+    /// so that readings offered later count them at their standing (see `merged`). In the search that holds a
+    /// listener state the margin cuts nothing: any value above zero records every hearing merged.
     pub merged_margin: f32,
     /// Where set, a merged hearing is recorded only where it hears the chords of the recent music change where
     /// the best parent does, and hears them alike to this degree: 1 the same roots, 2 also the same basses,
