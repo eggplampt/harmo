@@ -79,12 +79,16 @@ impl OfferPool {
         Some(pool)
     }
 
-    /// Returns the pool as `heard` does, but keeping the pasts that the notes do not bear out: for diagnosis.
-    pub fn heard_with_every_past(heard: &Heard) -> Option<OfferPool> {
+    /// Returns the pool from which `config` offers, but keeping the pasts that the notes do not bear out: for
+    /// diagnosis.
+    pub fn with_every_past(heard: &Heard, config: &OfferConfig) -> Option<OfferPool> {
         let mut pool = OfferPool::of_beam(heard, heard.latest_beam()?)?;
         let detail = heard.detail(heard.last()).unwrap_or(Ranking::EMPTY);
         pool.hypotheses.extend(detail.iter());
-        pool.add_merged(heard, false);
+        match config.offers_by_states(heard) {
+            true => pool.add_every_past(heard),
+            false => pool.add_merged(heard, false),
+        }
         Some(pool)
     }
 
