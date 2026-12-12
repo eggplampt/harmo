@@ -338,7 +338,13 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
                     listener::hold(&pending, &moment, (kept, &mut settled_keys, &carried_answers), record);
                 if config.safety_stop > 0 && holding.states > config.safety_stop {
                     listener_stop = Some(evidence::SafetyStop { slice: index, held: holding.states });
+                    let before = listener::watch::is_on().then(|| holding.kept.clone());
                     holding.cut(config.safety_stop);
+                    if let Some(before) = before {
+                        let moment = Moment { slices, index, layers: &layers };
+                        let stopped = |_: &_| "safety stop".to_string();
+                        listener::watch::dropped(&pending, &moment, &before, &holding.kept, &stopped);
+                    }
                 }
                 (kept, pasts, keys_now) = (holding.kept, holding.pasts, holding.keys);
                 answers_before = holding.answers_before;
