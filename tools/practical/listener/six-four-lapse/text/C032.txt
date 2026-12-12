@@ -1,0 +1,30 @@
+C032: variations-and-grounds-beethoven-ludwig-van-woo-69, measure 268, time 587.5 (quarter notes from the start)
+judging point: time 595.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: I | A: I
+chord to judge: iv6 in c# (C-sharp minor), as a Roman numeral
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-69 around 587.5
+--- expert (main)
+m266      579.50   A: I6 [AM]
+m266      581.50   A: V65 [EMm7]
+m267      582.50   A: I [AM]
+--- expert (B)
+m266      579.50   A: I6 [AM]
+m266      581.50   A: V65 [EMm7]
+m267      582.50   A: I [AM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m266 579.5: A4 A5
+  m266 580: C#6 [A4]
+  m266 580.5: C#6
+  m266 581: C#6
+  m266 581.5: G#2 B5
+  m266 581.75: A2 [B5]
+  m266 582: B2 C#6
+  m266 582.25: G#2 [C#6]
+  m267 582.5: A2 A5
+  m267 583: C#6 [A2]
+  m267 583.5: A2 A5
+  m267 584: C#6 [A2]
+  m267 584.5: A2 A5
+  m267 585: C#6 [A2]
+  m268 585.5: A2 A5   (last onset heard by the judging point)
