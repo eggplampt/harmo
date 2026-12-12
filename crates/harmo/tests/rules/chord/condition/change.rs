@@ -67,3 +67,30 @@ fn a_bass_moving_before_the_embellishments_resolve_rules_the_chord_out() {
     let passing = [("A", 45, 1, true), ("C", 60, 2, false), ("E", 64, 3, false), ("G", 67, 4, false)];
     assert_eq!(heard_from_six_four(&passing), Err(Ruled::ChangeNotReturned));
 }
+
+/// Hears C major over a held bass and inner voice, its top voice stepping from G up to A and leaping down to F,
+/// so that A and F with the bass's C state F major in succession, and on down to E, up to and including slice
+/// `last`.
+fn heard_under_arpeggio(last: usize) -> Result<ChordListening, Ruled> {
+    let c_major = [("C", 48, 1, true), ("G", 67, 2, true), ("G", 79, 4, true)];
+    let to_a = [("C", 48, 1, false), ("G", 67, 2, false), ("A", 81, 4, true)];
+    let to_f = [("C", 48, 1, false), ("G", 67, 2, false), ("F", 77, 4, true)];
+    let to_e = [("C", 48, 1, false), ("G", 67, 2, false), ("E", 76, 4, true)];
+    let slices = slices(&[(0.0, &c_major), (1.0, &to_a), (2.0, &to_f), (3.0, &to_e)]);
+    hear_through(&slices, chord("C", Quality::Major), 0, last)
+}
+
+#[test]
+fn a_line_that_arpeggiates_another_chord_states_it() {
+    assert!(heard_under_arpeggio(2).unwrap().change.is_some());
+}
+
+#[test]
+fn a_step_to_one_note_outside_the_chord_states_no_other_chord() {
+    assert_eq!(heard_under_arpeggio(1).unwrap().change, None);
+}
+
+#[test]
+fn a_line_that_steps_on_from_the_arpeggio_returns_to_the_chord() {
+    assert_eq!(heard_under_arpeggio(3).unwrap().change, None);
+}
