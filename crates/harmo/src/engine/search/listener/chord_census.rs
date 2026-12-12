@@ -150,15 +150,16 @@ fn report_carried(slices: &[Slice], index: usize, segments: &[ChordSegment], kin
     let union = near.flat_map(|s| s.notes.iter()).fold(0u16, |set, n| set | 1 << n.midi.rem_euclid(12));
     let line = states_no_chord(slices, index);
     let mut counts: HashMap<String, usize> = HashMap::new();
+    let slice = &slices[index];
     for segment in &carried {
         let chord = segment.chord;
         let members = chord.members().fold(0u16, |set, tpc| set | 1 << crate::pitch::pitch_class(tpc));
         let outlines = crate::score::thin_texture::states_chord(union) && union & !members != 0;
         *counts.entry(format!("outlines_other={outlines}")).or_default() += 1;
-        let why = match (segment.listening.change.is_some(), states_another_chord(slices, index, chord)) {
+        let why = match (segment.listening.change.is_some(), states_another_chord(slice, chord)) {
             (true, _) => "change_in_play",
             (false, true) => "states_other_now",
-            _ if sounds_another_chord(slices, index, chord) => "other_held_not_struck",
+            _ if sounds_another_chord(slice, chord) => "other_held_not_struck",
             _ if outlines => "outlined_over_time",
             _ => "no_other_chord",
         };

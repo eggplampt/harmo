@@ -39,7 +39,7 @@ pub fn follow(
     let (slice, chord) = (context.slice, context.chord);
     let Some(bass) = slice.bass() else { return Ok(before) };
     if let Some(change) = before {
-        let sounds_other = sounds_another_chord(context.slices, context.index, chord);
+        let sounds_other = sounds_another_chord(slice, chord);
         let is_held = bass.midi == change.bass || !bass.attacked;
         return match (sounds_other, is_held) {
             (false, true) => Ok(None),
@@ -48,7 +48,7 @@ pub fn follow(
             _ => Err(Ruled::ChangeNotReturned),
         };
     }
-    if !states_another_chord(context.slices, context.index, chord) {
+    if !states_another_chord(slice, chord) {
         return Ok(None);
     }
     let previous = previous_bass(context.slices, context.index, bass);
@@ -63,7 +63,7 @@ pub fn follow(
 /// Returns the change in play at a chord's first slice: where the notes sounding there state another chord.
 pub fn enter(context: &ChordSliceContext) -> Option<ChangeInPlay> {
     let bass = context.slice.bass()?;
-    let states_other = holds_another_chord(context.slice, &[], context.chord, false);
+    let states_other = sounds_another_chord(context.slice, context.chord);
     states_other.then_some(ChangeInPlay { bass: bass.midi, from_start: true })
 }
 
@@ -76,45 +76,22 @@ fn previous_bass(slices: &[Slice], index: usize, bass: &SliceNote) -> Option<Sli
     }
 }
 
-/// Returns whether the notes of slice `index` state a chord other than `chord`: a note outside it is struck,
-/// and the notes sounding hold a whole triad, as spelled, with a note outside it. The notes sounding include
-/// those their lines came from by chord skips, since chord tones "may appear in succession, with chord skips
-/// (leaps from one chord tone to another), resulting in an arpeggiation", whose harmony is heard by imagining
-/// "the notes as if they were played at the same time" (Burstein and Straus 2016, p. 125); a triad that takes
-/// a note from there must hold the note outside the chord struck now. A seventh above the chord's root counts as
-/// no note outside it, since a seventh heard for part of the chord, member or passing, changes no chord (Kostka,
-/// Payne and Almén 2023, p. 219), and the leading-tone triad it makes with the upper notes of a dominant is no
-/// change of chord either (p. 102; decision 11).
-pub fn states_another_chord(slices: &[Slice], index: usize, chord: Chord) -> bool {
-    holds_another_chord(&slices[index], &arpeggiated(slices, index), chord, true)
+/// Returns whether the notes sounding in the slice state a chord other than `chord`: a note outside it is
+/// struck, and the notes sounding hold a whole triad, as spelled, with a note outside it. A seventh above the
+/// chord's root counts as no note outside it, since a seventh heard for part of the chord, member or passing,
+/// changes no chord (Kostka, Payne and Almén 2023, p. 219), and the leading-tone triad it makes with the upper
+/// notes of a dominant is no change of chord either (p. 102; decision 11).
+pub fn states_another_chord(slice: &Slice, chord: Chord) -> bool {
+    holds_another_chord(slice, chord, true)
 }
 
-/// Returns whether the notes of slice `index` sounding, struck or held, with those their lines came from by
-/// chord skips, hold a whole triad, as spelled, with a note outside `chord`, as `states_another_chord` reads
-/// them.
-pub fn sounds_another_chord(slices: &[Slice], index: usize, chord: Chord) -> bool {
-    holds_another_chord(&slices[index], &arpeggiated(slices, index), chord, false)
+/// Returns whether the notes sounding in the slice, struck or held, hold a whole triad, as spelled, with a note
+/// outside `chord`, as `states_another_chord` reads them.
+pub fn sounds_another_chord(slice: &Slice, chord: Chord) -> bool {
+    holds_another_chord(slice, chord, false)
 }
 
-/// Returns the notes the lines of the notes sounding in slice `index` came from by leaps, each line followed
-/// back as long as it leaps.
-fn arpeggiated(slices: &[Slice], index: usize) -> Vec<Tpc> {
-    let mut notes = Vec::new();
-    for note in &slices[index].notes {
-        let (mut at, mut current) = (index, *note);
-        while let Adjacent::Note { slice, index: place } = previous_in_line(slices, at, &current) {
-            let previous = slices[slice].notes[place];
-            if !matches!(motion(&previous, &current), Motion::Leap(_)) {
-                break;
-            }
-            notes.push(previous.tpc);
-            (at, current) = (slice, previous);
-        }
-    }
-    notes
-}
-
-fn holds_another_chord(slice: &Slice, arpeggiated: &[Tpc], chord: Chord, needs_struck: bool) -> bool {
+fn holds_another_chord(slice: &Slice, chord: Chord, needs_struck: bool) -> bool {
     let sevenths = [chord.root - 2, chord.root + 5].map(pitch_class);
     let is_seventh = |tpc: Tpc| sevenths.contains(&pitch_class(tpc));
     let is_outside = |tpc: Tpc| chord.member_index_enharmonic(tpc).is_none() && !is_seventh(tpc);
@@ -125,28 +102,19 @@ fn holds_another_chord(slice: &Slice, arpeggiated: &[Tpc], chord: Chord, needs_s
         is_outside(tpc) || (is_leading && chord.member_index_enharmonic(tpc).is_none())
     };
     let struck_outside = |tpc: Tpc| is_outside(tpc) || (leading_tone_triad && is_seventh(tpc));
-    let is_struck_outside = |tpc: Tpc| {
-        slice
-            .notes
-            .iter()
-            .any(|note| note.tpc == tpc && (note.attacked || !needs_struck) && struck_outside(tpc))
-    };
-    if !slice.notes.iter().any(|note| is_struck_outside(note.tpc)) {
+    if !slice.notes.iter().any(|note| (note.attacked || !needs_struck) && struck_outside(note.tpc)) {
         return false;
     }
-    let sounds_now = |tpc: Tpc| slice.notes.iter().any(|note| note.tpc == tpc);
-    let sounds = |tpc: Tpc| sounds_now(tpc) || arpeggiated.contains(&tpc);
+    let sounds = |tpc: Tpc| slice.notes.iter().any(|note| note.tpc == tpc);
     let shares_two = |members: &mut dyn Iterator<Item = Tpc>| {
         members.filter(|&tpc| chord.member_index_enharmonic(tpc).is_some()).count() >= 2
     };
-    let mut roots = slice.notes.iter().map(|note| note.tpc).chain(arpeggiated.iter().copied());
-    roots.any(|root| {
+    slice.notes.iter().any(|root| {
         TRIADS.iter().any(|&quality| {
-            let members = || quality.template().iter().map(move |interval| root + interval);
-            let is_held_through = is_on(Alternative::ChangeShared) && shares_two(&mut members());
-            members().all(sounds)
-                && members().any(|tpc| is_outside_triad(root, quality, tpc))
-                && (members().all(sounds_now) || members().any(is_struck_outside))
+            let mut members = quality.template().iter().map(|interval| root.tpc + interval);
+            let is_held_through = is_on(Alternative::ChangeShared) && shares_two(&mut members.clone());
+            members.clone().all(sounds)
+                && members.any(|tpc| is_outside_triad(root.tpc, quality, tpc))
                 && !is_held_through
         })
     })
