@@ -7,7 +7,7 @@ use crate::engine::model::{ChordHypothesisId, ChordSegment, HeldBass, KeyHypothe
 use crate::engine::moment::Moment;
 use crate::engine::search::listener::alternative::{Alternative, is_on};
 use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
-use crate::engine::search::segment_extension::{held_bass_by_pitch_class, members_carried};
+use crate::engine::search::segment_extension::held_bass_by_pitch_class;
 use crate::rules::chord::condition::{Ruled, hear};
 use crate::rules::chord::contradiction::{points_to_new_chord, states_no_chord};
 use crate::score::slicing::Slice;
@@ -35,7 +35,6 @@ pub fn hear_all(pending: &mut Pending, moment: &Moment) -> ChordsHeard {
         if is_opening && hypothesis.parent != ChordHypothesisId::NONE {
             let previous = &moment.layers.chord.get(hypothesis.parent).unit;
             segment.held_bass = held_bass_by_pitch_class(previous, segment.chord, moment);
-            segment.members_heard |= members_carried(previous, segment.chord);
         }
         let before = if is_opening { ChordListening::default() } else { segment.listening };
         let key = (segment.chord, segment.held_bass, segment.members_heard, before, is_opening);
@@ -66,33 +65,13 @@ impl ChordsHeard {
     /// point away from the chord held (`points_to_new_chord`), and wherever they state no chord. There the
     /// harmony a line implies is unsettled among the chords it fits (decision 13 of
     /// docs/design/listener-state.md), so each may enter and is held until a note contradicts it.
-    ///
-    /// The chord held also begins again where it is named in a key that the history does not hold in play: the
-    /// sign that brings that key in may sound only once the chord has begun, within the look-ahead of a later
-    /// slice, and from there the chord is named in that key as in every key in play ("the chords in X's span are
-    /// named both ways", docs/design/listener-state.md, "Another key in play"). Where the chord began is open
-    /// (principle 5), so the chord begun again is one more answer to where it began. The reading opens only where
-    /// the test of a sign lets it (`Exits::has_sign`).
     pub fn enters(&self, moment: &Moment, hypothesis: &PendingKeyHypothesis, chord: Chord) -> bool {
-        let enters = match entry_read(moment, hypothesis.previous) {
+        match entry_read(moment, hypothesis.previous) {
             EntryRead::Free => true,
             EntryRead::PointsAway(points) => points,
             EntryRead::Implied(before) => fits_better(moment.slices, moment.index, chord, before),
-        };
-        enters || begins_in_key_out_of_play(moment, hypothesis, chord)
+        }
     }
-}
-
-/// Reports whether a hypothesis names the chord its history last heard again, in a key out of play after that
-/// history.
-pub fn begins_in_key_out_of_play(moment: &Moment, hypothesis: &PendingKeyHypothesis, chord: Chord) -> bool {
-    if hypothesis.previous == KeyHypothesisId::NONE
-        || moment.layers.segment(hypothesis.previous).heard.chord != chord
-    {
-        return false;
-    }
-    let memory = moment.history(hypothesis.previous).remembered_if_any();
-    memory.is_some_and(|memory| !memory.play.holds(hypothesis.unit.key))
 }
 
 /// What the test of a new chord's entry (`ChordsHeard::enters`) reads of the history the chord opens after.

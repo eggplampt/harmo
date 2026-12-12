@@ -4,7 +4,7 @@ use crate::engine::chord::hooks::ChordSliceContext;
 use crate::engine::hypothesis::Admission;
 use crate::engine::key::contexts::KeySliceContext;
 use crate::engine::key::hooks::HeldKey;
-use crate::engine::model::{ChordSegment, KeyHypothesisId, Reading};
+use crate::engine::model::{ChordSegment, Reading};
 use crate::engine::moment::Moment;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Config;
@@ -66,27 +66,6 @@ pub struct Proposals {
 pub fn propose_chords(moment: &Moment, rules: &RuleSet) -> Vec<ProposedChord> {
     let propose = |chord| propose_chord(chord, moment, rules);
     rules.chord.propose(moment.slices, moment.index).into_iter().map(propose).collect()
-}
-
-/// Adds to the chords proposed for the slice the chords that the hypotheses held last heard and the notes do not
-/// propose, keeping them in order, and returns those added. A chord held begins again where it is named in a key
-/// that a sign brings into play while it sounds (`listener::chord::begins_in_key_out_of_play`).
-pub fn propose_held_chords(
-    chords: &mut Vec<ProposedChord>,
-    moment: &Moment,
-    held: &[KeyHypothesisId],
-    rules: &RuleSet,
-) -> Vec<Chord> {
-    let mut added: Vec<Chord> = Vec::new();
-    for &hypothesis in held.iter().filter(|&&h| h != KeyHypothesisId::NONE) {
-        let chord = moment.layers.segment(hypothesis).heard.chord;
-        if !added.contains(&chord) && chords.binary_search_by_key(&chord, |c| c.chord).is_err() {
-            added.push(chord);
-        }
-    }
-    chords.extend(added.iter().map(|&chord| propose_chord(chord, moment, rules)));
-    chords.sort_by_key(|c| c.chord);
-    added
 }
 
 /// Proposes new readings of the proposed chords for a segment opening on the moment's slice,

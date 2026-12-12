@@ -40,17 +40,6 @@ pub fn held_bass_by_pitch_class(previous: &ChordSegment, chord: Chord, moment: &
     (previous.chord != chord).then(|| held_bass_into_another_chord(previous, moment)).flatten()
 }
 
-/// Returns the members of the previous segment heard that a segment of `chord` opened after it goes on hearing:
-/// all of them where it is the same chord, begun again where a new bass sounds or where it is named in another
-/// key (`listener::chord::ChordsHeard::enters`), since where a chord began is no part of what a listener holds of
-/// it (docs/design/listener-state.md, "What a listener state holds"); none otherwise.
-pub fn members_carried(previous: &ChordSegment, chord: Chord) -> u8 {
-    match previous.chord == chord {
-        true => previous.members_heard,
-        false => 0,
-    }
-}
-
 /// Returns what `held_bass_by_pitch_class` returns for any chord but the previous segment's: the chord that follows
 /// matters only in being another.
 pub fn held_bass_into_another_chord(previous: &ChordSegment, moment: &Moment) -> Option<HeldBass> {

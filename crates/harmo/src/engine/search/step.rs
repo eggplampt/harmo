@@ -16,9 +16,7 @@ use crate::engine::search::continuations::{continuations, extend_chord_hypothese
 use crate::engine::search::exits::{ChordExits, Exits, Predecessor};
 use crate::engine::search::near_copies::Recent;
 use crate::engine::search::pending::Pending;
-use crate::engine::search::proposals::{
-    Opening, Proposals, ProposedChord, propose, propose_chords, propose_held_chords,
-};
+use crate::engine::search::proposals::{Opening, Proposals, ProposedChord, propose, propose_chords};
 use crate::engine::search::segment_extension::held_bass_after;
 use crate::engine::search::timing::{SearchPart, Stopwatch};
 use std::collections::HashMap;
@@ -48,15 +46,10 @@ impl Search<'_> {
         moment: &Moment,
         (beam, detail, carried): (&[KeyHypothesisId], &[KeyHypothesisId], &[KeyHypothesisId]),
     ) -> (Pending, Option<CandidateCut>) {
-        let mut chords = propose_chords(moment, self.rules);
-        let held: Vec<KeyHypothesisId> = beam.iter().chain(carried).chain(detail).copied().collect();
-        let held_only = match self.config.listener_state {
-            true => propose_held_chords(&mut chords, moment, &held, self.rules),
-            false => Vec::new(),
-        };
+        let chords = propose_chords(moment, self.rules);
         self.stopwatch.lap(SearchPart::Chord);
+        let held: Vec<KeyHypothesisId> = beam.iter().chain(carried).chain(detail).copied().collect();
         let mut exits = self.exits(moment, &held, &chords);
-        exits.held_only = held_only;
         let mut proposals = propose(chords, moment, self.rules, self.config, &exits.held_keys());
         self.stopwatch.lap(SearchPart::Key);
         exits.detail_start = exits.keys.len() - detail.len();

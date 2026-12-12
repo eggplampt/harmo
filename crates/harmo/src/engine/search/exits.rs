@@ -12,7 +12,6 @@ use crate::engine::parents::hearing::Hearing;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::proposals::{LayerScores, Opening, ProposedChord};
 use crate::memory::key::KeyMemory;
-use crate::theory::chord::Chord;
 use crate::theory::key::Key;
 use std::collections::HashMap;
 
@@ -92,9 +91,6 @@ pub struct Exits {
     pub merge_classes: std::sync::OnceLock<crate::engine::parents::by_state::MergeClasses>,
     /// What tests of a sign that the history alone settles have found, by exit and what they read of the opening.
     pub settled_signs: crate::engine::parents::by_state::SettledSigns,
-    /// The chords proposed only because a history holds them, not by the notes of the slice: each opens only
-    /// after a history that holds it, named in a key out of play there (`Exits::may_begin`).
-    pub held_only: Vec<Chord>,
 }
 
 /// A hypothesis that a new reading opens after.
@@ -165,7 +161,6 @@ impl ChordExits {
             entries: std::sync::OnceLock::new(),
             merge_classes: std::sync::OnceLock::new(),
             settled_signs: Default::default(),
-            held_only: Vec::new(),
         }
     }
 }
