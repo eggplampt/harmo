@@ -5,7 +5,7 @@
 
 use crate::engine::fast_hash::FastHashMap;
 use crate::engine::merged::Merged;
-use crate::engine::model::{ChordHypothesisId, KeyHypothesisId};
+use crate::engine::model::{ChordHypothesisId, KeyHypothesisId, Reading};
 use crate::engine::model::{ChordSegment, HeldBass, KeySegment};
 use crate::engine::moment::Moment;
 use crate::engine::parents::Level;
@@ -28,6 +28,7 @@ use crate::rules::key::sign::{is_borne_out, is_opening_chord, returns_to_key_bef
 use crate::theory::chord::Chord;
 use crate::theory::key::Key;
 use std::collections::HashMap;
+use std::sync::Mutex;
 
 /// The exits grouped by all that `Exits::has_sign` reads of them, so that each test is made once for a group
 /// rather than once for each exit: first by the key held and the last reading, all that `sign_of` reads, then
@@ -65,6 +66,41 @@ impl SignClasses {
             groups[group][members].push(position);
         }
         SignClasses { groups }
+    }
+}
+
+/// What `Exits::settled_sign` reads of an opening for one exit (`SettledSigns`).
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum SettledRead {
+    /// The opening's key: in the search that holds a listener state, after a history with keys in play, or at the
+    /// start of the piece, where the moment's slice is read as well and is the same for every opening.
+    Key(Key),
+    /// The opening's key and chord: at the start of the piece, where the alternative that admits only a tonic or
+    /// dominant opening chord is on.
+    KeyAndChord(Key, Chord),
+    /// The whole reading: outside the search that holds a listener state.
+    Reading(Reading),
+}
+
+/// What `Exits::settled_sign` has found at this slice, for each exit asked about and what it read of the opening.
+/// The openings of a slice share keys far more often than readings, so most are answered here.
+#[derive(Default)]
+pub struct SettledSigns {
+    found: Mutex<FastHashMap<(usize, SettledRead), Option<bool>>>,
+}
+
+impl SettledSigns {
+    /// Returns what was found for an exit and what it read, if anything was found yet.
+    fn get(&self, read: (usize, SettledRead)) -> Option<Option<bool>> {
+        self.lock().get(&read).copied()
+    }
+
+    fn insert(&self, read: (usize, SettledRead), settled: Option<bool>) {
+        self.lock().insert(read, settled);
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, FastHashMap<(usize, SettledRead), Option<bool>>> {
+        self.found.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 }
 
@@ -173,7 +209,7 @@ impl Exits {
                 let first = members[0];
                 let mut sign_in_notes =
                     || *in_notes.get_or_insert_with(|| self.sign_in_notes(first, opening, moment));
-                let settled = || self.settled_sign(first, opening, (moment, listener));
+                let settled = || self.remembered_settled_sign(first, opening, (moment, listener));
                 if needs_sign && !settled().unwrap_or_else(&mut sign_in_notes) {
                     continue;
                 }
@@ -262,6 +298,35 @@ impl Exits {
     ) -> bool {
         let settled = self.settled_sign(position, opening, (moment, listener));
         settled.unwrap_or_else(|| self.sign_in_notes(position, opening, moment))
+    }
+
+    /// Returns what `settled_sign` returns, found once at the slice for each exit and what it reads of the
+    /// opening (`SettledRead`). This assumes that one `Exits` is read at one moment only.
+    fn remembered_settled_sign(
+        &self,
+        position: usize,
+        opening: &Opening,
+        (moment, listener): (&Moment, bool),
+    ) -> Option<bool> {
+        let read = (position, self.settled_sign_read(position, opening, listener));
+        if let Some(settled) = self.settled_signs.get(read) {
+            return settled;
+        }
+        let settled = self.settled_sign(position, opening, (moment, listener));
+        self.settled_signs.insert(read, settled);
+        settled
+    }
+
+    /// Returns what `settled_sign` reads of the opening for the history of one exit.
+    fn settled_sign_read(&self, position: usize, opening: &Opening, listener: bool) -> SettledRead {
+        let (reading, key) = (opening.reading, opening.reading.function.key);
+        match (listener, self.keys[position].memory.is_none()) {
+            (false, _) => SettledRead::Reading(reading),
+            (true, true) if is_on(Alternative::OpeningTonicDominant) => {
+                SettledRead::KeyAndChord(key, reading.chord)
+            }
+            (true, _) => SettledRead::Key(key),
+        }
     }
 
     /// Reports what `has_sign` reports where the history alone settles it, or `None` where the notes must be

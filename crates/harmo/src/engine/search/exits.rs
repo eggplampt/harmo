@@ -89,6 +89,8 @@ pub struct Exits {
     pub entries: std::sync::OnceLock<Vec<crate::engine::search::listener::chord::EntryRead>>,
     /// The exits grouped by what the merge at an opening reads of them, found once needed.
     pub merge_classes: std::sync::OnceLock<crate::engine::parents::by_state::MergeClasses>,
+    /// What tests of a sign that the history alone settles have found, by exit and what they read of the opening.
+    pub settled_signs: crate::engine::parents::by_state::SettledSigns,
 }
 
 /// A hypothesis that a new reading opens after.
@@ -158,6 +160,7 @@ impl ChordExits {
             sign_classes: std::sync::OnceLock::new(),
             entries: std::sync::OnceLock::new(),
             merge_classes: std::sync::OnceLock::new(),
+            settled_signs: Default::default(),
         }
     }
 }
