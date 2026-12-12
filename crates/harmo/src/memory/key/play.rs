@@ -45,6 +45,9 @@ pub struct KeyPlay {
     /// What the chord heard last leads to as a dominant. It follows from the chord, so it keeps no two
     /// listeners apart who hear the same chord.
     pub lead: Option<Lead>,
+    /// Whether the opening reading is the key of the piece's first chord, its tonic triad, held as a key held
+    /// beside the other opening readings (`Alternative::FirstChordKey`, on trial).
+    pub first: bool,
 }
 
 /// The local tonics a listener holds possible within the key established (docs/design/listener-state.md, decision
@@ -210,7 +213,28 @@ fn may_be_goal(lead: &Lead, chord: Chord) -> bool {
 impl KeyPlay {
     /// The keys in play before the first chord of a history whose opening reading is `key`.
     pub fn opening(key: Key) -> KeyPlay {
-        KeyPlay { established: key, locals: Locals::none(), opening: true, cadence_open: false, lead: None }
+        KeyPlay {
+            established: key,
+            locals: Locals::none(),
+            opening: true,
+            cadence_open: false,
+            lead: None,
+            first: false,
+        }
+    }
+
+    /// The keys in play before the first chord of a history whose opening reading is `key`, where the trial of
+    /// decision 4's revision holds the key of the first chord, `chord`, beside the other opening readings: "a piece
+    /// usually begins on its tonic" (Caplin 2024, p. 7), and "A I–V6 progression, though perhaps favoring the first
+    /// chord as tonic because of its primacy, can also be interpreted as IV–I6" (Temperley 2007, p. 127).
+    pub fn opening_on(key: Key, chord: Chord) -> KeyPlay {
+        let mode = match chord.quality {
+            Quality::Major => Some(Mode::Major),
+            Quality::Minor => Some(Mode::Minor),
+            _ => None,
+        };
+        let first = is_on(Alternative::FirstChordKey) && chord.root == key.tonic && mode == Some(key.mode);
+        KeyPlay { first, ..KeyPlay::opening(key) }
     }
 
     /// The local tonic where it is the only possibility, as a single history holds it.
@@ -223,14 +247,14 @@ impl KeyPlay {
     /// another, the cadence in a third key ends the other's span (docs/design/listener-state.md, "Another key in
     /// play").
     pub fn after(self, segment: &KeySegment, slices: &[Slice]) -> KeyPlay {
-        let KeyPlay { established, opening, cadence_open, lead, .. } = self;
+        let KeyPlay { established, opening, cadence_open, lead, first, .. } = self;
         let one = |(in_play, tonicized)| {
             One { established, in_play, opening, cadence_open, lead, tonicized }.after(segment, slices)
         };
         let after: Vec<One> = self.locals.each().map(one).collect();
         let settles = |one: &&One| (one.cadence_open && !cadence_open) || one.established != established;
         if let Some(settled) = after.iter().find(settles) {
-            return settled.play();
+            return KeyPlay { first: first && settled.opening, ..settled.play() };
         }
         let mut play = after[0].play();
         for one in &after[1..] {
@@ -238,16 +262,16 @@ impl KeyPlay {
             play.opening &= one.opening;
             play.cadence_open &= one.cadence_open;
         }
-        play
+        KeyPlay { first: first && play.opening, ..play }
     }
 
     /// Returns the keys in play once slice `at` of the chord that begins on `chord_start` is heard, for each
     /// possibility (`One::settle`).
     pub fn settle(self, slices: &[Slice], at: usize, chord_start: usize) -> KeyPlay {
-        let KeyPlay { established, opening, cadence_open, lead, .. } = self;
+        let KeyPlay { established, opening, cadence_open, lead, first, .. } = self;
         let settled = |(in_play, tonicized)| {
             let one = One { established, in_play, opening, cadence_open, lead, tonicized };
-            one.settle(slices, at, chord_start).play()
+            KeyPlay { first, ..one.settle(slices, at, chord_start).play() }
         };
         let mut each = self.locals.each().map(settled);
         let first = each.next().unwrap_or(self);
@@ -263,7 +287,14 @@ impl KeyPlay {
 impl One {
     fn play(&self) -> KeyPlay {
         let One { established, in_play, opening, cadence_open, lead, tonicized } = *self;
-        KeyPlay { established, locals: Locals::one(in_play, tonicized), opening, cadence_open, lead }
+        KeyPlay {
+            established,
+            locals: Locals::one(in_play, tonicized),
+            opening,
+            cadence_open,
+            lead,
+            first: false,
+        }
     }
 }
 

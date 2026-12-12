@@ -61,6 +61,11 @@ pub enum Alternative {
     /// applied chord, stays in play while the last form of the key held's fourth degree heard is the raised one,
     /// and an applied chord to its own dominant keeps it in play.
     DominantKeyStays = 131072,
+    /// Decision 4, proposed revision ("The key of the first chord"): where the first chord is the tonic triad of the
+    /// opening reading's key, that reading is held beside the other opening readings as a key held: no note outside
+    /// its scale rules it out, and a sign that settles another opening reading leaves it held, the other key coming
+    /// in beside it as a local tonic.
+    FirstChordKey = 262144,
 }
 
 static ON: AtomicU32 = AtomicU32::new(0);
