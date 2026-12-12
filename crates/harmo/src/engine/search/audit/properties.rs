@@ -13,6 +13,7 @@ use crate::engine::search::listener::state::ListenerState;
 use crate::memory::key::play::{KeyPlay, Locals};
 use crate::rules::chord::contradiction::{points_to_new_chord, states_no_chord};
 use crate::rules::function::vocabulary::interpret;
+use crate::rules::key::in_play::raised_sixth_rises;
 use crate::rules::key::opening::holds_notes;
 use crate::rules::key::sign::sign_of;
 use crate::score::slicing::Slice;
@@ -130,8 +131,9 @@ fn altered_member(chord: crate::theory::chord::Chord, slices: &[Slice], index: u
 /// mode, or by its tonic triad, however read (whose signs `memory::key::play` tests), or by a chord with a note
 /// outside the key established,
 /// the accidental that "create[s] a leading tone to the root of the chord being tonicized" (Kostka, Payne and
-/// Almén 2023, p. 256).
-pub fn local_tonics_without_event(holding: &[SliceAudit]) -> Vec<String> {
+/// Almén 2023, p. 256), or, as the key on a minor key's lowered seventh, by that minor key's raised sixth moving up
+/// to the lowered seventh (docs/design/listener-state.md, "A minor key's scale, as the signs read it").
+pub fn local_tonics_without_event(holding: &[SliceAudit], slices: &[Slice]) -> Vec<String> {
     let mut found = Vec::new();
     for (slice, record) in records(holding) {
         for stated in kept(record).map(|(at, _)| &record.stated[at]) {
@@ -140,7 +142,11 @@ pub fn local_tonics_without_event(holding: &[SliceAudit]) -> Vec<String> {
             let Some(local) = state.play.locals.keys().find(is_new) else { continue };
             let established = state.play.established;
             let read_in_it = state.function.key.tonic == local.tonic || is_tonic_triad(state, local);
-            if !read_in_it && is_diatonic(state.chord, established) {
+            let minors = std::iter::once(before.established).chain(before.locals.keys());
+            let stepped = minors
+                .filter(|minor| minor.tonic - 2 == local.tonic)
+                .any(|minor| raised_sixth_rises(minor, slices, slice));
+            if !read_in_it && !stepped && is_diatonic(state.chord, established) {
                 found.push(format!(
                     "slice {slice}: {local} comes into play within {} by {}, with no note outside {}",
                     established.name(),

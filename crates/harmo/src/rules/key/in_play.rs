@@ -207,9 +207,14 @@ fn subtonic(held: Key, local: Option<Key>, lead: Option<Lead>, heard: &Heard) ->
         let from_subdominant = lead
             .is_some_and(|lead| lead.root == minor.tonic - 1 && lead.goal == key.tonic)
             && tonic_triad_key(heard) == Some(key);
-        let stepped = raised_sixth_rises_to(minor.tonic + 3, key.tonic, heard.slices, heard.index);
-        (from_subdominant || stepped).then_some(key)
+        (from_subdominant || raised_sixth_rises(minor, heard.slices, heard.index)).then_some(key)
     })
+}
+
+/// Reports whether, at slice `index`, the minor key's raised sixth moves up by step to its lowered seventh in one
+/// line, the sign of the key on the lowered seventh that `subtonic` reads.
+pub fn raised_sixth_rises(minor: Key, slices: &[Slice], index: usize) -> bool {
+    minor.mode == Mode::Minor && raised_sixth_rises_to(minor.tonic + 3, minor.tonic - 2, slices, index)
 }
 
 /// Reports whether a note `to` struck on slice `index` follows `from` a semitone below in its own line.

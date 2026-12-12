@@ -72,7 +72,7 @@ fn found(check: impl Fn(&Analysis, &[Slice]) -> Vec<String>) -> Vec<String> {
 #[test]
 fn readings_enter_only_by_events() {
     let found = found(|analysis, slices| {
-        let local = local_tonics_without_event(&analysis.holding);
+        let local = local_tonics_without_event(&analysis.holding, slices);
         [readings_without_event(analysis, slices), local].concat()
     });
     assert!(found.is_empty(), "readings entered with no event:\n{}", found.join("\n"));

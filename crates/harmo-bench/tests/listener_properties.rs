@@ -41,7 +41,8 @@ const LISTED: usize = 5;
 #[test]
 fn readings_enter_only_by_events() {
     assert_holds("readings enter only by events", |analysis, slices| {
-        [readings_without_event(analysis, slices), local_tonics_without_event(&analysis.holding)].concat()
+        [readings_without_event(analysis, slices), local_tonics_without_event(&analysis.holding, slices)]
+            .concat()
     });
 }
 

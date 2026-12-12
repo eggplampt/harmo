@@ -327,7 +327,11 @@ impl One {
         play.opening &= !settles(before.lead, &heard, before.established);
         let (held, local) = (before.established, before.in_play);
         let own_tonic = local.is_some_and(|local| is_local_tonic(&heard, local));
-        let sign = sign_of_new_key(held, local, before.lead, &heard).filter(|_| !own_tonic);
+        // The key on a minor key's lowered seventh is a sign against a minor key heard as a key; an opening reading
+        // is only a scale that holds the notes, both forms of its sixth and seventh degrees among them.
+        let opening_subtonic = |sign: &(Key, Sign)| before.opening && sign.1 == Sign::Subtonic;
+        let sign = sign_of_new_key(held, local, before.lead, &heard)
+            .filter(|sign| !own_tonic && !opening_subtonic(sign));
         let sign = match (sign, local) {
             (Some((goal, Sign::Applied)), Some(local)) if keeps_dominant_key(held, local, goal) => {
                 Some((local, Sign::Applied))
