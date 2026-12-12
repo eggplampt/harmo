@@ -87,7 +87,7 @@ pub fn states_another_chord(slice: &Slice, chord: Chord) -> bool {
 
 /// Returns whether the notes sounding in the slice, struck or held, hold a whole triad, as spelled, with a note
 /// outside `chord`, as `states_another_chord` reads them.
-fn sounds_another_chord(slice: &Slice, chord: Chord) -> bool {
+pub fn sounds_another_chord(slice: &Slice, chord: Chord) -> bool {
     holds_another_chord(slice, chord, false)
 }
 

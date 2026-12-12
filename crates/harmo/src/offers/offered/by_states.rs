@@ -44,8 +44,8 @@ pub fn offered_by_states(heard: &Heard, pool: &OfferPool, config: &OfferConfig) 
 /// a seventh chord not yet in play (`lacks_identifying_member`).
 fn held_readings(heard: &Heard, pool: &OfferPool, config: &OfferConfig) -> Vec<Sourced> {
     let mut held: Vec<Sourced> = Vec::new();
-    for &hypothesis in &pool.hypotheses {
-        let Some(label) = heard.reading_at(hypothesis, heard.now()) else { continue };
+    for (hypothesis, label) in pool.read_hypotheses() {
+        let Some(label) = label else { continue };
         let candidate = Candidate { hypothesis, label: &label, at: heard.now() };
         if is_new(&held, &label) && !lacks_identifying_member(heard, config.offer_filter, &candidate) {
             held.push((hypothesis, label, if pool.is_merged(hypothesis) { "past" } else { "held" }));

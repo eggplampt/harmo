@@ -130,6 +130,55 @@ pub fn report(pending: &Pending, moment: &Moment, held: &[Held]) {
     if std::env::var("HARMO_LISTENER_CHORDS").is_ok_and(|v| v == "2") {
         print_chords(slices, index, &segments, &kinds);
     }
+    report_carried(slices, index, &segments, &kinds);
+}
+
+/// Prints, for the states holding a chord carried at the slice, what keeps it: whether the notes state no chord
+/// there, the notes outside it sounding, by how their lines class them (or as struck before and held, or not yet
+/// shown), and whether the notes within a quarter note of the slice state another chord outright.
+fn report_carried(slices: &[Slice], index: usize, segments: &[ChordSegment], kinds: &[ChordKind]) {
+    use crate::rules::chord::condition::change::{sounds_another_chord, states_another_chord};
+    use crate::rules::chord::contradiction::states_no_chord;
+    use crate::rules::chord::nonchord_tone::NoteLine;
+    let carried: Vec<&ChordSegment> =
+        segments.iter().zip(kinds).filter(|(_, k)| **k == ChordKind::Carried).map(|(s, _)| s).collect();
+    if carried.is_empty() {
+        return;
+    }
+    let at = slices[index].start;
+    let near = slices.iter().filter(|s| s.start < at + 1.0 && s.start + s.duration > at - 1.0);
+    let union = near.flat_map(|s| s.notes.iter()).fold(0u16, |set, n| set | 1 << n.midi.rem_euclid(12));
+    let line = states_no_chord(slices, index);
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    let slice = &slices[index];
+    for segment in &carried {
+        let chord = segment.chord;
+        let members = chord.members().fold(0u16, |set, tpc| set | 1 << crate::pitch::pitch_class(tpc));
+        let outlines = crate::score::thin_texture::states_chord(union) && union & !members != 0;
+        *counts.entry(format!("outlines_other={outlines}")).or_default() += 1;
+        let why = match (segment.listening.change.is_some(), states_another_chord(slice, chord)) {
+            (true, _) => "change_in_play",
+            (false, true) => "states_other_now",
+            _ if sounds_another_chord(slice, chord) => "other_held_not_struck",
+            _ if outlines => "outlined_over_time",
+            _ => "no_other_chord",
+        };
+        *counts.entry(format!("why:{why}")).or_default() += 1;
+        *counts.entry(format!("pending={}", segment.listening.unresolved().count())).or_default() += 1;
+        for note in slices[index].notes.iter().filter(|n| chord.member_index_enharmonic(n.tpc).is_none()) {
+            let name = match note.attacked {
+                false => "held".to_string(),
+                true => {
+                    let kind = NoteLine::of(slices, index, note).kind(false, false);
+                    kind.map_or("nokind".to_string(), |k| format!("{k:?}"))
+                }
+            };
+            *counts.entry(format!("note:{name}")).or_default() += 1;
+        }
+    }
+    let mut counts: Vec<_> = counts.into_iter().map(|(k, n)| format!("{k}:{n}")).collect();
+    counts.sort();
+    eprintln!("carried slice={index} line={line} states={} {}", carried.len(), counts.join(" "));
 }
 
 /// Prints the slice's notes and each chord held, with its members heard, where it began and its kind.
