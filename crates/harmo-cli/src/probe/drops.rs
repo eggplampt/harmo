@@ -128,8 +128,8 @@ pub fn run(args: &Args) -> Result<(), String> {
             let beam_loose = beam.iter().position(|&h| reads(h).is_some_and(|l| loose(&l))).map(|i| {
                 (i, best - heard.score(beam[i]), reads(beam[i]).map(|l| reading_text(&l)).unwrap_or_default())
             });
-            let past = |pool: &Option<OfferPool>, test: &dyn Fn(&Label) -> bool| {
-                let pool = pool.as_ref()?;
+            let past = |pool: Option<&OfferPool>, test: &dyn Fn(&Label) -> bool| {
+                let pool = pool?;
                 (pool.hypotheses.iter().copied())
                     .filter(|&h| pool.is_merged(h) && reads(h).is_some_and(|l| test(&l)))
                     .map(|h| {
@@ -152,9 +152,9 @@ pub fn run(args: &Args) -> Result<(), String> {
                 offered,
                 beam_exact,
                 beam_loose,
-                past_exact: past(&pool, &exact).map(|p| p.0),
-                past_exact_unfiltered: past(&every, &exact).map(|p| p.0),
-                past_loose_unfiltered: past(&every, &loose),
+                past_exact: past(pool.as_deref(), &exact).map(|p| p.0),
+                past_exact_unfiltered: past(every.as_ref(), &exact).map(|p| p.0),
+                past_loose_unfiltered: past(every.as_ref(), &loose),
                 safety_stops: (analysis.safety_stops.iter())
                     .filter(|s| at <= s.slice && s.slice <= until)
                     .map(|s| (s.slice, s.held))
