@@ -1,0 +1,69 @@
+C005: piano-sonatas-mozart-wolfgang-amadeus-k576-3, measure 35, time 68 (quarter notes from the start)
+judging point: time 76 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: viio/V | A: vi2
+chord to judge: I in E (E major), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k576-3 around 68
+--- expert (main)
+m31        60.00   A: V65/ii [F#Mm7]
+m31        61.00   A: ii [Bm]
+m32        62.00   A: V65 [EMm7]
+m32        63.00   A: I [AM]
+m33        64.00   A: vi [F#m]
+m33        64.50   A: vio [F#d]
+m33        65.00   A: It6 [D#It+6]
+m34        66.00   A: V [EM]
+m35        68.00   A: viio/V [D#d]
+--- expert (DT)
+m31        60.00   A: V65/ii [F#Mm7]
+m31        61.00   A: ii [Bm]
+m32        62.00   A: V65 [EMm7]
+m32        63.00   A: I [AM]
+m33        64.00   A: vi [F#m]
+m33        65.00   A: It6 [D#It+6]
+m34        66.00   A: V [EM]
+m35        68.00   A: vi2 [F#mm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m31 60: A#4 E5 G5
+  m31 60.5: F#5 [A#4 E5]
+  m31 61: B4 D5
+  m31 61.5: D6 [B4 D5]
+  m32 62: G#4 F5 [D5]
+  m32 62.5: E5 [G#4 D5]
+  m32 63: A4 C#5
+  m32 63.5: E5 [A4 C#5]
+  m32 63.75: C#6 [A4 C#5]
+  m33 64: F#4 B5 [C#5]
+  m33 64.5: C5 A5 [F#4]
+  m33 65: F4 B4 [A5]
+  m33 65.5: A4 D#5 [F4]
+  m34 66: E4 G#4 E5
+  m34 66.75: F#5 [E4 G#4]
+  m34 66.875: E5 [E4 G#4]
+  m34 67: D#5
+  m34 67.5: E5
+  m35 68: E3 E4 A4 E#5   <== the moment
+  m35 68.5: F#5 [E3 E4 A4]
+  m35 68.75: D#4 [E3 A4 F#5]
+  m35 68.875: E4 [E3 A4 F#5]
+  m35 69: F#4 F#5 [E3 A4]
+  m35 69.5: E4 [E3 A4]
+  m36 70: E3 E4 B4 G#5
+  m36 70.5: D4 [E3 B4 G#5]
+  m36 70.75: A5 [E3 D4 B4]
+  m36 70.875: G#5 [E3 D4 B4]
+  m36 71: D4 F#5 [E3 B4]
+  m36 71.5: G#5 [E3 B4]
+  m37 72: E3 C#4 E5 G#5
+  m37 72.5: A5 [E3 C#4 E5]
+  m37 72.75: B3 [E3 E5 A5]
+  m37 72.875: C#4 [E3 E5 A5]
+  m37 73: D4 A5 [E3 E5]
+  m37 73.5: C#4 [E3 E5]
+  m38 74: E3 C#4 G#5 B5
+  m38 74.5: B3 [E3 G#5 B5]
+  m38 74.75: C#6 [E3 B3 G#5]
+  m38 74.875: B5 [E3 B3 G#5]
+  m38 75: B3 A5 [E3 G#5]
+  m38 75.5: B5 [E3 G#5]
+  m39 76: E4 A4 E5 C#6   (last onset heard by the judging point)

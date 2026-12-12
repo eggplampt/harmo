@@ -81,11 +81,12 @@ fn entry_without_event(
 
 /// Returns a note of slice `index` that sounds a member of the chord altered: the same letter with another
 /// accidental, as F sharp against a D minor chord (docs/design/listener-state.md, "Four states of a reading"),
-/// unless the note's line passes through it or turns on it by step, as a
+/// unless the member sounds with it and the note's line passes through it or turns on it by step, as a
 /// chromatic passing or neighbor tone (Kostka, Payne and Almén 2023, p. 187).
 fn altered_member(chord: crate::theory::chord::Chord, slices: &[Slice], index: usize) -> Option<String> {
     use crate::rules::chord::nonchord_tone::{NonchordKind, NoteLine};
     let slice = &slices[index];
+    let sounds = |tpc: crate::pitch::Tpc| slice.notes.iter().any(|note| note.tpc == tpc);
     let against =
         |tpc: crate::pitch::Tpc| move |m: &crate::pitch::Tpc| *m != tpc && (m - tpc).rem_euclid(7) == 0;
     let is_chromatic_tone = |note: &crate::score::slicing::SliceNote| {
@@ -93,7 +94,8 @@ fn altered_member(chord: crate::theory::chord::Chord, slices: &[Slice], index: u
         matches!(kind, Some(NonchordKind::PassingTone | NonchordKind::NeighboringTone))
     };
     let altered = |note: &&crate::score::slicing::SliceNote| {
-        chord.members().any(|m| against(note.tpc)(&m)) && !is_chromatic_tone(note)
+        let beside = chord.members().filter(|&m| sounds(m)).any(|m| against(note.tpc)(&m));
+        chord.members().any(|m| against(note.tpc)(&m)) && !(beside && is_chromatic_tone(note))
     };
     slice.notes.iter().find(altered).map(|note| crate::pitch::tpc_name(note.tpc))
 }

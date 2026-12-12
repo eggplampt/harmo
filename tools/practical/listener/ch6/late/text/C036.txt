@@ -1,0 +1,50 @@
+C036: variations-and-grounds-beethoven-ludwig-van-woo-73, measure 171, time 670.5 (quarter notes from the start)
+judging point: time 678.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: Bb: V7 | Bb: V7
+chord to judge: V2 in bb (B-flat minor), as a Roman numeral
+
+=== variations-and-grounds-beethoven-ludwig-van-woo-73 around 670.5
+--- expert (main)
+m166      663.00   Bb: V [FM]
+m167      664.50   Bb: I [BbM]
+m169      667.50   Bb: V7 [FMm7]
+--- expert (B)
+m166      663.00   Bb: V [FM]
+m167      664.50   Bb: I [BbM]
+m169      667.50   Bb: V7 [FMm7]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  mX1 664: F4
+  m167 664.5: Bb2 F3 Bb3 D4 F4
+  m167 665: Bb4 [Bb2 F3 Bb3 D4]
+  m167 665.5: Bb2 F3 Bb3 D4 Bb4
+  m168 666: Bb2 F3 Bb3 D4 Bb4
+  m168 666.25: A4 [Bb2 F3 Bb3 D4]
+  m168 666.5: Bb4 [Bb2 F3 Bb3 D4]
+  m168 666.75: C5 [Bb2 F3 Bb3 D4]
+  m168 667: Bb2 F3 Bb3 D4 D5
+  m169 667.5: Bb2 Eb3 F3 A3 Eb4 B4
+  m169 668: Eb4 C5 [Bb2 Eb3 F3 A3]
+  m169 668.5: Bb2 Eb3 F3 A3 [Eb4 C5]
+  m170 669: Bb2 Eb3 F3 A3 [Eb4 C5]
+  m170 669.5: Eb4 F4 [Bb2 Eb3 F3 A3]
+  m170 670: Bb2 Eb3 F3 A3 Eb4 F4
+  m171 670.5: Bb2 Eb3 F3 A3 Eb4 F4   <== the moment
+  m171 671: C5 [Bb2 Eb3 F3 A3 Eb4]
+  m171 671.5: Bb2 Eb3 F3 A3 Eb4 C5
+  m172 672: Bb2 Eb3 F3 A3 D5
+  m172 672.25: C5 [Bb2 Eb3 F3 A3]
+  m172 672.5: B4 [Bb2 Eb3 F3 A3]
+  m172 672.75: C5 [Bb2 Eb3 F3 A3]
+  m172 673: Bb2 Eb3 F3 A3 F5
+  m173 673.5: Bb2 D3 F3 Bb3 C#5
+  m173 674: D4 D5 [Bb2 D3 F3 Bb3]
+  m173 674.5: Bb2 D3 F3 Bb3 [D4 D5]
+  m174 675: Bb2 D3 F3 Bb3 [D4 D5]
+  m174 675.5: Bb4 [Bb2 D3 F3 Bb3]
+  m174 676: Bb2 D3 F3 Bb3 Bb4
+  m175 676.5: Bb2 Eb3 G3 Bb4
+  m175 677: Eb5 [Bb2 Eb3 G3]
+  m175 677.5: Bb2 Eb3 G3
+  m175 677.75: Eb5 [Bb2 Eb3 G3]
+  m176 678: Bb2 Eb3 G3 Eb5
+  m176 678.5: G5 [Bb2 Eb3 G3]   (last onset heard by the judging point)

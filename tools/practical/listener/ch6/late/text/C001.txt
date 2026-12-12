@@ -1,0 +1,54 @@
+C001: piano-sonatas-mozart-wolfgang-amadeus-k331-2, measure 75, time 223 (quarter notes from the start)
+judging point: time 231 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: C: I | C: I
+chord to judge: vio in e (E minor), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k331-2 around 223
+--- expert (main)
+m73       216.00   C: I [CM]
+m73       218.00   C: V65 [GMm7]
+m74       219.00   C: I [CM]
+m74       221.00   C: V65 [GMm7]
+m75       222.00   C: I [CM]
+--- expert (DT)
+m73       216.00   C: I [CM]
+m73       218.00   C: V65 [GMm7]
+m74       219.00   C: I [CM]
+m74       221.00   C: V65 [GMm7]
+m75       222.00   C: I [CM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m72 215: E5
+  m72 215.5: F5
+  m73 216: C4 C#4 G5
+  m73 216.5: E4 [C4 G5]
+  m73 217: G4 G5 [C4]
+  m73 217.5: E4 [C4 G5]
+  m73 218: B3 F4 [G5]
+  m73 218.5: D4 G5 [B3]
+  m74 219: C4 C#4 C6
+  m74 219.5: E4 [C4 C6]
+  m74 220: G4 G5 [C4]
+  m74 220.5: E4 [C4 G5]
+  m74 221: B3 F4
+  m74 221.5: D4 [B3]
+  m75 222: C4 C#4 G5
+  m75 222.5: E4 [C4 G5]
+  m75 223: G4 G5 [C4]   <== the moment
+  m75 223.5: E4 [C4 G5]
+  m75 224: B3 F4 [G5]
+  m75 224.5: D4 G5 [B3]
+  m76 225: C4 C#4 C6
+  m76 225.5: E4 [C4 C6]
+  m76 226: G4 G5 [C4]
+  m76 226.5: E4 [C4 G5]
+  m76 227: C4
+  m76 227.5: E4
+  m76 227.75: G5 [E4]
+  m77 228: Bb3 B3 E6
+  m77 228.5: C4 [Bb3 E6]
+  m77 229: E4 G5 [Bb3]
+  m77 229.5: G4 [Bb3 G5]
+  m77 230: E4
+  m77 230.5: C4
+  m77 230.75: G5 [C4]
+  m78 231: A3 E6   (last onset heard by the judging point)
