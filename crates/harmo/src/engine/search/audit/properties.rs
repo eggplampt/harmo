@@ -23,8 +23,10 @@ use std::hash::{Hash, Hasher};
 
 /// Property 1, readings enter only by events: every segment stored that opens a new chord does so where the
 /// notes point away from the chord before it, and every segment in a key other than the one its history held
-/// opens at a sign of that key, at the music going on in the key before a key in play, or, at the first slice,
-/// in a key whose scale holds the notes (unless the scale test was set aside there).
+/// opens at a sign of that key, at the music going on in the key before a key in play, where the chord brings
+/// that key into play, or, at the first slice, in a key whose scale holds the notes (unless the scale test was set
+/// aside there). A segment named anew in another key as it goes on is named so only where that key comes into
+/// play at the slice (`listener::answers::name_in_keys_brought_in`).
 pub fn readings_without_event(analysis: &Analysis, slices: &[Slice]) -> Vec<String> {
     let layers = &analysis.layers;
     let mut found = Vec::new();
@@ -34,6 +36,7 @@ pub fn readings_without_event(analysis: &Analysis, slices: &[Slice]) -> Vec<Stri
         for id in (0..ranking.len()).map(|position| ranking.get(position)) {
             let hypothesis = layers.key.get(id);
             if hypothesis.parent != hypothesis.previous {
+                found.extend(named_anew_without_event(layers, (slice, id)));
                 continue;
             }
             found.extend(entry_without_event(layers, slices, (slice, id), undone));
@@ -76,9 +79,30 @@ fn entry_without_event(
         |held: Key| sign_of(Some(held), Some(before.reading()), (&reading, bass), (slices, slice)).is_some();
     let play = memory.play;
     let signed = signed_from(held) || signed_from(play.established) || play.locals.keys().any(signed_from);
-    let entered = key == held || signed || memory.play.holds(key);
+    let entered = key == held || signed || memory.play.holds(key) || brought_in(layers, id, play, key);
     (!entered)
         .then(|| format!("slice {slice}: {name} enters from {} with no sign of {}", held.name(), key.name()))
+}
+
+/// Reports whether a key out of play before a hypothesis's slice, `before`, is in play at it: the chord brings it in.
+fn brought_in(layers: &Layers, id: KeyHypothesisId, before: KeyPlay, key: Key) -> bool {
+    !before.holds(key) && layers.key_memory.keys_now(id).is_some_and(|now| now.play.holds(key))
+}
+
+/// Describes a hypothesis that goes on with its segment but names it in another key than the hypothesis it
+/// extends, where that key is not in play at its slice.
+fn named_anew_without_event(layers: &Layers, (slice, id): (usize, KeyHypothesisId)) -> Option<String> {
+    let hypothesis = layers.key.get(id);
+    let extended = layers.key.get(hypothesis.parent);
+    if extended.unit == hypothesis.unit {
+        return None;
+    }
+    let key = hypothesis.unit.key;
+    let named = layers.key_memory.keys_now(id).is_some_and(|now| now.play.holds(key));
+    (!named).then(|| {
+        let name = describe(&layers.segment(id));
+        format!("slice {slice}: {name} is named anew in {} where it is not in play", key.name())
+    })
 }
 
 /// Returns a note of slice `index` that sounds a member of the chord altered: the same letter with another

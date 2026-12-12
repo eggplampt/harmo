@@ -349,7 +349,8 @@ pub fn record_held(
         format!("{proposed} proposed, {through} accounted for by the tests of evidence")
     });
     if let Some((opening, merged, from_evidence)) = listener {
-        let accounted = opening.by_scale + opening.by_sign + opening.by_key + merged + tested;
+        let accounted =
+            (opening.by_scale + opening.by_sign + opening.by_key + merged + tested) - opening.named_anew;
         audit.add(Outcome::Unaccounted, from_evidence.abs_diff(accounted), || {
             format!("{from_evidence} came to the listener state, {accounted} accounted for")
         });

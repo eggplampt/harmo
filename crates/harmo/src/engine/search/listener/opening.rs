@@ -23,6 +23,8 @@ pub struct RuledOut {
     pub undone: bool,
     /// By naming the chord in a key out of play (`keys`).
     pub by_key: usize,
+    /// Added, naming a chord anew in a key it brings into play (`answers::name_in_keys_brought_in`).
+    pub named_anew: usize,
 }
 
 /// Drops the opening readings that the slice's notes or a sign of another key rule out, given the keys that signs
