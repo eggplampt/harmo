@@ -5,7 +5,7 @@
 
 use crate::engine::merged::Merged;
 use crate::engine::model::KeyHypothesisId;
-use crate::engine::search::listener::merge::opening_merged;
+use crate::engine::search::listener::merge::{identity, opening_merged};
 use crate::engine::search::listener::opening::{RuledOut, Stated};
 use crate::engine::search::listener::state::ListenerState;
 use crate::engine::search::pending::Pending;
@@ -57,10 +57,13 @@ impl ListenerRecord {
         self.stated = stated.iter().map(|(h, states)| stated_record(pending, h, *states)).collect();
     }
 
-    /// Records which of the stated hypotheses are held, best first, from their parents, states and scores.
+    /// Records which of the stated hypotheses are held, best first, from their parents, states and scores. A state
+    /// held may hold more local tonics than the hypothesis stated, where the key set merged others into it.
     pub fn record_held(&mut self, held: &[(KeyHypothesisId, ListenerState, f32)]) {
         let position = |(parent, state, score): &(KeyHypothesisId, ListenerState, f32)| {
-            let same = |s: &&StatedRecord| s.parent == *parent && s.state == *state && s.score == *score;
+            let same = |s: &&StatedRecord| {
+                s.parent == *parent && identity(&s.state) == identity(state) && s.score == *score
+            };
             self.stated.iter().position(|s| same(&s)).expect("a held hypothesis was stated")
         };
         self.held = held.iter().map(position).collect();
@@ -70,7 +73,9 @@ impl ListenerRecord {
     /// parents, states and scores, each with the position in `held` of the one held for its state.
     pub fn record_answers(&mut self, answers: &[((KeyHypothesisId, ListenerState, f32), usize)]) {
         let position = |&((parent, state, score), _): &((KeyHypothesisId, ListenerState, f32), usize)| {
-            let same = |s: &&StatedRecord| s.parent == parent && s.state == state && s.score == score;
+            let same = |s: &&StatedRecord| {
+                s.parent == parent && identity(&s.state) == identity(&state) && s.score == score
+            };
             self.stated.iter().position(|s| same(&s)).expect("an answer carried was stated")
         };
         self.answers = answers.iter().map(|answer| (position(answer), answer.1)).collect();

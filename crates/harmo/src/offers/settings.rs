@@ -61,6 +61,7 @@ pub const SETTINGS: &[Setting<OfferConfig>] = &[
                 c.engine.contradiction_test = 3;
                 c.engine.chord_entry = true;
                 c.engine.key_entry_sign = true;
+                c.engine.listener_key_set = true;
             }
         },
     },

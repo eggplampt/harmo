@@ -281,7 +281,11 @@ impl Analysis {
 
 pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     listener::alternative::set(config.listener_alternatives);
-    listener::merge::set_key_set(config.listener_key_set);
+    // Only the search that holds a listener state reads the key set: leaving it alone elsewhere keeps runs of
+    // other searches in the same process from changing it under one that does.
+    if config.listener_state {
+        listener::merge::set_key_set(config.listener_key_set);
+    }
     let stretches = stretch_starts(slices);
     let stopwatch = Stopwatch::start();
     let mut search = Search { rules, config, stopwatch, stretches: &stretches, audit: None };
