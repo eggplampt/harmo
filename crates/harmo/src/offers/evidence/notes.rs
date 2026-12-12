@@ -44,8 +44,6 @@ type Window = (PcWeights, Vec<Tpc>);
 pub struct MomentNotes {
     windows: [Window; 2],
     lowest: Vec<u8>,
-    /// The lowest note of each slice since the beat began, as a MIDI pitch.
-    lowest_pitches: Vec<i32>,
     /// Where nothing sounds from the beat's onset to the moment, the lowest note and the notes of the last slice
     /// before that sounded: what is heard through the rest.
     before_silence: Option<(u8, Window)>,
@@ -63,15 +61,13 @@ impl MomentNotes {
             .unwrap_or(heard.last() + 1);
         let lowest: Vec<u8> =
             (onset..=now).filter_map(|i| slices[i].bass()).map(|n| pitch_class(n.tpc)).collect();
-        let lowest_pitches: Vec<i32> =
-            (onset..=now).filter_map(|i| slices[i].bass()).map(|n| n.midi).collect();
         let last_sounding =
             (0..onset).rev().find(|&i| slices[i].bass().is_some()).filter(|_| lowest.is_empty());
         let before_silence = last_sounding
             .and_then(|i| slices[i].bass().map(|n| (pitch_class(n.tpc), span_notes(slices, i, i))));
         let windows = [span_notes(slices, now, now), span_notes(slices, onset, end - 1)];
         let leaves_ties_unsettled = heard.merged().at_every_slice;
-        MomentNotes { windows, lowest, lowest_pitches, before_silence, leaves_ties_unsettled }
+        MomentNotes { windows, lowest, before_silence, leaves_ties_unsettled }
     }
 
     /// Reports whether the notes of the moment's slice state the reading's chord: its root, third and any seventh
@@ -148,21 +144,9 @@ impl MomentNotes {
         let remembered =
             heard.bass_memory(heard.now()).and_then(|m| m.remembered).map(|b| pitch_class(b.tpc));
         let lowest = self.lowest.last().copied().or(self.before_silence.as_ref().map(|(lowest, _)| *lowest));
-        let is_bass_heard = lowest == Some(class) || remembered == Some(class) || self.passes_from(class);
+        let is_bass_heard = lowest == Some(class) || remembered == Some(class);
         let mut windows = self.windows.iter().chain(self.before_silence.as_ref().map(|(_, window)| window));
         is_bass_heard && windows.any(|window| identifies(label.chord(), window))
-    }
-
-    /// Reports whether the bass is the lowest note at the beat's onset and the lowest note since then has moved on
-    /// from it by step, as a passing or neighbor tone (docs/design/listener-state.md, "A past's bass, where the
-    /// lowest note at the moment is passing"): which note is the bass "will depend on the context, taking into
-    /// account such factors as metric placement, duration, and register" (Kostka, Payne and Almén 2023, p. 134), and
-    /// a passing tone fills "the space between two different chord tones" (Burstein and Straus 2016, p. 129).
-    fn passes_from(&self, class: u8) -> bool {
-        let mut line = self.lowest_pitches.clone();
-        line.dedup();
-        let by_step = line.windows(2).all(|pair| (1..=2).contains(&(pair[1] - pair[0]).abs()));
-        line.len() > 1 && self.lowest.first() == Some(&class) && by_step
     }
 
     /// Reports whether the notes of the moment itself support the reading's chord: its bass is the lowest note
