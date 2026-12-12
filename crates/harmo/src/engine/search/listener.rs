@@ -93,13 +93,13 @@ fn watch_merge(
     stated: &[(PendingKeyHypothesis, state::ListenerState)],
     held: &[merge::Held],
 ) {
-    let rank: std::collections::HashMap<&state::ListenerState, usize> =
-        held.iter().enumerate().map(|(i, h)| (&h.state, i)).collect();
+    let rank: std::collections::HashMap<state::ListenerState, usize> =
+        held.iter().enumerate().map(|(i, h)| (merge::identity(&h.state), i)).collect();
     let id = |h: &PendingKeyHypothesis| (h.parent, h.previous, h.reads, h.unit);
     let marked: Vec<(PendingKeyHypothesis, usize, bool)> = stated
         .iter()
         .map(|(h, s)| {
-            let r = rank[s];
+            let r = rank[&merge::identity(s)];
             (*h, r, id(&held[r].hypothesis) == id(h))
         })
         .collect();

@@ -94,8 +94,8 @@ pub fn local_tonics_without_event(holding: &[SliceAudit]) -> Vec<String> {
     for (slice, record) in records(holding) {
         for stated in record.held.iter().map(|&at| &record.stated[at]) {
             let (state, before) = (&stated.state, stated.play_before);
-            let is_new = |local: &Key| before.in_play.is_none_or(|k| k.tonic != local.tonic);
-            let Some(local) = state.play.in_play.filter(is_new) else { continue };
+            let is_new = |local: &Key| !before.locals.has_tonic(local.tonic);
+            let Some(local) = state.play.locals.keys().find(is_new) else { continue };
             let established = state.play.established;
             let read_in_it = state.function.key.tonic == local.tonic || is_tonic_triad(state, local);
             if !read_in_it && is_diatonic(state.chord, established) {
@@ -226,7 +226,7 @@ pub fn local_tonics_held_one_way(holding: &[SliceAudit]) -> Vec<String> {
             readings.entry(hash(&reading(state))).or_default().push(state.function.key);
         }
         for state in states.iter().filter(|s| !s.play.opening) {
-            let Some(local) = state.play.in_play else { continue };
+            let Some(local) = state.play.in_play() else { continue };
             let keys = &readings[&hash(&reading(state))];
             let established = state.play.established;
             for (answer, key) in [("modulated to", local), ("tonicized within", established)] {
@@ -381,7 +381,7 @@ fn describe_play(state: &ListenerState) -> String {
         "{}{}{}",
         if play.opening { "opening " } else { "" },
         play.established.name(),
-        play.in_play.map_or(String::new(), |k| format!("/{}", k.name())),
+        play.locals.keys().map(|k| format!("/{}", k.name())).collect::<String>(),
     )
 }
 
