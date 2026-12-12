@@ -1,0 +1,52 @@
+C022: piano-sonatas-mozart-wolfgang-amadeus-k284-3, measure 153, time 611 (quarter notes from the start)
+judging point: time 619 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: I | D: I
+chord to judge: III2 in b (B minor), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k284-3 around 611
+--- expert (main)
+m151      604.00   D: viiø43 [C#dm7]
+m152      606.00   D: I [DM]
+m152      607.00   D: ii6 [Em]
+m152      608.00   D: I64 [DM]
+m152      609.00   D: V [AM]
+m153      610.00   D: I [DM]
+--- expert (DT)
+m151      604.00   D: viiø65 [C#dm7]
+m152      606.00   D: I [DM]
+m152      607.00   D: ii6 [Em]
+m152      608.00   D: I64 [DM]
+m152      609.00   D: V [AM]
+m153      610.00   D: I [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m151 603: D#5 F#5
+  m151 603.5: E5 G5
+  m151 604: C#5 C#6
+  m151 604.5: G4 B4 [C#5 C#6]
+  m151 605: F#4 A4 C#5 C#6
+  m151 605.5: E4 G4 C#5 C#6
+  m152 606: D5 D6
+  m152 606.5: D4 F#4
+  m152 607: B4 B5
+  m152 607.5: G3 E4
+  m152 608: A4 A5
+  m152 608.5: A3 F#4
+  m152 609: C#5 C#6
+  m152 609.5: A3 E4
+  m153 610: D5 D6
+  m153 610.5: D4 [D5 D6]
+  m153 611: D3   <== the moment
+  mX18 612: A4
+  mX18 613: A4
+  mX18 613.5: G4
+  m154 614: D3 F#4
+  m154 614.5: E4 [D3]
+  m154 615: D4 [D3]
+  m154 615.5: C#3 [D4]
+  m154 616: B2 [D4]
+  m154 616.5: E4 [B2]
+  m154 617: F#4 [B2]
+  m154 617.5: A2 [F#4]
+  m155 618: G2 [F#4]
+  m155 618.5: B3 [G2]
+  m155 619: G4 [G2]   (last onset heard by the judging point)

@@ -6,9 +6,11 @@
 //! omitted without losing the flavor of the seventh chord" (p. 224), so a seventh chord is not in play until
 //! both have sounded. A member's letter sounding altered rules the chord out, as F♯ does D minor: where the
 //! chord would enter, whether or not the member itself sounds; as the chord goes on, unless the member sounds
-//! with it, where the altered note is a chromatic tone beside the member, however spelled, or unless its own
-//! line passes through it or turns on it by step, as a chromatic passing or neighbor tone does (G–G♯–A over C
-//! major; KPA p. 187): the note is then a nonchord tone, not the member altered.
+//! with it, where the altered note is a chromatic tone beside the member, however spelled. Neither rules it
+//! out where the note's own line passes through it or turns on it by step, as a chromatic passing or neighbor
+//! tone does (G–G♯–A over C major; KPA p. 187): the note is then a nonchord tone, not the member altered, at
+//! the chord's first slice as later, since an accented embellishment "appears at the very start of the chord"
+//! (Burstein and Straus 2016, p. 128).
 //!
 //! The fifth that may be left out is the perfect fifth. An augmented triad whose fifth has not sounded has the
 //! notes of the major triad on its root, which "E♭–G, fifth not heard" names as one unsettled reading
@@ -70,7 +72,7 @@ pub fn missing(context: &ChordSliceContext) -> Option<Missing> {
         .slice
         .notes
         .iter()
-        .filter(|note| context.is_opening || (note.attacked && !is_chromatic_tone(note)));
+        .filter(|note| (context.is_opening || note.attacked) && !is_chromatic_tone(note));
     let sounds = |tpc: Tpc| context.slice.notes.iter().any(|note| note.tpc == tpc);
     let is_altered = |heard: Tpc| {
         let against = |&tpc: &Tpc| letter_index(heard) == letter_index(tpc) && heard != tpc;

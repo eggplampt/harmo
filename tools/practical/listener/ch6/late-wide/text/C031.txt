@@ -1,0 +1,71 @@
+C031: piano-sonatas-mozart-wolfgang-amadeus-k576-3, measure 33, time 64 (quarter notes from the start)
+judging point: time 72 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: A: vi | A: vi
+chord to judge: viio6 in e (E minor), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k576-3 around 64
+--- expert (main)
+m29        56.00   A: iii [C#m]
+m29        57.00   A: viio6/ii [A#d]
+m30        58.00   A: ii6 [Bm]
+m30        59.00   A: viio6/ii [A#d]
+m30        59.50   A: ii [Bm]
+m31        60.00   A: V65/ii [F#Mm7]
+m31        61.00   A: ii [Bm]
+m32        62.00   A: V65 [EMm7]
+m32        63.00   A: I [AM]
+m33        64.00   A: vi [F#m]
+--- expert (DT)
+m29        56.00   A: iii [C#m]
+m29        57.00   A: viio6/ii [A#d]
+m30        58.00   A: ii6 [Bm]
+m30        59.00   A: viio6/ii [A#d]
+m30        59.50   A: ii [Bm]
+m31        60.00   A: V65/ii [F#Mm7]
+m31        61.00   A: ii [Bm]
+m32        62.00   A: V65 [EMm7]
+m32        63.00   A: I [AM]
+m33        64.00   A: vi [F#m]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m29 56: B#3
+  m29 56.5: C#4 E6
+  m29 56.75: G#5 [C#4]
+  m29 57: C#4 B5
+  m29 57.5: A#5
+  m30 58: B5
+  m30 58.5: D5 F#5 [B5]
+  m30 58.75: A#5 [D5 F#5]
+  m30 58.875: B5 [D5 F#5]
+  m30 59: C#5 E5 C#6
+  m30 59.5: B4 D5 D6
+  m31 60: A#4 E5 G5
+  m31 60.5: F#5 [A#4 E5]
+  m31 61: B4 D5
+  m31 61.5: D6 [B4 D5]
+  m32 62: G#4 F5 [D5]
+  m32 62.5: E5 [G#4 D5]
+  m32 63: A4 C#5
+  m32 63.5: E5 [A4 C#5]
+  m32 63.75: C#6 [A4 C#5]
+  m33 64: F#4 B5 [C#5]   <== the moment
+  m33 64.5: C5 A5 [F#4]
+  m33 65: F4 B4 [A5]
+  m33 65.5: A4 D#5 [F4]
+  m34 66: E4 G#4 E5
+  m34 66.75: F#5 [E4 G#4]
+  m34 66.875: E5 [E4 G#4]
+  m34 67: D#5
+  m34 67.5: E5
+  m35 68: E3 E4 A4 E#5
+  m35 68.5: F#5 [E3 E4 A4]
+  m35 68.75: D#4 [E3 A4 F#5]
+  m35 68.875: E4 [E3 A4 F#5]
+  m35 69: F#4 F#5 [E3 A4]
+  m35 69.5: E4 [E3 A4]
+  m36 70: E3 E4 B4 G#5
+  m36 70.5: D4 [E3 B4 G#5]
+  m36 70.75: A5 [E3 D4 B4]
+  m36 70.875: G#5 [E3 D4 B4]
+  m36 71: D4 F#5 [E3 B4]
+  m36 71.5: G#5 [E3 B4]
+  m37 72: E3 C#4 E5 G#5   (last onset heard by the judging point)
