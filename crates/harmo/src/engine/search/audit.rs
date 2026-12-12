@@ -184,7 +184,7 @@ impl View<'_> {
     /// where the reading may open after it.
     fn tested(&self, p: usize, opening: &Opening) -> Option<Outcome> {
         let exit = &self.exits.keys[p];
-        if !self.rules.key.admits(exit.held, &opening.reading) {
+        if !self.exits.admits(p, &opening.reading, self.rules) {
             return Some(Outcome::NotAdmitted);
         }
         if self.needs_sign && !self.exits.has_sign(p, opening, (self.moment, self.listener)) {

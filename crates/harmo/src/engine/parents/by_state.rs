@@ -45,7 +45,11 @@ impl SignClasses {
         let mut outer: HashMap<_, usize> = HashMap::new();
         let mut inner: HashMap<_, (usize, usize)> = HashMap::new();
         for (position, exit) in exits.keys.iter().enumerate() {
-            let read_by_sign = (exit.memory.map(|memory| memory.held.key), exit.segment.map(|s| s.reading()));
+            let mut held = [None; 3];
+            for (slot, key) in held.iter_mut().zip(exit.keys_read()) {
+                *slot = Some(key.map(|key| key.key));
+            }
+            let read_by_sign = (held, exit.segment.map(|s| s.reading()));
             let read_before = exit.memory.map(|memory| {
                 let held = memory.held;
                 (memory.play, (!listener).then(|| (held.before, is_borne_out(&held))))
@@ -290,11 +294,15 @@ impl Exits {
         None
     }
 
-    /// Reports whether a sign in the notes brings the opening's key into play after the history of one exit.
+    /// Reports whether a sign in the notes brings the opening's key into play after the history of one exit, from
+    /// the key it holds or another key read as held (`Exits::read_keys_in_play`).
     fn sign_in_notes(&self, position: usize, opening: &Opening, moment: &Moment) -> bool {
         let exit = &self.keys[position];
-        let (held, previous) = (exit.memory.map(|memory| memory.held.key), exit.segment.map(|s| s.reading()));
-        sign_of(held, previous, (&opening.reading, opening.bass), (moment.slices, moment.index)).is_some()
+        let previous = exit.segment.map(|s| s.reading());
+        let signed = |held: Option<Key>| {
+            sign_of(held, previous, (&opening.reading, opening.bass), (moment.slices, moment.index)).is_some()
+        };
+        exit.keys_read().any(|held| signed(held.map(|held| held.key)))
     }
 
     /// Returns the listener state that the history of one exit leaves once the opening's reading opens after it

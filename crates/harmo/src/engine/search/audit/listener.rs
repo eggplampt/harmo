@@ -36,8 +36,11 @@ pub struct ListenerRecord {
     pub stated: Vec<StatedRecord>,
     /// For each hypothesis held, best first, its index in `stated`.
     pub held: Vec<usize>,
-    /// The hypotheses stored for those held, in the same order, once the slice is committed; shorter where the
-    /// safety stop cut what was held.
+    /// For each answer carried beside a hypothesis held (`search::listener::answers`), best first, its index in
+    /// `stated` and the position in `held` of the hypothesis held for its state.
+    pub answers: Vec<(usize, usize)>,
+    /// The hypotheses stored for those held, in the same order, then for the answers carried, once the slice is
+    /// committed; shorter where the safety stop cut what was held.
     pub stored: Vec<KeyHypothesisId>,
 }
 
@@ -63,9 +66,19 @@ impl ListenerRecord {
         self.held = held.iter().map(position).collect();
     }
 
-    /// Returns how many stated hypotheses were merged into one held for the same state.
+    /// Records which of the stated hypotheses are carried as answers beside one held, best first, from their
+    /// parents, states and scores, each with the position in `held` of the one held for its state.
+    pub fn record_answers(&mut self, answers: &[((KeyHypothesisId, ListenerState, f32), usize)]) {
+        let position = |&((parent, state, score), _): &((KeyHypothesisId, ListenerState, f32), usize)| {
+            let same = |s: &&StatedRecord| s.parent == parent && s.state == state && s.score == score;
+            self.stated.iter().position(|s| same(&s)).expect("an answer carried was stated")
+        };
+        self.answers = answers.iter().map(|answer| (position(answer), answer.1)).collect();
+    }
+
+    /// Returns how many stated hypotheses were merged into one held for the same state, not carried as answers.
     pub fn merged(&self) -> usize {
-        self.stated.len() - self.held.len()
+        self.stated.len() - self.held.len() - self.answers.len()
     }
 }
 

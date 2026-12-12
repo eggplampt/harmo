@@ -8,7 +8,6 @@ use super::{Outcome, SliceAudit};
 use crate::engine::layers::Layers;
 use crate::engine::model::{KeyHypothesisId, KeySegment};
 use crate::engine::search::Analysis;
-use crate::engine::search::listener::census::reading;
 use crate::engine::search::listener::state::ListenerState;
 use crate::rules::chord::contradiction::points_to_new_chord;
 use crate::rules::function::vocabulary::interpret;
@@ -74,7 +73,10 @@ fn entry_without_event(
     let memory = layers.closed_memory(parent, slices);
     let held = memory.held.key;
     let bass = segment.heard.bass_tpc();
-    let signed = sign_of(Some(held), Some(before.reading()), (&reading, bass), (slices, slice)).is_some();
+    let signed_from =
+        |held: Key| sign_of(Some(held), Some(before.reading()), (&reading, bass), (slices, slice)).is_some();
+    let play = memory.play;
+    let signed = signed_from(held) || signed_from(play.established) || play.in_play.is_some_and(signed_from);
     let entered = key == held || signed || memory.play.holds(key);
     (!entered)
         .then(|| format!("slice {slice}: {name} enters from {} with no sign of {}", held.name(), key.name()))
@@ -95,7 +97,7 @@ fn altered_member(chord: crate::theory::chord::Chord, slice: &Slice) -> Option<S
 pub fn local_tonics_without_event(holding: &[SliceAudit]) -> Vec<String> {
     let mut found = Vec::new();
     for (slice, record) in records(holding) {
-        for stated in record.held.iter().map(|&at| &record.stated[at]) {
+        for stated in kept(record).map(|(at, _)| &record.stated[at]) {
             let (state, before) = (&stated.state, stated.play_before);
             let is_new = |local: &Key| before.in_play.is_none_or(|k| k.tonic != local.tonic);
             let Some(local) = state.play.in_play.filter(is_new) else { continue };
@@ -115,19 +117,47 @@ pub fn local_tonics_without_event(holding: &[SliceAudit]) -> Vec<String> {
     found
 }
 
-/// Property 2, first part: no two hypotheses held after a slice leave the same state.
+/// Property 2, first part: no two hypotheses held after a slice leave the same state, whatever their answers to
+/// its open questions, and no two answers carried beside one are the same.
 pub fn states_held_twice(holding: &[SliceAudit]) -> Vec<String> {
     let mut found = Vec::new();
     for (slice, record) in records(holding) {
-        let mut seen: HashMap<&ListenerState, usize> = HashMap::new();
+        let mut seen: HashMap<ListenerState, usize> = HashMap::new();
         for &at in &record.held {
-            let state = &record.stated[at].state;
+            let state = record.stated[at].state.without_answers();
             if let Some(first) = seen.insert(state, at) {
                 found.push(format!("slice {slice}: hypotheses {first} and {at} held for {state:?}"));
             }
         }
+        let mut answers: HashMap<&ListenerState, usize> = HashMap::new();
+        for (at, _) in kept(record) {
+            let state = &record.stated[at].state;
+            if let Some(first) = answers.insert(state, at) {
+                found.push(format!(
+                    "slice {slice}: hypotheses {first} and {at} carry one answer of {state:?}"
+                ));
+            }
+        }
+        for &(at, held) in &record.answers {
+            let (answer, own) = (&record.stated[at].state, &record.stated[record.held[held]].state);
+            if answer.without_answers() != own.without_answers() {
+                found.push(format!("slice {slice}: hypothesis {at} carried beside another state"));
+            }
+        }
     }
     found
+}
+
+/// Returns each hypothesis kept after a slice, held for its state or carried beside one as an answer, as its index
+/// in `stated` with its position among those stored: those held first, then the answers carried.
+fn kept(record: &ListenerRecord) -> impl Iterator<Item = (usize, usize)> + '_ {
+    record
+        .held
+        .iter()
+        .copied()
+        .chain(record.answers.iter().map(|&(at, _)| at))
+        .enumerate()
+        .map(|(i, at)| (at, i))
 }
 
 /// Property 2, second part: every hypothesis merged into one held for its state, on an extension or where a
@@ -140,8 +170,8 @@ pub fn pasts_not_kept(holding: &[SliceAudit], layers: &Layers) -> Vec<String> {
     let mut found = Vec::new();
     for (slice, record) in records(holding) {
         let held: HashMap<&ListenerState, usize> =
-            record.held.iter().enumerate().map(|(i, &at)| (&record.stated[at].state, i)).collect();
-        for (i, &at) in record.held.iter().enumerate().take(record.stored.len()) {
+            kept(record).map(|(at, i)| (&record.stated[at].state, i)).collect();
+        for (at, i) in kept(record).filter(|&(_, i)| i < record.stored.len()) {
             let pasts = crate::engine::merged::MergedHearings::into(&layers.merged, record.stored[i]);
             let own = &record.stated[at];
             for merged in &own.opening_merged {
@@ -151,7 +181,7 @@ pub fn pasts_not_kept(holding: &[SliceAudit], layers: &Layers) -> Vec<String> {
                 }
             }
         }
-        let held_at: HashSet<usize> = record.held.iter().copied().collect();
+        let held_at: HashSet<usize> = kept(record).map(|(at, _)| at).collect();
         for (_, stated) in record.stated.iter().enumerate().filter(|(at, _)| !held_at.contains(at)) {
             let Some(&i) = held.get(&stated.state) else {
                 found.push(format!(
@@ -173,8 +203,8 @@ pub fn pasts_shared(holding: &[SliceAudit]) -> Vec<String> {
     let mut found = Vec::new();
     for (slice, record) in records(holding) {
         let held: HashMap<&ListenerState, usize> =
-            record.held.iter().map(|&at| (&record.stated[at].state, at)).collect();
-        let held_at: HashSet<usize> = record.held.iter().copied().collect();
+            kept(record).map(|(at, _)| (&record.stated[at].state, at)).collect();
+        let held_at: HashSet<usize> = kept(record).map(|(at, _)| at).collect();
         for (_, stated) in record.stated.iter().enumerate().filter(|(at, _)| !held_at.contains(at)) {
             let Some(&at) = held.get(&stated.state) else { continue };
             let kept = &record.stated[at];
@@ -198,7 +228,8 @@ fn merge_kept(
     layers: &Layers,
 ) -> Vec<String> {
     let Some(&stored) = record.stored.get(i) else { return Vec::new() };
-    let held = &record.stated[record.held[i]];
+    let Some((at, _)) = kept(record).find(|&(_, position)| position == i) else { return Vec::new() };
+    let held = &record.stated[at];
     let pasts = crate::engine::merged::MergedHearings::into(&layers.merged, stored);
     let what = describe_stated(stated);
     let mut found = Vec::new();
@@ -237,32 +268,33 @@ fn has_past(
 }
 
 /// Property 3, a key in play: wherever a state held has a local tonic X in play within the key established K,
-/// the same reading (the chord's pitch classes heard, its bass and the keys in play) is held both as modulated
-/// to X and as tonicized within K, wherever the vocabulary names the chord in that key. Where an answer is
-/// missing, says under which keys in play it is held instead, if any.
-pub fn local_tonics_held_one_way(holding: &[SliceAudit]) -> Vec<String> {
+/// that one state carries both answers, the chord named in X (modulated to) and in K (tonicized within), wherever
+/// the vocabulary names the chord in that key, and both are stored, so that both are offered. Where an answer is
+/// missing, says which other states held name the same chord in that key, if any.
+pub fn local_tonic_answers_missing(holding: &[SliceAudit]) -> Vec<String> {
     let mut found = Vec::new();
     for (slice, record) in records(holding) {
-        let states: Vec<&ListenerState> = record.held.iter().map(|&at| &record.stated[at].state).collect();
-        let mut readings: HashMap<u64, Vec<Key>> = HashMap::new();
-        for state in &states {
-            readings.entry(hash(&reading(state))).or_default().push(state.function.key);
+        let mut answers: HashMap<ListenerState, Vec<Key>> = HashMap::new();
+        for (at, _) in kept(record).filter(|&(_, position)| position < record.stored.len()) {
+            let state = &record.stated[at].state;
+            answers.entry(state.without_answers()).or_default().push(state.function.key);
         }
-        for state in states.iter().filter(|s| !s.play.opening) {
-            let Some(local) = state.play.in_play else { continue };
-            let keys = &readings[&hash(&reading(state))];
+        for &at in &record.held {
+            let state = &record.stated[at].state;
+            let Some(local) = state.play.in_play.filter(|_| !state.play.opening) else { continue };
+            let keys = answers.get(&state.without_answers()).map_or(&[][..], Vec::as_slice);
             let established = state.play.established;
             for (answer, key) in [("modulated to", local), ("tonicized within", established)] {
                 if keys.contains(&key) || interpret(key, state.chord).is_empty() {
                     continue;
                 }
-                let apart: Vec<String> = states
-                    .iter()
+                let apart: Vec<String> = kept(record)
+                    .map(|(at, _)| &record.stated[at].state)
                     .filter(|s| s.function.key == key && same_chord(s, state))
-                    .map(|s| describe_play(s))
+                    .map(describe_play)
                     .collect();
                 found.push(format!(
-                    "slice {slice}: {} with {} in play within {}: not held {answer} {}{}",
+                    "slice {slice}: {} with {} in play within {}: not carried {answer} {}{}",
                     describe_chord(state),
                     local.name(),
                     established.name(),
@@ -325,10 +357,11 @@ pub fn dropped_without_contradiction(analysis: &Analysis) -> Vec<String> {
     found
 }
 
-/// Property 5: the states held after each slice, as sorted fingerprints, for comparing runs.
+/// Property 5: the states held after each slice, each with every answer carried for it, as sorted fingerprints,
+/// for comparing runs.
 pub fn states_held(holding: &[SliceAudit]) -> Vec<Vec<u64>> {
     let of = |record: &ListenerRecord| {
-        let mut states: Vec<u64> = record.held.iter().map(|&at| hash(&record.stated[at].state)).collect();
+        let mut states: Vec<u64> = kept(record).map(|(at, _)| hash(&record.stated[at].state)).collect();
         states.sort_unstable();
         states
     };
@@ -343,7 +376,7 @@ pub fn states_differ(base: &[SliceAudit], changed: &[SliceAudit]) -> Option<Stri
     let first = *slices.first()?;
     let state_of = |holding: &[SliceAudit], print: u64| {
         let record = holding.get(first)?.listener.as_ref()?;
-        record.held.iter().map(|&at| record.stated[at].state).find(|s| hash(s) == print)
+        kept(record).map(|(at, _)| record.stated[at].state).find(|s| hash(s) == print)
     };
     let (sa, sb) = (a.get(first).cloned().unwrap_or_default(), b.get(first).cloned().unwrap_or_default());
     let only_base = sa.iter().find(|p| !sb.contains(p)).and_then(|&p| state_of(base, p));

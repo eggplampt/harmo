@@ -5,13 +5,16 @@
 use harmo::engine::rule::Hook;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::audit::properties::{
-    dropped_without_contradiction, local_tonics_held_one_way, local_tonics_without_event,
+    dropped_without_contradiction, local_tonic_answers_missing, local_tonics_without_event,
     opening_keys_missing, pasts_not_kept, pasts_shared, readings_without_event, states_differ,
     states_held_twice,
 };
 use harmo::engine::search::{Analysis, Config, analyze};
 use harmo::engine::test_layers::{i_v_i, slice_of};
+use harmo::heard::Heard;
 use harmo::offers::config::OfferConfig;
+use harmo::offers::offer::pool::OfferPool;
+use harmo::offers::offered::holders::offered_sourced;
 use harmo::offers::settings::set_setting;
 use harmo::score::slicing::Slice;
 
@@ -94,9 +97,34 @@ fn a_merged_hypothesis_never_shares_its_past_with_the_one_held() {
 }
 
 #[test]
-fn a_local_tonic_is_held_both_modulated_to_and_tonicized_as_one_reading() {
-    let found = found(|analysis, _| local_tonics_held_one_way(&analysis.holding));
-    assert!(found.is_empty(), "local tonics held one way:\n{}", found.join("\n"));
+fn both_answers_to_a_local_tonic_are_carried_by_one_state() {
+    let found = found(|analysis, _| local_tonic_answers_missing(&analysis.holding));
+    assert!(found.is_empty(), "local tonics carried one way:\n{}", found.join("\n"));
+}
+
+/// Returns the readings offered by the listener states for slice `now` of a progression, heard through its end,
+/// each as its key and figure with the step that offered it.
+fn offered_by_states(slices: &[Slice], now: usize) -> Vec<(String, &'static str)> {
+    let mut offers = OfferConfig::default();
+    set_setting(&mut offers, "listener_state", 1.0);
+    set_setting(&mut offers, "offer_by_states", 1.0);
+    let analysis = analyze(slices, &rules(&Weights::new()), &offers.engine);
+
+    let heard = Heard::through(&analysis, slices, now, slices.len() - 1);
+    let pool = OfferPool::for_offers(&heard, &offers).expect("a beam is held");
+    let offered = offered_sourced(&heard, &pool, &offers);
+    offered
+        .into_iter()
+        .map(|(_, label, source)| (format!("{}: {}", label.key.name(), label.figure()), source))
+        .collect()
+}
+
+#[test]
+fn both_answers_to_a_local_tonic_are_offered_from_their_own_holders() {
+    let offered = offered_by_states(&progression(&[C, F, G, C, D7, G]), 4);
+    let held =
+        |name: &str| offered.iter().any(|(label, source)| label == name && ["held", "past"].contains(source));
+    assert!(held("C: V7/V") && held("G: V7"), "offered: {offered:?}");
 }
 
 #[test]

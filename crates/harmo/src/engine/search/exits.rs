@@ -5,13 +5,14 @@ use crate::engine::chord::hooks::{
 };
 use crate::engine::key::contexts::{KeyCloseContext, KeyDepartureContext, KeyHistory, KeyTransitionContext};
 use crate::engine::key::hooks::HeldKey;
-use crate::engine::model::{ChordHypothesisId, ChordSegment, KeyHypothesisId, KeySegment};
+use crate::engine::model::{ChordHypothesisId, ChordSegment, KeyHypothesisId, KeySegment, Reading};
 use crate::engine::moment::Moment;
 use crate::engine::parents::Level;
 use crate::engine::parents::hearing::Hearing;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::proposals::{LayerScores, Opening, ProposedChord};
 use crate::memory::key::KeyMemory;
+use crate::theory::key::Key;
 use std::collections::HashMap;
 
 /// What leaving a chord hypothesis on the moment's slice scores in the chord layer.
@@ -51,6 +52,16 @@ pub struct KeyExit {
     /// The key the hypothesis holds once its last segment closes, as admission hooks read it,
     /// or `None` at the start of the piece.
     pub held: Option<HeldKey>,
+    /// Other keys that admission hooks and the sign of a new key read as held: in the search that holds a
+    /// listener state, the keys in play in the history's state (`Exits::read_keys_in_play`).
+    pub also_held: [Option<HeldKey>; 2],
+}
+
+impl KeyExit {
+    /// The key the hypothesis holds, then each other key read as held.
+    pub fn keys_read(&self) -> impl Iterator<Item = Option<HeldKey>> + '_ {
+        std::iter::once(self.held).chain(self.also_held.iter().flatten().map(|&key| Some(key)))
+    }
 }
 
 /// The exits of every hypothesis held, and one exit for each chord hypothesis that they interpret.
@@ -170,6 +181,7 @@ fn key_exit_from_start() -> KeyExit {
         departures,
         memory: None,
         held: None,
+        also_held: [None; 2],
     }
 }
 
@@ -211,11 +223,30 @@ impl Exits {
     pub fn held_keys(&self) -> Vec<Option<HeldKey>> {
         let mut keys: Vec<Option<HeldKey>> = Vec::new();
         for exit in &self.keys {
-            if !keys.contains(&exit.held) {
-                keys.push(exit.held);
+            for held in exit.keys_read() {
+                if !keys.contains(&held) {
+                    keys.push(held);
+                }
             }
         }
         keys
+    }
+
+    /// Has the tests of what may open after each exit read the keys in play in its history's state, the key
+    /// established and the key in play beside it, as held, beside the key its history names its last chord in.
+    /// In the search that holds a listener state, the key a chord is named in is an answer to an open question
+    /// (`search::listener::answers`), and a new reading enters after every answer to it as after any.
+    pub fn read_keys_in_play(&mut self) {
+        for exit in &mut self.keys {
+            let Some(memory) = exit.memory else { continue };
+            let held_in = |key: Key| HeldKey { key, diatonic_heard: memory.held.diatonic_heard };
+            exit.also_held = [Some(held_in(memory.play.established)), memory.play.in_play.map(held_in)];
+        }
+    }
+
+    /// Reports whether the admission hooks let a reading open after the key, or another key, that an exit holds.
+    pub fn admits(&self, position: usize, reading: &Reading, rules: &RuleSet) -> bool {
+        self.keys[position].keys_read().any(|held| rules.key.admits(held, reading))
     }
 
     /// Returns the rival groups of the last segment of the chord hypothesis that a hypothesis reads.
@@ -233,7 +264,7 @@ impl Exits {
         rules: &RuleSet,
     ) -> Predecessor {
         let exit = &self.keys[position];
-        if !rules.key.admits(exit.held, &opening.reading) || restates(exit.segment.as_ref(), opening) {
+        if !self.admits(position, &opening.reading, rules) || restates(exit.segment.as_ref(), opening) {
             let barred = LayerScores { chord: f32::NEG_INFINITY, key: f32::NEG_INFINITY };
             return Predecessor { exit: position, score: barred, level: Level::Beam };
         }
@@ -320,6 +351,7 @@ fn key_exit(moment: &Moment, hypothesis: KeyHypothesisId, chord_exit: usize, rul
         departures: rules.key.score_departures(&departure),
         memory: departure.memory,
         held: departure.memory.map(held_key),
+        also_held: [None; 2],
     }
 }
 

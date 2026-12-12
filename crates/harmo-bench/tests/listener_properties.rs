@@ -3,7 +3,7 @@
 //! `search::audit::properties`, where each property is described):
 //! 1. readings enter only by events;
 //! 2. histories leaving the same state are one, with their pasts kept;
-//! 3. open questions are one reading offered both ways;
+//! 3. open questions are one state carrying their answers, each offered;
 //! 4. nothing is dropped except by a contradiction, a sharpening, a named test of entry or a merge, and the
 //!    safety stop never fires;
 //! 5. score decides no survival: scaling every weight, or setting any one rule that only scores to zero,
@@ -21,7 +21,7 @@ use crate::common::{corpus_manifest, is_evidence_run, listener_setup, read_piece
 use harmo::engine::rule::Hook;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::audit::properties::{
-    dropped_without_contradiction, local_tonics_held_one_way, local_tonics_without_event,
+    dropped_without_contradiction, local_tonic_answers_missing, local_tonics_without_event,
     opening_keys_missing, pasts_not_kept, pasts_shared, readings_without_event, states_differ,
     states_held_twice,
 };
@@ -61,8 +61,10 @@ fn a_merged_hypothesis_never_shares_its_past_with_the_one_held() {
 }
 
 #[test]
-fn a_local_tonic_is_held_both_modulated_to_and_tonicized_as_one_reading() {
-    assert_holds("local tonics held both ways", |analysis, _| local_tonics_held_one_way(&analysis.holding));
+fn both_answers_to_a_local_tonic_are_carried_by_one_state() {
+    assert_holds("both answers to a local tonic carried by one state", |analysis, _| {
+        local_tonic_answers_missing(&analysis.holding)
+    });
 }
 
 #[test]
