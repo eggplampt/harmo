@@ -4,11 +4,9 @@
 //! Only frames that the main analyst labels and that have a key held at the moment count.
 
 use crate::key_status::analysts::{AnalystKeyStatus, analyst_key_status};
-use crate::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
+use crate::runner::BenchPiece;
 use crate::stability::count_changes;
-use harmo::engine::search::Analysis;
-use harmo::heard::Heard;
-use harmo::offers::key_status::{KeyStatus, key_status_with};
+use harmo::offers::key_status::KeyStatus;
 use harmo::theory::label::Label;
 use serde::{Deserialize, Serialize};
 
@@ -58,20 +56,6 @@ impl KeyStatusCounts {
             self.analysts.get_or_insert_with(AnalystKeyStatus::default).merge(theirs);
         }
     }
-}
-
-/// Returns, for each frame, the key status of its slice, computed once per slice.
-pub fn key_status_frames(
-    analysis: &Analysis,
-    piece: &BenchPiece,
-    count: usize,
-    config: &EvalConfig,
-) -> Vec<Option<KeyStatus>> {
-    let slices = &piece.slices;
-    let per_slice: Vec<Option<KeyStatus>> = Heard::moments(analysis, slices, config.offers.offer_lag)
-        .map(|heard| key_status_with(&heard, &config.offers))
-        .collect();
-    slice_values_by_frame(slices, count, &per_slice)
 }
 
 /// Counts the open and settled frames of one piece; `now` holds the readings held at the moment.
