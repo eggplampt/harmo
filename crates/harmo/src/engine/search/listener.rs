@@ -10,6 +10,8 @@ pub mod answers;
 pub mod bass;
 pub mod census;
 pub mod chord;
+pub mod chord_census;
+pub mod chord_kind;
 pub mod holding;
 pub mod key_census;
 pub mod keys;
@@ -17,6 +19,7 @@ pub mod merge;
 pub mod opening;
 pub mod reading;
 pub mod state;
+pub mod watch;
 
 use crate::engine::moment::Moment;
 use crate::engine::search::audit::listener::ListenerRecord;
@@ -50,7 +53,12 @@ pub fn hold(
     let mut memories = Memories::new(moment.layers, moment.slices);
     let proposed = kept.len();
     let stated: Vec<_> = kept.into_iter().map(|h| (h, memories.state(pending, &h))).collect();
+    let watched = watch::is_on();
+    let ids = |s: &[opening::Stated]| s.iter().map(|s| s.0).collect::<Vec<_>>();
+    let before_opening = if watched { ids(&stated) } else { Vec::new() };
     let (stated, mut ruled) = opening::rule_out(stated, moment.slice(), settled);
+    let after_opening = if watched { ids(&stated) } else { Vec::new() };
+    watch::dropped(pending, moment, &before_opening, &after_opening, &|_| "opening key".into());
     let stated = match stated.is_empty() {
         true => stated,
         false => {
@@ -59,11 +67,19 @@ pub fn hold(
             kept
         }
     };
+    if watched {
+        watch::dropped(pending, moment, &after_opening, &ids(&stated), &|_| "key out of play".into());
+    }
+    let watched_states: Vec<(PendingKeyHypothesis, state::ListenerState)> =
+        if watched { stated.iter().map(|s| (s.0, s.1.0)).collect() } else { Vec::new() };
     let mut record = record;
     if let Some(record) = record.as_mut() {
         record.record_stated(pending, &stated, (proposed, ruled));
     }
     let held = merge::by_state(pending, stated.clone());
+    if watched {
+        watch_merge(pending, moment, &watched_states, &held);
+    }
     let mut carried_pasts = answers::carried_pasts_of(pending, &stated, (&held, carried));
     let (held, beside) = answers::carry(held);
     if let Some(record) = record {
@@ -74,6 +90,7 @@ pub fn hold(
     }
     census::report(pending, moment, &held, (proposed, ruled));
     key_census::report(pending, moment, &held);
+    chord_census::report(pending, moment, &held);
     let states = held.len();
     let scores: Vec<f32> = held.iter().map(|h| h.score).collect();
     let below = beside.iter().map(|(at, h)| (*at, scores[*at] - h.score)).collect();
@@ -85,4 +102,26 @@ pub fn hold(
         holding.pasts.push(h.pasts);
     }
     holding
+}
+
+/// Tells the probe's watch what merging by state did with each hypothesis stated.
+fn watch_merge(
+    pending: &Pending,
+    moment: &Moment,
+    stated: &[(PendingKeyHypothesis, state::ListenerState)],
+    held: &[merge::Held],
+) {
+    let rank: std::collections::HashMap<&state::ListenerState, usize> =
+        held.iter().enumerate().map(|(i, h)| (&h.state, i)).collect();
+    let id = |h: &PendingKeyHypothesis| (h.parent, h.previous, h.reads, h.unit);
+    let marked: Vec<(PendingKeyHypothesis, usize, bool)> = stated
+        .iter()
+        .map(|(h, s)| {
+            let r = rank[s];
+            (*h, r, id(&held[r].hypothesis) == id(h))
+        })
+        .collect();
+    let scores: Vec<f32> = held.iter().map(|h| h.score).collect();
+    let reads: Vec<PendingKeyHypothesis> = held.iter().map(|h| h.hypothesis).collect();
+    watch::merged(pending, moment, &marked, &scores, &reads);
 }

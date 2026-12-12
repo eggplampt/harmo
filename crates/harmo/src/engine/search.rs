@@ -316,6 +316,13 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
             let (mut kept, _, ruled) =
                 evidence::hold_by_evidence(&pending, &moment, (&unstopped, rules), heard.as_ref());
             let mut listener_stop = None;
+            if listener::watch::is_on() {
+                let fate = |h: &crate::engine::search::pending::PendingKeyHypothesis| {
+                    let reason = heard.as_ref().and_then(|heard| heard.ruled[h.reads.0 as usize]);
+                    reason.map_or("no chord entry".to_string(), |r| format!("ruled: {}", r.name()))
+                };
+                listener::watch::dropped(&pending, &moment, &pending.key.hypotheses, &kept, &fate);
+            }
             if config.listener_state {
                 let record = search.audit.as_mut().map(|audit| audit.listener.insert(Default::default()));
                 let mut holding =
@@ -340,6 +347,11 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
             let stop = (config.safety_stop > 0 && held > config.safety_stop && !config.listener_state)
                 .then_some(evidence::SafetyStop { slice: index, held });
             if stop.is_some() {
+                if listener::watch::is_on() {
+                    let moment = Moment { slices, index, layers: &layers };
+                    let (within, _) = kept.split_at(config.safety_stop);
+                    listener::watch::dropped(&pending, &moment, &kept, within, &|_| "safety stop".into());
+                }
                 kept.truncate(config.safety_stop);
                 pasts.truncate(config.safety_stop);
                 keys_now.truncate(config.safety_stop);
@@ -427,8 +439,10 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
         {
             record.stored = beam.clone();
         }
+        for (pasts, answers) in pasts.iter_mut().zip(answers_before) {
+            pasts.extend(answers);
+        }
         layers.merged.record_pasts(&beam, pasts);
-        layers.merged.record_pasts(&beam, answers_before);
         layers.remember(slices);
         if config.record_pruning {
             pruned.push(dropped);
