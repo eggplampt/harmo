@@ -18,7 +18,7 @@ use crate::engine::layers::Layers;
 use crate::engine::model::{Function, HeldBass, KeyHypothesisId, KeySegment};
 use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
 use crate::memory::key::KeyMemory;
-use crate::memory::key::play::{KeyPlay, KeysNow};
+use crate::memory::key::play::{KeyPlay, KeysNow, Locals};
 use crate::pitch::Tpc;
 use crate::rules::key::in_play::{Lead, lead_of};
 use crate::score::slicing::Slice;
@@ -99,10 +99,17 @@ impl ListenerState {
     /// function is set to the key established, diatonic, in its place. The bass is another, "chord X, bass C or
     /// E" (`search::listener::bass`): the bass held, the members that may be the bass, and what the bass leaves
     /// expected (a root-position dominant's tonic, a six-four's dominant) are left out, the bass set to the root.
+    /// With the local tonics held as one set (decision 18), the set is left out too: which local tonic, if any, is
+    /// held by the set within each answer, and answers whose sets differ are one state.
     pub fn without_answers(&self) -> ListenerState {
         let expectations = Expectations { tonic: false, dominant: false, ..self.expectations };
+        let play = match super::merge::is_key_set() {
+            true => KeyPlay { locals: Locals::none(), ..self.play },
+            false => self.play,
+        };
         ListenerState {
             function: Function::diatonic(self.play.established),
+            play,
             bass: self.chord.root,
             basses: 0,
             expectations,
