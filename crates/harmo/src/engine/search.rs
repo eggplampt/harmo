@@ -46,6 +46,7 @@ use crate::engine::search::pending::commit;
 use crate::engine::search::pruning::{Pruned, prune, prune_detail};
 use crate::memory::bass::{BASS_HELD, BassMemory};
 use crate::memory::pitch::{PITCH, PitchMemory};
+use crate::offers::offer::pool::SharedPools;
 use crate::score::slicing::Slice;
 use step::Search;
 use timing::{SearchPart, SearchTiming, Stopwatch};
@@ -250,6 +251,8 @@ pub struct Analysis {
     pub safety_stops: Vec<evidence::SafetyStop>,
     /// What became of everything proposed at each slice. Empty unless `Config::record_holding` is set.
     pub holding: Vec<audit::SliceAudit>,
+    /// The pools from which readings were offered last, shared by the readers of a moment (`OfferPool::for_offers`).
+    pub offer_pools: SharedPools,
 }
 
 impl Analysis {
@@ -266,6 +269,7 @@ impl Analysis {
             timing: self.timing,
             safety_stops: self.safety_stops.iter().filter(|s| s.slice <= last).copied().collect(),
             holding: self.holding.iter().take(last + 1).cloned().collect(),
+            offer_pools: SharedPools::default(),
         }
     }
 }
@@ -461,7 +465,8 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     let ranking = rank_final(slices, &layers, &beam, rules);
     search.stopwatch.lap(SearchPart::Shared);
     let timing = search.stopwatch.timing();
-    Analysis { layers, settled: ranking, pruned, candidate_cuts, timing, safety_stops, holding }
+    let offer_pools = SharedPools::default();
+    Analysis { layers, settled: ranking, pruned, candidate_cuts, timing, safety_stops, holding, offer_pools }
 }
 
 /// Ranks the hypotheses left at the end by their scores once their last segments are closed, best first.

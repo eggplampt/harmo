@@ -64,19 +64,16 @@ impl LayerAlternatives {
     }
 }
 
-/// Counts the keys and chords offered by layer at each labelled frame, `config.offer_lag` after it, by verdict.
+/// Counts the keys and chords offered by layer at each labelled frame, `config.offer_lag` after it, by verdict,
+/// from the reading that stands for each of them at each frame (`layer_readings`).
 pub fn layer_alternatives(
     analysis: &Analysis,
     piece: &BenchPiece,
-    count: usize,
+    readings: Vec<(Vec<LayerKey>, Vec<Label>)>,
     (config, experts): (&EvalConfig, &PieceExperts),
 ) -> LayerAlternatives {
-    let slices = &piece.slices;
-    let per_slice: Vec<(Vec<LayerKey>, Vec<Label>)> = (0..slices.len())
-        .map(|at| layer_readings(&Heard::at(analysis, slices, at, config.offers.offer_lag), config))
-        .collect();
-    let (keys, chords): (Vec<Vec<LayerKey>>, Vec<Vec<Label>>) =
-        slice_values_by_frame(slices, count, &per_slice).into_iter().unzip();
+    let count = readings.len();
+    let (keys, chords): (Vec<Vec<LayerKey>>, Vec<Vec<Label>>) = readings.into_iter().unzip();
     let (key_verdicts, chord_verdicts) =
         (layer_key_verdicts(experts, &keys), experts.offered_verdicts(&chords));
     write_layer_sources(analysis, piece, (count, config), &chord_verdicts, experts);

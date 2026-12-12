@@ -22,6 +22,7 @@ use crate::engine::trace::{Contribution, trace_findings, trace_segment};
 use crate::memory::bass::BassMemory;
 use crate::memory::key::KeyMemory;
 use crate::memory::key::play::KeysNow;
+use crate::offers::offer::pool::SharedPools;
 use crate::readers::phrase::melody::MelodyNote;
 use crate::score::model::Measure;
 use crate::score::model::Offset;
@@ -119,6 +120,16 @@ impl<'a> Heard<'a> {
     /// The bars begun so far, each with its written length.
     pub fn bars(&self) -> &'a [Measure] {
         self.bars
+    }
+
+    /// The offering pools built last for the analysis heard, shared by the readers of a moment.
+    pub fn shared_pools(&self) -> &'a SharedPools {
+        &self.analysis.offer_pools
+    }
+
+    /// What decides the music heard: the slices read (by address), the slice of the moment and the last slice heard.
+    pub fn identity(&self) -> (usize, usize, usize) {
+        (self.searched.as_ptr() as usize, self.now, self.last())
     }
 
     /// The slice of the moment.
