@@ -9,9 +9,12 @@ use crate::offers::config::OfferConfig;
 use crate::offers::evidence::notes::MomentNotes;
 use crate::theory::label::Label;
 use every_past::{every_past, pasts_into};
+pub use shared::SharedPools;
 use std::collections::BinaryHeap;
+use std::sync::Arc;
 
 mod every_past;
+mod shared;
 
 /// The hypotheses from which readings are offered: a beam, best first,
 /// with the hypotheses held beside it at another level of detail merged in by score,
@@ -39,15 +42,22 @@ impl OfferPool {
 
     /// Returns the pool of the beam after the last slice heard, the hypotheses held beside it,
     /// and the hearings merged since the moment, or `None` if that beam is empty or not stored.
-    pub fn heard(heard: &Heard) -> Option<OfferPool> {
-        OfferPool::gathered(heard, false)
+    pub fn heard(heard: &Heard) -> Option<Arc<OfferPool>> {
+        OfferPool::shared(heard, false)
     }
 
     /// Returns the pool from which `config` offers the readings of the moment heard: where the listener states offer
     /// them, with every past recorded, whatever its standing, since how far a past stands below the best decides
     /// nothing there; otherwise the pool of `heard`.
-    pub fn for_offers(heard: &Heard, config: &OfferConfig) -> Option<OfferPool> {
-        OfferPool::gathered(heard, config.offers_by_states(heard))
+    pub fn for_offers(heard: &Heard, config: &OfferConfig) -> Option<Arc<OfferPool>> {
+        OfferPool::shared(heard, config.offers_by_states(heard))
+    }
+
+    /// Returns the pool gathered for the music heard, built once for the readers of a moment that ask for it together.
+    fn shared(heard: &Heard, keeps_every_past: bool) -> Option<Arc<OfferPool>> {
+        let (slices, now, last) = heard.identity();
+        let key = (slices, now, last, keeps_every_past);
+        heard.shared_pools().get_or_build(key, || OfferPool::gathered(heard, keeps_every_past))
     }
 
     fn gathered(heard: &Heard, keeps_every_past: bool) -> Option<OfferPool> {

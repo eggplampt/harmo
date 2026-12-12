@@ -1,0 +1,50 @@
+//! The offering pools of an analysis built most recently, shared by every reader that asks for one of them.
+//!
+//! A pool depends only on the analysis and the music heard, and the readers of a moment ask for the same few pools
+//! (the music heard by the report point at the time, and once settled). Keeping the last few pools built lets each
+//! of them be built once for a moment whose readers run together. Keeping every pool of a piece would hold
+//! thousands of hypotheses for every slice and every lag at once.
+
+use super::OfferPool;
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
+
+/// What decides a pool: the slices read (by address), the moment, the last slice heard, and whether every past is
+/// kept.
+type PoolKey = (usize, usize, usize, bool);
+
+/// How many of the pools built last are kept.
+const KEPT: usize = 8;
+
+/// The pools built last for an analysis, latest last.
+#[derive(Default)]
+pub struct SharedPools {
+    pools: Mutex<VecDeque<(PoolKey, Option<Arc<OfferPool>>)>>,
+}
+
+impl SharedPools {
+    /// Returns the pool kept under `key`, or builds it with `build` and keeps it in place of the one built longest
+    /// ago. The lock is not held while a pool is built, so two threads may build the same pool; they build it alike.
+    pub(super) fn get_or_build(
+        &self,
+        key: PoolKey,
+        build: impl FnOnce() -> Option<OfferPool>,
+    ) -> Option<Arc<OfferPool>> {
+        if let Some((_, pool)) = self.lock().iter().find(|(kept, _)| *kept == key) {
+            return pool.clone();
+        }
+        let pool = build().map(Arc::new);
+        let mut pools = self.lock();
+        if !pools.iter().any(|(kept, _)| *kept == key) {
+            if pools.len() == KEPT {
+                pools.pop_front();
+            }
+            pools.push_back((key, pool.clone()));
+        }
+        pool
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, VecDeque<(PoolKey, Option<Arc<OfferPool>>)>> {
+        self.pools.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+}

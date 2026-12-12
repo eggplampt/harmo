@@ -345,7 +345,7 @@ fn per_bar(stability: &Stability) -> String {
 pub fn print_timing(results: &[PieceResult]) {
     let sum = |part: fn(&PieceResult) -> f64| results.iter().map(part).sum::<f64>();
     println!(
-        "CPU seconds summed over pieces: search {:.2}, offering by layer {:.2}, offering settled {:.2}, whole evaluation {:.2}",
+        "CPU seconds summed over pieces: search {:.2}, offering {:.2}, judging settled {:.2}, whole evaluation {:.2}",
         sum(|r| r.timing.search),
         sum(|r| r.timing.layers),
         sum(|r| r.timing.settled),
