@@ -277,12 +277,16 @@ impl One {
     /// in the group" (Caplin 2024, p. 16), and "subphrases frequently end with progressions that could be
     /// cadences" (Kostka, Payne and Almén 2023, p. 151). Until then the key held stays, so that a return to it
     /// may still be heard.
+    ///
+    /// The events are tested at the slice heard now, with the members of the chord heard so far: where the chord
+    /// began is no part of the state (docs/design/listener-state.md, "What a state needs to hold"), so two
+    /// listeners who hold the same state hear the next slice alike.
     fn after(self, segment: &KeySegment, slices: &[Slice]) -> One {
         let (chord, bass, members) =
             (segment.heard.chord, segment.heard.bass_tpc(), segment.heard.members_heard);
-        let heard = Heard { chord, members, bass, slices, index: segment.heard.start as usize };
-        let at = slice_reached(segment, slices);
-        let before = self.settle(slices, at, heard.index).past_applied(at == heard.index);
+        let (start, at) = (segment.heard.start as usize, slice_reached(segment, slices));
+        let heard = Heard { chord, members, bass, slices, index: at };
+        let before = self.settle(slices, at, start).past_applied(at == start);
         let mut play = One { lead: lead_of(chord, bass, members), ..before };
         play.opening &= !settles(before.lead, &heard, before.established);
         let (held, local) = (before.established, before.in_play);
