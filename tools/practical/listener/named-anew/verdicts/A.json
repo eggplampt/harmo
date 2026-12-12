@@ -1,0 +1,290 @@
+[
+ {
+  "name": "C001",
+  "verdict": "plausible",
+  "relation": "another inversion (same dominant, root F# heard just after)",
+  "key_verdict": "plausible",
+  "key_relation": "same key",
+  "confidence": "medium",
+  "reason": "A#3 is the bass on the beat with E4 and G4 above, and F#2 follows on the off-beat run up to B: an F#7 sound (with G as a b9 or upper neighbor) over A#. The rest of the passage is in B: the V7-I pattern recurs."
+ },
+ {
+  "name": "C002",
+  "verdict": "wrong",
+  "relation": "different chord (adds a seventh that is absent)",
+  "key_verdict": "wrong",
+  "key_relation": "subdominant key",
+  "confidence": "medium",
+  "reason": "The beat arpeggiates Ab-C-Eb with G3 as lower neighbor, and C3 is the main bass. No Gb sounds, so there is no seventh to make an Ab7. G natural at 91.5 clashes with Db major, and the music returns to Eb-Ab by bar 33."
+ },
+ {
+  "name": "C003",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "wrong",
+  "key_relation": "dominant key, scale clashes",
+  "confidence": "high",
+  "reason": "At the moment D4, Bb4 and G5 sound (G minor over D) inside the F# dim7 figure. There is no C or E. Bb, Eb and F# rule out C major, and the passage cadences in F (C7-F)."
+ },
+ {
+  "name": "C004",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "wrong",
+  "key_relation": "subdominant key (major), scale clashes",
+  "confidence": "high",
+  "reason": "B2 F#4 A4 then D#3 B3 form a B dominant seventh that resolves to E minor. No A-C-E chord sounds, and D# and G clash with A major."
+ },
+ {
+  "name": "C005",
+  "verdict": "doubtful",
+  "relation": "same triad, another inversion",
+  "key_verdict": "wrong",
+  "key_relation": "supertonic key",
+  "confidence": "medium",
+  "reason": "This is a single chromatic line (B4 passes between A#4 and B#4) over an implied F# major chord whose last sounded bass was A#. No C# bass is heard. The ascent arrives on F# major as V of B. Nothing tonicizes C# major, and B and E natural clash with it."
+ },
+ {
+  "name": "C006",
+  "verdict": "plausible",
+  "relation": "same chord",
+  "key_verdict": "doubtful",
+  "key_relation": "relative major",
+  "confidence": "medium",
+  "reason": "Db3, Gb3 and Bb3, then Gb2 in the bass, make a Gb major chord, root position over the bar. Gb fits Db major as IV, but the move to F major (A natural) at 490 confirms Bb minor by the judging point."
+ },
+ {
+  "name": "C007",
+  "verdict": "plausible",
+  "relation": "different chord (applied dominant in place of V7), same function as the surrounding viio7/V",
+  "key_verdict": "plausible",
+  "key_relation": "same key",
+  "confidence": "medium",
+  "reason": "C4 and A4 are held under F4 and F5, and Eb returns at once with Gb (114). This reads as an F7 sound over C, with Gb as a b9 upper neighbor, leading to the Bb cadence in Eb."
+ },
+ {
+  "name": "C008",
+  "verdict": "wrong",
+  "relation": "same triad (D# dim), wrong position",
+  "key_verdict": "wrong",
+  "key_relation": "parallel of key reached after the moment",
+  "confidence": "medium",
+  "reason": "D#3 F#3 is the bass with A4 on top. A is the highest note, not the bass, so a 64 position fails. The moment is V7 of E minor, and the following F, Bb and C# lead to D minor, not D major."
+ },
+ {
+  "name": "C009",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "plausible",
+  "key_relation": "same key",
+  "confidence": "medium",
+  "reason": "C3, Eb3 and Gb4 form a C diminished triad. Gb is not in an A diminished triad, and A arrives only at 672. Gb works as mixture in Bb, and the passage cadences F7-Bb at 676."
+ },
+ {
+  "name": "C010",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "wrong",
+  "key_relation": "unrelated (supertonic), scale clashes",
+  "confidence": "high",
+  "reason": "The line is a turn around an F7 harmony (Bb A C B D C, then Bb A G F E F G F Eb). B natural and E natural are chromatic neighbors, there is no G root, and Eb keeps sounding. C major does not fit."
+ },
+ {
+  "name": "C011",
+  "verdict": "plausible",
+  "relation": "same chord",
+  "key_verdict": "wrong",
+  "key_relation": "dominant minor, scale clashes",
+  "confidence": "medium",
+  "reason": "Ab4 ends a chromatic descent over the Ab-C chord of beat 96, so Ab major in root position still holds. The music around it is in Eb (D natural, G natural, the Bb-Eb cadence), and nothing supports Bb minor."
+ },
+ {
+  "name": "C012",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "wrong",
+  "key_relation": "supertonic minor",
+  "confidence": "medium",
+  "reason": "E5 descends over the F# major chord (F#-E-D#-C#-B) and adds a seventh to F#, heading for B. No G# and no B# sound at the moment. The passage is V7-I in B; B# appears later only as a chromatic passing tone."
+ },
+ {
+  "name": "C013",
+  "verdict": "wrong",
+  "relation": "different chord (wrong quality)",
+  "key_verdict": "wrong",
+  "key_relation": "unrelated (submediant relation to F minor)",
+  "confidence": "medium",
+  "reason": "F4 is followed by Ab4 and an F-Ab-C chord: F minor, not F major. E natural at 187 and 189.75 shows F minor tonicized by C, and E and G natural clash with Db major."
+ },
+ {
+  "name": "C014",
+  "verdict": "doubtful",
+  "relation": "root omitted (V43 heard as viio6)",
+  "key_verdict": "plausible",
+  "key_relation": "same key",
+  "confidence": "medium",
+  "reason": "D3, F3 and B3 form the named triad, but G3 is struck as well, so the sound is the full G7 over D. It resolves to C at 56.5, and the cadences that follow are in C."
+ },
+ {
+  "name": "C015",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "wrong",
+  "key_relation": "dominant minor, scale clashes",
+  "confidence": "medium",
+  "reason": "At the moment Gb4 sounds over C3 and Eb3: a C diminished triad. A arrives only on the next beat. Gb clashes with F minor, and the music cadences in Bb major (D natural) at 676."
+ },
+ {
+  "name": "C016",
+  "verdict": "wrong",
+  "relation": "same triad, wrong position, seventh left out",
+  "key_verdict": "plausible",
+  "key_relation": "same key",
+  "confidence": "medium",
+  "reason": "The moment is the A# dim7 over the B3 pedal, with parallel sixths E-C# moving to F#-D. C#5 is not the lowest voice: B3 sounds below and E4 is the lowest moving voice. The passage stays in B minor."
+ },
+ {
+  "name": "C017",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "plausible",
+  "key_relation": "same key",
+  "confidence": "high",
+  "reason": "A3, B3 and E5 are a bass suspension resolving to G#3 at 194, giving E major over G#. No C and no G sound, so there is no C major seventh. The music cadences in A minor."
+ },
+ {
+  "name": "C018",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "wrong",
+  "key_relation": "subtonic key, scale clashes",
+  "confidence": "high",
+  "reason": "E3, E4, A4 and B4 form E major with a 4-3 suspension, resolving to G#4 at 214. No D, F# or C sounds. G# clashes with G major, and the context is A minor."
+ },
+ {
+  "name": "C019",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "wrong",
+  "key_relation": "key reached after the moment",
+  "confidence": "medium",
+  "reason": "A4 is sounded alone and immediately joined by D#3 and F#3: a D# diminished or B7 sound leading to E. There is no C or E for A minor. D# and F# clash with D minor, which arrives only from 158 on."
+ },
+ {
+  "name": "C020",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "wrong",
+  "key_relation": "unrelated, scale clashes",
+  "confidence": "high",
+  "reason": "B4 is a chromatic passing tone in an ascending scale over the F2 pedal and D3 (Bb/D-to-F/C). No C# or G sounds, and the passage is plainly in Bb."
+ },
+ {
+  "name": "C021",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "wrong",
+  "key_relation": "parallel minor, scale clashes",
+  "confidence": "medium",
+  "reason": "D3, D4, A4 and E5 (E a neighbor between F5s) form D minor in root position with A natural. No F bass and no Ab sound. A natural and B natural (190) clash with C minor."
+ },
+ {
+  "name": "C022",
+  "verdict": "doubtful",
+  "relation": "same chord, another inversion",
+  "key_verdict": "doubtful",
+  "key_relation": "key tonicized by the preceding chord",
+  "confidence": "medium",
+  "reason": "Eb4 and Ab4 are struck on the beat, but C4 (with B3 as lower neighbor) is the lowest voice through the beat, giving Ab over C. Ab is tonicized only by the single Eb7 before it, and A natural and Bb then return the music to Eb."
+ },
+ {
+  "name": "C023",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "plausible",
+  "key_relation": "key the moment leads into (A as III)",
+  "confidence": "medium",
+  "reason": "A2, C#3 and E4 form an A major chord in root position, with no F#. A pivot into F# minor follows: C# with E# at 71, then D major and D#. The A chord can be heard as III of that key."
+ },
+ {
+  "name": "C024",
+  "verdict": "plausible",
+  "relation": "same chord",
+  "key_verdict": "doubtful",
+  "key_relation": "dominant key",
+  "confidence": "low",
+  "reason": "G3, B3 and D4 arpeggiate a G major chord in root position. As a key, D major strains: the bar before used C natural (D7 to G), and Bb with C# follows, pointing to D minor rather than D major."
+ },
+ {
+  "name": "C025",
+  "verdict": "wrong",
+  "relation": "same triad, wrong position (root position named for a 64)",
+  "key_verdict": "plausible",
+  "key_relation": "key tonicized by the chord",
+  "confidence": "medium",
+  "reason": "B3 is the bass under G#4, B4 and E5: E major over B, a cadential 64 going to B7 and then E. E is never in the bass at the moment. The E major cadence confirms E as the key there."
+ },
+ {
+  "name": "C026",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "plausible",
+  "key_relation": "key the moment leads into (Ab as III6)",
+  "confidence": "medium",
+  "reason": "C3, C4, Ab5 and Eb6 form Ab major over C. No Bb or G sounds for an Eb chord. The C7 over E (303.5) leads to F minor at 306.5, so the moment can be heard as a pivot into F minor."
+ },
+ {
+  "name": "C027",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "plausible",
+  "key_relation": "same key",
+  "confidence": "high",
+  "reason": "B3, B4 and D5 form B minor. G# arrives only at 259 with E and D (E7), and E3 is an off-beat pedal. The passage stays in A."
+ },
+ {
+  "name": "C028",
+  "verdict": "wrong",
+  "relation": "same triad, wrong position",
+  "key_verdict": "wrong",
+  "key_relation": "unrelated, scale clashes",
+  "confidence": "medium",
+  "reason": "D4 is the bass under F5 (D minor, with G5 and C6 as neighbors). B appears only at 89 and 89.75. B naturals throughout clash with Bb major, and the passage is in C."
+ },
+ {
+  "name": "C029",
+  "verdict": "doubtful",
+  "relation": "different chord (applied dominant in place of I6)",
+  "key_verdict": "wrong",
+  "key_relation": "unrelated, scale clashes",
+  "confidence": "low",
+  "reason": "Over the E4 bass the beat sounds A5, G5, E6 and D6, which could suggest A7 over E. But C6 (natural) comes on the next beat, and C# arrives only at 55.75. B natural, F# and C# clash with Bb major."
+ },
+ {
+  "name": "C030",
+  "verdict": "doubtful",
+  "relation": "seventh left out",
+  "key_verdict": "plausible",
+  "key_relation": "same key",
+  "confidence": "medium",
+  "reason": "The moment's own onset is G4, and A-C-E-G recurs in every arpeggio of the bar, so G is a stable seventh. A plain ii leaves it out. The passage is ii7-V7-I in G."
+ },
+ {
+  "name": "C031",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "doubtful",
+  "key_relation": "subdominant key, tonicized after the moment",
+  "confidence": "medium",
+  "reason": "Eb3, G3, Bb3 and Eb4 arpeggiate a root-position Eb chord, the arrival of the cadence. Db enters only at 86. Ab is tonicized briefly afterwards, but the moment is the Eb tonic."
+ },
+ {
+  "name": "C032",
+  "verdict": "wrong",
+  "relation": "different chord",
+  "key_verdict": "plausible",
+  "key_relation": "same key",
+  "confidence": "high",
+  "reason": "Only A3 and G4 sound, carrying on the A7 from beat 12, and they resolve to D at 14. G is not part of a D triad. The music cadences in D at 14."
+ }
+]
