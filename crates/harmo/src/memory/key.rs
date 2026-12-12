@@ -182,7 +182,8 @@ impl KeyMemory {
     pub fn opening(segment: &KeySegment) -> KeyMemory {
         let key = segment.function.key;
         let held = KeyHeld::begun(key, segment.heard.start, None, key);
-        KeyMemory { held, open: OpenItems::default(), cadence: None, play: KeyPlay::opening(key) }
+        let play = KeyPlay::opening_on(key, segment.heard.chord);
+        KeyMemory { held, open: OpenItems::default(), cadence: None, play }
     }
 
     /// Returns what is remembered once a segment heard in the key held closes,

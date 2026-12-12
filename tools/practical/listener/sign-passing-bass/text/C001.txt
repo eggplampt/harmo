@@ -1,0 +1,21 @@
+C001: early-choral-monteverdi-claudio-madrigals-book-4-11, measure 51, time 203.5 (quarter notes from the start)
+judging point: time 211.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: a: i
+chord to judge: bIII64 in A (A major), as a Roman numeral
+
+=== early-choral-monteverdi-claudio-madrigals-book-4-11 around 203.5
+--- expert (main)
+m50       196.00   a: iv64 [Dm]
+m51       200.00   a: i [Am]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m49 195.5: E5 [G#3 B3]
+  m50 196: A3 E5 F5
+  m50 198: D5 [A3 F5]
+  m51 200: A3 D5 E5
+  m51 202: C5 [A3 E5]
+  m51 203: G3 [C5 E5]
+  m51 203.5: A3 [C5 E5]   <== the moment
+  m52 204: D3 C5 E5
+  m52 206: B2 B4 D5
+  m53 208: E3 B4 C5
+  m53 210: A4 [E3 C5]   (last onset heard by the judging point)
