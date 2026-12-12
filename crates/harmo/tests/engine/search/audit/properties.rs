@@ -5,9 +5,9 @@
 use harmo::engine::rule::Hook;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::audit::properties::{
-    dropped_without_contradiction, local_tonic_answers_missing, local_tonics_without_event,
-    opening_keys_missing, pasts_not_kept, pasts_shared, readings_without_event, states_differ,
-    states_held_twice,
+    dropped_without_contradiction, implied_chords_apart, local_tonic_answers_missing,
+    local_tonics_without_event, opening_keys_missing, pasts_not_kept, pasts_shared, readings_without_event,
+    states_differ, states_held_twice,
 };
 use harmo::engine::search::{Analysis, Config, analyze};
 use harmo::engine::test_layers::{i_v_i, slice_of};
@@ -94,6 +94,12 @@ fn every_history_merged_is_kept_as_a_past_with_its_deficit() {
 fn a_merged_hypothesis_never_shares_its_past_with_the_one_held() {
     let found = found(|analysis, _| pasts_shared(&analysis.holding));
     assert!(found.is_empty(), "pasts shared:\n{}", found.join("\n"));
+}
+
+#[test]
+fn the_chords_a_line_implies_are_answers_of_one_state() {
+    let found = found(|analysis, slices| implied_chords_apart(&analysis.holding, slices));
+    assert!(found.is_empty(), "implied chords held apart:\n{}", found.join("\n"));
 }
 
 #[test]

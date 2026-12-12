@@ -21,9 +21,9 @@ use crate::common::{corpus_manifest, is_evidence_run, listener_setup, read_piece
 use harmo::engine::rule::Hook;
 use harmo::engine::ruleset::{RuleSet, Weights};
 use harmo::engine::search::audit::properties::{
-    dropped_without_contradiction, local_tonic_answers_missing, local_tonics_without_event,
-    opening_keys_missing, pasts_not_kept, pasts_shared, readings_without_event, states_differ,
-    states_held_twice,
+    dropped_without_contradiction, implied_chords_apart, local_tonic_answers_missing,
+    local_tonics_without_event, opening_keys_missing, pasts_not_kept, pasts_shared, readings_without_event,
+    states_differ, states_held_twice,
 };
 use harmo::engine::search::{Analysis, analyze};
 use harmo::score::slicing::{Slice, slice_score};
@@ -64,6 +64,13 @@ fn a_merged_hypothesis_never_shares_its_past_with_the_one_held() {
 fn both_answers_to_a_local_tonic_are_carried_by_one_state() {
     assert_holds("both answers to a local tonic carried by one state", |analysis, _| {
         local_tonic_answers_missing(&analysis.holding)
+    });
+}
+
+#[test]
+fn the_chords_a_line_implies_are_answers_of_one_state() {
+    assert_holds("implied chords one state", |analysis, slices| {
+        implied_chords_apart(&analysis.holding, slices)
     });
 }
 

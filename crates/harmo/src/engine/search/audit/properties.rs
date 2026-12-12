@@ -9,7 +9,7 @@ use crate::engine::layers::Layers;
 use crate::engine::model::{KeyHypothesisId, KeySegment};
 use crate::engine::search::Analysis;
 use crate::engine::search::listener::state::ListenerState;
-use crate::rules::chord::contradiction::points_to_new_chord;
+use crate::rules::chord::contradiction::{points_to_new_chord, states_no_chord};
 use crate::rules::function::vocabulary::interpret;
 use crate::rules::key::opening::holds_notes;
 use crate::rules::key::sign::sign_of;
@@ -139,6 +139,29 @@ pub fn states_held_twice(holding: &[SliceAudit]) -> Vec<String> {
             let (answer, own) = (&record.stated[at].state, &record.stated[record.held[held]].state);
             if answer.without_answers() != own.without_answers() {
                 found.push(format!("slice {slice}: hypothesis {at} carried beside another state"));
+            }
+        }
+    }
+    found
+}
+
+/// Property 3, the harmony a line implies: wherever the notes state no chord, every state kept whose chord holds
+/// every note sounding, with no change of chord in play, is held as a chord the notes imply, so that the chords
+/// holding those notes are answers of one state (decision 13); and no state whose chord lacks a note sounding,
+/// or that the notes state, is held so.
+pub fn implied_chords_apart(holding: &[SliceAudit], slices: &[Slice]) -> Vec<String> {
+    let mut found = Vec::new();
+    for (slice, record) in records(holding) {
+        let Some(notes) = slices.get(slice).map(|s| &s.notes) else { continue };
+        let classes = notes.iter().fold(0u16, |set, note| set | 1 << note.midi.rem_euclid(12));
+        let no_chord = states_no_chord(slices, slice);
+        for (at, _) in kept(record) {
+            let state = &record.stated[at].state;
+            let holds = notes.iter().all(|note| state.chord.member_index_enharmonic(note.tpc).is_some());
+            let implied = no_chord && holds && state.listening.change.is_none();
+            if state.implied != implied.then_some(classes) {
+                let how = if implied { "not held as implied" } else { "held as implied" };
+                found.push(format!("slice {slice}: {} {how}", describe_state(state)));
             }
         }
     }
