@@ -1,0 +1,36 @@
+C025: quartets-beethoven-ludwig-van-op059-no2-4, measure 90, time 356.5 (quarter notes from the start)
+judging point: time 364.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: b: i
+chord to judge: iio in B (B major), as a Roman numeral
+
+=== quartets-beethoven-ludwig-van-op059-no2-4 around 356.5
+--- expert (main)
+m89       352.00   b: i6 [Bm]
+m89       353.00   b: i [Bm]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m88 348.5: B5 [B3 G4 E5]
+  m88 349: C#6 [B3 G4 E5]
+  m88 349.5: B5 [B3 G4 E5]
+  m88 350: A#5 [B3 G4 E5]
+  m88 350.5: C#6 [B3 G4 E5]
+  m88 351: F#4 D5 B5 [B3]
+  m88 351.5: E4 C#5 A#5 [B3]
+  m89 352: B3 D4 B4 B5
+  m89 353: B4
+  m89 353.5: C#5
+  m89 354: D5
+  m89 355: B4
+  m89 355.5: C#5
+  m90 356: D5
+  m90 357: B4   <== the moment
+  m90 357.5: C#5
+  m90 358: D5
+  m90 359: B3
+  m90 359.5: C#4
+  m91 360: D4
+  m91 361: B3
+  m91 361.5: C#4
+  m91 362: D4
+  m91 363: B2
+  m91 363.5: C#3
+  m92 364: D3   (last onset heard by the judging point)

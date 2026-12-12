@@ -1,0 +1,35 @@
+C018: piano-sonatas-beethoven-ludwig-van-op014-no1-1, measure 51, time 200 (quarter notes from the start)
+judging point: time 208 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: B: ii6
+chord to judge: I in E (E major), as a Roman numeral
+
+=== piano-sonatas-beethoven-ludwig-van-op014-no1-1 around 200
+--- expert (main)
+m49       192.00   B: I [BM]
+m49       194.00   B: IV64 [EM]
+m49       195.00   B: V7 [F#Mm7]
+m50       196.00   B: I [BM]
+m50       198.00   B: V43 [F#Mm7]
+m50       199.00   B: I6 [BM]
+m51       200.00   B: ii6 [C#m]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m49 192: B2 B3 [E4 G4]
+  m49 193: D#4 F#4 [B3]
+  m49 194: E4 G#4 [B3]
+  m49 195: A#3 [E4 G#4]
+  m49 195.5: F#2 [A#3 E4 G#4]
+  m49 195.667: G#2 [A#3 E4 G#4]
+  m49 195.833: A#2 [A#3 E4 G#4]
+  m50 196: B2 B3 [E4 G#4]
+  m50 197: B2 F#3 D#4 F#4
+  m50 198: C#3 F#3 E4 A#4
+  m50 199: D#3 F#3 F#4 B4
+  m51 200: E3 G#3 C#4 E4 G#4 D#5   <== the moment
+  m51 201.5: C#5 [E3 G#3 C#4 E4 G#4]
+  m51 202: F#3 D#4 F#4 B4
+  m51 203: F#3 C#4 F#4 A#4
+  m52 204: F#4
+  m52 205: D#3 B3 F#4 B4
+  m52 206: C#3 A#3 F#4 C#5
+  m52 207: B2 B3 F#4 D#5
+  m53 208: E3 D#4 G#4 F#5   (last onset heard by the judging point)
