@@ -8,7 +8,10 @@
 //! chord would enter, whether or not the member itself sounds; as the chord goes on, unless the member sounds
 //! with it, where the altered note is a chromatic tone beside the member, however spelled, or unless its own
 //! line passes through it or turns on it by step, as a chromatic passing or neighbor tone does (G–G♯–A over C
-//! major; KPA p. 187): the note is then a nonchord tone, not the member altered.
+//! major; KPA p. 187): the note is then a nonchord tone, not the member altered. Where the chord would enter,
+//! such a tone is a nonchord tone too if the member sounds with it, as D♯ passing from E to C♯ over D major's
+//! root, since an accented embellishment "appears at the very start of the chord" (Burstein and Straus 2016,
+//! p. 128); where the member does not sound, the chord the altered note would leave out is not stated.
 //!
 //! The fifth that may be left out is the perfect fifth. An augmented triad whose fifth has not sounded has the
 //! notes of the major triad on its root, which "E♭–G, fifth not heard" names as one unsettled reading
@@ -66,16 +69,15 @@ pub fn missing(context: &ChordSliceContext) -> Option<Missing> {
         let kind = line.kind(false, false);
         matches!(kind, Some(NonchordKind::PassingTone | NonchordKind::NeighboringTone))
     };
-    let judged = context
-        .slice
-        .notes
-        .iter()
-        .filter(|note| context.is_opening || (note.attacked && !is_chromatic_tone(note)));
     let sounds = |tpc: Tpc| context.slice.notes.iter().any(|note| note.tpc == tpc);
-    let is_altered = |heard: Tpc| {
-        let against = |&tpc: &Tpc| letter_index(heard) == letter_index(tpc) && heard != tpc;
-        members.iter().filter(|&&tpc| context.is_opening || !sounds(tpc)).any(against)
-    };
+    let against = |heard: Tpc| move |&tpc: &Tpc| letter_index(heard) == letter_index(tpc) && heard != tpc;
+    let beside_member = |note: &&SliceNote| members.iter().filter(|&&tpc| sounds(tpc)).any(against(note.tpc));
+    let judged = context.slice.notes.iter().filter(|note| match context.is_opening {
+        true => !(beside_member(note) && is_chromatic_tone(note)),
+        false => note.attacked && !is_chromatic_tone(note),
+    });
+    let is_altered =
+        |heard: Tpc| members.iter().filter(|&&tpc| context.is_opening || !sounds(tpc)).any(against(heard));
     judged.map(|note| note.tpc).any(is_altered).then_some(Missing::Altered)
 }
 

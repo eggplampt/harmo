@@ -1,0 +1,74 @@
+C028: piano-sonatas-mozart-wolfgang-amadeus-k284-3, measure 248, time 964.5 (quarter notes from the start)
+judging point: time 972.5 (8 quarter notes after the moment), where the notes stop
+expert label(s) at this moment: D: I | D: I6
+chord to judge: III6 in b (B minor), as a Roman numeral
+
+=== piano-sonatas-mozart-wolfgang-amadeus-k284-3 around 964.5
+--- expert (main)
+m246      957.00   D: I [DM]
+m247      960.00   D: viio/ii [D#d]
+m247      960.50   D: ii [Em]
+m247      961.00   D: viio43/ii [D#dd7]
+m247      961.50   D: ii6 [Em]
+m247      962.00   D: viio [C#d]
+m247      962.50   D: I [DM]
+m248      963.00   D: viio43 [C#dd7]
+m248      963.50   D: I6 [DM]
+m248      964.00   D: I [DM]
+--- expert (DT)
+m246      957.00   D: I [DM]
+m247      960.00   D: viio/ii [D#d]
+m247      960.50   D: ii [Em]
+m247      961.00   D: viio43/ii [D#dd7]
+m247      961.50   D: ii6 [Em]
+m247      962.00   D: viio [C#d]
+m247      962.50   D: I [DM]
+m248      963.00   D: viio43 [C#dd7]
+m248      963.50   D: I6 [DM]
+--- notes at each onset: the notes struck there, then in brackets those still sounding from before
+  m245 956.75: C#5
+  m246 957: D5
+  m246 958: D3 A3 D4
+  m246 958.75: A4 [D3 A3 D4]
+  m246 959: D5
+  m246 959.75: F#5
+  m247 960: D#3 F#5 A5
+  m247 960.25: D#4 [F#5 A5]
+  m247 960.5: E3 E5 G5
+  m247 960.75: E4 [E5 G5]
+  m247 961: A3 D#5 C6
+  m247 961.25: A4 [D#5 C6]
+  m247 961.5: G3 E5 B5
+  m247 961.75: G4 [E5 B5]
+  m247 962: C#3 E5 G5
+  m247 962.25: C#4 [E5 G5]
+  m247 962.5: D3 D#5 F#5
+  m247 962.75: D4 [D#5 F#5]
+  m248 963: G3 C#5 Bb5
+  m248 963.25: G4 [C#5 Bb5]
+  m248 963.5: F#3 D5 A5
+  m248 963.75: F#4 [D5 A5]
+  m248 964: D5
+  m248 964.25: D6
+  m248 964.5: C#6   <== the moment
+  m248 964.75: D6
+  m248 965: F#3 D4 C5
+  m248 965.25: C6 [F#3 D4]
+  m248 965.5: B5 [F#3 D4]
+  m248 965.75: C6 [F#3 D4]
+  m249 966: G3 D4 Bb4
+  m249 966.25: Bb5 [G3 D4]
+  m249 966.5: A5 [G3 D4]
+  m249 966.75: Bb5 [G3 D4]
+  m249 967: A3 A4 [D4]
+  m249 967.25: A5 [A3 D4]
+  m249 967.5: G#5 [A3 D4]
+  m249 967.75: A5 [A3 D4]
+  m249 968: Bb3 G#4
+  m249 968.25: G#5 [Bb3]
+  m249 968.5: F#5 [Bb3]
+  m249 968.75: G#5 [Bb3]
+  m250 969: A3 C#4 A5
+  m250 970: A1 A2
+  m250 971: Bb1 Bb2
+  m251 972: G#1 G#2   (last onset heard by the judging point)

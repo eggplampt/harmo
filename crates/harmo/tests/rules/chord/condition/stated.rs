@@ -74,3 +74,13 @@ fn a_chromatic_passing_tone_on_a_members_letter_leaves_the_chord_going_on() {
     ]);
     assert!(hear_through(&slices, chord("C", Quality::Major), 0, 1).is_ok());
 }
+
+#[test]
+fn a_chromatic_passing_tone_on_a_members_letter_at_the_chords_first_slice_leaves_it_entering() {
+    let slices = slices(&[
+        (0.0, &[("C#", 49, 1, true), ("E", 76, 3, true), ("G", 79, 4, true)]),
+        (1.0, &[("D", 50, 1, true), ("D#", 75, 3, true), ("F#", 78, 4, true)]),
+        (2.0, &[("G", 55, 1, true), ("C#", 73, 3, true), ("Bb", 82, 4, true)]),
+    ]);
+    assert!(hear_through(&slices, chord("D", Quality::Major), 1, 1).is_ok());
+}

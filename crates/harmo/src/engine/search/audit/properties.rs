@@ -64,7 +64,7 @@ fn entry_without_event(
             describe(&before)
         ));
     }
-    if let Some(note) = altered_member(segment.heard.chord, &slices[slice]).filter(|_| is_new) {
+    if let Some(note) = altered_member(segment.heard.chord, slices, slice).filter(|_| is_new) {
         return Some(format!("slice {slice}: {name} enters where its member sounds altered, as {note}"));
     }
     let memory = layers.closed_memory(parent, slices);
@@ -79,11 +79,25 @@ fn entry_without_event(
         .then(|| format!("slice {slice}: {name} enters from {} with no sign of {}", held.name(), key.name()))
 }
 
-/// Returns a note of the slice that sounds a member of the chord altered: the same letter with another
-/// accidental, as F sharp against a D minor chord (docs/design/listener-state.md, "Four states of a reading").
-fn altered_member(chord: crate::theory::chord::Chord, slice: &Slice) -> Option<String> {
-    let altered = |tpc: crate::pitch::Tpc| chord.members().any(|m| m != tpc && (m - tpc).rem_euclid(7) == 0);
-    slice.notes.iter().find(|note| altered(note.tpc)).map(|note| crate::pitch::tpc_name(note.tpc))
+/// Returns a note of slice `index` that sounds a member of the chord altered: the same letter with another
+/// accidental, as F sharp against a D minor chord (docs/design/listener-state.md, "Four states of a reading"),
+/// unless the member sounds with it and the note's line passes through it or turns on it by step, as a
+/// chromatic passing or neighbor tone (Kostka, Payne and Almén 2023, p. 187).
+fn altered_member(chord: crate::theory::chord::Chord, slices: &[Slice], index: usize) -> Option<String> {
+    use crate::rules::chord::nonchord_tone::{NonchordKind, NoteLine};
+    let slice = &slices[index];
+    let sounds = |tpc: crate::pitch::Tpc| slice.notes.iter().any(|note| note.tpc == tpc);
+    let against =
+        |tpc: crate::pitch::Tpc| move |m: &crate::pitch::Tpc| *m != tpc && (m - tpc).rem_euclid(7) == 0;
+    let is_chromatic_tone = |note: &crate::score::slicing::SliceNote| {
+        let kind = NoteLine::of(slices, index, note).kind(false, false);
+        matches!(kind, Some(NonchordKind::PassingTone | NonchordKind::NeighboringTone))
+    };
+    let altered = |note: &&crate::score::slicing::SliceNote| {
+        let beside = chord.members().filter(|&m| sounds(m)).any(|m| against(note.tpc)(&m));
+        chord.members().any(|m| against(note.tpc)(&m)) && !(beside && is_chromatic_tone(note))
+    };
+    slice.notes.iter().find(altered).map(|note| crate::pitch::tpc_name(note.tpc))
 }
 
 /// Property 1, a key in play: a local tonic comes into play, in a state held, only by a chord read in it, in either
