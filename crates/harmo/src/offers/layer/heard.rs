@@ -37,9 +37,7 @@ pub fn layer_offers_heard(heard: &Heard, config: &OfferConfig) -> LayerOffers {
         return LayerOffers::default();
     };
     if config.offers_by_states(heard) {
-        let mut offers = LayerOffers::default();
-        add_whole_readings(&mut offers, &offered_from(heard, &pool, config));
-        return offers;
+        return layer_offers_of_whole(&offered_from(heard, &pool, config));
     }
     let mut offers = layer_offers_from(heard, &pool, config);
     add_figures(&mut offers, (heard, &pool), config);
@@ -51,6 +49,14 @@ pub fn layer_offers_heard(heard: &Heard, config: &OfferConfig) -> LayerOffers {
     add_parallel_key(&mut offers, (heard, &pool));
     add_tonicized_key(&mut offers, (heard, &pool));
     add_whole_readings(&mut offers, &offered_from(heard, &pool, config));
+    offers
+}
+
+/// Returns the offers by layer of the search that holds a listener state, from the readings it offers whole
+/// (`layer_offers_heard`): their keys, chords and numerals.
+pub fn layer_offers_of_whole(whole: &[Label]) -> LayerOffers {
+    let mut offers = LayerOffers::default();
+    add_whole_readings(&mut offers, whole);
     offers
 }
 

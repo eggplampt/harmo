@@ -13,8 +13,8 @@ use crate::runner::{BenchPiece, EvalConfig, slice_values_by_frame};
 use harmo::engine::search::Analysis;
 use harmo::heard::Heard;
 use harmo::offers::beat_figure::triad_of;
-use harmo::offers::layer::ChordName;
 use harmo::offers::layer::heard::{layer_candidates, layer_offers_heard};
+use harmo::offers::layer::{ChordName, LayerOffers};
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_from;
 use harmo::theory::chord::Chord;
@@ -102,15 +102,30 @@ pub fn layer_key_verdicts(experts: &PieceExperts, keys: &[Vec<LayerKey>]) -> Vec
 
 /// Returns the reading that stands for each key and each chord offered by layer for the slice heard now.
 pub fn layer_readings(heard: &Heard, config: &EvalConfig) -> (Vec<LayerKey>, Vec<Label>) {
+    let Some(pool) = OfferPool::for_offers(heard, &config.offers) else {
+        return (vec![], vec![]);
+    };
+    let whole = offered_from(heard, &pool, &config.offers);
+    layer_readings_of(heard, config, (&whole, &layer_offers_heard(heard, &config.offers)))
+}
+
+/// Returns what `layer_readings` returns, given the readings offered whole for the slice heard now and the offers
+/// by layer.
+pub fn layer_readings_of(
+    heard: &Heard,
+    config: &EvalConfig,
+    (whole, offers): (&[Label], &LayerOffers),
+) -> (Vec<LayerKey>, Vec<Label>) {
     let (Some(pool), Some((_, candidates))) =
         (OfferPool::for_offers(heard, &config.offers), layer_candidates(heard, &config.offers))
     else {
         return (vec![], vec![]);
     };
-    let held: Vec<Label> = candidates.into_iter().filter_map(|n| heard.reading_at(n, heard.now())).collect();
-    let whole = offered_from(heard, &pool, &config.offers);
-    let find = |holds: &dyn Fn(&Label) -> bool| held.iter().chain(&whole).find(|l| holds(l)).copied();
-    let offers = layer_offers_heard(heard, &config.offers);
+    let held: Vec<Label> = match config.offers.offers_by_states(heard) {
+        true => pool.readings.iter().flatten().copied().collect(),
+        false => candidates.into_iter().filter_map(|n| heard.reading_at(n, heard.now())).collect(),
+    };
+    let find = |holds: &dyn Fn(&Label) -> bool| held.iter().chain(whole).find(|l| holds(l)).copied();
     let in_key = |key: Key| {
         let first = held.first().or(whole.first())?;
         Some((Label::new(key, None, first.chord(), first.bass()), Judged::Bare))
