@@ -84,7 +84,8 @@ pub struct Config {
     pub hearing_parent_margin: f32,
     /// Off at zero: records, for each new segment, the hearings of the recent music merged into it there, each
     /// the best of its kind among those whose lead-in falls no more than this margin below the best parent's,
-    /// so that readings offered later count them at their standing (see `merged`).
+    /// so that readings offered later count them at their standing (see `merged`). In the search that holds a
+    /// listener state the margin cuts nothing: any value above zero records every hearing merged.
     pub merged_margin: f32,
     /// Where set, a merged hearing is recorded only where it hears the chords of the recent music change where
     /// the best parent does, and hears them alike to this degree: 1 the same roots, 2 also the same basses,
@@ -152,7 +153,7 @@ pub struct Config {
     pub listener_state: bool,
     /// The alternatives to decisions of the listener state switched on for a trial, one bit for each
     /// (`listener::alternative`).
-    pub listener_alternatives: u16,
+    pub listener_alternatives: u32,
     /// Holds the local tonics possible as one set in a listener state, where histories leave the same state but
     /// for their local tonic (`listener::merge`, docs/design/listener-state.md, decision 18).
     pub listener_key_set: bool,
@@ -280,7 +281,11 @@ impl Analysis {
 
 pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     listener::alternative::set(config.listener_alternatives);
-    listener::merge::set_key_set(config.listener_key_set);
+    // Only the search that holds a listener state reads the key set: leaving it alone elsewhere keeps runs of
+    // other searches in the same process from changing it under one that does.
+    if config.listener_state {
+        listener::merge::set_key_set(config.listener_key_set);
+    }
     let stretches = stretch_starts(slices);
     let stopwatch = Stopwatch::start();
     let mut search = Search { rules, config, stopwatch, stretches: &stretches, audit: None };

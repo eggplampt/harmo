@@ -61,6 +61,7 @@ pub const SETTINGS: &[Setting<OfferConfig>] = &[
                 c.engine.contradiction_test = 3;
                 c.engine.chord_entry = true;
                 c.engine.key_entry_sign = true;
+                c.engine.listener_key_set = true;
             }
         },
     },
@@ -143,6 +144,11 @@ pub const SETTINGS: &[Setting<OfferConfig>] = &[
         name: "listener_alt_awaited_whole",
         get: |c| alternative_switch(c, Alternative::AwaitedWhole),
         set: |c, v| set_alternative(c, Alternative::AwaitedWhole, v != 0.0),
+    },
+    Setting {
+        name: "listener_alt_six_four_lasts",
+        get: |c| alternative_switch(c, Alternative::SixFourLasts),
+        set: |c, v| set_alternative(c, Alternative::SixFourLasts, v != 0.0),
     },
     Setting {
         name: "chord_entry",
@@ -315,10 +321,10 @@ fn is_detail(kind: RivalKind) -> f64 {
 }
 
 fn alternative_switch(config: &OfferConfig, alternative: Alternative) -> f64 {
-    switch(config.engine.listener_alternatives & alternative as u16 != 0)
+    switch(config.engine.listener_alternatives & alternative as u32 != 0)
 }
 
 fn set_alternative(config: &mut OfferConfig, alternative: Alternative, on: bool) {
     let bits = &mut config.engine.listener_alternatives;
-    *bits = if on { *bits | alternative as u16 } else { *bits & !(alternative as u16) };
+    *bits = if on { *bits | alternative as u32 } else { *bits & !(alternative as u32) };
 }
