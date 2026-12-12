@@ -95,15 +95,15 @@ fn carried_pasts(
 }
 
 /// Adds, for each hypothesis after the first slice that leaves a state with a local tonic not in play at the slice
-/// before, the answer that names its segment's chord in that key, tonicizing nothing, as another hypothesis of the
-/// same segment: the same chord from where it began, with its bass held and the notes outside it, only named in the
-/// key that has come into play. A sign may bring a key into play while a chord sounds, within the look-ahead of a
-/// later slice of the chord, or the chord itself may bring it in without being a sign that the chord be read in
-/// that key (an applied chord, a leading-tone seventh borrowed from minor), and "the chords in X's span are named
-/// both ways" (docs/design/listener-state.md, decision 5): the listener renames the chord held without hearing it
-/// begin again. The first slice needs none: every key is proposed there. The answer's state is the hypothesis's but
-/// for the key it names the chord in, and what that leaves expected, so that it differs from it only in its
-/// answers. The answer scores as the hypothesis it names anew, so that score orders it beside that one only.
+/// before, each answer that names its segment's chord in that key, as another hypothesis of the same segment: the same
+/// chord from where it began, with its bass held and the notes outside it, only named in the key that has come into
+/// play. A sign may bring a key into play while a chord sounds, within the look-ahead of a later slice of the chord, or
+/// the chord itself may bring it in without being a sign that the chord be read in that key (an applied chord, a
+/// leading-tone seventh borrowed from minor), and "the chords in X's span are named both ways"
+/// (docs/design/listener-state.md, decision 5): the listener renames the chord held without hearing it begin again. The
+/// first slice needs none: every key is proposed there. The answer's state is the hypothesis's but for the key it names
+/// the chord in, and what that leaves expected, so that it differs from it only in its answers. The answer scores as
+/// the hypothesis it names anew, so that score orders it beside that one only.
 /// Returns how many answers it added.
 pub fn name_in_keys_brought_in(
     pending: &Pending,
@@ -115,7 +115,7 @@ pub fn name_in_keys_brought_in(
     let mut added: Vec<Stated> = Vec::new();
     for (hypothesis, (state, before)) in stated.iter().filter(|(h, _)| h.parent != KeyHypothesisId::NONE) {
         for key in state.play.locals.keys().filter(|&key| !before.holds(key) && key != hypothesis.unit.key) {
-            for function in interpret(key, state.chord).into_iter().filter(|f| f.tonicized.is_none()) {
+            for function in interpret(key, state.chord) {
                 if !named.insert((hypothesis.parent, hypothesis.reads.0, function)) {
                     continue;
                 }
