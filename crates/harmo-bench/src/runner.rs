@@ -9,8 +9,7 @@ use super::committed_key_counts::{CommittedKeyCounts, committed_key_counts};
 use super::equivalence::detail::JudgedReading;
 use super::equivalence::{Equivalences, ExpertEquivalents, ExpertView, FrameSounds, Judging};
 use super::groundtruth::load_labels;
-use super::key_status::counts::{KeyStatusCounts, key_status_frames, piece_key_status};
-use super::layer::frames::layer_frames;
+use super::key_status::counts::{KeyStatusCounts, piece_key_status};
 use super::layer::judged::{LayerAlternatives, layer_alternatives};
 use super::manifest::{Manifest, ManifestPiece};
 use super::metrics::Agreement;
@@ -24,6 +23,7 @@ use super::practical::counts::PracticalCounts;
 use super::practical::tally::{OfferedVerdict, PieceExperts, practical_counts};
 use super::revision_window::revision_window;
 use super::search_census::{SearchCensus, take_census};
+use super::slice_offers::SliceOffers;
 use super::stability::{Stability, StabilitySources, stability};
 use super::surface::counts::AnalysisFrames;
 use super::surface::fit::SurfaceClass;
@@ -38,7 +38,7 @@ use harmo::offers::config::OfferConfig;
 use harmo::offers::interpretive_spans::{InterpretiveSpans, interpretive_spans};
 use harmo::offers::layer::LayerOffers;
 use harmo::offers::offered::closure::hear_offered;
-use harmo::offers::offered::holders::{offered_at, offered_readings_at};
+use harmo::offers::offered::holders::offered_at;
 use harmo::readers::cadence::reader::cadences_top;
 use harmo::readers::phrase::Evidence;
 use harmo::readers::phrase::listener::{HeardNow, hear_now};
@@ -228,9 +228,10 @@ pub struct Timing {
     pub search: f64,
     /// The search divided between the chord layer's work, the key layer's and the work shared by both.
     pub search_parts: SearchTiming,
-    /// Offering keys, chords and numerals one layer at a time.
+    /// Reading what is offered at each moment: the readings whole and one layer at a time, at the time and once
+    /// settled, and whether the key is open.
     pub layers: f64,
-    /// Offering the readings once settled and judging them.
+    /// Judging the readings offered once settled.
     pub settled: f64,
     /// The number of hypotheses that the search kept, over all slices.
     pub hypotheses: usize,
@@ -310,20 +311,31 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let analysis = analyze(&piece.slices, rules, &config.offers.engine);
     let search = started.elapsed().as_secs_f64();
     let top = top_frames(&analysis, piece);
-    let offered = offered_frames(&analysis, piece, top.len(), config);
     let now = now_frames(&analysis, piece, top.len(), config);
-    let layers_started = Instant::now();
+    let offering_started = Instant::now();
     let settled = config.settled();
-    let layers = layer_frames(&analysis, piece, top.len(), &settled);
-    let layers_seconds = layers_started.elapsed().as_secs_f64();
+    let slice_offers = SliceOffers::read(&analysis, &piece.slices, (config, &settled));
+    let (slices, count) = (&piece.slices, top.len());
+    let offered = slice_values_by_frame(slices, count, &slice_offers.offered);
+    let layers = slice_values_by_frame(slices, count, &slice_offers.layers);
+    let key_status = slice_values_by_frame(slices, count, &slice_offers.key_status);
+    let offering_seconds = offering_started.elapsed().as_secs_f64();
     let settled_started = Instant::now();
-    let (offered_settled, offered_lists, settled_verdicts) =
-        settled_counts(&analysis, piece, top.len(), config);
+    let (offered_settled, offered_lists, settled_verdicts) = settled_counts(
+        &analysis,
+        piece,
+        (
+            slice_values_by_frame(slices, count, &slice_offers.offered_settled),
+            slice_values_by_frame(slices, count, &slice_offers.offered_settled_places),
+        ),
+        config,
+    );
     let experts = PieceExperts::new(piece, config);
-    let layer_alternatives = layer_alternatives(&analysis, piece, top.len(), (&settled, &experts));
+    let layer_readings = slice_values_by_frame(slices, count, &slice_offers.layer_readings);
+    let layer_alternatives = layer_alternatives(&analysis, piece, layer_readings, (&settled, &experts));
     let timing = Timing {
         search,
-        layers: layers_seconds,
+        layers: offering_seconds,
         settled: settled_started.elapsed().as_secs_f64(),
         search_parts: analysis.timing,
         hypotheses: analysis.layers.key.hypotheses.len(),
@@ -340,7 +352,6 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     let offers = AgreementOffers { layers: &layers, settled: &settled_verdicts };
     let agreement = (piece.analyses.len() >= 2).then(|| agreement(piece, &offers, config.judging()));
     let offer_delays = config.measure_offer_delays.then(|| offer_delays(&analysis, piece, config));
-    let key_status = key_status_frames(&analysis, piece, top.len(), config);
     let sources =
         StabilitySources { expert: &piece.analyses[0].1, now: &now, top: &top, key_status: &key_status };
     let committed_key = committed_key_counts(&analysis, piece, &now, config);
@@ -383,11 +394,10 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
 fn settled_counts(
     analysis: &Analysis,
     piece: &BenchPiece,
-    count: usize,
+    (offered, places): (Vec<Vec<Label>>, Vec<Vec<usize>>),
     config: &EvalConfig,
 ) -> (OfferedCounts, OfferedLists, Vec<Vec<OfferedVerdict>>) {
     let settled = config.settled();
-    let (offered, places) = offered_reading_frames(analysis, piece, count, &settled);
     let experts = PieceExperts::new(piece, config);
     let verdicts = experts.offered_verdicts(&offered);
     let labelled: Vec<bool> = (0..offered.len()).map(|frame| experts.is_labelled(frame)).collect();
@@ -531,22 +541,6 @@ pub fn offered_frames(
     let per_slice: Vec<Vec<Label>> =
         (0..slices.len()).map(|i| offered_at(analysis, slices, i, &config.offers)).collect();
     slice_values_by_frame(slices, count, &per_slice)
-}
-
-/// Returns what `offered_frames` returns, with the place of the reading each label is an option of
-/// (`offered_readings_at`).
-fn offered_reading_frames(
-    analysis: &Analysis,
-    piece: &BenchPiece,
-    count: usize,
-    config: &EvalConfig,
-) -> (Vec<Vec<Label>>, Vec<Vec<usize>>) {
-    let slices = &piece.slices;
-    let per_slice: Vec<(Vec<Label>, Vec<usize>)> = (0..slices.len())
-        .map(|i| offered_readings_at(analysis, slices, i, &config.offers).into_iter().unzip())
-        .collect();
-    let (labels, places): (Vec<_>, Vec<_>) = per_slice.into_iter().unzip();
-    (slice_values_by_frame(slices, count, &labels), slice_values_by_frame(slices, count, &places))
 }
 
 /// Returns, for each frame, the reading of its slice held by the best hypothesis

@@ -206,7 +206,7 @@ impl Moment<'_> {
     fn holders(&self, slice: usize, holds: &dyn Fn(KeyHypothesisId) -> bool) -> Option<Vec<KeyHypothesisId>> {
         let heard = Heard::through(&self.search.analysis, &self.search.slices, self.at, slice);
         let pool = OfferPool::heard(&heard)?;
-        let holders: Vec<KeyHypothesisId> = pool.hypotheses.into_iter().filter(|&h| holds(h)).collect();
+        let holders: Vec<KeyHypothesisId> = pool.hypotheses.iter().copied().filter(|&h| holds(h)).collect();
         (!holders.is_empty()).then_some(holders)
     }
 
@@ -231,8 +231,11 @@ impl Moment<'_> {
         let analysis = &self.search.analysis;
         let heard = Heard::through(analysis, &self.search.slices, self.at, slice);
         let pool = OfferPool::heard(&heard)?;
-        let child =
-            pool.hypotheses.into_iter().find(|&h| holders.contains(&analysis.layers.key.get(h).parent))?;
+        let child = pool
+            .hypotheses
+            .iter()
+            .copied()
+            .find(|&h| holders.contains(&analysis.layers.key.get(h).parent))?;
         let segment = segment_at(analysis, child, self.at)?;
         Some(reading_output(&segment.label(), segment.function.category))
     }

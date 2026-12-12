@@ -38,16 +38,17 @@ impl Search<'_> {
     /// Proposes the hypotheses of one slice: every hypothesis in the beam, or held beside it
     /// at another level of detail, extended by the slice,
     /// and every new reading of the slice opened after the hypotheses that lead into it best.
+    /// The hypotheses `carried` carry other answers to the open questions of a state held in the beam, and are
+    /// extended and opened after as those in the beam are (`search::listener::answers`).
     /// Also returns the readings that the limit on candidates dropped, when they are recorded.
     pub fn step(
         &mut self,
         moment: &Moment,
-        beam: &[KeyHypothesisId],
-        detail: &[KeyHypothesisId],
+        (beam, detail, carried): (&[KeyHypothesisId], &[KeyHypothesisId], &[KeyHypothesisId]),
     ) -> (Pending, Option<CandidateCut>) {
         let chords = propose_chords(moment, self.rules);
         self.stopwatch.lap(SearchPart::Chord);
-        let held: Vec<KeyHypothesisId> = beam.iter().chain(detail).copied().collect();
+        let held: Vec<KeyHypothesisId> = beam.iter().chain(carried).chain(detail).copied().collect();
         let mut exits = self.exits(moment, &held, &chords);
         let mut proposals = propose(chords, moment, self.rules, self.config, &exits.held_keys());
         self.stopwatch.lap(SearchPart::Key);
@@ -76,8 +77,10 @@ impl Search<'_> {
             exits.seventh_hearings = seventh_hearings(&exits, moment, self.config.history_window);
         }
         let at = |level: Level| move |&hypothesis: &KeyHypothesisId| (hypothesis, level);
-        let levels: Vec<(KeyHypothesisId, Level)> =
-            beam.iter().map(at(Level::Beam)).chain(detail.iter().map(at(Level::Detail))).collect();
+        let levels: Vec<(KeyHypothesisId, Level)> = (beam.iter().map(at(Level::Beam)))
+            .chain(detail.iter().map(at(Level::Detail)))
+            .chain(carried.iter().map(at(Level::Beam)))
+            .collect();
         if self.config.record_holding && self.config.hold_by_evidence {
             let mut audit = SliceAudit::new(moment.index);
             self.view(&exits, moment).record_hearings(&mut audit, &proposals);
@@ -91,7 +94,10 @@ impl Search<'_> {
     fn exits(&mut self, moment: &Moment, beam: &[KeyHypothesisId], chords: &[ProposedChord]) -> Exits {
         let chord_exits = ChordExits::of(moment, beam, chords, self.rules);
         self.stopwatch.lap(SearchPart::Chord);
-        let exits = chord_exits.with_keys(moment, beam, self.rules);
+        let mut exits = chord_exits.with_keys(moment, beam, self.rules);
+        if self.config.listener_state {
+            exits.read_keys_in_play();
+        }
         self.stopwatch.lap(SearchPart::Key);
         exits
     }

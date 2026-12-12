@@ -32,6 +32,7 @@ pub mod runner;
 pub mod search_census;
 pub mod settings;
 pub mod shared_reading;
+pub mod slice_offers;
 pub mod stability;
 pub mod surface;
 pub mod sweep;

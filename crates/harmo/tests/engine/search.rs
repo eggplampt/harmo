@@ -142,7 +142,7 @@ fn step_after(readings: &[Reading], rules: &RuleSet) -> Pending {
     let stretches = harmo::engine::search::near_copies::stretch_starts(&slices);
     let stopwatch = Stopwatch::start();
     let mut search = Search { rules, config: &config, stopwatch, stretches: &stretches, audit: None };
-    search.step(&Moment { slices: &slices, index: 1, layers: &layers }, &beam, &[]).0
+    search.step(&Moment { slices: &slices, index: 1, layers: &layers }, (&beam, &[], &[])).0
 }
 
 /// Returns the pending chord hypothesis of each hypothesis that opens a C major chord after `parent`.
