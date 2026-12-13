@@ -42,9 +42,17 @@ use state::Memories;
 /// - `key.absent_tonic` is off: no page says an area whose tonic chord never sounds is a tonicization, and a modulating
 ///   transition "ending on dominant harmony" of the new key (Caplin 2024, p. 588) suggests otherwise;
 /// - the natural minor profile of `key.context_profile` is off (see its `natural_minor` parameter);
-/// - `function.minor_scale` is on, adding the readings in minor that the vocabulary leaves out.
-pub const RULE_OVERRIDES: &[(&str, f32)] =
-    &[("key.absent_tonic", 0.0), ("key.context_profile.natural_minor", 0.0), ("function.minor_scale", 1.0)];
+/// - `function.minor_scale` is on, adding the readings in minor that the vocabulary leaves out;
+///
+/// and where a rule off by default for the other searches serves this one:
+/// - `chord.bass_rivals` is on: switched off here, the poor readings offered per moment rose beyond their checks
+///   (whole +0.044, chord +0.050, on 40 pieces of `tune`), though off it serves the default search better.
+pub const RULE_OVERRIDES: &[(&str, f32)] = &[
+    ("key.absent_tonic", 0.0),
+    ("key.context_profile.natural_minor", 0.0),
+    ("function.minor_scale", 1.0),
+    ("chord.bass_rivals", 1.0),
+];
 
 /// Holds one of the hypotheses not ruled out for each listener state they leave, best-scoring first, each with
 /// the pasts merged into it and the keys in play in its state, and carries beside it the best-scoring hypothesis
