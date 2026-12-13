@@ -50,6 +50,7 @@ pub fn default_rules() -> Vec<Rule> {
         function::rare_mediant::RULES,
         chord::six_four::RULES,
         chord::cadential::bass::RULES,
+        function::optional_seventh::RULES,
     ]
     .concat()
 }

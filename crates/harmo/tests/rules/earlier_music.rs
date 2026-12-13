@@ -9,6 +9,7 @@ use std::path::Path;
 const STILL_COMPUTING: &[&str] = &[
     "chord/implied_harmony.rs",
     "chord/rhythm.rs",
+    "function/optional_seventh.rs",
     "function/progression.rs",
     "key/cadence.rs",
     "key/modulation.rs",

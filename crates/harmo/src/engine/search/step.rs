@@ -7,7 +7,7 @@ use crate::engine::model::{ChordHypothesisId, KeyHypothesisId};
 use crate::engine::moment::Moment;
 use crate::engine::parents::Level;
 use crate::engine::parents::hearing::hearings;
-use crate::engine::parents::seventh::seventh_hearings;
+use crate::engine::parents::optional::optional_members;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Config;
 use crate::engine::search::candidate_cut::CandidateCut;
@@ -74,7 +74,8 @@ impl Search<'_> {
             exits.hearings = hearings(&exits, moment, self.config.history_window);
         }
         if self.config.seventh_parent_margin > 0.0 && !self.config.hold_by_evidence {
-            exits.seventh_hearings = seventh_hearings(&exits, moment, self.config.history_window);
+            exits.optional_members =
+                optional_members(&exits, moment, (self.rules, self.config.history_window));
         }
         let at = |level: Level| move |&hypothesis: &KeyHypothesisId| (hypothesis, level);
         let levels: Vec<(KeyHypothesisId, Level)> = (beam.iter().map(at(Level::Beam)))

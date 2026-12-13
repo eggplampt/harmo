@@ -3,6 +3,7 @@
 mod bass;
 mod chord;
 mod history;
+mod key;
 mod layers;
 mod merged;
 mod path;

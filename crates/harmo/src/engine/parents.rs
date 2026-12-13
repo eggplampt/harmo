@@ -2,7 +2,7 @@
 
 pub mod hearing;
 pub mod kin;
-pub mod seventh;
+pub mod optional;
 
 use super::chord::hooks::{Rival, RivalKind};
 use super::merged::Merged;
@@ -173,7 +173,7 @@ impl Exits {
             }
         }
         self.add_key_parents(scored, positions.clone(), &mut found, config);
-        self.add_seventh_parents(scored, positions, &mut found, config);
+        self.add_optional_parents(scored, positions, &mut found, config);
         found
     }
 

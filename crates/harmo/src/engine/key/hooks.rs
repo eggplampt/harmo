@@ -1,7 +1,7 @@
 //! The hooks of the key layer. What they receive is in `contexts.rs`.
 
 use crate::engine::key::contexts::{
-    KeyCloseContext, KeyDepartureContext, KeySliceContext, KeyTransitionContext,
+    KeyCloseContext, KeyDepartureContext, KeyHistory, KeySliceContext, KeyTransitionContext,
 };
 use crate::engine::model::{Function, Reading};
 use crate::score::slicing::Slice;
@@ -34,6 +34,44 @@ pub struct HeldKey {
 pub struct KeyAdmitContext<'a> {
     pub held: Option<HeldKey>,
     pub next: &'a Reading,
+}
+
+/// Returns how a history hears the optional members of the chords of the recent music.
+pub type OptionalMembersFn = fn(&KeyRecentContext, &[f64]) -> OptionalMembers;
+
+/// What an optional-members hook receives: a history, the slice heard now, and how many quarter notes back from it
+/// the recent music reaches.
+pub struct KeyRecentContext<'a> {
+    pub history: KeyHistory<'a>,
+    pub now: usize,
+    pub window: f64,
+}
+
+/// How a history hears the chords of the recent music, for keeping apart parents that differ only in members of
+/// those chords that a hearing may hold or leave out (`Config::seventh_parent_margin`). Each bit stands for one
+/// segment, latest first.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OptionalMembers {
+    /// A fingerprint of what every hearing kept apart from this one must share with it.
+    pub shared: u64,
+    /// Set where the segment's chord is heard with its optional member.
+    pub held: u32,
+    /// Set where that member has sounded in the segment.
+    pub sounded: u32,
+    /// Set where that member sounds so plainly that no hearing that leaves it out is kept apart.
+    pub fixed: u32,
+}
+
+impl OptionalMembers {
+    /// Reports whether this hearing shares what `best` hears and differs from it only by holding optional members
+    /// that have sounded, or, where `omits` is true, by leaving out members that `best` holds and that do not
+    /// sound plainly.
+    pub fn differs_only_in_sounded(&self, best: &OptionalMembers, omits: bool) -> bool {
+        let added = self.held & !best.held;
+        let left_out = best.held & !self.held;
+        let may_leave_out = omits && left_out & best.fixed == 0;
+        self.shared == best.shared && (may_leave_out || left_out == 0) && added & !self.sounded == 0
+    }
 }
 
 /// A rival reading that a rule names for a candidate reading.
@@ -70,6 +108,10 @@ pub enum KeyHook {
     /// A reading that no interpretation held admits is not proposed, and a reading opens only after
     /// the interpretations that admit it.
     Admit(AdmitFn),
+    /// Says how a history hears the optional members of the recent chords, so that a new reading also opens after
+    /// the best hypotheses that differ from its best parent only in those (`parents::optional`). Only the first
+    /// rule with this hook is read.
+    OptionalMembers(OptionalMembersFn),
 }
 
 impl KeyHook {
@@ -83,6 +125,7 @@ impl KeyHook {
             KeyHook::Close(_) => "key_close",
             KeyHook::RivalCandidate(_) => "key_rival_candidate",
             KeyHook::Admit(_) => "key_admit",
+            KeyHook::OptionalMembers(_) => "key_optional_members",
         }
     }
 }

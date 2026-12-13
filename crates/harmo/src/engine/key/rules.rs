@@ -4,8 +4,8 @@ use crate::engine::key::contexts::{
     KeyCloseContext, KeyDepartureContext, KeySliceContext, KeyTransitionContext,
 };
 use crate::engine::key::hooks::{
-    AdmitFn, HeldKey, InterpretFn, KeyAdmitContext, KeyCloseFn, KeyDepartureFn, KeyHook, KeySliceFn,
-    KeyTransitionFn, ProposeKeysFn, RivalCandidateFn,
+    AdmitFn, HeldKey, InterpretFn, KeyAdmitContext, KeyCloseFn, KeyDepartureFn, KeyHook, KeyRecentContext,
+    KeySliceFn, KeyTransitionFn, OptionalMembers, OptionalMembersFn, ProposeKeysFn, RivalCandidateFn,
 };
 use crate::engine::model::Reading;
 use crate::engine::ruleset::Scorer;
@@ -30,6 +30,7 @@ pub struct KeyRules {
     pub close: Vec<Scorer<KeyCloseFn>>,
     pub rival_candidate: Vec<RivalScorer>,
     pub admit: Vec<(AdmitFn, Box<[f64]>)>,
+    pub optional_members: Vec<(OptionalMembersFn, Box<[f64]>)>,
 }
 
 /// A rival-candidate hook with its rule's weight, parameters and index in the rule set,
@@ -52,6 +53,7 @@ impl KeyRules {
             KeyHook::Departure(f) => self.transition.push((TransitionScorer::Departure(f), weight, params)),
             KeyHook::Close(f) => self.close.push((f, weight, params)),
             KeyHook::Admit(f) => self.admit.push((f, params)),
+            KeyHook::OptionalMembers(f) => self.optional_members.push((f, params)),
             KeyHook::RivalCandidate(rival_of) => {
                 self.rival_candidate.push(RivalScorer { rival_of, weight, params, rule: rule as u16 })
             }
@@ -72,6 +74,12 @@ impl KeyRules {
     pub fn admits(&self, held: Option<HeldKey>, next: &Reading) -> bool {
         let context = KeyAdmitContext { held, next };
         self.admit.iter().all(|(f, params)| f(&context, params))
+    }
+
+    /// Returns how a history hears the optional members of the recent chords, by the first rule that says, or
+    /// `None` where no rule does.
+    pub fn optional_members(&self, context: &KeyRecentContext) -> Option<OptionalMembers> {
+        self.optional_members.first().map(|(f, params)| f(context, params))
     }
 
     pub fn score_slice(&self, context: &KeySliceContext) -> f32 {
