@@ -13,6 +13,7 @@ mod headline;
 mod labelfit;
 mod layer;
 mod listener_properties;
+mod manifest;
 mod moment_causality;
 mod offer;
 mod offered;

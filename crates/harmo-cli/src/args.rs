@@ -27,6 +27,7 @@ const SWITCHES: &[&str] = &[
     "lone",
     "regions",
     "ranked-first",
+    "quick",
 ];
 
 pub struct Args {

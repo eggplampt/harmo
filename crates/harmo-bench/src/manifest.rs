@@ -40,3 +40,20 @@ impl Manifest {
         self.pieces.iter().filter(wanted).collect()
     }
 }
+
+/// One piece in this many belongs to the quick sample.
+pub const QUICK_SAMPLE_EVERY: u64 = 5;
+
+/// Reports whether a piece belongs to the quick sample, a fixed fifth of the pieces for screening a change
+/// before the full bench. The choice depends only on the piece's id, so every collection keeps about a fifth of
+/// its pieces and two runs on the sample hold the same pieces.
+pub fn is_in_quick_sample(id: &str) -> bool {
+    fnv1a(id.as_bytes()).is_multiple_of(QUICK_SAMPLE_EVERY)
+}
+
+/// Hashes bytes by 64-bit FNV-1a, which, unlike the standard library's hasher, is fixed across Rust versions.
+fn fnv1a(bytes: &[u8]) -> u64 {
+    bytes
+        .iter()
+        .fold(0xcbf2_9ce4_8422_2325, |hash, &byte| (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3))
+}

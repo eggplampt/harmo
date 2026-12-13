@@ -1,8 +1,8 @@
 //! Loads the benchmark pieces that the command line names: the sets, with their aliases expanded,
-//! narrowed by `--pieces` and `--limit`.
+//! narrowed by `--pieces`, `--quick` and `--limit`.
 
 use crate::args::Args;
-use harmo_bench::manifest::Manifest;
+use harmo_bench::manifest::{Manifest, is_in_quick_sample};
 use harmo_bench::runner::{BenchPiece, load_pieces};
 use std::path::Path;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -30,6 +30,9 @@ pub fn load_with_failures(
     if let Some(path) = args.value("pieces") {
         let ids = read_piece_ids(path)?;
         selected.retain(|p| ids.contains(&p.id));
+    }
+    if args.has("quick") {
+        selected.retain(|p| is_in_quick_sample(&p.id));
     }
     if let Some(limit) = args.number("limit")? {
         selected.truncate(limit as usize);
