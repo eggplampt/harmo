@@ -76,7 +76,7 @@ fn melody_gaps(slices: &[Slice], melody: &[MelodyNote]) -> Vec<(usize, Option<Ga
         let next = melody.get(n + 1).map_or(end, |next| next.onset);
         let heard_next = next.min(note.onset + LOOK_AHEAD);
         let release = (note.onset + note.duration).min(heard_next);
-        let gap = (n > 0).then(|| Gap {
+        let gap = (n > 0).then_some(Gap {
             onset_interval: heard_next - note.onset,
             rest: heard_next - release,
             mean_interval: interval_sum / n as f64,

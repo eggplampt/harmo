@@ -45,6 +45,6 @@ fn placements(endings: &[usize], k: usize) -> impl Iterator<Item = Option<usize>
 pub fn division_score(phrasing: &Phrasing, endings: &[usize]) -> f32 {
     let previous = heard_previous(phrasing.first_endings, phrasing.candidates, endings);
     let ending = |k: usize| previous[k].map(|j| endings[j]);
-    let before = |k: usize| previous[k].map(&ending);
+    let before = |k: usize| previous[k].map(ending);
     (0..endings.len()).map(|k| phrasing.phrase_score(before(k), ending(k), endings[k])).sum()
 }
