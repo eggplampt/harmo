@@ -1,6 +1,7 @@
 //! Which hypotheses a new reading opens after, and at which level of detail the new segment is held.
 
 pub mod hearing;
+pub mod kin;
 pub mod seventh;
 
 use super::chord::hooks::{Rival, RivalKind};

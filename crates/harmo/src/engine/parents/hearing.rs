@@ -3,8 +3,9 @@
 
 use crate::engine::moment::Moment;
 use crate::engine::parents::Parent;
+use crate::engine::parents::kin::Kin;
 use crate::engine::search::Config;
-use crate::engine::search::exits::{Exits, KeyExit, Predecessor, best_of};
+use crate::engine::search::exits::{Exits, KeyExit, Predecessor};
 use crate::engine::search::proposals::Opening;
 use crate::theory::key::Key;
 use std::ops::Range;
@@ -51,29 +52,16 @@ impl<'a> HearingParents<'a> {
         if self.starts.is_empty() || found.is_empty() {
             return;
         }
-        let exits = self.exits;
-        let follows = |p: &Predecessor| exits.chords[exits.keys[p.exit].chord_exit].follows_bass;
         let start_of = |i: usize| self.starts[scored[i].exit];
-        let chords_of = |i: usize| exits.hearings[scored[i].exit].chords;
+        let chords_of = |i: usize| self.exits.hearings[scored[i].exit].chords;
         let (best, level) = (found[0].position, found[0].level);
         if start_of(best).is_none() {
             return;
         }
-        let floor = scored[best].score.total() - self.margin;
-        let mut starts: Vec<u32> = found.iter().filter_map(|p| start_of(p.position)).collect();
-        loop {
-            let is_new = |i: &usize| {
-                start_of(*i).is_some_and(|start| !starts.contains(&start)) && chords_of(*i) == chords_of(best)
-            };
-            let Some(parent) = best_of(scored, &mut positions.clone().filter(is_new), &follows) else {
-                break;
-            };
-            if scored[parent].score.total() < floor {
-                break;
-            }
-            starts.extend(start_of(parent));
-            found.push(Parent { position: parent, cost: 0.0, level });
-        }
+        let class_of = |i: usize| start_of(i).filter(|_| chords_of(i) == chords_of(best));
+        let held = found.iter().filter_map(|p| start_of(p.position)).collect();
+        let kin = Kin { class_of: &class_of, held, margin: self.margin, level_of: &|_| Some(level) };
+        self.exits.add_kin(scored, positions, found, kin);
     }
 }
 

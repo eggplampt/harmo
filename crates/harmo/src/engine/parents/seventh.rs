@@ -5,8 +5,9 @@ use crate::engine::chord::hooks::RivalKind;
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::moment::Moment;
 use crate::engine::parents::Parent;
+use crate::engine::parents::kin::Kin;
 use crate::engine::search::Config;
-use crate::engine::search::exits::{Exits, Predecessor, best_of};
+use crate::engine::search::exits::{Exits, Predecessor};
 use crate::theory::chord::Quality;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
@@ -118,40 +119,25 @@ impl Exits {
         let (Some(level), true) = (level, margin > 0.0) else { return };
         let hearing_of = |i: usize| self.seventh_hearings.get(scored[i].exit);
         let Some(best) = hearing_of(found[0].position).copied() else { return };
-        let follows = |p: &Predecessor| self.chords[self.keys[p.exit].chord_exit].follows_bass;
-        let floor = scored[found[0].position].score.total() - margin;
+        let omits = config.seventh_parent_omits > 0;
+        let class_of = |i: usize| {
+            hearing_of(i).filter(|h| h.differs_in_heard_sevenths(&best, omits)).map(|h| h.sevenths)
+        };
         let same_triads = |h: &&SeventhHearing| h.triads == best.triads;
-        let mut heard: Vec<u32> = found
-            .iter()
-            .filter_map(|p| hearing_of(p.position))
-            .filter(same_triads)
-            .map(|h| h.sevenths)
-            .collect();
-        loop {
-            let is_new = |i: &usize| {
-                let differs =
-                    |h: &SeventhHearing| h.differs_in_heard_sevenths(&best, config.seventh_parent_omits > 0);
-                hearing_of(*i).is_some_and(|h| differs(h) && !heard.contains(&h.sevenths))
-            };
-            let Some(parent) = best_of(scored, &mut positions.clone().filter(is_new), &follows) else {
-                break;
-            };
-            if scored[parent].score.total() < floor {
-                break;
-            }
-            heard.extend(hearing_of(parent).map(|h| h.sevenths));
-            let omits = hearing_of(parent).is_some_and(|h| best.sevenths & !h.sevenths != 0);
-            let level = match (omits, config.seventh_parent_omits) {
+        let held =
+            found.iter().filter_map(|p| hearing_of(p.position)).filter(same_triads).map(|h| h.sevenths);
+        let best_level = found[0].level;
+        let level_of = |i: usize| {
+            let leaves_out = hearing_of(i).is_some_and(|h| best.sevenths & !h.sevenths != 0);
+            match (leaves_out, config.seventh_parent_omits) {
                 (true, 2) => {
-                    crate::engine::parents::rival_level(RivalKind::Detail, found[0].level, &config.detail)
+                    crate::engine::parents::rival_level(RivalKind::Detail, best_level, &config.detail)
                 }
                 _ => Some(level),
-            };
-            let Some(level) = level else { continue };
-            if !found.iter().any(|p| p.position == parent) {
-                found.push(Parent { position: parent, cost: 0.0, level });
             }
-        }
+        };
+        let kin = Kin { class_of: &class_of, held: held.collect(), margin, level_of: &level_of };
+        self.add_kin(scored, positions, found, kin);
     }
 }
 
