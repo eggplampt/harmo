@@ -39,7 +39,8 @@ use crate::engine::search::exits::{chord_close, key_close};
 use crate::engine::search::near_copies::{Recent, stretch_starts};
 use crate::engine::search::pending::commit;
 use crate::engine::search::pruning::{Pruned, prune, prune_detail};
-use crate::listener_search::{self as listener, cloud, evidence, passengers};
+use crate::listener_search::evidence;
+use crate::listener_search::keeping::{self, Keeping};
 use crate::memory::bass::{BASS_HELD, BassMemory};
 use crate::memory::pitch::{PITCH, PitchMemory};
 use crate::offers::offer::pool::SharedPools;
@@ -148,10 +149,10 @@ pub struct Config {
     /// the evidence search's other settings.
     pub listener_state: bool,
     /// The alternatives to decisions of the listener state switched on for a trial, one bit for each
-    /// (`listener::alternative`).
+    /// (`listener_search::alternative`).
     pub listener_alternatives: u32,
     /// Holds the local tonics possible as one set in a listener state, where histories leave the same state but
-    /// for their local tonic (`listener::merge`, docs/design/listener-state.md, decision 18).
+    /// for their local tonic (`listener_search::merge`, docs/design/listener-state.md, decision 18).
     pub listener_key_set: bool,
 }
 
@@ -276,12 +277,7 @@ impl Analysis {
 }
 
 pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
-    listener::alternative::set(config.listener_alternatives);
-    // Only the search that holds a listener state reads the key set: leaving it alone elsewhere keeps runs of
-    // other searches in the same process from changing it under one that does.
-    if config.listener_state {
-        listener::merge::set_key_set(config.listener_key_set);
-    }
+    keeping::prepare(config);
     let stretches = stretch_starts(slices);
     let stopwatch = Stopwatch::start();
     let mut search = Search { rules, config, stopwatch, stretches: &stretches, audit: None };
@@ -290,159 +286,41 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
     layers.merged.at_every_slice = config.listener_state;
     let (mut beam, mut detail): (Vec<KeyHypothesisId>, Vec<KeyHypothesisId>) = (Vec::new(), Vec::new());
     let (mut pruned, mut candidate_cuts) = (Vec::new(), Vec::new());
-    let mut safety_stops = Vec::new();
-    let mut settled_keys = Vec::new();
-    let mut cloud_marks: Vec<u8> = Vec::new();
-    let mut cloud_carriers: Vec<usize> = Vec::new();
-    let mut passengers: Vec<passengers::Passenger> = Vec::new();
-    let (mut states_held, mut beside, mut carried_answers) =
-        (0, Vec::new(), listener::answers::Carried::default());
+    let mut keeping = config.hold_by_evidence.then(|| Keeping::new(config, rules));
     let pitch_params = rules.memory.of(&PITCH);
     let bass_params = rules.memory.of(&BASS_HELD);
     for index in 0..slices.len() {
         layers.pitch.push(PitchMemory::after(layers.pitch.last(), slices, index, pitch_params));
         layers.bass.push(BassMemory::after(layers.bass.last(), slices, index, bass_params));
-        let (held, carried_beside) = beam.split_at(states_held);
+        let (held, carried_beside) = beam.split_at(keeping.as_ref().map_or(beam.len(), |k| k.states_held));
         let (mut pending, cut) =
             search.step(&Moment { slices, index, layers: &layers }, (held, &detail, carried_beside));
         if config.each_key && config.hearings_per_key > 1 {
             pending.remember_area_starts(&layers);
         }
-        let recent = Recent {
-            layers: &layers,
-            slices,
-            stretches: &stretches,
-            at: index,
-            window: config.history_window,
-        };
-        let mut pasts: Vec<Vec<crate::engine::merged::Merged>> = Vec::new();
-        let mut keys_now = Vec::new();
-        let mut answers_before = Vec::new();
-        let (kept, dropped, kept_detail) = if config.hold_by_evidence {
-            let moment = Moment { slices, index, layers: &layers };
-            let clouds = config.cloud_keys || config.cloud_chords || config.cloud_changes;
-            let unstopped = Config { safety_stop: 0, ..config.clone() };
-            let heard = config.listener_state.then(|| listener::chord::hear_all(&mut pending, &moment));
-            let (mut kept, _, ruled) =
-                evidence::hold_by_evidence(&pending, &moment, (&unstopped, rules), heard.as_ref());
-            let mut listener_stop = None;
-            if listener::watch::is_on() {
-                let fate = |h: &crate::engine::search::pending::PendingKeyHypothesis| {
-                    let reason = heard.as_ref().and_then(|heard| heard.ruled[h.reads.0 as usize]);
-                    reason.map_or("no chord entry".to_string(), |r| format!("ruled: {}", r.name()))
+        let (kept, dropped, kept_detail, pasts, keys_now) = match keeping.as_mut() {
+            Some(keeping) => {
+                let moment = Moment { slices, index, layers: &layers };
+                let kept = keeping.keep(&mut pending, &moment, &mut search.audit, &mut holding);
+                (kept.hypotheses, Vec::new(), Vec::new(), kept.pasts, kept.keys_now)
+            }
+            None => {
+                let recent = Recent {
+                    layers: &layers,
+                    slices,
+                    stretches: &stretches,
+                    at: index,
+                    window: config.history_window,
                 };
-                listener::watch::dropped(&pending, &moment, &pending.key.hypotheses, &kept, &fate);
+                let (kept, dropped) = prune(&pending, config, Some(&recent));
+                (kept, dropped, prune_detail(&pending, config), Vec::new(), Vec::new())
             }
-            if config.listener_state {
-                let record = search.audit.as_mut().map(|audit| audit.listener.insert(Default::default()));
-                let mut holding =
-                    listener::hold(&pending, &moment, (kept, &mut settled_keys, &carried_answers), record);
-                if config.safety_stop > 0 && holding.states > config.safety_stop {
-                    listener_stop = Some(evidence::SafetyStop { slice: index, held: holding.states });
-                    let before = listener::watch::is_on().then(|| holding.kept.clone());
-                    holding.cut(config.safety_stop);
-                    if let Some(before) = before {
-                        let moment = Moment { slices, index, layers: &layers };
-                        let stopped = |_: &_| "safety stop".to_string();
-                        listener::watch::dropped(&pending, &moment, &before, &holding.kept, &stopped);
-                    }
-                }
-                (kept, pasts, keys_now) = (holding.kept, holding.pasts, holding.keys);
-                answers_before = holding.answers_before;
-                (states_held, beside) = (holding.states, holding.beside);
-            }
-            let tested = kept.len();
-            if clouds {
-                (cloud_marks, cloud_carriers) = cloud::marks(&pending, &moment, &kept, config);
-                if !config.cloud_members_held && !config.cloud_carry {
-                    (kept, cloud_marks) = cloud::without_dormant(kept, std::mem::take(&mut cloud_marks));
-                    keys_now.clear();
-                }
-            }
-            let held = kept.len();
-            let stop = (config.safety_stop > 0 && held > config.safety_stop && !config.listener_state)
-                .then_some(evidence::SafetyStop { slice: index, held });
-            if stop.is_some() {
-                if listener::watch::is_on() {
-                    let moment = Moment { slices, index, layers: &layers };
-                    let (within, _) = kept.split_at(config.safety_stop);
-                    listener::watch::dropped(&pending, &moment, &kept, within, &|_| "safety stop".into());
-                }
-                kept.truncate(config.safety_stop);
-                pasts.truncate(config.safety_stop);
-                keys_now.truncate(config.safety_stop);
-                cloud_marks.truncate(config.safety_stop);
-                cloud_carriers.truncate(config.safety_stop);
-            }
-            let stop = stop.or(listener_stop);
-            safety_stops.extend(stop);
-            if let Some(mut audit) = search.audit.take() {
-                let counts = [(tested, held), (held, kept.len())];
-                audit::record_held(&mut audit, &pending, ruled, counts);
-                holding.push(audit);
-            }
-            if std::env::var_os("HARMO_CLOUD_COUNT").is_some() {
-                cloud::count(&pending, &kept, &cloud_marks, Some(held));
-            }
-            if std::env::var_os("HARMO_CLOUD_TRACE").is_some() {
-                cloud::trace(&pending, &moment, &kept, rules);
-            }
-            (kept, Vec::new(), Vec::new())
-        } else {
-            let (kept, dropped) = prune(&pending, config, Some(&recent));
-            (kept, dropped, prune_detail(&pending, config))
         };
         let extended: Vec<Option<KeyHypothesisId>> =
             kept.iter().map(|h| (h.parent != h.previous).then_some(h.parent)).collect();
         (beam, detail) = commit(&mut layers, &pending.chord, kept, kept_detail);
-        if !config.listener_state {
-            states_held = beam.len();
-        }
-        carried_answers = listener::holding::carried(&beam, states_held, &beside);
-        if let Some(&first) = beam.first().filter(|_| !keys_now.is_empty()) {
-            layers.key_memory.record_keys_now(first, keys_now);
-        }
-        let carry = config.cloud_carry && !cloud_marks.is_empty();
-        let dormant: Vec<bool> = (cloud_marks.iter().zip(&cloud_carriers))
-            .map(|(m, &c)| m & cloud::DORMANT != 0 && c < cloud_marks.len())
-            .collect();
-        if !cloud_marks.is_empty() {
-            layers.cloud.resize(beam.first().map_or(layers.cloud.len(), |b| b.0 as usize), 0);
-            layers.cloud.append(&mut cloud_marks);
-        }
-        if carry {
-            let mut extensions: std::collections::HashMap<KeyHypothesisId, KeyHypothesisId> =
-                std::collections::HashMap::new();
-            for (stored, parent) in beam.iter().zip(&extended) {
-                if let Some(parent) = parent {
-                    extensions.entry(*parent).or_insert(*stored);
-                }
-            }
-            let (mut carried, released) = passengers::carry(
-                std::mem::take(&mut passengers),
-                &extensions,
-                (&mut layers, slices, index),
-                rules,
-            );
-            layers.cloud.resize(layers.key.len(), 0);
-            let joining: Vec<passengers::Passenger> = (0..beam.len())
-                .filter(|&i| dormant[i])
-                .map(|i| passengers::Passenger { hypothesis: beam[i], carrier: beam[cloud_carriers[i]] })
-                .collect();
-            let carrier_of: std::collections::HashMap<KeyHypothesisId, KeyHypothesisId> =
-                joining.iter().map(|p| (p.hypothesis, p.carrier)).collect();
-            for passenger in &mut carried {
-                if let Some(&carrier) = carrier_of.get(&passenger.carrier) {
-                    passenger.carrier = carrier;
-                }
-            }
-            carried.extend(joining);
-            passengers = carried;
-            beam = beam.iter().zip(&dormant).filter(|(_, d)| !**d).map(|(b, _)| *b).chain(released).collect();
-            (states_held, carried_answers) = (beam.len(), Default::default());
-            if std::env::var_os("HARMO_CLOUD_COUNT").is_some() {
-                eprintln!("cloudcarry carried {} held {}", passengers.len(), beam.len());
-            }
+        if let Some(keeping) = keeping.as_mut() {
+            keeping.after_storing(&mut beam, (&extended, keys_now), &mut layers, (slices, index));
         }
         if config.merged_margin > 0.0 {
             let Layers { key, chord, merged, .. } = &mut layers;
@@ -455,9 +333,6 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
         {
             record.stored = beam.clone();
         }
-        for (pasts, answers) in pasts.iter_mut().zip(answers_before) {
-            pasts.extend(answers);
-        }
         layers.merged.record_pasts(&beam, pasts);
         layers.remember(slices);
         if config.record_pruning {
@@ -466,14 +341,10 @@ pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
         }
         search.stopwatch.lap(SearchPart::Shared);
     }
-    if config.listener_state && std::env::var_os("HARMO_LISTENER_TRACE").is_some() {
-        let (entries, hearings, bytes) = layers.merged.size();
-        eprintln!(
-            "listener record slices={} hypotheses={} entries={entries} pasts={hearings} bytes={bytes}",
-            slices.len(),
-            layers.key.len()
-        );
-    }
+    let safety_stops = keeping.map_or_else(Vec::new, |keeping| {
+        keeping.finish(&layers, slices.len());
+        keeping.safety_stops
+    });
     let ranking = rank_final(slices, &layers, &beam, rules);
     search.stopwatch.lap(SearchPart::Shared);
     let timing = search.stopwatch.timing();

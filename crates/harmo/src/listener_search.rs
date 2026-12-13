@@ -15,6 +15,7 @@ pub mod chord_kind;
 pub mod cloud;
 pub mod evidence;
 pub mod holding;
+pub mod keeping;
 pub mod key_census;
 pub mod keys;
 pub mod merge;
