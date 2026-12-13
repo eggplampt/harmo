@@ -10,8 +10,7 @@ use crate::offers::config::OfferConfig;
 use crate::offers::layer::{ChordName, LayerOffers};
 use crate::offers::offer::pool::OfferPool;
 
-/// The metric level from which a slice's onset counts as a beat.
-pub const BEAT_LEVEL: u8 = 2;
+pub use crate::score::meter::BEAT as BEAT_LEVEL;
 
 /// Adds to the chords offered at the moment the figure heard at the beat inside the harmony of the
 /// best-scoring hypothesis within the chord offer margin, beyond the limit on chords offered.

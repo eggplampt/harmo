@@ -1,6 +1,7 @@
 //! Judges, from a note's melodic context and metre alone, whether it makes an ornamental figure.
 //! The judgement names no chord, so every chord reading of a slice hears the same figures.
 
+use crate::score::meter::BEAT;
 use crate::score::slicing::{Slice, SliceNote};
 
 /// How far past the start of the slice the judgement may look for a note's resolution, in quarter notes.
@@ -24,7 +25,7 @@ pub enum OrnamentFigure {
 pub fn ornament_figure(slices: &[Slice], index: usize, note: &SliceNote) -> Option<OrnamentFigure> {
     let slice = &slices[index];
     let (release, resolution) = resolution_step(slices, index, note)?;
-    let is_suspended = !note.attacked && slice.metric_level >= 2 && slice.metric_level > note.onset_level;
+    let is_suspended = !note.attacked && slice.metric_level >= BEAT && slice.metric_level > note.onset_level;
     if is_suspended {
         return (resolution < 0).then_some(OrnamentFigure::Suspension);
     }
@@ -32,7 +33,7 @@ pub fn ornament_figure(slices: &[Slice], index: usize, note: &SliceNote) -> Opti
         let is_bass_held = release.bass().is_some_and(|b| !b.attacked);
         return (resolution < 0 && is_bass_held).then_some(OrnamentFigure::RestruckSuspension);
     }
-    let is_weak = note.onset_level < 2 && slice.metric_level < 2;
+    let is_weak = note.onset_level < BEAT && slice.metric_level < BEAT;
     (is_weak && is_approached_by_step(slices, index, note)).then_some(OrnamentFigure::Passing)
 }
 
@@ -69,7 +70,7 @@ fn is_restruck_suspension(slices: &[Slice], index: usize, note: &SliceNote) -> b
     let is_upper = slice.bass().is_some_and(|b| b.midi != note.midi);
     let Some(before) = index.checked_sub(1).map(|i| &slices[i]) else { return false };
     let is_prepared = before.notes.iter().any(|n| n.midi == note.midi && n.onset_level < slice.metric_level);
-    note.attacked && slice.metric_level >= 2 && is_upper && is_prepared
+    note.attacked && slice.metric_level >= BEAT && is_upper && is_prepared
 }
 
 /// Returns whether the slice before the note's onset sounds a note a step away that stops at the onset.

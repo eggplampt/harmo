@@ -4,20 +4,28 @@ use super::model::{Measure, Offset};
 
 const EPSILON: f64 = 1e-6;
 
-/// The metric level of a position: 4 = downbeat, 3 = mid-measure beat in duple meters,
-/// 2 = other beats, 1 = beat subdivisions, 0 = anything weaker.
+/// The metric level of a downbeat.
+pub const DOWNBEAT: u8 = 4;
+/// The metric level of the middle of a measure with an even number of beats, four or more.
+pub const HALF_BAR: u8 = 3;
+/// The metric level of any other beat. A position is on a beat where its level is at least this.
+pub const BEAT: u8 = 2;
+/// The metric level of a subdivision of the beat.
+pub const SUBDIVISION: u8 = 1;
+
+/// The metric level of a position: `DOWNBEAT`, `HALF_BAR`, `BEAT`, `SUBDIVISION`, or 0 for anything weaker.
 pub fn metric_level(measure: &Measure, offset_in_measure: Offset) -> u8 {
     let position = effective_position(measure, offset_in_measure);
     let (beat, beats) = beat_unit(measure);
     let subdivision = if is_compound(measure) { beat / 3.0 } else { beat / 2.0 };
     if is_multiple(position, measure.nominal_duration()) {
-        4
+        DOWNBEAT
     } else if beats % 2 == 0 && beats > 2 && is_multiple(position, measure.nominal_duration() / 2.0) {
-        3
+        HALF_BAR
     } else if is_multiple(position, beat) {
-        2
+        BEAT
     } else if is_multiple(position, subdivision) {
-        1
+        SUBDIVISION
     } else {
         0
     }

@@ -15,8 +15,7 @@ use crate::pitch::pitch_class;
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::label::Label;
 
-/// The metric level from which a slice's onset counts as a beat.
-const BEAT_LEVEL: u8 = 2;
+use crate::score::meter::BEAT as BEAT_LEVEL;
 
 /// Returns the figure heard at the beat inside the first reading's harmony, where it is the only reading offered
 /// and the figure differs from it.

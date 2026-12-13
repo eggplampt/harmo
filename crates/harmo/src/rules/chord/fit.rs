@@ -11,6 +11,7 @@ use crate::rules::chord::ornament_figure::{
 };
 use crate::rules::chord::pedal::PedalTest;
 use crate::rules::sources::{BURSTEIN_STRAUS_2016, CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
+use crate::score::meter::BEAT;
 use crate::score::slicing::{Slice, SliceNote};
 use crate::theory::chord::{Chord, QUALITIES, Quality};
 
@@ -753,7 +754,7 @@ fn is_followed_by_step(note: &SliceNote, next: Option<&Slice>) -> bool {
 /// as a suspension is.
 fn is_accented(note: &SliceNote, slice: &Slice) -> bool {
     let is_suspended = !note.attacked && slice.metric_level > note.onset_level;
-    slice.metric_level >= 2 && (note.attacked || is_suspended)
+    slice.metric_level >= BEAT && (note.attacked || is_suspended)
 }
 
 #[cfg(test)]

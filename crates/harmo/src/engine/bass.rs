@@ -13,7 +13,7 @@ use crate::pitch::Tpc;
 pub const RIVALS: usize = 3;
 
 /// The weakest metric level at which the lowest note of a slice may be a segment's bass: any beat.
-pub const BEAT_LEVEL: u8 = 2;
+pub use crate::score::meter::BEAT as BEAT_LEVEL;
 
 /// The bass evidence gathered while a segment is extended slice by slice, kept by the bass rules.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
