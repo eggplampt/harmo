@@ -15,3 +15,14 @@ roxmltree = { version = "0.21.2", default-features = false }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 zip = { version = "9.8.2", default-features = false, features = ["deflate"] }
+
+# The tests run the engine on whole pieces, which unoptimized code makes several times slower, so the engine,
+# the benchmark and every dependency are optimized in test and debug builds too.
+[profile.dev.package.harmo]
+opt-level = 2
+
+[profile.dev.package.harmo-bench]
+opt-level = 2
+
+[profile.dev.package."*"]
+opt-level = 2
