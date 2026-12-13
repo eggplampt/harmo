@@ -11,3 +11,4 @@ pub mod readers;
 pub mod rules;
 pub mod score;
 pub mod theory;
+pub mod trials;

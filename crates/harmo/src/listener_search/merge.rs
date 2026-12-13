@@ -10,24 +10,10 @@ use crate::engine::merged::{Merged, merge_key};
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
 use crate::memory::key::play::{KeyPlay, Locals};
-use std::sync::atomic::{AtomicBool, Ordering};
-
-static KEY_SET: AtomicBool = AtomicBool::new(false);
-
-/// Sets whether the local tonics are held as one set, for the whole process, as the search starts.
-pub fn set_key_set(on: bool) {
-    KEY_SET.store(on, Ordering::Relaxed);
-}
-
-/// Reports whether the local tonics are held as one set.
-pub fn is_key_set() -> bool {
-    KEY_SET.load(Ordering::Relaxed)
-}
-
 /// Returns what tells the state apart from others: all of it, or, with the local tonics held as one set, all but
 /// its local tonics.
 pub fn identity(state: &ListenerState) -> ListenerState {
-    match is_key_set() {
+    match state.play.trials.key_set {
         true => ListenerState { play: KeyPlay { locals: Locals::none(), ..state.play }, ..*state },
         false => *state,
     }

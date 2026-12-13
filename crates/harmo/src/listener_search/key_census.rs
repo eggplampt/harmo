@@ -222,6 +222,7 @@ fn sign_at(
         bass: segment.heard.bass_tpc(),
         slices,
         index: segment.heard.start as usize,
+        trials: now.play.trials,
     };
     let play = before.play;
     sign_of_new_key(play.established, play.in_play(), now.awaited, &heard)

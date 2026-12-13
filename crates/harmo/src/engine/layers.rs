@@ -10,6 +10,7 @@ use super::model::{ChordHypothesis, ChordHypothesisId, ChordSegment, Function, K
 use crate::engine::layers::ranking::Ranking;
 use crate::memory::bass::BassMemory;
 use crate::memory::pitch::PitchMemory;
+use crate::trials::Trials;
 
 /// What the search keeps of every layer, in order: the chord layer's hypotheses,
 /// and the key layer's hypotheses, each of which reads one chord hypothesis;
@@ -27,6 +28,8 @@ pub struct Layers {
     /// For each key hypothesis, its marks in the trial of unsettled readings (see `listener_search::cloud`),
     /// or nothing where the trial is off.
     pub cloud: Vec<u8>,
+    /// The trial settings the analysis runs with, which its rules and memories read.
+    pub trials: Trials,
 }
 
 /// Layers that hold nothing.
@@ -38,6 +41,7 @@ pub static NO_LAYERS: Layers = Layers {
     key_memory: KeyMemories::new(),
     merged: MergedHearings::new(),
     cloud: Vec::new(),
+    trials: Trials::NONE,
 };
 
 /// The hypotheses of the layer whose unit is `U`, each reading an `R`,
@@ -159,6 +163,7 @@ impl Layers {
             key_memory: self.key_memory.of_first(key.len()),
             merged: self.merged.of_first(key.len()),
             cloud: self.cloud.iter().take(key.len()).copied().collect(),
+            trials: self.trials,
             key,
         }
     }

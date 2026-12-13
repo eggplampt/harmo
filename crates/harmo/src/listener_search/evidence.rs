@@ -7,7 +7,6 @@ use crate::engine::moment::Moment;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Config;
 use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
-use crate::listener_search::alternative::{Alternative, is_on};
 use crate::listener_search::chord::ChordsHeard;
 use crate::listener_search::onward::{Readers, area_length};
 use crate::rules::chord::contradiction::points_to_new_chord;
@@ -19,6 +18,7 @@ use crate::rules::chord::fit::contradiction;
 use crate::rules::chord::nonchord_tone::{NoteLine, nonchord_kind};
 use crate::rules::key::held::departure::key_before_read;
 use crate::theory::chord::Chord;
+use crate::trials::Alternative;
 use std::collections::HashMap;
 
 /// How the notes are tested for contradicting a chord.
@@ -103,7 +103,7 @@ pub fn hold_by_evidence(
     };
     let mut ruled = RuledOut::default();
     let mut kept: Vec<(f32, PendingKeyHypothesis)> = Vec::new();
-    let figure_grounds = heard.is_some() && is_on(Alternative::FigureGrounds);
+    let figure_grounds = heard.is_some() && moment.layers.trials.has(Alternative::FigureGrounds);
     let mut by_figure: HashMap<(Chord, Option<HeldBass>, u32), bool> = HashMap::new();
     let mut is_ruled = |h: &PendingKeyHypothesis| match heard {
         Some(heard) => {

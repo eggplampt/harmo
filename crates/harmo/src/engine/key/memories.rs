@@ -69,7 +69,7 @@ impl Layers {
             } else {
                 let opened = self.segment(KeyHypothesisId::new(index as u32));
                 let memory = if hypothesis.previous == KeyHypothesisId::NONE {
-                    KeyMemory::opening(&opened)
+                    KeyMemory::opening(&opened, self.trials)
                 } else {
                     let closed = self.closed_memory(hypothesis.previous, slices);
                     closed.entering(opened.function.key, opened.heard.start)

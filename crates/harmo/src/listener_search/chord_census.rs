@@ -130,13 +130,14 @@ pub fn report(pending: &Pending, moment: &Moment, held: &[Held]) {
     if std::env::var("HARMO_LISTENER_CHORDS").is_ok_and(|v| v == "2") {
         print_chords(slices, index, &segments, &kinds);
     }
-    report_carried(slices, index, &segments, &kinds);
+    report_carried(moment, &segments, &kinds);
 }
 
 /// Prints, for the states holding a chord carried at the slice, what keeps it: whether the notes state no chord
 /// there, the notes outside it sounding, by how their lines class them (or as struck before and held, or not yet
 /// shown), and whether the notes within a quarter note of the slice state another chord outright.
-fn report_carried(slices: &[Slice], index: usize, segments: &[ChordSegment], kinds: &[ChordKind]) {
+fn report_carried(moment: &Moment, segments: &[ChordSegment], kinds: &[ChordKind]) {
+    let (slices, index, trials) = (moment.slices, moment.index, moment.layers.trials);
     use crate::rules::chord::condition::change::{sounds_another_chord, states_another_chord};
     use crate::rules::chord::contradiction::states_no_chord;
     use crate::rules::chord::nonchord_tone::NoteLine;
@@ -156,10 +157,10 @@ fn report_carried(slices: &[Slice], index: usize, segments: &[ChordSegment], kin
         let members = chord.members().fold(0u16, |set, tpc| set | 1 << crate::pitch::pitch_class(tpc));
         let outlines = crate::score::thin_texture::states_chord(union) && union & !members != 0;
         *counts.entry(format!("outlines_other={outlines}")).or_default() += 1;
-        let why = match (segment.listening.change.is_some(), states_another_chord(slice, chord)) {
+        let why = match (segment.listening.change.is_some(), states_another_chord(slice, chord, trials)) {
             (true, _) => "change_in_play",
             (false, true) => "states_other_now",
-            _ if sounds_another_chord(slice, chord) => "other_held_not_struck",
+            _ if sounds_another_chord(slice, chord, trials) => "other_held_not_struck",
             _ if outlines => "outlined_over_time",
             _ => "no_other_chord",
         };

@@ -10,6 +10,7 @@ use harmo::pitch::tpc_from_name;
 use harmo::rules::chord::condition::{Ruled, hear};
 use harmo::score::slicing::{Slice, SliceNote};
 use harmo::theory::chord::{Chord, Quality};
+use harmo::trials::Trials;
 
 /// A note of a slice: its spelling, MIDI number, line and whether it is struck with the slice.
 pub type Spec = (&'static str, i32, u16, bool);
@@ -58,7 +59,7 @@ pub fn hear_through(
         members_heard |= members_sounding(chord, &slices[index]);
         let mut context = ChordSliceContext::at(slices, index, chord, index == first);
         context.members_heard = members_heard;
-        listening = hear(&context, listening)?;
+        listening = hear(&context, listening, Trials::NONE)?;
     }
     Ok(listening)
 }

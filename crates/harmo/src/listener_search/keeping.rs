@@ -223,14 +223,3 @@ impl<'a> Keeping<'a> {
         }
     }
 }
-
-/// Sets the trial switches that the rules and the key memory read (`alternative`), and, in the search that holds
-/// a listener state, the key set (`merge`), before a piece is searched.
-pub fn prepare(config: &Config) {
-    super::alternative::set(config.listener_alternatives);
-    // Only the search that holds a listener state reads the key set: leaving it alone elsewhere keeps runs of
-    // other searches in the same process from changing it under one that does.
-    if config.listener_state {
-        super::merge::set_key_set(config.listener_key_set);
-    }
-}

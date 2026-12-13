@@ -1,9 +1,6 @@
 //! Trial settings that each put back the alternative to one decision of docs/design/listener-state.md, or try a
-//! proposed revision of one, so that the decision can be judged against it by a blind sample. All are off by default. The rules that read them
-//! are reached without the search's configuration, so the search sets them for the whole process as it starts
-//! (`set`); every piece of a run is analysed with the same configuration.
-
-use std::sync::atomic::{AtomicU32, Ordering};
+//! proposed revision of one, so that the decision can be judged against it by a blind sample. All are off by
+//! default. An analysis keeps them in its layers (`Layers::trials`), from which its rules and memories read them.
 
 /// The alternative to a decision, as a bit of `Config::listener_alternatives`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -68,14 +65,31 @@ pub enum Alternative {
     FirstChordKey = 262144,
 }
 
-static ON: AtomicU32 = AtomicU32::new(0);
-
-/// Sets the alternatives switched on, one bit for each.
-pub fn set(bits: u32) {
-    ON.store(bits, Ordering::Relaxed);
+/// The trial settings that an analysis runs with, which the layers carry so that every rule, memory and reader of
+/// that analysis reads the same ones.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Trials {
+    /// The alternatives switched on, one bit for each (`Config::listener_alternatives`).
+    pub alternatives: u32,
+    /// Whether hypotheses whose listener states differ only in their local tonic are held as one
+    /// (`Config::listener_key_set`, read only in the search that holds a listener state).
+    pub key_set: bool,
 }
 
-/// Reports whether an alternative is switched on.
-pub fn is_on(alternative: Alternative) -> bool {
-    ON.load(Ordering::Relaxed) & alternative as u32 != 0
+impl Trials {
+    /// No alternative switched on.
+    pub const NONE: Trials = Trials { alternatives: 0, key_set: false };
+
+    /// Reports whether an alternative is switched on.
+    /// Returns the trial settings of a search's configuration.
+    pub fn of(config: &crate::engine::search::Config) -> Trials {
+        Trials {
+            alternatives: config.listener_alternatives,
+            key_set: config.listener_state && config.listener_key_set,
+        }
+    }
+
+    pub fn has(self, alternative: Alternative) -> bool {
+        self.alternatives & alternative as u32 != 0
+    }
 }

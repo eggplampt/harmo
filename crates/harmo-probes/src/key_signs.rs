@@ -12,6 +12,7 @@ use harmo::score::slicing::Slice;
 use harmo::theory::diatonic::is_diatonic;
 use harmo::theory::key::Key;
 use harmo::theory::label::Label;
+use harmo::trials::Trials;
 use harmo_bench::runner::BenchPiece;
 use rayon::prelude::*;
 use std::collections::BTreeMap;
@@ -95,7 +96,7 @@ fn walk(piece: &BenchPiece, labels: &[Option<Label>], at: &[usize]) -> Walk {
         if starts_run && held != Some(label.key) {
             let before = previous.map(|p| reading_in(p, held));
             let next = Reading { chord: label.chord(), function: function_of(&label) };
-            let sign = sign_of(held, before, (&next, label.bass()), (&piece.slices, at[frame]));
+            let sign = sign_of(held, before, (&next, label.bass()), (&piece.slices, at[frame], Trials::NONE));
             if sign.is_some() {
                 if let Some(index) = pending.take() {
                     walk.places[index].4 = frame - walk.places[index].0;

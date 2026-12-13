@@ -10,13 +10,13 @@ pub mod play;
 use super::kind::MemoryKind;
 use crate::engine::model::{KeySegment, Reading};
 use crate::engine::rule::Citation;
-use crate::listener_search::alternative::{Alternative, is_on};
 use crate::pitch::Tpc;
 use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023};
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::diatonic::is_diatonic;
 use crate::theory::key::Key;
+use crate::trials::{Alternative, Trials};
 use play::KeyPlay;
 
 pub const KEY_HELD: MemoryKind = MemoryKind {
@@ -178,11 +178,12 @@ pub struct KeyMemory {
 }
 
 impl KeyMemory {
-    /// Returns what is remembered as the piece's first segment opens: its key, held from its start.
-    pub fn opening(segment: &KeySegment) -> KeyMemory {
+    /// Returns what is remembered as the piece's first segment opens, under the analysis's trial settings: its key,
+    /// held from its start.
+    pub fn opening(segment: &KeySegment, trials: Trials) -> KeyMemory {
         let key = segment.function.key;
         let held = KeyHeld::begun(key, segment.heard.start, None, key);
-        let play = KeyPlay::opening_on(key, segment.heard.chord);
+        let play = KeyPlay::opening_on(key, segment.heard.chord, trials);
         KeyMemory { held, open: OpenItems::default(), cadence: None, play }
     }
 
@@ -204,7 +205,7 @@ impl KeyMemory {
         {
             held.tonic_arrival = held.tonic_arrival.max(Some(level));
         }
-        let completion = self.open.completed_by(segment, slices);
+        let completion = self.open.completed_by(segment, slices, self.play.trials);
         let heard = completion.map(|completion| CadenceHeard { completion, key: held.key });
         match completion {
             Some(Completion::AuthenticCadence(arrival)) => {
@@ -298,7 +299,7 @@ impl Completion {
 
 impl OpenItems {
     /// Returns the cadence that a segment completes, if any.
-    pub fn completed_by(&self, segment: &KeySegment, slices: &[Slice]) -> Option<Completion> {
+    pub fn completed_by(&self, segment: &KeySegment, slices: &[Slice], trials: Trials) -> Option<Completion> {
         let start = segment.heard.start;
         if self.dominant.is_some() && is_tonic(segment) && is_in_root_position(segment) {
             let level = slices.get(start as usize)?.metric_level;
@@ -306,7 +307,7 @@ impl OpenItems {
         }
         let level = |at: u32| slices.get(at as usize).map_or(0, |slice| slice.metric_level);
         let on_stronger_beat =
-            |six_four: u32| !is_on(Alternative::SixFourMetre) || level(six_four) > level(start);
+            |six_four: u32| !trials.has(Alternative::SixFourMetre) || level(six_four) > level(start);
         let resolved = self.six_four.is_some_and(on_stronger_beat) && is_dominant(segment);
         resolved.then_some(Completion::CadentialSixFour(start))
     }

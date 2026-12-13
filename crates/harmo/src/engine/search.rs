@@ -39,11 +39,12 @@ use crate::engine::search::pending::commit;
 use crate::engine::search::pruning::{Pruned, prune, prune_detail};
 use crate::listener_search::audit;
 use crate::listener_search::evidence;
-use crate::listener_search::keeping::{self, Keeping};
+use crate::listener_search::keeping::Keeping;
 use crate::memory::bass::{BASS_HELD, BassMemory};
 use crate::memory::pitch::{PITCH, PitchMemory};
 use crate::offers::offer::pool::SharedPools;
 use crate::score::slicing::Slice;
+use crate::trials::Trials;
 use step::Search;
 use timing::{SearchPart, SearchTiming, Stopwatch};
 
@@ -148,7 +149,7 @@ pub struct Config {
     /// the evidence search's other settings.
     pub listener_state: bool,
     /// The alternatives to decisions of the listener state switched on for a trial, one bit for each
-    /// (`listener_search::alternative`).
+    /// (`trials`).
     pub listener_alternatives: u32,
     /// Holds the local tonics possible as one set in a listener state, where histories leave the same state but
     /// for their local tonic (`listener_search::merge`, docs/design/listener-state.md, decision 18).
@@ -276,12 +277,11 @@ impl Analysis {
 }
 
 pub fn analyze(slices: &[Slice], rules: &RuleSet, config: &Config) -> Analysis {
-    keeping::prepare(config);
     let stretches = stretch_starts(slices);
     let stopwatch = Stopwatch::start();
     let mut search = Search { rules, config, stopwatch, stretches: &stretches, audit: None };
     let mut holding = Vec::new();
-    let mut layers = Layers::default();
+    let mut layers = Layers { trials: Trials::of(config), ..Layers::default() };
     layers.merged.at_every_slice = config.listener_state;
     let (mut beam, mut detail): (Vec<KeyHypothesisId>, Vec<KeyHypothesisId>) = (Vec::new(), Vec::new());
     let (mut pruned, mut candidate_cuts) = (Vec::new(), Vec::new());

@@ -7,6 +7,7 @@ use harmo::pitch::tpc_from_name;
 use harmo::score::slicing::{Slice, SliceNote};
 use harmo::theory::chord::{Chord, Quality};
 use harmo::theory::key::{Key, Mode};
+use harmo::trials::Trials;
 
 fn major(tonic: &str) -> Key {
     Key::new(tpc_from_name(tonic).unwrap(), Mode::Major)
@@ -69,7 +70,7 @@ fn slice(step: &Step, i: usize, metric_level: u8) -> Slice {
 fn play_through(held: Key, steps: &[Step], last_level: u8) -> KeyPlay {
     let level = |i: usize| if i + 1 == steps.len() { last_level } else { 1 };
     let slices: Vec<Slice> = steps.iter().enumerate().map(|(i, s)| slice(s, i, level(i))).collect();
-    let mut memory = KeyMemory::opening(&segment(&steps[0], 0));
+    let mut memory = KeyMemory::opening(&segment(&steps[0], 0), Trials::NONE);
     memory.play = KeyPlay { opening: false, ..KeyPlay::opening(held) };
     for (i, step) in steps.iter().enumerate() {
         let segment = segment(step, i);
@@ -92,7 +93,7 @@ fn play_timed(held: Key, steps: &[Step], lengths: &[f64], levels: &[u8]) -> KeyP
         ..slice(step, i, levels[i])
     };
     let slices: Vec<Slice> = steps.iter().enumerate().map(timed).collect();
-    let mut memory = KeyMemory::opening(&segment(&steps[0], 0));
+    let mut memory = KeyMemory::opening(&segment(&steps[0], 0), Trials::NONE);
     memory.play = KeyPlay { opening: false, ..KeyPlay::opening(held) };
     for (i, step) in steps.iter().enumerate() {
         let mut segment = segment(step, i);

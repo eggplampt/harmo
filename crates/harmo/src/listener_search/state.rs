@@ -129,7 +129,7 @@ impl ListenerState {
     /// held by the set within each answer, and answers whose sets differ are one state.
     pub fn without_answers(&self) -> ListenerState {
         let expectations = Expectations { tonic: false, dominant: false, ..self.expectations };
-        let play = match super::merge::is_key_set() {
+        let play = match self.play.trials.key_set {
             true => KeyPlay { locals: Locals::none(), ..self.play },
             false => self.play,
         };
@@ -201,7 +201,7 @@ impl<'a> Memories<'a> {
     fn keys_before(&mut self, hypothesis: &PendingKeyHypothesis, segment: &KeySegment) -> KeysNow {
         let (parent, layers, slices) = (hypothesis.parent, self.layers, self.slices);
         if parent == KeyHypothesisId::NONE {
-            return KeysNow::opening(KeyMemory::opening(segment).play, segment.heard.chord);
+            return KeysNow::opening(KeyMemory::opening(segment, layers.trials).play, segment.heard.chord);
         }
         if parent != hypothesis.previous
             && let Some(now) = layers.key_memory.keys_now(parent)

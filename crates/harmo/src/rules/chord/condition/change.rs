@@ -20,12 +20,12 @@
 use super::Ruled;
 use crate::engine::chord::hooks::ChordSliceContext;
 use crate::engine::chord::listening::ChangeInPlay;
-use crate::listener_search::alternative::{Alternative, is_on};
 use crate::pitch::{Tpc, pitch_class};
 use crate::rules::chord::nonchord_tone::{Motion, motion};
 use crate::score::lines::{Adjacent, previous_in_line};
 use crate::score::slicing::{Slice, SliceNote};
 use crate::theory::chord::{Chord, Quality};
+use crate::trials::{Alternative, Trials};
 
 /// The triads, by quality.
 const TRIADS: [Quality; 4] = [Quality::Major, Quality::Minor, Quality::Diminished, Quality::Augmented];
@@ -35,11 +35,12 @@ const TRIADS: [Quality; 4] = [Quality::Major, Quality::Minor, Quality::Diminishe
 pub fn follow(
     context: &ChordSliceContext,
     before: Option<ChangeInPlay>,
+    trials: Trials,
 ) -> Result<Option<ChangeInPlay>, Ruled> {
     let (slice, chord) = (context.slice, context.chord);
     let Some(bass) = slice.bass() else { return Ok(before) };
     if let Some(change) = before {
-        let sounds_other = sounds_another_chord(slice, chord);
+        let sounds_other = sounds_another_chord(slice, chord, trials);
         let is_held = bass.midi == change.bass || !bass.attacked;
         return match (sounds_other, is_held) {
             (false, true) => Ok(None),
@@ -48,7 +49,7 @@ pub fn follow(
             _ => Err(Ruled::ChangeNotReturned),
         };
     }
-    if !states_another_chord(slice, chord) {
+    if !states_another_chord(slice, chord, trials) {
         return Ok(None);
     }
     let previous = previous_bass(context.slices, context.index, bass);
@@ -61,9 +62,9 @@ pub fn follow(
 }
 
 /// Returns the change in play at a chord's first slice: where the notes sounding there state another chord.
-pub fn enter(context: &ChordSliceContext) -> Option<ChangeInPlay> {
+pub fn enter(context: &ChordSliceContext, trials: Trials) -> Option<ChangeInPlay> {
     let bass = context.slice.bass()?;
-    let states_other = sounds_another_chord(context.slice, context.chord);
+    let states_other = sounds_another_chord(context.slice, context.chord, trials);
     states_other.then_some(ChangeInPlay { bass: bass.midi, from_start: true })
 }
 
@@ -81,22 +82,22 @@ fn previous_bass(slices: &[Slice], index: usize, bass: &SliceNote) -> Option<Sli
 /// chord's root counts as no note outside it, since a seventh heard for part of the chord, member or passing,
 /// changes no chord (Kostka, Payne and Almén 2023, p. 219), and the leading-tone triad it makes with the upper
 /// notes of a dominant is no change of chord either (p. 102; decision 11).
-pub fn states_another_chord(slice: &Slice, chord: Chord) -> bool {
-    holds_another_chord(slice, chord, true)
+pub fn states_another_chord(slice: &Slice, chord: Chord, trials: Trials) -> bool {
+    holds_another_chord(slice, chord, true, trials)
 }
 
 /// Returns whether the notes sounding in the slice, struck or held, hold a whole triad, as spelled, with a note
 /// outside `chord`, as `states_another_chord` reads them.
-pub fn sounds_another_chord(slice: &Slice, chord: Chord) -> bool {
-    holds_another_chord(slice, chord, false)
+pub fn sounds_another_chord(slice: &Slice, chord: Chord, trials: Trials) -> bool {
+    holds_another_chord(slice, chord, false, trials)
 }
 
-fn holds_another_chord(slice: &Slice, chord: Chord, needs_struck: bool) -> bool {
+fn holds_another_chord(slice: &Slice, chord: Chord, needs_struck: bool, trials: Trials) -> bool {
     let sevenths = [chord.root - 2, chord.root + 5].map(pitch_class);
     let is_seventh = |tpc: Tpc| sevenths.contains(&pitch_class(tpc));
     let is_outside = |tpc: Tpc| chord.member_index_enharmonic(tpc).is_none() && !is_seventh(tpc);
     let is_dominant = matches!(chord.quality, Quality::Major | Quality::DominantSeventh);
-    let leading_tone_triad = is_on(Alternative::DominantChange) && is_dominant;
+    let leading_tone_triad = trials.has(Alternative::DominantChange) && is_dominant;
     let is_outside_triad = |root: Tpc, quality: Quality, tpc: Tpc| {
         let is_leading = leading_tone_triad && quality == Quality::Diminished && root == chord.root + 4;
         is_outside(tpc) || (is_leading && chord.member_index_enharmonic(tpc).is_none())
@@ -112,7 +113,7 @@ fn holds_another_chord(slice: &Slice, chord: Chord, needs_struck: bool) -> bool 
     slice.notes.iter().any(|root| {
         TRIADS.iter().any(|&quality| {
             let mut members = quality.template().iter().map(|interval| root.tpc + interval);
-            let is_held_through = is_on(Alternative::ChangeShared) && shares_two(&mut members.clone());
+            let is_held_through = trials.has(Alternative::ChangeShared) && shares_two(&mut members.clone());
             members.clone().all(sounds)
                 && members.any(|tpc| is_outside_triad(root.tpc, quality, tpc))
                 && !is_held_through

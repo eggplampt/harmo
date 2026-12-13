@@ -17,11 +17,11 @@
 
 use super::opening::Stated;
 use crate::engine::search::pending::Pending;
-use crate::listener_search::alternative::{Alternative, is_on};
 use crate::memory::key::play::KeyPlay;
 use crate::rules::key::sign::{has_accidental_ahead, is_diatonic_chord};
 use crate::score::slicing::Slice;
 use crate::theory::key::Key;
+use crate::trials::Alternative;
 
 /// Drops the hypotheses whose chord, opening on slice `index`, is named in a key that is in play neither before it
 /// nor after it, and returns how many were dropped, unless that would drop every hypothesis. A chord is judged where it opens: the keys in play before an
@@ -49,8 +49,8 @@ fn is_in_play(
 ) -> bool {
     let (key, after) = (state.function.key, state.play);
     let start = pending.segment(hypothesis).heard.start as usize;
-    let held_before =
-        before.holds(key) && !(ends_span(before, after, key) && !is_on(Alternative::NameInKeyEnded));
+    let held_before = before.holds(key)
+        && !(ends_span(before, after, key) && !after.trials.has(Alternative::NameInKeyEnded));
     if start != index || before.opening || after.opening || held_before || after.holds(key) {
         return true;
     }

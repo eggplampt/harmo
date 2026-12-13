@@ -21,11 +21,11 @@
 use super::Ruled;
 use crate::engine::chord::hooks::ChordSliceContext;
 use crate::engine::chord::listening::{ChordListening, Unresolved};
-use crate::listener_search::alternative::{Alternative, is_on};
 use crate::rules::chord::nonchord_tone::{Motion, NonchordKind, NoteLine, pedal_onset};
 use crate::rules::chord::ornament_figure::LOOK_AHEAD;
 use crate::score::lines::sounds_to_end;
 use crate::score::slicing::{Slice, SliceNote};
+use crate::trials::{Alternative, Trials};
 
 /// What a note outside the chord is, as far as its line has been heard.
 enum Verdict {
@@ -37,7 +37,11 @@ enum Verdict {
 
 /// Judges the notes outside the context's chord whose kind was not yet shown before its slice, and returns
 /// those still not shown.
-pub fn carried(context: &ChordSliceContext, before: &ChordListening) -> Result<Vec<Unresolved>, Ruled> {
+pub fn carried(
+    context: &ChordSliceContext,
+    before: &ChordListening,
+    trials: Trials,
+) -> Result<Vec<Unresolved>, Ruled> {
     let until = context.slice.start + LOOK_AHEAD;
     let mut kept = Vec::new();
     for unresolved in before.unresolved() {
@@ -50,10 +54,10 @@ pub fn carried(context: &ChordSliceContext, before: &ChordListening) -> Result<V
             false => verdict(context, (unresolved.onset, &line), unresolved.held_into_chord),
         };
         match verdict {
-            Verdict::NoKind if no_kind_rules_nothing() => {}
+            Verdict::NoKind if no_kind_rules_nothing(trials) => {}
             Verdict::NoKind if unresolved.awaits_next_chord => return Err(Ruled::UnansweredAnticipation),
             Verdict::NoKind => return Err(Ruled::NoKind),
-            Verdict::AwaitsNextChord if moved_on && no_kind_rules_nothing() => {}
+            Verdict::AwaitsNextChord if moved_on && no_kind_rules_nothing(trials) => {}
             Verdict::AwaitsNextChord if moved_on => return Err(Ruled::UnansweredAnticipation),
             Verdict::Explained => {}
             Verdict::NotYetShown => kept.push(unresolved),
@@ -65,7 +69,7 @@ pub fn carried(context: &ChordSliceContext, before: &ChordListening) -> Result<V
 
 /// Judges the notes outside the context's chord that its slice brings: every note sounding where the segment
 /// opens, and the notes struck later. Returns those whose kind is not yet shown.
-pub fn struck(context: &ChordSliceContext) -> Result<Vec<Unresolved>, Ruled> {
+pub fn struck(context: &ChordSliceContext, trials: Trials) -> Result<Vec<Unresolved>, Ruled> {
     let mut kept = Vec::new();
     let notes = context.slice.notes.iter().enumerate();
     let judged = notes.filter(|(_, note)| context.is_opening || note.attacked);
@@ -76,7 +80,7 @@ pub fn struck(context: &ChordSliceContext) -> Result<Vec<Unresolved>, Ruled> {
         let unresolved =
             Unresolved { onset: context.index, note: index, held_into_chord, awaits_next_chord: false };
         match verdict(context, (context.index, &line), held_into_chord) {
-            Verdict::NoKind if no_kind_rules_nothing() => {}
+            Verdict::NoKind if no_kind_rules_nothing(trials) => {}
             Verdict::NoKind => return Err(Ruled::NoKind),
             Verdict::Explained => {}
             Verdict::NotYetShown => kept.push(unresolved),
@@ -88,8 +92,8 @@ pub fn struck(context: &ChordSliceContext) -> Result<Vec<Unresolved>, Ruled> {
 
 /// Reports whether the trial of decision 10's alternative is on, under which a note whose leaving fits no kind
 /// rules no chord out.
-fn no_kind_rules_nothing() -> bool {
-    is_on(Alternative::NoKindRulesNothing)
+fn no_kind_rules_nothing(trials: Trials) -> bool {
+    trials.has(Alternative::NoKindRulesNothing)
 }
 
 /// Judges a note outside the context's chord, struck at slice `onset`, by its line as heard so far. The bass

@@ -11,6 +11,7 @@ use harmo::theory::chord::Chord;
 use harmo::theory::chord::Quality;
 use harmo::theory::key::Key;
 use harmo::theory::key::Mode;
+use harmo::trials::Trials;
 
 fn key(tonic: &str) -> Key {
     Key::new(tpc_from_name(tonic).unwrap(), Mode::Major)
@@ -40,7 +41,7 @@ fn slices(metric_levels: &[u8]) -> Vec<Slice> {
 
 /// Returns the memory once the last of the segments closes, each opening where the one before closes.
 fn through(segments: &[KeySegment], slices: &[Slice]) -> KeyMemory {
-    let mut memory = KeyMemory::opening(&segments[0]);
+    let mut memory = KeyMemory::opening(&segments[0], Trials::NONE);
     for (i, segment) in segments.iter().enumerate() {
         if i > 0 {
             memory = memory.entering(segment.function.key, segment.heard.start);

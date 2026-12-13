@@ -7,12 +7,12 @@ use crate::engine::model::{ChordHypothesisId, ChordSegment, HeldBass, KeyHypothe
 use crate::engine::moment::Moment;
 use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
 use crate::engine::search::segment_extension::held_bass_by_pitch_class;
-use crate::listener_search::alternative::{Alternative, is_on};
 use crate::rules::chord::condition::{Ruled, hear};
 use crate::rules::chord::contradiction::{points_to_new_chord, states_no_chord};
 use crate::score::slicing::Slice;
 use crate::score::thin_texture::MOST_SOUNDING_TOGETHER;
 use crate::theory::chord::Chord;
+use crate::trials::Alternative;
 use std::collections::HashMap;
 
 /// What the chord conditions found at a slice.
@@ -57,7 +57,7 @@ fn hear_segment(
     let mut context =
         ChordSliceContext::at(moment.slices, moment.index, segment.chord, is_opening).over(segment.held_bass);
     context.members_heard = segment.members_heard;
-    hear(&context, before)
+    hear(&context, before, moment.layers.trials)
 }
 
 impl ChordsHeard {
@@ -92,7 +92,7 @@ pub fn entry_read(moment: &Moment, previous: KeyHypothesisId) -> EntryRead {
         return EntryRead::Free;
     }
     let before = moment.layers.segment(previous).heard.chord;
-    if is_on(Alternative::ImpliedBefore) && states_no_chord(moment.slices, moment.index) {
+    if moment.layers.trials.has(Alternative::ImpliedBefore) && states_no_chord(moment.slices, moment.index) {
         return EntryRead::Implied(before);
     }
     EntryRead::PointsAway(points_to_new_chord(moment.slices, moment.index, before))

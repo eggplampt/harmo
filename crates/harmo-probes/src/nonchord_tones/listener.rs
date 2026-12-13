@@ -12,6 +12,7 @@ use harmo::rules::chord::condition::{Ruled, hear};
 use harmo::rules::chord::contradiction::points_to_new_chord;
 use harmo::score::frames::FRAME;
 use harmo::theory::chord::Chord;
+use harmo::trials::Trials;
 use harmo_bench::runner::BenchPiece;
 use std::collections::BTreeMap;
 
@@ -52,7 +53,11 @@ impl Hearing {
         let mut context =
             ChordSliceContext::at(&piece.slices, slice, self.chord, is_opening).over(self.held_bass);
         context.members_heard = self.members_heard;
-        self.listening = hear(&context, if is_opening { ChordListening::default() } else { self.listening })?;
+        self.listening = hear(
+            &context,
+            if is_opening { ChordListening::default() } else { self.listening },
+            Trials::NONE,
+        )?;
         Ok(())
     }
 }

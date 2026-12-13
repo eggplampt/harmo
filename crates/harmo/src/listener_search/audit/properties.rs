@@ -76,8 +76,10 @@ fn entry_without_event(
     let memory = layers.closed_memory(parent, slices);
     let held = memory.held.key;
     let bass = segment.heard.bass_tpc();
-    let signed_from =
-        |held: Key| sign_of(Some(held), Some(before.reading()), (&reading, bass), (slices, slice)).is_some();
+    let signed_from = |held: Key| {
+        sign_of(Some(held), Some(before.reading()), (&reading, bass), (slices, slice, layers.trials))
+            .is_some()
+    };
     let play = memory.play;
     let signed = signed_from(held) || signed_from(play.established) || play.locals.keys().any(signed_from);
     let entered = key == held || signed || memory.play.holds(key) || brought_in(layers, id, play, key);

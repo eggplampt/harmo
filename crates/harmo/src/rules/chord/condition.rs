@@ -16,6 +16,7 @@ pub mod unresolved;
 
 use crate::engine::chord::hooks::ChordSliceContext;
 use crate::engine::chord::listening::ChordListening;
+use crate::trials::Trials;
 use stated::Missing;
 
 /// Why the notes rule a chord out.
@@ -50,20 +51,24 @@ impl Ruled {
 }
 
 /// Returns what the listener holds of the context's chord after its slice, given what it held before (empty
-/// where the slice opens the segment), or why the notes rule the chord out. The context's members heard must
-/// include the slice's.
-pub fn hear(context: &ChordSliceContext, before: ChordListening) -> Result<ChordListening, Ruled> {
+/// where the slice opens the segment), or why the notes rule the chord out, under the analysis's trial settings. The
+/// context's members heard must include the slice's.
+pub fn hear(
+    context: &ChordSliceContext,
+    before: ChordListening,
+    trials: Trials,
+) -> Result<ChordListening, Ruled> {
     if let Some(missing) = stated::missing(context) {
         return Err(Ruled::Unstated(missing));
     }
     let mut notes = match context.is_opening {
         true => Vec::new(),
-        false => unresolved::carried(context, &before)?,
+        false => unresolved::carried(context, &before, trials)?,
     };
-    notes.extend(unresolved::struck(context)?);
+    notes.extend(unresolved::struck(context, trials)?);
     let change = match context.is_opening {
-        true => change::enter(context),
-        false => change::follow(context, before.change)?,
+        true => change::enter(context, trials),
+        false => change::follow(context, before.change, trials)?,
     };
     Ok(ChordListening { change, ..ChordListening::default() }.with_unresolved(&notes))
 }

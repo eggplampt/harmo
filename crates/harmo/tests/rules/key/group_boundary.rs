@@ -1,5 +1,6 @@
 use harmo::rules::key::group_boundary::begins_group;
 use harmo::score::slicing::{Slice, SliceNote};
+use harmo::trials::Trials;
 
 /// Slices of one note each, struck at the start of each, `lengths` quarter notes long; a length below zero is a
 /// rest of that length.
@@ -28,27 +29,27 @@ fn line(lengths: &[f64]) -> Vec<Slice> {
 
 #[test]
 fn a_note_after_a_longer_gap_than_those_beside_it_begins_a_group() {
-    assert!(begins_group(&line(&[1.0, 1.0, 2.0, 1.0, 1.0]), 3));
+    assert!(begins_group(&line(&[1.0, 1.0, 2.0, 1.0, 1.0]), 3, Trials::NONE));
 }
 
 #[test]
 fn a_note_after_a_rest_begins_a_group() {
-    assert!(begins_group(&line(&[1.0, 1.0, 1.0, -1.0, 1.0, 1.0]), 4));
+    assert!(begins_group(&line(&[1.0, 1.0, 1.0, -1.0, 1.0, 1.0]), 4, Trials::NONE));
 }
 
 #[test]
 fn a_note_in_an_even_run_begins_no_group() {
-    assert!(!begins_group(&line(&[1.0, 1.0, 1.0, 1.0, 1.0]), 3));
+    assert!(!begins_group(&line(&[1.0, 1.0, 1.0, 1.0, 1.0]), 3, Trials::NONE));
 }
 
 #[test]
 fn a_note_before_a_gap_as_long_as_the_one_before_it_begins_no_group() {
-    assert!(!begins_group(&line(&[1.0, 1.0, 2.0, 2.0, 1.0]), 3));
+    assert!(!begins_group(&line(&[1.0, 1.0, 2.0, 2.0, 1.0]), 3, Trials::NONE));
 }
 
 #[test]
 fn the_note_after_a_fermata_begins_a_group() {
     let mut slices = line(&[1.0, 1.0, 1.0, 1.0, 1.0]);
     slices[3..].iter_mut().for_each(|slice| slice.phrase = 1);
-    assert!(begins_group(&slices, 3));
+    assert!(begins_group(&slices, 3, Trials::NONE));
 }

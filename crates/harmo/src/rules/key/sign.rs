@@ -32,13 +32,13 @@
 //! One test takes a key out of play again, at a new chord heard in it: `returns_to_key_before`.
 
 use crate::engine::model::{Category, Reading};
-use crate::listener_search::alternative::{Alternative, is_on};
 use crate::memory::key::KeyHeld;
 use crate::pitch::Tpc;
 use crate::rules::function::vocabulary::{interpret, reads_as_diatonic};
 use crate::score::slicing::Slice;
 use crate::theory::chord::{Chord, Quality};
 use crate::theory::key::Key;
+use crate::trials::{Alternative, Trials};
 
 /// How far past the slice it scores a rule may hear, in quarter notes.
 const LOOK_AHEAD: f64 = 2.0;
@@ -68,7 +68,7 @@ pub fn sign_of(
     held: Option<Key>,
     previous: Option<Reading>,
     (next, bass): (&Reading, Tpc),
-    (slices, index): (&[Slice], usize),
+    (slices, index, trials): (&[Slice], usize, Trials),
 ) -> Option<Sign> {
     let (chord, key) = (next.chord, next.function.key);
     let Some(held) = held else {
@@ -87,7 +87,7 @@ pub fn sign_of(
     }
     let is_tonic = chord.root == key.tonic && next.function.tonicized.is_none() && diatonic_new;
     let is_triad = matches!(chord.quality, Quality::Major | Quality::Minor);
-    if is_tonic && is_triad && bass == key.tonic + 1 && resolves_to_dominant(key, slices, index) {
+    if is_tonic && is_triad && bass == key.tonic + 1 && resolves_to_dominant(key, slices, index, trials) {
         return Some(Sign::TonicSixFour);
     }
     if is_tonic && previous.is_some_and(|p| tonicizes(p, key) || is_dominant_off_tonic(p.chord, held, key)) {
@@ -156,13 +156,13 @@ pub fn sounds_foreign_members(chord: Chord, held: Key, slices: &[Slice], index: 
 }
 
 /// Reports whether, within the look-ahead, the key's leading tone sounds over its fifth degree in the bass.
-pub fn resolves_to_dominant(key: Key, slices: &[Slice], index: usize) -> bool {
+pub fn resolves_to_dominant(key: Key, slices: &[Slice], index: usize, trials: Trials) -> bool {
     let Some(end) = slices.get(index).map(|slice| slice.start + LOOK_AHEAD) else { return false };
     let over_dominant = |slice: &&Slice| slice.bass().is_some_and(|note| note.tpc == key.tonic + 1);
     let leading_tone = |slice: &&Slice| slice.notes.iter().any(|note| note.tpc == key.tonic + 5);
     let ahead = slices[index..].iter().take_while(|slice| slice.start < end);
     let Some(dominant) = ahead.filter(over_dominant).find(leading_tone) else { return false };
-    !is_on(Alternative::SixFourMetre) || slices[index].metric_level > dominant.metric_level
+    !trials.has(Alternative::SixFourMetre) || slices[index].metric_level > dominant.metric_level
 }
 
 /// Reports whether a note in the new key's scale and outside the old key's sounds from the slice up to the
@@ -226,7 +226,7 @@ mod tests {
     /// root, on a slice sounding `notes`.
     fn sign_after_c(previous: Option<Reading>, next: Reading, notes: &[(&str, i32)]) -> Option<Sign> {
         let slices = [slice_of(0.0, notes)];
-        sign_of(Some(key("C", "major")), previous, (&next, next.chord.root), (&slices, 0))
+        sign_of(Some(key("C", "major")), previous, (&next, next.chord.root), (&slices, 0, Trials::NONE))
     }
 
     #[test]

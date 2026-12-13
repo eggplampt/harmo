@@ -16,7 +16,6 @@ use crate::engine::search::proposals::{LayerScores, Opening};
 use crate::engine::search::segment_extension::{
     held_bass_after, held_bass_by_pitch_class, held_bass_into_another_chord,
 };
-use crate::listener_search::alternative::{Alternative, is_on};
 use crate::listener_search::chord::{EntryRead, entry_read};
 use crate::listener_search::cloud::may_open;
 use crate::listener_search::onward::{Readers, onward_state};
@@ -27,6 +26,7 @@ use crate::rules::key::opening::holds_notes;
 use crate::rules::key::sign::{is_borne_out, is_opening_chord, returns_to_key_before, sign_of};
 use crate::theory::chord::Chord;
 use crate::theory::key::Key;
+use crate::trials::Alternative;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -305,7 +305,7 @@ impl Exits {
         opening: &Opening,
         (moment, listener): (&Moment, bool),
     ) -> Option<bool> {
-        let read = (position, self.settled_sign_read(position, opening, listener));
+        let read = (position, self.settled_sign_read(position, opening, (moment, listener)));
         if let Some(settled) = self.settled_signs.get(read) {
             return settled;
         }
@@ -315,11 +315,17 @@ impl Exits {
     }
 
     /// Returns what `settled_sign` reads of the opening for the history of one exit.
-    fn settled_sign_read(&self, position: usize, opening: &Opening, listener: bool) -> SettledRead {
+    fn settled_sign_read(
+        &self,
+        position: usize,
+        opening: &Opening,
+        (moment, listener): (&Moment, bool),
+    ) -> SettledRead {
+        let trials = moment.layers.trials;
         let (reading, key) = (opening.reading, opening.reading.function.key);
         match (listener, self.keys[position].memory.is_none()) {
             (false, _) => SettledRead::Reading(reading),
-            (true, true) if is_on(Alternative::OpeningTonicDominant) => {
+            (true, true) if trials.has(Alternative::OpeningTonicDominant) => {
                 SettledRead::KeyAndChord(key, reading.chord)
             }
             (true, _) => SettledRead::Key(key),
@@ -334,15 +340,15 @@ impl Exits {
         opening: &Opening,
         (moment, listener): (&Moment, bool),
     ) -> Option<bool> {
-        let exit = &self.keys[position];
+        let (exit, trials) = (&self.keys[position], moment.layers.trials);
         let key = opening.reading.function.key;
         if listener && exit.memory.is_none() {
-            if is_on(Alternative::OpeningTonicDominant) {
+            if trials.has(Alternative::OpeningTonicDominant) {
                 return Some(is_opening_chord(opening.reading.chord, key));
             }
             return Some(holds_notes(key, moment.slice()));
         }
-        let holds = |memory: &KeyMemory| match is_on(Alternative::LocalNeedsSign) {
+        let holds = |memory: &KeyMemory| match trials.has(Alternative::LocalNeedsSign) {
             true => memory.play.established.tonic == key.tonic,
             false => memory.play.holds(key),
         };
@@ -362,7 +368,13 @@ impl Exits {
         let exit = &self.keys[position];
         let previous = exit.segment.map(|s| s.reading());
         let signed = |held: Option<Key>| {
-            sign_of(held, previous, (&opening.reading, opening.bass), (moment.slices, moment.index)).is_some()
+            sign_of(
+                held,
+                previous,
+                (&opening.reading, opening.bass),
+                (moment.slices, moment.index, moment.layers.trials),
+            )
+            .is_some()
         };
         exit.keys_read().any(|held| signed(held.map(|held| held.key)))
     }

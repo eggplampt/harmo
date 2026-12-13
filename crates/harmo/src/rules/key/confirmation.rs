@@ -154,7 +154,7 @@ pub fn assess_confirmed_area<R: Recorder>(
 /// ends at a phrase ending or at the end of the piece, or completes a cadence that confirms its key.
 fn is_confirming(context: &KeyCloseContext, before: &KeyMemory, opening: &Slice, strong_beat: u8) -> bool {
     let ends_phrase = context.next_slice.is_none_or(|next| next.phrase != opening.phrase);
-    let completion = before.open.completed_by(context.segment, context.history.slices);
+    let completion = before.open.completed_by(context.segment, context.history.slices, before.play.trials);
     ends_phrase || completion.is_some_and(|completion| completion.confirms(strong_beat))
 }
 

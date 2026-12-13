@@ -17,8 +17,8 @@
 //! in performed input, fermatas are "major fluctuations in tempo"): a listener measures it by "the length of the
 //! delay before the expected downbeat" (Rothstein, p. 42). So the onset after a fermata begins a group.
 
-use crate::listener_search::alternative::{Alternative, is_on};
 use crate::score::slicing::Slice;
+use crate::trials::{Alternative, Trials};
 
 /// How far past the slice it judges a rule may hear, in quarter notes.
 const LOOK_AHEAD: f64 = 2.0;
@@ -26,12 +26,12 @@ const EPSILON: f64 = 1e-6;
 
 /// Reports whether a new group is heard to begin at the slice: a note is struck there after a fermata, or after a
 /// gap in the texture larger than the gap before it and the gap after this onset, as heard by the look-ahead.
-pub fn begins_group(slices: &[Slice], index: usize) -> bool {
+pub fn begins_group(slices: &[Slice], index: usize, trials: Trials) -> bool {
     if !slices.get(index).is_some_and(has_onset) {
         return false;
     }
     let after_fermata = index > 0 && slices[index].phrase > slices[index - 1].phrase;
-    if after_fermata && !is_on(Alternative::FermataNoGap) {
+    if after_fermata && !trials.has(Alternative::FermataNoGap) {
         return true;
     }
     let Some(before) = previous_onset(slices, index) else { return false };
