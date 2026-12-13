@@ -5,7 +5,7 @@ mod earlier_music;
 mod function;
 mod key;
 
-use harmo::engine::rule::Rule;
+use harmo::engine::rule::{Param, Rule};
 use harmo::rules::*;
 
 #[test]
@@ -43,8 +43,17 @@ fn every_rule_hooks_into_its_own_layer() {
     assert!(rules_outside_their_layer().is_empty());
 }
 
+/// Returns `<id>.<name>` of every parameter, of the rules and of the kinds of memory, whose provenance names no
+/// basis.
+fn parameters_without_basis() -> Vec<String> {
+    let rules = default_rules().into_iter().flat_map(|rule| rule.params.iter().map(move |p| (rule.id, p)));
+    let kinds = harmo::memory::KINDS.iter().flat_map(|kind| kind.params.iter().map(move |p| (kind.id, p)));
+    let unbased =
+        |(id, param): (&str, &Param)| param.basis().is_none().then(|| format!("{id}.{}", param.name));
+    rules.chain(kinds).filter_map(unbased).collect()
+}
+
 #[test]
-fn every_parameter_states_where_its_value_comes_from() {
-    let has_provenance = |rule: &Rule| rule.params.iter().all(|p| !p.provenance.is_empty());
-    assert!(default_rules().iter().all(has_provenance));
+fn every_parameter_states_what_its_value_rests_on() {
+    assert_eq!(parameters_without_basis(), Vec::<String>::new());
 }

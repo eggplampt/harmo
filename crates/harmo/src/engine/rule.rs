@@ -114,8 +114,10 @@ pub struct Param {
     pub name: &'static str,
     pub default: f64,
     pub unit: &'static str,
-    /// Where the default comes from: "cited: <source, page>", or "measured:
-    /// <sweep or commit>" with the values tried and what they gave.
+    /// Where the default comes from, in clauses separated by "; ", each beginning with the tag of its basis
+    /// (see `Basis`): "cited: <source, page>", "measured: <sweep or commit>" with the values tried and what they
+    /// gave, "chosen: <commit>" with why, "trial: <round>", or "limit: <what bounds it>". The last tagged clause
+    /// says what the default rests on now.
     pub provenance: &'static str,
 }
 
@@ -123,6 +125,55 @@ impl Param {
     #[inline]
     pub fn read(&self, values: &[f64]) -> f64 {
         values[self.index]
+    }
+
+    /// Returns what the default rests on: the basis named by the last tag that begins a clause of its provenance,
+    /// or `None` where no clause begins with one.
+    pub fn basis(&self) -> Option<Basis> {
+        self.provenance.split("; ").filter_map(Basis::of_clause).last()
+    }
+}
+
+/// What a parameter's default rests on, as the tag that begins each clause of its provenance names it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Basis {
+    /// A source gives the value ("cited:").
+    Cited,
+    /// The value was kept among others tried on the corpus, for what they gave ("measured:").
+    Measured,
+    /// The value was chosen without a source or a measurement ("chosen:").
+    Chosen,
+    /// The value is set for a trial, not yet kept or rejected ("trial:").
+    Trial,
+    /// The value is a bound that the engine's design sets, such as how far ahead the listener hears ("limit:").
+    Limit,
+}
+
+impl Basis {
+    /// Every basis, in the order `harmo rules` tallies them.
+    pub const ALL: [Basis; 5] = [Basis::Cited, Basis::Measured, Basis::Chosen, Basis::Trial, Basis::Limit];
+
+    /// Returns the basis whose tag begins the clause, if one does.
+    fn of_clause(clause: &str) -> Option<Basis> {
+        let tag = clause.trim_start().split(':').next()?;
+        match tag {
+            "cited" => Some(Basis::Cited),
+            "measured" => Some(Basis::Measured),
+            "chosen" => Some(Basis::Chosen),
+            "trial" => Some(Basis::Trial),
+            "limit" => Some(Basis::Limit),
+            _ => None,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Basis::Cited => "cited",
+            Basis::Measured => "measured",
+            Basis::Chosen => "chosen",
+            Basis::Trial => "trial",
+            Basis::Limit => "limit",
+        }
     }
 }
 

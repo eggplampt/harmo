@@ -33,7 +33,7 @@ const COST: Param = Param {
     name: "cost",
     default: 1.0,
     unit: "score",
-    provenance: "measured, r50 and r53 (against no rival, both experts' keys offered where they differ on tune: \
+    provenance: "measured: r50 and r53 (against no rival, both experts' keys offered where they differ on tune: \
                  at 0 +1.00 but the Mozart sonatas' unexplained key alternatives +0.0011 beyond tolerance; \
                  0.5 +0.38 [-0.25,+1.17]; 0.75 +0.56; 1 +0.59 [+0.09,+1.30]; 1.5 +0.51; 2 +0.30 [0.00,+0.83])",
 };

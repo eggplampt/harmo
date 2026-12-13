@@ -6,6 +6,7 @@ pub mod offered;
 use crate::args::Args;
 use crate::config::eval_config;
 use crate::overrides::load_overrides;
+use harmo::engine::rule::{Basis, Param};
 use harmo::engine::ruleset::RuleSet;
 use harmo::engine::search::{Analysis, Config, analyze};
 use harmo::offers::config::OfferConfig;
@@ -133,6 +134,29 @@ fn others(segment: &SegmentOutput, offered: &OffersOutput) -> Vec<String> {
     others.take(3).map(describe).collect()
 }
 
+/// Prints a parameter with its default, unit and basis, and beneath it its provenance.
+fn print_param(id: &str, param: &Param) {
+    let basis = param.basis().map_or("no basis", Basis::name);
+    println!("    param {id}.{} = {} {} [{basis}]", param.name, param.default, param.unit);
+    println!("        {}", param.provenance);
+}
+
+/// Prints how many of the rules' parameters rest on each basis, and those whose default is 0.
+fn print_bases() {
+    let rules = default_rules();
+    let params: Vec<(&str, &Param)> =
+        rules.iter().flat_map(|rule| rule.params.iter().map(move |param| (rule.id, param))).collect();
+    let count = |basis: Basis| params.iter().filter(|(_, param)| param.basis() == Some(basis)).count();
+    let counts: Vec<String> = Basis::ALL.iter().map(|&b| format!("{} {}", b.name(), count(b))).collect();
+    println!("\nthe rules' {} parameters rest on: {}", params.len(), counts.join(", "));
+    let zero: Vec<String> = params
+        .iter()
+        .filter(|(_, param)| param.default == 0.0)
+        .map(|(id, param)| format!("{id}.{}", param.name))
+        .collect();
+    println!("at a default of 0 (for most switches, off): {}", zero.join(", "));
+}
+
 pub fn print_rules() {
     for rule in default_rules() {
         let hooks = rule.hook_kinds().join(", ");
@@ -142,8 +166,7 @@ pub fn print_rules() {
             println!("    - {} {}", citation.source, citation.locator);
         }
         for param in rule.params {
-            println!("    param {}.{} = {} {}", rule.id, param.name, param.default, param.unit);
-            println!("        {}", param.provenance);
+            print_param(rule.id, param);
         }
     }
     println!("\nmemory (what the rules read of the music heard so far; these score nothing):");
@@ -154,8 +177,7 @@ pub fn print_rules() {
             println!("    - {} {}", citation.source, citation.locator);
         }
         for param in kind.params {
-            println!("    param {}.{} = {} {}", kind.id, param.name, param.default, param.unit);
-            println!("        {}", param.provenance);
+            print_param(kind.id, param);
         }
     }
     for reader in harmo::readers::READERS {
@@ -184,4 +206,5 @@ pub fn print_rules() {
     for source in SOURCES {
         println!("  {}: {}", source.id, source.reference);
     }
+    print_bases();
 }
