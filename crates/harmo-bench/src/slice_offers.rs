@@ -57,4 +57,13 @@ impl SliceOffers {
         }
         offers
     }
+
+    /// Reads only the readings offered at each slice once settled, by `settled`, with their places, leaving the
+    /// rest empty.
+    pub fn read_settled(analysis: &Analysis, slices: &[Slice], settled: &EvalConfig) -> SliceOffers {
+        let (offered_settled, offered_settled_places) = (0..slices.len())
+            .map(|at| offered_readings_at(analysis, slices, at, &settled.offers).into_iter().unzip())
+            .unzip();
+        SliceOffers { offered_settled, offered_settled_places, ..SliceOffers::default() }
+    }
 }

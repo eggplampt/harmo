@@ -25,7 +25,7 @@ use super::practical::Kind;
 use super::practical::counts::PracticalCounts;
 use super::practice_explained::PracticeSummary;
 use super::quantiles::{Quantiles, quantiles};
-use super::runner::PieceResult;
+use super::runner::{PieceResult, Timing};
 use super::search_census::SearchCensus;
 use super::shared_reading::SharedReading;
 use super::stability::Stability;
@@ -124,6 +124,38 @@ pub struct PieceRecord {
     /// What the search held after each slice. Older runs lack it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub search_census: Option<SearchCensus>,
+    /// Seconds spent on the piece in each part of its evaluation, so that a slower run can be traced to its pieces
+    /// and parts. Older runs lack them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timing: Option<PieceTiming>,
+}
+
+/// Seconds spent on one piece in each part of its evaluation.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+pub struct PieceTiming {
+    /// The search, with the chord layer's work, the key layer's and the work shared by both.
+    pub search: f64,
+    pub search_chord: f64,
+    pub search_key: f64,
+    pub search_shared: f64,
+    /// Reading what is offered at each moment.
+    pub offering: f64,
+    /// Judging the readings offered once settled.
+    pub settled: f64,
+}
+
+impl PieceTiming {
+    fn of(timing: &Timing) -> PieceTiming {
+        let parts = &timing.search_parts;
+        PieceTiming {
+            search: timing.search,
+            search_chord: parts.chord,
+            search_key: parts.key,
+            search_shared: parts.shared,
+            offering: timing.layers,
+            settled: timing.settled,
+        }
+    }
 }
 
 /// Counts behind how often both experts' readings are offered where they differ, in one piece.
@@ -225,6 +257,7 @@ pub fn piece_records(results: &[PieceResult]) -> Vec<PieceRecord> {
         offered_lists: Some(r.offered_lists.clone()),
         layer_alternatives: Some(r.layer_alternatives.clone()),
         search_census: Some(r.timing.census),
+        timing: Some(PieceTiming::of(&r.timing)),
     };
     results.iter().map(record).collect()
 }

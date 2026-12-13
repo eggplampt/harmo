@@ -76,6 +76,7 @@ pub fn run_sweep(
     on_result: &mut dyn FnMut(usize, usize, &SweepResult),
 ) -> Result<Vec<SweepResult>, String> {
     let all = settings(spec);
+    let config = &EvalConfig { objective_only: true, ..config.clone() };
     let mut results = Vec::with_capacity(all.len());
     for (index, weights) in all.iter().enumerate() {
         let overrides: Weights = weights.iter().map(|(k, v)| (k.clone(), *v)).collect();

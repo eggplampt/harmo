@@ -57,8 +57,10 @@ pub struct Tally {
 
 pub static TALLY: Mutex<Option<Tally>> = Mutex::new(None);
 
+/// Whether `HARMO_STATE_CENSUS` is set, read once per process since the search asks at every slice.
 pub fn is_on() -> bool {
-    std::env::var_os("HARMO_STATE_CENSUS").is_some()
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("HARMO_STATE_CENSUS").is_some())
 }
 
 fn hash_of(value: impl std::fmt::Debug) -> u64 {

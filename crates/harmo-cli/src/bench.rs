@@ -15,7 +15,7 @@ use harmo_bench::report::{self, RunRecord};
 use harmo_bench::run_comparison::{RunComparison, ThisRun, print_comparison};
 use harmo_bench::runner::{EvalConfig, evaluate};
 use harmo_bench::settings::settings_of;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::Instant;
 
 pub fn run(args: &Args) -> Result<(), String> {
@@ -81,7 +81,7 @@ pub fn run(args: &Args) -> Result<(), String> {
     };
     let path = PathBuf::from(format!("runs/{}-{}.json", record.timestamp, record.label));
     report::save(&record, &path)?;
-    report::save(&record, Path::new("runs/latest.json"))?;
+    std::fs::copy(&path, "runs/latest.json").map_err(|e| format!("cannot write runs/latest.json: {e}"))?;
     println!("saved {}", path.display());
     if harmo::engine::search::state_census::is_on() {
         harmo::engine::search::state_census::print();

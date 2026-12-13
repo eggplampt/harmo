@@ -120,6 +120,9 @@ pub struct EvalConfig {
     /// Whether to detect cadences in the key layer's readings and compare them with the labels
     /// (see `cadence::matching`), and likewise phrase endings (see `phrase::matching`).
     pub measure_cadences: bool,
+    /// Whether to judge only the readings offered once settled, which is all that a sweep's objective reads,
+    /// leaving every other count of the result empty.
+    pub objective_only: bool,
     /// What to do to each piece before it is analyzed, such as giving a probe rule its expert labels.
     pub before_piece: Option<fn(&BenchPiece)>,
 }
@@ -170,12 +173,13 @@ impl Default for EvalConfig {
             measure_offer_delays: false,
             measure_calibration: false,
             measure_cadences: false,
+            objective_only: false,
             before_piece: None,
         }
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Default, Serialize)]
 pub struct PieceResult {
     pub id: String,
     pub sets: Vec<String>,
@@ -299,8 +303,20 @@ fn load_piece(manifest: &Manifest, entry: &ManifestPiece) -> Result<BenchPiece, 
     })
 }
 
+/// Evaluates every piece in parallel, returning the results in the order of `pieces`.
 pub fn evaluate(pieces: &[BenchPiece], rules: &RuleSet, config: &EvalConfig) -> Vec<PieceResult> {
-    pieces.par_iter().map(|piece| evaluate_piece(piece, rules, config)).collect()
+    let mut longest_first: Vec<usize> = (0..pieces.len()).collect();
+    longest_first.sort_by_key(|&index| std::cmp::Reverse(pieces[index].slices.len()));
+    // Threads take the pieces one at a time in this order, longest first, so that no long piece starts last
+    // and leaves the other threads idle while it finishes.
+    let evaluated: Vec<(usize, PieceResult)> = longest_first
+        .into_iter()
+        .par_bridge()
+        .map(|index| (index, evaluate_piece(&pieces[index], rules, config)))
+        .collect();
+    let mut results: Vec<Option<PieceResult>> = vec![None; pieces.len()];
+    evaluated.into_iter().for_each(|(index, result)| results[index] = Some(result));
+    results.into_iter().map(|result| result.expect("every piece is evaluated")).collect()
 }
 
 pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) -> PieceResult {
@@ -310,6 +326,9 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
     }
     let analysis = analyze(&piece.slices, rules, &config.offers.engine);
     let search = started.elapsed().as_secs_f64();
+    if config.objective_only {
+        return objective_result(piece, &analysis, started, config);
+    }
     let top = top_frames(&analysis, piece);
     let now = now_frames(&analysis, piece, top.len(), config);
     let offering_started = Instant::now();
@@ -386,6 +405,28 @@ pub fn evaluate_piece(piece: &BenchPiece, rules: &RuleSet, config: &EvalConfig) 
         offered_lists,
         layer_alternatives,
         timing,
+    }
+}
+
+/// Judges only the readings offered once settled (`EvalConfig::objective_only`).
+fn objective_result(
+    piece: &BenchPiece,
+    analysis: &Analysis,
+    started: Instant,
+    config: &EvalConfig,
+) -> PieceResult {
+    let (slices, count) = (&piece.slices, piece.analyses[0].1.len());
+    let slice_offers = SliceOffers::read_settled(analysis, slices, &config.settled());
+    let offered = slice_values_by_frame(slices, count, &slice_offers.offered_settled);
+    let places = slice_values_by_frame(slices, count, &slice_offers.offered_settled_places);
+    let (offered, _, _) = settled_counts(analysis, piece, (offered, places), config);
+    PieceResult {
+        id: piece.id.clone(),
+        sets: piece.sets.clone(),
+        slices: slices.len(),
+        seconds: started.elapsed().as_secs_f64(),
+        offered,
+        ..PieceResult::default()
     }
 }
 
@@ -483,6 +524,7 @@ fn agreement(piece: &BenchPiece, offers: &AgreementOffers, judging: Judging) -> 
     let mut agreement = Agreement::default();
     let count = piece.analyses.len();
     let readings: Vec<JudgedReading> = piece.analyses.iter().map(|(_, l)| JudgedReading::new(l)).collect();
+    let dumps_misses = std::env::var_os("HARMO_SHARED_MISSES").is_some();
     for (i, j) in (0..count).flat_map(|i| (i + 1..count).map(move |j| (i, j))) {
         let (first, second) = (piece.expert_view(i, judging), piece.expert_view(j, judging));
         let analysts = AnalystPair { views: [&first, &second], readings: [&readings[i], &readings[j]] };
@@ -492,7 +534,7 @@ fn agreement(piece: &BenchPiece, offers: &AgreementOffers, judging: Judging) -> 
                 agreement.layers.add_frame(&layers[frame], (a, b));
                 if let Some(verdicts) = offers.settled.get(frame).filter(|_| is_main_labelled(frame)) {
                     agreement.shared.add_frame(verdicts, (a, b));
-                    if std::env::var_os("HARMO_SHARED_MISSES").is_some() {
+                    if dumps_misses {
                         super::offered::lists::dump_shared_miss(
                             &piece.id,
                             &piece.measures,
