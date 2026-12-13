@@ -5,4 +5,6 @@ runs/
 references
 __pycache__/
 .claude/worktrees/
+.codex/
+.serena/
 node_modules/
