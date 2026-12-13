@@ -15,7 +15,10 @@ pub const USAGE: &str = "usage:
   harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X] [--regions]
   harmo probe-cadences [--set NAME]... [--lone]
   harmo probe-lost [--set NAME]... [--facts|--causes [--limit N]]
+  harmo probe-drops --targets FILE [--set NAME]...
   harmo probe-both-chords [--set NAME]... [--json]
+  harmo probe-both-keys [--set NAME]... [--json]
+  harmo probe-added-keys [--set NAME]...
   harmo probe-layer-offers [--set NAME]...
   harmo probe-key-play [--set NAME]... [--sample N]
   harmo probe-key-signs [--set NAME]... [--sample N [--seed N]]
