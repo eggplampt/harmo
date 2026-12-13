@@ -32,7 +32,7 @@ fn rules(factor: f32) -> RuleSet {
     let mut weights: Weights =
         defaults.iter().map(|r| (r.id.to_string(), r.default_weight * factor)).collect();
     weights.insert("key.held_departure.at_next_chord".into(), 1.0);
-    weights.insert("key.area_duration.within_phrase".into(), 1.0);
+    weights.insert("key.modulation.within_phrase".into(), 1.0);
     RuleSet::new(defaults, &weights).unwrap()
 }
 

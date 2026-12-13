@@ -60,7 +60,7 @@ pub fn evidence_config() -> Config {
 
 /// The rule weights and parameters of the combined build, with `overrides` added.
 pub fn evidence_rules(overrides: &[(String, f32)]) -> RuleSet {
-    let params = [("key.held_departure.at_next_chord", 1.0), ("key.area_duration.within_phrase", 1.0)];
+    let params = [("key.held_departure.at_next_chord", 1.0), ("key.modulation.within_phrase", 1.0)];
     let mut weights: Weights = params.iter().map(|(name, value)| (name.to_string(), *value)).collect();
     weights.extend(overrides.iter().cloned());
     RuleSet::new(harmo::rules::default_rules(), &weights).expect("the rules build")

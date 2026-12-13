@@ -6,55 +6,63 @@ use crate::engine::key::hooks::KeyHook;
 use crate::engine::rule::{Citation, Hook, Param, Principle, Rule, Topic};
 use crate::rules::sources::{BURSTEIN_STRAUS_2016, KOSTKA_PAYNE_ALMEN_2023, TEMPERLEY_2001};
 
-pub const RULES: &[Rule] = &[
-    Rule {
-        id: "key.modulation",
-        location: concat!(file!(), ":", line!()),
-        topic: Topic::Key,
-        summary: "Prefer to stay in the same key from one chord to the next.",
-        citations: &[
-            Citation { source: TEMPERLEY_2001, locator: "p. 188 (KPR 2, Modulation Rule)" },
-            Citation { source: KOSTKA_PAYNE_ALMEN_2023, locator: "p. 298 (modulation and tonicization)" },
-        ],
-        principles: &[Principle {
+pub const RULES: &[Rule] = &[Rule {
+    id: "key.modulation",
+    location: concat!(file!(), ":", line!()),
+    topic: Topic::Key,
+    summary: "Prefer to stay in the same key from one chord to the next, and prefer key areas that last. \
+              Leaving a key that has lasted less than four quarter-note measures costs more, in proportion \
+              to the shortfall; briefer areas are better heard as tonicizations.",
+    citations: &[
+        Citation { source: TEMPERLEY_2001, locator: "p. 188 (KPR 2, Modulation Rule)" },
+        Citation { source: KOSTKA_PAYNE_ALMEN_2023, locator: "p. 298 (modulation and tonicization)" },
+        Citation {
+            source: KOSTKA_PAYNE_ALMEN_2023,
+            locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
+        },
+        Citation {
+            source: BURSTEIN_STRAUS_2016,
+            locator: "p. 374 (a few chords in a new key in mid-phrase are usually heard as a tonicization; a modulation tends to be long and substantial)",
+        },
+    ],
+    principles: &[
+        Principle {
             about: "change_of_key",
             text: "Music tends to stay in the key it is in: a change of key needs the notes to show it.",
             citation: 0,
             pages: "p. 188",
-        }],
-        explainers: &[Explainer::KeyTransition(assess_modulation)],
-        default_weight: 1.0,
-        params: &[],
-        hooks: &[Hook::Key(KeyHook::Transition(modulation))],
-    },
-    Rule {
-        id: "key.area_duration",
-        location: concat!(file!(), ":", line!()),
-        topic: Topic::Key,
-        summary: "Prefer key areas that last. Leaving a key that has lasted less than four quarter-note \
-                  measures costs in proportion to the shortfall; briefer areas are better heard as \
-                  tonicizations.",
-        citations: &[
-            Citation {
-                source: KOSTKA_PAYNE_ALMEN_2023,
-                locator: "p. 299 (the length of time spent in the new key area as evidence of modulation)",
-            },
-            Citation {
-                source: BURSTEIN_STRAUS_2016,
-                locator: "p. 374 (a few chords in a new key in mid-phrase are usually heard as a tonicization; a modulation tends to be long and substantial)",
-            },
-        ],
-        principles: &[],
-        explainers: &[],
-        default_weight: 0.1875,
-        params: &[ESTABLISHED_AREA, WITHIN_PHRASE],
-        hooks: &[Hook::Key(KeyHook::Departure(area_duration))],
-    },
-];
+        },
+        Principle {
+            about: "brief_area",
+            text: "The longer the music stays in a new key, the more it sounds like a modulation; a key left \
+                   soon after it arrived is better heard as a tonicization.",
+            citation: 2,
+            pages: "p. 299",
+        },
+    ],
+    explainers: &[Explainer::KeyTransition(assess_modulation), Explainer::KeyDeparture(assess_area_duration)],
+    default_weight: 1.0,
+    params: &[BRIEF_AREA, ESTABLISHED_AREA, WITHIN_PHRASE],
+    hooks: &[Hook::Key(KeyHook::Transition(modulation)), Hook::Key(KeyHook::Departure(area_duration))],
+}];
+
+/// What leaving a key area that lasted no time at all costs beyond the change of key itself, against 1 for the
+/// change of key; a briefer shortfall costs in proportion.
+const BRIEF_AREA: Param = Param {
+    index: 0,
+    name: "brief_area",
+    default: 0.1875,
+    unit: "ratio to a change of key",
+    provenance: "measured: d3fa1626, round 5, as the weight of the rule key.area_duration, which this parameter \
+                 replaces (0.25 to 0.1875 in the one-at-a-time sweep, sweeps/round5-one-at-a-time.json); \
+                 measured: with that rule switched off against 73ef8b8 on tune and agreement-tune, rejected by the \
+                 checks, 0 failing in the sets named but 2 in collections, the readings changed at 5.12% of the \
+                 frames and about as many helped as hurt; kept",
+};
 
 /// The duration at which a key area is long enough to cost nothing when it ends.
 const ESTABLISHED_AREA: Param = Param {
-    index: 0,
+    index: 1,
     name: "established_area",
     default: 16.0,
     unit: "quarter notes",
@@ -64,7 +72,7 @@ const ESTABLISHED_AREA: Param = Param {
 /// Whether an area is measured by the phrase it began in (1), costing in full when it ends in that phrase,
 /// rather than by its length in quarter notes (0).
 const WITHIN_PHRASE: Param = Param {
-    index: 1,
+    index: 2,
     name: "within_phrase",
     default: 0.0,
     unit: "switch",
@@ -92,6 +100,30 @@ pub fn assess_modulation<R: Recorder>(context: &KeyTransitionContext, _: &[f64],
 }
 
 fn area_duration(context: &KeyDepartureContext, params: &[f64]) -> f32 {
+    assess_area_duration(context, params, &mut Silent)
+}
+
+/// Returns what leaving the key area held costs beyond the change of key, `BRIEF_AREA` times its shortfall from
+/// an established area, and records a brief area with how long it lasted.
+pub fn assess_area_duration<R: Recorder>(
+    context: &KeyDepartureContext,
+    params: &[f64],
+    recorder: &mut R,
+) -> f32 {
+    let cost = BRIEF_AREA.read(params) as f32 * area_shortfall(context, params);
+    if R::ON && cost != 0.0 {
+        let held = context.remembered().held;
+        let finding = Finding::new("brief_area", cost)
+            .value("key", held.key.name())
+            .value("quarters_lasted", held.heard);
+        recorder.record(finding);
+    }
+    cost
+}
+
+/// Returns minus the share of an established area that the key area held falls short of, or, measured by phrase,
+/// minus 1 where the area began in the current phrase and 0 otherwise.
+fn area_shortfall(context: &KeyDepartureContext, params: &[f64]) -> f32 {
     let held = context.remembered().held;
     if WITHIN_PHRASE.read(params) != 0.0 {
         let began = context.history.slices.get(held.start as usize);
@@ -158,7 +190,7 @@ mod tests {
         let history = history_after(&path, &[]);
         let previous = path.segment(history.last);
         let context = KeyDepartureContext::new(&previous, &slice, history);
-        area_duration(&context, &RULES[1].default_params())
+        area_shortfall(&context, &RULES[0].default_params())
     }
 
     /// Scores leaving the key of the given segments, measuring the area by phrase, where each segment opens on a
@@ -170,7 +202,7 @@ mod tests {
         let history = history_after(&path, &slices);
         let previous = path.segment(history.last);
         let context = KeyDepartureContext::new(&previous, &slice, history);
-        area_duration(&context, &[16.0, 1.0])
+        area_shortfall(&context, &[0.1875, 16.0, 1.0])
     }
 
     #[test]
