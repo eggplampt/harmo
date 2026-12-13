@@ -75,7 +75,7 @@ const AT_NEXT_CHORD: Param = Param {
     name: "at_next_chord",
     default: 0.0,
     unit: "switch",
-    provenance: "cited: Kostka, Payne and Almen 2023, pp. 304, 312 (find the first chord that functions more naturally in the second key, often one with an accidental not found in the first key or a tonic six-four in the second key, then back up one chord: a diatonic common chord should be there); off until measured",
+    provenance: "cited: Kostka, Payne and Almen 2023, pp. 304, 312 (find the first chord that functions more naturally in the second key, often one with an accidental not found in the first key or a tonic six-four in the second key, then back up one chord: a diatonic common chord should be there); measured: at 1 against 73ef8b8 on tune and agreement-tune, kept by the checks on one figure alone, both experts' chords offered on tune +0.09 [+0.01, +0.19], while the readings change at 3.15% of the frames, more of them hurt than helped (1.10% against 1.03%), mostly in where keys change; 0 kept until the places show whether it works for the reason intended",
 };
 
 /// The weakest metric level at which a cadence's tonic may arrive, as in `key.cadential_confirmation`.

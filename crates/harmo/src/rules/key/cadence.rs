@@ -50,7 +50,7 @@ const PERFECT: Param = Param {
     name: "perfect",
     default: 0.0,
     unit: "switch",
-    provenance: "trial: round 11, branch r11-evidence (a perfect authentic cadence has the tonic in the soprano; Caplin 2024; Kostka, Payne and Almen 2023, p. 146)",
+    provenance: "trial: round 11, branch r11-evidence (a perfect authentic cadence has the tonic in the soprano; Caplin 2024; Kostka, Payne and Almen 2023, p. 146); measured: at 1 against 73ef8b8 on tune and agreement-tune, rejected by the checks, 5 failing in the sets named and 12 in collections; 0 kept",
 };
 
 /// Round 11 trial, off by default: when 1, the dominant must follow a predominant (ii, IV, their
@@ -60,7 +60,7 @@ const PREPARED: Param = Param {
     name: "prepared",
     default: 0.0,
     unit: "switch",
-    provenance: "trial: round 11, branch r11-evidence (the cadential progression: tonic, predominant, dominant, tonic; Caplin 2024; Kostka, Payne and Almen 2023, p. 146)",
+    provenance: "trial: round 11, branch r11-evidence (the cadential progression: tonic, predominant, dominant, tonic; Caplin 2024; Kostka, Payne and Almen 2023, p. 146); measured: at 1 against 73ef8b8 on tune and agreement-tune, rejected by the checks, 2 failing in the sets named and 6 in collections; 0 kept",
 };
 
 fn cadential_confirmation(context: &KeyTransitionContext, params: &[f64]) -> f32 {

@@ -68,7 +68,7 @@ const WITHIN_PHRASE: Param = Param {
     name: "within_phrase",
     default: 0.0,
     unit: "switch",
-    provenance: "cited: Burstein and Straus 2016, p. 374 (a few chords in a new key in mid-phrase are usually interpreted as a tonicization); off until measured",
+    provenance: "cited: Burstein and Straus 2016, p. 374 (a few chords in a new key in mid-phrase are usually interpreted as a tonicization); measured: at 1 against 73ef8b8 on tune and agreement-tune, rejected by the checks, 3 figures better but 4 failing in the sets named and 7 in collections; 0 kept",
 };
 
 fn modulation(context: &KeyTransitionContext, params: &[f64]) -> f32 {
