@@ -4,12 +4,13 @@ pub const USAGE: &str = "usage:
   harmo analyze <score.mxl|musicxml> [--json]
   harmo view <score.mxl|musicxml> --out PAGE.html [--verovio PATH|URL] [--title TEXT] [--expert] [--bars N]
   harmo explain <score.mxl|musicxml> MEASURE.BEAT [--reading TEXT] [--sources] [--code] [--path]
-  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail] [--frames FILE.tsv] [--checks-json FILE]
+  harmo bench [--set NAME]... [--label TEXT] [--compare RUN.json] [--limit N] [--cadences] [--calibration] [--detail] [--frames FILE.tsv] [--checks-json FILE] [--guard]
   harmo compare-runs BEFORE.json [AFTER.json] [--piece TEXT] [--effect NAME] [--limit N] [--json]
     (AFTER is runs/latest.json by default)
   harmo differences [--set NAME]... [--ranked-first] [--compare FILE] [--json] [--places N] [--limit N]
   harmo results [--out FILE] [--limit N]
   harmo sweep <sweep.json> [--limit N]
+  harmo pieces [--set NAME]... [--quick] [--pieces FILE] [--limit N]   (the ids of the pieces selected)
   harmo inspect <piece-id> [--analyst NAME]
   harmo notes <score> <first-measure> [<last-measure>]
   harmo probe-fit [--set NAME]... [--oracle-weight X] [--cost X] [--regions]

@@ -8,7 +8,7 @@ use crate::corpus::{expand_sets, load, now};
 use crate::overrides::load_overrides;
 use crate::probe::catalog_with_oracle;
 use harmo::engine::ruleset::RuleSet;
-use harmo_bench::report::checks::check_changes;
+use harmo_bench::report::checks::{check_changes, decide};
 use harmo_bench::report::headline::{DETAIL, Headline, print_headline, print_order_share};
 use harmo_bench::report::summary::print_summary;
 use harmo_bench::report::{self, RunRecord};
@@ -91,7 +91,23 @@ pub fn run(args: &Args) -> Result<(), String> {
         std::fs::write(frames, table).map_err(|e| format!("cannot write {frames}: {e}"))?;
         println!("wrote the labels and readings offered at each labelled frame to {frames}");
     }
+    if args.has("guard") {
+        guard(&headline)?;
+    }
     Ok(())
+}
+
+/// Fails where the run cannot be judged against the previous one or any check fails in a set named or a
+/// collection, as continuous integration asks of a change. A change that improves nothing passes.
+fn guard(headline: &Headline) -> Result<(), String> {
+    if !headline.not_comparable.is_empty() {
+        return Err("--guard: this run cannot be judged against the previous one".to_string());
+    }
+    let decision = decide(headline).ok_or("--guard: there is no previous run to judge against")?;
+    match decision.failures.len() {
+        0 => Ok(()),
+        failing => Err(format!("--guard: {failing} checks fail")),
+    }
 }
 
 /// Returns the sets that `bench` reports on, as named on the command line with `tune` first,

@@ -42,6 +42,40 @@ jobs:
           ../target/release/harmo view ../tests/fixtures/cadence.musicxml --out ../target/fixture.html \
             --verovio "$PWD/node_modules/verovio/dist/verovio-toolkit-wasm.js"
           HARMO_BROWSER="$(which google-chrome)" npm run e2e -- ../target/fixture.html
+  accuracy:
+    # Benches the pull request and its merge base on the same fixed fifth of tune and fails where a check of
+    # docs/measures.md fails. A change that improves nothing passes.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: astral-sh/setup-uv@v5
+      - name: Restore the corpus
+        id: corpus
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: corpus-${{ hashFiles('tools/prepare_corpus*.py') }}
+      - name: Prepare the corpus
+        if: steps.corpus.outputs.cache-hit != 'true'
+        run: uv run tools/prepare_corpus.py
+      - name: Build the pull request
+        run: |
+          cargo build --release
+          ./target/release/harmo pieces --set tune --quick > "$RUNNER_TEMP/pieces.txt"
+      - name: Bench the merge base
+        run: |
+          git worktree add "$RUNNER_TEMP/base" "${{ github.event.pull_request.base.sha }}"
+          cargo build --release --manifest-path "$RUNNER_TEMP/base/Cargo.toml"
+          "$RUNNER_TEMP/base/target/release/harmo" bench --set tune --pieces "$RUNNER_TEMP/pieces.txt" --label base
+      - name: Bench the pull request against it
+        run: |
+          ./target/release/harmo bench --set tune --pieces "$RUNNER_TEMP/pieces.txt" --label head \
+            --compare "$(ls runs/*-base.json)" --guard
   python:
     runs-on: ubuntu-latest
     steps:

@@ -37,6 +37,7 @@ fn main() {
         Some("probe-ranked-low") => probe::ranked_low::run(&args),
         Some("results") => harmo_cli::results::run(&args),
         Some("sweep") => harmo_cli::sweep::run(&args),
+        Some("pieces") => harmo_cli::corpus::print_pieces(&args),
         Some("inspect") => {
             load_overrides(&args).and_then(|w| harmo_cli::inspect::run(&args, &w, &eval_config(&args)?))
         }

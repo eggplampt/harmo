@@ -74,5 +74,5 @@ Some figures rest on judgements made by AI models, not by musicians. RESULTS.md'
 - The code is a Cargo workspace of four crates: the engine (`crates/harmo`), the benchmark (`crates/harmo-bench`), the research probes (`crates/harmo-probes`) and the command line (`crates/harmo-cli`); [docs/engine.md](docs/engine.md#layout) says what each holds.
 - `cargo test` runs the tests of every crate, including the end-to-end tests on the scores in `tests/fixtures/`. Each crate's tests are in its `tests/` folder, laid out as its `src/`.
 - To check formatting, lints and tests on every commit, run `git config core.hooksPath .githooks`.
-- CI (`.github/workflows/ci.yml`) runs the same checks, plus ruff on `tools/`.
+- CI (`.github/workflows/ci.yml`) runs the same checks, plus ruff on `tools/`, and benches each pull request against its merge base on the quick sample of `tune`, failing where a check of [measures.md](docs/measures.md#keeping-a-change) fails (`bench --guard`).
 - The page that `harmo view` writes is built from `viewer/` (TypeScript). `npm run check` there runs its lint, type check and unit tests and rebuilds the bundle in `viewer/dist/`, which is committed; see [docs/commands.md](docs/commands.md#view).

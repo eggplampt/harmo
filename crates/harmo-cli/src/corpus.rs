@@ -2,7 +2,7 @@
 //! narrowed by `--pieces`, `--quick` and `--limit`.
 
 use crate::args::Args;
-use harmo_bench::manifest::{Manifest, is_in_quick_sample};
+use harmo_bench::manifest::{Manifest, ManifestPiece, is_in_quick_sample};
 use harmo_bench::runner::{BenchPiece, load_pieces};
 use std::path::Path;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -26,17 +26,7 @@ pub fn load_with_failures(
     sets: &[String],
 ) -> Result<(Vec<BenchPiece>, Vec<LoadFailure>), String> {
     let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
-    let mut selected = manifest.select(sets);
-    if let Some(path) = args.value("pieces") {
-        let ids = read_piece_ids(path)?;
-        selected.retain(|p| ids.contains(&p.id));
-    }
-    if args.has("quick") {
-        selected.retain(|p| is_in_quick_sample(&p.id));
-    }
-    if let Some(limit) = args.number("limit")? {
-        selected.truncate(limit as usize);
-    }
+    let selected = select(&manifest, args, sets)?;
     let started = Instant::now();
     let (pieces, errors) = load_pieces(&manifest, &selected);
     for (id, error) in &errors {
@@ -49,6 +39,35 @@ pub fn load_with_failures(
         errors.len()
     );
     Ok((pieces, errors))
+}
+
+/// Returns the pieces of the sets that the command line keeps, by `--pieces`, `--quick` and `--limit`.
+fn select<'a>(
+    manifest: &'a Manifest,
+    args: &Args,
+    sets: &[String],
+) -> Result<Vec<&'a ManifestPiece>, String> {
+    let mut selected = manifest.select(sets);
+    if let Some(path) = args.value("pieces") {
+        let ids = read_piece_ids(path)?;
+        selected.retain(|p| ids.contains(&p.id));
+    }
+    if args.has("quick") {
+        selected.retain(|p| is_in_quick_sample(&p.id));
+    }
+    if let Some(limit) = args.number("limit")? {
+        selected.truncate(limit as usize);
+    }
+    Ok(selected)
+}
+
+/// `harmo pieces`: prints the ids of the pieces that the command line selects, one to a line, without loading
+/// them, so that an engine without `--quick` can be benched on the same pieces through `--pieces`.
+pub fn print_pieces(args: &Args) -> Result<(), String> {
+    let manifest = Manifest::load(Path::new(args.value("data").unwrap_or("data")))?;
+    let sets = expand_sets(&args.values("set"), &["tune"]);
+    select(&manifest, args, &sets)?.iter().for_each(|piece| println!("{}", piece.id));
+    Ok(())
 }
 
 /// Reads a file of piece ids, one to a line.
