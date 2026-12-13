@@ -14,7 +14,6 @@
 //! Hypotheses that open the same reading at the same slice after the same chord hypothesis are one,
 //! keeping the best history.
 
-pub mod audit;
 pub mod candidate_cut;
 pub mod continuations;
 pub mod exits;
@@ -23,7 +22,6 @@ pub mod pending;
 pub mod proposals;
 pub mod pruning;
 pub mod segment_extension;
-pub mod state_census;
 pub mod step;
 pub mod timing;
 
@@ -39,6 +37,7 @@ use crate::engine::search::exits::{chord_close, key_close};
 use crate::engine::search::near_copies::{Recent, stretch_starts};
 use crate::engine::search::pending::commit;
 use crate::engine::search::pruning::{Pruned, prune, prune_detail};
+use crate::listener_search::audit;
 use crate::listener_search::evidence;
 use crate::listener_search::keeping::{self, Keeping};
 use crate::memory::bass::{BASS_HELD, BassMemory};

@@ -63,3 +63,26 @@ fn the_key_layer_ranks_its_hypotheses_at_every_slice() {
     let analysis = analyze(&slices, &default_ruleset(), &Config::default());
     assert_eq!(analysis.layers.key.rankings().count(), slices.len());
 }
+
+/// Returns the engine's source files that name a rule module, which the engine must leave to the rules it calls
+/// through its hooks.
+fn engine_files_naming_rules() -> Vec<String> {
+    let engine = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/engine");
+    let mut naming = Vec::new();
+    let mut folders = vec![engine];
+    while let Some(folder) = folders.pop() {
+        for path in std::fs::read_dir(folder).unwrap().map(|entry| entry.unwrap().path()) {
+            if path.is_dir() {
+                folders.push(path);
+            } else if std::fs::read_to_string(&path).unwrap().contains("crate::rules") {
+                naming.push(path.display().to_string());
+            }
+        }
+    }
+    naming
+}
+
+#[test]
+fn the_engine_names_no_rule() {
+    assert_eq!(engine_files_naming_rules(), Vec::<String>::new());
+}

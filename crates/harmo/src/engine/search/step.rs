@@ -10,7 +10,6 @@ use crate::engine::parents::hearing::hearings;
 use crate::engine::parents::seventh::seventh_hearings;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Config;
-use crate::engine::search::audit::{SliceAudit, View};
 use crate::engine::search::candidate_cut::CandidateCut;
 use crate::engine::search::continuations::{continuations, extend_chord_hypotheses};
 use crate::engine::search::exits::{ChordExits, Exits, Predecessor};
@@ -19,6 +18,7 @@ use crate::engine::search::pending::Pending;
 use crate::engine::search::proposals::{Opening, Proposals, ProposedChord, propose, propose_chords};
 use crate::engine::search::segment_extension::held_bass_after;
 use crate::engine::search::timing::{SearchPart, Stopwatch};
+use crate::listener_search::audit::{SliceAudit, View};
 use std::collections::HashMap;
 use std::ops::Range;
 
@@ -53,9 +53,9 @@ impl Search<'_> {
         let mut proposals = propose(chords, moment, self.rules, self.config, &exits.held_keys());
         self.stopwatch.lap(SearchPart::Key);
         exits.detail_start = exits.keys.len() - detail.len();
-        if crate::engine::search::state_census::is_on() {
-            crate::engine::search::state_census::take(moment, &exits, &proposals, self.rules);
-            crate::engine::search::state_census::take_held(moment, &held, self.rules);
+        if crate::listener_search::state_census::is_on() {
+            crate::listener_search::state_census::take(moment, &exits, &proposals, self.rules);
+            crate::listener_search::state_census::take_held(moment, &held, self.rules);
         }
         if self.config.merged_margin > 0.0 && !self.config.hold_by_evidence {
             let recent = Recent {

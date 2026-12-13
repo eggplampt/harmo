@@ -65,7 +65,7 @@ pub fn run(args: &Args) -> Result<(), String> {
         let named: Vec<String> =
             headline_sets(&args.values("set"), &sets).into_iter().map(|(set, _)| set).collect();
         harmo_bench::search_census::print_census(&results, &named);
-        harmo::engine::search::state_census::print();
+        harmo::listener_search::state_census::print();
     } else {
         println!("\n{DETAIL}");
     }
@@ -83,8 +83,8 @@ pub fn run(args: &Args) -> Result<(), String> {
     report::save(&record, &path)?;
     std::fs::copy(&path, "runs/latest.json").map_err(|e| format!("cannot write runs/latest.json: {e}"))?;
     println!("saved {}", path.display());
-    if harmo::engine::search::state_census::is_on() {
-        harmo::engine::search::state_census::print();
+    if harmo::listener_search::state_census::is_on() {
+        harmo::listener_search::state_census::print();
     }
     if let Some(frames) = args.value("frames") {
         let table = harmo_bench::frame_table::table(&pieces, &record)?;

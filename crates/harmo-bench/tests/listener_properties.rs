@@ -1,6 +1,6 @@
 //! The design of the search that holds a listener state (`--listener-state 1`, docs/design/listener-state.md),
 //! checked on short real pieces through the record of what it held (`Config::record_holding`, see
-//! `search::audit::properties`, where each property is described):
+//! `listener_search::audit::properties`, where each property is described):
 //! 1. readings enter only by events;
 //! 2. histories leaving the same state are one, with their pasts kept;
 //! 3. open questions are one state carrying their answers, each offered;
@@ -20,12 +20,12 @@
 use crate::common::{corpus_manifest, is_evidence_run, listener_setup, read_piece};
 use harmo::engine::rule::Hook;
 use harmo::engine::ruleset::{RuleSet, Weights};
-use harmo::engine::search::audit::properties::{
+use harmo::engine::search::{Analysis, analyze};
+use harmo::listener_search::audit::properties::{
     dropped_without_contradiction, implied_chords_apart, local_tonic_answers_missing,
     local_tonics_without_event, opening_keys_missing, pasts_not_kept, pasts_shared, readings_without_event,
     states_differ, states_held_twice,
 };
-use harmo::engine::search::{Analysis, analyze};
 use harmo::score::slicing::{Slice, slice_score};
 
 /// Short pieces on which the search finishes without its safety stop.

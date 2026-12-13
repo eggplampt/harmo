@@ -4,14 +4,14 @@
 
 use harmo::engine::rule::Hook;
 use harmo::engine::ruleset::{RuleSet, Weights};
-use harmo::engine::search::audit::properties::{
+use harmo::engine::search::{Analysis, Config, analyze};
+use harmo::engine::test_layers::{i_v_i, slice_of};
+use harmo::heard::Heard;
+use harmo::listener_search::audit::properties::{
     dropped_without_contradiction, implied_chords_apart, local_tonic_answers_missing,
     local_tonics_without_event, opening_keys_missing, pasts_not_kept, pasts_shared, readings_without_event,
     states_differ, states_held_twice,
 };
-use harmo::engine::search::{Analysis, Config, analyze};
-use harmo::engine::test_layers::{i_v_i, slice_of};
-use harmo::heard::Heard;
 use harmo::offers::config::OfferConfig;
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_sourced;

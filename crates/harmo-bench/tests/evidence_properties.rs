@@ -9,7 +9,7 @@
 //! - **score decides no survival**: scaling the rule weights, or setting one to zero, changes no set of hearings held,
 //!   only their order. These run with the safety stop off.
 //!
-//! The search records what became of everything it proposed (`Config::record_holding`, see `search::audit`), and the
+//! The search records what became of everything it proposed (`Config::record_holding`, see `listener_search::audit`), and the
 //! tests read that record. They are slow, so they run only with `HARMO_EVIDENCE_TESTS` set:
 //! `HARMO_EVIDENCE_TESTS=1 cargo test --release -p harmo-bench --test tests evidence_properties`.
 //! `HARMO_EVIDENCE_PIECES` names other pieces, separated by commas, and `HARMO_EVIDENCE_BARS` limits each piece to
@@ -18,8 +18,8 @@
 use crate::common::{corpus_manifest, evidence_config, evidence_rules, is_evidence_run, read_piece};
 use harmo::engine::rule::{Hook, Layer};
 use harmo::engine::ruleset::RuleSet;
-use harmo::engine::search::audit::{Outcome, SliceAudit};
 use harmo::engine::search::{Config, analyze};
+use harmo::listener_search::audit::{Outcome, SliceAudit};
 use harmo::score::slicing::{Slice, slice_score};
 use std::collections::BTreeMap;
 

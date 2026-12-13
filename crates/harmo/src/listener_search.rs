@@ -7,6 +7,7 @@
 
 pub mod alternative;
 pub mod answers;
+pub mod audit;
 pub mod bass;
 pub mod census;
 pub mod chord;
@@ -25,11 +26,12 @@ pub mod parents;
 pub mod passengers;
 pub mod reading;
 pub mod state;
+pub mod state_census;
 pub mod watch;
 
 use crate::engine::moment::Moment;
-use crate::engine::search::audit::listener::ListenerRecord;
 use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
+use crate::listener_search::audit::listener::ListenerRecord;
 use crate::theory::key::Key;
 use answers::Carried;
 use holding::Holding;

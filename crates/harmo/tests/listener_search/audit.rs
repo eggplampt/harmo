@@ -5,9 +5,9 @@
 mod properties;
 
 use harmo::engine::ruleset::{RuleSet, Weights};
-use harmo::engine::search::audit::{Outcome, SliceAudit};
 use harmo::engine::search::{Config, analyze};
 use harmo::engine::test_layers::{i_v_i, slice_of};
+use harmo::listener_search::audit::{Outcome, SliceAudit};
 use harmo::score::slicing::Slice;
 
 /// The settings of the round's combined build, with the record on and the safety stop off.
