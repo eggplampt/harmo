@@ -32,7 +32,7 @@
 //! One test takes a key out of play again, at a new chord heard in it: `returns_to_key_before`.
 
 use crate::engine::model::{Category, Reading};
-use crate::engine::search::listener::alternative::{Alternative, is_on};
+use crate::listener_search::alternative::{Alternative, is_on};
 use crate::memory::key::KeyHeld;
 use crate::pitch::Tpc;
 use crate::rules::function::vocabulary::{interpret, reads_as_diatonic};

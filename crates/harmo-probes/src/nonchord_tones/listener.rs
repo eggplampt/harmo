@@ -2,7 +2,7 @@
 //! as a hypothesis that follows the expert would hear it, slice by slice from where the label begins, and the
 //! frames from the first slice where the conditions rule its chord out to the label's end are counted, by why.
 //! Also counted are the frames of labels whose chord may not enter where they begin, by the listener's entry
-//! (`search::listener::chord`): nothing points away from the chord before, while the notes state a chord.
+//! (`listener_search::chord`): nothing points away from the chord before, while the notes state a chord.
 
 use super::{Analysis, Place, count_one};
 use harmo::engine::chord::hooks::{ChordSliceContext, members_sounding};

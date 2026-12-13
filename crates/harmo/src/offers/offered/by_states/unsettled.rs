@@ -14,8 +14,8 @@
 
 use super::Sourced;
 use crate::engine::model::KeyHypothesisId;
-use crate::engine::search::listener::chord_kind::{ChordKind, kind_heard};
 use crate::heard::Heard;
+use crate::listener_search::chord_kind::{ChordKind, kind_heard};
 use crate::pitch::pitch_class;
 use crate::theory::chord::Chord;
 use crate::theory::key::Key;

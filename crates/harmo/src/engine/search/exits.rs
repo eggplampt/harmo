@@ -84,13 +84,13 @@ pub struct Exits {
     /// (see `Config::seventh_parent_margin`), or empty when no parents are kept apart by it.
     pub seventh_hearings: Vec<crate::engine::parents::seventh::SeventhHearing>,
     /// The exits grouped by what tests whether a sign brings a reading's key into play, found once needed.
-    pub sign_classes: std::sync::OnceLock<crate::engine::parents::by_state::SignClasses>,
+    pub sign_classes: std::sync::OnceLock<crate::listener_search::parents::SignClasses>,
     /// For each exit in `keys`, what the test of a new chord's entry reads of its history, found once needed.
-    pub entries: std::sync::OnceLock<Vec<crate::engine::search::listener::chord::EntryRead>>,
+    pub entries: std::sync::OnceLock<Vec<crate::listener_search::chord::EntryRead>>,
     /// The exits grouped by what the merge at an opening reads of them, found once needed.
-    pub merge_classes: std::sync::OnceLock<crate::engine::parents::by_state::MergeClasses>,
+    pub merge_classes: std::sync::OnceLock<crate::listener_search::parents::MergeClasses>,
     /// What tests of a sign that the history alone settles have found, by exit and what they read of the opening.
-    pub settled_signs: crate::engine::parents::by_state::SettledSigns,
+    pub settled_signs: crate::listener_search::parents::SettledSigns,
 }
 
 /// A hypothesis that a new reading opens after.
@@ -238,7 +238,7 @@ impl Exits {
     /// Has the tests of what may open after each exit read the keys in play in its history's state, the key
     /// established and the keys possibly in play beside it, as held, beside the key its history names its last chord in.
     /// In the search that holds a listener state, the key a chord is named in is an answer to an open question
-    /// (`search::listener::answers`), and a new reading enters after every answer to it as after any.
+    /// (`listener_search::answers`), and a new reading enters after every answer to it as after any.
     pub fn read_keys_in_play(&mut self) {
         for exit in &mut self.keys {
             let Some(memory) = exit.memory else { continue };
@@ -293,7 +293,7 @@ pub(crate) fn restates(last: Option<&KeySegment>, opening: &Opening) -> bool {
 /// Returns the best of the predecessors at the given positions, the last of any that tie.
 /// Of equally good predecessors, one that follows its segment's bass is kept over one that
 /// follows a rival bass, so that a rival leads only where some rule prefers it.
-pub(in crate::engine) fn best_of(
+pub(crate) fn best_of(
     scored: &[Predecessor],
     positions: &mut dyn Iterator<Item = usize>,
     follows_bass: &dyn Fn(&Predecessor) -> bool,

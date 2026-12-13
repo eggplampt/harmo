@@ -20,7 +20,7 @@
 use super::Ruled;
 use crate::engine::chord::hooks::ChordSliceContext;
 use crate::engine::chord::listening::ChangeInPlay;
-use crate::engine::search::listener::alternative::{Alternative, is_on};
+use crate::listener_search::alternative::{Alternative, is_on};
 use crate::pitch::{Tpc, pitch_class};
 use crate::rules::chord::nonchord_tone::{Motion, motion};
 use crate::score::lines::{Adjacent, previous_in_line};

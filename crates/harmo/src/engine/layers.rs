@@ -24,7 +24,7 @@ pub struct Layers {
     pub key_memory: KeyMemories,
     /// The hearings merged at each new segment kept, when the search records them.
     pub merged: MergedHearings,
-    /// For each key hypothesis, its marks in the trial of unsettled readings (see `search::cloud`),
+    /// For each key hypothesis, its marks in the trial of unsettled readings (see `listener_search::cloud`),
     /// or nothing where the trial is off.
     pub cloud: Vec<u8>,
 }

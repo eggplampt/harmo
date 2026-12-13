@@ -21,7 +21,7 @@
 //!   p. 121); at K's tonic after its dominant, the sign by which any key comes in; or at a cadence in K.
 
 use crate::engine::model::Category;
-use crate::engine::search::listener::alternative::{Alternative, is_on};
+use crate::listener_search::alternative::{Alternative, is_on};
 use crate::pitch::Tpc;
 use crate::rules::function::vocabulary::interpret;
 use crate::rules::key::sign::{resolves_to_dominant, sounds_foreign_members};

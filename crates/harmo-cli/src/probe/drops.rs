@@ -1,6 +1,6 @@
 //! `harmo probe-drops --targets FILE`: for each moment listed, with the reading wanted there, what the search that
 //! holds a listener state did with that reading, from the moment to when the readings offered are judged (see
-//! `harmo::engine::search::listener::watch`), and where it stands among what the offering draws on then.
+//! `harmo::listener_search::watch`), and where it stands among what the offering draws on then.
 //!
 //! Each line of FILE is `PIECE<TAB>FRAME<TAB>READING`, the reading written as the run files' `offered_lists` write
 //! it, such as `D: I6|- D M 1`, and an optional fourth field `key`, to match loosely any reading in the reading's
@@ -9,8 +9,8 @@
 use super::{Setup, print_json_lines, setup};
 use crate::args::Args;
 use harmo::engine::search::analyze;
-use harmo::engine::search::listener::watch::{self, SliceSeen, Target};
 use harmo::heard::{Heard, lagged_slice};
+use harmo::listener_search::watch::{self, SliceSeen, Target};
 use harmo::offers::offer::pool::OfferPool;
 use harmo::offers::offered::holders::offered_sourced;
 use harmo::rules::default_rules;

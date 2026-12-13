@@ -4,8 +4,8 @@
 use super::config::OfferConfig;
 use super::offer::OFFER_RULES;
 use crate::engine::chord::hooks::RivalKind;
-use crate::engine::search::listener::alternative::Alternative;
 use crate::engine::setting::Setting;
+use crate::listener_search::alternative::Alternative;
 
 /// Every setting of the search and of the offers, in the order runs list them.
 pub const SETTINGS: &[Setting<OfferConfig>] = &[

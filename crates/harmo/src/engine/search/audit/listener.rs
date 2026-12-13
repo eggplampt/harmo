@@ -5,10 +5,10 @@
 
 use crate::engine::merged::Merged;
 use crate::engine::model::KeyHypothesisId;
-use crate::engine::search::listener::merge::{identity, opening_merged};
-use crate::engine::search::listener::opening::{RuledOut, Stated};
-use crate::engine::search::listener::state::ListenerState;
 use crate::engine::search::pending::Pending;
+use crate::listener_search::merge::{identity, opening_merged};
+use crate::listener_search::opening::{RuledOut, Stated};
+use crate::listener_search::state::ListenerState;
 use crate::memory::key::play::KeyPlay;
 
 /// A hypothesis that came through the opening key's tests, with the state it leaves.
@@ -36,7 +36,7 @@ pub struct ListenerRecord {
     pub stated: Vec<StatedRecord>,
     /// For each hypothesis held, best first, its index in `stated`.
     pub held: Vec<usize>,
-    /// For each answer carried beside a hypothesis held (`search::listener::answers`), best first, its index in
+    /// For each answer carried beside a hypothesis held (`listener_search::answers`), best first, its index in
     /// `stated` and the position in `held` of the hypothesis held for its state.
     pub answers: Vec<(usize, usize)>,
     /// The hypotheses stored for those held, in the same order, then for the answers carried, once the slice is

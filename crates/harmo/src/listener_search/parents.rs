@@ -1,4 +1,4 @@
-//! Parents chosen by the state each history leaves for what follows (see `search::onward`), with no score cut:
+//! Parents chosen by the state each history leaves for what follows (see `listener_search::onward`), with no score cut:
 //! a new reading opens after every history that admits it, once for each state they leave. Histories that leave
 //! the same state share the new segment: it opens after the one that leads into it best, and the others are kept
 //! as branches of its past (see `merged`), each with how much less well it led in.
@@ -11,16 +11,16 @@ use crate::engine::moment::Moment;
 use crate::engine::parents::Level;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Config;
-use crate::engine::search::cloud::may_open;
 use crate::engine::search::exits::{Exits, KeyExit, Predecessor, best_of};
-use crate::engine::search::listener::alternative::{Alternative, is_on};
-use crate::engine::search::listener::chord::{EntryRead, entry_read};
-use crate::engine::search::listener::state::{ListenerState, state_of};
-use crate::engine::search::onward::{Readers, onward_state};
 use crate::engine::search::proposals::{LayerScores, Opening};
 use crate::engine::search::segment_extension::{
     held_bass_after, held_bass_by_pitch_class, held_bass_into_another_chord,
 };
+use crate::listener_search::alternative::{Alternative, is_on};
+use crate::listener_search::chord::{EntryRead, entry_read};
+use crate::listener_search::cloud::may_open;
+use crate::listener_search::onward::{Readers, onward_state};
+use crate::listener_search::state::{ListenerState, state_of};
 use crate::memory::key::KeyMemory;
 use crate::memory::key::play::{KeyPlay, KeysNow};
 use crate::rules::key::opening::holds_notes;
@@ -264,7 +264,7 @@ impl Exits {
     }
 
     /// Returns what the tests of a chord named in a key out of play and of the opening reading
-    /// (`search::listener::keys`, `search::listener::opening`) read of the keys in play before the opening, which
+    /// (`listener_search::keys`, `listener_search::opening`) read of the keys in play before the opening, which
     /// the state after it leaves out: the opening reading while no sign has settled it, and whether the reading's
     /// key is in play. Histories that leave the same state are merged only where these read the same of them.
     pub(crate) fn keys_before_read(&self, position: usize, opening: &Opening) -> Option<(Option<Key>, bool)> {
@@ -368,7 +368,7 @@ impl Exits {
     }
 
     /// Returns the listener state that the history of one exit leaves once the opening's reading opens after it
-    /// (see `search::listener::state`), or `None` at the start of the piece.
+    /// (see `listener_search::state`), or `None` at the start of the piece.
     pub(crate) fn listener_state_after(
         &self,
         position: usize,

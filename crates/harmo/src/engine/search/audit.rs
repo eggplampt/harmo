@@ -15,12 +15,12 @@ use crate::engine::model::ChordSegment;
 use crate::engine::model::KeyHypothesisId;
 use crate::engine::moment::Moment;
 use crate::engine::ruleset::RuleSet;
-use crate::engine::search::cloud::{UNSETTLED, may_open, opens_unsettled};
-use crate::engine::search::evidence::RuledOut;
 use crate::engine::search::exits::{Exits, Predecessor, restates};
-use crate::engine::search::onward::Readers;
 use crate::engine::search::pending::Pending;
 use crate::engine::search::proposals::{Opening, Proposals};
+use crate::listener_search::cloud::{UNSETTLED, may_open, opens_unsettled};
+use crate::listener_search::evidence::RuledOut;
+use crate::listener_search::onward::Readers;
 use crate::rules::key::sign::is_borne_out;
 use crate::theory::diatonic::is_diatonic;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -75,7 +75,7 @@ pub enum Outcome {
     /// (`Config::listener_state`).
     MergedState,
     /// The hypothesis proposed names its chord, where it opens, in a key in play neither before it nor after it
-    /// (`Config::listener_state`, `search::listener::keys`).
+    /// (`Config::listener_state`, `listener_search::keys`).
     KeyOutOfPlay,
     /// The counts of what became of the hypotheses proposed do not add up to how many were proposed: some left
     /// by no test the record knows.
@@ -225,8 +225,8 @@ impl View<'_> {
 
     /// Returns what the search's own tests read later of the state an exit leaves once the reading opens after it
     /// and is remembered. In the search that holds a listener state, the tests of entry read the key held and the
-    /// keys in play (`Exits::has_sign`, `search::listener::keys`), and the test of a new chord's entry, made on the
-    /// history held for a state, reads the chord before (`search::listener::chord::entry_read`). Otherwise they read the key before while the
+    /// keys in play (`Exits::has_sign`, `listener_search::keys`), and the test of a new chord's entry, made on the
+    /// history held for a state, reads the chord before (`listener_search::chord::entry_read`). Otherwise they read the key before while the
     /// key held is not borne out (the sign of a new key), and whether the key is unsettled (unsettled groups).
     /// The admission hooks read only the key held, which the reading's own key fixes.
     fn tested_state(

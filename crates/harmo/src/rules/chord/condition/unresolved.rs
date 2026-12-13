@@ -21,7 +21,7 @@
 use super::Ruled;
 use crate::engine::chord::hooks::ChordSliceContext;
 use crate::engine::chord::listening::{ChordListening, Unresolved};
-use crate::engine::search::listener::alternative::{Alternative, is_on};
+use crate::listener_search::alternative::{Alternative, is_on};
 use crate::rules::chord::nonchord_tone::{Motion, NonchordKind, NoteLine, pedal_onset};
 use crate::rules::chord::ornament_figure::LOOK_AHEAD;
 use crate::score::lines::sounds_to_end;

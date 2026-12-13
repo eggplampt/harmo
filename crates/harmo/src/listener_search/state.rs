@@ -2,11 +2,11 @@
 //! hypotheses that leave the same state are one, whatever their pasts.
 //!
 //! The state holds what the design's conditions test: the chord with the members heard, the members that may be
-//! its bass and the one held as its bass (`search::listener::bass`), the answer the hypothesis gives to the open
+//! its bass and the one held as its bass (`listener_search::bass`), the answer the hypothesis gives to the open
 //! question of the bass, with a bass held under it, the notes outside
 //! the chord whose kind is not yet shown, and a change of chord in play;
 //! how the chord functions, the answer the hypothesis gives to the open question of the key the chord is named in,
-//! which two histories may differ in and still be one state (`without_answers`, `search::listener::answers`), as
+//! which two histories may differ in and still be one state (`without_answers`, `listener_search::answers`), as
 //! they may in which chord holding the notes of a line is the harmony it implies;
 //! the keys in play (`memory::key::play`), which name the key a return goes back to while another is in play;
 //! the dominant heard before the chord while the chord may be its goal (an expectation the design names: "a
@@ -17,8 +17,8 @@
 use crate::engine::chord::listening::ChordListening;
 use crate::engine::layers::Layers;
 use crate::engine::model::{ChordSegment, Function, HeldBass, KeyHypothesisId, KeySegment};
-use crate::engine::search::listener::chord_kind::{ChordKind, kind_of};
 use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
+use crate::listener_search::chord_kind::{ChordKind, kind_of};
 use crate::memory::key::KeyMemory;
 use crate::memory::key::play::{KeyPlay, KeysNow, Locals};
 use crate::pitch::Tpc;
@@ -120,7 +120,7 @@ impl ListenerState {
     /// (decision 1 of docs/design/listener-state.md). The key a chord is named in is one: a local tonic X heard
     /// within K, as modulated to or tonicized (decision 5), and the other keys in play that name the chord; the
     /// function is set to the key established, diatonic, in its place. The bass is another, "chord X, bass C or
-    /// E" (`search::listener::bass`): the bass held, the members that may be the bass, and what the bass leaves
+    /// E" (`listener_search::bass`): the bass held, the members that may be the bass, and what the bass leaves
     /// expected (a root-position dominant's tonic, a six-four's dominant) are left out, the bass set to the root.
     /// The chord a line implies is a third, where the notes state no chord (decision 13): the chords that hold the
     /// notes sounding are its answers. The state keeps the notes sounding and the keys in play; the chord, what

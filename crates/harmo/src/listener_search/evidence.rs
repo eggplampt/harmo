@@ -6,10 +6,10 @@ use crate::engine::model::{ChordSegment, HeldBass};
 use crate::engine::moment::Moment;
 use crate::engine::ruleset::RuleSet;
 use crate::engine::search::Config;
-use crate::engine::search::listener::alternative::{Alternative, is_on};
-use crate::engine::search::listener::chord::ChordsHeard;
-use crate::engine::search::onward::{Readers, area_length};
 use crate::engine::search::pending::{Pending, PendingKeyHypothesis};
+use crate::listener_search::alternative::{Alternative, is_on};
+use crate::listener_search::chord::ChordsHeard;
+use crate::listener_search::onward::{Readers, area_length};
 use crate::rules::chord::contradiction::points_to_new_chord;
 use crate::rules::chord::contradiction::{
     Contradiction, SUPPORT_MEMBERS, contradiction as figure_contradiction, is_unstated, is_unsupported,

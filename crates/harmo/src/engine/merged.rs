@@ -166,7 +166,7 @@ impl MergedHearings {
     }
 
     /// Records the pasts merged into each hypothesis just stored because they left the same listener state
-    /// (see `search::listener`), with any merged where its segment opened. Unlike those, they are recorded for
+    /// (see `listener_search`), with any merged where its segment opened. Unlike those, they are recorded for
     /// hypotheses that extend a segment as well. Every past is recorded, whatever its standing, and once. How far
     /// below the hypothesis it was merged into a past stands is not recorded: it is read from the scores of the two
     /// histories at the slice before (`OfferPool`).

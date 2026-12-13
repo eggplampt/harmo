@@ -7,7 +7,7 @@
 //! - a chord with a seventh heard for part of it, as a member or as a passing tone (KPA pp. 219, 247);
 //! - the dominant and the leading-tone chord of a key, in turn or without the dominant's root (decision 11;
 //!   Condit-Schultz et al. 2018, p. 67), and the cadential six-four, written I64 or V64 (KPA p. 135);
-//! - the bass among the members that may be the bass (KPA p. 134; `search::listener::bass`);
+//! - the bass among the members that may be the bass (KPA p. 134; `listener_search::bass`);
 //! - all keys of the opening reading, and a local tonic heard as modulated to or tonicized.
 //!
 //! A state that hears its chord going on through a change in play is counted with the reading of the other

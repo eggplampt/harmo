@@ -2,6 +2,7 @@
 
 pub mod engine;
 pub mod heard;
+pub mod listener_search;
 pub mod memory;
 pub mod offers;
 pub mod output;

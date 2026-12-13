@@ -17,7 +17,7 @@
 //! in performed input, fermatas are "major fluctuations in tempo"): a listener measures it by "the length of the
 //! delay before the expected downbeat" (Rothstein, p. 42). So the onset after a fermata begins a group.
 
-use crate::engine::search::listener::alternative::{Alternative, is_on};
+use crate::listener_search::alternative::{Alternative, is_on};
 use crate::score::slicing::Slice;
 
 /// How far past the slice it judges a rule may hear, in quarter notes.

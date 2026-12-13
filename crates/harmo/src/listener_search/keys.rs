@@ -16,8 +16,8 @@
 //! (decision 6): the common chord "itself does not signal the modulation but just smooths it out" (p. 304).
 
 use super::opening::Stated;
-use crate::engine::search::listener::alternative::{Alternative, is_on};
 use crate::engine::search::pending::Pending;
+use crate::listener_search::alternative::{Alternative, is_on};
 use crate::memory::key::play::KeyPlay;
 use crate::rules::key::sign::{has_accidental_ahead, is_diatonic_chord};
 use crate::score::slicing::Slice;

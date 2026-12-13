@@ -111,7 +111,7 @@ pub static HELD: Mutex<Option<HeldTally>> = Mutex::new(None);
 
 /// Counts the held hypotheses against their distinct current readings and distinct onward states.
 pub fn take_held(moment: &Moment, held: &[KeyHypothesisId], rules: &RuleSet) {
-    let readers = crate::engine::search::onward::Readers::of(rules);
+    let readers = crate::listener_search::onward::Readers::of(rules);
     if held.is_empty() {
         return;
     }
@@ -180,7 +180,7 @@ pub fn take(moment: &Moment, exits: &Exits, proposals: &Proposals, rules: &RuleS
     tally.slices += 1;
     tally.held += n as u64;
     let detail_start = exits.detail_start;
-    let readers = crate::engine::search::onward::Readers::of(rules);
+    let readers = crate::listener_search::onward::Readers::of(rules);
     for opening in &proposals.openings {
         for level in [0..detail_start, detail_start..n] {
             let admitted: Vec<usize> =
@@ -329,7 +329,7 @@ fn projected_back(
 fn projected_memory(
     moment: &Moment,
     memory: &crate::memory::key::KeyMemory,
-    (opening, readers): ((u32, crate::theory::chord::Chord), &crate::engine::search::onward::Readers),
+    (opening, readers): ((u32, crate::theory::chord::Chord), &crate::listener_search::onward::Readers),
 ) -> Vec<String> {
     let held = &memory.held;
     let phrase = moment.slices[held.start as usize].phrase == moment.slice().phrase;
@@ -339,7 +339,7 @@ fn projected_memory(
     let (borne_out, before) =
         crate::rules::key::held::departure::key_before_read(memory, opening, &readers.departure);
     vec![
-        format!("{:?}", readers.area_length.then(|| crate::engine::search::onward::area_length(memory))),
+        format!("{:?}", readers.area_length.then(|| crate::listener_search::onward::area_length(memory))),
         format!("{:?}", (before, borne_out, held.opens_piece)),
         format!("{:?}", held.tonic_heard),
         format!("{:?}", (held.cadence.map(|c| c.level), held.six_four.is_some(), phrase)),

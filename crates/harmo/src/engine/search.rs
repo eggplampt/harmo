@@ -16,14 +16,9 @@
 
 pub mod audit;
 pub mod candidate_cut;
-pub mod cloud;
 pub mod continuations;
-pub mod evidence;
 pub mod exits;
-pub mod listener;
 pub mod near_copies;
-pub mod onward;
-pub mod passengers;
 pub mod pending;
 pub mod proposals;
 pub mod pruning;
@@ -44,6 +39,7 @@ use crate::engine::search::exits::{chord_close, key_close};
 use crate::engine::search::near_copies::{Recent, stretch_starts};
 use crate::engine::search::pending::commit;
 use crate::engine::search::pruning::{Pruned, prune, prune_detail};
+use crate::listener_search::{self as listener, cloud, evidence, passengers};
 use crate::memory::bass::{BASS_HELD, BassMemory};
 use crate::memory::pitch::{PITCH, PitchMemory};
 use crate::offers::offer::pool::SharedPools;

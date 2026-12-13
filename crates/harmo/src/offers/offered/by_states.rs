@@ -23,7 +23,7 @@ pub type Sourced = (KeyHypothesisId, Label, &'static str);
 
 /// Returns the readings that the states and pasts of `pool` give the moment heard, best first, each followed by
 /// the other answers to the open questions it holds. An answer that a state carries or a past gives is offered
-/// there instead, at its own score and with its own holder (`search::listener::answers`).
+/// there instead, at its own score and with its own holder (`listener_search::answers`).
 pub fn offered_by_states(heard: &Heard, pool: &OfferPool, config: &OfferConfig) -> Vec<Sourced> {
     let mut offered: Vec<Sourced> = Vec::new();
     let held = held_readings(heard, pool, config);

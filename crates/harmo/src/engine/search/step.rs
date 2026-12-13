@@ -39,7 +39,7 @@ impl Search<'_> {
     /// at another level of detail, extended by the slice,
     /// and every new reading of the slice opened after the hypotheses that lead into it best.
     /// The hypotheses `carried` carry other answers to the open questions of a state held in the beam, and are
-    /// extended and opened after as those in the beam are (`search::listener::answers`).
+    /// extended and opened after as those in the beam are (`listener_search::answers`).
     /// Also returns the readings that the limit on candidates dropped, when they are recorded.
     pub fn step(
         &mut self,
@@ -133,7 +133,7 @@ impl Search<'_> {
             let name = view.tested(p, opening).map_or("open".to_string(), |o| format!("{o:?}"));
             *tested.entry(name).or_insert(0) += 1;
         }
-        crate::engine::search::listener::watch::opening(moment, &label, parents, &tested);
+        crate::listener_search::watch::opening(moment, &label, parents, &tested);
     }
 
     /// Adds a hypothesis for each new reading after each hypothesis that it opens after.
@@ -149,7 +149,7 @@ impl Search<'_> {
         let mut leads: Vec<(&Opening, Predecessor)> = Vec::new();
         for opening in &proposals.openings {
             let parents: Vec<_> = predecessors(opening).collect();
-            if crate::engine::search::listener::watch::is_on() {
+            if crate::listener_search::watch::is_on() {
                 self.watch_opening(moment, opening, exits, parents.len());
                 let merges: Vec<(KeyHypothesisId, Vec<(KeyHypothesisId, f32)>)> = (parents.iter())
                     .map(|(p, merged)| {
@@ -159,7 +159,7 @@ impl Search<'_> {
                         )
                     })
                     .collect();
-                crate::engine::search::listener::watch::opening_merges(moment, &merges);
+                crate::listener_search::watch::opening_merges(moment, &merges);
             }
             if let Some(audit) = audit.as_mut() {
                 let opened = &proposals.chords[opening.chord_index].segment;
@@ -205,7 +205,7 @@ struct Opened<'a> {
     exits: &'a Exits,
     moment: &'a Moment<'a>,
     /// Whether a new segment's bass is one answer among the members that may be the bass
-    /// (`search::listener::bass`).
+    /// (`listener_search::bass`).
     follows_answer: bool,
     /// The new chord hypothesis for each chord hypothesis left, each proposed chord, by its index,
     /// and each level of detail.
@@ -223,7 +223,7 @@ impl Opened<'_> {
         let chord_exit = &self.exits.chords[self.exits.keys[predecessor.exit].chord_exit];
         let mut unit = self.proposals.chords[opening.chord_index].segment;
         if self.follows_answer {
-            unit = crate::engine::search::listener::bass::opened(unit);
+            unit = crate::listener_search::bass::opened(unit);
         }
         let parent = chord_exit.chord_hypothesis;
         if parent != ChordHypothesisId::NONE {

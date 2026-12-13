@@ -2,7 +2,7 @@
 
 use crate::args::Args;
 use harmo::engine::ruleset::Weights;
-use harmo::engine::search::listener::RULE_OVERRIDES;
+use harmo::listener_search::RULE_OVERRIDES;
 use harmo_bench::settings::is_setting;
 
 /// Reads the rule weights and parameter values that `--weights FILE` and `--params FILE` give,

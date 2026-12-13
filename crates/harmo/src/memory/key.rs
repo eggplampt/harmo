@@ -10,7 +10,7 @@ pub mod play;
 use super::kind::MemoryKind;
 use crate::engine::model::{KeySegment, Reading};
 use crate::engine::rule::Citation;
-use crate::engine::search::listener::alternative::{Alternative, is_on};
+use crate::listener_search::alternative::{Alternative, is_on};
 use crate::pitch::Tpc;
 use crate::rules::sources::{CAPLIN_2024, KOSTKA_PAYNE_ALMEN_2023};
 use crate::score::slicing::Slice;

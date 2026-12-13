@@ -298,10 +298,10 @@ pub fn trace(
         readings.len()
     );
     let scored: Vec<(f32, PendingKeyHypothesis)> = held.iter().map(|h| (pending.score(h), *h)).collect();
-    crate::engine::search::evidence::trace_histories(
+    crate::listener_search::evidence::trace_histories(
         pending,
         moment,
         &scored,
-        &crate::engine::search::onward::Readers::of(rules),
+        &crate::listener_search::onward::Readers::of(rules),
     );
 }

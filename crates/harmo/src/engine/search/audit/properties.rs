@@ -8,8 +8,8 @@ use super::{Outcome, SliceAudit};
 use crate::engine::layers::Layers;
 use crate::engine::model::{KeyHypothesisId, KeySegment};
 use crate::engine::search::Analysis;
-use crate::engine::search::listener::merge::identity;
-use crate::engine::search::listener::state::ListenerState;
+use crate::listener_search::merge::identity;
+use crate::listener_search::state::ListenerState;
 use crate::memory::key::play::{KeyPlay, Locals};
 use crate::rules::chord::contradiction::{points_to_new_chord, states_no_chord};
 use crate::rules::function::vocabulary::interpret;
@@ -416,7 +416,7 @@ pub fn states_held(holding: &[SliceAudit]) -> Vec<Vec<u64>> {
 }
 
 /// Returns the state each stated hypothesis leaves as it is held: with the local tonics of every hypothesis stated
-/// for the same state, where the key set merges them (`search::listener::merge`).
+/// for the same state, where the key set merges them (`listener_search::merge`).
 fn held_states(record: &ListenerRecord) -> Vec<ListenerState> {
     let mut locals: HashMap<ListenerState, Locals> = HashMap::new();
     for stated in &record.stated {

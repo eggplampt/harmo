@@ -1,5 +1,5 @@
 //! The readings in minor that `function.vocabulary` leaves out without a source, on trial in the search that holds
-//! a listener state, which switches the rule on (`engine::search::listener::RULE_OVERRIDES`).
+//! a listener state, which switches the rule on (`listener_search::RULE_OVERRIDES`).
 //!
 //! A chord whose notes all lie in a minor key's scale, with either form of its sixth and seventh degrees, is a
 //! diatonic chord of the key: "scale steps 6̂ and 7̂ are variable" (Kostka, Payne and Almén 2023, p. 65). The

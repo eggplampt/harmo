@@ -15,7 +15,7 @@
 //! the notes so far (Temperley 2001, pp. 169, 181), until a sign of it settles it: its tonic after its dominant.
 
 use crate::engine::model::KeySegment;
-use crate::engine::search::listener::alternative::{Alternative, is_on};
+use crate::listener_search::alternative::{Alternative, is_on};
 use crate::rules::key::group_boundary::begins_group;
 use crate::rules::key::in_play::{
     Heard, Lead, Sign, cadence, goes_on_in, is_local_tonic, is_tonic_triad, lead_of, settle_mode,
@@ -53,7 +53,7 @@ pub struct KeyPlay {
 /// The local tonics a listener holds possible within the key established (docs/design/listener-state.md, decision
 /// 18): each a key with how far the music has gone past the applied chord that brought it in, or no local tonic.
 /// One history holds one of them; with `Config::listener_key_set`, histories that otherwise leave the same state
-/// hold them as one set (`search::listener::merge`).
+/// hold them as one set (`listener_search::merge`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Locals {
     /// Whether no local tonic is one of the possibilities.
